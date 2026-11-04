@@ -472,7 +472,18 @@ function renderAppManager() {
     const card = document.createElement('article'); card.className = 'app-card';
     const preview = document.createElement('img'); preview.className = 'app-preview'; preview.src = `assets/apps/${item.id}.svg`; preview.alt = `${item.name} example screen`;
     const header = document.createElement('div'); header.className = 'app-card-header';
-    const icon = document.createElement('span'); icon.className = `app-icon ${item.className}`; icon.textContent = item.icon;
+    let icon;
+    if (item.id === 'notes') {
+      icon = document.createElement('img');
+      icon.className = 'app-icon-image app-card-app-icon';
+      icon.src = 'branding/icons/notes.svg';
+      icon.alt = `${item.name} icon`;
+      icon.width = 48; icon.height = 48;
+    } else {
+      icon = document.createElement('span');
+      icon.className = `app-icon ${item.className}`;
+      icon.textContent = item.icon;
+    }
     const heading = document.createElement('div'); heading.className = 'app-card-heading';
     const name = document.createElement('b'); name.textContent = item.name;
     const subtitle = document.createElement('small'); subtitle.textContent = item.subtitle;
