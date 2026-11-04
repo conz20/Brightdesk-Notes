@@ -63,3 +63,26 @@ Use win on Windows or linux on Linux instead of mac.
 ## Identity and licence
 
 Brightdesk is independent and is not affiliated with Microsoft. It uses original product names, code, interface design and artwork. See LICENSE, TERMS_AND_CONDITIONS.txt and THIRD_PARTY_NOTICES.md.
+
+## Professional workspace examples and acceptance
+
+Notes should open into a calm, fast writing environment where capturing and finding information is effortless. The primary example should show a realistic collection of notes, a selected note and readable note content—not an empty dashboard.
+
+### Example workflow
+
+1. Create a note for a meeting or project idea.
+2. Add a useful title, formatted text and a short checklist.
+3. Find the note using search or its collection/category.
+4. Edit the note and confirm the updated content is retained.
+5. Reopen the note and verify its content and organisation.
+
+Keep the writing area visually dominant. Use clear note-list hierarchy, readable typography, quiet supporting surfaces and obvious selected, edited and saved states. Avoid clutter and controls that do not perform an action.
+
+Follow the shared [Brightdesk visual and interaction standard](https://github.com/connormolloy12/Brightdesk-suite/blob/main/docs/BRIGHTDESK_VISUAL_STANDARD.md).
+
+### Acceptance checks
+
+- Create, edit, search and reopen workflows behave consistently.
+- Empty, selected, modified and saved states are distinct.
+- Keyboard navigation, focus visibility and accessible labels are checked.
+- Screenshots contain realistic note content and are labelled accurately.
