@@ -54,7 +54,8 @@ Use win on Windows or linux on Linux instead of mac.
 ## Project structure
 
 - src/ — Brightdesk desktop renderer and product modules.
-- assets/brightdesk-product.svg — original Notes artwork.
+- `src/branding/icons/notes.svg` — original Brightdesk Notes application icon.
+- `src/branding/previews/notes.svg` — workspace concept preview.
 - scripts/ — build and release verification tools.
 - tests/ — automated product and shared-engine tests.
 
