@@ -1,12 +1,15 @@
 # Brightdesk Notes
 
-![Brightdesk Notes repository banner](assets/social-preview.svg)
+<p align="center"><img src="src/branding/mark.svg" alt="Brightdesk brand mark" width="82" height="82"><br><strong>brightdesk</strong></p>
+<p align="center"><img src="src/branding/icons/notes.svg" alt="Brightdesk Notes application icon" width="112" height="112"></p>
 
-![Brightdesk Notes product artwork](assets/brightdesk-product.svg)
+<p align="center"><strong>Capture notes, pages, sections, lists and ideas.</strong></p>
 
-Capture notes, pages, sections, lists and ideas.
+<p align="center"><img src="src/branding/previews/notes.svg" alt="Brightdesk Notes workspace design preview" width="100%"></p>
 
-Brightdesk is an independent desktop product. This repository is the dedicated desktop edition of **Brightdesk Notes**. It opens directly into Notes, with product switching disabled.
+> **Visual example:** This is an original Brightdesk design preview showing the intended desktop workspace. It is an illustrative concept, not a screenshot of a completed release build.
+
+Brightdesk Notes is a dedicated desktop application within the independent Brightdesk Office Suite. It uses the shared Brightdesk design language and opens directly into Notes.
 
 ## What this product does
 
