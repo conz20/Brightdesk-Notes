@@ -23,12 +23,12 @@ test('Notes stores edited text without changing the note title', () => {
 });
 
 test('Notes inserts text at the current cursor position', () => {
-  const result = insertText('Brightdesk notes', 10, 10, 'quick ');
+  const result = insertText('Brightdesk notes', 11, 11, 'quick ');
 
   assert.deepEqual(result, {
     text: 'Brightdesk quick notes',
-    selectionStart: 16,
-    selectionEnd: 16
+    selectionStart: 17,
+    selectionEnd: 17
   });
 });
 
