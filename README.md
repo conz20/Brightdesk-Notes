@@ -58,6 +58,8 @@ Use win on Windows or linux on Linux instead of mac.
 ## Project structure
 
 - src/ — Brightdesk desktop renderer and product modules.
+- `src/notes-service.js` — quick-note creation, text updates, cursor-aware insertion, clearing and export.
+- `tests/notes-service.test.js` — regression coverage for cursor insertion and selected-text replacement, including separator boundaries.
 - `src/branding/icons/notes.svg` — original Brightdesk Notes application icon.
 - `src/branding/previews/notes.svg` — workspace concept preview.
 - scripts/ — build and release verification tools.
