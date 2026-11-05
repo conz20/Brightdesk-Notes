@@ -21,3 +21,18 @@ test('Notes uses the approved Brightdesk shell and its own product accent',()=>{
  assert.ok(brief.includes('BRIGHTDESK_VISUAL_STANDARD.md'));
  assert.ok(brief.includes('#287FA5'));
 });
+
+test('final stylesheet tokens match the exact approved Notes palette', () => {
+  const css = fs.readFileSync(path.join(root, 'src', 'design-system.css'), 'utf8');
+  const lastHex = (token) => {
+    const values = [...css.matchAll(new RegExp(token + String.raw`\s*:\s*(#[0-9a-f]{6})`, 'gi'))];
+    return values.at(-1)?.[1].toUpperCase();
+  };
+
+  assert.equal(lastHex('--bd-accent'), '#287FA5');
+  assert.equal(lastHex('--bd-accent-strong'), '#1E6688');
+  assert.equal(lastHex('--bd-accent-soft'), '#EDF6FA');
+  assert.equal(lastHex('--bd-product-tint'), '#EDF6FA');
+  assert.equal(lastHex('--bd-canvas'), '#F3F6FA');
+  assert.equal(lastHex('--bd-ink'), '#202B3C');
+});
