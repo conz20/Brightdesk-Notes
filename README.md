@@ -25,6 +25,12 @@ This product follows the [Brightdesk visual and interaction standard](https://gi
 - Use the shared Brightdesk display-language and spelling tools where supported.
 
 **Known boundaries:** The current Notes workflow is a quick-note editor. Do not describe notebook hierarchies, sections, linked pages, attachments or collaborative notebooks as finished features.
+## Rust Node-API engine
+
+The desktop main process can load Brightdesk's Node-API 8 Rust engine for bounded text chunking, source analysis, embedding normalization, cosine similarity and deterministic vector ranking. Renderer access is restricted to validated `window.brightdesk` methods through the context-isolated preload. Ordinary development uses a compatible JavaScript fallback when the native module is unavailable; installer builds compile the native module before packaging.
+
+The engine does not generate semantic embeddings, call language models or upload note content. Online collaboration and remote model services are separate capabilities and are not enabled by this engine.
+
 ## Desktop installers
 
 | Platform | Installer |
