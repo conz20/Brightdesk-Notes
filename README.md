@@ -55,7 +55,7 @@ The complete ten-product desktop suite remains available from [Brightdesk-suite]
 
 ## Quality and security
 
-Pull requests and pushes run the product and shared-engine test suite, verify the dependency lock and third-party licences, check release preflight and block high-severity dependency vulnerabilities. The same checks repeat daily. Dependabot checks npm packages and GitHub Actions weekly.
+Pull requests and pushes run the product and shared-engine test suite, verify the dependency lock and third-party licences, check release preflight and block high-severity dependency vulnerabilities. The same checks repeat daily. Dependabot checks npm packages and GitHub Actions weekly. The default test command also includes the platform release-collector, Windows NSIS uninstaller-extraction and final visual-branding regression checks. Network-backed dictionary integration remains opt-in.
 
 ## Run from source
 
@@ -74,6 +74,8 @@ Use win on Windows or linux on Linux instead of mac.
 ## Project structure
 
 - src/ — Brightdesk desktop renderer and product modules.
+- `src/notes-service.js` — quick-note creation, text updates, cursor-aware insertion, clearing and export.
+- `tests/notes-service.test.js` — regression coverage for cursor insertion and selected-text replacement, including separator boundaries.
 - `src/branding/icons/notes.svg` — original Brightdesk Notes application icon.
 - `src/branding/previews/notes.svg` — workspace interface design.
 - scripts/ — build and release verification tools.
