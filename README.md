@@ -75,7 +75,7 @@ Use win on Windows or linux on Linux instead of mac.
 
 - src/ — Brightdesk desktop renderer and product modules.
 - `src/branding/icons/notes.svg` — original Brightdesk Notes application icon.
-- `src/branding/previews/notes.svg` — workspace concept preview.
+- `src/branding/previews/notes.svg` — workspace interface design.
 - scripts/ — build and release verification tools.
 - tests/ — automated product and shared-engine tests.
 
