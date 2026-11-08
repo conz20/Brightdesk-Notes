@@ -111,6 +111,6 @@ The root README is maintained alongside the product, not as an end-of-project ta
 
 ## Individual product window
 
-When opened by itself, Brightdesk Notes goes directly to its note workspace. The Suite's product-management sidebar and generic welcome banner are removed from this window. The Notes identity and relevant editing controls remain visible above a focused writing area, with the note title and local-save status easy to find.
+When opened by itself, Brightdesk Notes goes directly to its note workspace. The Suite's generic product-management view and welcome banner are removed from this window; the product's own left navigation remains available, with an optional compact icon rail and accessible labels. The Notes identity and relevant editing controls remain visible above a focused writing area, with the note title and local-save status easy to find.
 
 The interface preview is design artwork showing the intended note-editor arrangement; it is not a screenshot from a verified running build.
