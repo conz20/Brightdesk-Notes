@@ -9,16 +9,18 @@
   <link rel="icon" type="image/svg+xml" href="branding/mark.svg">
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="design-system.css" />
+  <link rel="stylesheet" href="product-window.css" />
 </head>
 <body>
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar-nav">
+    <button type="button" class="sidebar-toggle" id="sidebar-toggle" aria-controls="sidebar-nav" aria-label="Collapse navigation" title="Collapse navigation" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16M15 9l-3 3 3 3"></path></svg></button>
     <div class="brand"><img class="brand-mark-image" src="branding/mark.svg" alt="" aria-hidden="true"><div><b>brightdesk</b><small data-i18n="sidebar.workspace">YOUR WORKSPACE</small></div></div>
     <div class="section-label" data-i18n="sidebar.yourApps">YOUR PRODUCTS</div>
-    <button class="nav active" data-app="notes"><img class="app-icon-image" src="branding/icons/notes.svg" alt="" aria-hidden="true"><span><b>Brightdesk Notes</b><small>Notes and notebooks</small></span></button>
+    <button class="nav active" data-app="notes" aria-label="Brightdesk Notes" title="Brightdesk Notes"><img class="app-icon-image" src="branding/icons/notes.svg" alt="" aria-hidden="true"><span><b>Brightdesk Notes</b><small>Notes and notebooks</small></span></button>
     <div id="dynamic-app-nav" hidden></div>
     <div class="sidebar-divider"></div>
-    <button class="nav manager-nav" id="manage-apps"><span class="app-icon manager-icon">＋</span><span><b data-i18n="sidebar.getApps">Get products</b><small data-i18n="sidebar.installManage">Install and manage</small></span></button>
-    <button class="nav manager-nav" id="manage-languages"><span class="app-icon manager-icon">文</span><span><b data-i18n="sidebar.languages">Languages</b><small data-i18n="sidebar.languagePacks">Install language packs</small></span></button>
+    <button class="nav manager-nav" id="manage-apps" aria-label="Get products" title="Get products"><svg class="app-icon manager-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><rect x="14" y="14" width="6" height="6" rx="1"></rect></svg><span><b data-i18n="sidebar.getApps">Get products</b><small data-i18n="sidebar.installManage">Install and manage</small></span></button>
+    <button class="nav manager-nav" id="manage-languages" aria-label="Languages" title="Languages"><svg class="app-icon manager-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg><span><b data-i18n="sidebar.languages">Languages</b><small data-i18n="sidebar.languagePacks">Install language packs</small></span></button>
     <div class="sidebar-bottom">
       <div class="free-pill" data-i18n="sidebar.freeIndependent">✦ Free and independent</div>
       <button class="text-button" id="updates-button" data-i18n="sidebar.checkUpdates">Check for updates</button>
