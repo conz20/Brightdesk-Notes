@@ -41,19 +41,24 @@ const state = {
 };
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
 const pageLayout = window.BrightdeskPageLayout;
+const commonJsonStorage = window.BrightdeskCommonLibs;
+if (!commonJsonStorage) throw new Error('Brightdesk common storage helper was not loaded.');
 
-function clone(value) { return JSON.parse(JSON.stringify(value)); }
+function clone(value) { return commonJsonStorage.cloneJsonValue(value); }
 function activeDoc() { return state.docs[state.app]; }
 function setStatus(message) { $('save-status').textContent = message; }
 function persist() {
-  try { localStorage.setItem('brightdesk-docs-v3', JSON.stringify(state.docs)); setStatus('Saved on this device'); }
+  try { commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs); setStatus('Saved on this device'); }
   catch (error) { setStatus('Could not save locally'); console.error(error); }
 }
 function loadLocal() {
   try {
-    const stored = JSON.parse(localStorage.getItem('brightdesk-docs-v3') || localStorage.getItem('brightdesk-docs-v2') || 'null');
+    const stored = commonJsonStorage.readJsonValue(localStorage, 'brightdesk-docs-v3', {
+      fallbackKeys: ['brightdesk-docs-v2'],
+      fallbackValue: null
+    });
     if (stored && typeof stored === 'object') state.docs = { ...clone(defaults), ...stored };
-    const appSetup = JSON.parse(localStorage.getItem('brightdesk-app-setup-v1') || 'null');
+    const appSetup = commonJsonStorage.readJsonValue(localStorage, 'brightdesk-app-setup-v1', { fallbackValue: null });
     if (appSetup && Array.isArray(appSetup.installedApps)) {
       state.installedApps = launchAppId ? [launchAppId] : appSetup.installedApps.filter(id => installableCatalog.some(item => item.id === id));
       state.setupComplete = launchAppId ? true : appSetup.setupComplete === true && state.installedApps.length > 0;
@@ -72,7 +77,7 @@ function loadLocal() {
   } catch (error) { console.warn('Local project or app settings could not be read.', error); state.view = 'manager'; }
 }
 function saveAppSetup() {
-  localStorage.setItem('brightdesk-app-setup-v1', JSON.stringify({ installedApps: state.installedApps, setupComplete: state.setupComplete }));
+  commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-app-setup-v1', { installedApps: state.installedApps, setupComplete: state.setupComplete });
 }
 function installedApp(id) { return state.installedApps.includes(id); }
 function appLabel(id) { return catalog.find(item => item.id === id)?.name || id; }
@@ -508,22 +513,7 @@ function renderAppManager() {
       const stateTag = document.createElement('span'); stateTag.className = isInstalled ? 'app-state installed' : 'app-state'; stateTag.textContent = isInstalled ? t('manager.inWorkspace') : t('manager.notInstalled');
       footer.append(stateTag);
     }
-    const downloadButton = document.createElement('button');
-    downloadButton.className = 'text-button small-action';
-    downloadButton.textContent = 'Download desktop version';
-    downloadButton.setAttribute('aria-label', `Download ${item.name} for desktop`);
-    downloadButton.title = 'Open the verified Brightdesk desktop installer for this operating system.';
-    downloadButton.addEventListener('click', async () => {
-      downloadButton.disabled = true;
-      try {
-        await window.brightdesk.downloadStandaloneApp(item.id);
-      } catch (error) {
-        alert(`Could not open the ${item.name} download: ${error.message}`);
-      } finally {
-        downloadButton.disabled = false;
-      }
-    });
-    footer.append(downloadButton);
+
     card.append(preview, header, description, footer); grid.append(card);
   });
 }
@@ -658,8 +648,8 @@ function renderDictionaryManager() {
   }
   select.value = state.selectedDictionary;
   $('dictionary-status').textContent = state.installedDictionaries.length
-    ? `${state.installedDictionaries.length} spelling dictionary/dictionaries installed. The built-in OS spell checker remains available too.`
-    : 'No separate dictionaries installed yet. Install one from the catalogue or import a compatible .bddict bundle.';
+    ? `${state.installedDictionaries.length} spelling dictionary/dictionaries installed and available offline. The built-in OS spell checker remains available too.`
+    : 'No additional dictionaries are installed. The built-in OS spell checker remains available; additional dictionary files are supplied only through official Brightdesk updates.';
   renderAvailableDictionaryCatalogue();
   renderToolbar();
 }
@@ -676,8 +666,8 @@ function renderAvailableDictionaryCatalogue() {
   const visible = query ? matching.slice(0, 30) : matching.slice(0, 18);
   grid.innerHTML = '';
   count.textContent = query
-    ? `${matching.length} matching dictionaries${matching.length > visible.length ? ` · showing first ${visible.length}` : ''}`
-    : `Showing ${visible.length} of ${matching.length} dictionaries. Search to find more.`;
+    ? `${matching.length} matching catalogue entries${matching.length > visible.length ? ` · showing first ${visible.length}` : ''}`
+    : `Showing ${visible.length} of ${matching.length} catalogue entries. Search to find more.`;
 
   for (const item of visible) {
     const card = document.createElement('article'); card.className = 'app-card language-card';
@@ -691,10 +681,7 @@ function renderAvailableDictionaryCatalogue() {
     const source = document.createElement('small'); source.className = 'dictionary-source'; source.textContent = `Source: ${item.upstream} · revision ${item.upstreamRevision.slice(0, 8)}`;
     const footer = document.createElement('div'); footer.className = 'app-card-footer';
     const status = document.createElement('span'); status.className = item.installed ? 'app-state installed' : 'app-state';
-    status.textContent = item.installed ? 'Installed' : 'Available'; footer.append(status);
-    const install = document.createElement('button'); install.className = item.installed ? 'secondary small-action' : 'primary small-action';
-    install.textContent = item.installed ? 'Installed' : 'Install'; install.disabled = item.installed; install.dataset.dictionaryId = item.id;
-    install.addEventListener('click', () => installCatalogueDictionary(item.id)); footer.append(install);
+    status.textContent = item.installed ? 'Installed' : 'Not included in this build'; footer.append(status);
     card.append(header, description, source, footer); grid.append(card);
   }
   if (!visible.length) {
@@ -702,21 +689,6 @@ function renderAvailableDictionaryCatalogue() {
   }
 }
 
-async function installCatalogueDictionary(id) {
-  const item = state.dictionaryCatalogue.find(entry => entry.id === id);
-  if (!item) { $('dictionary-status').textContent = 'That dictionary is not available in the catalogue.'; return; }
-  const button = [...document.querySelectorAll('#available-dictionary-grid button')].find(element => element.dataset.dictionaryId === id);
-  if (button) { button.disabled = true; button.textContent = 'Installing…'; }
-  $('dictionary-status').textContent = `Downloading ${item.name} (${item.locale}) from its pinned open-source source…`;
-  try {
-    const result = await window.brightdesk.installCatalogueDictionary(id);
-    await refreshDictionaries(); render();
-    $('dictionary-status').textContent = `${result.name} (${result.locale}) installed. Original licence retained: ${result.license}.`;
-  } catch (error) {
-    if (button) { button.disabled = false; button.textContent = 'Install'; }
-    $('dictionary-status').textContent = `Could not install ${item.locale}: ${error.message}`;
-  }
-}
 function currentDocumentText() {
   if (state.app === 'pages') return editor.innerText || '';
   if (state.app === 'notes') return $('notes-editor').value || '';
