@@ -827,6 +827,8 @@ function render() {
   $('top-actions').hidden = manager || languages;
   $('print-button').hidden = manager || languages;
   $('printer-settings-button').hidden = manager || languages;
+  $('find-network-printers-button').hidden = manager || languages;
+  if (manager || languages) closeNetworkPrinterPanel({ restoreFocus: false });
   if (manager) {
     $('save-status').textContent = t('manager.manageTitle'); renderAppManager();
   } else if (languages) {
@@ -1000,6 +1002,58 @@ async function openPrinterSettings() {
   try { await window.brightdesk.printing.openPrinterSettings(); setStatus('Printer settings opened. Return to Brightdesk and choose Print.'); }
   catch (error) { setStatus(error?.message || 'Brightdesk could not open printer settings.'); }
 }
+function openNetworkPrinterPanel() {
+  $('network-printer-panel').hidden = false;
+  $('find-network-printers-button').setAttribute('aria-expanded', 'true');
+  $('network-printer-status').textContent = t('printing.searchPrompt');
+  $('discover-network-printers-button').focus();
+}
+function closeNetworkPrinterPanel({ restoreFocus = true } = {}) {
+  const panel = $('network-printer-panel'); if (panel.hidden) return;
+  panel.hidden = true; const trigger = $('find-network-printers-button');
+  trigger.setAttribute('aria-expanded', 'false'); if (restoreFocus && !trigger.hidden) trigger.focus();
+}
+function renderNetworkPrinterResults(printers) {
+  const results = $('network-printer-results'); results.replaceChildren();
+  for (const printer of printers) {
+    const item = document.createElement('li'); item.className = 'network-printer-result';
+    const details = document.createElement('div'); details.className = 'network-printer-result-details';
+    const name = document.createElement('strong'); name.textContent = String(printer?.displayName || t('printing.unnamed'));
+    const kind = document.createElement('span'); kind.className = 'network-printer-kind';
+    kind.textContent = printer?.protocol === 'wsd' ? t('printing.windowsWsd') : t('printing.networkService');
+    const explanation = document.createElement('p');
+    explanation.textContent = printer?.protocol === 'wsd' && printer?.isPaired ? t('printing.alreadyPaired') : t('printing.requiresSetup');
+    details.append(name, kind, explanation);
+    const actions = document.createElement('div'); actions.className = 'network-printer-result-actions';
+    const action = document.createElement('button'); action.type = 'button'; action.className = 'secondary small-action';
+    if (printer?.protocol === 'wsd' && printer?.canPair && !printer?.isPaired) {
+      action.textContent = t('printing.pair'); action.addEventListener('click', () => pairNetworkPrinter(printer, action));
+    } else { action.textContent = t('printing.openSettings'); action.addEventListener('click', openPrinterSettings); }
+    actions.append(action); item.append(details, actions); results.append(item);
+  }
+}
+async function discoverNetworkPrinters() {
+  const button = $('discover-network-printers-button'); button.disabled = true;
+  $('network-printer-results').replaceChildren(); $('network-printer-status').textContent = t('printing.searching');
+  try {
+    const result = await window.brightdesk.printing.discoverNetworkPrinters();
+    const printers = Array.isArray(result) ? result : []; renderNetworkPrinterResults(printers);
+    $('network-printer-status').textContent = printers.length ? t('printing.searchComplete') : t('printing.noResults');
+  } catch (error) { $('network-printer-status').textContent = error?.message || t('printing.searchFailed'); }
+  finally { button.disabled = false; }
+}
+async function pairNetworkPrinter(printer, actionButton) {
+  actionButton.disabled = true; $('network-printer-status').textContent = t('printing.pairing');
+  try {
+    const result = await window.brightdesk.printing.pairNetworkPrinter(printer);
+    if (result?.status === 'cancelled') { $('network-printer-status').textContent = t('printing.pairCancelled'); return; }
+    if (result?.refreshRequired) {
+      await window.brightdesk.printing.listPrinters();
+      $('network-printer-status').textContent = result.status === 'already-paired' ? t('printing.alreadyPaired') : t('printing.paired');
+    } else $('network-printer-status').textContent = t('printing.pairFailed');
+  } catch (error) { $('network-printer-status').textContent = error?.message || t('printing.pairFailed'); }
+  finally { actionButton.disabled = false; }
+}
 function importProject(data){
   if (launchAppId && data?.kind && data.kind !== launchAppId) throw new Error(`This Brightdesk ${appLabel(launchAppId)} installation opens ${appLabel(launchAppId)} files only.`);
   if(data?.docs && typeof data.docs === 'object'){
@@ -1053,6 +1107,12 @@ $('lists-column-type').addEventListener('change',()=>{$('lists-column-options-wr
 $('export-button').addEventListener('click',exportCurrent);$('open-button').addEventListener('click',openFile);$('save-project').addEventListener('click',saveProject);
 $('print-button').addEventListener('click', printCurrent);
 $('printer-settings-button').addEventListener('click', openPrinterSettings);
+$('find-network-printers-button').addEventListener('click', openNetworkPrinterPanel);
+$('network-printer-panel-close').addEventListener('click', closeNetworkPrinterPanel);
+$('discover-network-printers-button').addEventListener('click', discoverNetworkPrinters);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !$('network-printer-panel').hidden) closeNetworkPrinterPanel();
+});
 function setUpdateMessage(message, loading = false) {
   const msg = $('update-message');
   msg.hidden = false;
