@@ -122,7 +122,7 @@ The checked-in copy is loaded locally before the renderer. It is not fetched fro
 
 Brightdesk Notes uses the shared local-first Printing adapter. The **Print** action lists configured operating-system printer queues and opens the visible system print dialog. **Printer settings** opens the operating system's own printer setup screen. Brightdesk does not silently create printer queues, install drivers or upload document content. A successful submission means the operating system accepted the job; it does not confirm that a physical page printed.
 
-The dependency-free adapter snapshot is kept in `src/printing-package/` and records its canonical source commit in `UPSTREAM.json`. Native macOS and Windows network-discovery helpers are not yet built and bundled by this product's packaging workflow; Linux discovery depends on the host's `ippfind` utility. Configured system queues and the visible print dialog are the current supported integration path.
+The dependency-free adapter snapshot is kept in `src/printing-package/` and records its canonical source commit in `UPSTREAM.json`. The packaging scripts compile the macOS and Windows discovery helpers on their matching operating systems; Linux discovery uses the host's CUPS `ippfind` utility. The current customer-facing UI exposes only **Print** and **Printer settings**—network discovery, pairing and capability lookup are not yet connected to customer-facing controls. Users must add a printer through operating-system settings before it appears as a usable queue. Native builds and physical printing still require platform-specific verification.
 
 ## Customer network policy
 
