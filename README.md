@@ -118,6 +118,14 @@ This product vendors the browser-compatible JSON storage helper from [Brightdesk
 
 The checked-in copy is loaded locally before the renderer. It is not fetched from a package registry or any remote service at runtime. Existing document keys are preserved: current documents continue to save under `brightdesk-docs-v3`, legacy `brightdesk-docs-v2` data remains readable, and setup preferences remain under `brightdesk-app-setup-v1`. Document content and settings remain on this device.
 
+## Printing
+
+Microsoft workflow comparison and known gaps: [Brightdesk Printing Compatibility Matrix](https://github.com/conz20/Brightdesk-suite/blob/feat/printing-suite-integration-2026-11-13/docs/PRINTING-COMPATIBILITY.md).
+
+Brightdesk Notes uses the shared local-first Printing adapter. The **Print** action lists configured operating-system printer queues and opens the visible system print dialog. **Printer settings** opens the operating system's own printer setup screen. Brightdesk does not silently create printer queues, install drivers or upload document content. A successful submission means the operating system accepted the job; it does not confirm that a physical page printed.
+
+The dependency-free adapter snapshot is kept in `src/printing-package/` and records its canonical source commit in `UPSTREAM.json`. The packaging scripts compile the macOS and Windows discovery helpers on their matching operating systems; Linux discovery uses the host's CUPS `ippfind` utility. The current customer-facing UI exposes only **Print** and **Printer settings**—network discovery, pairing and capability lookup are not yet connected to customer-facing controls. Users must add a printer through operating-system settings before it appears as a usable queue. Native builds and physical printing still require platform-specific verification. The Windows WSD regression test also checks that a previously selected opaque printer ID remains pairable after a subsequent discovery refresh.
+
 ## Customer network policy
 
 Once installed, this product uses the internet only to check for, download and install official Brightdesk updates. The product does not provide separate in-product installer downloads, customer accounts, passwords, profiles, subscriptions, cloud storage or online services. Normal product work remains local and available offline. Initial installer distribution takes place outside the running product. Spelling checks run locally. Already-installed, integrity-verified dictionaries remain available offline. Entries that are not included in this build are catalogue information only and cannot be downloaded in-product. Future dictionary pack discovery, download and updates must use verified official Brightdesk resources; automatic hybrid fallback and the complete pack catalogue are still pending for this product.
