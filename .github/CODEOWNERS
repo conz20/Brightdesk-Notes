@@ -1,3 +1,3 @@
-# Brightdesk owner review routing
-# A matching branch rule must require code-owner approval for this to be enforced.
+# Brightdesk owner-review routing.
+# CODEOWNERS requests review; it is enforced only when a branch rule requires code-owner approval.
 * @conz20
