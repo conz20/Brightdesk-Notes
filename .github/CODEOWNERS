@@ -1,0 +1,3 @@
+# Brightdesk owner review routing
+# A matching branch rule must require code-owner approval for this to be enforced.
+* @conz20
