@@ -136,3 +136,8 @@ The Electron main process validates the configured product ID against the shared
 ## Test discovery
 
 `npm test` uses Node.js 24's built-in automatic test discovery (`node --test`). It runs discovered test files under `tests/`, including newly added regression tests, without maintaining a manually curated file list. Platform-specific installer acceptance must still be run on the relevant native operating system; a macOS test run does not verify Windows or Linux installer behaviour.
+
+
+## GitHub-only CI
+
+Notes tests, release preflight and README freshness run on GitHub-hosted runners. The installer matrix uses GitHub-hosted Windows, macOS and Linux runners. The owner's MacBook and all personal computers are excluded. No self-hosted runners or paid overages are permitted.
