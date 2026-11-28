@@ -147,11 +147,11 @@
         "deb"
       ],
       "category": "Office",
-      "artifactName": "brightdesk-${version}-${arch}.${ext}",
+      "artifactName": "brightdesk-notes-${version}-${arch}.${ext}",
       "syncDesktopName": true
     },
     "appImage": {
-      "artifactName": "Brightdesk-${version}-${arch}.${ext}"
+      "artifactName": "brightdesk-notes-${version}-${arch}.${ext}"
     },
     "pkg": {
       "license": "TERMS_AND_CONDITIONS.txt",
