@@ -71,7 +71,7 @@ Pull requests and pushes run the product and shared-engine test suite, verify th
 
 ## Run from source
 
-Use Node.js **24.22.2**.
+Use Node.js **24.22.3**.
 
     npm ci
     npm start
