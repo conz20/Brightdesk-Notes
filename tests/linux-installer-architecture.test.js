@@ -10,15 +10,18 @@ const { APP_SLUGS } = require('../src/standalone-downloads');
 const APP_ID = 'notes';
 const VERSION = '0.1.0';
 
-test('Linux installer filenames match the x64 Electron Builder output', () => {
-  assert.equal(PLATFORMS.linux.arch, 'x64');
-  assert.equal(PLATFORMS.linux.debArch, 'x64');
+test('Linux installer filenames match Electron Builder 26.18.0 architecture labels', () => {
+  assert.equal(PLATFORMS.linux.arch, 'x86_64');
+  assert.equal(PLATFORMS.linux.debArch, 'amd64');
   assert.deepEqual(PLATFORMS.linux.extensions, ['AppImage', 'deb']);
 
-  const baseName = 'brightdesk-' + APP_SLUGS[APP_ID].toLowerCase() + '-' + VERSION + '-x64';
+  const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
+  assert.equal(packageJson.devDependencies['electron-builder'], '26.18.0');
+
+  const slug = APP_SLUGS[APP_ID].toLowerCase();
   assert.deepEqual(expectedFilename(APP_ID, 'linux', VERSION), [
-    baseName + '.AppImage',
-    baseName + '.deb'
+    'brightdesk-' + slug + '-0.1.0-x86_64.AppImage',
+    'brightdesk-' + slug + '-0.1.0-amd64.deb'
   ]);
 
   const builderConfig = fs.readFileSync(path.join(__dirname, '..', 'electron-builder.app.config.js'), 'utf8');
