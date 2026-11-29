@@ -67,7 +67,7 @@ The complete ten-product desktop suite remains available from [Brightdesk-suite]
 
 ## Quality and security
 
-Pull requests and pushes run the product and shared-engine test suite, verify the dependency lock and third-party licences, check release preflight and block high-severity dependency vulnerabilities. The same checks repeat daily. Dependabot checks npm packages and GitHub Actions weekly.
+Pull requests and pushes run the product and shared-engine test suite, verify the dependency lock and third-party licences, check release preflight and block high-severity dependency vulnerabilities. The same checks repeat weekly on Wednesday at 04:41 UTC. Dependabot checks npm packages and GitHub Actions weekly.
 
 ## Run from source
 
@@ -105,6 +105,8 @@ MIT does not grant a general right to present a modified build as an official Br
 
 Pull requests and pushes to `main` run the product validation job. Markdown-only changes are excluded from this test workflow because they do not change executable product code; the README freshness check remains responsible for documentation changes.
 
+All repository automation uses GitHub-hosted runners. The product test and README checks use Ubuntu, and the manually triggered installer matrix uses GitHub-hosted Windows, macOS and Linux runners. Self-hosted runners and an owner's personal computer are not permitted. If the private repository's included GitHub Actions capacity is unavailable, validation must wait until capacity returns; paid overages must not be enabled.
+
 A scheduled maintenance validation runs every **Wednesday at 04:41 UTC**. The scheduled run performs the Ubuntu-based test, release-preflight and dependency-audit job only; it does not create desktop installers.
 
 The Windows, macOS and Linux installer matrix remains available through a manual workflow dispatch with `build_installers: true`. Publishing remains a separate opt-in action with `publish_release: true`. This keeps routine checks lighter without removing any operating-system build target or reducing cross-platform release coverage.
@@ -136,3 +138,11 @@ The Electron main process validates the configured product ID against the shared
 ## Test discovery
 
 `npm test` uses Node.js 24's built-in automatic test discovery (`node --test`). It runs discovered test files under `tests/`, including newly added regression tests, without maintaining a manually curated file list. Platform-specific installer acceptance must still be run on the relevant native operating system; a macOS test run does not verify Windows or Linux installer behaviour.
+
+## Desktop navigation sidebar
+
+Brightdesk Notes is a desktop-only product for Windows, macOS and Linux. The desktop navigation uses a slim 192 px rail. Product navigation keeps each original SVG icon, readable product name and explanatory caption visible together; captions wrap within the rail rather than disappearing or being replaced by icon-only navigation. The embedded product workspaces use the same 192 px sidebar width. Mobile and tablet interfaces are not part of the supported product scope.
+
+## Local product icon assets
+
+The App Centre and cross-product navigation use the ten original Brightdesk product SVGs bundled in `src/assets/product-icons/`. The local registry in `src/app-icons.js` maps all ten product IDs to their matching icons, including `slides → decks.svg` and `loop → workspace.svg`. The icons are loaded from the installed application; no CDN, remote icon host or network request is used. The assets are included by the existing `src/**/*` desktop packaging rule and are covered by product-icon regression tests.
