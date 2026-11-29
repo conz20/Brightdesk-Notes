@@ -27,7 +27,7 @@ test('App Centre and dynamic navigation use the icon registry',()=>{
  const nav=app.slice(app.indexOf('function syncAppNavigation'),app.indexOf('async function refreshLanguageData'));
  assert.match(manager,/createProductIcon\(item\.id, 'card'\)/);
  assert.doesNotMatch(manager,/item\.icon/);
- assert.match(nav,/createProductIcon\\(item\\.id,\\s*'navigation'\\)/);
+ assert.match(nav,/createProductIcon\(item\.id,\s*'navigation'\)/);
  assert.doesNotMatch(nav,/icon\.textContent\s*=\s*item\.icon/);
  const html=fs.readFileSync(path.join(__dirname,'..','src','index.html'),'utf8');
  assert.ok(html.indexOf('app-icons.js')<html.indexOf('app.js'));
