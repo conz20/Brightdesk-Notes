@@ -29,13 +29,18 @@ test('Notes installer validation uses pinned GitHub-hosted actions and current N
   }
   assert.match(installer, /runs-on: ubuntu-latest/);
   assert.match(readme, /runs-on: ubuntu-latest/);
-  assert.match(installer, /node-version: 24\.22\.2/);
+  assert.match(installer, /node-version: 24\.22\.3/);
   assert.match(installer, /npm run lock:verify/);
   assert.match(installer, /npm run verify:licenses/);
   assert.match(installer, /npm test/);
   assert.match(installer, /npm run release:preflight/);
   assert.match(installer, /npm audit --audit-level=high/);
   assert.match(installer, /publish_release:[\s\S]*default: false/);
+  assert.match(
+    installer,
+    /if: github\.event_name == 'workflow_dispatch' && github\.ref == 'refs\/heads\/main' && github\.actor == github\.repository_owner && inputs\.publish_release == true && inputs\.build_installers == true/
+  );
+
 });
 
 test('future standalone product repository templates use pinned hosted workflow actions', () => {
