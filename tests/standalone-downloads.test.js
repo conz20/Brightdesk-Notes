@@ -26,7 +26,7 @@ test('each app resolves to its own release asset on Windows, macOS and Linux', (
     const cases = [
       ['win32', `Brightdesk-${slug}-0.1.0-x64.exe`],
       ['darwin', `Brightdesk-${slug}-0.1.0-universal.dmg`],
-      ['linux', `brightdesk-${slug.toLowerCase()}-0.1.0-x86_64.AppImage`]
+      ['linux', `brightdesk-${slug.toLowerCase()}-0.1.0-x64.AppImage`]
     ];
     for (const [platform, filename] of cases) {
       const result = createStandaloneDownload({ appId, platform, version: '0.1.0' });
@@ -40,8 +40,8 @@ test('each app resolves to its own release asset on Windows, macOS and Linux', (
 test('Linux product package verification matches Electron Builder architecture names',()=>{
   const { expectedFilename } = require('../scripts/verify-standalone-apps');
   assert.deepEqual(expectedFilename('pages','linux','0.1.0'),[
-    'brightdesk-pages-0.1.0-x86_64.AppImage',
-    'brightdesk-pages-0.1.0-amd64.deb'
+    'brightdesk-pages-0.1.0-x64.AppImage',
+    'brightdesk-pages-0.1.0-x64.deb'
   ]);
 });
 
