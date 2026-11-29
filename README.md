@@ -102,3 +102,10 @@ The root README is maintained alongside the product, not as an end-of-project ta
 ## Navigation sidebar
 
 Brightdesk is a desktop-only suite for Windows, macOS and Linux. Its navigation sidebar uses a slim 192 px desktop rail. Every navigation item keeps its original icon, readable text label and explanatory caption visible together; captions wrap naturally within the desktop rail. Mobile and tablet versions are not part of the product scope. Do not use icon-only navigation or hide wording to save space.
+
+
+## Local product icon assets
+
+The App Centre and product navigation use original Brightdesk SVG icons bundled under `src/assets/product-icons/`. The shared lookup in `src/app-icons.js` maps the ten customer products to their artwork, including `slides → decks.svg` and `loop → workspace.svg`. Icons load from the installed app and do not use a CDN or remote icon service.
+
+The files are covered by product-icon regression tests and included by the existing `src/**/*` desktop packaging rule.
