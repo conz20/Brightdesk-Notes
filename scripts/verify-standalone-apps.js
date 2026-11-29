@@ -9,7 +9,7 @@ const { APP_SLUGS } = require('../src/standalone-downloads');
 const PLATFORMS = Object.freeze({
   win: { arch: 'x64', extensions: ['exe'] },
   mac: { arch: 'universal', extensions: ['dmg', 'pkg', 'zip'] },
-  linux: { arch: 'x86_64', debArch: 'amd64', extensions: ['AppImage', 'deb'] }
+  linux: { arch: 'x64', debArch: 'x64', extensions: ['AppImage', 'deb'] }
 });
 
 function sha256File(file) {
