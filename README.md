@@ -67,7 +67,7 @@ The complete ten-product desktop suite remains available from [Brightdesk-suite]
 
 ## Quality and security
 
-Pull requests and pushes run the product and shared-engine test suite, verify the dependency lock and third-party licences, check release preflight and block high-severity dependency vulnerabilities. The same checks repeat daily. Dependabot checks npm packages and GitHub Actions weekly.
+Pull requests and pushes run the product and shared-engine test suite, verify the dependency lock and third-party licences, check release preflight and block high-severity dependency vulnerabilities. The same checks repeat weekly on Wednesday at 04:41 UTC. Dependabot checks npm packages and GitHub Actions weekly.
 
 ## Run from source
 
@@ -104,6 +104,8 @@ MIT does not grant a general right to present a modified build as an official Br
 ## CI and installer build cadence
 
 Pull requests and pushes to `main` run the product validation job. Markdown-only changes are excluded from this test workflow because they do not change executable product code; the README freshness check remains responsible for documentation changes.
+
+All repository automation uses GitHub-hosted runners. The product test and README checks use Ubuntu, and the manually triggered installer matrix uses GitHub-hosted Windows, macOS and Linux runners. Self-hosted runners and an owner's personal computer are not permitted. If the private repository's included GitHub Actions capacity is unavailable, validation must wait until capacity returns; paid overages must not be enabled.
 
 A scheduled maintenance validation runs every **Wednesday at 04:41 UTC**. The scheduled run performs the Ubuntu-based test, release-preflight and dependency-audit job only; it does not create desktop installers.
 
