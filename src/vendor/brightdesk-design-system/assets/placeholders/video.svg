@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" role="img" aria-labelledby="title desc">
+  <title id="title">Video placeholder</title><desc id="desc">A video frame with a centred play symbol.</desc>
+  <rect x="17" y="20" width="126" height="80" rx="11" fill="#263750"/>
+  <rect x="25" y="28" width="110" height="64" rx="7" fill="#405b82"/>
+  <circle cx="80" cy="60" r="20" fill="#fff" fill-opacity=".94"/>
+  <path d="m75 49 18 11-18 11Z" fill="#315fce"/>
+</svg>

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" role="img" aria-labelledby="title desc">
+  <title id="title">Avatar placeholder</title><desc id="desc">A neutral person silhouette inside a circular frame.</desc>
+  <circle cx="80" cy="60" r="43" fill="#eaf0fb"/>
+  <circle cx="80" cy="47" r="15" fill="#91a8cb"/>
+  <path d="M48 98c3-19 15-29 32-29s29 10 32 29" fill="#5274ae"/>
+  <path d="M37 60a43 43 0 1 0 86 0" fill="none" stroke="#cdd8e8" stroke-width="2"/>
+</svg>

@@ -1,0 +1,80 @@
+/* Shared placeholder presentation. Load tokens.css before this file. */
+.bd-placeholder {
+  --bd-placeholder-min-height: 128px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  justify-items: center;
+  align-content: center;
+  gap: var(--bd-ui-space-2, 8px);
+  min-width: 0;
+  min-height: var(--bd-placeholder-min-height);
+  padding: var(--bd-ui-space-4, 16px);
+  overflow: hidden;
+  color: var(--bd-ui-text, #40516a);
+  background: var(--bd-ui-surface-muted, #f8f9fc);
+  border: 1px solid var(--bd-ui-line, #e1e7ef);
+  border-radius: var(--bd-ui-radius, 12px);
+  text-align: center;
+}
+
+.bd-placeholder > img {
+  display: block;
+  width: min(100%, 176px);
+  max-height: 112px;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+
+.bd-placeholder__title {
+  color: var(--bd-ui-ink, #1c2940);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.bd-placeholder__description {
+  max-width: 36ch;
+  color: var(--bd-ui-muted, #718097);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.bd-placeholder--compact {
+  --bd-placeholder-min-height: 84px;
+  gap: 4px;
+  padding: 8px;
+  border-radius: var(--bd-ui-radius-sm, 7px);
+}
+
+.bd-placeholder--compact > img {
+  width: min(100%, 112px);
+  max-height: 64px;
+}
+
+.bd-placeholder--large {
+  --bd-placeholder-min-height: 208px;
+  padding: var(--bd-ui-space-6, 24px);
+  border-radius: var(--bd-ui-radius-lg, 16px);
+}
+
+.bd-placeholder--large > img {
+  width: min(100%, 224px);
+  max-height: 152px;
+}
+
+@media (forced-colors: active) {
+  .bd-placeholder {
+    border: 1px solid CanvasText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bd-placeholder,
+  .bd-placeholder * {
+    scroll-behavior: auto;
+    animation: none !important;
+    transition: none !important;
+  }
+}

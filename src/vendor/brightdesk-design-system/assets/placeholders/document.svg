@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" role="img" aria-labelledby="title desc">
+  <title id="title">Document placeholder</title><desc id="desc">A paper sheet with a folded corner and text lines.</desc>
+  <path d="M48 12h43l25 25v69a7 7 0 0 1-7 7H48a7 7 0 0 1-7-7V19a7 7 0 0 1 7-7Z" fill="#fff" stroke="#cdd8e8" stroke-width="2"/>
+  <path d="M91 12v19a6 6 0 0 0 6 6h19" fill="#eaf0fb" stroke="#cdd8e8" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="55" y="48" width="46" height="6" rx="3" fill="#5274ae"/>
+  <rect x="55" y="63" width="49" height="4" rx="2" fill="#b5c3d8"/>
+  <rect x="55" y="74" width="42" height="4" rx="2" fill="#b5c3d8"/>
+  <rect x="55" y="85" width="48" height="4" rx="2" fill="#b5c3d8"/>
+</svg>

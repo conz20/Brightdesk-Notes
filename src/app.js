@@ -544,6 +544,12 @@ function renderAppManager() {
     const isInstalled = installedApp(item.id);
     const card = document.createElement('article'); card.className = 'app-card';
     const preview = document.createElement('img'); preview.className = 'app-preview'; preview.src = `assets/apps/${item.id}.svg`; preview.alt = `${item.name} example screen`;
+    preview.addEventListener('error', () => {
+      const fallback = window.BrightdeskPlaceholder && window.BrightdeskPlaceholder.createPlaceholder({
+        kind: 'image', size: 'compact', decorative: true, className: 'app-preview'
+      });
+      if (fallback) preview.replaceWith(fallback);
+    }, { once: true });
     const header = document.createElement('div'); header.className = 'app-card-header';
     let icon;
     if (item.id === 'notes') {

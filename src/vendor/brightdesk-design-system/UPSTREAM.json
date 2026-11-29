@@ -1,0 +1,47 @@
+{
+  "schemaVersion": 1,
+  "upstreamRepository": "conz20/Brightdesk-Design-System",
+  "upstreamCommit": "83928a53956d8956ed6cadbeef2cdd519455ed6a",
+  "files": {
+    "placeholder.browser.js": {
+      "upstreamPath": "components/placeholder.browser.js",
+      "gitBlobSha": "f01895769c670d09f362c1c2b5d0438b79f9f8a7"
+    },
+    "placeholder.css": {
+      "upstreamPath": "css/placeholder.css",
+      "gitBlobSha": "e555ab7425d8331d75831594aaa1e7f5bad57103"
+    },
+    "assets/placeholders/image.svg": {
+      "upstreamPath": "assets/placeholders/image.svg",
+      "gitBlobSha": "542da082c9cb4ae4a364d968d116484f11ef578f"
+    },
+    "assets/placeholders/document.svg": {
+      "upstreamPath": "assets/placeholders/document.svg",
+      "gitBlobSha": "43bad8bc66077ebbef3c2b6ab1902731d1c3844b"
+    },
+    "assets/placeholders/spreadsheet.svg": {
+      "upstreamPath": "assets/placeholders/spreadsheet.svg",
+      "gitBlobSha": "d19936d1efa7c4f30d3eb2a4e6fc9c89d558d374"
+    },
+    "assets/placeholders/presentation.svg": {
+      "upstreamPath": "assets/placeholders/presentation.svg",
+      "gitBlobSha": "58da092b0288b49287f83541627a83fb13cd85f7"
+    },
+    "assets/placeholders/avatar.svg": {
+      "upstreamPath": "assets/placeholders/avatar.svg",
+      "gitBlobSha": "2fac176f6598dbdd2bd351a0ba28216b8adac31d"
+    },
+    "assets/placeholders/video.svg": {
+      "upstreamPath": "assets/placeholders/video.svg",
+      "gitBlobSha": "5f589c1ffe04872d7289eff4c6c934bb362fe806"
+    },
+    "assets/placeholders/audio.svg": {
+      "upstreamPath": "assets/placeholders/audio.svg",
+      "gitBlobSha": "09c0d6b161e778a7f63708f885bba9dfad20d04a"
+    },
+    "assets/placeholders/file.svg": {
+      "upstreamPath": "assets/placeholders/file.svg",
+      "gitBlobSha": "6462d023aba9b357b85489b80c56cd993bb9c494"
+    }
+  }
+}
