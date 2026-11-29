@@ -37,7 +37,7 @@ The Windows, macOS and Linux editions use the same approved Brightdesk interface
 | --- | --- |
 | Windows | x64 NSIS installer (.exe) |
 | macOS | Universal disk image (.dmg), package installer (.pkg) and archive (.zip) |
-| Linux | x64 AppImage (.AppImage) and Debian package (.deb) |
+| Linux | x64 AppImage (.AppImage; filename suffix `x86_64`) and Debian package (.deb; filename suffix `amd64`) |
 
 These are configured build targets, not confirmation that a package has passed its native build, installation, upgrade and removal checks. Each operating system must pass its own release verification before its download is described as available.
 
@@ -59,7 +59,7 @@ These are configured build targets, not confirmation that a package has passed i
 | --- | --- |
 | Windows | Windows x64 installer (.exe) |
 | macOS | Universal installer (.dmg), package (.pkg) and archive (.zip) |
-| Linux | x64 AppImage and Debian package (.deb) |
+| Linux | x64 AppImage (filename suffix `x86_64`) and Debian package (.deb; filename suffix `amd64`) |
 
 Installers are built and verified by this repository's release workflow. Publishing a GitHub Release is a separate manual choice and is disabled by default.
 
@@ -144,4 +144,4 @@ Notes tests, release preflight and README freshness run on GitHub-hosted runners
 
 ## Linux installer architecture
 
-The Linux x64 installer build produces AppImage and DEB packages whose filenames use the Electron Builder `x64` architecture label. The installer verifier checks those exact package names before the files can be accepted for a release. This naming convention does not change the package format or the actual x64 target architecture.
+The Linux x64 installer build produces AppImage and DEB packages whose filenames use `x86_64` for AppImage and `amd64` for DEB with the pinned Electron Builder 26.18.0. Both filenames represent the x64 target architecture. The installer verifier checks those exact package names before the files can be accepted for a release. This naming convention does not change the package format or the actual x64 target architecture.
