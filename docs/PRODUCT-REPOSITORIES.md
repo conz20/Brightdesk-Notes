@@ -25,7 +25,7 @@ These are the intended repository names. The Pages repository already exists. Th
 
 ## Prepare the product folders
 
-From a checkout of Brightdesk-suite using Node.js 24.22.3, run:
+From a checkout of Brightdesk-suite using Node.js 24.22.2, run:
 
     npm ci
     npm run repositories:prepare
