@@ -27,6 +27,7 @@ const configs = {
 const genericConfigs = Object.fromEntries((window.BrightdeskAppCatalog || []).filter(item => !['pages','sheets','slides','notes'].includes(item.id)).map(item => [item.id, { title: item.name, heading: item.name, desc: item.description }]));
 const fullCatalog = window.BrightdeskAppCatalog || [];
 const launchAppId = window.brightdesk.launchAppId || null;
+if (launchAppId) document.documentElement.classList.add('is-product-window');
 const catalog = fullCatalog;
 const installableCatalog = catalog.filter(item => item.availability === 'available');
 const state = {
@@ -977,6 +978,27 @@ window.brightdesk.onUpdateState?.(updateState => {
     $('update-message').append(' ', button);
   }
 });
+const productSidebar = document.querySelector('.sidebar');
+const productSidebarToggle = $('sidebar-toggle');
+function setSidebarState(sidebarState) {
+  if (!productSidebar || !productSidebarToggle) return;
+  const compact = sidebarState === 'compact';
+  productSidebar.classList.toggle('is-compact', compact);
+  const label = compact ? 'Expand navigation' : 'Collapse navigation';
+  productSidebarToggle.setAttribute('aria-expanded', String(!compact));
+  productSidebarToggle.setAttribute('aria-label', label);
+  productSidebarToggle.title = label;
+}
+function syncSidebarDensity() {
+  setSidebarState(launchAppId && window.innerWidth <= 1007 ? 'compact' : 'expanded');
+}
+productSidebarToggle?.addEventListener('click', () => {
+  if (!launchAppId) return;
+  setSidebarState(productSidebar.classList.contains('is-compact') ? 'expanded' : 'compact');
+});
+window.addEventListener('resize', syncSidebarDensity);
+syncSidebarDensity();
+
 loadLocal();$('platform').textContent=`Brightdesk desktop · ${window.brightdesk.platform}`;
 (async()=>{
   try {
