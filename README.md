@@ -146,3 +146,7 @@ Brightdesk Notes is a desktop-only product for Windows, macOS and Linux. The des
 ## Local product icon assets
 
 The App Centre and cross-product navigation use the ten original Brightdesk product SVGs bundled in `src/assets/product-icons/`. The local registry in `src/app-icons.js` maps all ten product IDs to their matching icons, including `slides → decks.svg` and `loop → workspace.svg`. The icons are loaded from the installed application; no CDN, remote icon host or network request is used. The assets are included by the existing `src/**/*` desktop packaging rule and are covered by product-icon regression tests.
+
+## Individual product window navigation
+
+When Notes is launched in its own product window, the shared local shell uses a 232 px expanded navigation rail and a 76 px compact rail. The collapse control has an accessible name and updates its expanded state. The six contextual task-navigation panes keep their separate 192 px desktop widths. Long work areas remain vertically reachable inside the fixed-height window, and compact navigation preserves the customer Help link as an icon-only item when the separate Help link is integrated.
