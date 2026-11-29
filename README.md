@@ -141,3 +141,7 @@ The Electron main process validates the configured product ID against the shared
 ## GitHub-only CI
 
 Notes tests, release preflight and README freshness run on GitHub-hosted runners. The installer matrix uses GitHub-hosted Windows, macOS and Linux runners. The owner's MacBook and all personal computers are excluded. No self-hosted runners or paid overages are permitted.
+
+## Linux installer architecture
+
+The Linux x64 installer build produces AppImage and DEB packages whose filenames use the Electron Builder `x64` architecture label. The installer verifier checks those exact package names before the files can be accepted for a release. This naming convention does not change the package format or the actual x64 target architecture.
