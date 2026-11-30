@@ -109,7 +109,7 @@ All repository automation uses GitHub-hosted runners. The product test and READM
 
 A scheduled maintenance validation runs every **Wednesday at 04:41 UTC**. The scheduled run performs the Ubuntu-based test, release-preflight and dependency-audit job only; it does not create desktop installers.
 
-The Windows, macOS and Linux installer matrix remains available through a manual workflow dispatch with `build_installers: true`. Publishing remains a separate opt-in action with `publish_release: true`. This keeps routine checks lighter without removing any operating-system build target or reducing cross-platform release coverage.
+The Windows, macOS and Linux installer matrix remains available through a manual workflow dispatch with `build_installers: true`; this input defaults to `false` so routine validation does not build installers. Publishing is a separate opt-in action: `publish_release: true` is accepted only on `main` when dispatched by the repository owner, and its input defaults to `false`. This keeps routine checks lighter without removing any operating-system build target or reducing cross-platform release coverage.
 
 ## Documentation freshness
 
