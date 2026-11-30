@@ -22,6 +22,13 @@ test('Notes validation workflows use hosted runners and immutable action pins', 
   assert.match(installer, /runs-on: ubuntu-latest/);
   assert.match(readmeWorkflow, /runs-on: ubuntu-latest/);
   assert.match(readmeWorkflow, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/);
+  assert.equal((installer.match(/actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1/g) || []).length, 2);
+  assert.equal((installer.match(/actions\/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1/g) || []).length, 2);
+  assert.match(installer, /actions\/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9/);
+  assert.match(installer, /actions\/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333/);
+  assert.match(installer, /softprops\/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3/);
+  assert.doesNotMatch(installer, /actions\/(?:checkout|setup-node|upload-artifact|download-artifact)@v?4/);
+
 });
 
 test('Notes keeps the required Node.js runtime pinned to 24.22.2', () => {
