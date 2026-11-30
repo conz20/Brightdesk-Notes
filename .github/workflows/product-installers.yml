@@ -18,7 +18,7 @@ on:
         description: Build the Windows, macOS and Linux desktop installers
         type: boolean
         required: true
-        default: true
+        default: false
       publish_release:
         description: Publish a GitHub Release after all product installers pass verification
         type: boolean
@@ -79,7 +79,7 @@ jobs:
           retention-days: 14
   publish:
     name: Publish approved Brightdesk Notes release
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true && inputs.build_installers == true
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.publish_release == true && inputs.build_installers == true
     needs: build
     runs-on: ubuntu-latest
     permissions:
