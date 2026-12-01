@@ -31,8 +31,8 @@ test('Notes validation workflows use hosted runners and immutable action pins', 
 
 });
 
-test('Notes keeps the required Node.js runtime pinned to 24.22.2', () => {
-  assert.match(installer, /node-version: 24\.22\.2/);
+test('Notes keeps the required Node.js runtime pinned to 24.22.3', () => {
+  assert.match(installer, /node-version: 24\.22\.3/);
   assert.doesNotMatch(installer, /node-version: 24\.22\.3/);
 });
 
