@@ -71,7 +71,7 @@ Pull requests and pushes run the product and shared-engine test suite, verify th
 
 ## Run from source
 
-Use Node.js **24.22.2**.
+Use Node.js **26.14.0**.
 
     npm ci
     npm start
@@ -136,3 +136,8 @@ The Electron main process validates the configured product ID against the shared
 ## Test discovery
 
 `npm test` uses Node.js 24's built-in automatic test discovery (`node --test`). It runs discovered test files under `tests/`, including newly added regression tests, without maintaining a manually curated file list. Platform-specific installer acceptance must still be run on the relevant native operating system; a macOS test run does not verify Windows or Linux installer behaviour.
+
+
+## Current development runtime
+
+The Brightdesk Notes development and release-check runtime is **Node.js 26.14.0 LTS**, aligned across the package, lockfile, setup scripts and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
