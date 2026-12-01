@@ -150,3 +150,8 @@ The App Centre and cross-product navigation use the ten original Brightdesk prod
 ## Individual product window navigation
 
 When Notes is launched in its own product window, the shared local shell uses a 232 px expanded navigation rail and a 76 px compact rail. The collapse control has an accessible name and updates its expanded state. The six contextual task-navigation panes keep their separate 192 px desktop widths. Long work areas remain vertically reachable inside the fixed-height window, and compact navigation preserves the customer Help link as an icon-only item when the separate Help link is integrated.
+
+
+## Dependency security
+
+The dependency lock uses patched releases for current transitive security advisories: `cross-spawn 7.1.0`, `fast-xml-parser 5.12.1` and `uuid 11.1.1`. Version-scoped `minimatch 11.0.10` overrides apply only to affected 9.x and 10.x dependency ranges; older 3.x and 5.x copies remain for unaffected consumers. Installer builds and release publication remain opt-in and disabled by default.
