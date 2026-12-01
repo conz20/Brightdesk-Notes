@@ -37,7 +37,7 @@ The Windows, macOS and Linux editions use the same approved Brightdesk interface
 | --- | --- |
 | Windows | x64 NSIS installer (.exe) |
 | macOS | Universal disk image (.dmg), package installer (.pkg) and archive (.zip) |
-| Linux | x64 AppImage (.AppImage) and Debian package (.deb) |
+| Linux | x64 AppImage (.AppImage; filename suffix `x86_64`) and Debian package (.deb; filename suffix `amd64`) |
 
 These are configured build targets, not confirmation that a package has passed its native build, installation, upgrade and removal checks. Each operating system must pass its own release verification before its download is described as available.
 
@@ -59,7 +59,7 @@ These are configured build targets, not confirmation that a package has passed i
 | --- | --- |
 | Windows | Windows x64 installer (.exe) |
 | macOS | Universal installer (.dmg), package (.pkg) and archive (.zip) |
-| Linux | x64 AppImage and Debian package (.deb) |
+| Linux | x64 AppImage (filename suffix `x86_64`) and Debian package (.deb; filename suffix `amd64`) |
 
 Installers are built and verified by this repository's release workflow. Publishing a GitHub Release is a separate manual choice and is disabled by default.
 
