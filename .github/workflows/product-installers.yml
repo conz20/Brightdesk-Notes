@@ -2,10 +2,16 @@ name: Build Brightdesk Notes desktop installers
 on:
   pull_request:
     branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.mdx'
   push:
     branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.mdx'
   schedule:
-    - cron: '17 4 * * *'
+    - cron: '41 4 * * 3'
   workflow_dispatch:
     inputs:
       build_installers:
@@ -29,13 +35,12 @@ permissions:
 jobs:
   test:
     name: Test Brightdesk Notes
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS, ARM64, brightdesk-product-ci]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24.22.2
-          cache: npm
       - run: npm run lock:verify
       - run: npm ci --no-audit --no-fund
       - run: npm run verify:licenses

@@ -15,7 +15,6 @@ contextBridge.exposeInMainWorld('brightdesk', {
   normalizeEmbedding: (values) => ipcRenderer.invoke('native:normalize-embedding', values),
   cosineSimilarity: (left, right) => ipcRenderer.invoke('native:cosine-similarity', left, right),
   rankEmbeddings: (query, candidates, limit) => ipcRenderer.invoke('native:rank-embeddings', query, candidates, limit),
-  downloadStandaloneApp: (appId) => ipcRenderer.invoke('downloads:standalone-app', appId),
   openFile: () => ipcRenderer.invoke('file:open'),
   exportFile: (payload) => ipcRenderer.invoke('file:export', payload),
   saveProject: (project) => ipcRenderer.invoke('project:save', project),
@@ -30,6 +29,5 @@ contextBridge.exposeInMainWorld('brightdesk', {
   setProofingLanguage: (code) => ipcRenderer.invoke('languages:set-proofing', code),
   listDictionaries: () => ipcRenderer.invoke('dictionaries:list'),
   listDictionaryCatalogue: () => ipcRenderer.invoke('dictionaries:catalog'),
-  installCatalogueDictionary: (id) => ipcRenderer.invoke('dictionaries:install-catalog', id),
   checkSpelling: (payload) => ipcRenderer.invoke('dictionaries:check', payload)
 });
