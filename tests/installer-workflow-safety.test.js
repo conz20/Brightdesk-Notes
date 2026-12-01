@@ -31,10 +31,10 @@ test('Notes validation workflows use hosted runners and immutable action pins', 
 
 });
 
-test('Notes keeps the required Node.js runtime pinned to 24.22.3', () => {
-  assert.match(installer, /node-version: 24\.22\.3/);
-  assert.doesNotMatch(installer, /node-version: 24\.22\.3/);
-});
+test('Notes test and opt-in installer jobs both use the required Node.js 24.22.3 runtime', () => {
+  assert.equal((installer.match(/node-version: 24\\.22\\.3/g) || []).length, 2);
+  assert.doesNotMatch(installer, /node-version: 24\\.22\\.2/);
+});;
 
 test('installer builds are opt-in and disabled by default', () => {
   assert.match(installer, /build_installers:[\s\S]*?default: false/);
