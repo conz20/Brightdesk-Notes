@@ -20,12 +20,33 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
   const lockedRoot = lock.packages && lock.packages[''];
+  const packages = lock.packages || {};
+
   assert.equal(manifest.engines.node, '26.14.0');
-  assert.equal(manifest.devDependencies.electron, '45.2.1');
-  assert.equal(manifest.devDependencies['electron-builder'], '26.18.0');
+  assert.equal(manifest.devDependencies.electron, '45.5.0');
+  assert.equal(manifest.devDependencies['electron-builder'], '26.18.1');
+  assert.equal(manifest.dependencies['fast-xml-parser'], '5.12.1');
+  assert.equal(manifest.dependencies.mammoth, '1.13.0');
+  assert.equal(manifest.overrides['cross-spawn'], '7.1.2');
+  assert.equal(manifest.overrides.exceljs.uuid, '11.1.1');
+  assert.equal(manifest.overrides['minimatch@^10.2.5'], '11.0.10');
+  assert.equal(manifest.overrides['minimatch@^9.0.3'], '11.0.10');
+  assert.equal(manifest.overrides.tar, '8.0.4');
+
   assert.ok(lockedRoot, 'package-lock.json must contain its root package record');
+  assert.equal(lockedRoot.engines.node, manifest.engines.node);
   assert.equal(lockedRoot.devDependencies.electron, manifest.devDependencies.electron);
   assert.equal(lockedRoot.devDependencies['electron-builder'], manifest.devDependencies['electron-builder']);
+  assert.equal(packages['node_modules/electron'].version, '45.5.0');
+  assert.equal(packages['node_modules/electron-builder'].version, '26.18.1');
+  assert.equal(packages['node_modules/cross-spawn'].version, '7.1.2');
+  assert.equal(packages['node_modules/fast-xml-parser'].version, '5.12.1');
+  assert.equal(packages['node_modules/minimatch'].version, '11.0.10');
+  assert.equal(packages['node_modules/uuid'].version, '11.1.1');
+  assert.equal(packages['node_modules/tar'].version, '8.0.4');
+  assert.equal(packages['node_modules/mammoth'].version, '1.13.0');
+  assert.equal(packages['node_modules/builder-util-runtime'].version, '9.7.1');
+  assert.equal(packages['node_modules/electron-updater/node_modules/builder-util-runtime'].version, '9.7.0');
 
   const workflowDir = path.join(root, '.github', 'workflows');
   const workflows = fs.readdirSync(workflowDir)
@@ -34,6 +55,6 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   assert.ok(workflows.some(source => /node-version:\s*['"]?26\.14\.0/.test(source)), 'CI must use Node.js 26.14.0');
 
   if (hasRustManifest(root)) {
-    assert.ok(workflows.some(source => /toolchain:\s*1\.99\.1/.test(source)), 'Rust projects must use Rust 1.99.1');
+    assert.ok(workflows.some(source => /toolchain:\s*1\.100\.1/.test(source)), 'Rust projects must use Rust 1.100.1');
   }
 });
