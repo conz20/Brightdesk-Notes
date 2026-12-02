@@ -23,8 +23,8 @@ test('Node.js 26.13.1 remains the single exact Brightdesk runtime', () => {
   const auditWorkflow = fs.existsSync(path.join(root, '.github', 'workflows', 'security-audit.yml'))
     ? '.github/workflows/security-audit.yml'
     : productWorkflow;
-  assert.match(read(buildWorkflow), /node-version: 26\.13\.1/);
-  assert.match(read(auditWorkflow), /node-version: 26\.13\.1/);
+  assert.match(read(buildWorkflow), /node-version:\s*['\"]?26\.13\.1/);
+  assert.match(read(auditWorkflow), /node-version:\s*['\"]?26\.13\.1/);
   assert.match(read('AGENTS.md'), /exactly Node\.js \*\*26\.13\.1 LTS\*\*/);
   assert.match(read('PROJECT_MEMORY.md'), /standing project requirement/);
 });
