@@ -9,10 +9,10 @@
   },
   "license": "MIT",
   "engines": {
-    "node": "26.13.1"
+    "node": "26.14.0"
   },
   "scripts": {
-    "check:node": "node scripts/check-node24.js",
+    "check:node": "node scripts/check-node26.js",
     "start": "electron .",
     "test": "node --test",
     "dist": "npm run verify:licenses && electron-builder --publish never",
@@ -83,18 +83,18 @@
     "verify:product:linux": "node scripts/verify-standalone-apps.js linux release/apps notes"
   },
   "dependencies": {
-    "docx": "9.16.2",
-    "electron-updater": "6.8.12",
+    "docx": "9.15.1",
+    "electron-updater": "6.8.11",
     "exceljs": "4.4.0",
-    "fast-xml-parser": "5.12.1",
+    "fast-xml-parser": "5.11.2",
     "jszip": "3.10.2",
-    "mammoth": "1.13.0",
+    "mammoth": "1.12.2",
     "nspell": "2.1.5",
     "pptxgenjs": "4.0.1"
   },
   "devDependencies": {
-    "electron": "45.5.0",
-    "electron-builder": "26.18.1"
+    "electron": "45.2.1",
+    "electron-builder": "26.18.0"
   },
   "overrides": {
     "pptxgenjs": {
