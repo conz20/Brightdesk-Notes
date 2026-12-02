@@ -71,7 +71,7 @@ test('exact Node.js 26.13.1 runtime is required for release preflight', () => {
   const root = path.resolve(__dirname, '..');
   const result = runPreflight({ rootDir: root, nodeVersion: '24.22.1', platform: 'linux' });
   assert.equal(result.ready, false);
-  assert.ok(result.blockers.some(item => item.name === 'Node.js version' && /26\.14\.0/.test(item.detail)));
+  assert.ok(result.blockers.some(item => item.name === 'Node.js version' && /26\.13\.1/.test(item.detail)));
 });
 
 test('lockfile verifier rejects a missing or mismatched lockfile', () => {
