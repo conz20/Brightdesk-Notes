@@ -71,7 +71,7 @@ Pull requests and pushes run the product and shared-engine test suite, verify th
 
 ## Run from source
 
-Use Node.js **26.13.1**.
+Use Node.js **26.14.0**.
 
     npm ci
     npm start
@@ -140,4 +140,4 @@ The Electron main process validates the configured product ID against the shared
 
 ## Current development runtime
 
-The Brightdesk Notes development and release-check runtime is **Node.js 26.13.1 LTS**, aligned across the package, lockfile, setup scripts and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
+The Brightdesk Notes development and release-check runtime is **Node.js 26.14.0 LTS**, aligned across the package, lockfile, setup scripts and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
