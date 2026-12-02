@@ -67,7 +67,7 @@ The complete ten-product desktop suite remains available from [Brightdesk-suite]
 
 ## Quality and security
 
-Pull requests and pushes run the product and shared-engine test suite, verify the dependency lock and third-party licences, check release preflight and block high-severity dependency vulnerabilities. The same checks repeat daily. Dependabot checks npm packages and GitHub Actions weekly.
+Pull requests and pushes run the product and shared-engine test suite, verify the dependency lock and third-party licences, check release preflight and block high-severity dependency vulnerabilities. The same checks repeat weekly on Wednesday at 04:41 UTC. Dependabot checks npm packages and GitHub Actions weekly.
 
 ## Run from source
 
