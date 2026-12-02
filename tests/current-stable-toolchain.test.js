@@ -34,6 +34,6 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   assert.ok(workflows.some(source => /node-version:\s*['"]?26\.14\.0/.test(source)), 'CI must use Node.js 26.14.0');
 
   if (hasRustManifest(root)) {
-    assert.ok(workflows.some(source => /toolchain:\s*1\.100\.1/.test(source)), 'Rust projects must use Rust 1.99.1');
+    assert.ok(workflows.some(source => /toolchain:\s*1\.99\.1/.test(source)), 'Rust projects must use Rust 1.99.1');
   }
 });
