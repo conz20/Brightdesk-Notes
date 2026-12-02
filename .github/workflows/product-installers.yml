@@ -7,60 +7,47 @@ on:
       - '**/*.mdx'
   push:
     branches: [main]
+    tags: ['v*']
     paths-ignore:
       - '**/*.md'
       - '**/*.mdx'
   schedule:
     - cron: '41 4 * * 3'
-  workflow_dispatch:
-    inputs:
-      build_installers:
-        description: Build the Windows, macOS and Linux desktop installers
-        type: boolean
-        required: true
-        default: true
-      publish_release:
-        description: Publish a GitHub Release after all product installers pass verification
-        type: boolean
-        required: true
-        default: false
-      release_tag:
-        description: Release tag
-        type: string
-        required: true
-        default: v0.1.0
 permissions:
   contents: read
-  actions: read
+
 jobs:
   test:
     name: Test Brightdesk Notes
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))) || github.event_name == 'schedule'
     runs-on: [self-hosted, macOS, ARM64, brightdesk-product-ci]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24.22.2
+          cache: npm
       - run: npm run lock:verify
       - run: npm ci --no-audit --no-fund
       - run: npm run verify:licenses
       - run: npm test
       - run: npm run release:preflight
       - run: npm audit --audit-level=high
+
   build:
     name: Build ${{ matrix.platform }} desktop installer
-    if: github.event_name == 'workflow_dispatch' && inputs.build_installers == true
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) || (github.event_name == 'push' && github.ref == 'refs/heads/main')
     needs: test
     strategy:
       fail-fast: false
       matrix:
         include:
           - platform: win
-            runner: windows-latest
+            runner: ["self-hosted", "Windows", "X64"]
           - platform: mac
-            runner: macos-latest
+            runner: ["self-hosted", "macOS", "ARM64"]
           - platform: linux
-            runner: ubuntu-latest
+            runner: ["self-hosted", "Linux", "X64"]
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -71,28 +58,86 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run dist:product:${{ matrix.platform }}
       - run: npm run verify:product:${{ matrix.platform }}
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: Brightdesk-Notes-${{ matrix.platform }}
-          path: release/apps/notes/**
-          if-no-files-found: error
-          retention-days: 14
-  publish:
-    name: Publish approved Brightdesk Notes release
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true && inputs.build_installers == true
-    needs: build
-    runs-on: ubuntu-latest
+
+  prepare-release:
+    name: Prepare unpublished Brightdesk Notes release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: [self-hosted, macOS, ARM64, brightdesk-product-ci]
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          pattern: Brightdesk-Notes-*
-          path: release
-          merge-multiple: true
-      - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+          node-version: 24.22.2
+      - name: Require the exact package version tag
+        shell: bash
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          EXPECTED_TAG="v$VERSION"
+          if [ "$GITHUB_REF_NAME" != "$EXPECTED_TAG" ]; then
+            echo "Refusing release: expected $EXPECTED_TAG, received $GITHUB_REF_NAME."
+            exit 1
+          fi
+      - name: Create the unpublished release
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
-          tag_name: ${{ inputs.release_tag }}
-          name: Brightdesk Notes ${{ inputs.release_tag }}
+          tag_name: ${{ github.ref_name }}
+          name: Brightdesk Notes ${{ github.ref_name }}
+          target_commitish: ${{ github.sha }}
+          draft: true
           generate_release_notes: true
-          files: release/**
+
+  release-assets:
+    name: Build and attach ${{ matrix.platform }} release assets
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [test, prepare-release]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: win
+            runner: ["self-hosted", "Windows", "X64"]
+          - platform: mac
+            runner: ["self-hosted", "macOS", "ARM64"]
+          - platform: linux
+            runner: ["self-hosted", "Linux", "X64"]
+    runs-on: ${{ matrix.runner }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24.22.2
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run dist:product:${{ matrix.platform }}
+      - run: npm run verify:product:${{ matrix.platform }}
+      - name: Attach verified installer files to the unpublished release
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Brightdesk Notes ${{ github.ref_name }}
+          draft: true
+          files: |
+            release/apps/notes/**
+          fail_on_unmatched_files: true
+          overwrite_files: true
+
+  publish-release:
+    name: Publish verified Brightdesk Notes release
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: release-assets
+    runs-on: [self-hosted, macOS, ARM64, brightdesk-product-ci]
+    permissions:
+      contents: write
+    steps:
+      - name: Publish after all three platform builds and uploads pass
+        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Brightdesk Notes ${{ github.ref_name }}
+          draft: false
+          generate_release_notes: true
