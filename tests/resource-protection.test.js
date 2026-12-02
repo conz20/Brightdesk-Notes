@@ -60,7 +60,7 @@ test('release workflow has working install and release permissions', () => {
   const suiteWorkflowPath = path.join(root, '.github', 'workflows', 'build-release.yml');
   if (fs.existsSync(suiteWorkflowPath)) {
     const workflow = fs.readFileSync(suiteWorkflowPath, 'utf8');
-    assert.match(workflow, /node-version: 26\.14\.0/);
+    assert.match(workflow, /node-version: 26\.13\.1/);
     assert.match(workflow, /run: npm ci/);
     assert.match(workflow, /npm run verify:licenses/);
     assert.match(workflow, /npm run release:preflight/);
@@ -86,7 +86,7 @@ test('release workflow has working install and release permissions', () => {
   }
 
   const workflow = read('.github/workflows/product-installers.yml');
-  assert.match(workflow, /node-version: 26\.14\.0/);
+  assert.match(workflow, /node-version: 26\.13\.1/);
   assert.match(workflow, /npm ci --no-audit --no-fund/);
   assert.match(workflow, /npm run verify:licenses/);
   assert.match(workflow, /npm run release:preflight/);
