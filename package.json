@@ -83,8 +83,8 @@
     "verify:product:linux": "node scripts/verify-standalone-apps.js linux release/apps notes"
   },
   "dependencies": {
-    "docx": "9.15.1",
-    "electron-updater": "6.8.11",
+    "docx": "9.16.2",
+    "electron-updater": "6.8.12",
     "exceljs": "4.4.0",
     "fast-xml-parser": "5.12.1",
     "jszip": "3.10.2",
