@@ -1,4 +1,4 @@
-FROM node:24.22.2-bookworm
+FROM node:26.13.1-bookworm
 
 WORKDIR /workspaces/brightdesk-suite
 
