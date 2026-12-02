@@ -41,11 +41,20 @@ test('generated customer copy uses approved product wording', () => {
       workflow.split('\n')[0],
       'name: Build ' + product.name + ' desktop installers'
     );
-    assert.match(workflow, /build_installers:[\s\S]*?default: true/);
+    assert.match(workflow, /build_installers:[\s\S]*?default: false/);
     assert.match(workflow, /publish_release:[\s\S]*?default: false/);
     assert.match(workflow, /needs: test/);
     assert.match(workflow, /needs: build/);
-    assert.ok(workflow.includes("cron: '17 4 * * *'"));
+    assert.ok(workflow.includes("cron: '41 4 * * 3'"));
+    assert.match(workflow, /cancel-in-progress: \$\{\{ github\.event_name != 'workflow_dispatch' \}\}/);
+    assert.match(workflow, /github\.ref == 'refs\/heads\/main'.*github\.actor == github\.repository_owner/);
+    assert.match(workflow, /actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions\/checkout v7\.0\.1/);
+    assert.match(workflow, /actions\/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # actions\/setup-node v7\.2\.0/);
+    assert.match(workflow, /actions\/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions\/upload-artifact v7\.0\.2/);
+    assert.match(workflow, /actions\/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # actions\/download-artifact v8\.0\.2/);
+    assert.match(workflow, /softprops\/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # softprops\/action-gh-release v3\.0\.5/);
+    assert.doesNotMatch(workflow, /uses:\s*(?:actions\/(?:checkout|setup-node|upload-artifact|download-artifact)|softprops\/action-gh-release)@v\d+/);
+    assert.match(workflow, /persist-credentials: false/);
     assert.match(workflow, /npm run lock:verify/);
     assert.match(workflow, /npm run verify:licenses/);
     assert.match(workflow, /npm test/);
@@ -94,7 +103,7 @@ test('product repository generation creates ten locked product folders with orig
       assert.ok(readme.includes(product.name));
       assert.ok(readme.includes('assets/brightdesk-product.svg'));
       assert.doesNotMatch(readme, /\b(?:standalone|apps?)\b/i);
-      assert.match(readme, /same checks repeat daily/i);
+      assert.match(readme, /same checks repeat weekly on Wednesday at 04:41 UTC/i);
       assert.match(readme, /Dependabot checks npm packages and GitHub Actions weekly/i);
       assert.match(readme, /Publishing a GitHub Release is a separate manual choice/);
       assert.doesNotMatch(metadata, /\b(?:standalone|apps?)\b/i);
