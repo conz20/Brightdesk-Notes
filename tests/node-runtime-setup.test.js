@@ -8,11 +8,11 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 
-test('Node.js 24.22.2 remains the single exact Brightdesk runtime', () => {
+test('Node.js 26.14.0 remains the single exact Brightdesk runtime', () => {
   const manifest = JSON.parse(read('package.json'));
-  assert.equal(manifest.engines.node, '24.22.2');
-  assert.equal(read('.nvmrc').trim(), '24.22.2');
-  assert.equal(read('.node-version').trim(), '24.22.2');
+  assert.equal(manifest.engines.node, '26.14.0');
+  assert.equal(read('.nvmrc').trim(), '26.14.0');
+  assert.equal(read('.node-version').trim(), '26.14.0');
   assert.match(read('.npmrc'), /engine-strict=true/);
   assert.match(read('.devcontainer/Dockerfile'), /^FROM node:24\.22\.2-bookworm/m);
   assert.match(read('.devcontainer/devcontainer.json'), /npm run setup:dev/);
