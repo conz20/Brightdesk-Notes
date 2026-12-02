@@ -9,7 +9,7 @@
   },
   "license": "MIT",
   "engines": {
-    "node": "24.22.2"
+    "node": "26.14.0"
   },
   "scripts": {
     "check:node": "node scripts/check-node24.js",
@@ -93,13 +93,14 @@
     "pptxgenjs": "4.0.1"
   },
   "devDependencies": {
-    "electron": "45.2.1",
-    "electron-builder": "26.18.0"
+    "electron": "45.5.0",
+    "electron-builder": "26.18.1"
   },
   "overrides": {
     "pptxgenjs": {
       "image-size": "2.0.4"
-    }
+    },
+    "tar": "8.0.4"
   },
   "build": {
     "appId": "org.brightdesk.notes",
