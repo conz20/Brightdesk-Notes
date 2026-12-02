@@ -33,7 +33,7 @@ test('daily quality workflow checks the integrated suite without publishing a re
   const workflow = read('.github/workflows/continuous-quality.yml');
   assert.ok(workflow.includes("cron: '15 4 * * *'"));
   assert.ok(workflow.includes("if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository"));
-  assert.ok(workflow.includes('node-version: 26.13.1'));
+  assert.ok(workflow.includes('node-version: 26.14.0'));
   assert.match(workflow, /npm run lock:prepare/);
   assert.match(workflow, /npm run lock:verify/);
   assert.match(workflow, /npm ci --no-audit --no-fund/);
@@ -145,9 +145,9 @@ test('platform installer folders are assembled locally with dependency lock meta
 });
 test('Node.js runtime is pinned consistently to the current 24 LTS patch', () => {
   const manifest = JSON.parse(read('package.json'));
-  assert.equal(manifest.engines.node, '26.13.1');
-  assert.equal(read('.nvmrc').trim(), '26.13.1');
-  assert.equal(read('.node-version').trim(), '26.13.1');
+  assert.equal(manifest.engines.node, '26.14.0');
+  assert.equal(read('.nvmrc').trim(), '26.14.0');
+  assert.equal(read('.node-version').trim(), '26.14.0');
   assert.match(read('.devcontainer/Dockerfile'), /^FROM node:26\.14\.0-bookworm/m);
   assert.match(read('.github/workflows/build-release.yml'), /node-version: 26\.14\.0/);
   assert.match(read('.github/workflows/security-audit.yml'), /node-version: 26\.14\.0/);
