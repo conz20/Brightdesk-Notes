@@ -111,11 +111,12 @@ The Windows, macOS and Linux installer matrix remains available through a manual
 
 ## Desktop installer workflow
 
-The repository contains a product-specific installer workflow for Brightdesk Notes. It is configured to run the quality checks on GitHub-hosted Ubuntu. Full desktop installer builds run only after an explicit request, on GitHub-hosted Windows, macOS and Linux runners, and cover the configured Windows, macOS and Linux installer formats.
+The repository has a separate, owner-requested installer workflow for Brightdesk Notes. The normal product quality workflow remains responsible for pull-request and main-branch quality checks. The installer workflow runs only when explicitly started from GitHub Actions; it first runs its quality checks on GitHub-hosted Ubuntu, then can build on GitHub-hosted Windows, macOS and Linux runners when the build option is selected.
 
-Build files are retained as GitHub Actions artifacts for review. They are not automatically published as customer downloads. Release publishing is restricted to a separate owner-approved workflow run from the `main` branch after the platform builds and installer verification pass.
+Installer files are retained as GitHub Actions artifacts for review. They are not automatically published as customer downloads. Publishing is a separate owner-only action, restricted to an explicit approval from the `main` branch after all platform builds and verification checks pass.
 
-See [the desktop installer guide](docs/DESKTOP-INSTALLERS.md) for product-specific build and verification commands. The existence of build configuration or workflow files is not evidence that installers have already been built, installed, upgraded or removed successfully.
+See [the desktop installer guide](docs/DESKTOP-INSTALLERS.md) for product-specific build and verification commands. Build configuration does not prove that installers have already been built, installed, upgraded or removed successfully. The workflow does not request a self-hosted runner or personal computer.
+
 
 ## Documentation freshness
 
