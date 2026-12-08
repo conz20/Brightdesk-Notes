@@ -1,4 +1,5 @@
 name: Build Brightdesk Notes desktop installers
+
 on:
   pull_request:
     branches: [main]
@@ -18,39 +19,59 @@ on:
         description: Build the Windows, macOS and Linux desktop installers
         type: boolean
         required: true
-        default: true
+        default: false
       publish_release:
         description: Publish a GitHub Release after all product installers pass verification
         type: boolean
         required: true
         default: false
       release_tag:
-        description: Release tag
+        description: Approved release tag
         type: string
         required: true
         default: v0.1.0
+
 permissions:
   contents: read
-  actions: read
+
+concurrency:
+  group: brightdesk-notes-installers-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
 jobs:
   test:
     name: Test Brightdesk Notes
-    runs-on: [self-hosted, macOS, ARM64, brightdesk-product-ci]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 24.22.2
-      - run: npm run lock:verify
-      - run: npm ci --no-audit --no-fund
-      - run: npm run verify:licenses
-      - run: npm test
-      - run: npm run release:preflight
-      - run: npm audit --audit-level=high
+          persist-credentials: false
+      - name: Set up the repository-pinned Node.js runtime
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Verify the runtime and lockfile
+        run: |
+          npm run check:node
+          npm run lock:verify
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Verify licences and run product tests
+        run: |
+          npm run verify:licenses
+          npm test
+          npm run release:preflight
+      - name: Check for high or critical dependency advisories
+        run: npm audit --audit-level=high
+
   build:
     name: Build ${{ matrix.platform }} desktop installer
     if: github.event_name == 'workflow_dispatch' && inputs.build_installers == true
     needs: test
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -63,34 +84,50 @@ jobs:
             runner: ubuntu-latest
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 24.22.2
+          persist-credentials: false
+      - name: Set up the repository-pinned Node.js runtime
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
           cache: npm
-      - run: npm ci --no-audit --no-fund
-      - run: npm run dist:product:${{ matrix.platform }}
-      - run: npm run verify:product:${{ matrix.platform }}
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build the Notes installer
+        run: npm run dist:product:${{ matrix.platform }}
+      - name: Verify the Notes installer
+        run: npm run verify:product:${{ matrix.platform }}
+      - name: Upload verified installer files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Brightdesk-Notes-${{ matrix.platform }}
           path: release/apps/notes/**
           if-no-files-found: error
           retention-days: 14
+
   publish:
     name: Publish approved Brightdesk Notes release
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true && inputs.build_installers == true
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == github.repository_owner &&
+      inputs.build_installers == true &&
+      inputs.publish_release == true
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+      - name: Download all three verified platform artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: Brightdesk-Notes-*
           path: release
           merge-multiple: true
-      - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
+      - name: Publish the owner-approved release
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ inputs.release_tag }}
           name: Brightdesk Notes ${{ inputs.release_tag }}
