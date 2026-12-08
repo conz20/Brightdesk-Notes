@@ -111,7 +111,7 @@ The Windows, macOS and Linux installer matrix remains available through a manual
 
 ## Desktop installer workflow
 
-The repository contains a product-specific installer workflow for Brightdesk Notes. It runs the quality checks on GitHub-hosted Ubuntu. Full desktop installer builds run only after an explicit request, on GitHub-hosted Windows, macOS and Linux runners, and cover the configured Windows, macOS and Linux installer formats.
+The repository contains a product-specific installer workflow for Brightdesk Notes. It is configured to run the quality checks on GitHub-hosted Ubuntu. Full desktop installer builds run only after an explicit request, on GitHub-hosted Windows, macOS and Linux runners, and cover the configured Windows, macOS and Linux installer formats.
 
 Build files are retained as GitHub Actions artifacts for review. They are not automatically published as customer downloads. Release publishing is restricted to a separate owner-approved workflow run from the `main` branch after the platform builds and installer verification pass.
 
