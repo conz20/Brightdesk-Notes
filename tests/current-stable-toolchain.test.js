@@ -29,6 +29,8 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   assert.equal(manifest.dependencies.mammoth, '1.13.0');
   assert.equal(manifest.overrides['cross-spawn'], '7.1.2');
   assert.equal(manifest.overrides.exceljs.uuid, '11.1.1');
+  assert.equal(manifest.overrides['builder-util-runtime'], '9.7.1');
+  assert.equal(manifest.overrides.exceljs.unzipper, '0.12.5');
   assert.equal(manifest.overrides['minimatch@^10.2.5'], '11.0.10');
   assert.equal(manifest.overrides['minimatch@^9.0.3'], '11.0.10');
   assert.equal(manifest.overrides.tar, '8.0.4');
@@ -46,7 +48,10 @@ test('package manifest, dependency lock and CI use current stable Brightdesk too
   assert.equal(packages['node_modules/tar'].version, '8.0.4');
   assert.equal(packages['node_modules/mammoth'].version, '1.13.0');
   assert.equal(packages['node_modules/builder-util-runtime'].version, '9.7.1');
-  assert.equal(packages['node_modules/electron-updater/node_modules/builder-util-runtime'].version, '9.7.0');
+  assert.equal(packages['node_modules/electron-updater/node_modules/builder-util-runtime'], undefined);
+  assert.equal(packages['node_modules/exceljs/node_modules/unzipper'].version, '0.12.5');
+  assert.equal(packages['node_modules/exceljs/node_modules/unzipper/node_modules/bluebird'].version, '3.7.2');
+  assert.equal(packages['node_modules/exceljs/node_modules/unzipper/node_modules/fs-extra'].version, '11.3.1');
 
   const workflowDir = path.join(root, '.github', 'workflows');
   const workflows = fs.readdirSync(workflowDir)

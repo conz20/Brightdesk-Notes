@@ -33,7 +33,6 @@ on:
 
 permissions:
   contents: read
-  actions: read
 
 concurrency:
   group: brightdesk-notes-installers-${{ github.ref }}-${{ github.event_name }}
@@ -76,7 +75,11 @@ jobs:
 
   build:
     name: Build ${{ matrix.platform }} desktop installer
-    if: github.event_name == 'workflow_dispatch' && inputs.build_installers == true
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.actor == github.repository_owner &&
+      github.ref == 'refs/heads/main' &&
+      inputs.build_installers == true
     needs: test
     timeout-minutes: 90
     strategy:

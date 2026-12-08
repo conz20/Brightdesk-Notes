@@ -138,6 +138,10 @@ The Electron main process validates the configured product ID against the shared
 `npm test` uses Node.js 26's built-in automatic test discovery (`node --test`). It runs discovered test files under `tests/`, including newly added regression tests, without maintaining a manually curated file list. Platform-specific installer acceptance must still be run on the relevant native operating system; a macOS test run does not verify Windows or Linux installer behaviour.
 
 
+## Dependency security
+
+ExcelJS workbook support uses the patched `unzipper` **0.12.5** release. The lockfile regression test checks the production dependency tree. The current Electron updater runtime is also pinned to `builder-util-runtime` **9.7.1**; CI verifies these resolved versions and runs the high-severity dependency audit.
+
 ## Current development runtime
 
 The Brightdesk Notes development and release-check runtime is **Node.js 26.14.0 LTS**, aligned across the package, lockfile, setup scripts and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
