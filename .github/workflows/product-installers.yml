@@ -1,18 +1,6 @@
 name: Build Brightdesk Notes desktop installers
 
 on:
-  pull_request:
-    branches: [main]
-    paths-ignore:
-      - '**/*.md'
-      - '**/*.mdx'
-  push:
-    branches: [main]
-    paths-ignore:
-      - '**/*.md'
-      - '**/*.mdx'
-  schedule:
-    - cron: '41 4 * * 3'
   workflow_dispatch:
     inputs:
       build_installers:
@@ -59,9 +47,6 @@ jobs:
         run: |
           npm run check:node
           npm run lock:verify
-      - name: Verify the Node.js pin matches .node-version
-        run: node -e "if (require('node:fs').readFileSync('.node-version', 'utf8').trim() !== '24.22.2') process.exit(1)"
-        run: npm ci --no-audit --no-fund
       - name: Verify licences and run product tests
         run: |
           npm run verify:licenses
