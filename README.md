@@ -109,6 +109,14 @@ A scheduled maintenance validation runs every **Wednesday at 04:41 UTC**. The sc
 
 The Windows, macOS and Linux installer matrix remains available through a manual workflow dispatch with `build_installers: true`. Publishing remains a separate opt-in action with `publish_release: true`. This keeps routine checks lighter without removing any operating-system build target or reducing cross-platform release coverage.
 
+## Desktop installer workflow
+
+The repository contains a product-specific installer workflow for Brightdesk Notes. It runs the quality checks on GitHub-hosted Ubuntu. Full desktop installer builds run only after an explicit request, on GitHub-hosted Windows, macOS and Linux runners, and cover the configured Windows, macOS and Linux installer formats.
+
+Build files are retained as GitHub Actions artifacts for review. They are not automatically published as customer downloads. Release publishing is restricted to a separate owner-approved workflow run from the `main` branch after the platform builds and installer verification pass.
+
+See [the desktop installer guide](docs/DESKTOP-INSTALLERS.md) for product-specific build and verification commands. The existence of build configuration or workflow files is not evidence that installers have already been built, installed, upgraded or removed successfully.
+
 ## Documentation freshness
 
 The root README is maintained alongside the product, not as an end-of-project task. Every pull request that changes application code, tests, UI, design assets, screenshots, icons, configuration, dependencies, packaging, or build/release workflows must also update this README in the same pull request. Keep feature status, screenshots and visual references, application icons, setup/build instructions, platform compatibility, and repository links aligned with the latest verified implementation. Describe planned or untested functionality as planned, never as completed. The **README freshness** GitHub Actions check requires a root `README.md` update whenever a pull request or direct push to `main` changes a non-Markdown file; a passing check confirms inclusion, while reviewers remain responsible for checking factual accuracy and current visuals.
