@@ -28,6 +28,11 @@ concurrency:
 
 jobs:
   test:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+            github.ref == 'refs/heads/main' &&
+            github.actor == github.repository_owner &&
+            inputs.build_installers == true
     name: Test Brightdesk Notes
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -57,7 +62,11 @@ jobs:
 
   build:
     name: Build ${{ matrix.platform }} desktop installer
-    if: github.event_name == 'workflow_dispatch' && inputs.build_installers == true
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+            github.ref == 'refs/heads/main' &&
+            github.actor == github.repository_owner &&
+            inputs.build_installers == true
     needs: test
     timeout-minutes: 90
     strategy:
