@@ -1,6 +1,6 @@
 # Brightdesk project memory
 
-The standing project requirement is to use exactly Node.js 24.22.2 LTS for development, testing and desktop installer builds.
+The standing project requirement is to use exactly Node.js 26.14.0 LTS for development, testing and desktop installer builds.
 
 The approved and fixed product scope is exactly ten Brightdesk products:
 - Brightdesk Pages

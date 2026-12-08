@@ -67,11 +67,11 @@ The complete ten-product desktop suite remains available from [Brightdesk-suite]
 
 ## Quality and security
 
-Pull requests and pushes run the product and shared-engine test suite, verify the dependency lock and third-party licences, check release preflight and block high-severity dependency vulnerabilities. The same checks repeat daily. Dependabot checks npm packages and GitHub Actions weekly.
+Pull requests and pushes run the product and shared-engine test suite, verify the dependency lock and third-party licences, check release preflight and block high-severity dependency vulnerabilities. The same checks repeat weekly on Wednesday at 04:41 UTC. Dependabot checks npm packages and GitHub Actions weekly.
 
 ## Run from source
 
-Use Node.js **24.22.2**.
+Use Node.js **26.14.0**.
 
     npm ci
     npm start
@@ -107,7 +107,7 @@ Pull requests and pushes to `main` run the product validation job. Markdown-only
 
 A scheduled maintenance validation runs every **Wednesday at 04:41 UTC**. The scheduled run performs the Ubuntu-based test, release-preflight and dependency-audit job only; it does not create desktop installers.
 
-The Windows, macOS and Linux installer matrix remains available through a manual workflow dispatch with `build_installers: true`. Publishing remains a separate opt-in action with `publish_release: true`. This keeps routine checks lighter without removing any operating-system build target or reducing cross-platform release coverage.
+The Windows, macOS and Linux installer matrix remains available through a manual workflow dispatch. Before starting the platform builds, the owner must confirm `confirm_included_compute_available: true`, `build_installers: true`, and that the run will stay within included GitHub Actions compute; do not run on paid overage. The confirmation defaults to false, as do `build_installers` and the separate `publish_release` choice. Publishing is a separate opt-in and also requires the owner, protected `main`, confirmed included compute, and all three platform builds to pass. This keeps routine checks lighter without removing any operating-system build target.
 
 ## Documentation freshness
 
@@ -135,4 +135,17 @@ The Electron main process validates the configured product ID against the shared
 
 ## Test discovery
 
-`npm test` uses Node.js 24's built-in automatic test discovery (`node --test`). It runs discovered test files under `tests/`, including newly added regression tests, without maintaining a manually curated file list. Platform-specific installer acceptance must still be run on the relevant native operating system; a macOS test run does not verify Windows or Linux installer behaviour.
+`npm test` uses Node.js 26's built-in automatic test discovery (`node --test`). It runs discovered test files under `tests/`, including newly added regression tests, without maintaining a manually curated file list. Platform-specific installer acceptance must still be run on the relevant native operating system; a macOS test run does not verify Windows or Linux installer behaviour.
+
+
+## Dependency security
+
+ExcelJS workbook support uses the patched `unzipper` **0.12.5** release. The lockfile regression test checks the production dependency tree. The current Electron updater runtime is also pinned to `builder-util-runtime` **9.7.1**; CI verifies these resolved versions and runs the high-severity dependency audit.
+
+## Current development runtime
+
+The Brightdesk Notes development and release-check runtime is **Node.js 26.14.0 LTS**, aligned across the package, lockfile, setup scripts and GitHub Actions. Customers do not need Node.js installed to use the desktop application.
+
+## Current desktop runtime
+
+The desktop application uses Electron **45.6.1** (stable) and electron-builder **26.18.1**. Development and CI use Node.js **26.14.0 LTS**; repositories with the shared native engine also use Rust **1.100.1**. Electron bundles Node.js **24.23.0** internally, separate from the development runtime. Customers do not need Node.js or Rust installed to use the desktop application.
