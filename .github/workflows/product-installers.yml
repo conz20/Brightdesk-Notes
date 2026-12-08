@@ -61,7 +61,6 @@ jobs:
           npm run lock:verify
       - name: Verify the Node.js pin matches .node-version
         run: node -e "if (require('node:fs').readFileSync('.node-version', 'utf8').trim() !== '24.22.2') process.exit(1)"
-      - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Verify licences and run product tests
         run: |
