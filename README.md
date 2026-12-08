@@ -107,7 +107,7 @@ Pull requests and pushes to `main` run the product validation job. Markdown-only
 
 A scheduled maintenance validation runs every **Wednesday at 04:41 UTC**. The scheduled run performs the Ubuntu-based test, release-preflight and dependency-audit job only; it does not create desktop installers.
 
-The Windows, macOS and Linux installer matrix remains available through a manual workflow dispatch with `build_installers: true`. Publishing remains a separate opt-in action with `publish_release: true`. This keeps routine checks lighter without removing any operating-system build target or reducing cross-platform release coverage.
+The Windows, macOS and Linux installer matrix remains available through a manual workflow dispatch. Before starting the platform builds, the owner must confirm `confirm_included_compute_available: true`, `build_installers: true`, and that the run will stay within included GitHub Actions compute; do not run on paid overage. The confirmation defaults to false, as do `build_installers` and the separate `publish_release` choice. Publishing is a separate opt-in and also requires the owner, protected `main`, confirmed included compute, and all three platform builds to pass. This keeps routine checks lighter without removing any operating-system build target.
 
 ## Documentation freshness
 
