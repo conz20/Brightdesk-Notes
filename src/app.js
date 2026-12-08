@@ -966,16 +966,35 @@ $('updates-button').addEventListener('click', async () => {
 });
 window.brightdesk.onUpdateState?.(updateState => {
   const loading = updateState.status === 'checking' || updateState.status === 'downloading';
-  setUpdateMessage(updateState.message, loading);
-  if (updateState.status === 'available') {
-    setUpdateMessage(updateState.message);
-  }
-  if (updateState.status === 'downloaded') {
+  setUpdateMessage(updateState.message || t('common.updateActionFailed'), loading);
+
+  const addActionButton = (label, action, workingLabel) => {
     const button = document.createElement('button');
     button.className = 'text-button';
-    button.textContent = t('common.restartInstall');
-    button.onclick = () => window.brightdesk.installUpdate();
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+      button.textContent = workingLabel;
+      try {
+        const result = await action();
+        if (result?.ok === false) throw new Error(result.message || t('common.updateActionFailed'));
+      } catch (error) {
+        button.disabled = false;
+        button.textContent = label;
+        const detail = document.createElement('span');
+        detail.textContent = error.message || t('common.updateActionFailed');
+        $('update-message').append(' ', detail);
+      }
+    });
     $('update-message').append(' ', button);
+  };
+
+  if (updateState.status === 'available') {
+    addActionButton(t('common.updateDownload'), () => window.brightdesk.downloadUpdate(), t('common.updateDownloadStarting'));
+  }
+  if (updateState.status === 'downloaded') {
+    addActionButton(t('common.updateInstall'), () => window.brightdesk.installUpdate(), t('common.updateInstallStarting'));
   }
 });
 loadLocal();$('platform').textContent=`Brightdesk desktop · ${window.brightdesk.platform}`;

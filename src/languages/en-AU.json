@@ -167,6 +167,11 @@
     "apps.lists": "Lists",
     "apps.planner": "Planner",
     "apps.todo": "To Do",
-    "apps.loop": "Workspace"
+    "apps.loop": "Workspace",
+    "common.updateDownload": "Download update",
+    "common.updateInstall": "Install update",
+    "common.updateDownloadStarting": "Starting download…",
+    "common.updateInstallStarting": "Starting installation…",
+    "common.updateActionFailed": "The update action could not be completed."
   }
 }

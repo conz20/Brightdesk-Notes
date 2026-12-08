@@ -161,6 +161,11 @@
     "language.allInstalled": "Tous les packs linguistiques de ce catalogue sont installés.",
     "common.words": "mots",
     "common.zoomIn": "Agrandir",
-    "common.zoomOut": "Réduire"
+    "common.zoomOut": "Réduire",
+    "common.updateDownload": "Télécharger la mise à jour",
+    "common.updateInstall": "Installer la mise à jour",
+    "common.updateDownloadStarting": "Démarrage du téléchargement…",
+    "common.updateInstallStarting": "Démarrage de l’installation…",
+    "common.updateActionFailed": "L’action de mise à jour n’a pas pu aboutir."
   }
 }

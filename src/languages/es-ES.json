@@ -161,6 +161,11 @@
     "language.allInstalled": "Todos los paquetes de idioma de este catálogo están instalados.",
     "common.words": "palabras",
     "common.zoomIn": "Ampliar",
-    "common.zoomOut": "Reducir"
+    "common.zoomOut": "Reducir",
+    "common.updateDownload": "Descargar actualización",
+    "common.updateInstall": "Instalar actualización",
+    "common.updateDownloadStarting": "Iniciando la descarga…",
+    "common.updateInstallStarting": "Iniciando la instalación…",
+    "common.updateActionFailed": "No se pudo completar la acción de actualización."
   }
 }
