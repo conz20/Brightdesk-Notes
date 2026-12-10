@@ -73,6 +73,8 @@ Pull requests and pushes run the product and shared-engine test suite, verify th
 
 Use Node.js **24.22.2**.
 
+This update uses Electron **45.6.1**, which embeds Node.js **24.23.0**. Electron's bundled runtime is separate from the development runtime. The coordinated Node.js **26.14.0 LTS** toolchain update is tracked separately in [Brightdesk Notes PR #51](https://github.com/conz20/Brightdesk-Notes/pull/51) and must be reconciled before these changes are integrated together.
+
     npm ci
     npm start
 
