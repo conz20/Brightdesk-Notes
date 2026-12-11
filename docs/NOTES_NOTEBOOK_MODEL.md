@@ -69,3 +69,9 @@ These controls are still under review and are not considered a released or verif
 `validateNotesDocument` is called by Notes migration and by Brightdesk project-file validation. It rejects unsupported schema versions, duplicate IDs, invalid or missing owners, unknown permission roles, malformed page content/formats/tags, broken parent references, page cycles and hierarchies deeper than 32 levels. Limits include 200 notebooks, 500 sections per notebook, 20,000 pages total, 10 MB content per page and 20 tags per page. Imported content remains subject to the renderer's HTML allow-list before it is placed into the editor.
 
 The access panel can add, change and remove direct Editor/Viewer rules at notebook, section and page levels. The display distinguishes a direct rule from its effective inherited permission when a more restrictive parent rule applies.
+
+## Safe external hyperlinks
+
+The Notes editor supports HTTPS, HTTP and mailto links. The page HTML allow-list accepts only those absolute link schemes, strips other anchor attributes, and converts unsafe or malformed anchors to plain text. Link activation is routed to a main-process IPC handler; the main process validates the destination again and only then calls Electron's external-link handler. Script, data, file and other URI schemes, credentials in URLs and links longer than 2048 characters are rejected.
+
+Internal page linking and backlinks remain future work.
