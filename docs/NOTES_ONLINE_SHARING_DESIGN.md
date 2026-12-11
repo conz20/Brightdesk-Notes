@@ -12,6 +12,8 @@ The product requirement is to optionally synchronise selected notebooks between 
 
 ## Decision proposal
 
+This is a design document only. No online API, identity store, sync daemon, encrypted upload, invitation flow or collaboration backend is implemented by the current review branch.
+
 Keep offline mode as the default and make online sharing a per-notebook, explicit opt-in. The owner must be able to keep using all local features when online mode is disabled or unavailable.
 
 The first online release should provide asynchronous sync and controlled sharing, not simultaneous live co-authoring. Concurrent edits to the same page must be preserved as separate revisions or conflict copies; never silently use last-write-wins.
