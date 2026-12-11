@@ -95,3 +95,15 @@ A Brightdesk project can contain up to 25 MB of raw Notes attachments in total; 
 ## Internal page links
 
 A page may contain an internal `brightdesk-notes:<page-uuid>` link. The HTML sanitizer permits only the exact UUID form for this private scheme. When clicked, Notes looks up the target page in the local notebook collection and switches to its notebook, section and page. Internal links never open a browser or invoke the external URL handler. If the target page has been deleted, Notes reports that it can no longer be found. Page-link insertion currently resolves a unique exact page title; duplicate page titles must be renamed before insertion.
+
+## Page version history
+
+Pages may store up to 10 manually saved revisions. Each revision captures the page title, body, content format and tags. A revision body is limited to 1 MB. Saving an identical revision twice does not create a duplicate. Restoring a revision first attempts to preserve the current page as a revision, then restores the selected snapshot. Revision history is local metadata and is included in the normal Brightdesk project backup. It does not provide server-side audit history or cross-device history until online sync is designed and implemented.
+
+## Backlinks
+
+The workspace scans notebook pages for internal `brightdesk-notes:<page-uuid>` anchors and shows a backlink list on each page. Selecting a backlink opens the source page. Backlinks are derived from local page content; no network service is required.
+
+## CI runner policy
+
+The Notes test and README freshness workflows now target `ubuntu-latest` GitHub-hosted runners, not the private self-hosted macOS runner. The platform installer matrix continues to use GitHub-hosted Windows, macOS and Linux runners when manually dispatched. The latest GitHub Actions attempts have failed before any step began and report no assigned runner ID; therefore they do not constitute a test failure or a successful test run. Exact-head full test execution remains outstanding.
