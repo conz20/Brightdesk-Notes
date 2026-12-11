@@ -261,3 +261,27 @@ test('rejects imported sections with unknown groups and imported pages with unsa
   ];
   assert.throws(() => Notes.validateNotesDocument(invalidInk), /invalid ink stroke/i);
 });
+
+test('removes the most recent ink stroke without changing the written note', () => {
+  const notebook = workspace().notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  page.content = '<p>Keep this text</p>';
+  Notes.addInkStroke(notebook, page.id, { color: '#287fa5', width: 2, points: [[0, 0], [1, 1]] }, 'owner-1');
+  Notes.addInkStroke(notebook, page.id, { color: '#287fa5', width: 2, points: [[0, 1], [1, 0]] }, 'owner-1');
+  assert.equal(Notes.removeLastInkStroke(notebook, page.id, 'owner-1'), true);
+  assert.equal(page.inkStrokes.length, 1);
+  assert.equal(page.content, '<p>Keep this text</p>');
+});
+
+test('clears all page ink only for editors and leaves page content intact', () => {
+  const notebook = workspace().notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  page.content = '<p>Keep this text</p>';
+  Notes.addInkStroke(notebook, page.id, { color: '#287fa5', width: 2, points: [[0, 0], [1, 1]] }, 'owner-1');
+  Notes.clearInkStrokes(notebook, page.id, 'owner-1');
+  assert.deepEqual(page.inkStrokes, []);
+  assert.equal(page.content, '<p>Keep this text</p>');
+  Notes.setPermission(notebook, { principalId: 'erase-viewer', role: 'viewer' }, 'owner-1');
+  assert.throws(() => Notes.removeLastInkStroke(notebook, page.id, 'erase-viewer'), /permission/i);
+  assert.throws(() => Notes.clearInkStrokes(notebook, page.id, 'erase-viewer'), /permission/i);
+});
