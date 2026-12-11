@@ -72,6 +72,11 @@
             </div>
           </header>
           <label class="notes-tags-field" for="notes-page-tags">Page tags<input id="notes-page-tags" type="text" maxlength="700" placeholder="Add tags separated by commas" autocomplete="off"></label>
+          <section class="notes-attachments-panel" aria-label="Page attachments">
+            <div class="notes-attachments-heading"><strong>Attachments</strong><button id="notes-attach-file" class="secondary" type="button">Attach file</button></div>
+            <div id="notes-attachment-list" class="notes-attachment-list"></div>
+            <small>Attachments are kept on this device and included in Brightdesk project backups.</small>
+          </section>
           <section id="notes-permissions-panel" class="notes-permissions-panel" hidden aria-label="Notebook permissions">
             <h3>Access and permissions</h3>
             <p>Set who should have access while working offline. These settings are saved with the notebook and can be used when you choose to share it online. Offline settings do not sign in or authenticate another person on this computer.</p>
