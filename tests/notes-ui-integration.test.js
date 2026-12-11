@@ -78,3 +78,13 @@ test('Notes exposes section rename and safe page deletion controls', () => {
   assert.match(app, /function deleteNotesPage\(/);
   assert.match(app, /BrightdeskNotesService\.removePage/);
 });
+
+test('Notes supports page tags and includes them in local search', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const service = read('src/notes-service.js');
+  assert.match(html, /id="notes-page-tags"/);
+  assert.match(app, /BrightdeskNotesService\.setPageTags/);
+  assert.match(app, /page\.tags \|\| \[\]/);
+  assert.match(service, /function setPageTags\(/);
+});
