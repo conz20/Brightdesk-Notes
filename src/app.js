@@ -36,7 +36,7 @@ const state = {
   installedApps: [], setupComplete: false, firstRunSelection: new Set(installableCatalog.map(item => item.id)),
   slideTheme: 'lavender', focusMode: false, editorZoom: 100, sheetZoom: 100,
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
-  displayLanguage: 'en-AU', proofingLanguage: 'en-AU', notesAccessOpen: false, notesSearchQuery: '',
+  displayLanguage: 'en-AU', proofingLanguage: 'en-AU', notesAccessOpen: false, notesSectionGroupId: null, notesSearchQuery: '',
   installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || ''
 };
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
@@ -175,7 +175,7 @@ function renderNotesSearchResults(query) {
 }
 function renderNotesWorkspace() {
   const workspace = getNotesWorkspace(), notebook = activeNotesNotebook(), section = activeNotesSection(), page = activeNotesPage();
-  const notebookList = $('notes-notebook-list'), sectionList = $('notes-section-list'), pageList = $('notes-page-list');
+  const notebookList = $('notes-notebook-list'), groupList = $('notes-section-group-list'), sectionList = $('notes-section-list'), pageList = $('notes-page-list');
   if (!notebook || !section || !page) return;
   $('doc-title').value = notebook.title;
   $('notes-page-title').value = page.title;
@@ -194,7 +194,31 @@ function renderNotesWorkspace() {
     });
     notebookList.append(button);
   });
-  notebook.sections.slice().sort((a,b) => a.order - b.order).forEach(item => {
+  groupList.replaceChildren();
+  const allSections = document.createElement('button'); allSections.type = 'button';
+  allSections.className = `notes-nav-item${state.notesSectionGroupId === null ? ' active' : ''}`;
+  allSections.textContent = 'All sections';
+  allSections.addEventListener('click', () => { state.notesSectionGroupId = null; workspace.activeSectionId = notebook.sections[0]?.id || null; workspace.activePageId = notebook.sections[0]?.pages[0]?.id || null; persist(); renderNotesWorkspace(); });
+  groupList.append(allSections);
+  (notebook.sectionGroups || []).slice().sort((a,b) => a.order - b.order).forEach(group => {
+    const button = document.createElement('button'); button.type = 'button';
+    button.className = `notes-nav-item${group.id === state.notesSectionGroupId ? ' active' : ''}`;
+    button.textContent = group.title;
+    button.addEventListener('click', () => {
+      state.notesSectionGroupId = group.id;
+      let first = notebook.sections.find(item => item.groupId === group.id);
+      if (!first) {
+        first = window.BrightdeskNotesService.createSection(notebook, { title: 'General', groupId: group.id });
+        const page = window.BrightdeskNotesService.createPage(notebook, first.id, { title: 'New page' });
+        workspace.activePageId = page.id;
+      } else workspace.activePageId = first.pages[0]?.id || null;
+      workspace.activeSectionId = first.id;
+      persist(); renderNotesWorkspace();
+    });
+    groupList.append(button);
+  });
+  sectionList.replaceChildren();
+  notebook.sections.filter(item => state.notesSectionGroupId === null || item.groupId === state.notesSectionGroupId).slice().sort((a,b) => a.order - b.order).forEach(item => {
     const button = document.createElement('button'); button.type = 'button';
     button.className = `notes-nav-item${item.id === section.id ? ' active' : ''}`; button.textContent = item.title;
     button.addEventListener('click', () => {
@@ -233,11 +257,26 @@ function createNotesNotebook() {
     persist(); renderNotesWorkspace();
   } catch (error) { setStatus(error.message); }
 }
+function createNotesSectionGroup() {
+  const notebook = activeNotesNotebook();
+  if (!notebook) return;
+  const title = prompt('Section group name', 'New group');
+  if (title === null) return;
+  try {
+    const group = window.BrightdeskNotesService.createSectionGroup(notebook, { title });
+    state.notesSectionGroupId = group.id;
+    const section = window.BrightdeskNotesService.createSection(notebook, { title: 'General', groupId: group.id });
+    const page = window.BrightdeskNotesService.createPage(notebook, section.id, { title: 'New page' });
+    const workspace = getNotesWorkspace();
+    workspace.activeSectionId = section.id; workspace.activePageId = page.id;
+    persist(); renderNotesWorkspace();
+  } catch (error) { setStatus(error.message); }
+}
 function createNotesSection() {
   const notebook = activeNotesNotebook(); if (!notebook) return;
   const title = prompt('Section name', 'New section'); if (title === null) return;
   try {
-    const section = window.BrightdeskNotesService.createSection(notebook, { title });
+    const section = window.BrightdeskNotesService.createSection(notebook, { title, groupId: state.notesSectionGroupId });
     const page = window.BrightdeskNotesService.createPage(notebook, section.id, { title: 'New page' });
     const workspace = getNotesWorkspace(); workspace.activeSectionId = section.id; workspace.activePageId = page.id;
     persist(); renderNotesWorkspace();
@@ -1252,6 +1291,7 @@ $('notes-page-title').addEventListener('change',()=>{const page=activeNotesPage(
 $('notes-page-tags').addEventListener('change',()=>{const page=activeNotesPage(),notebook=activeNotesNotebook();if(!page||!notebook)return;try{window.BrightdeskNotesService.setPageTags(notebook,page.id,$('notes-page-tags').value.split(','),'local-owner');persist();renderNotesWorkspace();}catch(error){alert(error.message);$('notes-page-tags').value=(page.tags||[]).join(', ');}});
 $('notes-add-notebook').addEventListener('click',createNotesNotebook);
 $('notes-add-section').addEventListener('click',createNotesSection);
+$('notes-add-section-group').addEventListener('click',createNotesSectionGroup);
 $('notes-add-page').addEventListener('click',()=>createNotesPage());
 $('notes-add-subpage').addEventListener('click',()=>{const page=activeNotesPage();if(page)createNotesPage(page.id);});
 $('notes-manage-access').addEventListener('click',()=>{state.notesAccessOpen=!state.notesAccessOpen;renderNotesWorkspace();});
