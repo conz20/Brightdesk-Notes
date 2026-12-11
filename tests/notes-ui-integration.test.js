@@ -104,3 +104,10 @@ test('Notes project import routes saved notebooks through structure validation',
   assert.match(fileService, /validateNotesDocument\(doc\)/);
   assert.match(fileService, /Brightdesk Notes notebook data is invalid/);
 });
+
+test('Notes access list allows owners to change direct Editor and Viewer permissions', () => {
+  const app = read('src/app.js');
+  assert.match(app, /notes-permission-role-select/);
+  assert.match(app, /BrightdeskNotesService\.setPermission\(notebook/);
+  assert.match(app, /Effective: \${effectiveLabel}/);
+});
