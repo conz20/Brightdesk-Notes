@@ -1,0 +1,87 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const Notes = require('../src/notes-service');
+
+function ids() {
+  let value = 0;
+  return () => `id-${++value}`;
+}
+const fixedNow = () => '2026-12-12T00:00:00.000Z';
+
+function workspace() {
+  return Notes.createNotesWorkspace({ ownerId: 'owner-1', now: fixedNow, createId: ids() });
+}
+
+test('migrates the existing quick note into an offline notebook without dropping legacy text', () => {
+  const legacy = { title: 'Meeting notes', text: 'Remember the project deadline' };
+  const migrated = Notes.migrateNotesDocument(legacy, { ownerId: 'owner-1', now: fixedNow, createId: ids() });
+  const notebook = migrated.notebooks[0];
+  const page = notebook.sections[0].pages[0];
+
+  assert.equal(migrated.schemaVersion, 1);
+  assert.equal(notebook.sections.length, 1);
+  assert.equal(page.title, 'Meeting notes');
+  assert.equal(page.content, 'Remember the project deadline');
+  assert.equal(migrated.text, 'Remember the project deadline');
+  assert.equal(notebook.permissions[0].role, 'owner');
+  assert.equal(notebook.permissions[0].principalId, 'owner-1');
+});
+
+test('migrating an existing notebook document is idempotent', () => {
+  const original = workspace();
+  const migrated = Notes.migrateNotesDocument(original, { ownerId: 'owner-2', now: fixedNow, createId: ids() });
+  assert.deepEqual(migrated, original);
+});
+
+test('creates sections and nested pages with stable parent relationships', () => {
+  const data = workspace();
+  const notebook = data.notebooks[0];
+  const section = Notes.createSection(notebook, { title: 'Research' }, { now: fixedNow, createId: ids() });
+  const parent = Notes.createPage(notebook, section.id, { title: 'Sources' }, { now: fixedNow, createId: ids() });
+  const child = Notes.createPage(notebook, section.id, { title: 'Article 1', parentPageId: parent.id }, { now: fixedNow, createId: ids() });
+
+  assert.equal(section.title, 'Research');
+  assert.equal(child.parentPageId, parent.id);
+  assert.equal(Notes.getPage(notebook, child.id).title, 'Article 1');
+});
+
+test('rejects a nested page whose parent is not in the target section', () => {
+  const data = workspace();
+  const notebook = data.notebooks[0];
+  const parent = notebook.sections[0].pages[0];
+  const otherSection = Notes.createSection(notebook, { title: 'Other' }, { now: fixedNow, createId: ids() });
+  assert.throws(
+    () => Notes.createPage(notebook, otherSection.id, { title: 'Invalid child', parentPageId: parent.id }, { now: fixedNow, createId: ids() }),
+    /parent page must belong to the same section/i
+  );
+});
+
+test('permissions inherit from the notebook and a child grant can only reduce access', () => {
+  const data = workspace();
+  const notebook = data.notebooks[0];
+  const section = notebook.sections[0];
+  const page = section.pages[0];
+  Notes.setPermission(notebook, { principalId: 'alex', role: 'editor' }, 'owner-1');
+  Notes.setPermission(notebook, { principalId: 'alex', role: 'viewer', resourceType: 'page', resourceId: page.id }, 'owner-1');
+
+  assert.equal(Notes.getEffectiveRole(notebook, 'alex', { type: 'page', id: page.id }), 'viewer');
+  assert.equal(Notes.can(notebook, 'alex', 'read', { type: 'page', id: page.id }), true);
+  assert.equal(Notes.can(notebook, 'alex', 'edit', { type: 'page', id: page.id }), false);
+});
+
+test('only an owner can manage permissions and viewers cannot edit', () => {
+  const notebook = workspace().notebooks[0];
+  Notes.setPermission(notebook, { principalId: 'viewer-1', role: 'viewer' }, 'owner-1');
+  assert.equal(Notes.can(notebook, 'viewer-1', 'edit'), false);
+  assert.throws(
+    () => Notes.setPermission(notebook, { principalId: 'intruder', role: 'editor' }, 'viewer-1'),
+    /only a notebook owner can manage permissions/i
+  );
+});
+
+test('rejects unknown roles and cannot remove the final owner', () => {
+  const notebook = workspace().notebooks[0];
+  assert.throws(() => Notes.setPermission(notebook, { principalId: 'alex', role: 'admin' }, 'owner-1'), /unsupported permission role/i);
+  assert.throws(() => Notes.removePermission(notebook, { principalId: 'owner-1' }, 'owner-1'), /final owner cannot be removed/i);
+});
