@@ -52,11 +52,12 @@ The current `main` branch baseline provides quick-note capture/editing, local sa
 **Implemented in the review branch, pending verification and review:**
 - Notebook, section and page navigation.
 - Create notebooks and sections, create pages and nested subpages.
+- Basic rich-text formatting commands, including bold, italic, underline, headings, lists, quotes, undo and redo.
 - Preserve existing quick-note content by migrating it into a default notebook page without deleting the original legacy text field.
 - Save notebook content and permission settings locally.
 - Record Owner, Editor and Viewer access roles, with page-level access limited by the notebook-level grant.
 
-**Still unfinished:** Rich-text/free-form canvas editing, attachments, drawing/inking, diagrams/equations, full-text search, robust conflict resolution, online identity, hosted storage, sync, invitations, share links and multi-person collaboration. The current offline permission settings record intended access; they do not authenticate another person on the same computer or replace server-side authorisation. Do not describe any pending or unverified feature as released.
+**Still unfinished:** Full free-form canvas editing, hyperlinks, attachments, drawing/inking, diagrams/equations, full-text search, robust conflict resolution, online identity, hosted storage, sync, invitations, share links and multi-person collaboration. The current offline permission settings record intended access; they do not authenticate another person on the same computer or replace server-side authorisation. Do not describe any pending or unverified feature as released.
 ## Desktop installers
 
 | Platform | Installer |
