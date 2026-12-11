@@ -2,6 +2,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const Notes = require('../src/notes-service');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
 
 let idSequence = 0;
 function ids() {
@@ -399,4 +402,27 @@ test('rejects imported page version histories above size or count limits', () =>
     createdAt: fixedNow()
   }];
   assert.throws(() => Notes.validateNotesDocument(oversized), /revision content limit/i);
+});
+
+test('Notes service validates page content in a browser context without Node Buffer', () => {
+  const source = fs.readFileSync(path.join(__dirname, '../src/notes-service.js'), 'utf8');
+  let value = 0;
+  const context = {
+    module: { exports: {} },
+    exports: {},
+    window: {},
+    Buffer: undefined,
+    TextEncoder,
+    crypto: { randomUUID: () => `browser-${++value}-1234-4abc-8def-123456789012` }
+  };
+  context.globalThis = context;
+  vm.runInNewContext(source, context, { filename: 'notes-service.js' });
+  const service = context.window.BrightdeskNotesService;
+  const document = service.createNotesWorkspace({ ownerId: 'browser-owner', createId: () => `page-${++value}` });
+  document.notebooks[0].sections[0].pages[0].content = 'A note with Unicode: café';
+  assert.doesNotThrow(() => service.validateNotesDocument(document));
+  const revision = service.createPageVersion(document.notebooks[0], document.activePageId, 'browser-owner', {
+    createId: () => `revision-${++value}`
+  });
+  assert.equal(revision.content, 'A note with Unicode: café');
 });
