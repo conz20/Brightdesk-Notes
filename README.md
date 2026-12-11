@@ -129,7 +129,13 @@ The checked-in copy is loaded locally before the renderer. It is not fetched fro
 
 ## Customer network policy
 
-Once installed, this product uses the internet only to check for, download and install official Brightdesk updates. The product does not provide separate in-product installer downloads, customer accounts, passwords, profiles, subscriptions, cloud storage or online services. Normal product work remains local and available offline. Initial installer distribution takes place outside the running product. Spelling checks run locally. Already-installed, integrity-verified dictionaries remain available offline. Entries that are not included in this build are catalogue information only and cannot be downloaded in-product. Future dictionary pack discovery, download and updates must use verified official Brightdesk resources; automatic hybrid fallback and the complete pack catalogue are still pending for this product.
+**Offline mode:** Notes must remain fully usable without an internet connection. Notebook content remains on the device unless the owner explicitly chooses to use the future online mode. Local editing, saving, export and search must not depend on a network service.
+
+**Notes-only online mode:** The owner has authorised an optional online mode for synchronising notebooks between the owner's computers and sharing selected notebooks/pages with other people. This is a specific Brightdesk Notes exception; it does not change the network policy of the other Brightdesk products. Online identity, hosted storage, invitations, encryption/key management, server-side permissions, data deletion and account/identity lifecycle still require a reviewed security and service design. No online service, account sign-in, notebook upload, invitation or sync is implemented or enabled by this review branch. Do not send customer notebook content to a service until that design is approved and the customer explicitly enables sharing/sync.
+
+The product may also check for, download and install official Brightdesk updates. Initial installer distribution takes place outside the running product. Spelling checks run locally; already-installed, integrity-verified dictionaries remain available offline. Entries not included in this build are catalogue information only and cannot be downloaded in-product. Future dictionary pack discovery, download and updates must use verified official Brightdesk resources; automatic hybrid fallback and the complete pack catalogue are still pending for this product.
+
+No advertising, tracking, telemetry, crash reporting or external AI processing is permitted in either mode.
 
 
 ## Shared local JSON storage
