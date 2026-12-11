@@ -57,6 +57,8 @@ The current `main` branch baseline provides quick-note capture/editing, local sa
 - Per-page local version history with up to 10 saved checkpoints and restore.
 - Per-page local file attachments with a 10 MB per-file limit, safe open/remove controls and attachment bytes included in Brightdesk project backups.
 - Search across notebook names, section names, page titles, page tags and page contents.
+- Internal page links and backlinks showing which other pages link to the current page.
+- Manual page version checkpoints with restore, keeping the last 10 saved versions locally.
 - Internal page links, plus backlinks showing which other pages link to the current page.
 - Add and edit page tags with duplicate and length limits.
 - Set and change Owner, Editor and Viewer permission rules at notebook, section and page levels, with restrictive inheritance.
