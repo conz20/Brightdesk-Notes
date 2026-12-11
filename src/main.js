@@ -9,6 +9,7 @@ const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require(
 const { DictionaryService } = require('./dictionary-service');
 const { getUpdaterPreferences } = require('./update-policy');
 const { validateExternalLink } = require('./link-security');
+const { createNotesAttachmentStore } = require('./notes-attachment-store');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -41,6 +42,77 @@ function createWindow() {
   mainWindow.on('focus', () => { if (autoUpdater) checkForUpdates({ quiet: true }); });
 }
 function senderIsMain(event) { return mainWindow && event.sender === mainWindow.webContents; }
+
+let notesAttachmentStore;
+function getNotesAttachmentStore() {
+  if (!notesAttachmentStore) {
+    notesAttachmentStore = createNotesAttachmentStore({
+      baseDirectory: path.join(app.getPath('userData'), 'notes-attachments')
+    });
+  }
+  return notesAttachmentStore;
+}
+
+const BLOCKED_ATTACHMENT_OPEN_EXTENSIONS = new Set([
+  '.exe','.com','.bat','.cmd','.ps1','.sh','.bash','.zsh','.app','.dmg','.pkg','.msi',
+  '.desktop','.command','.jar','.py','.rb','.js','.mjs','.cjs','.html','.htm','.svg',
+  '.dll','.so','.dylib','.scr','.hta'
+]);
+
+function forEachProjectNoteAttachment(project, callback) {
+  for (const notebook of project?.docs?.notes?.notebooks || []) {
+    for (const section of notebook.sections || []) {
+      for (const page of section.pages || []) {
+        for (const attachment of page.attachments || []) callback(attachment, page);
+      }
+    }
+  }
+}
+
+async function addAttachmentDataToProject(project) {
+  const copy = JSON.parse(JSON.stringify(project));
+  let totalBytes = 0;
+  const store = getNotesAttachmentStore();
+  const attachments = [];
+  forEachProjectNoteAttachment(copy, attachment => attachments.push(attachment));
+  for (const attachment of attachments) {
+    totalBytes += attachment.sizeBytes;
+    if (totalBytes > 25 * 1024 * 1024) {
+      throw new Error('Attachments in one Brightdesk project are limited to 25 MB total.');
+    }
+    attachment.dataBase64 = await store.exportBase64(attachment);
+  }
+  return copy;
+}
+
+async function restoreProjectAttachmentData(project) {
+  const copy = JSON.parse(JSON.stringify(project));
+  const attachments = [];
+  forEachProjectNoteAttachment(copy, attachment => attachments.push(attachment));
+  if (!attachments.length) return copy;
+  const store = getNotesAttachmentStore();
+  const restoredFiles = [];
+  let totalBytes = 0;
+  try {
+    for (const attachment of attachments) {
+      totalBytes += attachment.sizeBytes;
+      if (totalBytes > 25 * 1024 * 1024) {
+        throw new Error('Attachments in one Brightdesk project are limited to 25 MB total.');
+      }
+      if (typeof attachment.dataBase64 !== 'string') {
+        throw new Error('This Brightdesk project is missing the data for one or more Notes attachments.');
+      }
+      const metadata = await store.importBase64(attachment, attachment.dataBase64);
+      restoredFiles.push(metadata);
+      Object.keys(attachment).forEach(key => delete attachment[key]);
+      Object.assign(attachment, metadata);
+    }
+    return copy;
+  } catch (error) {
+    await Promise.allSettled(restoredFiles.map(metadata => store.removeFile(metadata)));
+    throw error;
+  }
+}
 
 function termsFilePath() { return path.join(app.getAppPath(), 'TERMS_AND_CONDITIONS.txt'); }
 async function readTerms() { return fs.readFile(termsFilePath(), 'utf8'); }
@@ -264,6 +336,31 @@ function initUpdater() {
   } catch (error) { sendUpdateState({ status: 'unavailable', message: 'Update service is not configured in this build.' }); }
 }
 
+ipcMain.handle('notes:attachment:add', async event => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  const result = await dialog.showOpenDialog(mainWindow, {
+    properties: ['openFile'],
+    filters: [{ name: 'Note attachments', extensions: ['pdf','png','jpg','jpeg','gif','webp','txt','md','docx','xlsx','pptx','csv','json','zip'] }, { name: 'All files', extensions: ['*'] }]
+  });
+  if (result.canceled || !result.filePaths[0]) return null;
+  return getNotesAttachmentStore().addFile(result.filePaths[0]);
+});
+ipcMain.handle('notes:attachment:open', async (event, metadata) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  const extension = path.extname(String(metadata?.fileName || '')).toLowerCase();
+  if (BLOCKED_ATTACHMENT_OPEN_EXTENSIONS.has(extension)) {
+    throw new Error('This file type is stored as an attachment but cannot be opened directly from Notes.');
+  }
+  const filePath = await getNotesAttachmentStore().resolvePath(metadata);
+  const error = await shell.openPath(filePath);
+  if (error) throw new Error(error);
+  return { opened: true };
+});
+ipcMain.handle('notes:attachment:remove', async (event, metadata) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  return { removed: await getNotesAttachmentStore().removeFile(metadata) };
+});
+
 ipcMain.handle('links:open-external', async (event, value) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   const url = validateExternalLink(value);
@@ -278,7 +375,9 @@ ipcMain.handle('file:open', async event => {
     filters: [{ name: 'Office files', extensions: ['docx','xlsx','xlsm','csv','tsv','pptx','txt','md','html','bdesk'] }, { name: 'All files', extensions: ['*'] }]
   });
   if (result.canceled || !result.filePaths[0]) return null;
-  return openOfficeFile(result.filePaths[0]);
+  const opened = await openOfficeFile(result.filePaths[0]);
+  if (opened?.docs?.notes?.notebooks) return restoreProjectAttachmentData(opened);
+  return opened;
 });
 ipcMain.handle('file:export', async (event, payload) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
@@ -300,13 +399,15 @@ ipcMain.handle('project:save', async (event, project) => {
   const result = await dialog.showSaveDialog(mainWindow, { defaultPath: cleanFileName(project?.title || 'Brightdesk project') + '.bdesk', filters: [{ name: 'Brightdesk project', extensions: ['bdesk'] }] });
   if (result.canceled || !result.filePath) return { canceled: true };
   const filePath = ensureExtension(result.filePath, 'bdesk');
-  await exportOfficeFile({ project }, filePath); return { canceled: false, filePath };
+  const portableProject = await addAttachmentDataToProject(project);
+  await exportOfficeFile({ project: portableProject }, filePath); return { canceled: false, filePath };
 });
 ipcMain.handle('project:open', async event => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   const result = await dialog.showOpenDialog(mainWindow, { properties: ['openFile'], filters: [{ name: 'Brightdesk project', extensions: ['bdesk'] }] });
   if (result.canceled || !result.filePaths[0]) return null;
-  return openOfficeFile(result.filePaths[0]);
+  const opened = await openOfficeFile(result.filePaths[0]);
+  return restoreProjectAttachmentData(opened);
 });
 ipcMain.handle('file:pdf', async (event, payload) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
