@@ -96,3 +96,30 @@ test('rejects unknown roles and cannot remove the final owner', () => {
   assert.throws(() => Notes.setPermission(notebook, { principalId: 'alex', role: 'admin' }, 'owner-1'), /unsupported permission role/i);
   assert.throws(() => Notes.removePermission(notebook, { principalId: 'owner-1' }, 'owner-1'), /final owner cannot be removed/i);
 });
+
+test('renames a section without changing its pages', () => {
+  const notebook = workspace().notebooks[0];
+  const section = notebook.sections[0];
+  const pageId = section.pages[0].id;
+  const renamed = Notes.renameSection(notebook, section.id, 'Ideas', 'owner-1');
+  assert.equal(renamed.title, 'Ideas');
+  assert.equal(renamed.pages[0].id, pageId);
+});
+
+test('deletes a page but refuses to delete a page that still has child pages', () => {
+  const notebook = workspace().notebooks[0];
+  const section = notebook.sections[0];
+  const parent = Notes.createPage(notebook, section.id, { title: 'Parent' });
+  const child = Notes.createPage(notebook, section.id, { title: 'Child', parentPageId: parent.id });
+  assert.throws(() => Notes.removePage(notebook, parent.id, 'owner-1'), /child pages/i);
+  assert.equal(Notes.removePage(notebook, child.id, 'owner-1'), true);
+  assert.equal(Notes.removePage(notebook, parent.id, 'owner-1'), true);
+  assert.equal(Notes.getPage(notebook, parent.id), null);
+});
+
+test('a viewer cannot delete a page', () => {
+  const notebook = workspace().notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  Notes.setPermission(notebook, { principalId: 'viewer-2', role: 'viewer' }, 'owner-1');
+  assert.throws(() => Notes.removePage(notebook, page.id, 'viewer-2'), /permission/i);
+});
