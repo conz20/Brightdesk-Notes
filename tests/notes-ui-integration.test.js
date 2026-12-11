@@ -157,3 +157,14 @@ test('Notes can move a section into or out of a section group', () => {
   assert.match(app, /BrightdeskNotesService\.moveSectionToGroup/);
   assert.match(app, /groupSelect\.value = section\.groupId \|\| ''/);
 });
+
+test('Notes drawing tools expose undo-last-stroke and clear-ink commands', () => {
+  const app = read('src/app.js');
+  const service = read('src/notes-service.js');
+  assert.match(app, /addButton\(insert, 'Undo ink'/);
+  assert.match(app, /BrightdeskNotesService\.removeLastInkStroke/);
+  assert.match(app, /addButton\(insert, 'Clear ink'/);
+  assert.match(app, /BrightdeskNotesService\.clearInkStrokes/);
+  assert.match(service, /function removeLastInkStroke\(/);
+  assert.match(service, /function clearInkStrokes\(/);
+});
