@@ -1,0 +1,147 @@
+'use strict';
+
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const crypto = require('node:crypto');
+
+const DEFAULT_MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+const SAFE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const MIME_TYPES = Object.freeze({
+  '.txt': 'text/plain', '.md': 'text/markdown', '.html': 'text/html',
+  '.pdf': 'application/pdf', '.png': 'image/png', '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp',
+  '.svg': 'image/svg+xml', '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  '.csv': 'text/csv', '.json': 'application/json'
+});
+
+function safeFileName(value) {
+  if (typeof value !== 'string' || !value.trim() || value.length > 255) {
+    throw new Error('The attachment filename is invalid.');
+  }
+  const name = value.trim();
+  if (name === '.' || name === '..' || name.includes('/') || name.includes('\\') || /[\x00-\x1f\x7f]/.test(name)) {
+    throw new Error('The attachment filename is invalid.');
+  }
+  return name;
+}
+
+function safeExtension(fileName) {
+  const ext = path.extname(fileName).toLowerCase();
+  return /^\.[a-z0-9]{1,10}$/.test(ext) ? ext : '';
+}
+
+function hashBuffer(buffer) {
+  return crypto.createHash('sha256').update(buffer).digest('hex');
+}
+
+function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAULT_MAX_ATTACHMENT_BYTES } = {}) {
+  if (typeof baseDirectory !== 'string' || !baseDirectory.trim()) {
+    throw new Error('A local attachment storage directory is required.');
+  }
+  if (!Number.isSafeInteger(maxAttachmentBytes) || maxAttachmentBytes < 1 || maxAttachmentBytes > DEFAULT_MAX_ATTACHMENT_BYTES) {
+    throw new Error('The attachment size limit is invalid.');
+  }
+  const root = path.resolve(baseDirectory);
+
+  function attachmentPath(metadata) {
+    if (!metadata || typeof metadata !== 'object' || !SAFE_ID.test(metadata.id || '')) {
+      throw new Error('The attachment ID is invalid.');
+    }
+    const fileName = safeFileName(metadata.fileName);
+    const extension = safeExtension(fileName);
+    const target = path.resolve(root, `${metadata.id}${extension}`);
+    if (!target.startsWith(root + path.sep)) throw new Error('The attachment path is invalid.');
+    return target;
+  }
+
+  async function ensureRoot() {
+    await fs.mkdir(root, { recursive: true, mode: 0o700 });
+  }
+
+  async function addFile(sourcePath) {
+    if (typeof sourcePath !== 'string' || !sourcePath.trim()) throw new Error('Choose a file to attach.');
+    const source = path.resolve(sourcePath);
+    const stat = await fs.stat(source);
+    if (!stat.isFile()) throw new Error('The selected attachment is not a regular file.');
+    if (stat.size > maxAttachmentBytes) throw new Error('The attachment exceeds the 10 MB attachment limit.');
+    const fileName = safeFileName(path.basename(source));
+    const id = crypto.randomUUID();
+    const target = attachmentPath({ id, fileName });
+    await ensureRoot();
+    await fs.copyFile(source, target, fs.constants.COPYFILE_EXCL);
+    await fs.chmod(target, 0o600);
+    const buffer = await fs.readFile(target);
+    const extension = safeExtension(fileName);
+    return {
+      id,
+      fileName,
+      mimeType: MIME_TYPES[extension] || 'application/octet-stream',
+      sizeBytes: buffer.length,
+      sha256: hashBuffer(buffer),
+      createdAt: new Date().toISOString()
+    };
+  }
+
+  async function resolvePath(metadata) {
+    const target = attachmentPath(metadata);
+    await fs.access(target);
+    return target;
+  }
+
+  async function exportBase64(metadata) {
+    const target = await resolvePath(metadata);
+    const buffer = await fs.readFile(target);
+    if (buffer.length !== metadata.sizeBytes || hashBuffer(buffer) !== metadata.sha256) {
+      throw new Error('The stored attachment failed its integrity check.');
+    }
+    if (buffer.length > maxAttachmentBytes) throw new Error('The attachment exceeds the 10 MB attachment limit.');
+    return buffer.toString('base64');
+  }
+
+  async function importBase64(metadata, base64) {
+    const fileName = safeFileName(metadata?.fileName);
+    if (typeof base64 !== 'string' || !base64 || base64.length > Math.ceil(maxAttachmentBytes / 3) * 4 + 4 ||
+        !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(base64)) {
+      throw new Error('The attachment backup is not valid base64 data.');
+    }
+    const buffer = Buffer.from(base64, 'base64');
+    if (buffer.length > maxAttachmentBytes) throw new Error('The attachment exceeds the 10 MB attachment limit.');
+    if (!Number.isSafeInteger(metadata.sizeBytes) || metadata.sizeBytes !== buffer.length) {
+      throw new Error('The attachment backup size does not match its metadata.');
+    }
+    const digest = hashBuffer(buffer);
+    if (typeof metadata.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(metadata.sha256) || digest !== metadata.sha256.toLowerCase()) {
+      throw new Error('The attachment backup checksum does not match.');
+    }
+    const id = crypto.randomUUID();
+    const target = attachmentPath({ id, fileName });
+    await ensureRoot();
+    await fs.writeFile(target, buffer, { flag: 'wx', mode: 0o600 });
+    const extension = safeExtension(fileName);
+    return {
+      id,
+      fileName,
+      mimeType: typeof metadata.mimeType === 'string' && metadata.mimeType.length <= 127
+        ? metadata.mimeType
+        : (MIME_TYPES[extension] || 'application/octet-stream'),
+      sizeBytes: buffer.length,
+      sha256: digest,
+      createdAt: new Date().toISOString()
+    };
+  }
+
+  async function removeFile(metadata) {
+    const target = attachmentPath(metadata);
+    try { await fs.unlink(target); return true; }
+    catch (error) {
+      if (error.code === 'ENOENT') return false;
+      throw error;
+    }
+  }
+
+  return Object.freeze({ addFile, resolvePath, exportBase64, importBase64, removeFile });
+}
+
+module.exports = { createNotesAttachmentStore, DEFAULT_MAX_ATTACHMENT_BYTES };
