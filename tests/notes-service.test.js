@@ -146,3 +146,12 @@ test('a viewer cannot change page tags', () => {
   Notes.setPermission(notebook, { principalId: 'tag-viewer', role: 'viewer' }, 'owner-1');
   assert.throws(() => Notes.setPageTags(notebook, page.id, ['blocked'], 'tag-viewer'), /permission/i);
 });
+
+test('section permissions apply to every page in that section', () => {
+  const notebook = workspace().notebooks[0];
+  const section = notebook.sections[0];
+  const page = section.pages[0];
+  Notes.setPermission(notebook, { principalId: 'section-editor', role: 'editor', resourceType: 'section', resourceId: section.id }, 'owner-1');
+  assert.equal(Notes.getEffectiveRole(notebook, 'section-editor', { type: 'page', id: page.id }), 'editor');
+  assert.equal(Notes.can(notebook, 'section-editor', 'edit', { type: 'page', id: page.id }), true);
+});
