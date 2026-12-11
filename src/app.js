@@ -36,7 +36,7 @@ const state = {
   installedApps: [], setupComplete: false, firstRunSelection: new Set(installableCatalog.map(item => item.id)),
   slideTheme: 'lavender', focusMode: false, editorZoom: 100, sheetZoom: 100,
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
-  displayLanguage: 'en-AU', proofingLanguage: 'en-AU', notesAccessOpen: false, notesSectionGroupId: null, notesSearchQuery: '',
+  displayLanguage: 'en-AU', proofingLanguage: 'en-AU', notesAccessOpen: false, notesInkOpen: false, notesActiveInkStroke: null, notesSectionGroupId: null, notesSearchQuery: '',
   installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || ''
 };
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
@@ -138,6 +138,66 @@ function renderNotesPermissions() {
       list.append(row);
     });
   });
+}
+function drawInkStroke(context, stroke, width, height) {
+  if (!stroke || !Array.isArray(stroke.points) || stroke.points.length < 2) return;
+  context.beginPath();
+  context.strokeStyle = stroke.color || '#287fa5';
+  context.lineWidth = stroke.width || 2;
+  context.lineCap = 'round'; context.lineJoin = 'round';
+  stroke.points.forEach((point,index) => {
+    const x = point[0] * width, y = point[1] * height;
+    if (index === 0) context.moveTo(x,y); else context.lineTo(x,y);
+  });
+  context.stroke();
+}
+function renderNotesInk() {
+  const canvas = $('notes-ink-canvas'), hint = $('notes-ink-hint'), page = activeNotesPage();
+  if (!canvas || !hint) return;
+  canvas.hidden = !state.notesInkOpen;
+  hint.hidden = !state.notesInkOpen;
+  if (!state.notesInkOpen || !page) return;
+  const width = Math.max(320, canvas.clientWidth || 320), height = Math.max(160, canvas.clientHeight || 180);
+  const ratio = Math.max(1, window.devicePixelRatio || 1);
+  canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
+  const context = canvas.getContext('2d');
+  context.setTransform(ratio,0,0,ratio,0,0);
+  context.clearRect(0,0,width,height);
+  (page.inkStrokes || []).forEach(stroke => drawInkStroke(context,stroke,width,height));
+  if (state.notesActiveInkStroke?.pageId === page.id) drawInkStroke(context,state.notesActiveInkStroke,width,height);
+}
+function inkPointFromEvent(event, canvas) {
+  const rect = canvas.getBoundingClientRect();
+  const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
+  const y = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
+  return [x,y];
+}
+function startNotesInk(event) {
+  if (!state.notesInkOpen || event.button !== 0) return;
+  const page = activeNotesPage(); if (!page) return;
+  event.preventDefault();
+  const canvas = $('notes-ink-canvas');
+  canvas.setPointerCapture?.(event.pointerId);
+  state.notesActiveInkStroke = { pageId: page.id, color: '#287fa5', width: 2, points: [inkPointFromEvent(event,canvas)] };
+  renderNotesInk();
+}
+function continueNotesInk(event) {
+  const stroke = state.notesActiveInkStroke;
+  if (!stroke) return;
+  event.preventDefault();
+  stroke.points.push(inkPointFromEvent(event,$('notes-ink-canvas')));
+  if (stroke.points.length > 5000) { finishNotesInk(); return; }
+  renderNotesInk();
+}
+function finishNotesInk() {
+  const stroke = state.notesActiveInkStroke;
+  if (!stroke) return;
+  state.notesActiveInkStroke = null;
+  const notebook = activeNotesNotebook();
+  try {
+    if (stroke.points.length >= 2) window.BrightdeskNotesService.addInkStroke(notebook,stroke.pageId,stroke,'local-owner');
+    persist(); renderNotesWorkspace();
+  } catch (error) { setStatus(error.message); renderNotesInk(); }
 }
 function renderNotesSearchResults(query) {
   const workspace = getNotesWorkspace(), results = [];
@@ -245,6 +305,7 @@ function renderNotesWorkspace() {
   addPageTree(null, 0);
   if (state.notesSearchQuery) renderNotesSearchResults(state.notesSearchQuery);
   $('notes-add-subpage').disabled = !page;
+  renderNotesInk();
   renderNotesPermissions();
 }
 function createNotesNotebook() {
@@ -534,6 +595,7 @@ function renderToolbar() {
     } else if (tab === 'insert') {
       const insert = group('tools');
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
+      addButton(insert, state.notesInkOpen ? 'Close drawing' : 'Draw', () => { state.notesInkOpen = !state.notesInkOpen; renderNotesInk(); });
       addButton(insert, 'Table', () => {
         const editor = $('notes-editor'); editor.focus();
         document.execCommand('insertHTML', false, '<table><tbody><tr><td> </td><td> </td></tr><tr><td> </td><td> </td></tr></tbody></table><p></p>');
@@ -1303,6 +1365,10 @@ $('notes-rename-section').addEventListener('click',renameNotesSection);
 $('notes-delete-page').addEventListener('click',deleteNotesPage);
 $('notes-permission-form').addEventListener('submit',submitNotesPermission);
 $('notes-search').addEventListener('input',event=>{state.notesSearchQuery=event.target.value;renderNotesWorkspace();});
+$('notes-ink-canvas').addEventListener('pointerdown',startNotesInk);
+$('notes-ink-canvas').addEventListener('pointermove',continueNotesInk);
+$('notes-ink-canvas').addEventListener('pointerup',finishNotesInk);
+$('notes-ink-canvas').addEventListener('pointercancel',finishNotesInk);
 $('todo-create-form').addEventListener('submit', createTodoTask);
 $('todo-search').addEventListener('input', event => { state.todoQuery = event.target.value; renderTodoWorkspace(); });
 document.querySelectorAll('[data-todo-view]').forEach(button => button.addEventListener('click', () => { state.todoView = button.dataset.todoView; renderTodoWorkspace(); }));
