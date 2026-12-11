@@ -145,6 +145,35 @@ function createPage(notebook, sectionId, input = {}, options = {}) {
   return page;
 }
 
+function renameSection(notebook, sectionId, title, actorId) {
+  if (!can(notebook, actorId, 'edit', { type: 'section', id: sectionId })) {
+    throw new Error('You do not have permission to rename this section.');
+  }
+  const section = findSection(notebook, sectionId);
+  if (!section) throw new Error('The target section could not be found.');
+  section.title = requiredText(title, 'Section title');
+  section.updatedAt = new Date().toISOString();
+  notebook.updatedAt = section.updatedAt;
+  return section;
+}
+
+function removePage(notebook, pageId, actorId) {
+  if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
+    throw new Error('You do not have permission to delete this page.');
+  }
+  const location = findPageLocation(notebook, pageId);
+  if (!location) throw new Error('The target page could not be found.');
+  if (location.section.pages.some(page => page.parentPageId === pageId)) {
+    throw new Error('Delete or move this page’s child pages first.');
+  }
+  location.section.pages = location.section.pages.filter(page => page.id !== pageId);
+  location.section.pages.forEach((page, index) => { page.order = index; });
+  const timestamp = new Date().toISOString();
+  location.section.updatedAt = timestamp;
+  notebook.updatedAt = timestamp;
+  return true;
+}
+
 function permissionList(notebook, resource) {
   const type = resource?.type || 'notebook';
   if (!VALID_RESOURCE_TYPES.has(type)) throw new Error('Unsupported permission resource type.');
@@ -259,6 +288,8 @@ const NotesServiceApi = {
   migrateNotesDocument,
   createSection,
   createPage,
+  renameSection,
+  removePage,
   getPage,
   getEffectiveRole,
   can,
