@@ -259,6 +259,7 @@ function renderNotesWorkspace() {
     const option = document.createElement('option'); option.value = group.id; option.textContent = group.title; groupSelect.append(option);
   });
   groupSelect.value = section.groupId || '';
+  $('notes-section-color').value = section.color || '';
   notebookList.replaceChildren(); sectionList.replaceChildren(); pageList.replaceChildren();
   workspace.notebooks.forEach(item => {
     const button = document.createElement('button'); button.type = 'button';
@@ -299,6 +300,7 @@ function renderNotesWorkspace() {
   notebook.sections.filter(item => state.notesSectionGroupId === null || item.groupId === state.notesSectionGroupId).slice().sort((a,b) => a.order - b.order).forEach(item => {
     const button = document.createElement('button'); button.type = 'button';
     button.className = `notes-nav-item${item.id === section.id ? ' active' : ''}`; button.textContent = item.title;
+    if (item.color) button.style.borderLeft = `3px solid ${item.color}`;
     button.addEventListener('click', () => {
       workspace.activeSectionId = item.id;
       workspace.activePageId = item.pages[0]?.id || null;
@@ -1395,6 +1397,14 @@ $('notes-add-page').addEventListener('click',()=>createNotesPage());
 $('notes-add-subpage').addEventListener('click',()=>{const page=activeNotesPage();if(page)createNotesPage(page.id);});
 $('notes-manage-access').addEventListener('click',()=>{state.notesAccessOpen=!state.notesAccessOpen;renderNotesWorkspace();});
 $('notes-rename-section').addEventListener('click',renameNotesSection);
+$('notes-section-color').addEventListener('change',()=>{
+  const notebook=activeNotesNotebook(),section=activeNotesSection(),color=$('notes-section-color').value;
+  if(!notebook||!section||!color)return;
+  try{
+    window.BrightdeskNotesService.setSectionColor(notebook,section.id,color,'local-owner');
+    persist();renderNotesWorkspace();
+  }catch(error){alert(error.message);$('notes-section-color').value=section.color||'';}
+});
 $('notes-move-section').addEventListener('click',()=>{
   const notebook=activeNotesNotebook(),section=activeNotesSection(),groupId=$('notes-move-section-group').value||null;
   if(!notebook||!section)return;
