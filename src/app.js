@@ -124,7 +124,7 @@ function renderNotesWorkspace() {
   if (!notebook || !section || !page) return;
   $('doc-title').value = notebook.title;
   $('notes-page-title').value = page.title;
-  $('notes-editor').value = page.content || '';
+  $('notes-editor').innerHTML = page.format === 'html' ? safeHtml(page.content) : (page.content ? `<p>${escapeHtml(page.content).replace(/\\n/g, '<br>')}</p>` : '');
   $('notes-location-label').textContent = `${notebook.title} · ${section.title}`;
   notebookList.replaceChildren(); sectionList.replaceChildren(); pageList.replaceChildren();
   workspace.notebooks.forEach(item => {
@@ -377,8 +377,21 @@ function renderToolbar() {
     }
   } else if (app === 'notes') {
     if (tab === 'home') {
+      const formatting = ribbonGroup(toolbar, 'Text');
+      addButton(formatting, 'Bold', () => formatNote('bold'));
+      addButton(formatting, 'Italic', () => formatNote('italic'));
+      addButton(formatting, 'Underline', () => formatNote('underline'));
+      const paragraph = ribbonGroup(toolbar, 'Paragraph');
+      addButton(paragraph, 'Heading 1', () => formatNote('formatBlock', 'H1'));
+      addButton(paragraph, 'Heading 2', () => formatNote('formatBlock', 'H2'));
+      addButton(paragraph, 'Bullets', () => formatNote('insertUnorderedList'));
+      addButton(paragraph, 'Numbering', () => formatNote('insertOrderedList'));
+      addButton(paragraph, 'Quote', () => formatNote('formatBlock', 'BLOCKQUOTE'));
+      const edit = ribbonGroup(toolbar, 'Editing');
+      addButton(edit, 'Undo', () => formatNote('undo'));
+      addButton(edit, 'Redo', () => formatNote('redo'));
       const note = group('note'); addButton(note, label('exportNote'), exportCurrent);
-      addButton(note, label('clearNote'), () => { if (confirm('Clear this page?')) { $('notes-editor').value = ''; const page = activeNotesPage(); if (page) page.content = ''; activeDoc().text = ''; persist(); } });
+      addButton(note, label('clearNote'), () => { if (confirm('Clear this page?')) { $('notes-editor').innerHTML = ''; const page = activeNotesPage(); if (page) { page.content = ''; page.format = 'html'; } activeDoc().text = ''; persist(); } });
     } else if (tab === 'insert') {
       const insert = group('tools');
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
@@ -426,7 +439,29 @@ function changeEditorZoom(delta) { state.editorZoom = Math.max(70, Math.min(160,
 function applyEditorZoom() { editor.style.fontSize = `${14 * state.editorZoom / 100}px`; setStatus(`Document zoom ${state.editorZoom}%`); }
 function changeSheetZoom(delta) { state.sheetZoom = Math.max(70, Math.min(160, state.sheetZoom + delta)); applySheetZoom(); }
 function applySheetZoom() { sheetWrap.style.zoom = `${state.sheetZoom}%`; setStatus(`Sheet zoom ${state.sheetZoom}%`); }
-function insertNoteText(value) { const input = $('notes-editor'); const start = input.selectionStart, end = input.selectionEnd; input.setRangeText(value, start, end, 'end'); const page = activeNotesPage(); if (page) { page.content = input.value; page.updatedAt = new Date().toISOString(); } activeDoc().text = input.value; persist(); input.focus(); }
+function saveActiveNotesPage() {
+  const editor = $('notes-editor'), page = activeNotesPage();
+  if (!page) return;
+  page.content = safeHtml(editor.innerHTML);
+  page.format = 'html';
+  page.updatedAt = new Date().toISOString();
+  activeDoc().text = editor.innerText || editor.textContent || '';
+  persist();
+}
+function formatNote(command, value = null) {
+  const editor = $('notes-editor');
+  editor.focus();
+  document.execCommand(command, false, value);
+  saveActiveNotesPage();
+}
+function insertNoteText(value) {
+  const editor = $('notes-editor');
+  editor.focus();
+  if (value.includes('---')) document.execCommand('insertHorizontalRule');
+  else if (value.includes('☐')) document.execCommand('insertHTML', false, '<ul><li>☐ </li></ul><p></p>');
+  else document.execCommand('insertText', false, value);
+  saveActiveNotesPage();
+}
 function addSlideWithContent(title, body) { activeDoc().slides.push({ title, body }); activeDoc().current = activeDoc().slides.length - 1; renderSlides(); renderToolbar(); persist(); }
 function setSlideTheme(theme) { state.slideTheme = theme; renderSlides(); setStatus(`${theme[0].toUpperCase()}${theme.slice(1)} theme selected`); }
 function setCell(row,col,value) { while (activeDoc().cells.length <= row) activeDoc().cells.push([]); while (activeDoc().cells[row].length <= col) activeDoc().cells[row].push(''); activeDoc().cells[row][col]=value; persist(); }
@@ -922,7 +957,7 @@ function renderAvailableDictionaryCatalogue() {
 
 function currentDocumentText() {
   if (state.app === 'pages') return editor.innerText || '';
-  if (state.app === 'notes') return $('notes-editor').value || '';
+  if (state.app === 'notes') return $('notes-editor').innerText || $('notes-editor').textContent || '';
   if (state.app === 'slides') return (activeDoc().slides || []).map(slide => `${slide.title || ''}\n${slide.body || ''}`).join('\n');
   if (state.app === 'sheets') return (activeDoc().cells || []).flat().filter(value => !String(value ?? '').startsWith('=')).map(value => String(value ?? '')).join('\n');
   return '';
@@ -1010,7 +1045,7 @@ function render() {
     editor.hidden = !['pages'].includes(state.app); sheetWrap.hidden = state.app !== 'sheets'; slideWrap.hidden = state.app !== 'slides'; notesWrap.hidden = !['notes'].includes(state.app);
     editor.innerHTML = state.app === 'pages' ? safeHtml(doc.html) : '';
     if (state.app === 'pages') applyPageLayout(); else editor.removeAttribute('style');
-    if (state.app === 'notes') renderNotesWorkspace(); else $('notes-editor').value = '';
+    if (state.app === 'notes') renderNotesWorkspace(); else $('notes-editor').innerHTML = '';
     updateDocumentLanguage();
     if (state.app === 'sheets') renderSheet(); if (state.app === 'slides') renderSlides();
     if (isTodo) renderTodoWorkspace();
@@ -1049,7 +1084,7 @@ function exportPayload(){
   if(state.app==='pages')return {kind:'pages',title,html:editor.innerHTML,blocks:collectDocxBlocks()};
   if(state.app==='sheets')return {kind:'sheets',title,rows:doc.cells||[]};
   if(state.app==='slides')return {kind:'slides',title,slides:doc.slides||[]};
-  return {kind:'notes',title,text:$('notes-editor').value||''};
+  return {kind:'notes',title,text:$('notes-editor').innerText||$('notes-editor').textContent||'',html:safeHtml($('notes-editor').innerHTML),notebooks:getNotesWorkspace().notebooks};
 }
 async function exportCurrent(){try{const result=await window.brightdesk.exportFile(exportPayload());if(result?.canceled)return;setStatus('Exported successfully');}catch(error){alert(`Export failed: ${error.message}`);}}
 async function exportPdf(){try{const result=await window.brightdesk.exportPdf({title:$('doc-title').value});if(!result?.canceled)setStatus('PDF exported');}catch(error){alert(`PDF export failed: ${error.message}`);}}
@@ -1089,7 +1124,7 @@ $('back-to-apps').addEventListener('click',()=>{state.view=state.setupComplete?'
 $('finish-app-setup').addEventListener('click',()=>{if(state.setupComplete){state.view='workspace';render();}else completeAppSetup();});
 $('doc-title').addEventListener('change',()=>{if(state.app==='notes'){const notebook=activeNotesNotebook();if(notebook)notebook.title=$('doc-title').value.trim()||'My notebook';activeDoc().title=$('doc-title').value;}else activeDoc().title=$('doc-title').value;persist();if(state.app==='notes')renderNotesWorkspace();});
 editor.addEventListener('input',()=>{activeDoc().html=editor.innerHTML;persist();});
-$('notes-editor').addEventListener('input',()=>{const page=activeNotesPage();if(page){page.content=$('notes-editor').value;page.updatedAt=new Date().toISOString();}activeDoc().text=$('notes-editor').value;persist();});
+$('notes-editor').addEventListener('input',saveActiveNotesPage);
 $('notes-page-title').addEventListener('change',()=>{const page=activeNotesPage();if(page){page.title=$('notes-page-title').value.trim()||'Untitled page';page.updatedAt=new Date().toISOString();persist();renderNotesWorkspace();}});
 $('notes-add-notebook').addEventListener('click',createNotesNotebook);
 $('notes-add-section').addEventListener('click',createNotesSection);
