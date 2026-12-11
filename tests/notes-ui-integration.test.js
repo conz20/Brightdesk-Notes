@@ -45,3 +45,15 @@ test('Notes renderer migrates legacy quick notes and saves the selected notebook
   assert.match(app, /page\.content=\$\('notes-editor'\)\.value/);
   assert.match(app, /function submitNotesPermission\(/);
 });
+
+test('Notes page editor provides accessible rich text formatting and safe content storage', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  assert.match(html, /id="notes-editor" class="notes-rich-editor" contenteditable="true"/);
+  assert.match(html, /aria-multiline="true"/);
+  for (const command of ["formatNote('bold')", "formatNote('italic')", "formatNote('underline')", "formatNote('insertUnorderedList')", "formatNote('insertOrderedList')"]) {
+    assert.ok(app.includes(command), `missing formatting command: ${command}`);
+  }
+  assert.match(app, /page\.content = safeHtml\(editor\.innerHTML\)/);
+  assert.match(app, /page\.format = 'html'/);
+});
