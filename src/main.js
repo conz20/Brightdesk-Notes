@@ -56,7 +56,8 @@ function getNotesAttachmentStore() {
 const BLOCKED_ATTACHMENT_OPEN_EXTENSIONS = new Set([
   '.exe','.com','.bat','.cmd','.ps1','.sh','.bash','.zsh','.app','.dmg','.pkg','.msi',
   '.desktop','.command','.jar','.py','.rb','.js','.mjs','.cjs','.html','.htm','.svg',
-  '.dll','.so','.dylib','.scr','.hta'
+  '.dll','.so','.dylib','.scr','.hta','.lnk','.url','.vbs','.vbe','.wsf','.wsh','.reg',
+  '.pif','.psm1','.psd1','.fish','.scpt','.workflow','.msix','.appx','.iso','.img','.webloc'
 ]);
 
 function forEachProjectNoteAttachment(project, callback) {
