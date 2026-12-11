@@ -41,7 +41,7 @@ test('Notes renderer migrates legacy quick notes and saves the selected notebook
   const app = read('src/app.js');
   assert.match(app, /migrateNotesDocument\(state\.docs\.notes,\s*\{ ownerId: 'local-owner' \}\)/);
   assert.match(app, /function renderNotesWorkspace\(/);
-  assert.match(app, /\$\('notes-editor'\)\.value = page\.content \|\| ''/);
+  assert.match(app, /\\$('notes-editor')\\.innerHTML = page\\.format === 'html'/);
   assert.match(app, /page\.content=\$\('notes-editor'\)\.value/);
   assert.match(app, /function submitNotesPermission\(/);
 });
