@@ -151,7 +151,9 @@ test('section permissions apply to every page in that section', () => {
   const notebook = workspace().notebooks[0];
   const section = notebook.sections[0];
   const page = section.pages[0];
-  Notes.setPermission(notebook, { principalId: 'section-editor', role: 'editor', resourceType: 'section', resourceId: section.id }, 'owner-1');
-  assert.equal(Notes.getEffectiveRole(notebook, 'section-editor', { type: 'page', id: page.id }), 'editor');
-  assert.equal(Notes.can(notebook, 'section-editor', 'edit', { type: 'page', id: page.id }), true);
+  Notes.setPermission(notebook, { principalId: 'section-editor', role: 'editor' }, 'owner-1');
+  Notes.setPermission(notebook, { principalId: 'section-editor', role: 'viewer', resourceType: 'section', resourceId: section.id }, 'owner-1');
+  assert.equal(Notes.getEffectiveRole(notebook, 'section-editor', { type: 'page', id: page.id }), 'viewer');
+  assert.equal(Notes.can(notebook, 'section-editor', 'read', { type: 'page', id: page.id }), true);
+  assert.equal(Notes.can(notebook, 'section-editor', 'edit', { type: 'page', id: page.id }), false);
 });
