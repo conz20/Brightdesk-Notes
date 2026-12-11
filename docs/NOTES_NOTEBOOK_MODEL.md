@@ -48,6 +48,8 @@ The local service is `src/notes-service.js` and exposes:
 - `migrateNotesDocument`
 - `createSection`
 - `createPage`
+- `renameSection`
+- `removePage` (refuses to delete a page while child pages remain)
 - `getPage`
 - `getEffectiveRole`
 - `can`
@@ -55,3 +57,9 @@ The local service is `src/notes-service.js` and exposes:
 - `removePermission`
 
 The service is deliberately storage-agnostic: the caller persists the returned object using the existing local Brightdesk JSON storage helper.
+
+## Notes workspace features in the review branch
+
+The Notes UI now includes notebook-wide local search over notebook names, section names, page titles and page contents; selecting a result opens the matching notebook, section and page. The editor includes basic rich-text formatting (bold, italic, underline, headings, lists, quote, undo/redo) and 2×2 table insertion. Sections can be renamed. Pages can be deleted, but a parent page with children must not be deleted until those child pages are removed or moved.
+
+These controls are still under review and are not considered a released or verified feature until the repository's required checks complete.
