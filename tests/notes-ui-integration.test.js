@@ -1,0 +1,46 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.resolve(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+
+test('notebook service and Notes renderer are valid JavaScript', () => {
+  assert.doesNotThrow(() => new vm.Script(read('src/notes-service.js'), { filename: 'notes-service.js' }));
+  assert.doesNotThrow(() => new vm.Script(read('src/app.js'), { filename: 'app.js' }));
+});
+
+test('notebook service loads in both the browser renderer and Node tests', () => {
+  const html = read('src/index.html');
+  const serviceIndex = html.indexOf('<script src="notes-service.js"></script>');
+  const rendererIndex = html.indexOf('<script src="app.js"></script>');
+  assert.ok(serviceIndex >= 0, 'the local notebook service script must be included');
+  assert.ok(rendererIndex > serviceIndex, 'the service must load before the renderer');
+  const source = read('src/notes-service.js');
+  assert.match(source, /typeof module !== 'undefined' && module\.exports/);
+  assert.match(source, /typeof window !== 'undefined'\) window\.BrightdeskNotesService/);
+});
+
+test('Notes workspace exposes notebook, section, page and access controls', () => {
+  const html = read('src/index.html');
+  for (const id of [
+    'notes-add-notebook', 'notes-add-section', 'notes-add-page', 'notes-add-subpage',
+    'notes-notebook-list', 'notes-section-list', 'notes-page-list', 'notes-page-title',
+    'notes-manage-access', 'notes-permission-form', 'notes-permission-list'
+  ]) {
+    assert.match(html, new RegExp(`id="${id}"`), `missing Notes control: ${id}`);
+  }
+  assert.match(html, /Offline settings do not sign in or authenticate another person/);
+});
+
+test('Notes renderer migrates legacy quick notes and saves the selected notebook page locally', () => {
+  const app = read('src/app.js');
+  assert.match(app, /migrateNotesDocument\(state\.docs\.notes,\s*\{ ownerId: 'local-owner' \}\)/);
+  assert.match(app, /function renderNotesWorkspace\(/);
+  assert.match(app, /page\.content=\$\('notes-editor'\)\.value/);
+  assert.match(app, /function submitNotesPermission\(/);
+});
