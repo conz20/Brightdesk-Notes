@@ -137,3 +137,14 @@ test('Notes section group controls create and filter section collections', () =>
   assert.match(app, /BrightdeskNotesService\.createSectionGroup/);
   assert.match(service, /function moveSectionToGroup\(/);
 });
+
+test('Notes provides a stylus and pointer drawing surface saved per page', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const service = read('src/notes-service.js');
+  assert.match(html, /id="notes-ink-canvas"/);
+  assert.match(app, /function startNotesInk\(/);
+  assert.match(app, /function continueNotesInk\(/);
+  assert.match(app, /BrightdeskNotesService\.addInkStroke/);
+  assert.match(service, /function addInkStroke\(/);
+});
