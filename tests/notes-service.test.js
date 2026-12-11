@@ -225,3 +225,27 @@ test('rejects section assignment to a missing group and disallows a viewer movin
   Notes.setPermission(notebook, { principalId: 'section-viewer', role: 'viewer' }, 'owner-1');
   assert.throws(() => Notes.moveSectionToGroup(notebook, notebook.sections[0].id, null, 'section-viewer'), /permission/i);
 });
+
+test('adds validated ink strokes to a page under the current user's edit permission', () => {
+  const notebook = workspace().notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  const stroke = Notes.addInkStroke(notebook, page.id, { color: '#287fa5', width: 2, points: [[0, 0], [0.5, 0.25], [1, 1]] }, 'owner-1');
+  assert.equal(stroke.color, '#287fa5');
+  assert.equal(page.inkStrokes.length, 1);
+  assert.equal(page.inkStrokes[0].points.length, 3);
+});
+
+test('rejects invalid ink coordinates, colours and excessive points', () => {
+  const notebook = workspace().notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  assert.throws(() => Notes.addInkStroke(notebook, page.id, { color: 'red', width: 2, points: [[0, 0], [1, 1]] }, 'owner-1'), /colour/i);
+  assert.throws(() => Notes.addInkStroke(notebook, page.id, { color: '#287fa5', width: 2, points: [[0, 0], [1.1, 1]] }, 'owner-1'), /coordinates/i);
+  assert.throws(() => Notes.addInkStroke(notebook, page.id, { color: '#287fa5', width: 2, points: [[0, 0]] }, 'owner-1'), /at least two points/i);
+});
+
+test('viewers cannot add ink to a notebook page', () => {
+  const notebook = workspace().notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  Notes.setPermission(notebook, { principalId: 'ink-viewer', role: 'viewer' }, 'owner-1');
+  assert.throws(() => Notes.addInkStroke(notebook, page.id, { color: '#287fa5', width: 2, points: [[0, 0], [1, 1]] }, 'ink-viewer'), /permission/i);
+});
