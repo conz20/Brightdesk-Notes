@@ -33,6 +33,7 @@ function createPageRecord(input, order, options) {
     format: input.format === 'html' ? 'html' : 'text',
     parentPageId: input.parentPageId || null,
     tags: Array.isArray(input.tags) ? input.tags : [],
+    inkStrokes: Array.isArray(input.inkStrokes) ? input.inkStrokes : [],
     order,
     createdAt: now,
     updatedAt: now,
@@ -154,6 +155,25 @@ function validateNotesDocument(document) {
           }
         }
         validatePermissions(page.permissions, 'page');
+        if (page.inkStrokes !== undefined) {
+          if (!Array.isArray(page.inkStrokes) || page.inkStrokes.length > 500) throw new Error('The page contains too many ink strokes.');
+          let pointCount = 0;
+          for (const stroke of page.inkStrokes) {
+            if (!stroke || !/^#[0-9a-f]{6}$/i.test(stroke.color || '') || !Number.isFinite(stroke.width) || stroke.width < 1 || stroke.width > 20) {
+              throw new Error('The page contains an invalid ink stroke.');
+            }
+            if (!Array.isArray(stroke.points) || stroke.points.length < 2 || stroke.points.length > 5000) {
+              throw new Error('An ink stroke must contain between 2 and 5,000 points.');
+            }
+            pointCount += stroke.points.length;
+            if (pointCount > 100000) throw new Error('The page exceeds the 100,000 ink-point limit.');
+            for (const point of stroke.points) {
+              if (!Array.isArray(point) || point.length !== 2 || !point.every(coordinate => Number.isFinite(coordinate) && coordinate >= 0 && coordinate <= 1)) {
+                throw new Error('The page contains invalid ink coordinates.');
+              }
+            }
+          }
+        }
       }
       let rootCount = 0;
       for (const page of section.pages) {
@@ -282,6 +302,33 @@ function createPage(notebook, sectionId, input = {}, options = {}) {
   section.updatedAt = config.now();
   notebook.updatedAt = section.updatedAt;
   return page;
+}
+
+function addInkStroke(notebook, pageId, input = {}, actorId) {
+  if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
+    throw new Error('You do not have permission to draw on this page.');
+  }
+  if (!input || !/^#[0-9a-f]{6}$/i.test(input.color || '')) throw new Error('Ink colour must be a six-digit HEX colour.');
+  if (!Number.isFinite(input.width) || input.width < 1 || input.width > 20) throw new Error('Ink width must be between 1 and 20.');
+  if (!Array.isArray(input.points) || input.points.length < 2) throw new Error('An ink stroke must contain at least two points.');
+  if (input.points.length > 5000) throw new Error('An ink stroke can contain no more than 5,000 points.');
+  const points = input.points.map(point => {
+    if (!Array.isArray(point) || point.length !== 2 || !point.every(coordinate => Number.isFinite(coordinate) && coordinate >= 0 && coordinate <= 1)) {
+      throw new Error('Ink coordinates must be between 0 and 1.');
+    }
+    return [point[0], point[1]];
+  });
+  const location = findPageLocation(notebook, pageId);
+  if (!location) throw new Error('The target page could not be found.');
+  if (!Array.isArray(location.page.inkStrokes)) location.page.inkStrokes = [];
+  if (location.page.inkStrokes.length >= 500) throw new Error('A page can contain no more than 500 ink strokes.');
+  const stroke = { color: input.color.toLowerCase(), width: input.width, points, createdAt: new Date().toISOString() };
+  location.page.inkStrokes.push(stroke);
+  const timestamp = new Date().toISOString();
+  location.page.updatedAt = timestamp;
+  location.section.updatedAt = timestamp;
+  notebook.updatedAt = timestamp;
+  return stroke;
 }
 
 function setPageTags(notebook, pageId, tags, actorId) {
@@ -459,6 +506,7 @@ const NotesServiceApi = {
   createSection,
   moveSectionToGroup,
   createPage,
+  addInkStroke,
   setPageTags,
   renameSection,
   removePage,
