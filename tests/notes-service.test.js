@@ -351,3 +351,52 @@ test('rejects unsafe filenames, malformed attachment IDs and mismatched backup s
   }];
   assert.throws(() => Notes.validateNotesDocument(mismatch), /attachment backup size/i);
 });
+
+test('saves bounded page versions and restores an earlier revision', () => {
+  const notebook = workspace().notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  page.content = 'First draft';
+  const first = Notes.createPageVersion(notebook, page.id, 'owner-1', { now: fixedNow, createId: ids() });
+  page.content = 'Second draft';
+  const second = Notes.createPageVersion(notebook, page.id, 'owner-1', { now: fixedNow, createId: ids() });
+  assert.equal(page.versions.length, 2);
+  assert.equal(Notes.restorePageVersion(notebook, page.id, first.id, 'owner-1'), true);
+  assert.equal(page.content, 'First draft');
+  assert.ok(page.versions.some(version => version.id === second.id));
+});
+
+test('does not create duplicate page versions and limits history to ten entries', () => {
+  const notebook = workspace().notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  page.content = 'Same text';
+  const first = Notes.createPageVersion(notebook, page.id, 'owner-1', { now: fixedNow, createId: ids() });
+  assert.equal(Notes.createPageVersion(notebook, page.id, 'owner-1', { now: fixedNow, createId: ids() }), null);
+  for (let i = 0; i < 12; i++) {
+    page.content = `Revision ${i}`;
+    Notes.createPageVersion(notebook, page.id, 'owner-1', { now: fixedNow, createId: ids() });
+  }
+  assert.equal(page.versions.length, 10);
+  assert.notEqual(page.versions[0].id, first.id);
+});
+
+test('viewers cannot save or restore page versions', () => {
+  const notebook = workspace().notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  const version = Notes.createPageVersion(notebook, page.id, 'owner-1', { now: fixedNow, createId: ids() });
+  Notes.setPermission(notebook, { principalId: 'history-viewer', role: 'viewer' }, 'owner-1');
+  assert.throws(() => Notes.createPageVersion(notebook, page.id, 'history-viewer'), /permission/i);
+  assert.throws(() => Notes.restorePageVersion(notebook, page.id, version.id, 'history-viewer'), /permission/i);
+});
+
+test('rejects imported page version histories above size or count limits', () => {
+  const oversized = workspace();
+  oversized.notebooks[0].sections[0].pages[0].versions = [{
+    id: '123e4567-e89b-42d3-a456-426614174000',
+    title: 'Large',
+    content: 'x'.repeat(1024 * 1024 + 1),
+    format: 'text',
+    tags: [],
+    createdAt: fixedNow()
+  }];
+  assert.throws(() => Notes.validateNotesDocument(oversized), /revision content limit/i);
+});
