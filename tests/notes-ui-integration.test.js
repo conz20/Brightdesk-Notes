@@ -67,3 +67,14 @@ test('Notes supports local notebook-wide search and table insertion', () => {
   assert.match(app, /addButton\(insert, 'Table'/);
   assert.match(app, /<table><tbody><tr><td>/);
 });
+
+test('Notes exposes section rename and safe page deletion controls', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  assert.match(html, /id="notes-rename-section"/);
+  assert.match(html, /id="notes-delete-page"/);
+  assert.match(app, /function renameNotesSection\(/);
+  assert.match(app, /BrightdeskNotesService\.renameSection/);
+  assert.match(app, /function deleteNotesPage\(/);
+  assert.match(app, /BrightdeskNotesService\.removePage/);
+});
