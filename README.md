@@ -53,18 +53,20 @@ The current `main` branch baseline provides quick-note capture/editing, local sa
 - Notebook, section-group, section and page navigation.
 - Create notebooks, section groups and sections, create pages and nested subpages, and move sections between groups.
 - Basic rich-text formatting commands, including bold, italic, underline, headings, lists, quotes, tables, links, undo and redo.
-- A per-page drawing surface that accepts mouse, touch and stylus pointer input and stores validated ink strokes.
+- A per-page drawing surface that accepts mouse, touch and stylus pointer input and stores validated ink strokes, with undo-last-stroke and clear-ink actions.
+- Per-page local version history with up to 10 saved checkpoints and restore.
 - Per-page local file attachments with a 10 MB per-file limit, safe open/remove controls and attachment bytes included in Brightdesk project backups.
 - Search across notebook names, section names, page titles, page tags and page contents.
+- Internal page links, plus backlinks showing which other pages link to the current page.
 - Add and edit page tags with duplicate and length limits.
 - Set and change Owner, Editor and Viewer permission rules at notebook, section and page levels, with restrictive inheritance.
 - Rename sections and safely delete pages (a page with child pages must be cleared of children first).
-- Validate imported notebook IDs, section-group references, page relationships, nesting depth, roles, owners, tags, ink strokes and content limits before a Brightdesk project is accepted.
+- Validate imported notebook IDs, section-group references, page relationships, nesting depth, roles, owners, tags, ink strokes, version history, attachments and content limits before a Brightdesk project is accepted.
 - Preserve existing quick-note content by migrating it into a default notebook page without deleting the original legacy text field.
 - Save notebook content and permission settings locally.
 - Record Owner, Editor and Viewer access roles, with page-level access limited by the notebook-level grant.
 
-**Still unfinished:** Full free-form canvas/container editing, internal page backlinks and richer page-link discovery, rich attachment previews, diagrams/equations, OneNote import/export, advanced ink selection/erase tools, advanced tagging and reminders, robust conflict resolution, online identity, hosted storage, sync, invitations, share links and multi-person collaboration. The current offline permission settings record intended access; they do not authenticate another person on the same computer or replace server-side authorisation. Do not describe any pending or unverified feature as released.
+**Still unfinished:** Full free-form canvas/container editing, rich attachment previews, diagrams/equations, OneNote import/export, ink selection/eraser and advanced handwriting tools, advanced tags/reminders, robust conflict resolution, online identity, hosted storage, sync, invitations, server-enforced sharing and multi-person collaboration. The current offline permission settings record intended access; they do not authenticate another person on the same computer or replace server-side authorisation. Do not describe any pending or unverified feature as released.
 ## Desktop installers
 
 | Platform | Installer |
@@ -79,7 +81,7 @@ The complete ten-product desktop suite remains available from [Brightdesk-suite]
 
 ## Quality and security
 
-Pull requests and pushes run the product and shared-engine test suite, verify the dependency lock and third-party licences, check release preflight and block high-severity dependency vulnerabilities. The same checks repeat daily. Dependabot checks npm packages and GitHub Actions weekly.
+Pull requests and pushes use GitHub-hosted Ubuntu runners to run the product and shared-engine test suite, verify the dependency lock and third-party licences, check release preflight and block high-severity dependency vulnerabilities. The same checks repeat daily. Dependabot checks npm packages and GitHub Actions weekly.
 
 ## Run from source
 
