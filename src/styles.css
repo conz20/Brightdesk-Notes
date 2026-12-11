@@ -234,3 +234,10 @@
 .notes-attachment-details small{color:#929ca7;font-size:9px}
 .notes-attachment-open,.notes-attachment-remove{border:0;background:transparent;color:#287fa5;font:inherit;font-size:9px;cursor:pointer}
 .notes-attachment-remove{color:#a34f59}
+
+.notes-backlinks-panel{display:grid;gap:7px;padding:10px 0;border-bottom:1px solid #edf0f3}
+.notes-backlinks-panel .notes-attachments-heading small{color:#8995a0;font-size:9px;font-weight:450}
+.notes-backlink-list{display:grid;gap:4px}
+.notes-backlink-item{padding:7px 9px;border:1px solid #e6ecef;border-radius:6px;background:#fbfcfd;text-align:left;color:#426078;font:inherit;font-size:9px;cursor:pointer}
+.notes-backlink-item:hover{border-color:#b8cbd5;background:#f4f9fb}
+.notes-backlink-empty{color:#9ba4ad;font-size:9px}
