@@ -36,6 +36,7 @@ function createPageRecord(input, order, options) {
     tags: Array.isArray(input.tags) ? input.tags : [],
     inkStrokes: Array.isArray(input.inkStrokes) ? input.inkStrokes : [],
     attachments: Array.isArray(input.attachments) ? input.attachments : [],
+    versions: Array.isArray(input.versions) ? input.versions : [],
     order,
     createdAt: now,
     updatedAt: now,
@@ -160,6 +161,22 @@ function validateNotesDocument(document) {
           }
         }
         validatePermissions(page.permissions, 'page');
+        if (page.versions !== undefined) {
+          if (!Array.isArray(page.versions) || page.versions.length > 10) throw new Error('The page version history exceeds the 10-revision limit.');
+          for (const version of page.versions) {
+            if (!version || typeof version !== 'object' || Array.isArray(version) ||
+                typeof version.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(version.id) ||
+                identifiers.has(version.id) ||
+                typeof version.title !== 'string' || version.title.length > MAX_TITLE_LENGTH ||
+                typeof version.content !== 'string' || Buffer.byteLength(version.content, 'utf8') > 1024 * 1024 ||
+                !['text', 'html'].includes(version.format) ||
+                !Array.isArray(version.tags) || version.tags.length > 20 ||
+                version.tags.some(tag => typeof tag !== 'string' || !tag.trim() || tag.length > 32)) {
+              throw new Error('The page contains invalid revision metadata or exceeds the 1 MB revision content limit.');
+            }
+            identifiers.add(version.id);
+          }
+        }
         if (page.attachments !== undefined) {
           if (!Array.isArray(page.attachments) || page.attachments.length > 20) throw new Error('The page attachment collection is invalid or exceeds 20 files.');
           for (const attachment of page.attachments) {
@@ -332,6 +349,62 @@ function createPage(notebook, sectionId, input = {}, options = {}) {
   section.updatedAt = config.now();
   notebook.updatedAt = section.updatedAt;
   return page;
+}
+
+function createPageVersion(notebook, pageId, actorId, options = {}) {
+  if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
+    throw new Error('You do not have permission to save a version of this page.');
+  }
+  const location = findPageLocation(notebook, pageId);
+  if (!location) throw new Error('The target page could not be found.');
+  const page = location.page;
+  if (!Array.isArray(page.versions)) page.versions = [];
+  const content = typeof page.content === 'string' ? page.content : '';
+  if (Buffer.byteLength(content, 'utf8') > 1024 * 1024) {
+    throw new Error('Page version snapshots are limited to 1 MB of content.');
+  }
+  const latest = page.versions[page.versions.length - 1];
+  if (latest && latest.title === page.title && latest.content === content && latest.format === page.format &&
+      JSON.stringify(latest.tags || []) === JSON.stringify(page.tags || [])) {
+    return null;
+  }
+  const config = readOptions(options);
+  const version = {
+    id: config.createId(),
+    title: page.title,
+    content,
+    format: page.format || 'text',
+    tags: Array.isArray(page.tags) ? [...page.tags] : [],
+    createdAt: config.now()
+  };
+  page.versions.push(version);
+  if (page.versions.length > 10) page.versions.splice(0, page.versions.length - 10);
+  const timestamp = config.now();
+  page.updatedAt = timestamp;
+  location.section.updatedAt = timestamp;
+  notebook.updatedAt = timestamp;
+  return version;
+}
+
+function restorePageVersion(notebook, pageId, versionId, actorId, options = {}) {
+  if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
+    throw new Error('You do not have permission to restore a version of this page.');
+  }
+  const location = findPageLocation(notebook, pageId);
+  if (!location) throw new Error('The target page could not be found.');
+  const target = (location.page.versions || []).find(version => version.id === versionId);
+  if (!target) throw new Error('The selected page version could not be found.');
+  const snapshot = { title: target.title, content: target.content, format: target.format, tags: [...(target.tags || [])] };
+  createPageVersion(notebook, pageId, actorId, options);
+  location.page.title = snapshot.title;
+  location.page.content = snapshot.content;
+  location.page.format = snapshot.format;
+  location.page.tags = snapshot.tags;
+  const timestamp = (typeof options.now === 'function' ? options.now() : new Date().toISOString());
+  location.page.updatedAt = timestamp;
+  location.section.updatedAt = timestamp;
+  notebook.updatedAt = timestamp;
+  return true;
 }
 
 function addInkStroke(notebook, pageId, input = {}, actorId) {
@@ -596,6 +669,8 @@ const NotesServiceApi = {
   createSection,
   moveSectionToGroup,
   createPage,
+  createPageVersion,
+  restorePageVersion,
   addInkStroke,
   removeLastInkStroke,
   clearInkStrokes,
