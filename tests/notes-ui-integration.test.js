@@ -168,3 +168,13 @@ test('Notes drawing tools expose undo-last-stroke and clear-ink commands', () =>
   assert.match(service, /function removeLastInkStroke\(/);
   assert.match(service, /function clearInkStrokes\(/);
 });
+
+test('Notes supports a fixed palette of section colours', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const service = read('src/notes-service.js');
+  assert.match(html, /id="notes-section-color"/);
+  assert.match(app, /BrightdeskNotesService\.setSectionColor/);
+  assert.match(app, /button\.style\.borderLeft/);
+  assert.match(service, /function setSectionColor\(/);
+});
