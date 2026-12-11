@@ -96,3 +96,11 @@ test('Notes permission controls support notebook, section and page scopes', () =
   assert.match(app, /label: 'This section', type: 'section'/);
   assert.match(app, /scope === 'section' \? activeNotesSection\(\)\?\.id/);
 });
+
+test('Notes project import routes saved notebooks through structure validation', () => {
+  const app = read('src/app.js');
+  const fileService = read('src/file-service.js');
+  assert.match(app, /migrateNotesDocument\(state\.docs\.notes, \{ ownerId: 'local-owner' \}\)/);
+  assert.match(fileService, /validateNotesDocument\(doc\)/);
+  assert.match(fileService, /Brightdesk Notes notebook data is invalid/);
+});
