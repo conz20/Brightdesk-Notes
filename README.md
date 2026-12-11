@@ -53,8 +53,11 @@ The current `main` branch baseline provides quick-note capture/editing, local sa
 - Notebook, section and page navigation.
 - Create notebooks and sections, create pages and nested subpages.
 - Basic rich-text formatting commands, including bold, italic, underline, headings, lists, quotes, tables, undo and redo.
-- Search across notebook names, section names, page titles and page contents.
+- Search across notebook names, section names, page titles, page tags and page contents.
+- Add and edit page tags with duplicate and length limits.
+- Set and change Owner, Editor and Viewer permission rules at notebook, section and page levels, with restrictive inheritance.
 - Rename sections and safely delete pages (a page with child pages must be cleared of children first).
+- Validate imported notebook IDs, page relationships, nesting depth, roles, owners, tags and content limits before a Brightdesk project is accepted.
 - Preserve existing quick-note content by migrating it into a default notebook page without deleting the original legacy text field.
 - Save notebook content and permission settings locally.
 - Record Owner, Editor and Viewer access roles, with page-level access limited by the notebook-level grant.
