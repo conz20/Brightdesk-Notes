@@ -70,6 +70,17 @@ test('permissions inherit from the notebook and a child grant can only reduce ac
   assert.equal(Notes.can(notebook, 'alex', 'edit', { type: 'page', id: page.id }), false);
 });
 
+
+test('a page-level rule cannot grant access without notebook-level access', () => {
+  const notebook = workspace().notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  assert.throws(
+    () => Notes.setPermission(notebook, { principalId: 'alex', role: 'viewer', resourceType: 'page', resourceId: page.id }, 'owner-1'),
+    /grant notebook access before setting a section or page permission/i
+  );
+  assert.equal(Notes.can(notebook, 'alex', 'read', { type: 'page', id: page.id }), false);
+});
+
 test('only an owner can manage permissions and viewers cannot edit', () => {
   const notebook = workspace().notebooks[0];
   Notes.setPermission(notebook, { principalId: 'viewer-1', role: 'viewer' }, 'owner-1');
