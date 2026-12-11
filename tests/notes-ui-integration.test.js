@@ -205,3 +205,35 @@ test('Notes page attachments use the trusted local file service and are listed p
   assert.match(main, /addAttachmentDataToProject/);
   assert.match(main, /restoreProjectAttachmentData/);
 });
+
+test('Notes stores page attachments locally and includes their bytes in project backups', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const main = read('src/main.js');
+  const preload = read('src/preload.js');
+  const attachmentStore = read('src/notes-attachment-store.js');
+  assert.match(html, /id="notes-attach-file"/);
+  assert.match(html, /id="notes-attachment-list"/);
+  assert.match(app, /function attachNotesFile\(/);
+  assert.match(app, /window\.brightdesk\.addNoteAttachment\(\)/);
+  assert.match(app, /renderNotesAttachments\(/);
+  assert.match(main, /notes:attachment:add/);
+  assert.match(main, /notes:attachment:open/);
+  assert.match(main, /notes:attachment:remove/);
+  assert.match(main, /addAttachmentDataToProject/);
+  assert.match(main, /restoreProjectAttachmentData/);
+  assert.match(preload, /addNoteAttachment: \(\) => ipcRenderer\.invoke\('notes:attachment:add'/);
+  assert.match(attachmentStore, /function createNotesAttachmentStore\(/);
+  assert.match(attachmentStore, /function exportBase64\(/);
+  assert.match(attachmentStore, /function importBase64\(/);
+});
+
+test('deleting a Notes page removes its local attachment files before deleting the page', () => {
+  const app = read('src/app.js');
+  const start = app.indexOf('async function deleteNotesPage()');
+  const end = app.indexOf('function submitNotesPermission(event)', start);
+  const deletion = app.slice(start, end);
+  assert.match(deletion, /for \(const attachment of \[\.\.\.\(page\.attachments \|\| \[\]\)\]\)/);
+  assert.match(deletion, /await window\.brightdesk\.removeNoteAttachment\(attachment\)/);
+  assert.ok(deletion.indexOf('removeNoteAttachment') < deletion.indexOf('BrightdeskNotesService.removePage'));
+});
