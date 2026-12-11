@@ -3,9 +3,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const Notes = require('../src/notes-service');
 
+let idSequence = 0;
 function ids() {
-  let value = 0;
-  return () => `id-${++value}`;
+  return () => `id-${++idSequence}`;
 }
 const fixedNow = () => '2026-12-12T00:00:00.000Z';
 
