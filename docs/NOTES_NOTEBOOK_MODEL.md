@@ -1,0 +1,57 @@
+# Brightdesk Notes notebook data model
+
+## Status
+
+This document describes the first local notebook foundation in the review branch. It is not a claim that the feature set is released or fully verified. Online accounts, hosted storage, synchronisation and multi-person collaboration are not implemented by this foundation.
+
+## Local data shape
+
+A Notes document keeps the existing Brightdesk local document envelope and adds:
+
+- `schemaVersion`: current notebook schema version (currently `1`).
+- `notebooks`: an ordered collection of notebooks.
+- `activeNotebookId`, `activeSectionId`, `activePageId`: current navigation selection.
+
+Each notebook contains its own `id`, `title`, creation/update timestamps, `permissions` and `sections`.
+
+Each section contains its own `id`, `title`, order, timestamps, `permissions` and a flat `pages` collection. Pages use `parentPageId` to represent nested subpages without duplicating their content. Each page contains `id`, `title`, `content`, `format`, `parentPageId`, `order`, timestamps and `permissions`.
+
+## Migration and data preservation
+
+The current quick-note fields are `title` and `text`. When a document has no notebook schema, the migration creates a default notebook, a General section and one page. The existing text remains in the legacy `text` field as well as being copied into the new page. This is deliberately non-destructive so older code and project files can still read the prior field while the rest of the migration is developed.
+
+The current local storage key remains `brightdesk-docs-v3`; legacy `brightdesk-docs-v2` remains a fallback read source. This foundation does not require a second database, cloud provider or network connection.
+
+## Roles and inherited access
+
+The current role set is:
+
+- **Owner:** can read, edit and manage notebook permissions.
+- **Editor:** can read and edit.
+- **Viewer:** can read only.
+
+A notebook grant is required before a section or page rule can be added for that person. Section/page rules can reduce the access inherited from the notebook; they cannot increase it. For example, a Viewer rule on a page narrows an Editor's notebook access to view-only on that page.
+
+Unknown roles and actions fail closed. Only a notebook Owner can change permission entries. The final notebook Owner cannot be removed.
+
+## Offline permission boundary
+
+Permission entries can be configured and saved while offline so that the intended access rules can travel with a notebook when the owner later chooses to share it. In this initial foundation, the local desktop has no separate person sign-in for each principal. Therefore these entries are access metadata and role-policy logic, not proof of another person's identity and not an operating-system account boundary. The UI explains this limitation.
+
+Before online sharing is enabled, a separate security design must define identity verification, server-side authorisation, secure transport, encrypted storage, key management, invitation lifecycle, access revocation, deletion and behaviour for devices that remain offline. The renderer must never be trusted as the security boundary.
+
+## API
+
+The local service is `src/notes-service.js` and exposes:
+
+- `createNotesWorkspace`
+- `migrateNotesDocument`
+- `createSection`
+- `createPage`
+- `getPage`
+- `getEffectiveRole`
+- `can`
+- `setPermission`
+- `removePermission`
+
+The service is deliberately storage-agnostic: the caller persists the returned object using the existing local Brightdesk JSON storage helper.
