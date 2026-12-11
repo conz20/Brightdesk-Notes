@@ -442,11 +442,16 @@ function renameNotesSection() {
     persist(); renderNotesWorkspace();
   } catch (error) { setStatus(error.message); }
 }
-function deleteNotesPage() {
+async function deleteNotesPage() {
   const notebook = activeNotesNotebook(), section = activeNotesSection(), page = activeNotesPage();
   if (!notebook || !section || !page) return;
   if (!confirm(`Delete “${page.title}”? This cannot be undone.`)) return;
   try {
+    for (const attachment of [...(page.attachments || [])]) {
+      await window.brightdesk.removeNoteAttachment(attachment);
+      page.attachments = (page.attachments || []).filter(item => item.id !== attachment.id);
+      persist();
+    }
     window.BrightdeskNotesService.removePage(notebook, page.id, 'local-owner');
     if (!section.pages.length) {
       const replacement = window.BrightdeskNotesService.createPage(notebook, section.id, { title: 'New page' });
