@@ -176,14 +176,14 @@ function permissionList(notebook, resource) {
 function getEffectiveRole(notebook, principalId, resource = { type: 'notebook' }) {
   if (typeof principalId !== 'string' || !principalId.trim()) return null;
   const lists = permissionList(notebook, resource);
-  let effective = null;
-  for (const list of lists) {
+  const notebookGrant = lists[0].find(permission => permission.principalId === principalId);
+  if (!notebookGrant || !Object.prototype.hasOwnProperty.call(ROLE_ORDER, notebookGrant.role)) return null;
+  let effective = notebookGrant.role;
+  for (const list of lists.slice(1)) {
     const entry = list.find(permission => permission.principalId === principalId);
     if (!entry) continue;
     if (!Object.prototype.hasOwnProperty.call(ROLE_ORDER, entry.role)) return null;
-    effective = effective === null
-      ? entry.role
-      : (ROLE_ORDER[entry.role] < ROLE_ORDER[effective] ? entry.role : effective);
+    if (ROLE_ORDER[entry.role] < ROLE_ORDER[effective]) effective = entry.role;
   }
   return effective;
 }
@@ -218,6 +218,9 @@ function setPermission(notebook, input = {}, actorId) {
   }
   const resource = { type: input.resourceType || 'notebook', id: input.resourceId };
   permissionList(notebook, resource);
+  if (resource.type !== 'notebook' && !getEffectiveRole(notebook, principalId, { type: 'notebook' })) {
+    throw new Error('Grant notebook access before setting a section or page permission.');
+  }
   const target = getPermissionTarget(notebook, resource);
   const timestamp = new Date().toISOString();
   if (!Array.isArray(target.permissions)) target.permissions = [];
