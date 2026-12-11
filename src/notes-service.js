@@ -6,6 +6,14 @@ const VALID_RESOURCE_TYPES = new Set(['notebook', 'section', 'page']);
 const MAX_TITLE_LENGTH = 200;
 const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
+function utf8ByteLength(value) {
+  const text = String(value ?? '');
+  if (typeof Buffer !== 'undefined' && typeof Buffer.byteLength === 'function') return Buffer.byteLength(text, 'utf8');
+  if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(text).length;
+  return unescape(encodeURIComponent(text)).length;
+}
+
+
 function defaultId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
   throw new Error('A secure ID generator is required to create Notes content.');
@@ -168,7 +176,7 @@ function validateNotesDocument(document) {
                 typeof version.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(version.id) ||
                 identifiers.has(version.id) ||
                 typeof version.title !== 'string' || version.title.length > MAX_TITLE_LENGTH ||
-                typeof version.content !== 'string' || Buffer.byteLength(version.content, 'utf8') > 1024 * 1024 ||
+                typeof version.content !== 'string' || utf8ByteLength(version.content, 'utf8') > 1024 * 1024 ||
                 !['text', 'html'].includes(version.format) ||
                 !Array.isArray(version.tags) || version.tags.length > 20 ||
                 version.tags.some(tag => typeof tag !== 'string' || !tag.trim() || tag.length > 32)) {
@@ -360,7 +368,7 @@ function createPageVersion(notebook, pageId, actorId, options = {}) {
   const page = location.page;
   if (!Array.isArray(page.versions)) page.versions = [];
   const content = typeof page.content === 'string' ? page.content : '';
-  if (Buffer.byteLength(content, 'utf8') > 1024 * 1024) {
+  if (utf8ByteLength(content, 'utf8') > 1024 * 1024) {
     throw new Error('Page version snapshots are limited to 1 MB of content.');
   }
   const latest = page.versions[page.versions.length - 1];
