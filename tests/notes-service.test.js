@@ -157,3 +157,42 @@ test('section permissions apply to every page in that section', () => {
   assert.equal(Notes.can(notebook, 'section-editor', 'read', { type: 'page', id: page.id }), true);
   assert.equal(Notes.can(notebook, 'section-editor', 'edit', { type: 'page', id: page.id }), false);
 });
+
+test('validates notebook structure before imported data is accepted', () => {
+  const notebookData = workspace();
+  assert.equal(Notes.validateNotesDocument(notebookData), notebookData);
+});
+
+test('rejects duplicate notebook structure IDs and unsupported schema versions', () => {
+  const duplicate = workspace();
+  duplicate.notebooks[0].sections[0].id = duplicate.notebooks[0].id;
+  assert.throws(() => Notes.validateNotesDocument(duplicate), /duplicate ID/i);
+  const future = workspace();
+  future.schemaVersion = 2;
+  assert.throws(() => Notes.validateNotesDocument(future), /unsupported Notes schema version/i);
+});
+
+test('rejects broken page parent references and cyclic page hierarchies', () => {
+  const broken = workspace();
+  broken.notebooks[0].sections[0].pages[0].parentPageId = 'missing-parent';
+  assert.throws(() => Notes.validateNotesDocument(broken), /parent page/i);
+
+  const cyclic = workspace();
+  const notebook = cyclic.notebooks[0], section = notebook.sections[0];
+  const parent = Notes.createPage(notebook, section.id, { title: 'Parent' }, { now: fixedNow, createId: ids() });
+  const child = Notes.createPage(notebook, section.id, { title: 'Child', parentPageId: parent.id }, { now: fixedNow, createId: ids() });
+  parent.parentPageId = child.id;
+  assert.throws(() => Notes.validateNotesDocument(cyclic), /cycle/i);
+});
+
+test('rejects unsupported permission roles in imported notebooks', () => {
+  const document = workspace();
+  document.notebooks[0].permissions.push({ principalId: 'bad-user', role: 'administrator' });
+  assert.throws(() => Notes.validateNotesDocument(document), /unsupported permission role/i);
+});
+
+test('rejects notebook data without an owner', () => {
+  const document = workspace();
+  document.notebooks[0].permissions = [];
+  assert.throws(() => Notes.validateNotesDocument(document), /at least one owner/i);
+});
