@@ -133,6 +133,7 @@ function validateNotesDocument(document) {
       addIdentifier(section.id, 'section');
       validateTitle(section.title, 'Section title');
       validatePermissions(section.permissions, 'section');
+      if (section.color !== undefined && section.color !== null && !SECTION_COLOURS.includes(String(section.color).toLowerCase())) throw new Error('The section contains an unsupported colour.');
       if (section.groupId !== undefined && section.groupId !== null && !groupIds.has(section.groupId)) throw new Error('A section references a missing section group.');
       if (!Array.isArray(section.pages) || section.pages.length < 1) throw new Error('Each section must contain at least one page.');
       totalPages += section.pages.length;
@@ -390,6 +391,24 @@ function setPageTags(notebook, pageId, tags, actorId) {
   return normalised;
 }
 
+const SECTION_COLOURS = Object.freeze(['#287fa5', '#5d6fcf', '#3c9474', '#b47a35', '#a45e8c', '#667085']);
+
+function setSectionColor(notebook, sectionId, color, actorId) {
+  if (!can(notebook, actorId, 'edit', { type: 'section', id: sectionId })) {
+    throw new Error('You do not have permission to change this section colour.');
+  }
+  if (!SECTION_COLOURS.includes(String(color || '').toLowerCase())) {
+    throw new Error('Choose a supported section colour.');
+  }
+  const section = findSection(notebook, sectionId);
+  if (!section) throw new Error('The target section could not be found.');
+  section.color = String(color).toLowerCase();
+  const timestamp = new Date().toISOString();
+  section.updatedAt = timestamp;
+  notebook.updatedAt = timestamp;
+  return section.color;
+}
+
 function renameSection(notebook, sectionId, title, actorId) {
   if (!can(notebook, actorId, 'edit', { type: 'section', id: sectionId })) {
     throw new Error('You do not have permission to rename this section.');
@@ -540,6 +559,7 @@ const NotesServiceApi = {
   removeLastInkStroke,
   clearInkStrokes,
   setPageTags,
+  setSectionColor,
   renameSection,
   removePage,
   getPage,
