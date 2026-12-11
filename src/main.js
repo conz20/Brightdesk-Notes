@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, shell } = require('electron');
 const packageConfig = require('../package.json');
 const { APP_SLUGS } = require('./standalone-downloads');
 const path = require('node:path');
@@ -8,6 +8,7 @@ const { openOfficeFile, exportOfficeFile, cleanFileName, ensureExtension } = req
 const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require('./language-service');
 const { DictionaryService } = require('./dictionary-service');
 const { getUpdaterPreferences } = require('./update-policy');
+const { validateExternalLink } = require('./link-security');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -262,6 +263,13 @@ function initUpdater() {
     setInterval(() => checkForUpdates({ quiet: true, force: true }), 6 * 60 * 60 * 1000);
   } catch (error) { sendUpdateState({ status: 'unavailable', message: 'Update service is not configured in this build.' }); }
 }
+
+ipcMain.handle('links:open-external', async (event, value) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  const url = validateExternalLink(value);
+  await shell.openExternal(url);
+  return { opened: true };
+});
 
 ipcMain.handle('file:open', async event => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
