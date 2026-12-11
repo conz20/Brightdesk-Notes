@@ -226,7 +226,7 @@ test('rejects section assignment to a missing group and disallows a viewer movin
   assert.throws(() => Notes.moveSectionToGroup(notebook, notebook.sections[0].id, null, 'section-viewer'), /permission/i);
 });
 
-test('adds validated ink strokes to a page under the current user's edit permission', () => {
+test('adds validated ink strokes to a page when the owner can edit', () => {
   const notebook = workspace().notebooks[0];
   const page = notebook.sections[0].pages[0];
   const stroke = Notes.addInkStroke(notebook, page.id, { color: '#287fa5', width: 2, points: [[0, 0], [0.5, 0.25], [1, 1]] }, 'owner-1');
