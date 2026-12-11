@@ -14,7 +14,7 @@ A Notes document keeps the existing Brightdesk local document envelope and adds:
 
 Each notebook contains its own `id`, `title`, creation/update timestamps, `permissions` and `sections`.
 
-Each section contains its own `id`, `title`, order, timestamps, `permissions` and a flat `pages` collection. Pages use `parentPageId` to represent nested subpages without duplicating their content. Each page contains `id`, `title`, `content`, `format`, `parentPageId`, `order`, timestamps and `permissions`. The first renderer supports safe, sanitised HTML for basic rich-text formatting; legacy plain-text content remains readable and is converted only when the user edits the page.
+Each section contains its own `id`, `title`, order, timestamps, `permissions` and a flat `pages` collection. Pages use `parentPageId` to represent nested subpages without duplicating their content. Each page contains `id`, `title`, `content`, `format`, `parentPageId`, `tags`, `order`, timestamps and `permissions`. The first renderer supports safe, sanitised HTML for basic rich-text formatting; legacy plain-text content remains readable and is converted only when the user edits the page.
 
 ## Migration and data preservation
 
@@ -63,3 +63,9 @@ The service is deliberately storage-agnostic: the caller persists the returned o
 The Notes UI now includes notebook-wide local search over notebook names, section names, page titles and page contents; selecting a result opens the matching notebook, section and page. The editor includes basic rich-text formatting (bold, italic, underline, headings, lists, quote, undo/redo) and 2×2 table insertion. Sections can be renamed. Pages can be deleted, but a parent page with children must not be deleted until those child pages are removed or moved.
 
 These controls are still under review and are not considered a released or verified feature until the repository's required checks complete.
+
+## Validation at import boundaries
+
+`validateNotesDocument` is called by Notes migration and by Brightdesk project-file validation. It rejects unsupported schema versions, duplicate IDs, invalid or missing owners, unknown permission roles, malformed page content/formats/tags, broken parent references, page cycles and hierarchies deeper than 32 levels. Limits include 200 notebooks, 500 sections per notebook, 20,000 pages total, 10 MB content per page and 20 tags per page. Imported content remains subject to the renderer's HTML allow-list before it is placed into the editor.
+
+The access panel can add, change and remove direct Editor/Viewer rules at notebook, section and page levels. The display distinguishes a direct rule from its effective inherited permission when a more restrictive parent rule applies.
