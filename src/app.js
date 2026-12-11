@@ -36,7 +36,7 @@ const state = {
   installedApps: [], setupComplete: false, firstRunSelection: new Set(installableCatalog.map(item => item.id)),
   slideTheme: 'lavender', focusMode: false, editorZoom: 100, sheetZoom: 100,
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
-  displayLanguage: 'en-AU', proofingLanguage: 'en-AU',
+  displayLanguage: 'en-AU', proofingLanguage: 'en-AU', notesAccessOpen: false,
   installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || ''
 };
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
@@ -46,6 +46,167 @@ if (!commonJsonStorage) throw new Error('Brightdesk common storage helper was no
 
 function clone(value) { return commonJsonStorage.cloneJsonValue(value); }
 function activeDoc() { return state.docs[state.app]; }
+function getNotesWorkspace() {
+  const notes = state.docs.notes;
+  state.docs.notes = window.BrightdeskNotesService.migrateNotesDocument(notes, { ownerId: 'local-owner' });
+  return state.docs.notes;
+}
+function activeNotesNotebook() {
+  const workspace = getNotesWorkspace();
+  let notebook = workspace.notebooks.find(item => item.id === workspace.activeNotebookId);
+  if (!notebook) {
+    notebook = workspace.notebooks[0];
+    workspace.activeNotebookId = notebook?.id || null;
+  }
+  return notebook || null;
+}
+function activeNotesSection() {
+  const workspace = getNotesWorkspace(), notebook = activeNotesNotebook();
+  if (!notebook) return null;
+  let section = notebook.sections.find(item => item.id === workspace.activeSectionId);
+  if (!section) {
+    section = notebook.sections[0];
+    workspace.activeSectionId = section?.id || null;
+  }
+  return section || null;
+}
+function activeNotesPage() {
+  const workspace = getNotesWorkspace(), notebook = activeNotesNotebook(), section = activeNotesSection();
+  if (!notebook || !section) return null;
+  let page = window.BrightdeskNotesService.getPage(notebook, workspace.activePageId);
+  if (!page || !section.pages.some(item => item.id === page.id)) {
+    page = section.pages[0] || null;
+    workspace.activePageId = page?.id || null;
+  }
+  return page;
+}
+function renderNotesPermissions() {
+  const panel = $('notes-permissions-panel'), list = $('notes-permission-list');
+  if (!panel || !list) return;
+  panel.hidden = !state.notesAccessOpen;
+  $('notes-manage-access').setAttribute('aria-expanded', String(state.notesAccessOpen));
+  if (!state.notesAccessOpen) return;
+  const notebook = activeNotesNotebook(), page = activeNotesPage();
+  list.replaceChildren();
+  const groups = [
+    { label: 'Notebook access', type: 'notebook', id: null, entries: notebook?.permissions || [] },
+    { label: 'This page', type: 'page', id: page?.id, entries: page?.permissions || [] }
+  ];
+  groups.forEach(group => {
+    const heading = document.createElement('h4'); heading.textContent = group.label; list.append(heading);
+    if (!group.entries.length) {
+      const empty = document.createElement('p'); empty.className = 'notes-permission-empty'; empty.textContent = 'No additional permissions set.'; list.append(empty);
+    }
+    group.entries.forEach(entry => {
+      const row = document.createElement('div'); row.className = 'notes-permission-row';
+      const label = document.createElement('span'); label.textContent = `${entry.principalId} · ${entry.role === 'owner' ? 'Owner' : entry.role === 'editor' ? 'Can edit' : 'Can view'}`;
+      row.append(label);
+      if (entry.principalId !== 'local-owner') {
+        const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'notes-permission-remove'; remove.textContent = 'Remove';
+        remove.addEventListener('click', () => {
+          try {
+            window.BrightdeskNotesService.removePermission(notebook, {
+              principalId: entry.principalId, resourceType: group.type, resourceId: group.id
+            }, 'local-owner');
+            $('notes-permission-status').textContent = 'Permission removed from this device.';
+            persist(); renderNotesWorkspace();
+          } catch (error) { $('notes-permission-status').textContent = error.message; }
+        });
+        row.append(remove);
+      }
+      list.append(row);
+    });
+  });
+}
+function renderNotesWorkspace() {
+  const workspace = getNotesWorkspace(), notebook = activeNotesNotebook(), section = activeNotesSection(), page = activeNotesPage();
+  const notebookList = $('notes-notebook-list'), sectionList = $('notes-section-list'), pageList = $('notes-page-list');
+  if (!notebook || !section || !page) return;
+  $('doc-title').value = notebook.title;
+  $('notes-page-title').value = page.title;
+  $('notes-location-label').textContent = `${notebook.title} · ${section.title}`;
+  notebookList.replaceChildren(); sectionList.replaceChildren(); pageList.replaceChildren();
+  workspace.notebooks.forEach(item => {
+    const button = document.createElement('button'); button.type = 'button';
+    button.className = `notes-nav-item${item.id === notebook.id ? ' active' : ''}`; button.textContent = item.title;
+    button.addEventListener('click', () => {
+      workspace.activeNotebookId = item.id;
+      workspace.activeSectionId = item.sections[0]?.id || null;
+      workspace.activePageId = item.sections[0]?.pages[0]?.id || null;
+      state.docs.notes.title = item.title; persist(); renderNotesWorkspace();
+    });
+    notebookList.append(button);
+  });
+  notebook.sections.slice().sort((a,b) => a.order - b.order).forEach(item => {
+    const button = document.createElement('button'); button.type = 'button';
+    button.className = `notes-nav-item${item.id === section.id ? ' active' : ''}`; button.textContent = item.title;
+    button.addEventListener('click', () => {
+      workspace.activeSectionId = item.id;
+      workspace.activePageId = item.pages[0]?.id || null;
+      if (!item.pages.length) window.BrightdeskNotesService.createPage(notebook, item.id, { title: 'New page' });
+      workspace.activePageId = item.pages[0]?.id || item.pages[item.pages.length - 1]?.id || null;
+      persist(); renderNotesWorkspace();
+    });
+    sectionList.append(button);
+  });
+  const addPageTree = (parentId, depth) => {
+    section.pages.filter(item => (item.parentPageId || null) === parentId).sort((a,b) => a.order - b.order).forEach(item => {
+      const button = document.createElement('button'); button.type = 'button';
+      button.className = `notes-nav-item notes-page-nav-item${item.id === page.id ? ' active' : ''}`;
+      button.style.paddingLeft = `${10 + depth * 16}px`; button.textContent = item.title;
+      button.addEventListener('click', () => { workspace.activePageId = item.id; persist(); renderNotesWorkspace(); });
+      pageList.append(button); addPageTree(item.id, depth + 1);
+    });
+  };
+  addPageTree(null, 0);
+  $('notes-add-subpage').disabled = !page;
+  renderNotesPermissions();
+}
+function createNotesNotebook() {
+  const title = prompt('Notebook name', 'My notebook');
+  if (title === null) return;
+  try {
+    const created = window.BrightdeskNotesService.createNotesWorkspace({ ownerId: 'local-owner', notebookTitle: title, pageTitle: 'Welcome' });
+    const workspace = getNotesWorkspace();
+    const notebook = created.notebooks[0];
+    workspace.notebooks.push(notebook);
+    workspace.activeNotebookId = notebook.id; workspace.activeSectionId = notebook.sections[0].id; workspace.activePageId = notebook.sections[0].pages[0].id;
+    state.docs.notes.title = notebook.title; state.docs.notes.text = '';
+    persist(); renderNotesWorkspace();
+  } catch (error) { setStatus(error.message); }
+}
+function createNotesSection() {
+  const notebook = activeNotesNotebook(); if (!notebook) return;
+  const title = prompt('Section name', 'New section'); if (title === null) return;
+  try {
+    const section = window.BrightdeskNotesService.createSection(notebook, { title });
+    const page = window.BrightdeskNotesService.createPage(notebook, section.id, { title: 'New page' });
+    const workspace = getNotesWorkspace(); workspace.activeSectionId = section.id; workspace.activePageId = page.id;
+    persist(); renderNotesWorkspace();
+  } catch (error) { setStatus(error.message); }
+}
+function createNotesPage(parentPageId = null) {
+  const notebook = activeNotesNotebook(); let section = activeNotesSection();
+  if (!notebook) return;
+  if (!section) { createNotesSection(); section = activeNotesSection(); }
+  const page = window.BrightdeskNotesService.createPage(notebook, section.id, { title: parentPageId ? 'New subpage' : 'New page', parentPageId });
+  const workspace = getNotesWorkspace(); workspace.activePageId = page.id;
+  persist(); renderNotesWorkspace(); $('notes-page-title').focus(); $('notes-page-title').select();
+}
+function submitNotesPermission(event) {
+  event.preventDefault();
+  const notebook = activeNotesNotebook(), page = activeNotesPage();
+  const principalId = $('notes-person-id').value.trim(), role = $('notes-permission-role').value;
+  const scope = $('notes-permission-scope').value;
+  try {
+    window.BrightdeskNotesService.setPermission(notebook, {
+      principalId, role, resourceType: scope, resourceId: scope === 'page' ? page?.id : undefined
+    }, 'local-owner');
+    $('notes-person-id').value = '';
+    $('notes-permission-status').textContent = 'Permission saved with this notebook on this device.';
+    persist(); renderNotesWorkspace();
+  } catch (error) { $('notes-permission-status').textContent = error.message; }
+}
 function setStatus(message) { $('save-status').textContent = message; }
 function persist() {
   try { commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs); setStatus('Saved on this device'); }
@@ -58,6 +219,7 @@ function loadLocal() {
       fallbackValue: null
     });
     if (stored && typeof stored === 'object') state.docs = { ...clone(defaults), ...stored };
+    state.docs.notes = window.BrightdeskNotesService.migrateNotesDocument(state.docs.notes, { ownerId: 'local-owner' });
     const appSetup = commonJsonStorage.readJsonValue(localStorage, 'brightdesk-app-setup-v1', { fallbackValue: null });
     if (appSetup && Array.isArray(appSetup.installedApps)) {
       state.installedApps = launchAppId ? [launchAppId] : appSetup.installedApps.filter(id => installableCatalog.some(item => item.id === id));
@@ -215,7 +377,7 @@ function renderToolbar() {
   } else if (app === 'notes') {
     if (tab === 'home') {
       const note = group('note'); addButton(note, label('exportNote'), exportCurrent);
-      addButton(note, label('clearNote'), () => { if (confirm('Clear this note?')) { $('notes-editor').value = ''; activeDoc().text = ''; persist(); } });
+      addButton(note, label('clearNote'), () => { if (confirm('Clear this page?')) { $('notes-editor').value = ''; const page = activeNotesPage(); if (page) page.content = ''; activeDoc().text = ''; persist(); } });
     } else if (tab === 'insert') {
       const insert = group('tools');
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
@@ -263,7 +425,7 @@ function changeEditorZoom(delta) { state.editorZoom = Math.max(70, Math.min(160,
 function applyEditorZoom() { editor.style.fontSize = `${14 * state.editorZoom / 100}px`; setStatus(`Document zoom ${state.editorZoom}%`); }
 function changeSheetZoom(delta) { state.sheetZoom = Math.max(70, Math.min(160, state.sheetZoom + delta)); applySheetZoom(); }
 function applySheetZoom() { sheetWrap.style.zoom = `${state.sheetZoom}%`; setStatus(`Sheet zoom ${state.sheetZoom}%`); }
-function insertNoteText(value) { const input = $('notes-editor'); const start = input.selectionStart, end = input.selectionEnd; input.setRangeText(value, start, end, 'end'); activeDoc().text = input.value; persist(); input.focus(); }
+function insertNoteText(value) { const input = $('notes-editor'); const start = input.selectionStart, end = input.selectionEnd; input.setRangeText(value, start, end, 'end'); const page = activeNotesPage(); if (page) { page.content = input.value; page.updatedAt = new Date().toISOString(); } activeDoc().text = input.value; persist(); input.focus(); }
 function addSlideWithContent(title, body) { activeDoc().slides.push({ title, body }); activeDoc().current = activeDoc().slides.length - 1; renderSlides(); renderToolbar(); persist(); }
 function setSlideTheme(theme) { state.slideTheme = theme; renderSlides(); setStatus(`${theme[0].toUpperCase()}${theme.slice(1)} theme selected`); }
 function setCell(row,col,value) { while (activeDoc().cells.length <= row) activeDoc().cells.push([]); while (activeDoc().cells[row].length <= col) activeDoc().cells[row].push(''); activeDoc().cells[row][col]=value; persist(); }
@@ -847,7 +1009,7 @@ function render() {
     editor.hidden = !['pages'].includes(state.app); sheetWrap.hidden = state.app !== 'sheets'; slideWrap.hidden = state.app !== 'slides'; notesWrap.hidden = !['notes'].includes(state.app);
     editor.innerHTML = state.app === 'pages' ? safeHtml(doc.html) : '';
     if (state.app === 'pages') applyPageLayout(); else editor.removeAttribute('style');
-    $('notes-editor').value = state.app === 'notes' ? (doc.text || '') : '';
+    if (state.app === 'notes') renderNotesWorkspace(); else $('notes-editor').value = '';
     updateDocumentLanguage();
     if (state.app === 'sheets') renderSheet(); if (state.app === 'slides') renderSlides();
     if (isTodo) renderTodoWorkspace();
@@ -924,9 +1086,16 @@ $('proofing-dictionary').addEventListener('change',event=>{state.selectedDiction
 $('check-current-document').addEventListener('click',checkCurrentDocumentSpelling);
 $('back-to-apps').addEventListener('click',()=>{state.view=state.setupComplete?'workspace':'manager';render();});
 $('finish-app-setup').addEventListener('click',()=>{if(state.setupComplete){state.view='workspace';render();}else completeAppSetup();});
-$('doc-title').addEventListener('change',()=>{activeDoc().title=$('doc-title').value;persist();});
+$('doc-title').addEventListener('change',()=>{if(state.app==='notes'){const notebook=activeNotesNotebook();if(notebook)notebook.title=$('doc-title').value.trim()||'My notebook';activeDoc().title=$('doc-title').value;}else activeDoc().title=$('doc-title').value;persist();if(state.app==='notes')renderNotesWorkspace();});
 editor.addEventListener('input',()=>{activeDoc().html=editor.innerHTML;persist();});
-$('notes-editor').addEventListener('input',()=>{activeDoc().text=$('notes-editor').value;persist();});
+$('notes-editor').addEventListener('input',()=>{const page=activeNotesPage();if(page){page.content=$('notes-editor').value;page.updatedAt=new Date().toISOString();}activeDoc().text=$('notes-editor').value;persist();});
+$('notes-page-title').addEventListener('change',()=>{const page=activeNotesPage();if(page){page.title=$('notes-page-title').value.trim()||'Untitled page';page.updatedAt=new Date().toISOString();persist();renderNotesWorkspace();}});
+$('notes-add-notebook').addEventListener('click',createNotesNotebook);
+$('notes-add-section').addEventListener('click',createNotesSection);
+$('notes-add-page').addEventListener('click',()=>createNotesPage());
+$('notes-add-subpage').addEventListener('click',()=>{const page=activeNotesPage();if(page)createNotesPage(page.id);});
+$('notes-manage-access').addEventListener('click',()=>{state.notesAccessOpen=!state.notesAccessOpen;renderNotesWorkspace();});
+$('notes-permission-form').addEventListener('submit',submitNotesPermission);
 $('todo-create-form').addEventListener('submit', createTodoTask);
 $('todo-search').addEventListener('input', event => { state.todoQuery = event.target.value; renderTodoWorkspace(); });
 document.querySelectorAll('[data-todo-view]').forEach(button => button.addEventListener('click', () => { state.todoView = button.dataset.todoView; renderTodoWorkspace(); }));
