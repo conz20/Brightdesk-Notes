@@ -4,6 +4,7 @@ const SCHEMA_VERSION = 1;
 const ROLE_ORDER = Object.freeze({ viewer: 1, editor: 2, owner: 3 });
 const VALID_RESOURCE_TYPES = new Set(['notebook', 'section', 'page']);
 const MAX_TITLE_LENGTH = 200;
+const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
 function defaultId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
@@ -34,6 +35,7 @@ function createPageRecord(input, order, options) {
     parentPageId: input.parentPageId || null,
     tags: Array.isArray(input.tags) ? input.tags : [],
     inkStrokes: Array.isArray(input.inkStrokes) ? input.inkStrokes : [],
+    attachments: Array.isArray(input.attachments) ? input.attachments : [],
     order,
     createdAt: now,
     updatedAt: now,
@@ -89,6 +91,7 @@ function validateNotesDocument(document) {
 
   const identifiers = new Set();
   let totalPages = 0;
+  const attachmentIds = new Set();
   const addIdentifier = (value, label) => {
     if (typeof value !== 'string' || !value.trim() || value.length > 128) throw new Error(`The ${label} has an invalid ID.`);
     if (identifiers.has(value)) throw new Error('The notebook structure contains a duplicate ID.');
@@ -157,6 +160,31 @@ function validateNotesDocument(document) {
           }
         }
         validatePermissions(page.permissions, 'page');
+        if (page.attachments !== undefined) {
+          if (!Array.isArray(page.attachments) || page.attachments.length > 20) throw new Error('The page attachment collection is invalid or exceeds 20 files.');
+          for (const attachment of page.attachments) {
+            if (!attachment || typeof attachment !== 'object' || Array.isArray(attachment) ||
+                typeof attachment.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(attachment.id) ||
+                typeof attachment.fileName !== 'string' || !attachment.fileName.trim() || attachment.fileName.length > 255 ||
+                /[\\/\x00-\x1f\x7f]/.test(attachment.fileName) || attachment.fileName === '.' || attachment.fileName === '..' ||
+                typeof attachment.mimeType !== 'string' || !/^[a-z0-9.+-]+\/[a-z0-9.+-]+$/i.test(attachment.mimeType) || attachment.mimeType.length > 127 ||
+                !Number.isSafeInteger(attachment.sizeBytes) || attachment.sizeBytes < 0 || attachment.sizeBytes > MAX_ATTACHMENT_BYTES ||
+                typeof attachment.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(attachment.sha256)) {
+              throw new Error('The page contains invalid attachment metadata.');
+            }
+            if (attachmentIds.has(attachment.id)) throw new Error('The notebook contains a duplicate attachment ID.');
+            attachmentIds.add(attachment.id);
+            if (attachment.dataBase64 !== undefined) {
+              const data = attachment.dataBase64;
+              if (typeof data !== 'string' || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(data)) {
+                throw new Error('The attachment backup data is invalid.');
+              }
+              const padding = data.endsWith('==') ? 2 : data.endsWith('=') ? 1 : 0;
+              const decodedSize = Math.max(0, (data.length / 4) * 3 - padding);
+              if (decodedSize !== attachment.sizeBytes) throw new Error('The attachment backup size does not match its metadata.');
+            }
+          }
+        }
         if (page.inkStrokes !== undefined) {
           if (!Array.isArray(page.inkStrokes) || page.inkStrokes.length > 500) throw new Error('The page contains too many ink strokes.');
           let pointCount = 0;
