@@ -81,6 +81,8 @@
             <p id="notes-permission-status" class="notes-permission-status" role="status" aria-live="polite"></p>
           </section>
           <div id="notes-editor" class="notes-rich-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Notes editor" data-placeholder="Type a note, idea or reminder…"></div>
+          <canvas id="notes-ink-canvas" class="notes-ink-canvas" hidden aria-label="Drawing area. Draw using a mouse, touchscreen or stylus." tabindex="0"></canvas>
+          <small id="notes-ink-hint" class="notes-ink-hint" hidden>Draw with your mouse, finger or stylus. Strokes are saved with this page.</small>
           <div class="notes-hint" data-i18n="common.notesHint">Your notes save automatically on this device.</div>
         </section>
       </div>
