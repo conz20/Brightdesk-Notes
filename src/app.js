@@ -259,11 +259,13 @@ function renderNotesWorkspace() {
     const option = document.createElement('option'); option.value = group.id; option.textContent = group.title; groupSelect.append(option);
   });
   groupSelect.value = section.groupId || '';
+  $('notes-notebook-color').value = notebook.color || '';
   $('notes-section-color').value = section.color || '';
   notebookList.replaceChildren(); sectionList.replaceChildren(); pageList.replaceChildren();
   workspace.notebooks.forEach(item => {
     const button = document.createElement('button'); button.type = 'button';
     button.className = `notes-nav-item${item.id === notebook.id ? ' active' : ''}`; button.textContent = item.title;
+    if (item.color) button.style.borderLeft = `3px solid ${item.color}`;
     button.addEventListener('click', () => {
       workspace.activeNotebookId = item.id;
       state.notesSectionGroupId = null;
@@ -1397,6 +1399,14 @@ $('notes-add-page').addEventListener('click',()=>createNotesPage());
 $('notes-add-subpage').addEventListener('click',()=>{const page=activeNotesPage();if(page)createNotesPage(page.id);});
 $('notes-manage-access').addEventListener('click',()=>{state.notesAccessOpen=!state.notesAccessOpen;renderNotesWorkspace();});
 $('notes-rename-section').addEventListener('click',renameNotesSection);
+$('notes-notebook-color').addEventListener('change',()=>{
+  const notebook=activeNotesNotebook(),color=$('notes-notebook-color').value;
+  if(!notebook||!color)return;
+  try{
+    window.BrightdeskNotesService.setNotebookColor(notebook,color,'local-owner');
+    persist();renderNotesWorkspace();
+  }catch(error){alert(error.message);$('notes-notebook-color').value=notebook.color||'';}
+});
 $('notes-section-color').addEventListener('change',()=>{
   const notebook=activeNotesNotebook(),section=activeNotesSection(),color=$('notes-section-color').value;
   if(!notebook||!section||!color)return;
