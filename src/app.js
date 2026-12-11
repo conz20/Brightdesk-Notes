@@ -329,16 +329,28 @@ function appLabel(id) { return catalog.find(item => item.id === id)?.name || id;
 
 function safeHtml(html) {
   const parsed = new DOMParser().parseFromString(String(html || ''), 'text/html');
-  const allowed = new Set(['P','DIV','H1','H2','H3','STRONG','B','EM','I','U','UL','OL','LI','BLOCKQUOTE','BR','SPAN','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','HR']);
+  const allowed = new Set(['P','DIV','H1','H2','H3','STRONG','B','EM','I','U','UL','OL','LI','BLOCKQUOTE','BR','SPAN','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','HR','A']);
   const walk = (node) => {
     [...node.childNodes].forEach(child => {
       if (child.nodeType === Node.ELEMENT_NODE) {
         if (!allowed.has(child.tagName)) { child.replaceWith(document.createTextNode(child.textContent || '')); return; }
-        [...child.attributes].forEach(attr => {
-          const isCell = child.tagName === 'TD' || child.tagName === 'TH';
-          const isSpan = isCell && (attr.name === 'colspan' || attr.name === 'rowspan') && /^[1-9]\d{0,2}$/.test(attr.value) && Number(attr.value) <= 100;
-          if (!isSpan) child.removeAttribute(attr.name);
-        });
+        if (child.tagName === 'A') {
+          let safeLink = null;
+          try {
+            const candidate = new URL(child.getAttribute('href') || '');
+            if (['https:', 'http:', 'mailto:'].includes(candidate.protocol) && !candidate.username && !candidate.password && candidate.href.length <= 2048) safeLink = candidate.href;
+          } catch {}
+          if (!safeLink) { child.replaceWith(document.createTextNode(child.textContent || '')); return; }
+          child.setAttribute('href', safeLink);
+          child.setAttribute('rel', 'noopener noreferrer');
+          [...child.attributes].forEach(attr => { if (!['href', 'rel'].includes(attr.name)) child.removeAttribute(attr.name); });
+        } else {
+          [...child.attributes].forEach(attr => {
+            const isCell = child.tagName === 'TD' || child.tagName === 'TH';
+            const isSpan = isCell && (attr.name === 'colspan' || attr.name === 'rowspan') && /^[1-9]\d{0,2}$/.test(attr.value) && Number(attr.value) <= 100;
+            if (!isSpan) child.removeAttribute(attr.name);
+          });
+        }
         walk(child);
       } else if (child.nodeType !== Node.TEXT_NODE) child.remove();
     });
@@ -472,6 +484,8 @@ function renderToolbar() {
       const edit = ribbonGroup(toolbar, 'Editing');
       addButton(edit, 'Undo', () => formatNote('undo'));
       addButton(edit, 'Redo', () => formatNote('redo'));
+      const links = ribbonGroup(toolbar, 'Links');
+      addButton(links, 'Link', insertNotesLink);
       const note = group('note'); addButton(note, label('exportNote'), exportCurrent);
       addButton(note, label('clearNote'), () => { if (confirm('Clear this page?')) { $('notes-editor').innerHTML = ''; const page = activeNotesPage(); if (page) { page.content = ''; page.format = 'html'; } activeDoc().text = ''; persist(); } });
     } else if (tab === 'insert') {
@@ -540,6 +554,21 @@ function formatNote(command, value = null) {
   editor.focus();
   document.execCommand(command, false, value);
   saveActiveNotesPage();
+}
+function insertNotesLink() {
+  const raw = prompt('Enter a web address or email link (for example, https://example.com)');
+  if (raw === null) return;
+  try {
+    const url = new URL(raw.trim());
+    if (!['https:', 'http:', 'mailto:'].includes(url.protocol) || url.username || url.password || url.href.length > 2048) {
+      throw new Error('Only safe web addresses and email links can be added.');
+    }
+    const displayText = prompt('Text to display for this link', url.href);
+    if (displayText === null) return;
+    const editor = $('notes-editor'); editor.focus();
+    document.execCommand('insertHTML', false, `<a href="${escapeHtml(url.href)}">${escapeHtml(displayText)}</a>`);
+    saveActiveNotesPage();
+  } catch (error) { alert(error.message || 'Enter a valid web address or email link.'); }
 }
 function insertNoteText(value) {
   const editor = $('notes-editor');
@@ -1213,6 +1242,12 @@ $('finish-app-setup').addEventListener('click',()=>{if(state.setupComplete){stat
 $('doc-title').addEventListener('change',()=>{if(state.app==='notes'){const notebook=activeNotesNotebook();if(notebook)notebook.title=$('doc-title').value.trim()||'My notebook';activeDoc().title=$('doc-title').value;}else activeDoc().title=$('doc-title').value;persist();if(state.app==='notes')renderNotesWorkspace();});
 editor.addEventListener('input',()=>{activeDoc().html=editor.innerHTML;persist();});
 $('notes-editor').addEventListener('input',saveActiveNotesPage);
+$('notes-editor').addEventListener('click',event=>{
+  const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
+  if (!anchor) return;
+  event.preventDefault();
+  window.brightdesk.openExternal(anchor.href).catch(error=>setStatus(`Could not open link: ${error.message}`));
+});
 $('notes-page-title').addEventListener('change',()=>{const page=activeNotesPage();if(page){page.title=$('notes-page-title').value.trim()||'Untitled page';page.updatedAt=new Date().toISOString();persist();renderNotesWorkspace();}});
 $('notes-page-tags').addEventListener('change',()=>{const page=activeNotesPage(),notebook=activeNotesNotebook();if(!page||!notebook)return;try{window.BrightdeskNotesService.setPageTags(notebook,page.id,$('notes-page-tags').value.split(','),'local-owner');persist();renderNotesWorkspace();}catch(error){alert(error.message);$('notes-page-tags').value=(page.tags||[]).join(', ');}});
 $('notes-add-notebook').addEventListener('click',createNotesNotebook);
