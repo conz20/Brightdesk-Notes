@@ -123,3 +123,26 @@ test('a viewer cannot delete a page', () => {
   Notes.setPermission(notebook, { principalId: 'viewer-2', role: 'viewer' }, 'owner-1');
   assert.throws(() => Notes.removePage(notebook, page.id, 'viewer-2'), /permission/i);
 });
+
+test('sets unique, bounded page tags and includes them in the saved page model', () => {
+  const notebook = workspace().notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  const tags = Notes.setPageTags(notebook, page.id, ['Meeting', 'Urgent', 'meeting', '  '], 'owner-1');
+  assert.deepEqual(tags, ['Meeting', 'Urgent']);
+  assert.deepEqual(page.tags, ['Meeting', 'Urgent']);
+});
+
+test('rejects invalid or excessive page tags', () => {
+  const notebook = workspace().notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  assert.throws(() => Notes.setPageTags(notebook, page.id, 'urgent', 'owner-1'), /must be a list/i);
+  assert.throws(() => Notes.setPageTags(notebook, page.id, ['x'.repeat(33)], 'owner-1'), /32 characters/i);
+  assert.throws(() => Notes.setPageTags(notebook, page.id, Array.from({ length: 21 }, (_, i) => `tag-${i}`), 'owner-1'), /20 tags/i);
+});
+
+test('a viewer cannot change page tags', () => {
+  const notebook = workspace().notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  Notes.setPermission(notebook, { principalId: 'tag-viewer', role: 'viewer' }, 'owner-1');
+  assert.throws(() => Notes.setPageTags(notebook, page.id, ['blocked'], 'tag-viewer'), /permission/i);
+});
