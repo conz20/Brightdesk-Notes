@@ -202,3 +202,7 @@
 .notes-search-summary{padding:5px 7px;color:#8b95a0;font-size:9px}
 .notes-search-result{white-space:normal;line-height:1.4}
 .notes-rich-editor table{table-layout:fixed}
+
+.notes-tags-field{display:grid;grid-template-columns:45px minmax(0,1fr);align-items:center;gap:9px;padding:10px 0;border-bottom:1px solid #edf0f3;color:#818c98;font-size:9px;font-weight:750}
+.notes-tags-field input{width:100%;min-width:0;padding:7px 9px;border:1px solid #e3e9ed;border-radius:6px;color:#526273;background:#fbfcfd;font:inherit;font-size:10px;font-weight:450}
+.notes-tags-field input:focus{outline:2px solid #287fa533;border-color:#287fa5}
