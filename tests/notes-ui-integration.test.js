@@ -261,6 +261,6 @@ test('Notes shows backlinks and opens the source page that links to the active p
   assert.match(html, /id="notes-backlink-list"/);
   assert.match(app, /function renderNotesBacklinks\(/);
   assert.match(app, /querySelectorAll\('a\[href\]'\)/);
-  assert.match(app, /brightdesk-notes:\\${currentPage\.id}/);
+  assert.ok(app.includes('brightdesk-notes:${currentPage.id}'));
   assert.match(app, /renderNotesBacklinks\(\)/);
 });
