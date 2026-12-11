@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" role="img" aria-labelledby="title desc">
+  <title id="title">Audio placeholder</title><desc id="desc">A sound wave represented by balanced vertical bars.</desc>
+  <rect x="19" y="18" width="122" height="84" rx="12" fill="#fff" stroke="#d7e0ed" stroke-width="2"/>
+  <path d="M37 62v-9M49 74V46M61 84V36M73 69V51M85 90V30M97 75V45M109 82V38M121 67V53" stroke="#5274ae" stroke-width="7" stroke-linecap="round"/>
+  <path d="M33 62h94" stroke="#aabbd3" stroke-width="1.5" stroke-linecap="round" opacity=".55"/>
+</svg>

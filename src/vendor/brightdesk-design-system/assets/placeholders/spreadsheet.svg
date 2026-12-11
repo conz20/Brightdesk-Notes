@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" role="img" aria-labelledby="title desc">
+  <title id="title">Spreadsheet placeholder</title><desc id="desc">A compact grid with highlighted cells.</desc>
+  <rect x="19" y="17" width="122" height="86" rx="10" fill="#fff" stroke="#cdd8e8" stroke-width="2"/>
+  <rect x="28" y="26" width="104" height="15" rx="3" fill="#eaf0fb"/>
+  <path d="M28 47h104M28 65h104M28 83h104M54 26v68M80 26v68M106 26v68" stroke="#d7e0ed" stroke-width="2"/>
+  <rect x="56" y="49" width="22" height="14" rx="2" fill="#d8e5fa" stroke="#5274ae" stroke-width="1.5"/>
+  <rect x="82" y="67" width="22" height="14" rx="2" fill="#d8e5fa"/>
+  <rect x="108" y="85" width="22" height="9" rx="2" fill="#9fb5d4"/>
+</svg>

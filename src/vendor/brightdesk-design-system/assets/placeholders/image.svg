@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" role="img" aria-labelledby="title desc">
+  <title id="title">Image placeholder</title><desc id="desc">A framed landscape with a sun, hills and a calm sky.</desc>
+  <rect x="18" y="14" width="124" height="92" rx="12" fill="#fff" stroke="#d7e0ed" stroke-width="2"/>
+  <rect x="27" y="23" width="106" height="74" rx="7" fill="#eef3fb"/>
+  <circle cx="105" cy="43" r="11" fill="#f2c977"/>
+  <path d="M27 83 55 55l18 18 16-15 44 39H34c-4 0-7-4-7-8Z" fill="#9fb5d4"/>
+  <path d="m27 87 27-18 23 19 18-12 38 21H34c-4 0-7-4-7-10Z" fill="#5274ae"/>
+  <path d="M40 90h80" stroke="#dce5f2" stroke-width="2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" role="img" aria-labelledby="title desc">
+  <title id="title">File placeholder</title><desc id="desc">A simple file symbol with a folded top corner and three detail lines.</desc>
+  <path d="M49 13h43l24 24v66a7 7 0 0 1-7 7H49a7 7 0 0 1-7-7V20a7 7 0 0 1 7-7Z" fill="#fff" stroke="#cdd8e8" stroke-width="2"/>
+  <path d="M92 13v18a6 6 0 0 0 6 6h18" fill="#eaf0fb" stroke="#cdd8e8" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="56" y="52" width="48" height="5" rx="2.5" fill="#7896c3"/>
+  <rect x="56" y="66" width="39" height="4" rx="2" fill="#b5c3d8"/>
+  <rect x="56" y="78" width="45" height="4" rx="2" fill="#b5c3d8"/>
+</svg>
