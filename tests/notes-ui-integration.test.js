@@ -264,3 +264,16 @@ test('Notes shows backlinks and opens the source page that links to the active p
   assert.ok(app.includes('brightdesk-notes:${currentPage.id}'));
   assert.match(app, /renderNotesBacklinks\(\)/);
 });
+
+test('Notes provides offline version checkpoints and restore controls', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const service = read('src/notes-service.js');
+  assert.match(html, /id="notes-save-version"/);
+  assert.match(html, /id="notes-version-list"/);
+  assert.match(app, /function renderNotesVersions\(/);
+  assert.match(app, /function saveNotesVersion\(/);
+  assert.match(app, /function restoreNotesVersion\(/);
+  assert.match(service, /function createPageVersion\(/);
+  assert.match(service, /function restorePageVersion\(/);
+});
