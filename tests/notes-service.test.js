@@ -285,3 +285,20 @@ test('clears all page ink only for editors and leaves page content intact', () =
   assert.throws(() => Notes.removeLastInkStroke(notebook, page.id, 'erase-viewer'), /permission/i);
   assert.throws(() => Notes.clearInkStrokes(notebook, page.id, 'erase-viewer'), /permission/i);
 });
+
+test('sets supported section colours for editors and preserves section pages', () => {
+  const notebook = workspace().notebooks[0];
+  const section = notebook.sections[0];
+  const pageId = section.pages[0].id;
+  assert.equal(Notes.setSectionColor(notebook, section.id, '#5d6fcf', 'owner-1'), '#5d6fcf');
+  assert.equal(section.color, '#5d6fcf');
+  assert.equal(section.pages[0].id, pageId);
+});
+
+test('rejects unsupported section colours and viewers cannot change them', () => {
+  const notebook = workspace().notebooks[0];
+  const section = notebook.sections[0];
+  assert.throws(() => Notes.setSectionColor(notebook, section.id, 'red', 'owner-1'), /supported section colour/i);
+  Notes.setPermission(notebook, { principalId: 'colour-viewer', role: 'viewer' }, 'owner-1');
+  assert.throws(() => Notes.setSectionColor(notebook, section.id, '#5d6fcf', 'colour-viewer'), /permission/i);
+});
