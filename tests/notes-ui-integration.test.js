@@ -88,3 +88,11 @@ test('Notes supports page tags and includes them in local search', () => {
   assert.match(app, /page\.tags \|\| \[\]/);
   assert.match(service, /function setPageTags\(/);
 });
+
+test('Notes permission controls support notebook, section and page scopes', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  assert.match(html, /option value="section">This section/);
+  assert.match(app, /label: 'This section', type: 'section'/);
+  assert.match(app, /scope === 'section' \? activeNotesSection\(\)\?\.id/);
+});
