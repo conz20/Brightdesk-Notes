@@ -178,3 +178,12 @@ test('Notes supports a fixed palette of section colours', () => {
   assert.match(app, /button\.style\.borderLeft/);
   assert.match(service, /function setSectionColor\(/);
 });
+
+test('Notes supports saved notebook colours in its navigation', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const service = read('src/notes-service.js');
+  assert.match(html, /id="notes-notebook-color"/);
+  assert.match(app, /BrightdeskNotesService\.setNotebookColor/);
+  assert.match(service, /function setNotebookColor\(/);
+});
