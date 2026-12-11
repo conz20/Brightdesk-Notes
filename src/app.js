@@ -252,6 +252,13 @@ function renderNotesWorkspace() {
   $('notes-editor').innerHTML = page.format === 'html' ? safeHtml(page.content) : (page.content ? `<p>${escapeHtml(page.content).replace(/\n/g, '<br>')}</p>` : '');
   const activeGroup = (notebook.sectionGroups || []).find(group => group.id === section.groupId);
   $('notes-location-label').textContent = activeGroup ? `${notebook.title} · ${activeGroup.title} · ${section.title}` : `${notebook.title} · ${section.title}`;
+  const groupSelect = $('notes-move-section-group');
+  groupSelect.replaceChildren();
+  const ungroupedOption = document.createElement('option'); ungroupedOption.value = ''; ungroupedOption.textContent = 'All sections'; groupSelect.append(ungroupedOption);
+  (notebook.sectionGroups || []).forEach(group => {
+    const option = document.createElement('option'); option.value = group.id; option.textContent = group.title; groupSelect.append(option);
+  });
+  groupSelect.value = section.groupId || '';
   notebookList.replaceChildren(); sectionList.replaceChildren(); pageList.replaceChildren();
   workspace.notebooks.forEach(item => {
     const button = document.createElement('button'); button.type = 'button';
@@ -1370,6 +1377,14 @@ $('notes-add-page').addEventListener('click',()=>createNotesPage());
 $('notes-add-subpage').addEventListener('click',()=>{const page=activeNotesPage();if(page)createNotesPage(page.id);});
 $('notes-manage-access').addEventListener('click',()=>{state.notesAccessOpen=!state.notesAccessOpen;renderNotesWorkspace();});
 $('notes-rename-section').addEventListener('click',renameNotesSection);
+$('notes-move-section').addEventListener('click',()=>{
+  const notebook=activeNotesNotebook(),section=activeNotesSection(),groupId=$('notes-move-section-group').value||null;
+  if(!notebook||!section)return;
+  try{
+    window.BrightdeskNotesService.moveSectionToGroup(notebook,section.id,groupId,'local-owner');
+    state.notesSectionGroupId=groupId;persist();renderNotesWorkspace();
+  }catch(error){alert(error.message);}
+});
 $('notes-delete-page').addEventListener('click',deleteNotesPage);
 $('notes-permission-form').addEventListener('submit',submitNotesPermission);
 $('notes-search').addEventListener('input',event=>{state.notesSearchQuery=event.target.value;renderNotesWorkspace();});
