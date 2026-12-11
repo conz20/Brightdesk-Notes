@@ -249,7 +249,7 @@ test('Notes blocks executable, script and shortcut attachment types from direct 
 test('Notes can insert safe internal page links and navigate between notebooks', () => {
   const app = read('src/app.js');
   assert.match(app, /function insertNotesPageLink\(/);
-  assert.match(app, /brightdesk-notes:\\${target\.page\.id}/);
+  assert.ok(app.includes('brightdesk-notes:${target.page.id}'));
   assert.match(app, /function openNotesInternalPage\(/);
   assert.match(app, /openNotesInternalPage\(href\.slice\('brightdesk-notes:'\.length\)\)/);
   assert.match(app, /internalPageLink/);
