@@ -80,6 +80,50 @@ function activeNotesPage() {
   }
   return page;
 }
+function renderNotesVersions() {
+  const host = $('notes-version-list'), page = activeNotesPage();
+  if (!host) return;
+  host.replaceChildren();
+  const versions = page?.versions || [];
+  if (!versions.length) {
+    const empty = document.createElement('small'); empty.className = 'notes-version-empty';
+    empty.textContent = 'No saved versions yet.'; host.append(empty); return;
+  }
+  [...versions].reverse().forEach(version => {
+    const row = document.createElement('div'); row.className = 'notes-version-row';
+    const details = document.createElement('span'); details.className = 'notes-version-details';
+    const title = document.createElement('strong'); title.textContent = version.title || 'Untitled page';
+    const date = document.createElement('small');
+    const parsedDate = new Date(version.createdAt);
+    date.textContent = Number.isNaN(parsedDate.getTime()) ? 'Saved version' : parsedDate.toLocaleString();
+    details.append(title,date); row.append(details);
+    const restore = document.createElement('button'); restore.type = 'button'; restore.className = 'notes-version-restore'; restore.textContent = 'Restore';
+    restore.addEventListener('click', () => restoreNotesVersion(version.id));
+    row.append(restore); host.append(row);
+  });
+}
+function saveNotesVersion() {
+  const notebook = activeNotesNotebook(), page = activeNotesPage();
+  if (!notebook || !page) return;
+  try {
+    saveActiveNotesPage();
+    const version = window.BrightdeskNotesService.createPageVersion(notebook,page.id,'local-owner');
+    persist(); renderNotesVersions();
+    setStatus(version ? 'Page version saved on this device.' : 'This page already matches its latest saved version.');
+  } catch(error) { setStatus(error.message); }
+}
+function restoreNotesVersion(versionId) {
+  const notebook = activeNotesNotebook(), page = activeNotesPage();
+  if (!notebook || !page) return;
+  const version = (page.versions || []).find(item => item.id === versionId);
+  if (!version) { setStatus('This saved version is no longer available.'); return; }
+  if (!confirm(`Restore the version saved ${version.createdAt}? Your current page will be saved as a version first.`)) return;
+  try {
+    window.BrightdeskNotesService.restorePageVersion(notebook,page.id,versionId,'local-owner');
+    persist(); renderNotesWorkspace();
+    setStatus('Saved version restored.');
+  } catch(error) { setStatus(error.message); }
+}
 function renderNotesBacklinks() {
   const host = $('notes-backlink-list'), count = $('notes-backlink-count');
   const currentPage = activeNotesPage();
@@ -424,6 +468,7 @@ function renderNotesWorkspace() {
   renderNotesInk();
   renderNotesAttachments();
   renderNotesBacklinks();
+  renderNotesVersions();
   renderNotesPermissions();
 }
 function createNotesNotebook() {
@@ -1546,6 +1591,7 @@ $('notes-add-section-group').addEventListener('click',createNotesSectionGroup);
 $('notes-add-page').addEventListener('click',()=>createNotesPage());
 $('notes-add-subpage').addEventListener('click',()=>{const page=activeNotesPage();if(page)createNotesPage(page.id);});
 $('notes-attach-file').addEventListener('click',attachNotesFile);
+$('notes-save-version').addEventListener('click',saveNotesVersion);
 $('notes-manage-access').addEventListener('click',()=>{state.notesAccessOpen=!state.notesAccessOpen;renderNotesWorkspace();});
 $('notes-rename-section').addEventListener('click',renameNotesSection);
 $('notes-notebook-color').addEventListener('change',()=>{
