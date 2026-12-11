@@ -73,14 +73,102 @@ function createNotesWorkspace({ ownerId, notebookTitle = 'My notebook', sectionT
   };
 }
 
+function validateNotesDocument(document) {
+  if (!document || typeof document !== 'object' || Array.isArray(document)) {
+    throw new Error('The Notes document is invalid.');
+  }
+  if (!Array.isArray(document.notebooks)) {
+    if (document.text !== undefined && typeof document.text !== 'string') throw new Error('The legacy Notes text is invalid.');
+    if (typeof document.text === 'string' && document.text.length > 10 * 1024 * 1024) throw new Error('The legacy Notes text exceeds the 10 MB limit.');
+    return document;
+  }
+  if (document.schemaVersion !== SCHEMA_VERSION) throw new Error('Unsupported Notes schema version.');
+  if (document.notebooks.length < 1 || document.notebooks.length > 200) throw new Error('The notebook collection has an invalid size.');
+
+  const identifiers = new Set();
+  let totalPages = 0;
+  const addIdentifier = (value, label) => {
+    if (typeof value !== 'string' || !value.trim() || value.length > 128) throw new Error(`The ${label} has an invalid ID.`);
+    if (identifiers.has(value)) throw new Error('The notebook structure contains a duplicate ID.');
+    identifiers.add(value);
+  };
+  const validateTitle = (value, label) => requiredText(value, label);
+  const validatePermissions = (entries, label, allowOwner = false) => {
+    if (entries === undefined && label !== 'notebook') return [];
+    if (!Array.isArray(entries) || entries.length > 2000) throw new Error(`The ${label} permissions are invalid.`);
+    const principals = new Set();
+    for (const entry of entries) {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new Error(`The ${label} permissions contain an invalid entry.`);
+      const principal = requiredText(entry.principalId, 'Person identity', 256);
+      if (principals.has(principal)) throw new Error(`The ${label} permissions contain a duplicate person.`);
+      principals.add(principal);
+      const allowed = allowOwner ? ['owner', 'editor', 'viewer'] : ['editor', 'viewer'];
+      if (!allowed.includes(entry.role)) throw new Error('The notebook contains an unsupported permission role.');
+    }
+    return entries || [];
+  };
+
+  for (const notebook of document.notebooks) {
+    if (!notebook || typeof notebook !== 'object' || Array.isArray(notebook)) throw new Error('The notebook collection contains an invalid notebook.');
+    addIdentifier(notebook.id, 'notebook');
+    validateTitle(notebook.title, 'Notebook title');
+    const notebookPermissions = validatePermissions(notebook.permissions, 'notebook', true);
+    if (!notebookPermissions.some(entry => entry.role === 'owner')) throw new Error('Each notebook must have at least one Owner.');
+    if (!Array.isArray(notebook.sections) || notebook.sections.length < 1 || notebook.sections.length > 500) throw new Error('A notebook must have a valid section collection.');
+
+    for (const section of notebook.sections) {
+      if (!section || typeof section !== 'object' || Array.isArray(section)) throw new Error('The notebook contains an invalid section.');
+      addIdentifier(section.id, 'section');
+      validateTitle(section.title, 'Section title');
+      validatePermissions(section.permissions, 'section');
+      if (!Array.isArray(section.pages) || section.pages.length < 1) throw new Error('Each section must contain at least one page.');
+      totalPages += section.pages.length;
+      if (totalPages > 20000) throw new Error('The notebook collection exceeds the 20,000-page limit.');
+
+      const pagesById = new Map();
+      for (const page of section.pages) {
+        if (!page || typeof page !== 'object' || Array.isArray(page)) throw new Error('The section contains an invalid page.');
+        addIdentifier(page.id, 'page');
+        pagesById.set(page.id, page);
+        validateTitle(page.title, 'Page title');
+        if (typeof page.content !== 'string' || page.content.length > 10 * 1024 * 1024) throw new Error('The page content is invalid or exceeds the 10 MB limit.');
+        if (!['text', 'html'].includes(page.format)) throw new Error('The page has an unsupported content format.');
+        if (page.parentPageId !== null && page.parentPageId !== undefined && (typeof page.parentPageId !== 'string' || !page.parentPageId.trim())) {
+          throw new Error('The page has an invalid parent page reference.');
+        }
+        if (page.tags !== undefined) {
+          if (!Array.isArray(page.tags) || page.tags.length > 20 || page.tags.some(tag => typeof tag !== 'string' || !tag.trim() || tag.length > 32)) {
+            throw new Error('The page tags are invalid.');
+          }
+        }
+        validatePermissions(page.permissions, 'page');
+      }
+      let rootCount = 0;
+      for (const page of section.pages) {
+        if (!page.parentPageId) { rootCount++; continue; }
+        if (!pagesById.has(page.parentPageId)) throw new Error('A page references a missing parent page.');
+        let current = page, depth = 0;
+        const ancestors = new Set();
+        while (current?.parentPageId) {
+          if (ancestors.has(current.id)) throw new Error('The page hierarchy contains a cycle.');
+          ancestors.add(current.id);
+          current = pagesById.get(current.parentPageId);
+          if (!current) throw new Error('A page references a missing parent page.');
+          depth++;
+          if (depth > 32) throw new Error('The page hierarchy exceeds the 32-level nesting limit.');
+        }
+      }
+      if (!rootCount) throw new Error('Each section must contain a top-level page.');
+    }
+  }
+  return document;
+}
+
 function migrateNotesDocument(document, options = {}) {
   if (!document || typeof document !== 'object' || Array.isArray(document)) {
     throw new Error('The existing Notes document is invalid.');
   }
-  if (Array.isArray(document.notebooks) && document.schemaVersion === SCHEMA_VERSION) return document;
-  if (Array.isArray(document.notebooks)) {
-    return { ...document, schemaVersion: SCHEMA_VERSION };
-  }
+  if (Array.isArray(document.notebooks)) return validateNotesDocument(document);
   const workspace = createNotesWorkspace({
     ownerId: options.ownerId || 'local-owner',
     notebookTitle: options.notebookTitle || 'My notebook',
@@ -90,7 +178,7 @@ function migrateNotesDocument(document, options = {}) {
     now: options.now,
     createId: options.createId
   });
-  return { ...document, ...workspace, legacyTextMigrated: true };
+  return validateNotesDocument({ ...document, ...workspace, legacyTextMigrated: true });
 }
 
 function findSection(notebook, sectionId) {
@@ -316,6 +404,7 @@ const NotesServiceApi = {
   ROLE_ORDER,
   createNotesWorkspace,
   migrateNotesDocument,
+  validateNotesDocument,
   createSection,
   createPage,
   setPageTags,
