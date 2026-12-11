@@ -45,14 +45,18 @@ These are configured build targets, not confirmation that a package has passed i
 
 **Updates and removal:** The approved product version and feature scope must remain aligned across all operating systems. Update packages must come from the same tested release. Native installation and removal controls can differ by operating system, but the expected outcome is consistent: remove the product without silently deleting local project data. Do not claim update, upgrade or uninstall verification for an operating system until its native workflow has passed. When official update delivery is configured, Brightdesk never downloads or installs updates in the background: customers choose **Download update** and then **Install update** themselves.
 
-## Current first-use workflows
+## Notes notebook development status
 
-- Capture and edit quick notes and ideas.
-- Keep note text saved locally as you work.
-- Export a note as Markdown or plain text.
-- Use the shared Brightdesk display-language and spelling tools where supported.
+The current `main` branch baseline provides quick-note capture/editing, local saving and Markdown/plain-text export. The open development branch for the notebook expansion adds a first local notebook workspace and a versioned notebook data model.
 
-**Known boundaries:** The current Notes workflow is a quick-note editor. Do not describe notebook hierarchies, sections, linked pages, attachments or collaborative notebooks as finished features.
+**Implemented in the review branch, pending verification and review:**
+- Notebook, section and page navigation.
+- Create notebooks and sections, create pages and nested subpages.
+- Preserve existing quick-note content by migrating it into a default notebook page without deleting the original legacy text field.
+- Save notebook content and permission settings locally.
+- Record Owner, Editor and Viewer access roles, with page-level access limited by the notebook-level grant.
+
+**Still unfinished:** Rich-text/free-form canvas editing, attachments, drawing/inking, diagrams/equations, full-text search, robust conflict resolution, online identity, hosted storage, sync, invitations, share links and multi-person collaboration. The current offline permission settings record intended access; they do not authenticate another person on the same computer or replace server-side authorisation. Do not describe any pending or unverified feature as released.
 ## Desktop installers
 
 | Platform | Installer |
