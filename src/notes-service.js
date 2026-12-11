@@ -32,6 +32,7 @@ function createPageRecord(input, order, options) {
     content: typeof input.content === 'string' ? input.content : '',
     format: input.format === 'html' ? 'html' : 'text',
     parentPageId: input.parentPageId || null,
+    tags: Array.isArray(input.tags) ? input.tags : [],
     order,
     createdAt: now,
     updatedAt: now,
@@ -143,6 +144,35 @@ function createPage(notebook, sectionId, input = {}, options = {}) {
   section.updatedAt = config.now();
   notebook.updatedAt = section.updatedAt;
   return page;
+}
+
+function setPageTags(notebook, pageId, tags, actorId) {
+  if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
+    throw new Error('You do not have permission to change page tags.');
+  }
+  if (!Array.isArray(tags)) throw new Error('Page tags must be a list.');
+  if (tags.length > 20) throw new Error('A page can have no more than 20 tags.');
+  const normalised = [];
+  const seen = new Set();
+  for (const value of tags) {
+    if (typeof value !== 'string') throw new Error('Each page tag must be text.');
+    const tag = value.trim();
+    if (!tag) continue;
+    if (tag.length > 32) throw new Error('Page tags must be 32 characters or fewer.');
+    const key = tag.toLocaleLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      normalised.push(tag);
+    }
+  }
+  const location = findPageLocation(notebook, pageId);
+  if (!location) throw new Error('The target page could not be found.');
+  location.page.tags = normalised;
+  const timestamp = new Date().toISOString();
+  location.page.updatedAt = timestamp;
+  location.section.updatedAt = timestamp;
+  notebook.updatedAt = timestamp;
+  return normalised;
 }
 
 function renameSection(notebook, sectionId, title, actorId) {
@@ -288,6 +318,7 @@ const NotesServiceApi = {
   migrateNotesDocument,
   createSection,
   createPage,
+  setPageTags,
   renameSection,
   removePage,
   getPage,
