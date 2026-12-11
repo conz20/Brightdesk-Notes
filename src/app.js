@@ -178,25 +178,33 @@ function startNotesInk(event) {
   event.preventDefault();
   const canvas = $('notes-ink-canvas');
   canvas.setPointerCapture?.(event.pointerId);
-  state.notesActiveInkStroke = { pageId: page.id, color: '#287fa5', width: 2, points: [inkPointFromEvent(event,canvas)] };
-  renderNotesInk();
+  state.notesActiveInkStroke = { notebookId: activeNotesNotebook().id, pageId: page.id, color: '#287fa5', width: 2, points: [inkPointFromEvent(event,canvas)] };
+  const rect = canvas.getBoundingClientRect(), point = state.notesActiveInkStroke.points[0], context = canvas.getContext('2d');
+  context.fillStyle = state.notesActiveInkStroke.color;
+  context.beginPath(); context.arc(point[0] * rect.width, point[1] * rect.height, 1, 0, Math.PI * 2); context.fill();
 }
 function continueNotesInk(event) {
   const stroke = state.notesActiveInkStroke;
   if (!stroke) return;
   event.preventDefault();
-  stroke.points.push(inkPointFromEvent(event,$('notes-ink-canvas')));
-  if (stroke.points.length > 5000) { finishNotesInk(); return; }
-  renderNotesInk();
+  if (stroke.points.length >= 5000) { finishNotesInk(); return; }
+  const canvas = $('notes-ink-canvas'), rect = canvas.getBoundingClientRect();
+  const previous = stroke.points[stroke.points.length - 1], next = inkPointFromEvent(event,canvas);
+  stroke.points.push(next);
+  const context = canvas.getContext('2d');
+  context.strokeStyle = stroke.color; context.lineWidth = stroke.width;
+  context.lineCap = 'round'; context.lineJoin = 'round';
+  context.beginPath(); context.moveTo(previous[0] * rect.width, previous[1] * rect.height);
+  context.lineTo(next[0] * rect.width, next[1] * rect.height); context.stroke();
 }
 function finishNotesInk() {
   const stroke = state.notesActiveInkStroke;
   if (!stroke) return;
   state.notesActiveInkStroke = null;
-  const notebook = activeNotesNotebook();
+  const notebook = getNotesWorkspace().notebooks.find(item => item.id === stroke.notebookId);
   try {
-    if (stroke.points.length >= 2) window.BrightdeskNotesService.addInkStroke(notebook,stroke.pageId,stroke,'local-owner');
-    persist(); renderNotesWorkspace();
+    if (stroke.points.length >= 2 && notebook) window.BrightdeskNotesService.addInkStroke(notebook,stroke.pageId,stroke,'local-owner');
+    persist(); renderNotesInk();
   } catch (error) { setStatus(error.message); renderNotesInk(); }
 }
 function renderNotesSearchResults(query) {
