@@ -64,7 +64,7 @@ The current `main` branch baseline provides quick-note capture/editing, local sa
 - Save notebook content and permission settings locally.
 - Record Owner, Editor and Viewer access roles, with page-level access limited by the notebook-level grant.
 
-**Still unfinished:** Full free-form canvas/container editing, internal page backlinks, rich attachment previews, diagrams/equations, OneNote import/export, advanced ink selection/erase tools, advanced tagging and reminders, robust conflict resolution, online identity, hosted storage, sync, invitations, share links and multi-person collaboration. The current offline permission settings record intended access; they do not authenticate another person on the same computer or replace server-side authorisation. Do not describe any pending or unverified feature as released.
+**Still unfinished:** Full free-form canvas/container editing, internal page backlinks and richer page-link discovery, rich attachment previews, diagrams/equations, OneNote import/export, advanced ink selection/erase tools, advanced tagging and reminders, robust conflict resolution, online identity, hosted storage, sync, invitations, share links and multi-person collaboration. The current offline permission settings record intended access; they do not authenticate another person on the same computer or replace server-side authorisation. Do not describe any pending or unverified feature as released.
 ## Desktop installers
 
 | Platform | Installer |
