@@ -57,3 +57,13 @@ test('Notes page editor provides accessible rich text formatting and safe conten
   assert.match(app, /page\.content = safeHtml\(editor\.innerHTML\)/);
   assert.match(app, /page\.format = 'html'/);
 });
+
+test('Notes supports local notebook-wide search and table insertion', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  assert.match(html, /id="notes-search" type="search"/);
+  assert.match(app, /function renderNotesSearchResults\(/);
+  assert.match(app, /state\.notesSearchQuery/);
+  assert.match(app, /addButton\(insert, 'Table'/);
+  assert.match(app, /<table><tbody><tr><td>/);
+});
