@@ -237,3 +237,11 @@ test('deleting a Notes page removes its local attachment files before deleting t
   assert.match(deletion, /await window\.brightdesk\.removeNoteAttachment\(attachment\)/);
   assert.ok(deletion.indexOf('removeNoteAttachment') < deletion.indexOf('BrightdeskNotesService.removePage'));
 });
+
+test('Notes blocks executable, script and shortcut attachment types from direct opening', () => {
+  const main = read('src/main.js');
+  assert.match(main, /BLOCKED_ATTACHMENT_OPEN_EXTENSIONS/);
+  for (const extension of ["'.exe'", "'.lnk'", "'.url'", "'.ps1'", "'.vbs'", "'.html'", "'.svg'"]) {
+    assert.ok(main.includes(extension), `missing blocked attachment extension ${extension}`);
+  }
+});
