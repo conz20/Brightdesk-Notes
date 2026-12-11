@@ -252,7 +252,7 @@ function removePermission(notebook, input = {}, actorId) {
   return true;
 }
 
-module.exports = {
+const NotesServiceApi = {
   SCHEMA_VERSION,
   ROLE_ORDER,
   createNotesWorkspace,
@@ -266,4 +266,5 @@ module.exports = {
   removePermission
 };
 
-if (typeof window !== 'undefined') window.BrightdeskNotesService = module.exports;
+if (typeof module !== 'undefined' && module.exports) module.exports = NotesServiceApi;
+if (typeof window !== 'undefined') window.BrightdeskNotesService = NotesServiceApi;
