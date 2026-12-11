@@ -83,3 +83,11 @@ Notebooks may contain named section groups in addition to the ordered section li
 ## Ink strokes
 
 Each page may contain `inkStrokes`, an array of strokes. Each stroke stores a six-digit HEX colour, width and normalised coordinate pairs between 0 and 1. The drawing UI accepts pointer input, including stylus and touch pointers, and stores the resulting strokes with the page. The validator enforces limits of 500 strokes per page, 5,000 points per stroke, and 100,000 points per page. Only a principal allowed to edit the page may add a stroke. The first drawing surface is a basic pen layer; selection, eraser, stroke editing and richer handwriting tools remain future work.
+
+## Local file attachments and project backups
+
+The Notes main process stores page attachments in a private folder under the Brightdesk Notes user-data directory. The renderer receives metadata only; it does not receive arbitrary file-system paths. Attachment IDs are random version-4 UUIDs, filenames are restricted to safe basenames, files are limited to 10 MB each, and page references are limited to 20 attachments. Metadata records MIME type, byte size and SHA-256 digest.
+
+The main process exposes only specific add/open/remove operations. Opening an attachment revalidates its ID and path. Executable and script-like extensions are blocked from direct opening; the file may remain stored as an attachment. Project backup adds the file bytes as base64 to the exported `.bdesk` JSON. Project import validates metadata, size and backup encoding, verifies the SHA-256 digest, writes a new local copy and replaces its ID. Restoring attachments rolls back files created earlier in the same import if a later attachment fails.
+
+A Brightdesk project can contain up to 25 MB of raw Notes attachments in total; the complete project remains subject to the existing 50 MB project-file limit. This is an offline local-file feature: it does not upload attachments to a server.
