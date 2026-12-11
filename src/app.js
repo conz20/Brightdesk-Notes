@@ -80,6 +80,63 @@ function activeNotesPage() {
   }
   return page;
 }
+function renderNotesAttachments() {
+  const host = $('notes-attachment-list'), page = activeNotesPage();
+  if (!host) return;
+  host.replaceChildren();
+  const attachments = page?.attachments || [];
+  if (!attachments.length) {
+    const empty = document.createElement('small'); empty.className = 'notes-attachment-empty';
+    empty.textContent = 'No files attached to this page yet.'; host.append(empty); return;
+  }
+  attachments.forEach((attachment,index) => {
+    const row = document.createElement('div'); row.className = 'notes-attachment-row';
+    const details = document.createElement('span'); details.className = 'notes-attachment-details';
+    const name = document.createElement('strong'); name.textContent = attachment.fileName;
+    const size = document.createElement('small');
+    size.textContent = attachment.sizeBytes < 1024 * 1024
+      ? `${Math.max(1,Math.round(attachment.sizeBytes/1024))} KB`
+      : `${(attachment.sizeBytes/(1024*1024)).toFixed(1)} MB`;
+    details.append(name,size); row.append(details);
+    const open = document.createElement('button'); open.type = 'button'; open.className = 'notes-attachment-open'; open.textContent = 'Open';
+    open.addEventListener('click',async()=>{
+      try { await window.brightdesk.openNoteAttachment(attachment); }
+      catch(error) { setStatus(`Could not open attachment: ${error.message}`); }
+    });
+    const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'notes-attachment-remove'; remove.textContent = 'Remove';
+    remove.addEventListener('click',async()=>{
+      if(!confirm(`Remove “${attachment.fileName}” from this page?`))return;
+      try {
+        await window.brightdesk.removeNoteAttachment(attachment);
+        page.attachments.splice(index,1); persist(); renderNotesAttachments();
+      } catch(error) { setStatus(`Could not remove attachment: ${error.message}`); }
+    });
+    row.append(open,remove); host.append(row);
+  });
+}
+async function attachNotesFile() {
+  const workspace = getNotesWorkspace(), notebook = activeNotesNotebook(), page = activeNotesPage();
+  if (!notebook || !page) return;
+  const notebookId = notebook.id, pageId = page.id;
+  try {
+    const metadata = await window.brightdesk.addNoteAttachment();
+    if (!metadata) return;
+    const targetNotebook = workspace.notebooks.find(item => item.id === notebookId);
+    const targetPage = targetNotebook ? window.BrightdeskNotesService.getPage(targetNotebook,pageId) : null;
+    if (!targetPage) {
+      await window.brightdesk.removeNoteAttachment(metadata);
+      throw new Error('The original page no longer exists.');
+    }
+    if (!Array.isArray(targetPage.attachments)) targetPage.attachments = [];
+    if (targetPage.attachments.length >= 20) {
+      await window.brightdesk.removeNoteAttachment(metadata);
+      throw new Error('A page can contain no more than 20 attachments.');
+    }
+    targetPage.attachments.push(metadata);
+    persist();
+    if (activeNotesPage()?.id === pageId) renderNotesAttachments();
+  } catch(error) { setStatus(`Could not attach file: ${error.message}`); }
+}
 function renderNotesPermissions() {
   const panel = $('notes-permissions-panel'), list = $('notes-permission-list');
   if (!panel || !list) return;
@@ -325,6 +382,7 @@ function renderNotesWorkspace() {
   if (state.notesSearchQuery) renderNotesSearchResults(state.notesSearchQuery);
   $('notes-add-subpage').disabled = !page;
   renderNotesInk();
+  renderNotesAttachments();
   renderNotesPermissions();
 }
 function createNotesNotebook() {
@@ -1397,6 +1455,7 @@ $('notes-add-section').addEventListener('click',createNotesSection);
 $('notes-add-section-group').addEventListener('click',createNotesSectionGroup);
 $('notes-add-page').addEventListener('click',()=>createNotesPage());
 $('notes-add-subpage').addEventListener('click',()=>{const page=activeNotesPage();if(page)createNotesPage(page.id);});
+$('notes-attach-file').addEventListener('click',attachNotesFile);
 $('notes-manage-access').addEventListener('click',()=>{state.notesAccessOpen=!state.notesAccessOpen;renderNotesWorkspace();});
 $('notes-rename-section').addEventListener('click',renameNotesSection);
 $('notes-notebook-color').addEventListener('change',()=>{
