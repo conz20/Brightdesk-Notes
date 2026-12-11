@@ -524,7 +524,10 @@ function safeHtml(html) {
           let safeLink = null;
           try {
             const candidate = new URL(child.getAttribute('href') || '');
-            if (['https:', 'http:', 'mailto:'].includes(candidate.protocol) && !candidate.username && !candidate.password && candidate.href.length <= 2048) safeLink = candidate.href;
+            const internalPageLink = candidate.protocol === 'brightdesk-notes:' &&
+              /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(candidate.pathname);
+            if ((['https:', 'http:', 'mailto:'].includes(candidate.protocol) || internalPageLink) &&
+                !candidate.username && !candidate.password && candidate.href.length <= 2048) safeLink = candidate.href;
           } catch {}
           if (!safeLink) { child.replaceWith(document.createTextNode(child.textContent || '')); return; }
           child.setAttribute('href', safeLink);
@@ -672,6 +675,7 @@ function renderToolbar() {
       addButton(edit, 'Redo', () => formatNote('redo'));
       const links = ribbonGroup(toolbar, 'Links');
       addButton(links, 'Link', insertNotesLink);
+      addButton(links, 'Page link', insertNotesPageLink);
       const note = group('note'); addButton(note, label('exportNote'), exportCurrent);
       addButton(note, label('clearNote'), () => { if (confirm('Clear this page?')) { $('notes-editor').innerHTML = ''; const page = activeNotesPage(); if (page) { page.content = ''; page.format = 'html'; } activeDoc().text = ''; persist(); } });
     } else if (tab === 'insert') {
@@ -759,6 +763,41 @@ function formatNote(command, value = null) {
   editor.focus();
   document.execCommand(command, false, value);
   saveActiveNotesPage();
+}
+function insertNotesPageLink() {
+  const workspace = getNotesWorkspace();
+  const title = prompt('Enter the exact title of the page you want to link to.');
+  if (title === null || !title.trim()) return;
+  const matches = [];
+  workspace.notebooks.forEach(notebook => {
+    (notebook.sections || []).forEach(section => {
+      (section.pages || []).forEach(page => {
+        if (page.title.toLocaleLowerCase() === title.trim().toLocaleLowerCase()) matches.push({ notebook, section, page });
+      });
+    });
+  });
+  if (!matches.length) { setStatus('No page with that title was found.'); return; }
+  if (matches.length > 1) { setStatus('More than one page has that title. Give the pages different titles and try again.'); return; }
+  const target = matches[0];
+  const editor = $('notes-editor'); editor.focus();
+  document.execCommand('insertHTML', false, `<a href="brightdesk-notes:${target.page.id}">${escapeHtml(target.page.title)}</a>`);
+  saveActiveNotesPage();
+}
+function openNotesInternalPage(pageId) {
+  const workspace = getNotesWorkspace();
+  for (const notebook of workspace.notebooks) {
+    for (const section of notebook.sections || []) {
+      const page = (section.pages || []).find(item => item.id === pageId);
+      if (!page) continue;
+      workspace.activeNotebookId = notebook.id;
+      workspace.activeSectionId = section.id;
+      workspace.activePageId = page.id;
+      state.notesSectionGroupId = section.groupId || null;
+      persist(); renderNotesWorkspace(); return true;
+    }
+  }
+  setStatus('This linked page no longer exists.');
+  return false;
 }
 function insertNotesLink() {
   const raw = prompt('Enter a web address or email link (for example, https://example.com)');
@@ -1451,6 +1490,11 @@ $('notes-editor').addEventListener('click',event=>{
   const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
   if (!anchor) return;
   event.preventDefault();
+  const href = anchor.getAttribute('href') || '';
+  if (href.startsWith('brightdesk-notes:')) {
+    openNotesInternalPage(href.slice('brightdesk-notes:'.length));
+    return;
+  }
   window.brightdesk.openExternal(anchor.href).catch(error=>setStatus(`Could not open link: ${error.message}`));
 });
 $('notes-page-title').addEventListener('change',()=>{const page=activeNotesPage();if(page){page.title=$('notes-page-title').value.trim()||'Untitled page';page.updatedAt=new Date().toISOString();persist();renderNotesWorkspace();}});
