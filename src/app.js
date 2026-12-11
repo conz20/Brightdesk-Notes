@@ -229,6 +229,31 @@ function createNotesPage(parentPageId = null) {
   const workspace = getNotesWorkspace(); workspace.activePageId = page.id;
   persist(); renderNotesWorkspace(); $('notes-page-title').focus(); $('notes-page-title').select();
 }
+function renameNotesSection() {
+  const notebook = activeNotesNotebook(), section = activeNotesSection();
+  if (!notebook || !section) return;
+  const title = prompt('Section name', section.title);
+  if (title === null) return;
+  try {
+    window.BrightdeskNotesService.renameSection(notebook, section.id, title, 'local-owner');
+    persist(); renderNotesWorkspace();
+  } catch (error) { setStatus(error.message); }
+}
+function deleteNotesPage() {
+  const notebook = activeNotesNotebook(), section = activeNotesSection(), page = activeNotesPage();
+  if (!notebook || !section || !page) return;
+  if (!confirm(`Delete “${page.title}”? This cannot be undone.`)) return;
+  try {
+    window.BrightdeskNotesService.removePage(notebook, page.id, 'local-owner');
+    if (!section.pages.length) {
+      const replacement = window.BrightdeskNotesService.createPage(notebook, section.id, { title: 'New page' });
+      getNotesWorkspace().activePageId = replacement.id;
+    } else {
+      getNotesWorkspace().activePageId = section.pages[0].id;
+    }
+    persist(); renderNotesWorkspace();
+  } catch (error) { alert(error.message); }
+}
 function submitNotesPermission(event) {
   event.preventDefault();
   const notebook = activeNotesNotebook(), page = activeNotesPage();
@@ -1171,6 +1196,8 @@ $('notes-add-section').addEventListener('click',createNotesSection);
 $('notes-add-page').addEventListener('click',()=>createNotesPage());
 $('notes-add-subpage').addEventListener('click',()=>{const page=activeNotesPage();if(page)createNotesPage(page.id);});
 $('notes-manage-access').addEventListener('click',()=>{state.notesAccessOpen=!state.notesAccessOpen;renderNotesWorkspace();});
+$('notes-rename-section').addEventListener('click',renameNotesSection);
+$('notes-delete-page').addEventListener('click',deleteNotesPage);
 $('notes-permission-form').addEventListener('submit',submitNotesPermission);
 $('notes-search').addEventListener('input',event=>{state.notesSearchQuery=event.target.value;renderNotesWorkspace();});
 $('todo-create-form').addEventListener('submit', createTodoTask);
