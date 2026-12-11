@@ -14,7 +14,7 @@ A Notes document keeps the existing Brightdesk local document envelope and adds:
 
 Each notebook contains its own `id`, `title`, creation/update timestamps, `permissions` and `sections`.
 
-Each section contains its own `id`, `title`, order, timestamps, `permissions` and a flat `pages` collection. Pages use `parentPageId` to represent nested subpages without duplicating their content. Each page contains `id`, `title`, `content`, `format`, `parentPageId`, `order`, timestamps and `permissions`.
+Each section contains its own `id`, `title`, order, timestamps, `permissions` and a flat `pages` collection. Pages use `parentPageId` to represent nested subpages without duplicating their content. Each page contains `id`, `title`, `content`, `format`, `parentPageId`, `order`, timestamps and `permissions`. The first renderer supports safe, sanitised HTML for basic rich-text formatting; legacy plain-text content remains readable and is converted only when the user edits the page.
 
 ## Migration and data preservation
 
