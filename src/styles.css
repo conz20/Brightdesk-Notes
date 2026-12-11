@@ -211,3 +211,7 @@
 .notes-permission-row>span{flex:1;min-width:80px}
 
 #notes-section-group-list{max-height:140px}
+
+.notes-ink-canvas{display:block;width:100%;height:190px;margin:12px 0 4px;border:1px dashed #b9cbd5;border-radius:8px;background-color:#fff;background-image:linear-gradient(#f1f4f6 1px,transparent 1px),linear-gradient(90deg,#f1f4f6 1px,transparent 1px);background-size:22px 22px;touch-action:none;cursor:crosshair}
+.notes-ink-canvas:focus-visible{outline:2px solid #287fa5;outline-offset:2px}
+.notes-ink-hint{display:block;margin:0 0 8px;color:#8794a0;font-size:9px}
