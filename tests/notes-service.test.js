@@ -302,3 +302,12 @@ test('rejects unsupported section colours and viewers cannot change them', () =>
   Notes.setPermission(notebook, { principalId: 'colour-viewer', role: 'viewer' }, 'owner-1');
   assert.throws(() => Notes.setSectionColor(notebook, section.id, '#5d6fcf', 'colour-viewer'), /permission/i);
 });
+
+test('sets supported notebook colours and rejects unsupported choices', () => {
+  const notebook = workspace().notebooks[0];
+  assert.equal(Notes.setNotebookColor(notebook, '#3c9474', 'owner-1'), '#3c9474');
+  assert.equal(notebook.color, '#3c9474');
+  assert.throws(() => Notes.setNotebookColor(notebook, 'purple', 'owner-1'), /supported notebook colour/i);
+  Notes.setPermission(notebook, { principalId: 'notebook-viewer', role: 'viewer' }, 'owner-1');
+  assert.throws(() => Notes.setNotebookColor(notebook, '#5d6fcf', 'notebook-viewer'), /permission/i);
+});
