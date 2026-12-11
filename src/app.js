@@ -162,6 +162,7 @@ function renderNotesSearchResults(query) {
     button.title = button.textContent;
     button.addEventListener('click', () => {
       workspace.activeNotebookId = result.notebook.id;
+      state.notesSectionGroupId = result.section.groupId || null;
       workspace.activeSectionId = result.section.id;
       workspace.activePageId = result.page.id;
       persist(); renderNotesWorkspace();
@@ -181,13 +182,15 @@ function renderNotesWorkspace() {
   $('notes-page-title').value = page.title;
   $('notes-page-tags').value = (page.tags || []).join(', ');
   $('notes-editor').innerHTML = page.format === 'html' ? safeHtml(page.content) : (page.content ? `<p>${escapeHtml(page.content).replace(/\n/g, '<br>')}</p>` : '');
-  $('notes-location-label').textContent = `${notebook.title} · ${section.title}`;
+  const activeGroup = (notebook.sectionGroups || []).find(group => group.id === section.groupId);
+  $('notes-location-label').textContent = activeGroup ? `${notebook.title} · ${activeGroup.title} · ${section.title}` : `${notebook.title} · ${section.title}`;
   notebookList.replaceChildren(); sectionList.replaceChildren(); pageList.replaceChildren();
   workspace.notebooks.forEach(item => {
     const button = document.createElement('button'); button.type = 'button';
     button.className = `notes-nav-item${item.id === notebook.id ? ' active' : ''}`; button.textContent = item.title;
     button.addEventListener('click', () => {
       workspace.activeNotebookId = item.id;
+      state.notesSectionGroupId = null;
       workspace.activeSectionId = item.sections[0]?.id || null;
       workspace.activePageId = item.sections[0]?.pages[0]?.id || null;
       state.docs.notes.title = item.title; persist(); renderNotesWorkspace();
@@ -252,6 +255,7 @@ function createNotesNotebook() {
     const workspace = getNotesWorkspace();
     const notebook = created.notebooks[0];
     workspace.notebooks.push(notebook);
+    state.notesSectionGroupId = null;
     workspace.activeNotebookId = notebook.id; workspace.activeSectionId = notebook.sections[0].id; workspace.activePageId = notebook.sections[0].pages[0].id;
     state.docs.notes.title = notebook.title; state.docs.notes.text = '';
     persist(); renderNotesWorkspace();
