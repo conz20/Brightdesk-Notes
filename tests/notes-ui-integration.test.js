@@ -187,3 +187,21 @@ test('Notes supports saved notebook colours in its navigation', () => {
   assert.match(app, /BrightdeskNotesService\.setNotebookColor/);
   assert.match(service, /function setNotebookColor\(/);
 });
+
+test('Notes page attachments use the trusted local file service and are listed per page', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const preload = read('src/preload.js');
+  const main = read('src/main.js');
+  assert.match(html, /id="notes-attach-file"/);
+  assert.match(html, /id="notes-attachment-list"/);
+  assert.match(app, /function attachNotesFile\(/);
+  assert.match(app, /renderNotesAttachments\(/);
+  assert.match(app, /window\.brightdesk\.addNoteAttachment\(\)/);
+  assert.match(app, /window\.brightdesk\.openNoteAttachment\(attachment\)/);
+  assert.match(app, /window\.brightdesk\.removeNoteAttachment\(attachment\)/);
+  assert.match(preload, /notes:attachment:add/);
+  assert.match(main, /createNotesAttachmentStore/);
+  assert.match(main, /addAttachmentDataToProject/);
+  assert.match(main, /restoreProjectAttachmentData/);
+});
