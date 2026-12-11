@@ -125,3 +125,15 @@ test('Notes supports safe hyperlinks through the trusted desktop process', () =>
   assert.match(preload, /openExternal: \(url\) => ipcRenderer\.invoke\('links:open-external', url\)/);
   assert.match(linkSecurity, /function validateExternalLink\(/);
 });
+
+test('Notes section group controls create and filter section collections', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const service = read('src/notes-service.js');
+  assert.match(html, /id="notes-add-section-group"/);
+  assert.match(html, /id="notes-section-group-list"/);
+  assert.match(app, /function createNotesSectionGroup\(/);
+  assert.match(app, /notesSectionGroupId/);
+  assert.match(app, /BrightdeskNotesService\.createSectionGroup/);
+  assert.match(service, /function moveSectionToGroup\(/);
+});
