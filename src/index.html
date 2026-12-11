@@ -72,6 +72,11 @@
             </div>
           </header>
           <label class="notes-tags-field" for="notes-page-tags">Page tags<input id="notes-page-tags" type="text" maxlength="700" placeholder="Add tags separated by commas" autocomplete="off"></label>
+          <section class="notes-versions-panel" aria-label="Page version history">
+            <div class="notes-attachments-heading"><strong>Version history</strong><button id="notes-save-version" class="secondary" type="button">Save version</button></div>
+            <div id="notes-version-list" class="notes-version-list"></div>
+            <small>Save a checkpoint before making major changes. The latest 10 versions are kept on this device.</small>
+          </section>
           <section class="notes-backlinks-panel" aria-label="Pages linking to this page">
             <div class="notes-attachments-heading"><strong>Backlinks</strong><small id="notes-backlink-count">0 pages</small></div>
             <div id="notes-backlink-list" class="notes-backlink-list"></div>
