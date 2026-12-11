@@ -13,7 +13,7 @@ permissions:
 jobs:
   readme-freshness:
     name: Require README updates for product changes
-    runs-on: [self-hosted, macOS, ARM64, brightdesk-product-ci]
+    runs-on: ubuntu-latest
     steps:
       - name: Check out the change
         uses: actions/checkout@v4
