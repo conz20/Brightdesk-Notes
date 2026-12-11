@@ -2,6 +2,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { TextDecoder } = require('node:util');
 const appCatalog = require('./app-catalog');
+const { validateNotesDocument } = require('./notes-service');
 
 const MAX_PROJECT_BYTES = 50 * 1024 * 1024;
 const MAX_DOCUMENT_TEXT_BYTES = 10 * 1024 * 1024;
@@ -80,6 +81,10 @@ function validateProject(project) {
     }
     if (appId === 'notes' && doc.text !== undefined && (typeof doc.text !== 'string' || Buffer.byteLength(doc.text, 'utf8') > MAX_DOCUMENT_TEXT_BYTES)) {
       throw new Error('The Brightdesk Notes content is invalid or exceeds the 10 MB limit.');
+    }
+    if (appId === 'notes') {
+      try { validateNotesDocument(doc); }
+      catch (error) { throw new Error(`The Brightdesk Notes notebook data is invalid: ${error.message}`); }
     }
     if (appId === 'sheets' && doc.cells !== undefined) {
       if (!Array.isArray(doc.cells)) throw new Error('The Brightdesk Sheets workbook has an invalid cell grid.');
