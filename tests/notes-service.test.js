@@ -249,3 +249,15 @@ test('viewers cannot add ink to a notebook page', () => {
   Notes.setPermission(notebook, { principalId: 'ink-viewer', role: 'viewer' }, 'owner-1');
   assert.throws(() => Notes.addInkStroke(notebook, page.id, { color: '#287fa5', width: 2, points: [[0, 0], [1, 1]] }, 'ink-viewer'), /permission/i);
 });
+
+test('rejects imported sections with unknown groups and imported pages with unsafe ink data', () => {
+  const missingGroup = workspace();
+  missingGroup.notebooks[0].sections[0].groupId = 'not-a-group';
+  assert.throws(() => Notes.validateNotesDocument(missingGroup), /missing section group/i);
+
+  const invalidInk = workspace();
+  invalidInk.notebooks[0].sections[0].pages[0].inkStrokes = [
+    { color: 'url(javascript:alert(1))', width: 2, points: [[0, 0], [1, 1]] }
+  ];
+  assert.throws(() => Notes.validateNotesDocument(invalidInk), /invalid ink stroke/i);
+});
