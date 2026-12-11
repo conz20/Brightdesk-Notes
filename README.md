@@ -50,19 +50,20 @@ These are configured build targets, not confirmation that a package has passed i
 The current `main` branch baseline provides quick-note capture/editing, local saving and Markdown/plain-text export. The open development branch for the notebook expansion adds a first local notebook workspace and a versioned notebook data model.
 
 **Implemented in the review branch, pending verification and review:**
-- Notebook, section and page navigation.
-- Create notebooks and sections, create pages and nested subpages.
+- Notebook, section-group, section and page navigation.
+- Create notebooks, section groups and sections, create pages and nested subpages, and move sections between groups.
 - Basic rich-text formatting commands, including bold, italic, underline, headings, lists, quotes, tables, links, undo and redo.
+- A per-page drawing surface that accepts mouse, touch and stylus pointer input and stores validated ink strokes.
 - Search across notebook names, section names, page titles, page tags and page contents.
 - Add and edit page tags with duplicate and length limits.
 - Set and change Owner, Editor and Viewer permission rules at notebook, section and page levels, with restrictive inheritance.
 - Rename sections and safely delete pages (a page with child pages must be cleared of children first).
-- Validate imported notebook IDs, page relationships, nesting depth, roles, owners, tags and content limits before a Brightdesk project is accepted.
+- Validate imported notebook IDs, section-group references, page relationships, nesting depth, roles, owners, tags, ink strokes and content limits before a Brightdesk project is accepted.
 - Preserve existing quick-note content by migrating it into a default notebook page without deleting the original legacy text field.
 - Save notebook content and permission settings locally.
 - Record Owner, Editor and Viewer access roles, with page-level access limited by the notebook-level grant.
 
-**Still unfinished:** Full free-form canvas editing, internal page backlinks, attachments, drawing/inking, diagrams/equations, robust conflict resolution, online identity, hosted storage, sync, invitations, share links and multi-person collaboration. The current offline permission settings record intended access; they do not authenticate another person on the same computer or replace server-side authorisation. Do not describe any pending or unverified feature as released.
+**Still unfinished:** Full free-form canvas/container editing, internal page backlinks, attachments, diagrams/equations, OneNote import/export, undo/erase/selection tools for ink, advanced tagging, robust conflict resolution, online identity, hosted storage, sync, invitations, share links and multi-person collaboration. The current offline permission settings record intended access; they do not authenticate another person on the same computer or replace server-side authorisation. Do not describe any pending or unverified feature as released.
 ## Desktop installers
 
 | Platform | Installer |
