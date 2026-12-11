@@ -311,3 +311,43 @@ test('sets supported notebook colours and rejects unsupported choices', () => {
   Notes.setPermission(notebook, { principalId: 'notebook-viewer', role: 'viewer' }, 'owner-1');
   assert.throws(() => Notes.setNotebookColor(notebook, '#5d6fcf', 'notebook-viewer'), /permission/i);
 });
+
+test('validates page attachment metadata and permits backup payloads only within the declared size', () => {
+  const document = workspace();
+  const page = document.notebooks[0].sections[0].pages[0];
+  page.attachments = [{
+    id: '123e4567-e89b-42d3-a456-426614174000',
+    fileName: 'diagram.png',
+    mimeType: 'image/png',
+    sizeBytes: 1,
+    sha256: '2d711642b726b04401627ca9fbac32f5da7e5b4b5a0c4e9a1f2f9b5f7a7f9e3d',
+    createdAt: fixedNow()
+  }];
+  assert.equal(Notes.validateNotesDocument(document), document);
+  page.attachments[0].dataBase64 = 'eA==';
+  assert.equal(Notes.validateNotesDocument(document), document);
+});
+
+test('rejects unsafe filenames, malformed attachment IDs and mismatched backup sizes', () => {
+  const unsafeName = workspace();
+  unsafeName.notebooks[0].sections[0].pages[0].attachments = [{
+    id: '123e4567-e89b-42d3-a456-426614174000',
+    fileName: '../secret.txt', mimeType: 'text/plain', sizeBytes: 1,
+    sha256: '0'.repeat(64)
+  }];
+  assert.throws(() => Notes.validateNotesDocument(unsafeName), /attachment metadata/i);
+
+  const unsafeId = workspace();
+  unsafeId.notebooks[0].sections[0].pages[0].attachments = [{
+    id: '../escape', fileName: 'note.txt', mimeType: 'text/plain', sizeBytes: 1, sha256: '0'.repeat(64)
+  }];
+  assert.throws(() => Notes.validateNotesDocument(unsafeId), /attachment metadata/i);
+
+  const mismatch = workspace();
+  mismatch.notebooks[0].sections[0].pages[0].attachments = [{
+    id: '123e4567-e89b-42d3-a456-426614174000',
+    fileName: 'note.txt', mimeType: 'text/plain', sizeBytes: 2,
+    sha256: '0'.repeat(64), dataBase64: 'eA=='
+  }];
+  assert.throws(() => Notes.validateNotesDocument(mismatch), /attachment backup size/i);
+});
