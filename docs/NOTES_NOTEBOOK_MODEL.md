@@ -75,3 +75,11 @@ The access panel can add, change and remove direct Editor/Viewer rules at notebo
 The Notes editor supports HTTPS, HTTP and mailto links. The page HTML allow-list accepts only those absolute link schemes, strips other anchor attributes, and converts unsafe or malformed anchors to plain text. Link activation is routed to a main-process IPC handler; the main process validates the destination again and only then calls Electron's external-link handler. Script, data, file and other URI schemes, credentials in URLs and links longer than 2048 characters are rejected.
 
 Internal page linking and backlinks remain future work.
+
+## Section groups
+
+Notebooks may contain named section groups in addition to the ordered section list. Sections use an optional `groupId`; a missing or null group means the section remains in All sections. A group cannot be referenced unless it exists in that notebook. The workspace supports creating groups, filtering the section list by group, adding a new section to the selected group, and moving a section between a group and All sections. Existing notebooks without a `sectionGroups` array remain valid and are treated as having no groups.
+
+## Ink strokes
+
+Each page may contain `inkStrokes`, an array of strokes. Each stroke stores a six-digit HEX colour, width and normalised coordinate pairs between 0 and 1. The drawing UI accepts pointer input, including stylus and touch pointers, and stores the resulting strokes with the page. The validator enforces limits of 500 strokes per page, 5,000 points per stroke, and 100,000 points per page. Only a principal allowed to edit the page may add a stroke. The first drawing surface is a basic pen layer; selection, eraser, stroke editing and richer handwriting tools remain future work.
