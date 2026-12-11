@@ -124,7 +124,7 @@ function renderNotesWorkspace() {
   if (!notebook || !section || !page) return;
   $('doc-title').value = notebook.title;
   $('notes-page-title').value = page.title;
-  $('notes-editor').innerHTML = page.format === 'html' ? safeHtml(page.content) : (page.content ? `<p>${escapeHtml(page.content).replace(/\\n/g, '<br>')}</p>` : '');
+  $('notes-editor').innerHTML = page.format === 'html' ? safeHtml(page.content) : (page.content ? `<p>${escapeHtml(page.content).replace(/\n/g, '<br>')}</p>` : '');
   $('notes-location-label').textContent = `${notebook.title} · ${section.title}`;
   notebookList.replaceChildren(); sectionList.replaceChildren(); pageList.replaceChildren();
   workspace.notebooks.forEach(item => {
