@@ -109,8 +109,8 @@ test('renames a section without changing its pages', () => {
 test('deletes a page but refuses to delete a page that still has child pages', () => {
   const notebook = workspace().notebooks[0];
   const section = notebook.sections[0];
-  const parent = Notes.createPage(notebook, section.id, { title: 'Parent' });
-  const child = Notes.createPage(notebook, section.id, { title: 'Child', parentPageId: parent.id });
+  const parent = Notes.createPage(notebook, section.id, { title: 'Parent' }, { now: fixedNow, createId: ids() });
+  const child = Notes.createPage(notebook, section.id, { title: 'Child', parentPageId: parent.id }, { now: fixedNow, createId: ids() });
   assert.throws(() => Notes.removePage(notebook, parent.id, 'owner-1'), /child pages/i);
   assert.equal(Notes.removePage(notebook, child.id, 'owner-1'), true);
   assert.equal(Notes.removePage(notebook, parent.id, 'owner-1'), true);
