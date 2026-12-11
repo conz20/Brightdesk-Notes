@@ -114,6 +114,7 @@ function validateNotesDocument(document) {
     if (!notebook || typeof notebook !== 'object' || Array.isArray(notebook)) throw new Error('The notebook collection contains an invalid notebook.');
     addIdentifier(notebook.id, 'notebook');
     validateTitle(notebook.title, 'Notebook title');
+    if (notebook.color !== undefined && notebook.color !== null && !SECTION_COLOURS.includes(String(notebook.color).toLowerCase())) throw new Error('The notebook contains an unsupported colour.');
     const notebookPermissions = validatePermissions(notebook.permissions, 'notebook', true);
     if (!notebookPermissions.some(entry => entry.role === 'owner')) throw new Error('Each notebook must have at least one Owner.');
     const sectionGroups = notebook.sectionGroups === undefined ? [] : notebook.sectionGroups;
@@ -393,6 +394,18 @@ function setPageTags(notebook, pageId, tags, actorId) {
 
 const SECTION_COLOURS = Object.freeze(['#287fa5', '#5d6fcf', '#3c9474', '#b47a35', '#a45e8c', '#667085']);
 
+function setNotebookColor(notebook, color, actorId) {
+  if (!can(notebook, actorId, 'edit', { type: 'notebook' })) {
+    throw new Error('You do not have permission to change this notebook colour.');
+  }
+  if (!SECTION_COLOURS.includes(String(color || '').toLowerCase())) {
+    throw new Error('Choose a supported notebook colour.');
+  }
+  notebook.color = String(color).toLowerCase();
+  notebook.updatedAt = new Date().toISOString();
+  return notebook.color;
+}
+
 function setSectionColor(notebook, sectionId, color, actorId) {
   if (!can(notebook, actorId, 'edit', { type: 'section', id: sectionId })) {
     throw new Error('You do not have permission to change this section colour.');
@@ -559,6 +572,7 @@ const NotesServiceApi = {
   removeLastInkStroke,
   clearInkStrokes,
   setPageTags,
+  setNotebookColor,
   setSectionColor,
   renameSection,
   removePage,
