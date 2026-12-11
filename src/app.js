@@ -124,6 +124,7 @@ function renderNotesWorkspace() {
   if (!notebook || !section || !page) return;
   $('doc-title').value = notebook.title;
   $('notes-page-title').value = page.title;
+  $('notes-editor').value = page.content || '';
   $('notes-location-label').textContent = `${notebook.title} · ${section.title}`;
   notebookList.replaceChildren(); sectionList.replaceChildren(); pageList.replaceChildren();
   workspace.notebooks.forEach(item => {
