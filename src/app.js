@@ -86,9 +86,8 @@ function renderNotesPermissions() {
   panel.hidden = !state.notesAccessOpen;
   $('notes-manage-access').setAttribute('aria-expanded', String(state.notesAccessOpen));
   if (!state.notesAccessOpen) return;
-  const notebook = activeNotesNotebook(), page = activeNotesPage();
+  const notebook = activeNotesNotebook(), page = activeNotesPage(), section = activeNotesSection();
   list.replaceChildren();
-  const section = activeNotesSection();
   const groups = [
     { label: 'Notebook access', type: 'notebook', id: null, entries: notebook?.permissions || [] },
     { label: 'This section', type: 'section', id: section?.id, entries: section?.permissions || [] },
@@ -101,9 +100,29 @@ function renderNotesPermissions() {
     }
     group.entries.forEach(entry => {
       const row = document.createElement('div'); row.className = 'notes-permission-row';
-      const label = document.createElement('span'); label.textContent = `${entry.principalId} · ${entry.role === 'owner' ? 'Owner' : entry.role === 'editor' ? 'Can edit' : 'Can view'}`;
+      const directLabel = entry.role === 'owner' ? 'Owner' : entry.role === 'editor' ? 'Can edit' : 'Can view';
+      const effective = window.BrightdeskNotesService.getEffectiveRole(notebook, entry.principalId, { type: group.type, id: group.id });
+      const effectiveLabel = effective === 'owner' ? 'Owner' : effective === 'editor' ? 'Can edit' : effective === 'viewer' ? 'Can view' : 'No access';
+      const label = document.createElement('span');
+      label.textContent = effectiveLabel === directLabel ? `${entry.principalId} · ${directLabel}` : `${entry.principalId} · Rule: ${directLabel} · Effective: ${effectiveLabel}`;
       row.append(label);
-      if (entry.principalId !== 'local-owner') {
+      if (entry.principalId !== 'local-owner' && entry.role !== 'owner') {
+        const roleSelect = document.createElement('select'); roleSelect.className = 'notes-permission-role-select';
+        roleSelect.setAttribute('aria-label', `Permission for ${entry.principalId}`);
+        [['editor', 'Can edit'], ['viewer', 'Can view']].forEach(([value, caption]) => {
+          const option = document.createElement('option'); option.value = value; option.textContent = caption; roleSelect.append(option);
+        });
+        roleSelect.value = entry.role;
+        roleSelect.addEventListener('change', () => {
+          try {
+            window.BrightdeskNotesService.setPermission(notebook, {
+              principalId: entry.principalId, role: roleSelect.value, resourceType: group.type, resourceId: group.id
+            }, 'local-owner');
+            $('notes-permission-status').textContent = 'Permission updated on this device.';
+            persist(); renderNotesWorkspace();
+          } catch (error) { $('notes-permission-status').textContent = error.message; roleSelect.value = entry.role; }
+        });
+        row.append(roleSelect);
         const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'notes-permission-remove'; remove.textContent = 'Remove';
         remove.addEventListener('click', () => {
           try {
