@@ -611,6 +611,24 @@ function renderToolbar() {
       const insert = group('tools');
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
       addButton(insert, state.notesInkOpen ? 'Close drawing' : 'Draw', () => { state.notesInkOpen = !state.notesInkOpen; renderNotesInk(); });
+      addButton(insert, 'Undo ink', () => {
+        const notebook = activeNotesNotebook(), page = activeNotesPage();
+        if (!notebook || !page) return;
+        try {
+          const removed = window.BrightdeskNotesService.removeLastInkStroke(notebook,page.id,'local-owner');
+          if (removed) persist();
+          renderNotesInk();
+        } catch (error) { setStatus(error.message); }
+      });
+      addButton(insert, 'Clear ink', () => {
+        const notebook = activeNotesNotebook(), page = activeNotesPage();
+        if (!notebook || !page || !(page.inkStrokes || []).length) return;
+        if (!confirm('Clear all drawing strokes on this page? The written note will stay.')) return;
+        try {
+          window.BrightdeskNotesService.clearInkStrokes(notebook,page.id,'local-owner');
+          persist(); renderNotesInk();
+        } catch (error) { setStatus(error.message); }
+      });
       addButton(insert, 'Table', () => {
         const editor = $('notes-editor'); editor.focus();
         document.execCommand('insertHTML', false, '<table><tbody><tr><td> </td><td> </td></tr><tr><td> </td><td> </td></tr></tbody></table><p></p>');
