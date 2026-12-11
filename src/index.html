@@ -40,7 +40,45 @@
       <div id="editor" class="editor" contenteditable="true" spellcheck="true" aria-label="Document editor"></div>
       <div id="sheet-wrap" class="sheet-wrap" hidden></div>
       <div id="slide-wrap" class="slide-wrap" hidden></div>
-      <div id="notes-wrap" class="notes-wrap" hidden><textarea id="notes-editor" aria-label="Notes editor" placeholder="Type a note, idea or reminder…" data-i18n-placeholder="common.notesPlaceholder"></textarea><div class="notes-hint" data-i18n="common.notesHint">Your notes save automatically on this device.</div></div>
+      <div id="notes-wrap" class="notes-notebook-workspace" hidden>
+        <aside class="notes-sidebar" aria-label="Notebook navigation">
+          <div class="notes-group-heading"><span>NOTEBOOKS</span><button id="notes-add-notebook" type="button" aria-label="Create notebook">＋</button></div>
+          <div id="notes-notebook-list" class="notes-navigation-list"></div>
+          <div class="notes-sidebar-divider"></div>
+          <div class="notes-group-heading"><span>SECTIONS</span><button id="notes-add-section" type="button" aria-label="Create section">＋</button></div>
+          <div id="notes-section-list" class="notes-navigation-list"></div>
+          <div class="notes-sidebar-divider"></div>
+          <div class="notes-group-heading"><span>PAGES</span><button id="notes-add-page" type="button" aria-label="Create page">＋</button></div>
+          <div id="notes-page-list" class="notes-navigation-list notes-page-navigation"></div>
+          <small class="notes-local-status">Saved on this device</small>
+        </aside>
+        <section class="notes-editor-panel" aria-label="Notebook page editor">
+          <header class="notes-page-header">
+            <div class="notes-page-heading-fields">
+              <input id="notes-page-title" class="notes-page-title" type="text" aria-label="Page title" value="Quick note">
+              <small id="notes-location-label">My notebook · General</small>
+            </div>
+            <div class="notes-page-actions">
+              <button id="notes-add-subpage" class="secondary" type="button">Add subpage</button>
+              <button id="notes-manage-access" class="secondary" type="button" aria-expanded="false">Manage access</button>
+            </div>
+          </header>
+          <section id="notes-permissions-panel" class="notes-permissions-panel" hidden aria-label="Notebook permissions">
+            <h3>Access and permissions</h3>
+            <p>Set who should have access while working offline. These settings are saved with the notebook and can be used when you choose to share it online. Offline settings do not sign in or authenticate another person on this computer.</p>
+            <form id="notes-permission-form" class="notes-permission-form">
+              <label>Person or online identity<input id="notes-person-id" type="text" maxlength="256" required placeholder="Name or email address"></label>
+              <label>Permission<select id="notes-permission-role"><option value="editor">Can edit</option><option value="viewer">Can view</option></select></label>
+              <label>Applies to<select id="notes-permission-scope"><option value="notebook">Entire notebook</option><option value="page">This page only</option></select></label>
+              <button class="primary" type="submit">Add permission</button>
+            </form>
+            <div id="notes-permission-list" class="notes-permission-list"></div>
+            <p id="notes-permission-status" class="notes-permission-status" role="status" aria-live="polite"></p>
+          </section>
+          <textarea id="notes-editor" aria-label="Notes editor" placeholder="Type a note, idea or reminder…" data-i18n-placeholder="common.notesPlaceholder"></textarea>
+          <div class="notes-hint" data-i18n="common.notesHint">Your notes save automatically on this device.</div>
+        </section>
+      </div>
       <section id="todo-wrap" class="todo-app" aria-label="Brightdesk To Do" hidden>
         <nav class="todo-sidebar" aria-label="Task views">
           <h2>My tasks</h2>
@@ -122,6 +160,7 @@
   <script src="workspace-editor.js"></script>
   <script src="i18n.js"></script>
   <script src="vendor/brightdesk-common-libs/json-storage.js"></script>
+  <script src="notes-service.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
