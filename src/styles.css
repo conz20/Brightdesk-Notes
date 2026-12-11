@@ -196,3 +196,9 @@
 .notes-rich-editor ul,.notes-rich-editor ol{padding-left:25px}
 .notes-rich-editor table{width:100%;border-collapse:collapse;margin:12px 0}
 .notes-rich-editor td,.notes-rich-editor th{border:1px solid #dfe6eb;padding:7px 9px;min-width:45px}
+
+.notes-search{width:100%;min-width:0;padding:8px 9px;border:1px solid #e0e6eb;border-radius:7px;background:#fff;color:#3e4c59;font:inherit;font-size:10px;outline-offset:2px}
+.notes-search:focus{border-color:#287fa5;outline:2px solid #287fa533}
+.notes-search-summary{padding:5px 7px;color:#8b95a0;font-size:9px}
+.notes-search-result{white-space:normal;line-height:1.4}
+.notes-rich-editor table{table-layout:fixed}
