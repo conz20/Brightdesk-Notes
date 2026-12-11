@@ -62,6 +62,7 @@ function createNotesWorkspace({ ownerId, notebookTitle = 'My notebook', sectionT
     createdAt: timestamp,
     updatedAt: timestamp,
     permissions: [{ principalId, role: 'owner', createdAt: timestamp }],
+    sectionGroups: [],
     sections: [section]
   };
   return {
@@ -114,6 +115,16 @@ function validateNotesDocument(document) {
     validateTitle(notebook.title, 'Notebook title');
     const notebookPermissions = validatePermissions(notebook.permissions, 'notebook', true);
     if (!notebookPermissions.some(entry => entry.role === 'owner')) throw new Error('Each notebook must have at least one Owner.');
+    const sectionGroups = notebook.sectionGroups === undefined ? [] : notebook.sectionGroups;
+    if (!Array.isArray(sectionGroups) || sectionGroups.length > 500) throw new Error('The notebook contains an invalid section-group collection.');
+    const groupIds = new Set();
+    for (const group of sectionGroups) {
+      if (!group || typeof group !== 'object' || Array.isArray(group)) throw new Error('The notebook contains an invalid section group.');
+      addIdentifier(group.id, 'section group');
+      groupIds.add(group.id);
+      validateTitle(group.title, 'Section group title');
+      validatePermissions(group.permissions, 'section group');
+    }
     if (!Array.isArray(notebook.sections) || notebook.sections.length < 1 || notebook.sections.length > 500) throw new Error('A notebook must have a valid section collection.');
 
     for (const section of notebook.sections) {
@@ -121,6 +132,7 @@ function validateNotesDocument(document) {
       addIdentifier(section.id, 'section');
       validateTitle(section.title, 'Section title');
       validatePermissions(section.permissions, 'section');
+      if (section.groupId !== undefined && section.groupId !== null && !groupIds.has(section.groupId)) throw new Error('A section references a missing section group.');
       if (!Array.isArray(section.pages) || section.pages.length < 1) throw new Error('Each section must contain at least one page.');
       totalPages += section.pages.length;
       if (totalPages > 20000) throw new Error('The notebook collection exceeds the 20,000-page limit.');
@@ -198,13 +210,35 @@ function getPage(notebook, pageId) {
   return findPageLocation(notebook, pageId)?.page || null;
 }
 
+function createSectionGroup(notebook, input = {}, options = {}) {
+  if (!notebook || !Array.isArray(notebook.sections)) throw new Error('The target notebook is invalid.');
+  if (!Array.isArray(notebook.sectionGroups)) notebook.sectionGroups = [];
+  if (notebook.sectionGroups.length >= 500) throw new Error('A notebook can contain no more than 500 section groups.');
+  const config = readOptions(options);
+  const timestamp = config.now();
+  const group = {
+    id: config.createId(),
+    title: requiredText(input.title, 'Section group title'),
+    order: notebook.sectionGroups.length,
+    createdAt: timestamp,
+    updatedAt: timestamp,
+    permissions: []
+  };
+  notebook.sectionGroups.push(group);
+  notebook.updatedAt = timestamp;
+  return group;
+}
+
 function createSection(notebook, input = {}, options = {}) {
   if (!notebook || !Array.isArray(notebook.sections)) throw new Error('The target notebook is invalid.');
+  const groupId = input.groupId || null;
+  if (groupId && !(notebook.sectionGroups || []).some(group => group.id === groupId)) throw new Error('The target section group could not be found.');
   const config = readOptions(options);
   const timestamp = config.now();
   const section = {
     id: config.createId(),
     title: requiredText(input.title, 'Section title'),
+    groupId,
     order: notebook.sections.length,
     createdAt: timestamp,
     updatedAt: timestamp,
@@ -212,6 +246,22 @@ function createSection(notebook, input = {}, options = {}) {
     pages: []
   };
   notebook.sections.push(section);
+  notebook.updatedAt = timestamp;
+  return section;
+}
+
+function moveSectionToGroup(notebook, sectionId, groupId, actorId) {
+  if (!can(notebook, actorId, 'edit', { type: 'section', id: sectionId })) {
+    throw new Error('You do not have permission to organise this section.');
+  }
+  const section = findSection(notebook, sectionId);
+  if (!section) throw new Error('The target section could not be found.');
+  if (groupId !== null && groupId !== undefined && !(notebook.sectionGroups || []).some(group => group.id === groupId)) {
+    throw new Error('The target section group could not be found.');
+  }
+  section.groupId = groupId || null;
+  const timestamp = new Date().toISOString();
+  section.updatedAt = timestamp;
   notebook.updatedAt = timestamp;
   return section;
 }
@@ -405,7 +455,9 @@ const NotesServiceApi = {
   createNotesWorkspace,
   migrateNotesDocument,
   validateNotesDocument,
+  createSectionGroup,
   createSection,
+  moveSectionToGroup,
   createPage,
   setPageTags,
   renameSection,
