@@ -186,3 +186,13 @@
 .notes-permission-empty,.notes-permission-status{margin:0;color:#929aa4;font-size:9px}
 @media(max-width:850px){.notes-notebook-workspace{grid-template-columns:190px minmax(0,1fr)}.notes-permission-form{grid-template-columns:1fr 1fr}.notes-permission-form label:first-child{grid-column:1/-1}.notes-page-header{align-items:flex-start;flex-direction:column}}
 @media(max-width:620px){.notes-notebook-workspace{grid-template-columns:1fr}.notes-sidebar{border-right:0;border-bottom:1px solid #e5e9ef;max-height:270px}.notes-navigation-list{max-height:76px}.notes-page-navigation{max-height:105px}.notes-editor-panel{padding:0 14px 14px}.notes-permission-form{grid-template-columns:1fr}.notes-permission-form label:first-child{grid-column:auto}.notes-page-title{font-size:19px}}
+
+/* Rich-text editing surface for Brightdesk Notes pages */
+.notes-editor-panel>.notes-rich-editor#notes-editor{width:100%;flex:1;min-height:250px;overflow:auto;resize:none;padding:25px 3px 15px;border:0;outline:0;font-family:inherit;font-size:14px;line-height:1.8;color:#303b4b;background:#fff;white-space:normal}
+.notes-rich-editor:empty:before{content:attr(data-placeholder);color:#aab3bd}
+.notes-rich-editor h1{font-size:27px;line-height:1.25;margin:18px 0 10px;color:#26364d}
+.notes-rich-editor h2{font-size:21px;line-height:1.35;margin:15px 0 8px;color:#31465b}
+.notes-rich-editor blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #287fa5;background:#f4f9fb;color:#657587}
+.notes-rich-editor ul,.notes-rich-editor ol{padding-left:25px}
+.notes-rich-editor table{width:100%;border-collapse:collapse;margin:12px 0}
+.notes-rich-editor td,.notes-rich-editor th{border:1px solid #dfe6eb;padding:7px 9px;min-width:45px}
