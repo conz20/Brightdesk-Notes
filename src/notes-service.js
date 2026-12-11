@@ -331,6 +331,36 @@ function addInkStroke(notebook, pageId, input = {}, actorId) {
   return stroke;
 }
 
+function removeLastInkStroke(notebook, pageId, actorId) {
+  if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
+    throw new Error('You do not have permission to erase ink on this page.');
+  }
+  const location = findPageLocation(notebook, pageId);
+  if (!location) throw new Error('The target page could not be found.');
+  if (!Array.isArray(location.page.inkStrokes) || !location.page.inkStrokes.length) return false;
+  location.page.inkStrokes.pop();
+  const timestamp = new Date().toISOString();
+  location.page.updatedAt = timestamp;
+  location.section.updatedAt = timestamp;
+  notebook.updatedAt = timestamp;
+  return true;
+}
+
+function clearInkStrokes(notebook, pageId, actorId) {
+  if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
+    throw new Error('You do not have permission to erase ink on this page.');
+  }
+  const location = findPageLocation(notebook, pageId);
+  if (!location) throw new Error('The target page could not be found.');
+  const removed = Array.isArray(location.page.inkStrokes) ? location.page.inkStrokes.length : 0;
+  location.page.inkStrokes = [];
+  const timestamp = new Date().toISOString();
+  location.page.updatedAt = timestamp;
+  location.section.updatedAt = timestamp;
+  notebook.updatedAt = timestamp;
+  return removed;
+}
+
 function setPageTags(notebook, pageId, tags, actorId) {
   if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
     throw new Error('You do not have permission to change page tags.');
@@ -507,6 +537,8 @@ const NotesServiceApi = {
   moveSectionToGroup,
   createPage,
   addInkStroke,
+  removeLastInkStroke,
+  clearInkStrokes,
   setPageTags,
   renameSection,
   removePage,
