@@ -91,3 +91,7 @@ The Notes main process stores page attachments in a private folder under the Bri
 The main process exposes only specific add/open/remove operations. Opening an attachment revalidates its ID and path. Executable and script-like extensions are blocked from direct opening; the file may remain stored as an attachment. Project backup adds the file bytes as base64 to the exported `.bdesk` JSON. Project import validates metadata, size and backup encoding, verifies the SHA-256 digest, writes a new local copy and replaces its ID. Restoring attachments rolls back files created earlier in the same import if a later attachment fails.
 
 A Brightdesk project can contain up to 25 MB of raw Notes attachments in total; the complete project remains subject to the existing 50 MB project-file limit. This is an offline local-file feature: it does not upload attachments to a server.
+
+## Internal page links
+
+A page may contain an internal `brightdesk-notes:<page-uuid>` link. The HTML sanitizer permits only the exact UUID form for this private scheme. When clicked, Notes looks up the target page in the local notebook collection and switches to its notebook, section and page. Internal links never open a browser or invoke the external URL handler. If the target page has been deleted, Notes reports that it can no longer be found. Page-link insertion currently resolves a unique exact page title; duplicate page titles must be renamed before insertion.
