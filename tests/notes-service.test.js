@@ -196,3 +196,32 @@ test('rejects notebook data without an owner', () => {
   document.notebooks[0].permissions = [];
   assert.throws(() => Notes.validateNotesDocument(document), /at least one owner/i);
 });
+
+test('creates section groups and assigns new sections to a group', () => {
+  const notebook = workspace().notebooks[0];
+  const group = Notes.createSectionGroup(notebook, { title: 'Projects' }, { now: fixedNow, createId: ids() });
+  const section = Notes.createSection(notebook, { title: 'Website', groupId: group.id }, { now: fixedNow, createId: ids() });
+  assert.equal(group.title, 'Projects');
+  assert.equal(section.groupId, group.id);
+  assert.equal(notebook.sectionGroups[0].id, group.id);
+});
+
+test('moves sections between groups and supports ungrouped sections', () => {
+  const notebook = workspace().notebooks[0];
+  const first = Notes.createSectionGroup(notebook, { title: 'Projects' }, { now: fixedNow, createId: ids() });
+  const second = Notes.createSectionGroup(notebook, { title: 'Personal' }, { now: fixedNow, createId: ids() });
+  const section = notebook.sections[0];
+  Notes.moveSectionToGroup(notebook, section.id, first.id, 'owner-1');
+  assert.equal(section.groupId, first.id);
+  Notes.moveSectionToGroup(notebook, section.id, second.id, 'owner-1');
+  assert.equal(section.groupId, second.id);
+  Notes.moveSectionToGroup(notebook, section.id, null, 'owner-1');
+  assert.equal(section.groupId, null);
+});
+
+test('rejects section assignment to a missing group and disallows a viewer moving sections', () => {
+  const notebook = workspace().notebooks[0];
+  assert.throws(() => Notes.createSection(notebook, { title: 'Bad', groupId: 'missing-group' }), /group could not be found/i);
+  Notes.setPermission(notebook, { principalId: 'section-viewer', role: 'viewer' }, 'owner-1');
+  assert.throws(() => Notes.moveSectionToGroup(notebook, notebook.sections[0].id, null, 'section-viewer'), /permission/i);
+});
