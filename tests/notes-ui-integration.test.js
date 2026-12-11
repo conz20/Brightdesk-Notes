@@ -148,3 +148,12 @@ test('Notes provides a stylus and pointer drawing surface saved per page', () =>
   assert.match(app, /BrightdeskNotesService\.addInkStroke/);
   assert.match(service, /function addInkStroke\(/);
 });
+
+test('Notes can move a section into or out of a section group', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  assert.match(html, /id="notes-move-section-group"/);
+  assert.match(html, /id="notes-move-section"/);
+  assert.match(app, /BrightdeskNotesService\.moveSectionToGroup/);
+  assert.match(app, /groupSelect\.value = section\.groupId \|\| ''/);
+});
