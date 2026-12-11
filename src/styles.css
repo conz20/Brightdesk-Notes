@@ -241,3 +241,14 @@
 .notes-backlink-item{padding:7px 9px;border:1px solid #e6ecef;border-radius:6px;background:#fbfcfd;text-align:left;color:#426078;font:inherit;font-size:9px;cursor:pointer}
 .notes-backlink-item:hover{border-color:#b8cbd5;background:#f4f9fb}
 .notes-backlink-empty{color:#9ba4ad;font-size:9px}
+
+.notes-versions-panel{display:grid;gap:7px;padding:10px 0;border-bottom:1px solid #edf0f3}
+.notes-versions-panel>small{color:#8e98a3;font-size:9px}
+.notes-versions-panel .notes-attachments-heading .secondary{padding:7px 10px;font-size:9px}
+.notes-version-list{display:grid;gap:5px}
+.notes-version-empty{color:#9ba4ad;font-size:9px}
+.notes-version-row{display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #e6ecef;border-radius:7px;background:#fff}
+.notes-version-details{display:grid;gap:3px;flex:1;min-width:0}
+.notes-version-details strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#405368;font-size:9px}
+.notes-version-details small{color:#909ba5;font-size:9px}
+.notes-version-restore{border:0;background:transparent;color:#287fa5;font:inherit;font-size:9px;cursor:pointer}
