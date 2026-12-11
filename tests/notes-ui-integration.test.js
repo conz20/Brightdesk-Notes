@@ -111,3 +111,17 @@ test('Notes access list allows owners to change direct Editor and Viewer permiss
   assert.match(app, /BrightdeskNotesService\.setPermission\(notebook/);
   assert.match(app, /Effective: \${effectiveLabel}/);
 });
+
+test('Notes supports safe hyperlinks through the trusted desktop process', () => {
+  const app = read('src/app.js');
+  const main = read('src/main.js');
+  const preload = read('src/preload.js');
+  const linkSecurity = read('src/link-security.js');
+  assert.match(app, /'A'\]\)/);
+  assert.match(app, /function insertNotesLink\(/);
+  assert.match(app, /window\.brightdesk\.openExternal\(anchor\.href\)/);
+  assert.match(main, /ipcMain\.handle\('links:open-external'/);
+  assert.match(main, /shell\.openExternal\(url\)/);
+  assert.match(preload, /openExternal: \(url\) => ipcRenderer\.invoke\('links:open-external', url\)/);
+  assert.match(linkSecurity, /function validateExternalLink\(/);
+});
