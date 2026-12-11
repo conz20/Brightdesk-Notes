@@ -254,3 +254,13 @@ test('Notes can insert safe internal page links and navigate between notebooks',
   assert.match(app, /openNotesInternalPage\(href\.slice\('brightdesk-notes:'\.length\)\)/);
   assert.match(app, /internalPageLink/);
 });
+
+test('Notes shows backlinks and opens the source page that links to the active page', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  assert.match(html, /id="notes-backlink-list"/);
+  assert.match(app, /function renderNotesBacklinks\(/);
+  assert.match(app, /querySelectorAll\('a\[href\]'\)/);
+  assert.match(app, /brightdesk-notes:\\${currentPage\.id}/);
+  assert.match(app, /renderNotesBacklinks\(\)/);
+});
