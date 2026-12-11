@@ -88,8 +88,10 @@ function renderNotesPermissions() {
   if (!state.notesAccessOpen) return;
   const notebook = activeNotesNotebook(), page = activeNotesPage();
   list.replaceChildren();
+  const section = activeNotesSection();
   const groups = [
     { label: 'Notebook access', type: 'notebook', id: null, entries: notebook?.permissions || [] },
+    { label: 'This section', type: 'section', id: section?.id, entries: section?.permissions || [] },
     { label: 'This page', type: 'page', id: page?.id, entries: page?.permissions || [] }
   ];
   groups.forEach(group => {
@@ -262,7 +264,7 @@ function submitNotesPermission(event) {
   const scope = $('notes-permission-scope').value;
   try {
     window.BrightdeskNotesService.setPermission(notebook, {
-      principalId, role, resourceType: scope, resourceId: scope === 'page' ? page?.id : undefined
+      principalId, role, resourceType: scope, resourceId: scope === 'page' ? page?.id : scope === 'section' ? activeNotesSection()?.id : undefined
     }, 'local-owner');
     $('notes-person-id').value = '';
     $('notes-permission-status').textContent = 'Permission saved with this notebook on this device.';
