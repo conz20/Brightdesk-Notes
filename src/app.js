@@ -126,7 +126,7 @@ function renderNotesSearchResults(query) {
     (notebook.sections || []).forEach(section => {
       (section.pages || []).forEach(page => {
         const plainContent = String(page.content || '').replace(/<[^>]*>/g, ' ');
-        const haystack = `${notebook.title} ${section.title} ${page.title} ${plainContent}`.toLocaleLowerCase();
+        const haystack = `${notebook.title} ${section.title} ${page.title} ${(page.tags || []).join(' ')} ${plainContent}`.toLocaleLowerCase();
         if (haystack.includes(needle)) results.push({ notebook, section, page });
       });
     });
@@ -158,6 +158,7 @@ function renderNotesWorkspace() {
   if (!notebook || !section || !page) return;
   $('doc-title').value = notebook.title;
   $('notes-page-title').value = page.title;
+  $('notes-page-tags').value = (page.tags || []).join(', ');
   $('notes-editor').innerHTML = page.format === 'html' ? safeHtml(page.content) : (page.content ? `<p>${escapeHtml(page.content).replace(/\n/g, '<br>')}</p>` : '');
   $('notes-location-label').textContent = `${notebook.title} · ${section.title}`;
   notebookList.replaceChildren(); sectionList.replaceChildren(); pageList.replaceChildren();
@@ -1191,6 +1192,7 @@ $('doc-title').addEventListener('change',()=>{if(state.app==='notes'){const note
 editor.addEventListener('input',()=>{activeDoc().html=editor.innerHTML;persist();});
 $('notes-editor').addEventListener('input',saveActiveNotesPage);
 $('notes-page-title').addEventListener('change',()=>{const page=activeNotesPage();if(page){page.title=$('notes-page-title').value.trim()||'Untitled page';page.updatedAt=new Date().toISOString();persist();renderNotesWorkspace();}});
+$('notes-page-tags').addEventListener('change',()=>{const page=activeNotesPage(),notebook=activeNotesNotebook();if(!page||!notebook)return;try{window.BrightdeskNotesService.setPageTags(notebook,page.id,$('notes-page-tags').value.split(','),'local-owner');persist();renderNotesWorkspace();}catch(error){alert(error.message);$('notes-page-tags').value=(page.tags||[]).join(', ');}});
 $('notes-add-notebook').addEventListener('click',createNotesNotebook);
 $('notes-add-section').addEventListener('click',createNotesSection);
 $('notes-add-page').addEventListener('click',()=>createNotesPage());
