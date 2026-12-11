@@ -80,6 +80,46 @@ function activeNotesPage() {
   }
   return page;
 }
+function renderNotesBacklinks() {
+  const host = $('notes-backlink-list'), count = $('notes-backlink-count');
+  const currentPage = activeNotesPage();
+  if (!host || !count) return;
+  host.replaceChildren();
+  if (!currentPage) { count.textContent = '0 pages'; return; }
+  const target = `brightdesk-notes:${currentPage.id}`;
+  const matches = [];
+  getNotesWorkspace().notebooks.forEach(notebook => {
+    (notebook.sections || []).forEach(section => {
+      (section.pages || []).forEach(page => {
+        if (page.id === currentPage.id) return;
+        if (page.format !== 'html' || typeof page.content !== 'string') return;
+        const parsed = new DOMParser().parseFromString(page.content, 'text/html');
+        const links = [...parsed.querySelectorAll('a[href]')];
+        if (links.some(link => link.getAttribute('href') === target)) {
+          matches.push({ notebook, section, page });
+        }
+      });
+    });
+  });
+  count.textContent = `${matches.length} page${matches.length === 1 ? '' : 's'}`;
+  if (!matches.length) {
+    const empty = document.createElement('small'); empty.className = 'notes-backlink-empty';
+    empty.textContent = 'No other pages link here yet.'; host.append(empty); return;
+  }
+  matches.forEach(result => {
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'notes-backlink-item';
+    button.textContent = `${result.notebook.title} · ${result.section.title} — ${result.page.title}`;
+    button.addEventListener('click', () => {
+      const workspace = getNotesWorkspace();
+      workspace.activeNotebookId = result.notebook.id;
+      workspace.activeSectionId = result.section.id;
+      workspace.activePageId = result.page.id;
+      state.notesSectionGroupId = result.section.groupId || null;
+      persist(); renderNotesWorkspace();
+    });
+    host.append(button);
+  });
+}
 function renderNotesAttachments() {
   const host = $('notes-attachment-list'), page = activeNotesPage();
   if (!host) return;
@@ -383,6 +423,7 @@ function renderNotesWorkspace() {
   $('notes-add-subpage').disabled = !page;
   renderNotesInk();
   renderNotesAttachments();
+  renderNotesBacklinks();
   renderNotesPermissions();
 }
 function createNotesNotebook() {
