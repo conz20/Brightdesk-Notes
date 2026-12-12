@@ -342,7 +342,7 @@ function insertNoteDiagram() {
   source.value = examples.flowchart;
   const previewHeading = document.createElement('h3'); previewHeading.textContent = 'Preview';
   const preview = document.createElement('div'); preview.className = 'notes-diagram-preview';
-  const previewImage = document.createElement('img'); previewImage.alt = 'Flowchart preview';
+  const previewImage = document.createElement('img'); previewImage.alt = 'Diagram or chart preview';
   preview.append(previewImage);
   const tools = document.createElement('div'); tools.className = 'notes-diagram-actions';
   const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'secondary'; cancel.textContent = 'Cancel';
@@ -392,10 +392,10 @@ function insertNoteDiagram() {
       if (!context) throw new Error('Image conversion is not available in this environment.');
       context.fillStyle = '#ffffff'; context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      const blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('Could not save the flowchart image.')), 'image/png'));
+      const blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('Could not save the diagram or chart image.')), 'image/png'));
       const file = new File([blob], 'Brightdesk-Notes-Diagram.png', { type: 'image/png' });
       await insertNotesAssetFile(page, file, true, savedRange);
-      dialog.close(); setStatus('Flowchart inserted and saved on this device');
+      dialog.close(); setStatus('Diagram or chart inserted and saved on this device');
     } catch (error) {
       insert.disabled = false; insert.textContent = 'Insert diagram';
       setStatus(error.message || 'Could not insert this flowchart');
