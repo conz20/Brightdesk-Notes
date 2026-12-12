@@ -84,7 +84,13 @@ function renderNotesWorkspace() {
       button.setAttribute('aria-current',String(node.page.id === doc.activePageId));
       button.classList.toggle('active', node.page.id === doc.activePageId);
       button.addEventListener('click', () => openPage(node.page));
-      row.append(button); parent.append(row); parent.append(children);
+      const rename = document.createElement('button'); rename.type = 'button'; rename.className = 'notes-tree-manage';
+      rename.textContent = 'Rename'; rename.setAttribute('aria-label', `Rename page ${node.page.title}`);
+      rename.addEventListener('click', () => renameNotesPage(node.page.id));
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'notes-tree-manage notes-tree-delete';
+      remove.textContent = 'Delete'; remove.setAttribute('aria-label', `Delete page ${node.page.title}`);
+      remove.addEventListener('click', () => deleteNotesPage(node.page.id));
+      row.append(button, rename, remove); parent.append(row); parent.append(children);
       node.children.forEach(child => appendPage(child, depth + 1, children));
     } else {
       const spacer = document.createElement('span'); spacer.className = 'notes-tree-toggle-spacer'; row.append(spacer);
@@ -93,16 +99,30 @@ function renderNotesWorkspace() {
       button.setAttribute('aria-current',String(node.page.id === doc.activePageId));
       button.classList.toggle('active', node.page.id === doc.activePageId);
       button.addEventListener('click', () => openPage(node.page));
-      row.append(button); parent.append(row);
+      const rename = document.createElement('button'); rename.type = 'button'; rename.className = 'notes-tree-manage';
+      rename.textContent = 'Rename'; rename.setAttribute('aria-label', `Rename page ${node.page.title}`);
+      rename.addEventListener('click', () => renameNotesPage(node.page.id));
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'notes-tree-manage notes-tree-delete';
+      remove.textContent = 'Delete'; remove.setAttribute('aria-label', `Delete page ${node.page.title}`);
+      remove.addEventListener('click', () => deleteNotesPage(node.page.id));
+      row.append(button, rename, remove); parent.append(row);
     }
   };
   const results = query ? notesWorkspace.searchPages(workspace, query) : null;
   workspace.notebooks.forEach(book => {
     const bookHeading = document.createElement('div'); bookHeading.className = 'notes-tree-group';
-    bookHeading.textContent = book.title; bookHeading.setAttribute('role','group'); tree.append(bookHeading);
+    const bookTitle = document.createElement('span'); bookTitle.textContent = book.title;
+    const renameBook = document.createElement('button'); renameBook.type = 'button'; renameBook.className = 'notes-tree-manage';
+    renameBook.textContent = 'Rename'; renameBook.setAttribute('aria-label', `Rename notebook ${book.title}`);
+    renameBook.addEventListener('click', () => renameNotesNotebook(book.id));
+    bookHeading.append(bookTitle, renameBook); bookHeading.setAttribute('role','group'); tree.append(bookHeading);
     book.sections.forEach(section => {
       const sectionHeading = document.createElement('div'); sectionHeading.className = 'notes-tree-section';
-      sectionHeading.textContent = section.title; tree.append(sectionHeading);
+      const sectionTitle = document.createElement('span'); sectionTitle.textContent = section.title;
+      const renameSection = document.createElement('button'); renameSection.type = 'button'; renameSection.className = 'notes-tree-manage';
+      renameSection.textContent = 'Rename'; renameSection.setAttribute('aria-label', `Rename section ${section.title}`);
+      renameSection.addEventListener('click', () => renameNotesSection(book.id, section.id));
+      sectionHeading.append(sectionTitle, renameSection); tree.append(sectionHeading);
       if (results) {
         results.filter(item => item.notebookId === book.id && item.sectionId === section.id).forEach(item => {
           appendPage({ page: item.page, children: [] }, 0, tree);
@@ -112,6 +132,7 @@ function renderNotesWorkspace() {
       }
     });
   });
+  renderNotesRecycleBin(workspace);
   const active = activeNotePage(), found = active && notesWorkspace.findPage(workspace, active.id);
   $('notes-page-title').textContent = active?.title || 'Untitled page';
   $('notes-page-location').textContent = found ? `${found.book.title} · ${found.section.title}` : '';
@@ -121,6 +142,114 @@ function renderNotesWorkspace() {
   $('doc-title').value = active?.title || doc.title || 'Untitled page';
   $('notes-add-section').disabled = !found;
   $('notes-add-page').disabled = !found;
+}
+function renameNotesNotebook(notebookId) {
+  const workspace = notesWorkspace.ensureWorkspace(activeDoc());
+  const book = workspace.notebooks.find(item => item.id === notebookId);
+  if (!book) return;
+  const title = window.prompt('Rename notebook:', book.title);
+  if (!title || !title.trim()) return;
+  book.title = title.trim().slice(0, 160);
+  persist(); render(); setStatus('Notebook renamed');
+}
+function renameNotesSection(notebookId, sectionId) {
+  const workspace = notesWorkspace.ensureWorkspace(activeDoc());
+  const book = workspace.notebooks.find(item => item.id === notebookId);
+  const section = book?.sections.find(item => item.id === sectionId);
+  if (!section) return;
+  const title = window.prompt('Rename section:', section.title);
+  if (!title || !title.trim()) return;
+  section.title = title.trim().slice(0, 160);
+  persist(); render(); setStatus('Section renamed');
+}
+function renameNotesPage(pageId) {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc), found = notesWorkspace.findPage(workspace, pageId);
+  if (!found) return;
+  const title = window.prompt('Rename page:', found.page.title);
+  if (!title || !title.trim()) return;
+  notesWorkspace.updatePage(workspace, pageId, { title: title.trim().slice(0, 160) });
+  if (doc.activePageId === pageId) doc.title = found.page.title;
+  persist(); render(); setStatus('Page renamed');
+}
+function deleteNotesPage(pageId) {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc), found = notesWorkspace.findPage(workspace, pageId);
+  if (!found) return;
+  const pageIds = new Set([pageId]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const page of found.section.pages) {
+      if (page.parentId && pageIds.has(page.parentId) && !pageIds.has(page.id)) { pageIds.add(page.id); changed = true; }
+    }
+  }
+  const count = pageIds.size;
+  if (!window.confirm(`Move "${found.page.title}" and ${count - 1} subpage(s) to Recently deleted?`)) return;
+  const entry = notesWorkspace.deletePage(workspace, pageId);
+  if (pageIds.has(doc.activePageId)) {
+    const remaining = workspace.notebooks.flatMap(book => book.sections.flatMap(section => section.pages));
+    let next = remaining[0] || null;
+    if (!next) {
+      const book = workspace.notebooks.find(item => item.id === entry.notebookId) || workspace.notebooks[0];
+      const section = book?.sections.find(item => item.id === entry.sectionId) || book?.sections[0];
+      if (book && section) next = notesWorkspace.createPage(workspace, book.id, section.id, 'New page');
+    }
+    doc.activePageId = next?.id || null;
+    doc.title = next?.title || 'Untitled page';
+    doc.text = next?.content || '';
+  }
+  persist(); render(); setStatus('Page moved to Recently deleted');
+}
+function renderNotesRecycleBin(workspace) {
+  const host = $('notes-recycle-bin-items');
+  const emptyButton = $('notes-empty-recycle-bin');
+  if (!host || !emptyButton) return;
+  host.replaceChildren();
+  const entries = Array.isArray(workspace.recycleBin) ? workspace.recycleBin : [];
+  emptyButton.disabled = entries.length === 0;
+  if (!entries.length) {
+    const empty = document.createElement('p'); empty.textContent = 'No deleted pages.'; host.append(empty); return;
+  }
+  entries.forEach(entry => {
+    const row = document.createElement('div'); row.className = 'notes-recycle-bin-entry';
+    const description = document.createElement('div'); description.className = 'notes-recycle-bin-description';
+    const rootPage = entry.pages.find(page => page.id === entry.rootPageId) || entry.pages[0];
+    const title = document.createElement('strong'); title.textContent = rootPage?.title || 'Deleted page';
+    const meta = document.createElement('small'); meta.textContent = `${entry.pages.length} page(s) · ${new Date(entry.deletedAt).toLocaleString()}`;
+    description.append(title, meta);
+    const actions = document.createElement('div'); actions.className = 'notes-recycle-bin-actions';
+    const restore = document.createElement('button'); restore.type = 'button'; restore.className = 'notes-tree-manage';
+    restore.textContent = 'Restore'; restore.addEventListener('click', () => restoreNotesRecycleEntry(entry.id));
+    const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'notes-tree-manage notes-tree-delete';
+    remove.textContent = 'Delete forever'; remove.addEventListener('click', () => permanentlyDeleteNotesEntry(entry.id));
+    actions.append(restore, remove); row.append(description, actions); host.append(row);
+  });
+}
+function restoreNotesRecycleEntry(entryId) {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc);
+  try {
+    const page = notesWorkspace.restoreDeletedPage(workspace, entryId);
+    if (page) { doc.activePageId = page.id; doc.title = page.title; doc.text = page.content; }
+    persist(); render(); setStatus('Deleted page restored');
+  } catch (error) { setStatus(error.message || 'Could not restore this page'); }
+}
+async function permanentlyDeleteNotesEntry(entryId) {
+  const workspace = notesWorkspace.ensureWorkspace(activeDoc());
+  const entry = workspace.recycleBin.find(item => item.id === entryId);
+  if (!entry || !window.confirm('Permanently delete these pages and their attached files? This cannot be undone.')) return;
+  try {
+    for (const page of entry.pages) await notesAssets.deletePageAttachments(page.id);
+    notesWorkspace.permanentlyDeletePage(workspace, entryId);
+    persist(); render(); setStatus('Pages and their attachments permanently deleted');
+  } catch (error) { setStatus(error.message || 'Could not permanently delete these pages'); }
+}
+async function emptyNotesRecycleBin() {
+  const workspace = notesWorkspace.ensureWorkspace(activeDoc());
+  if (!workspace.recycleBin.length || !window.confirm('Permanently delete every page in Recently deleted and all of their attached files? This cannot be undone.')) return;
+  try {
+    for (const entry of workspace.recycleBin) for (const page of entry.pages) await notesAssets.deletePageAttachments(page.id);
+    notesWorkspace.emptyRecycleBin(workspace);
+    persist(); render(); setStatus('Recently deleted is empty');
+  } catch (error) { setStatus(error.message || 'Could not empty Recently deleted'); }
 }
 function addNotesNotebook() { const doc=activeDoc(),workspace=notesWorkspace.ensureWorkspace(doc); const book=notesWorkspace.createNotebook(workspace,window.prompt('Notebook name','New notebook')||'New notebook'); const section=notesWorkspace.createSection(workspace,book.id,'General'); const page=notesWorkspace.createPage(workspace,book.id,section.id,'Welcome'); doc.activePageId=page.id; doc.title=page.title;doc.text='';persist();render(); }
 function addNotesSection() { const doc=activeDoc(),workspace=notesWorkspace.ensureWorkspace(doc),found=notesWorkspace.findPage(workspace,doc.activePageId); if(!found)return; const section=notesWorkspace.createSection(workspace,found.book.id,window.prompt('Section name','New section')||'New section'); const page=notesWorkspace.createPage(workspace,found.book.id,section.id,'New page');doc.activePageId=page.id;doc.title=page.title;doc.text='';persist();render(); }
@@ -354,6 +483,7 @@ function renderToolbar() {
       addButton(note, 'Code block', () => formatNote('formatBlock','PRE'));
       addButton(note, 'Undo', () => formatNote('undo')); addButton(note, 'Redo', () => formatNote('redo'));
       const files = group('note'); addButton(files, label('exportNote'), exportCurrent);
+      addButton(files, 'Delete page', () => { const page = activeNotePage(); if (page) deleteNotesPage(page.id); });
       addButton(files, 'Add checklist', () => insertNoteHtml('<p>☐ New task</p>'));
       addButton(files, 'Insert table', () => insertNoteHtml('<table><tbody><tr><td> </td><td> </td></tr><tr><td> </td><td> </td></tr></tbody></table><p></p>'));
       addButton(files, label('clearNote'), () => { if (confirm('Clear this page?')) { $('notes-editor').replaceChildren(); saveActiveNotePage(); } });
