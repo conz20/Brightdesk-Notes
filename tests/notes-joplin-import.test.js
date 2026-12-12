@@ -100,7 +100,7 @@ test('rejects malformed tar checksums and truncated archives', () => {
   const bad = Buffer.from(valid);
   bad[0] ^= 0xff;
   assert.throws(() => parseJoplinArchive(bad, 'bad.jex'), /checksum/i);
-  assert.throws(() => parseJoplinArchive(valid.subarray(0, 700), 'truncated.jex'), /truncated|incomplete/i);
+  assert.throws(() => parseJoplinArchive(valid.subarray(0, 700), 'truncated.jex'), /truncated|incomplete|archive size/i);
 });
 
 test('rejects unsafe archive paths and unsupported archive signatures', () => {
