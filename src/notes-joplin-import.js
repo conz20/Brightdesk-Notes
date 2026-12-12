@@ -178,7 +178,7 @@ function parseJoplinArchive(input,archiveName='Joplin import') {
       updated:Number(item.metadata.updated_time||item.metadata.user_updated_time||0),tags:[]});
     else if(item.type===2)folders.set(item.id,{id:item.id,title:item.title,parentId});
     else if(item.type===4)resourceMeta.set(item.id,item.metadata);
-    else if(item.type===5)tags.set(item.id,cleanTitle(item.title,'Tag'));
+    else if(item.type===5)tags.set(item.id,cleanTitle(item.title,'Tag').slice(0,32));
     else if(item.type===6){const noteId=String(item.metadata.note_id||'').toLowerCase(),tagId=String(item.metadata.tag_id||'').toLowerCase();if(SAFE_ID.test(noteId)&&SAFE_ID.test(tagId))tagLinks.push({noteId,tagId});}
   }
   if(!notes.length)throw new Error('The Joplin archive contains no valid notes.');
@@ -225,11 +225,15 @@ function parseJoplinArchive(input,archiveName='Joplin import') {
       for(const child of childrenByParent.get(folder.id)||[])visit(child,pathParts.concat(child.title),topGroup,depth+1);
     };
     for(const child of childrenByParent.get(root.id)||[])visit(child,[child.title],child.title,1);
+    if (sections.length > 500) throw new Error('A Joplin notebook exceeds the 500-section limit.');
+    const groupCount = new Set(sections.map(section => section.groupTitle).filter(Boolean)).size;
+    if (groupCount > 500) throw new Error('A Joplin notebook exceeds the 500-section-group limit.');
     if(sections.length)imported.push({title:uniqueTitle(root.title),sections});
   }
   const knownFolders=new Set(folders.keys()),orphans=notes.filter(note=>!knownFolders.has(note.parentId));
   if(orphans.length)imported.push({title:uniqueTitle(roots.length?archiveTitle+' - Other notes':archiveTitle),sections:[makeSection('Notes',null,orphans)]});
   if(!imported.length)throw new Error('No Joplin notebooks or notes could be imported.');
+  if(imported.length>200)throw new Error('The Joplin archive exceeds the 200-notebook limit.');
   let pages=0,sectionCount=0,attachments=0,attachmentBytes=0;
   for(const notebook of imported)for(const section of notebook.sections){sectionCount++;for(const page of section.pages){pages++;attachments+=page.resources.length;attachmentBytes+=page.resources.reduce((sum,r)=>sum+r.sizeBytes,0);}}
   if(pages>MAX_NOTES)throw new Error('The Joplin archive exceeds the 20,000-page limit.');
