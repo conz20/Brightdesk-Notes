@@ -270,3 +270,8 @@ button:disabled { opacity: .56; cursor: not-allowed; }
 .notes-tree-page-row>.notes-tree-page{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:8px}
 .notes-tree-children{display:flex;flex-direction:column;gap:3px}
 .notes-tree-children[hidden]{display:none}
+
+.notes-editor pre,.notes-editor code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.notes-editor pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 14px;border:1px solid #dfe5ed;border-radius:8px;background:#f5f7fa;color:#25344a}
+.notes-editor code{padding:2px 4px;border-radius:4px;background:#eef1f5}
+.notes-editor pre code{padding:0;background:transparent}
