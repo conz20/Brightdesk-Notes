@@ -643,6 +643,7 @@ test('Notes loads and inserts safe offline equations with accessible semantics',
   const app = read('src/app.js');
   const equations = read('src/notes-equations.js');
   const css = read('src/styles.css');
+  const languageService = require('../src/language-service');
   const formatterIndex = html.indexOf('<script src="notes-equations.js"></script>');
   const rendererIndex = html.indexOf('<script src="app.js"></script>');
 
@@ -658,10 +659,15 @@ test('Notes loads and inserts safe offline equations with accessible semantics',
   assert.match(equations, /function isValidEquationSource\(/);
   assert.match(css, /\.notes-rich-editor \.notes-equation/);
 
+  const equationKeys = ['notes.insertEquation', 'notes.equationPrompt', 'notes.equationLabel'];
+  for (const key of equationKeys) {
+    assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), `missing Notes translation contract key: ${key}`);
+  }
   for (const language of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
     const pack = JSON.parse(read(`src/languages/${language}.json`));
-    for (const key of ['notes.insertEquation', 'notes.equationPrompt', 'notes.equationLabel']) {
+    for (const key of equationKeys) {
       assert.equal(typeof pack.translations[key], 'string', `${language} is missing ${key}`);
     }
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), `${language} language pack must remain valid`);
   }
 });
