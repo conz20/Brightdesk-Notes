@@ -4,6 +4,8 @@ const { TextDecoder } = require('node:util');
 const appCatalog = require('./app-catalog');
 
 const MAX_PROJECT_BYTES = 50 * 1024 * 1024;
+const MAX_PROJECT_ASSET_BYTES = 25 * 1024 * 1024;
+const MAX_PROJECT_ASSETS = 1000;
 const MAX_DOCUMENT_TEXT_BYTES = 10 * 1024 * 1024;
 const MAX_SHEET_CELLS = 250_000;
 const MAX_SLIDES = 2_000;
@@ -69,6 +71,48 @@ function validateProject(project) {
   if (!isPlainObject(project)) throw new Error('This Brightdesk project is not a valid project object.');
   if (project.docs !== undefined && !isPlainObject(project.docs)) throw new Error('This Brightdesk project has an invalid document collection.');
   const docs = project.docs || {};
+  if (project.notesAssets !== undefined) {
+    if (!Array.isArray(project.notesAssets) || project.notesAssets.length > MAX_PROJECT_ASSETS) {
+      throw new Error('This project has an invalid or excessive Notes attachment collection.');
+    }
+    let totalAssetBytes = 0;
+    const attachmentIds = new Set();
+    const supportedImageTypes = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp']);
+    for (const asset of project.notesAssets) {
+      if (!isPlainObject(asset) ||
+          typeof asset.id !== 'string' || !/^note-asset-[a-z0-9-]{8,80}$/i.test(asset.id) ||
+          attachmentIds.has(asset.id) ||
+          typeof asset.pageId !== 'string' || !asset.pageId.trim() || asset.pageId.length > 180 ||
+          typeof asset.name !== 'string' || !asset.name.trim() || Buffer.byteLength(asset.name, 'utf8') > 180 ||
+          typeof asset.type !== 'string' || !/^[a-z0-9!#  const docs = project.docs || {};
+  for (const [appId, doc] of Object.entries(docs)) {^_.+-]+\/[a-z0-9!#  const docs = project.docs || {};
+  for (const [appId, doc] of Object.entries(docs)) {^_.+-]+$/i.test(asset.type) ||
+          !Number.isSafeInteger(asset.size) || asset.size < 1 || asset.size > MAX_PROJECT_ASSET_BYTES ||
+          typeof asset.dataBase64 !== 'string' || !asset.dataBase64.length ||
+          !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(asset.dataBase64)) {
+        throw new Error('This project contains invalid Notes attachment metadata.');
+      }
+      attachmentIds.add(asset.id);
+      const bytes = Buffer.from(asset.dataBase64, 'base64');
+      if (bytes.length !== asset.size || bytes.toString('base64') !== asset.dataBase64) {
+        throw new Error('This project contains an invalid or incomplete Notes attachment.');
+      }
+      totalAssetBytes += bytes.length;
+      if (totalAssetBytes > MAX_PROJECT_ASSET_BYTES) {
+        throw new Error('This project contains more than 25 MB of Notes attachments.');
+      }
+      if (asset.type.toLowerCase().startsWith('image/')) {
+        let detected = null;
+        if (bytes.length >= 8 && bytes.subarray(0,8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]))) detected = 'image/png';
+        else if (bytes.length >= 3 && bytes.subarray(0,3).equals(Buffer.from([0xff,0xd8,0xff]))) detected = 'image/jpeg';
+        else if (bytes.length >= 6 && ['GIF87a','GIF89a'].includes(bytes.subarray(0,6).toString('ascii'))) detected = 'image/gif';
+        else if (bytes.length >= 12 && bytes.subarray(0,4).toString('ascii') === 'RIFF' && bytes.subarray(8,12).toString('ascii') === 'WEBP') detected = 'image/webp';
+        if (!supportedImageTypes.has(asset.type.toLowerCase()) || detected !== asset.type.toLowerCase()) {
+          throw new Error('This project contains an unsupported or invalid image attachment.');
+        }
+      }
+    }
+  }
   for (const [appId, doc] of Object.entries(docs)) {
     if (EXCLUDED_APP_IDS.has(appId) || !KNOWN_APP_IDS.has(appId)) throw new Error(`This project contains an unsupported app module: ${appId}.`);
     if (!isPlainObject(doc)) throw new Error(`The ${appId} document is not valid.`);
