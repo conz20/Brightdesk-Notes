@@ -636,3 +636,32 @@ test('Notes applies only the approved local page background presets', () => {
     assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack remains valid');
   }
 });
+
+
+test('Notes loads and inserts safe offline equations with accessible semantics', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const equations = read('src/notes-equations.js');
+  const css = read('src/styles.css');
+  const formatterIndex = html.indexOf('<script src="notes-equations.js"></script>');
+  const rendererIndex = html.indexOf('<script src="app.js"></script>');
+
+  assert.ok(formatterIndex >= 0, 'the local equation formatter must be loaded');
+  assert.ok(rendererIndex > formatterIndex, 'the equation formatter must load before the Notes renderer');
+  assert.match(app, /function insertNotesEquation\(/);
+  assert.match(app, /BrightdeskNotesEquations\.formatLinearEquation/);
+  assert.match(app, /addButton\(insert, t\('notes\.insertEquation'\), insertNotesEquation\)/);
+  assert.match(app, /child\.getAttribute\('class'\) === 'notes-equation'/);
+  assert.match(app, /child\.setAttribute\('contenteditable', 'false'\)/);
+  assert.match(app, /equationChildrenAreSafe/);
+  assert.match(equations, /MAX_EQUATION_LENGTH = 500/);
+  assert.match(equations, /function isValidEquationSource\(/);
+  assert.match(css, /\.notes-rich-editor \.notes-equation/);
+
+  for (const language of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read(`src/languages/${language}.json`));
+    for (const key of ['notes.insertEquation', 'notes.equationPrompt', 'notes.equationLabel']) {
+      assert.equal(typeof pack.translations[key], 'string', `${language} is missing ${key}`);
+    }
+  }
+});
