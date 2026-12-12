@@ -552,3 +552,34 @@ test('Notes clearly identifies offline-only notebook storage in all bundled lang
     assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack remains valid');
   }
 });
+
+
+test('Notes schedules local page reminders through a sender-checked native notification bridge', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const main = read('src/main.js');
+  const preload = read('src/preload.js');
+  const service = read('src/notes-service.js');
+  const scheduler = read('src/notes-reminders.js');
+  const languageService = require('../src/language-service');
+
+  assert.ok(html.includes('id="notes-page-reminder" type="datetime-local"'));
+  assert.ok(html.includes('id="notes-clear-reminder"'));
+  assert.ok(app.includes("setPageReminder(notebook,page.id,reminderAt,'local-owner')"));
+  assert.ok(app.includes('syncNotesReminders(true)'));
+  assert.ok(app.includes('function collectNotesReminders()'));
+  assert.ok(main.includes("ipcMain.handle('notes:reminders:sync'"));
+  assert.ok(main.includes('senderIsMain(event)'));
+  assert.ok(main.includes('new Notification('));
+  assert.ok(preload.includes("syncNotesReminders: (reminders) => ipcRenderer.invoke('notes:reminders:sync', reminders)"));
+  assert.ok(service.includes('function setPageReminder('));
+  assert.ok(scheduler.includes('MAX_NOTES_REMINDERS = 5000'));
+  for (const key of ['notes.pageReminder', 'notes.clearReminder', 'notes.reminderNone', 'notes.reminderUnavailable']) {
+    assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing translation key: ' + key);
+  }
+  for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+    assert.equal(typeof pack.translations['notes.reminderUnavailable'], 'string', locale + ' reminder translations missing');
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack remains valid');
+  }
+});
