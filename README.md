@@ -68,7 +68,7 @@ The current `main` branch baseline provides quick-note capture/editing, local sa
 - Basic rich-text formatting commands, including bold, italic, underline, headings, lists, quotes, tables, links, undo and redo.
 - A per-page drawing surface that accepts mouse, touch and stylus pointer input and stores validated ink strokes, with undo-last-stroke and clear-ink actions.
 - Per-page local version history with up to 10 saved checkpoints and restore.
-- Per-page local file attachments with a 10 MB per-file limit, safe open/remove controls and attachment bytes included in Brightdesk project backups.
+- Per-page local file attachments with a 10 MB per-file limit, safe open/remove controls, attachment bytes included in Brightdesk project backups, and on-demand local previews for PNG, JPEG, GIF and WebP images after file-signature and SHA-256 verification.
 - Search across notebook names, section names, page titles, page tags and page contents.
 - Internal page links and backlinks showing which other pages link to the current page.
 - Add and edit page tags with duplicate and length limits.
@@ -79,7 +79,11 @@ The current `main` branch baseline provides quick-note capture/editing, local sa
 - Save notebook content and permission settings locally.
 - Record Owner, Editor and Viewer access roles, with page-level access limited by the notebook-level grant.
 
-**Still unfinished:** Full free-form canvas/container editing, rich attachment previews, diagrams/equations, OneNote import/export, ink selection/eraser and advanced handwriting tools, advanced tags/reminders, robust conflict resolution, online identity, hosted storage, sync, invitations, server-enforced sharing and multi-person collaboration. The current offline permission settings record intended access; they do not authenticate another person on the same computer or replace server-side authorisation. Do not describe any pending or unverified feature as released.
+**Still unfinished:** Full free-form canvas/container editing, previews for non-image attachments and richer document/media previews, diagrams/equations, OneNote import/export, ink selection/eraser and advanced handwriting tools, advanced tags/reminders, robust conflict resolution, online identity, hosted storage, sync, invitations, server-enforced sharing and multi-person collaboration. The current offline permission settings record intended access; they do not authenticate another person on the same computer or replace server-side authorisation. Do not describe any pending or unverified feature as released.
+
+
+**Image preview security:** Image previews are requested explicitly and read through the trusted local main process. Only PNG, JPEG, GIF and WebP files are supported. The service derives the returned MIME type from the filename extension, checks the file signature, enforces the existing 10 MB attachment limit and verifies the stored SHA-256 digest before returning bytes. SVG, HTML and other active-content formats are not rendered as previews. Preview bytes remain local and are never uploaded to a remote service. Regression tests cover valid previews, unsupported formats, mismatched file signatures and integrity failures; the new tests remain pending the exact-head GitHub Actions run.
+
 ## Desktop installers
 
 | Platform | Installer |
