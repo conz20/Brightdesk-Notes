@@ -83,7 +83,7 @@ function validateProject(project) {
           typeof asset.id !== 'string' || !/^note-asset-[a-z0-9-]{8,80}$/i.test(asset.id) ||
           attachmentIds.has(asset.id) ||
           typeof asset.pageId !== 'string' || !asset.pageId.trim() || asset.pageId.length > 180 ||
-          typeof asset.name !== 'string' || !asset.name.trim() || Buffer.byteLength(asset.name, 'utf8') > 180 ||
+          typeof asset.name !== 'string' || !asset.name.trim() || Buffer.byteLength(asset.name, 'utf8') > 720 ||
           typeof asset.type !== 'string' || !/^[a-z0-9!#  const docs = project.docs || {};
   for (const [appId, doc] of Object.entries(docs)) {^_.+-]+\/[a-z0-9!#  const docs = project.docs || {};
   for (const [appId, doc] of Object.entries(docs)) {^_.+-]+$/i.test(asset.type) ||
