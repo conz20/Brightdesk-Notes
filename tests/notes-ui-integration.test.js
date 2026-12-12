@@ -794,3 +794,47 @@ test('Notes provides fixed offline paper patterns with accessible translated lab
     assert.ok(css.includes('data-background-pattern="' + pattern + '"'), 'missing paper pattern style: ' + pattern);
   }
 });
+
+test('Notes supports a safe, accessible movable and resizable page canvas', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const css = read('src/styles.css');
+  const canvas = read('src/notes-canvas.js');
+  const languageService = require('../src/language-service');
+  const canvasScript = html.indexOf('src="notes-canvas.js"');
+  const appScript = html.indexOf('src="app.js"');
+
+  assert.ok(canvasScript >= 0 && canvasScript < appScript, 'canvas geometry must load before the Notes app');
+  assert.match(app, /function addNotesCanvasBlock\(/);
+  assert.match(app, /function returnNotesCanvasToFlow\(/);
+  assert.match(app, /function bindNotesCanvasMove\(/);
+  assert.match(app, /function bindNotesCanvasResize\(/);
+  assert.match(app, /safeHtml\(page\.content, true\)/, 'saved canvas wrappers must survive reopening');
+  assert.match(app, /safeHtml\(editor\.innerHTML, true\)/, 'canvas wrapper geometry must be saved');
+  assert.match(app, /data-notes-canvas-ui/);
+  assert.match(app, /data-notes-canvas-block/);
+  assert.match(app, /setPointerCapture/);
+  assert.match(app, /aria-keyshortcuts/);
+  assert.match(app, /notes\.addContainer/);
+  assert.match(app, /notes\.returnToText/);
+  assert.match(canvas, /MAX_CANVAS_BLOCKS = 100/);
+  assert.match(css, /\.notes-rich-editor\.notes-canvas-layout/);
+  assert.match(css, /\.notes-canvas-resize/);
+  assert.match(css, /\.notes-canvas-move:focus-visible/);
+
+  const keys = [
+    'notes.addContainer',
+    'notes.returnToText',
+    'notes.canvasContainer',
+    'notes.moveContainer',
+    'notes.resizeContainer',
+    'notes.canvasLimit'
+  ];
+  for (const key of keys) assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing translation key: ' + key);
+  for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+    for (const key of keys) assert.equal(typeof pack.translations[key], 'string', locale + ' missing ' + key);
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack remains valid');
+  }
+});
+
