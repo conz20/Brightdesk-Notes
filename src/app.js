@@ -698,6 +698,8 @@ async function importNotesJoplinArchive(event) {
   if (!file) return;
   const button = $('notes-import-joplin');
   const importedAttachmentMetadata = [];
+  let originalNotes = null;
+  let workspaceCommitted = false;
   let skippedAttachments = 0;
   try {
     if (!window.BrightdeskJoplinImport?.parseJoplinArchive) {
@@ -722,6 +724,7 @@ async function importNotesJoplinArchive(event) {
     }
 
     const existingWorkspace = getNotesWorkspace();
+    originalNotes = clone(existingWorkspace);
     if (existingWorkspace.notebooks.length + summary.notebooks > 200) {
       throw new Error('This import would exceed the 200-notebook limit. Remove or export notebooks before importing this archive.');
     }
@@ -808,6 +811,7 @@ async function importNotesJoplinArchive(event) {
     stagedWorkspace.activeSectionId = firstImportedSelection.sectionId;
     stagedWorkspace.activePageId = firstImportedSelection.pageId;
     state.docs.notes = stagedWorkspace;
+    workspaceCommitted = true;
     state.docs.notes.title = stagedWorkspace.notebooks.find(item => item.id === firstImportedSelection.notebookId)?.title || 'Imported notebook';
     state.docs.notes.text = '';
     state.notesSectionGroupId = null;
@@ -816,6 +820,11 @@ async function importNotesJoplinArchive(event) {
     const skippedMessage = skippedAttachments ? ` ${skippedAttachments} attachment(s) could not be added.` : '';
     setStatus(`Imported ${summary.notebooks} notebook(s), ${summary.sections} section(s) and ${summary.pages} page(s). ${importedAttachmentMetadata.length} attachment(s) saved locally.${skippedMessage}`);
   } catch (error) {
+    if (workspaceCommitted && originalNotes) {
+      state.docs.notes = originalNotes;
+      persist();
+      renderNotesWorkspace();
+    }
     for (const metadata of importedAttachmentMetadata) {
       try { await window.brightdesk.removeNoteAttachment(metadata); } catch {}
     }
