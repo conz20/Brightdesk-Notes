@@ -346,6 +346,10 @@ ipcMain.handle('notes:attachment:add', async event => {
   if (result.canceled || !result.filePaths[0]) return null;
   return getNotesAttachmentStore().addFile(result.filePaths[0]);
 });
+ipcMain.handle('notes:attachment:import', async (event, fileName, bytes) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  return getNotesAttachmentStore().importBytes(fileName, bytes);
+});
 ipcMain.handle('notes:attachment:preview', async (event, metadata) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   return getNotesAttachmentStore().readImagePreview(metadata);
