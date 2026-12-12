@@ -150,3 +150,19 @@ test('converts Joplin Markdown tables into Brightdesk table markup', () => {
   assert.match(page.content, /<td>Draft<\/td>/);
   assert.match(page.content, /<td>Ready<\/td>/);
 });
+
+
+test('reports raster resources whose bytes do not match their filename extension', () => {
+  const notebookId = 'a'.repeat(32);
+  const noteId = 'b'.repeat(32);
+  const resourceId = 'c'.repeat(32);
+  const archive = makeTar([
+    item(notebookId, 2, 'Notebook'),
+    item(noteId, 1, 'Picture', `![Not a PNG](:/${resourceId})`, { parent_id: notebookId }),
+    item(resourceId, 4, 'not-a-png.png', '', { filename: 'not-a-png.png', file_extension: 'png' }),
+    { name: `resources/${resourceId}.png`, data: Buffer.from('this is not a PNG image') }
+  ]);
+  const result = parseJoplinArchive(archive, 'invalid-image.jex');
+  assert.equal(result.counts.attachments, 0);
+  assert.equal(result.counts.warnings.unsupportedResources, 1);
+});
