@@ -205,6 +205,13 @@
     "notes.templateBlank": "En blanco",
     "notes.templateMeeting": "Notas de reunión",
     "notes.templateProject": "Plan del proyecto",
-    "notes.templateStudy": "Apuntes de estudio"
+    "notes.templateStudy": "Apuntes de estudio",
+    "notes.pageBackground": "Fondo de página",
+    "notes.backgroundWhite": "Blanco",
+    "notes.backgroundMist": "Neblina",
+    "notes.backgroundCream": "Crema",
+    "notes.backgroundSky": "Cielo",
+    "notes.backgroundMint": "Menta",
+    "notes.backgroundLilac": "Lila"
   }
 }
