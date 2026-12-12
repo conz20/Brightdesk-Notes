@@ -241,6 +241,20 @@
     targetSection.pages.push(...moved);
     return { notebook: targetBook, section: targetSection, page: found.page, pages: moved };
   }
+  function moveNotebook(workspace, notebookId, beforeNotebookId = null) {
+    const index = workspace.notebooks.findIndex(book => book.id === notebookId);
+    if (index < 0) throw new Error('Notebook not found.');
+    if (beforeNotebookId === notebookId) return workspace.notebooks[index];
+    if (beforeNotebookId && !workspace.notebooks.some(book => book.id === beforeNotebookId)) {
+      throw new Error('The destination notebook was not found.');
+    }
+    const [book] = workspace.notebooks.splice(index, 1);
+    const targetIndex = beforeNotebookId
+      ? workspace.notebooks.findIndex(item => item.id === beforeNotebookId)
+      : workspace.notebooks.length;
+    workspace.notebooks.splice(targetIndex < 0 ? workspace.notebooks.length : targetIndex, 0, book);
+    return book;
+  }
   function moveSection(workspace, notebookId, sectionId, targetNotebookId, beforeSectionId = null) {
     const sourceBook = workspace.notebooks.find(book => book.id === notebookId);
     if (!sourceBook) throw new Error('Source notebook not found.');
@@ -366,5 +380,5 @@
     }
     return roots;
   }
-  return { VERSION, createWorkspace, createNotebook, createSection, createPage, ensureWorkspace, getActivePage, findPage, updatePage, savePageVersion, listPageVersions, restorePageVersion, deletePage, deleteSection, deleteNotebook, movePage, moveSection, restoreDeletedPage, permanentlyDeletePage, emptyRecycleBin, searchPages, buildPageTree };
+  return { VERSION, createWorkspace, createNotebook, createSection, createPage, ensureWorkspace, getActivePage, findPage, updatePage, savePageVersion, listPageVersions, restorePageVersion, deletePage, deleteSection, deleteNotebook, movePage, moveSection, moveNotebook, restoreDeletedPage, permanentlyDeletePage, emptyRecycleBin, searchPages, buildPageTree };
 });
