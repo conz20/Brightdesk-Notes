@@ -163,3 +163,16 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [x] Add accessible status semantics and translations for English (Australia), French, German and Spanish.
 - [ ] Run the UI integration test and full language-pack validation on the exact PR head.
 - [ ] Verify the state remains clear with networking disabled and at all supported desktop window sizes.
+
+
+## 26. Local page reminders (12 December 2026)
+
+- [x] Store one optional reminder date/time on each page and validate it as a canonical UTC timestamp.
+- [x] Provide date/time and clear controls in the page header, plus an overdue status.
+- [x] Deliver a native desktop notification when the reminder becomes due while Brightdesk Notes is running; keep the data local and offline.
+- [x] Rebuild scheduled reminders when Notes starts, the Notes app is opened, or a Brightdesk project is opened.
+- [x] Enforce page edit permission for setting and clearing reminders.
+- [x] Add bounded reminder scheduling, duplicate/invalid input checks and scheduler/service/UI regression tests.
+- [ ] Run the committed reminder tests and full npm test suite on the exact PR head.
+- [ ] Verify Windows, macOS and Linux native notification behaviour and notification settings.
+- [ ] Evaluate recurring reminders and background alerts while Notes is closed as separate future requirements.
