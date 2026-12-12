@@ -887,7 +887,7 @@ function render() {
     editor.hidden = !['pages'].includes(state.app); sheetWrap.hidden = state.app !== 'sheets'; slideWrap.hidden = state.app !== 'slides'; notesWrap.hidden = !['notes'].includes(state.app);
     editor.innerHTML = state.app === 'pages' ? safeHtml(doc.html) : '';
     if (state.app === 'pages') applyPageLayout(); else editor.removeAttribute('style');
-    if (state.app === 'notes') renderNotesWorkspace(); else $('notes-editor').value = '';
+    if (state.app === 'notes') renderNotesWorkspace(); else $('notes-editor').innerHTML = '';
     updateDocumentLanguage();
     if (state.app === 'sheets') renderSheet(); if (state.app === 'slides') renderSlides();
     if (isTodo) renderTodoWorkspace();
