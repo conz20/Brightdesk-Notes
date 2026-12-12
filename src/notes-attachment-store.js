@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 
 const DEFAULT_MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 const MAX_SEARCHABLE_TEXT_BYTES = 1024 * 1024;
+const MAX_TEXT_PREVIEW_CHARS = 20_000;
 const SEARCHABLE_TEXT_EXTENSIONS = new Set(['.txt', '.md', '.csv', '.json']);
 const SAFE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const MIME_TYPES = Object.freeze({
@@ -164,6 +165,16 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     };
   }
 
+  async function readTextPreview(metadata) {
+    const result = await readTextForSearch(metadata);
+    return {
+      fileName: result.fileName,
+      text: result.text.slice(0, MAX_TEXT_PREVIEW_CHARS),
+      sizeBytes: result.sizeBytes,
+      truncated: result.text.length > MAX_TEXT_PREVIEW_CHARS
+    };
+  }
+
   async function readImagePreview(metadata) {
     const fileName = safeFileName(metadata?.fileName);
     const extension = safeExtension(fileName);
@@ -255,7 +266,7 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     }
   }
 
-  return Object.freeze({ addFile, resolvePath, exportBase64, readImagePreview, readTextForSearch, importBase64, importBytes, removeFile });
+  return Object.freeze({ addFile, resolvePath, exportBase64, readImagePreview, readTextForSearch, readTextPreview, importBase64, importBytes, removeFile });
 }
 
-module.exports = { createNotesAttachmentStore, DEFAULT_MAX_ATTACHMENT_BYTES };
+module.exports = { createNotesAttachmentStore, DEFAULT_MAX_ATTACHMENT_BYTES, MAX_TEXT_PREVIEW_CHARS };
