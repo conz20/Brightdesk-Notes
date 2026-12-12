@@ -58,7 +58,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Export the selected page as Markdown or plain text.
 - Use the shared Brightdesk display-language and spelling tools where supported.
 
-**Current boundaries:** File attachments, embedded images, internal page links, drawing, equations, diagrams, page history, OneNote import and collaboration are not yet implemented. Nested pages can be created and are shown indented in the page list; a fully expandable tree is still to come. Brightdesk Notes remains local-first and does not sync notebooks to a cloud service.
+**Current boundaries:** File attachments, embedded images, internal page links, drawing, equations, diagrams, page history, OneNote import and collaboration are not yet implemented. Nested pages can be created, expanded and collapsed in an unlimited-depth page tree. Brightdesk Notes remains local-first and does not sync notebooks to a cloud service.
 
 ## Desktop installers
 
