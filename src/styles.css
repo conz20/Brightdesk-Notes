@@ -266,3 +266,18 @@
   outline:2px solid #7771e6;
   outline-offset:2px;
 }
+
+/* Desktop drag-and-drop feedback for notebook, section and page organisation. */
+.notes-dragging { opacity: 0.42; }
+.notes-tree-group.notes-drop-target,
+.notes-tree-section.notes-drop-target,
+.notes-tree-page-row.notes-drop-target {
+  outline: 2px dashed #7771c9;
+  outline-offset: -2px;
+  border-radius: 6px;
+  background: #f1efff;
+}
+.notes-tree-page-row[draggable="true"],
+.notes-tree-section[draggable="true"] { cursor: grab; }
+.notes-tree-page-row[draggable="true"]:active,
+.notes-tree-section[draggable="true"]:active { cursor: grabbing; }
