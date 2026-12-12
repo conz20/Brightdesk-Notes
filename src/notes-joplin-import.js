@@ -191,11 +191,12 @@ function parseJoplinArchive(input,archiveName='Joplin import') {
   const childrenByParent=new Map();
   for(const folder of folders.values()){const parent=folders.has(folder.parentId)?folder.parentId:'';const list=childrenByParent.get(parent)||[];list.push(folder);childrenByParent.set(parent,list);}
   for(const list of childrenByParent.values())list.sort((a,b)=>a.title.localeCompare(b.title));
+  const missingResources = new Set(), unsupportedResources = new Set();
   const resourceFor=id=>{
     const meta=resourceMeta.get(id),data=resourceBytes.get(id),path=resourcePaths.get(id);
-    if(!meta||!data||!path)return null;
+    if(!meta||!data||!path){missingResources.add(id);return null;}
     const named=inferResourceName(meta,path);
-    if(!SUPPORTED_RESOURCE_EXTENSIONS.has(named.extension)||data.length>MAX_RESOURCE_BYTES)return null;
+    if(!SUPPORTED_RESOURCE_EXTENSIONS.has(named.extension)||data.length>MAX_RESOURCE_BYTES){unsupportedResources.add(id);return null;}
     return {id,fileName:named.fileName,extension:named.extension,mimeType:RESOURCE_MIME_TYPES[named.extension]||'application/octet-stream',sizeBytes:data.length,data};
   };
   const convertNote=note=>{
@@ -233,7 +234,7 @@ function parseJoplinArchive(input,archiveName='Joplin import') {
   for(const notebook of imported)for(const section of notebook.sections){sectionCount++;for(const page of section.pages){pages++;attachments+=page.resources.length;attachmentBytes+=page.resources.reduce((sum,r)=>sum+r.sizeBytes,0);}}
   if(pages>MAX_NOTES)throw new Error('The Joplin archive exceeds the 20,000-page limit.');
   if(attachmentBytes>MAX_RESOURCE_TOTAL_BYTES)throw new Error('The Joplin archive exceeds the 25 MB total attachment limit.');
-  return {notebooks:imported,counts:{notebooks:imported.length,sections:sectionCount,pages,attachments,attachmentBytes}};
+  return {notebooks:imported,counts:{notebooks:imported.length,sections:sectionCount,pages,attachments,attachmentBytes,warnings:{missingResources:missingResources.size,unsupportedResources:unsupportedResources.size}}};
 }
 const JoplinImportApi=Object.freeze({parseJoplinArchive,MAX_ARCHIVE_BYTES,MAX_RESOURCE_BYTES,MAX_RESOURCE_TOTAL_BYTES});
 if(typeof module!=='undefined'&&module.exports)module.exports=JoplinImportApi;
