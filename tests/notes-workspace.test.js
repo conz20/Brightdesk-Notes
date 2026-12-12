@@ -185,3 +185,86 @@ test('moves a whole section between notebooks and reorders sections within one n
   assert.throws(() => notes.moveSection(workspace, 'missing', firstSection.id, second.id), /Source notebook not found/);
   assert.throws(() => notes.moveSection(workspace, second.id, 'missing', first.id), /Section not found/);
 });
+
+test('moves a deleted section and its pages into Recently deleted and restores the same section', () => {
+  const workspace = notes.createWorkspace();
+  const book = notes.createNotebook(workspace, 'Work');
+  const first = notes.createSection(workspace, book.id, 'General');
+  const section = notes.createSection(workspace, book.id, 'Research');
+  const root = notes.createPage(workspace, book.id, section.id, 'Project');
+  const child = notes.createPage(workspace, book.id, section.id, 'Sources', root.id);
+
+  const entry = notes.deleteSection(workspace, book.id, section.id);
+  assert.equal(book.sections.length, 1);
+  assert.equal(book.sections[0].id, first.id);
+  assert.equal(entry.kind, 'section');
+  assert.equal(entry.title, 'Research');
+  assert.deepEqual(entry.pages.map(page => page.id), [root.id, child.id]);
+
+  const restored = notes.restoreDeletedPage(workspace, entry.id);
+  assert.equal(restored.id, root.id);
+  assert.equal(notes.findPage(workspace, child.id).section.id, section.id);
+  assert.equal(notes.findPage(workspace, child.id).page.parentId, root.id);
+  assert.equal(notes.findPage(workspace, root.id).section.title, 'Research');
+});
+
+test('does not allow deleting the last section in a notebook', () => {
+  const workspace = notes.createWorkspace();
+  const book = notes.createNotebook(workspace, 'Work');
+  const section = notes.createSection(workspace, book.id, 'General');
+  notes.createPage(workspace, book.id, section.id, 'Keep');
+  assert.throws(() => notes.deleteSection(workspace, book.id, section.id), /last section/);
+  assert.equal(book.sections.length, 1);
+  assert.equal(workspace.recycleBin.length, 0);
+});
+
+test('moves a deleted notebook and its sections and nested pages into Recently deleted and restores it', () => {
+  const workspace = notes.createWorkspace();
+  const first = notes.createNotebook(workspace, 'Keep');
+  notes.createSection(workspace, first.id, 'General');
+  const book = notes.createNotebook(workspace, 'Archive');
+  const firstSection = notes.createSection(workspace, book.id, 'Projects');
+  const secondSection = notes.createSection(workspace, book.id, 'References');
+  const root = notes.createPage(workspace, book.id, firstSection.id, 'Project');
+  const child = notes.createPage(workspace, book.id, firstSection.id, 'Child', root.id);
+  const other = notes.createPage(workspace, book.id, secondSection.id, 'Reference');
+
+  const entry = notes.deleteNotebook(workspace, book.id);
+  assert.equal(workspace.notebooks.length, 1);
+  assert.equal(workspace.notebooks[0].id, first.id);
+  assert.equal(entry.kind, 'notebook');
+  assert.equal(entry.title, 'Archive');
+  assert.equal(entry.sections.length, 2);
+  assert.equal(entry.pages.length, 3);
+
+  const restored = notes.restoreDeletedPage(workspace, entry.id);
+  assert.equal(restored.id, root.id);
+  assert.equal(notes.findPage(workspace, child.id).book.title, 'Archive');
+  assert.equal(notes.findPage(workspace, child.id).page.parentId, root.id);
+  assert.equal(notes.findPage(workspace, other.id).section.id, secondSection.id);
+});
+
+test('can recycle and restore an empty notebook without losing its empty sections', () => {
+  const workspace = notes.createWorkspace();
+  const keep = notes.createNotebook(workspace, 'Keep');
+  notes.createSection(workspace, keep.id, 'General');
+  const empty = notes.createNotebook(workspace, 'Empty');
+  notes.createSection(workspace, empty.id, 'Blank');
+
+  const entry = notes.deleteNotebook(workspace, empty.id);
+  assert.equal(entry.pages.length, 0);
+  assert.equal(workspace.recycleBin.length, 1);
+  const restored = notes.restoreDeletedPage(workspace, entry.id);
+  assert.equal(restored, null);
+  const recovered = workspace.notebooks.find(book => book.id === empty.id);
+  assert.equal(recovered.title, 'Empty');
+  assert.equal(recovered.sections[0].title, 'Blank');
+});
+
+test('does not allow deleting the last notebook', () => {
+  const workspace = notes.createWorkspace();
+  const book = notes.createNotebook(workspace, 'Only');
+  assert.throws(() => notes.deleteNotebook(workspace, book.id), /last notebook/);
+  assert.equal(workspace.notebooks.length, 1);
+  assert.equal(workspace.recycleBin.length, 0);
+});
