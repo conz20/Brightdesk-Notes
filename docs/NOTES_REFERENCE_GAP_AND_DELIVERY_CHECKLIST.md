@@ -89,7 +89,7 @@ This checklist extends the Notes master issue (#61). It records the requirements
 - [ ] Review advanced spell-check/proofing, local dictation and native print/send-to workflows; add only where they fit the Brightdesk offline/privacy rules.
 - [x] Add sanitised rich-format clipboard paste for compatible HTML sources, preserving supported headings, lists, tables, links, text appearance and paragraph alignment; remove active embedded content and unsupported attributes before insertion. Plain-text paste remains available. (12 December 2026; regression checks added, full execution and desktop acceptance pending.)
 - [ ] Extend paste coverage for additional real-world Word/OneNote/browser clipboard samples, including embedded image handling and unsupported-content reporting.
-- [ ] Keep native printing available through supported desktop print workflows. Do not add a PDF-conversion product or external document-conversion service.
+- [x] Add a Notes page Print command that saves the current page and opens the native system print dialog; keep navigation, editing controls and metadata panels out of the print layout. No PDF conversion service or external provider is added. (Regression coverage added; automated execution and native printer acceptance remain pending.)
 
 ## 7. Import and portability improvements
 
@@ -217,3 +217,18 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Execute the equation unit test, Notes UI integration test and full `npm test` suite on the exact PR head.
 - [ ] Verify equation insertion, save/reopen, copy/paste, keyboard use, screen-reader announcements and zoom in native Windows, macOS and Linux desktop builds.
 - [ ] Evaluate a full visual equation editor, fractions, matrices, calculus layouts, and equation editing as separate future work; this basic inserter does not provide them.
+
+
+## 30. Native page printing (12 December 2026)
+
+- [x] Add a translated **Print page** command to the Notes Home ribbon.
+- [x] Save the active page locally before invoking the native desktop print dialog.
+- [x] Apply a temporary Notes-only print layout and restore the normal screen layout after the print dialog closes or errors.
+- [x] Keep the page title and page content; hide notebook navigation, editing controls, tags/reminders, version history, backlinks, attachment/access panels and drawing controls from the print output.
+- [x] Keep embedded images within page width, preserve readable code wrapping, avoid splitting table rows where the print engine permits, and keep equation backgrounds transparent.
+- [x] Translate the command in en-AU, fr-FR, de-DE and es-ES; require it in the shared Notes translation contract.
+- [x] Add UI regression assertions for saving before print, system print invocation, selected-page layout and locale contract coverage.
+- [x] Keep printing local and use the operating system's available printers; add no PDF conversion product, external service or network request.
+- [ ] Execute the Notes UI integration test and full `npm test` suite on the exact PR head.
+- [ ] Verify print preview, page breaks, margins, tables, images and colour/background behaviour with physical or OS-provided printers on Windows, macOS and Linux.
+- [ ] Verify keyboard operation and screen-reader access to the Print page command in native desktop builds.
