@@ -1180,11 +1180,18 @@ function createNotesSection() {
     persist(); renderNotesWorkspace();
   } catch (error) { setStatus(error.message); }
 }
-function createNotesPage(parentPageId = null) {
+function createNotesPage(parentPageId = null, templateId = 'blank') {
   const notebook = activeNotesNotebook(); let section = activeNotesSection();
   if (!notebook) return;
   if (!section) { createNotesSection(); section = activeNotesSection(); }
-  const page = window.BrightdeskNotesService.createPage(notebook, section.id, { title: parentPageId ? 'New subpage' : 'New page', parentPageId });
+  const template = window.BrightdeskNotesPageTemplates.getPageTemplate(parentPageId ? 'blank' : templateId);
+  const page = window.BrightdeskNotesService.createPage(notebook, section.id, {
+    title: parentPageId ? 'New subpage' : template.title,
+    content: template.content,
+    format: template.format,
+    tags: template.tags,
+    parentPageId
+  });
   const workspace = getNotesWorkspace(); workspace.activePageId = page.id;
   persist(); renderNotesWorkspace(); $('notes-page-title').focus(); $('notes-page-title').select();
 }
@@ -2543,7 +2550,7 @@ $('notes-add-section').addEventListener('click',createNotesSection);
 $('notes-add-section-group').addEventListener('click',createNotesSectionGroup);
 $('notes-rename-section-group').addEventListener('click',renameNotesSectionGroup);
 $('notes-delete-section-group').addEventListener('click',deleteNotesSectionGroup);
-$('notes-add-page').addEventListener('click',()=>createNotesPage());
+$('notes-add-page').addEventListener('click',()=>createNotesPage(null,$('notes-page-template').value));
 $('notes-add-subpage').addEventListener('click',()=>{const page=activeNotesPage();if(page)createNotesPage(page.id);});
 $('notes-move-page-section').addEventListener('change',event=>renderNotesMovePageParents(event.target.value));
 $('notes-move-page').addEventListener('click',moveNotesPage);
