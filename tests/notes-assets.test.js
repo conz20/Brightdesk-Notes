@@ -76,6 +76,7 @@ test('exports local attachments into a project backup and restores their binary 
             complete(tx);
           },
           put: record => { this.store.records.set(record.id, record); complete(tx); },
+          clear: () => { this.store.records.clear(); complete(tx); },
           delete: id => { this.store.records.delete(id); complete(tx); },
           get: id => request(tx, () => this.store.records.get(id) || null),
           getAll: () => request(tx, () => [...this.store.records.values()]),
@@ -107,10 +108,15 @@ test('exports local attachments into a project backup and restores their binary 
   assert.equal(backup[0].id, metadata.id);
   assert.equal(backup[0].dataBase64.length > 0, true);
 
+  const extra = file('other.pdf', 'application/pdf', 'other file');
+  await assets.addAttachment('page-87654321', extra);
+  assert.equal((await assets.listPageAttachments('page-87654321')).length, 1);
+
   assert.equal(await assets.deletePageAttachments('page-12345678'), 1);
   assert.equal((await assets.listPageAttachments('page-12345678')).length, 0);
 
-  assert.equal(await assets.importAll(backup), 1);
+  assert.equal(await assets.importAll(backup, { replace: true }), 1);
+  assert.equal((await assets.listPageAttachments('page-87654321')).length, 0);
   const restored = await assets.getAttachment(metadata.id);
   assert.equal(restored.pageId, 'page-12345678');
   assert.deepEqual([...new Uint8Array(await restored.blob.arrayBuffer())], [...pngBytes]);
