@@ -216,6 +216,9 @@
     "notes.insertEquation": "Insérer une équation",
     "notes.equationPrompt": "Saisissez une formule. Utilisez ^ pour les exposants et _ pour les indices ; utilisez des accolades pour les groupes (par exemple, x^{n+1}).",
     "notes.equationLabel": "Équation : ",
-    "notes.printPage": "Imprimer la page"
+    "notes.printPage": "Imprimer la page",
+    "notes.spellCheckOn": "La vérification orthographique est activée.",
+    "notes.spellCheckOff": "La vérification orthographique est désactivée.",
+    "notes.checkWithDictionary": "Vérifier avec le dictionnaire"
   }
 }
