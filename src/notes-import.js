@@ -10,8 +10,10 @@
   })[ch]);
   function inlineMarkdown(value) {
     let text = String(value), tokens = [];
+    let tokenPrefix = '\uE000BRIGHTDESKNOTE';
+    while (text.includes(tokenPrefix)) tokenPrefix += 'X';
     const hold = html => {
-      const key = `@@BDNOTE${tokens.length}@@`;
+      const key = `${tokenPrefix}${tokens.length}\uE001`;
       tokens.push(html);
       return key;
     };
@@ -23,7 +25,8 @@
     text = text.replace(/__([^_]+)__/g, '<strong>$1</strong>');
     text = text.replace(/\*([^*]+)\*/g, '<em>$1</em>');
     text = text.replace(/_([^_]+)_/g, '<em>$1</em>');
-    return text.replace(/@@BDNOTE(\d+)@@/g, (_, index) => tokens[Number(index)] || '');
+    const tokenPattern = new RegExp(tokenPrefix + '(\\d+)\\uE001', 'g');
+    return text.replace(tokenPattern, (_, index) => tokens[Number(index)] || '');
   }
 
   function markdownToHtml(source) {
