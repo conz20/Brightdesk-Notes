@@ -893,12 +893,14 @@ function safeNotesBlockStyle(element) {
 }
 function safeHtml(html) {
   const parsed = new DOMParser().parseFromString(String(html || ''), 'text/html');
-  const allowed = new Set(['P','DIV','H1','H2','H3','STRONG','B','EM','I','U','UL','OL','LI','BLOCKQUOTE','BR','SPAN','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','HR','A']);
+  const allowed = new Set(['P','DIV','H1','H2','H3','H4','H5','H6','STRONG','B','EM','I','U','S','STRIKE','DEL','CODE','PRE','SUB','SUP','UL','OL','LI','BLOCKQUOTE','BR','SPAN','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','HR','A']);
+  const removedContents = new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','SVG','MATH','TEMPLATE','NOSCRIPT','FORM','INPUT','BUTTON','VIDEO','AUDIO','SOURCE','META','LINK']);
   const fontSizes = { '1': '10px', '2': '12px', '3': '14px', '4': '18px', '5': '24px', '6': '36px', '7': '48px' };
   const walk = (node) => {
     [...node.childNodes].forEach(originalChild => {
       let child = originalChild;
       if (child.nodeType === Node.ELEMENT_NODE) {
+        if (removedContents.has(child.tagName)) { child.remove(); return; }
         if (child.tagName === 'FONT') {
           const span = document.createElement('span');
           const fontSize = fontSizes[child.getAttribute('size') || ''];
@@ -1173,6 +1175,33 @@ function saveActiveNotesPage() {
   page.updatedAt = new Date().toISOString();
   activeDoc().text = editor.innerText || editor.textContent || '';
   persist();
+}
+function handleNotesPaste(event) {
+  const clipboardData = event.clipboardData;
+  if (!clipboardData) return;
+  const clipboardHtml = clipboardData.getData('text/html');
+  const plainText = clipboardData.getData('text/plain');
+  if (!clipboardHtml && !plainText) return;
+
+  // Never let untrusted clipboard HTML enter the editable DOM before sanitisation.
+  event.preventDefault();
+  const editor = $('notes-editor');
+  if (!editor) return;
+  editor.focus();
+
+  if (clipboardHtml) {
+    const safeHtmlContent = safeHtml(clipboardHtml);
+    if (safeHtmlContent.trim()) {
+      document.execCommand('insertHTML', false, safeHtmlContent);
+    } else if (plainText) {
+      document.execCommand('insertText', false, plainText);
+    }
+  } else {
+    document.execCommand('insertText', false, plainText);
+  }
+
+  saveActiveNotesPage();
+  rememberNotesSelection();
 }
 function rememberNotesSelection() {
   const editor = $('notes-editor'), selection = window.getSelection();
@@ -2028,6 +2057,7 @@ $('finish-app-setup').addEventListener('click',()=>{if(state.setupComplete){stat
 $('doc-title').addEventListener('change',()=>{if(state.app==='notes'){const notebook=activeNotesNotebook();if(notebook)notebook.title=$('doc-title').value.trim()||'My notebook';activeDoc().title=$('doc-title').value;}else activeDoc().title=$('doc-title').value;persist();if(state.app==='notes')renderNotesWorkspace();});
 editor.addEventListener('input',()=>{activeDoc().html=editor.innerHTML;persist();});
 $('notes-editor').addEventListener('input',saveActiveNotesPage);
+$('notes-editor').addEventListener('paste', handleNotesPaste);
 $('notes-editor').addEventListener('keyup',rememberNotesSelection);
 $('notes-editor').addEventListener('mouseup',rememberNotesSelection);
 $('notes-editor').addEventListener('touchend',rememberNotesSelection,{passive:true});
