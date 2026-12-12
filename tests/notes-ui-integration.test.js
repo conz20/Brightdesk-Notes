@@ -460,6 +460,8 @@ test('Notes imports Joplin archives locally after a count preview and explicit c
   assert.match(app, /parseJoplinArchive\(await file\.arrayBuffer\(\), file\.name\)/);
   assert.match(app, /Joplin import preview/);
   assert.match(app, /const approved = confirm/);
+  assert.match(app, /const warningPreview = resourceWarnings\.length/);
+  assert.match(app, /Import warnings:/);
   assert.match(app, /createNotesWorkspace/);
   assert.match(app, /createSectionGroup/);
   assert.match(app, /createSection/);
