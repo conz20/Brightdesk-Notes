@@ -374,6 +374,36 @@
   body.printing-notes-page .notes-rich-editor .notes-equation {
     background: transparent !important;
   }
+
+  body.printing-notes-page .notes-rich-editor.notes-canvas-layout {
+    min-width: 0;
+    min-height: 0;
+    overflow: visible;
+    padding: 16px 0 0;
+    background: #fff !important;
+  }
+
+  body.printing-notes-page .notes-rich-editor.notes-canvas-layout > .notes-canvas-block {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    min-width: 0;
+    min-height: 0;
+    overflow: visible;
+    margin: 0 0 12px;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 0;
+    background: #fff !important;
+    box-shadow: none;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.printing-notes-page .notes-canvas-controls,
+  body.printing-notes-page .notes-canvas-resize {
+    display: none !important;
+  }
 }
 
 
