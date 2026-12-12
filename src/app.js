@@ -93,10 +93,13 @@ function renderNotesWorkspace() {
       const rename = document.createElement('button'); rename.type = 'button'; rename.className = 'notes-tree-manage';
       rename.textContent = 'Rename'; rename.setAttribute('aria-label', `Rename page ${node.page.title}`);
       rename.addEventListener('click', () => renameNotesPage(node.page.id));
+      const move = document.createElement('button'); move.type = 'button'; move.className = 'notes-tree-manage';
+      move.textContent = 'Move'; move.setAttribute('aria-label', `Move page ${node.page.title} to another section`);
+      move.addEventListener('click', () => moveNotesPage(node.page.id));
       const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'notes-tree-manage notes-tree-delete';
       remove.textContent = 'Delete'; remove.setAttribute('aria-label', `Delete page ${node.page.title}`);
       remove.addEventListener('click', () => deleteNotesPage(node.page.id));
-      row.append(button, rename, remove); parent.append(row); parent.append(children);
+      row.append(button, rename, move, remove); parent.append(row); parent.append(children);
       node.children.forEach(child => appendPage(child, depth + 1, children));
     } else {
       const spacer = document.createElement('span'); spacer.className = 'notes-tree-toggle-spacer'; row.append(spacer);
@@ -108,10 +111,13 @@ function renderNotesWorkspace() {
       const rename = document.createElement('button'); rename.type = 'button'; rename.className = 'notes-tree-manage';
       rename.textContent = 'Rename'; rename.setAttribute('aria-label', `Rename page ${node.page.title}`);
       rename.addEventListener('click', () => renameNotesPage(node.page.id));
+      const move = document.createElement('button'); move.type = 'button'; move.className = 'notes-tree-manage';
+      move.textContent = 'Move'; move.setAttribute('aria-label', `Move page ${node.page.title} to another section`);
+      move.addEventListener('click', () => moveNotesPage(node.page.id));
       const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'notes-tree-manage notes-tree-delete';
       remove.textContent = 'Delete'; remove.setAttribute('aria-label', `Delete page ${node.page.title}`);
       remove.addEventListener('click', () => deleteNotesPage(node.page.id));
-      row.append(button, rename, remove); parent.append(row);
+      row.append(button, rename, move, remove); parent.append(row);
     }
   };
   const results = query ? notesWorkspace.searchPages(workspace, query) : null;
@@ -128,7 +134,10 @@ function renderNotesWorkspace() {
       const renameSection = document.createElement('button'); renameSection.type = 'button'; renameSection.className = 'notes-tree-manage';
       renameSection.textContent = 'Rename'; renameSection.setAttribute('aria-label', `Rename section ${section.title}`);
       renameSection.addEventListener('click', () => renameNotesSection(book.id, section.id));
-      sectionHeading.append(sectionTitle, renameSection); tree.append(sectionHeading);
+      const moveSectionButton = document.createElement('button'); moveSectionButton.type = 'button'; moveSectionButton.className = 'notes-tree-manage';
+      moveSectionButton.textContent = 'Move'; moveSectionButton.setAttribute('aria-label', `Move section ${section.title} to another notebook`);
+      moveSectionButton.addEventListener('click', () => moveNotesSection(book.id, section.id));
+      sectionHeading.append(sectionTitle, renameSection, moveSectionButton); tree.append(sectionHeading);
       if (results) {
         results.filter(item => item.notebookId === book.id && item.sectionId === section.id).forEach(item => {
           appendPage({ page: item.page, children: [] }, 0, tree);
@@ -167,6 +176,40 @@ function renameNotesSection(notebookId, sectionId) {
   if (!title || !title.trim()) return;
   section.title = title.trim().slice(0, 160);
   persist(); render(); setStatus('Section renamed');
+}
+function moveNotesSection(notebookId, sectionId) {
+  const workspace = notesWorkspace.ensureWorkspace(activeDoc());
+  const targets = workspace.notebooks.filter(book => book.id !== notebookId);
+  if (!targets.length) { setStatus('Create another notebook before moving a section'); return; }
+  const source = workspace.notebooks.find(book => book.id === notebookId);
+  const section = source?.sections.find(item => item.id === sectionId);
+  if (!section) return;
+  const choices = targets.map((book, index) => `${index + 1}. ${book.title}`).join('\\n');
+  const selected = window.prompt(`Move "${section.title}" to which notebook?\\n${choices}\\n\\nEnter a number:`, '1');
+  if (!selected) return;
+  const index = Number(selected) - 1;
+  if (!Number.isInteger(index) || index < 0 || index >= targets.length) { setStatus('That notebook number is not in the list'); return; }
+  try {
+    notesWorkspace.moveSection(workspace, notebookId, sectionId, targets[index].id);
+    persist(); render(); setStatus(`Moved section to ${targets[index].title}`);
+  } catch (error) { setStatus(error.message || 'Could not move this section'); }
+}
+function moveNotesPage(pageId) {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc), found = notesWorkspace.findPage(workspace, pageId);
+  if (!found) return;
+  const targets = workspace.notebooks.flatMap(book => book.sections.map(section => ({ book, section })))
+    .filter(target => target.section.id !== found.section.id);
+  if (!targets.length) { setStatus('Create another section before moving a page'); return; }
+  const choices = targets.map((target, index) => `${index + 1}. ${target.book.title} · ${target.section.title}`).join('\\n');
+  const selected = window.prompt(`Move "${found.page.title}" and its subpages to which section?\\n${choices}\\n\\nEnter a number:`, '1');
+  if (!selected) return;
+  const index = Number(selected) - 1;
+  if (!Number.isInteger(index) || index < 0 || index >= targets.length) { setStatus('That section number is not in the list'); return; }
+  try {
+    const target = targets[index];
+    const result = notesWorkspace.movePage(workspace, pageId, target.book.id, target.section.id);
+    persist(); render(); setStatus(`Moved ${result.pages.length} page(s) to ${target.book.title} · ${target.section.title}`);
+  } catch (error) { setStatus(error.message || 'Could not move this page'); }
 }
 function renameNotesPage(pageId) {
   const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc), found = notesWorkspace.findPage(workspace, pageId);
