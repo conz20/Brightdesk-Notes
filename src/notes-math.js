@@ -59,8 +59,7 @@
         return row(this.parseRow('}', depth + 1));
       }
       if (!this.peek()) throw new Error('An equation command is missing its argument.');
-      const base = this.parseAtom(depth + 1);
-      return this.parseScripts(base, depth + 1);
+      return this.parseAtom(depth + 1);
     }
     parseScripts(base, depth) {
       let sub = null, sup = null;
