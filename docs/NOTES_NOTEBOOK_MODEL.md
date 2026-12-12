@@ -53,6 +53,7 @@ The local service is `src/notes-service.js` and exposes:
 - `createPage`
 - `renameSection`
 - `movePage` (moves a page together with its nested subpages between sections, optionally reparenting it)
+- `movePageSibling` (moves a page up or down among pages with the same parent)
 - `removePage` (refuses to delete a page while child pages remain)
 - `getPage`
 - `getEffectiveRole`
@@ -83,6 +84,10 @@ Internal page links and backlinks are implemented in the review branch; they rem
 ## Section groups
 
 Notebooks may contain named section groups in addition to the ordered section list. Sections use an optional `groupId`; a missing or null group means the section remains in All sections. A group cannot be referenced unless it exists in that notebook. The workspace supports creating, renaming and removing groups, filtering the section list by group, adding a new section to the selected group, and moving a section between a group and All sections. Removing a group never deletes its sections or pages; member sections become ungrouped and remain visible under All sections. Group rename/removal requires notebook edit access. Existing notebooks without a `sectionGroups` array remain valid and are treated as having no groups.
+
+## Page ordering
+
+Pages can be moved up or down within their current sibling group using accessible controls. A page keeps its existing parent and all its descendants when it changes position. Reordering checks edit permission for the selected page, adjacent page and section; it changes order values only and does not rewrite page content or attachment files. The controls disable at the first and last positions.
 
 ## Moving pages between sections
 

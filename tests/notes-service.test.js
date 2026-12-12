@@ -229,6 +229,42 @@ test('checks access to every page being moved and to the destination parent', ()
   assert.throws(() => Notes.movePage(notebook, root.id, target.id, null, 'viewer-unknown'), /permission/i);
 });
 
+
+test('reorders only a page among its siblings and keeps its child pages attached', () => {
+  const notebook = workspace().notebooks[0];
+  const section = notebook.sections[0];
+  const first = Notes.createPage(notebook, section.id, { title: 'First' }, { now: fixedNow, createId: ids() });
+  const second = Notes.createPage(notebook, section.id, { title: 'Second' }, { now: fixedNow, createId: ids() });
+  const third = Notes.createPage(notebook, section.id, { title: 'Third' }, { now: fixedNow, createId: ids() });
+  const child = Notes.createPage(notebook, section.id, { title: 'Child', parentPageId: second.id }, { now: fixedNow, createId: ids() });
+  const moved = Notes.movePageSibling(notebook, third.id, 'up', 'owner-1', { now: fixedNow });
+  assert.equal(moved.moved, true);
+  const roots = section.pages.filter(page => !page.parentPageId).sort((a, b) => a.order - b.order);
+  assert.deepEqual(roots.map(page => page.id), [notebook.sections[0].pages[0].id, first.id, third.id, second.id].filter((id,index)=>roots.some(page=>page.id===id)));
+  assert.equal(child.parentPageId, second.id);
+  assert.equal(Notes.getPage(notebook, child.id).id, child.id);
+});
+
+test('page reordering is bounded at the first and last sibling positions', () => {
+  const notebook = workspace().notebooks[0];
+  const section = notebook.sections[0];
+  const siblings = [section.pages[0], ...['A', 'B'].map(title => Notes.createPage(notebook, section.id, { title }, { now: fixedNow, createId: ids() }))];
+  assert.equal(Notes.movePageSibling(notebook, siblings[0].id, 'up', 'owner-1', { now: fixedNow }).moved, false);
+  assert.equal(Notes.movePageSibling(notebook, siblings[2].id, 'down', 'owner-1', { now: fixedNow }).moved, false);
+  assert.throws(() => Notes.movePageSibling(notebook, siblings[0].id, 'sideways', 'owner-1'), /choose move up or move down/i);
+});
+
+test('page reordering checks edit access to the selected and adjacent sibling pages', () => {
+  const notebook = workspace().notebooks[0];
+  const section = notebook.sections[0];
+  const first = section.pages[0];
+  const second = Notes.createPage(notebook, section.id, { title: 'Second' }, { now: fixedNow, createId: ids() });
+  Notes.setPermission(notebook, { principalId: 'editor-2', role: 'editor' }, 'owner-1');
+  Notes.setPermission(notebook, { principalId: 'editor-2', role: 'viewer', resourceType: 'page', resourceId: first.id }, 'owner-1');
+  assert.throws(() => Notes.movePageSibling(notebook, second.id, 'up', 'editor-2'), /selected page/i);
+  assert.throws(() => Notes.movePageSibling(notebook, first.id, 'down', 'viewer-unknown'), /permission/i);
+});
+
 test('sets unique, bounded page tags and includes them in the saved page model', () => {
   const notebook = workspace().notebooks[0];
   const page = notebook.sections[0].pages[0];

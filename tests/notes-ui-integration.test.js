@@ -93,6 +93,17 @@ test('Notes can move a page with its nested subpages between sections', () => {
   assert.match(service, /function movePage\(/);
 });
 
+test('Notes exposes accessible page up/down reorder controls', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const service = read('src/notes-service.js');
+  assert.match(html, /id="notes-move-page-up"/);
+  assert.match(html, /id="notes-move-page-down"/);
+  assert.match(app, /function renderNotesPageReorderControls\(/);
+  assert.match(app, /function reorderNotesPage\(/);
+  assert.match(service, /function movePageSibling\(/);
+});
+
 test('Notes supports page tags and includes them in local search', () => {
   const html = read('src/index.html');
   const app = read('src/app.js');

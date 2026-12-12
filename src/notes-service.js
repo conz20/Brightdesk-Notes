@@ -487,6 +487,40 @@ function movePage(notebook, pageId, targetSectionId, targetParentPageId = null, 
   };
 }
 
+
+function movePageSibling(notebook, pageId, direction, actorId, options = {}) {
+  const location = findPageLocation(notebook, pageId);
+  if (!location) throw new Error('The page to reorder could not be found.');
+  const step = direction === 'up' || direction === -1 ? -1 : direction === 'down' || direction === 1 ? 1 : 0;
+  if (!step) throw new Error('Choose Move up or Move down.');
+  if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId }) ||
+      !can(notebook, actorId, 'edit', { type: 'section', id: location.section.id })) {
+    throw new Error('You do not have permission to reorder this page.');
+  }
+  const parentId = location.page.parentPageId || null;
+  const siblings = location.section.pages
+    .filter(page => (page.parentPageId || null) === parentId)
+    .sort((left, right) => left.order - right.order);
+  const index = siblings.findIndex(page => page.id === pageId);
+  const targetIndex = index + step;
+  if (targetIndex < 0 || targetIndex >= siblings.length) {
+    return { moved: false, page: location.page, index, targetIndex: index, siblingCount: siblings.length };
+  }
+  const adjacent = siblings[targetIndex];
+  if (!can(notebook, actorId, 'edit', { type: 'page', id: adjacent.id })) {
+    throw new Error('You do not have permission to reorder this page beside the selected page.');
+  }
+  const originalOrder = location.page.order;
+  location.page.order = adjacent.order;
+  adjacent.order = originalOrder;
+  const timestamp = readOptions(options).now();
+  location.page.updatedAt = timestamp;
+  adjacent.updatedAt = timestamp;
+  location.section.updatedAt = timestamp;
+  notebook.updatedAt = timestamp;
+  return { moved: true, page: location.page, adjacentPage: adjacent, index: targetIndex, targetIndex, siblingCount: siblings.length };
+}
+
 function createPageVersion(notebook, pageId, actorId, options = {}) {
   if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
     throw new Error('You do not have permission to save a version of this page.');
@@ -808,6 +842,7 @@ const NotesServiceApi = {
   moveSectionToGroup,
   createPage,
   movePage,
+  movePageSibling,
   createPageVersion,
   restorePageVersion,
   addInkStroke,
