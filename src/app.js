@@ -355,15 +355,16 @@ function safeHtml(html) {
   const walk = (node) => {
     [...node.childNodes].forEach(child => {
       if (child.nodeType === Node.ELEMENT_NODE) {
-        if (!allowed.has(child.tagName)) { child.replaceWith(document.createTextNode(child.textContent || '')); return; }
+        const tagName = String(child.tagName || '').toUpperCase();
+        if (!allowed.has(tagName)) { child.replaceWith(document.createTextNode(child.textContent || '')); return; }
         [...child.attributes].forEach(attr => {
-          const isCell = child.tagName === 'TD' || child.tagName === 'TH';
+          const isCell = tagName === 'TD' || tagName === 'TH';
           const isSpan = isCell && (attr.name === 'colspan' || attr.name === 'rowspan') && /^[1-9]\d{0,2}$/.test(attr.value) && Number(attr.value) <= 100;
-          const isNotesPageLink = child.tagName === 'A' && attr.name === 'href' && /^#notes-page-[a-zA-Z0-9%_-]{1,160}$/.test(attr.value);
-          const isExternalLink = child.tagName === 'A' && attr.name === 'href' && /^https?:\/\//i.test(attr.value);
-          const isAssetId = ['A','IMG'].includes(child.tagName) && attr.name === 'data-note-asset-id' && /^note-asset-[a-z0-9-]{8,80}$/i.test(attr.value);
-          const isAssetName = child.tagName === 'A' && attr.name === 'data-note-asset-name' && attr.value.length <= 180;
-          const isImageAlt = child.tagName === 'IMG' && attr.name === 'alt' && attr.value.length <= 500;
+          const isNotesPageLink = tagName === 'A' && attr.name === 'href' && /^#notes-page-[a-zA-Z0-9%_-]{1,160}$/.test(attr.value);
+          const isExternalLink = tagName === 'A' && attr.name === 'href' && /^https?:\/\//i.test(attr.value);
+          const isAssetId = ['A','IMG'].includes(tagName) && attr.name === 'data-note-asset-id' && /^note-asset-[a-z0-9-]{8,80}$/i.test(attr.value);
+          const isAssetName = tagName === 'A' && attr.name === 'data-note-asset-name' && attr.value.length <= 180;
+          const isImageAlt = tagName === 'IMG' && attr.name === 'alt' && attr.value.length <= 500;
           if (!isSpan && !isNotesPageLink && !isExternalLink && !isAssetId && !isAssetName && !isImageAlt) child.removeAttribute(attr.name);
         });
         walk(child);
