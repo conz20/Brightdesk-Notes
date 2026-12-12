@@ -200,6 +200,11 @@
     "notes.reminderOverdue": "Der Zeitpunkt dieser Erinnerung ist vergangen.",
     "notes.reminderSaved": "Erinnerung auf diesem Gerät gespeichert.",
     "notes.reminderCleared": "Erinnerung gelöscht.",
-    "notes.reminderUnavailable": "Desktop-Benachrichtigungen werden auf diesem Gerät nicht unterstützt."
+    "notes.reminderUnavailable": "Desktop-Benachrichtigungen werden auf diesem Gerät nicht unterstützt.",
+    "notes.pageTemplate": "Vorlage für neue Seite",
+    "notes.templateBlank": "Leer",
+    "notes.templateMeeting": "Besprechungsnotizen",
+    "notes.templateProject": "Projektplan",
+    "notes.templateStudy": "Lernnotizen"
   }
 }
