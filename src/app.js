@@ -53,6 +53,8 @@ const notesMath = window.BrightdeskNotesMath;
 if (!notesMath) throw new Error('Brightdesk Notes equation support was not loaded.');
 const notesDiagrams = window.BrightdeskNotesDiagrams;
 if (!notesDiagrams) throw new Error('Brightdesk Notes diagram support was not loaded.');
+const notesImport = window.BrightdeskNotesImport;
+if (!notesImport) throw new Error('Brightdesk Notes import support was not loaded.');
 function activeNotePage() { return notesWorkspace.getActivePage(activeDoc()); }
 function saveActiveNotePage() { const doc = activeDoc(), page = activeNotePage(); if (page) { page.title = $('doc-title').value || page.title; page.content = safeHtml($('notes-editor').innerHTML); page.tags = $('notes-tags').value.split(',').map(tag => tag.trim()).filter(Boolean).slice(0, 30); doc.title = page.title; doc.text = page.content; notesWorkspace.updatePage(doc.workspace, page.id, { content: page.content, tags: page.tags }); } persist(); }
 function renderNotesWorkspace() {
@@ -596,6 +598,7 @@ function renderToolbar() {
     } else if (tab === 'insert') {
       const insert = group('tools');
       addButton(insert, 'Link to page', linkNotesPage);
+      addButton(insert, 'Import page', importNotesPageFile, 'Import Markdown, plain text or HTML into the current page');
       addButton(insert, 'Insert image', () => insertNoteAsset(true), 'Insert a PNG, JPEG, GIF or WebP image stored on this device');
       addButton(insert, 'Attach file', () => insertNoteAsset(false), 'Attach a file stored on this device (maximum 25 MB)');
       addButton(insert, 'Draw', openNotesDrawingCanvas, 'Draw with a mouse, trackpad or pen and insert it as a local image');
@@ -676,7 +679,51 @@ async function insertNotesAssetFile(page, file, imagesOnly, savedRange = null) {
   await notesAssets.hydrate(editor, page.id);
   setStatus(imagesOnly ? 'Image added to this page and saved on this device' : 'Attachment added to this page and saved on this device');
 }
-async function insertNoteAsset(imagesOnly = false) {
+async async function importNotesPageFile() {
+  const page = activeNotePage();
+  if (!page) { setStatus('Open a Notes page before importing a file'); return; }
+  const picker = document.createElement('input');
+  picker.type = 'file'; picker.accept = '.md,.markdown,.txt,.html,.htm,text/markdown,text/plain,text/html'; picker.hidden = true;
+  document.body.append(picker);
+  picker.addEventListener('change', async () => {
+    const file = picker.files && picker.files[0];
+    if (!file) { picker.remove(); return; }
+    try {
+      if (file.size > notesImport.MAX_IMPORT_CHARS) throw new Error('Imported note files must be 2 MB or smaller.');
+      const extension = file.name.split('.').pop().toLowerCase();
+      const source = await file.text();
+      let content;
+      if (extension === 'md' || extension === 'markdown') {
+        content = notesImport.markdownToHtml(source);
+      } else if (extension === 'txt') {
+        content = notesImport.textToHtml(source);
+      } else if (extension === 'html' || extension === 'htm') {
+        const parsed = new DOMParser().parseFromString(source, 'text/html');
+        parsed.querySelectorAll('script,style,iframe,object,embed,form,link,meta,svg').forEach(element => element.remove());
+        parsed.querySelectorAll('img').forEach(image => {
+          const label = document.createTextNode(image.alt ? `[Image: ${image.alt}]` : '[Image]');
+          image.replaceWith(label);
+        });
+        content = safeHtml(parsed.body.innerHTML);
+      } else {
+        throw new Error('Choose a Markdown (.md), text (.txt) or HTML (.html) file.');
+      }
+      if (!window.confirm('Replace the current page content with the imported file?')) return;
+      page.content = safeHtml(content);
+      $('notes-editor').innerHTML = page.content;
+      saveActiveNotePage();
+      await notesAssets.hydrate($('notes-editor'), page.id);
+      setStatus(`Imported ${file.name} into this page`);
+    } catch (error) {
+      setStatus(error.message || 'Could not import this note file');
+    } finally {
+      picker.remove();
+    }
+  }, { once: true });
+  picker.addEventListener('cancel', () => picker.remove(), { once: true });
+  picker.click();
+}
+function insertNoteAsset(imagesOnly = false) {
   const editor = $('notes-editor');
   const page = activeNotePage();
   if (!page) { setStatus('Open a Notes page before adding an attachment'); return; }
