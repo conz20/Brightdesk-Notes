@@ -379,3 +379,24 @@ test('Notes drawing surface exposes accessible pen colour and thickness controls
     assert.ok(languageService.includes(key), `missing translation validation key: ${key}`);
   }
 });
+
+
+test('Notes exposes accessible font size, text colour and highlight tools with safe inline formatting', () => {
+  const app = read('src/app.js');
+  const languageService = read('src/language-service.js');
+  assert.match(app, /function applyNotesTextStyle\(/);
+  assert.match(app, /function restoreNotesSelection\(/);
+  assert.match(app, /notes-font-size/);
+  assert.match(app, /notes-text-colour/);
+  assert.match(app, /notes-highlight-colour/);
+  assert.match(app, /font-size/);
+  assert.match(app, /background-color/);
+  assert.match(app, /text-decoration/);
+  assert.match(app, /notes-editor'\)\.addEventListener\('keyup'/);
+  assert.match(app, /notes-editor'\)\.addEventListener\('mouseup'/);
+  assert.match(app, /notes-editor'\)\.addEventListener\('touchend'/);
+  for (const key of ['notes.fontSize', 'notes.textColour', 'notes.highlightColour', 'notes.formatSelectionRequired']) {
+    assert.ok(languageService.includes(key), `missing translation validation key: ${key}`);
+  }
+  assert.match(app, /function safeHtml\([\s\S]*?font-size[\s\S]*?background-color/);
+});
