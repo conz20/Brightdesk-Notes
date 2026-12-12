@@ -272,9 +272,9 @@ function renderNotesAttachments() {
       const previewButton = document.createElement('button');
       previewButton.type = 'button';
       previewButton.className = 'notes-attachment-preview-toggle';
-      previewButton.textContent = 'Preview image';
+      previewButton.textContent = t('notes.previewImage');
       previewButton.setAttribute('aria-expanded', 'false');
-      previewButton.setAttribute('aria-label', `Preview image ${attachment.fileName}`);
+      previewButton.setAttribute('aria-label', `${t('notes.previewImage')}: ${attachment.fileName}`);
 
       const preview = document.createElement('div');
       preview.className = 'notes-attachment-preview';
@@ -283,13 +283,13 @@ function renderNotesAttachments() {
       previewButton.addEventListener('click', async () => {
         if (!preview.hidden) {
           preview.hidden = true;
-          previewButton.textContent = 'Preview image';
+          previewButton.textContent = t('notes.previewImage');
           previewButton.setAttribute('aria-expanded', 'false');
           return;
         }
 
         previewButton.disabled = true;
-        previewButton.textContent = 'Loading preview…';
+        previewButton.textContent = t('notes.loadingPreview');
         try {
           const result = await window.brightdesk.previewNoteAttachment(attachment);
           if (!item.isConnected) return;
@@ -301,19 +301,19 @@ function renderNotesAttachments() {
 
           const image = document.createElement('img');
           image.className = 'notes-attachment-preview-image';
-          image.alt = `Preview of ${attachment.fileName}`;
+          image.alt = `${t('notes.previewImage')}: ${attachment.fileName}`;
           image.src = `data:${result.mimeType};base64,${result.dataBase64}`;
           image.loading = 'lazy';
           image.decoding = 'async';
           preview.replaceChildren(image);
           preview.hidden = false;
-          previewButton.textContent = 'Hide preview';
+          previewButton.textContent = t('notes.hidePreview');
           previewButton.setAttribute('aria-expanded', 'true');
         } catch(error) {
-          setStatus(`Could not preview attachment: ${error.message}`);
+          setStatus(`${t('notes.previewFailed')}: ${error.message}`);
         } finally {
           previewButton.disabled = false;
-          if (preview.hidden) previewButton.textContent = 'Preview image';
+          if (preview.hidden) previewButton.textContent = t('notes.previewImage');
         }
       });
 
