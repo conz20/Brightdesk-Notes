@@ -36,7 +36,7 @@ const state = {
   installedApps: [], setupComplete: false, firstRunSelection: new Set(installableCatalog.map(item => item.id)),
   slideTheme: 'lavender', focusMode: false, editorZoom: 100, sheetZoom: 100,
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
-  displayLanguage: 'en-AU', proofingLanguage: 'en-AU', notesAccessOpen: false, notesInkOpen: false, notesInkEraserMode: false, notesInkColor: '#287fa5', notesInkWidth: 2, notesFontSize: '14', notesTextColour: '#202338', notesHighlightColour: '#fff2a8', notesSelectionRange: null, notesActiveInkStroke: null, notesSectionGroupId: null, notesSearchQuery: '',
+  displayLanguage: 'en-AU', proofingLanguage: 'en-AU', notesAccessOpen: false, notesReminderNotificationSupported: null, notesInkOpen: false, notesInkEraserMode: false, notesInkColor: '#287fa5', notesInkWidth: 2, notesFontSize: '14', notesTextColour: '#202338', notesHighlightColour: '#fff2a8', notesSelectionRange: null, notesActiveInkStroke: null, notesSectionGroupId: null, notesSearchQuery: '',
   installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || ''
 };
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
@@ -91,6 +91,52 @@ function activeNotesSection() {
     workspace.activeSectionId = section?.id || null;
   }
   return section || null;
+}
+function localReminderInputValue(value) {
+  if (typeof value !== 'string' || !value) return '';
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return '';
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 16);
+}
+function renderNotesReminderStatus(page) {
+  $('notes-page-reminder').value = localReminderInputValue(page.reminderAt);
+  $('notes-clear-reminder').disabled = !page.reminderAt;
+  const status = $('notes-reminder-status');
+  if (!page.reminderAt) status.textContent = t('notes.reminderNone');
+  else if (Date.parse(page.reminderAt) <= Date.now()) status.textContent = t('notes.reminderOverdue');
+  else if (state.notesReminderNotificationSupported === false) status.textContent = t('notes.reminderUnavailable');
+  else status.textContent = t('notes.reminderScheduled');
+}
+function collectNotesReminders() {
+  const reminders = [];
+  for (const notebook of getNotesWorkspace().notebooks) {
+    for (const section of notebook.sections || []) for (const page of section.pages || []) {
+      if (page.reminderAt && Date.parse(page.reminderAt) > Date.now()) {
+        reminders.push({ pageId: page.id, pageTitle: page.title, notebookTitle: notebook.title, reminderAt: page.reminderAt });
+      }
+    }
+  }
+  return reminders;
+}
+async function syncNotesReminders(showStatus = false) {
+  try {
+    const reminders = collectNotesReminders();
+    const result = await window.brightdesk.syncNotesReminders(reminders.slice(0, 5000));
+    state.notesReminderNotificationSupported = result?.supported === true;
+    if (state.app === 'notes' && activeNotesPage()) renderNotesReminderStatus(activeNotesPage());
+    if (showStatus) {
+      if (!result?.supported) setStatus(t('notes.reminderUnavailable'));
+      else setStatus(reminders.length > 5000 ? 'Only the first 5,000 page reminders can be scheduled.' : t('notes.reminderSaved'));
+    }
+    return result;
+  } catch (error) {
+    state.notesReminderNotificationSupported = false;
+    if (state.app === 'notes' && activeNotesPage()) renderNotesReminderStatus(activeNotesPage());
+    if (showStatus) setStatus('The reminder could not be scheduled. Your saved reminder time is still on this device.');
+    console.warn('Notes reminders could not be scheduled.', error);
+    return null;
+  }
 }
 function activeNotesPage() {
   const workspace = getNotesWorkspace(), notebook = activeNotesNotebook(), section = activeNotesSection();
@@ -728,6 +774,7 @@ function renderNotesWorkspace() {
   $('doc-title').value = notebook.title;
   $('notes-page-title').value = page.title;
   $('notes-page-tags').value = (page.tags || []).join(', ');
+  renderNotesReminderStatus(page);
   $('notes-editor').innerHTML = page.format === 'html' ? safeHtml(page.content) : (page.content ? `<p>${escapeHtml(page.content).replace(/\n/g, '<br>')}</p>` : '');
   const activeGroup = (notebook.sectionGroups || []).find(group => group.id === section.groupId);
   $('notes-location-label').textContent = activeGroup ? `${notebook.title} · ${activeGroup.title} · ${section.title}` : `${notebook.title} · ${section.title}`;
@@ -1207,6 +1254,7 @@ async function deleteNotesPage() {
       getNotesWorkspace().activePageId = section.pages[0].id;
     }
     persist(); renderNotesWorkspace();
+    await syncNotesReminders();
   } catch (error) { alert(error.message); }
 }
 function submitNotesPermission(event) {
@@ -2441,9 +2489,9 @@ function importProject(data){
   state.app=kind; state.ribbonTab='home';
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-async function openFile(){try{const data=await window.brightdesk.openFile();if(!data)return;importProject(data);persist();render();setStatus('File opened');}catch(error){alert(`Could not open file: ${error.message}`);}}
+async function openFile(){try{const data=await window.brightdesk.openFile();if(!data)return;importProject(data);persist();render();if(state.app==='notes')await syncNotesReminders();setStatus('File opened');}catch(error){alert(`Could not open file: ${error.message}`);}}
 async function saveProject(){try{const result=await window.brightdesk.saveProject({title:$('doc-title').value,docs:state.docs});if(!result?.canceled)setStatus('Project saved');}catch(error){alert(`Could not save project: ${error.message}`);}}
-function setApp(app){if((launchAppId && app !== launchAppId) || !(configs[app] || genericConfigs[app]) || !installedApp(app))return;state.app=app;state.view='workspace';state.ribbonTab='home';render();persist();}
+function setApp(app){if((launchAppId && app !== launchAppId) || !(configs[app] || genericConfigs[app]) || !installedApp(app))return;state.app=app;state.view='workspace';state.ribbonTab='home';render();persist();if(app==='notes')syncNotesReminders();}
 
 document.querySelectorAll('.nav[data-app]').forEach(btn=>btn.addEventListener('click',()=>setApp(btn.dataset.app)));
 $('sidebar-toggle').addEventListener('click', () => {
@@ -2479,6 +2527,17 @@ $('notes-editor').addEventListener('click',event=>{
 });
 $('notes-page-title').addEventListener('change',()=>{const page=activeNotesPage();if(page){page.title=$('notes-page-title').value.trim()||'Untitled page';page.updatedAt=new Date().toISOString();persist();renderNotesWorkspace();}});
 $('notes-page-tags').addEventListener('change',()=>{const page=activeNotesPage(),notebook=activeNotesNotebook();if(!page||!notebook)return;try{window.BrightdeskNotesService.setPageTags(notebook,page.id,$('notes-page-tags').value.split(','),'local-owner');persist();renderNotesWorkspace();}catch(error){alert(error.message);$('notes-page-tags').value=(page.tags||[]).join(', ');}});
+$('notes-page-reminder').addEventListener('change',async()=>{
+  const page=activeNotesPage(),notebook=activeNotesNotebook(); if(!page||!notebook)return;
+  try{const value=$('notes-page-reminder').value;const reminderAt=value?new Date(value).toISOString():null;
+    window.BrightdeskNotesService.setPageReminder(notebook,page.id,reminderAt,'local-owner');persist();renderNotesWorkspace();await syncNotesReminders(true);
+  }catch(error){alert(error.message);renderNotesWorkspace();}
+});
+$('notes-clear-reminder').addEventListener('click',async()=>{
+  const page=activeNotesPage(),notebook=activeNotesNotebook();if(!page||!notebook||!page.reminderAt)return;
+  try{window.BrightdeskNotesService.setPageReminder(notebook,page.id,null,'local-owner');persist();renderNotesWorkspace();await syncNotesReminders();setStatus(t('notes.reminderCleared'));}
+  catch(error){alert(error.message);}
+});
 $('notes-add-notebook').addEventListener('click',createNotesNotebook);
 $('notes-add-section').addEventListener('click',createNotesSection);
 $('notes-add-section-group').addEventListener('click',createNotesSectionGroup);
@@ -2622,4 +2681,5 @@ loadLocal();$('platform').textContent=`Brightdesk desktop · ${window.brightdesk
   try { await refreshLanguageData(); } catch(error) { console.error('Language packs could not be loaded.',error); }
   try { await refreshDictionaries(); } catch(error) { console.error('Spelling dictionaries could not be loaded.',error); }
   render();
+  if (state.app === 'notes') await syncNotesReminders();
 })();
