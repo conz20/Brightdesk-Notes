@@ -189,6 +189,24 @@ test('Notes can move a section into or out of a section group', () => {
   assert.match(app, /groupSelect\.value = section\.groupId \|\| ''/);
 });
 
+test('Notes drawing tools expose a translated, accessible whole-stroke eraser', () => {
+  const app = read('src/app.js');
+  const service = read('src/notes-service.js');
+  const languages = ['en-AU', 'fr-FR', 'de-DE', 'es-ES'];
+  assert.match(app, /function eraseNotesInkAt\(/);
+  assert.match(app, /distanceToInkSegment\(/);
+  assert.match(app, /BrightdeskNotesService\.removeInkStrokeAt/);
+  assert.match(app, /aria-pressed/);
+  assert.match(app, /notes\.eraserCanvasLabel/);
+  assert.match(service, /function removeInkStrokeAt\(/);
+  for (const language of languages) {
+    const pack = JSON.parse(read(`src/languages/${language}.json`));
+    for (const key of ['notes.eraser', 'notes.eraserActive', 'notes.drawHint', 'notes.eraserHint', 'notes.drawingCanvasLabel', 'notes.eraserCanvasLabel', 'notes.strokeErased', 'notes.noStrokeToErase']) {
+      assert.equal(typeof pack.translations[key], 'string', `${language} is missing ${key}`);
+    }
+  }
+});
+
 test('Notes drawing tools expose undo-last-stroke and clear-ink commands', () => {
   const app = read('src/app.js');
   const service = read('src/notes-service.js');
