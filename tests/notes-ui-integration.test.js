@@ -491,3 +491,22 @@ test('Joplin import stores only referenced resources through the trusted local a
   assert.match(store, /sha256: hashBuffer\(buffer\)/);
   assert.match(tests, /imports raw Joplin resource bytes into the trusted local attachment store/);
 });
+
+
+test('Notes supports cancelling a running Joplin import and reports item-level failures', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const parser = read('src/notes-joplin-import.js');
+
+  assert.match(html, /id="notes-cancel-joplin-import"[^>]*hidden[^>]*disabled/);
+  assert.match(app, /function cancelNotesJoplinImport\(/);
+  assert.match(app, /createImportSession\(\)/);
+  assert.match(app, /activeNotesJoplinImportSession/);
+  assert.match(app, /await new Promise\(resolve => window\.setTimeout\(resolve, 0\)\)/);
+  assert.match(app, /throwIfCancelled\(\)/);
+  assert.match(app, /attachmentFailures/);
+  assert.match(app, /currentImportLocation/);
+  assert.match(app, /removeNoteAttachment\(metadata\)/);
+  assert.match(parser, /function createImportSession\(/);
+  assert.match(parser, /details:\s*\{/);
+});

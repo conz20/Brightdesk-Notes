@@ -692,15 +692,30 @@ function setImportedPageContent(page, importedPage) {
   page.updatedAt = new Date().toISOString();
 }
 
+let activeNotesJoplinImportSession = null;
+
+function cancelNotesJoplinImport() {
+  if (!activeNotesJoplinImportSession) return;
+  activeNotesJoplinImportSession.cancel();
+  const cancelButton = $('notes-cancel-joplin-import');
+  cancelButton.disabled = true;
+  setStatus('Cancelling Joplin import. Temporary attachments will be cleaned up…');
+}
+
 async function importNotesJoplinArchive(event) {
   const input = event?.target || $('notes-joplin-file');
   const file = input.files?.[0];
-  if (!file) return;
+  if (!file || activeNotesJoplinImportSession) return;
   const button = $('notes-import-joplin');
+  const cancelButton = $('notes-cancel-joplin-import');
   const importedAttachmentMetadata = [];
+  const attachmentFailures = [];
   let originalNotes = null;
   let workspaceCommitted = false;
   let skippedAttachments = 0;
+  let importSession = null;
+  let currentImportLocation = `archive "${file.name}"`;
+
   try {
     if (!/\.jex$/i.test(file.name)) throw new Error('Choose a Joplin .jex archive file.');
     if (!window.BrightdeskJoplinImport?.parseJoplinArchive) {
@@ -717,8 +732,19 @@ async function importNotesJoplinArchive(event) {
     const extraNotebooks = parsed.notebooks.length > 5 ? `\n• and ${parsed.notebooks.length - 5} more` : '';
     const attachmentSize = summary.attachmentBytes ? ` ${(summary.attachmentBytes / (1024 * 1024)).toFixed(1)} MB of attachments` : '';
     const resourceWarnings = [];
-    if (summary.warnings?.missingResources) resourceWarnings.push(`${summary.warnings.missingResources} referenced resource(s) were missing from the archive`);
-    if (summary.warnings?.unsupportedResources) resourceWarnings.push(`${summary.warnings.unsupportedResources} resource(s) use unsupported file types`);
+    const warningDetails = summary.warnings?.details || {};
+    const warningExamples = (items, omitted) => {
+      const names = (items || []).map(item => item.fileName || item.id).filter(Boolean);
+      const exampleText = names.length ? ` Examples: ${names.slice(0, 5).join(', ')}.` : '';
+      const omittedText = omitted ? ` ${omitted} additional item(s) omitted from this preview.` : '';
+      return exampleText + omittedText;
+    };
+    if (summary.warnings?.missingResources) {
+      resourceWarnings.push(`${summary.warnings.missingResources} referenced resource(s) were missing from the archive.${warningExamples(warningDetails.missingResources, warningDetails.omittedMissingResources)}`);
+    }
+    if (summary.warnings?.unsupportedResources) {
+      resourceWarnings.push(`${summary.warnings.unsupportedResources} resource(s) use unsupported file types or failed file validation.${warningExamples(warningDetails.unsupportedResources, warningDetails.omittedUnsupportedResources)}`);
+    }
     const warningPreview = resourceWarnings.length ? `\n\nImport warnings:\n• ${resourceWarnings.join('\n• ')}` : '';
     const approved = confirm(
       `Joplin import preview\n\nFile: ${file.name}\nNotebooks: ${summary.notebooks}\nSections: ${summary.sections}\nPages: ${summary.pages}\nAttachments: ${summary.attachments}${attachmentSize}\n\n${notebookPreview}${extraNotebooks}${warningPreview}\n\nThe original .jex file will not be changed. Imported notes and attachments will be stored locally on this device. Nothing will be uploaded or shared online.\n\nImport these notebooks?`
@@ -727,6 +753,15 @@ async function importNotesJoplinArchive(event) {
       setStatus('Joplin import cancelled. Nothing was added.');
       return;
     }
+
+    importSession = window.BrightdeskJoplinImport.createImportSession();
+    activeNotesJoplinImportSession = importSession;
+    cancelButton.hidden = false;
+    cancelButton.disabled = false;
+    const yieldToRendererAndCheck = async () => {
+      await new Promise(resolve => window.setTimeout(resolve, 0));
+      importSession.throwIfCancelled();
+    };
 
     const existingWorkspace = getNotesWorkspace();
     originalNotes = clone(existingWorkspace);
@@ -738,7 +773,9 @@ async function importNotesJoplinArchive(event) {
     let firstImportedSelection = null;
 
     for (let notebookIndex = 0; notebookIndex < parsed.notebooks.length; notebookIndex += 1) {
+      await yieldToRendererAndCheck();
       const importRecord = parsed.notebooks[notebookIndex];
+      currentImportLocation = `notebook "${importRecord.title}"`;
       setStatus(`Importing notebook ${notebookIndex + 1} of ${parsed.notebooks.length}: ${importRecord.title}`);
       const firstSection = importRecord.sections[0];
       const firstPage = firstSection?.pages[0];
@@ -765,7 +802,9 @@ async function importNotesJoplinArchive(event) {
       };
 
       for (let sectionIndex = 0; sectionIndex < importRecord.sections.length; sectionIndex += 1) {
+        await yieldToRendererAndCheck();
         const sectionRecord = importRecord.sections[sectionIndex];
+        currentImportLocation = `notebook "${importRecord.title}", section "${sectionRecord.title}"`;
         const groupId = groupIdFor(sectionRecord.groupTitle);
         let section;
         if (sectionIndex === 0) {
@@ -780,21 +819,30 @@ async function importNotesJoplinArchive(event) {
         }
 
         for (let pageIndex = 0; pageIndex < sectionRecord.pages.length; pageIndex += 1) {
+          await yieldToRendererAndCheck();
           const importedPage = sectionRecord.pages[pageIndex];
+          currentImportLocation = `notebook "${importRecord.title}", section "${sectionRecord.title}", page "${importedPage.title}"`;
           const page = sectionIndex === 0 && pageIndex === 0
             ? section.pages[0]
             : window.BrightdeskNotesService.createPage(notebook, section.id, { title: importedPage.title });
           setImportedPageContent(page, importedPage);
 
           for (const resource of importedPage.resources || []) {
+            importSession.throwIfCancelled();
+            currentImportLocation = `notebook "${importRecord.title}", page "${importedPage.title}", attachment "${resource.fileName}"`;
             try {
               const metadata = await window.brightdesk.importNoteAttachment(resource.fileName, resource.data);
-              page.attachments.push(metadata);
               importedAttachmentMetadata.push(metadata);
+              page.attachments.push(metadata);
             } catch (error) {
+              if (error?.name === 'AbortError') throw error;
               skippedAttachments += 1;
+              if (attachmentFailures.length < 20) {
+                attachmentFailures.push(`${currentImportLocation}: ${String(error?.message || 'Local attachment storage failed.').slice(0, 180)}`);
+              }
               console.warn('A Joplin attachment could not be imported.', error);
             }
+            importSession.throwIfCancelled();
           }
 
           if (!firstImportedSelection) {
@@ -810,8 +858,11 @@ async function importNotesJoplinArchive(event) {
       stagedWorkspace.notebooks.push(notebook);
     }
 
+    importSession.throwIfCancelled();
     if (!firstImportedSelection) throw new Error('The Joplin archive did not contain any importable notebook pages.');
+    currentImportLocation = 'final notebook validation';
     window.BrightdeskNotesService.validateNotesDocument(stagedWorkspace);
+    importSession.throwIfCancelled();
     stagedWorkspace.activeNotebookId = firstImportedSelection.notebookId;
     stagedWorkspace.activeSectionId = firstImportedSelection.sectionId;
     stagedWorkspace.activePageId = firstImportedSelection.pageId;
@@ -822,21 +873,40 @@ async function importNotesJoplinArchive(event) {
     state.notesSectionGroupId = null;
     persist();
     renderNotesWorkspace();
-    const skippedMessage = skippedAttachments ? ` ${skippedAttachments} attachment(s) could not be added to local storage.` : '';
+    const skippedMessage = skippedAttachments ? ` ${skippedAttachments} attachment(s) could not be saved locally.` : '';
     const warningMessage = resourceWarnings.length ? ` Import warnings: ${resourceWarnings.join('; ')}.` : '';
     setStatus(`Imported ${summary.notebooks} notebook(s), ${summary.sections} section(s) and ${summary.pages} page(s). ${importedAttachmentMetadata.length} attachment(s) saved locally.${skippedMessage}${warningMessage}`);
+    if (attachmentFailures.length) {
+      const examples = attachmentFailures.slice(0, 8).join('\n');
+      const more = skippedAttachments > attachmentFailures.length ? `\n…and ${skippedAttachments - attachmentFailures.length} more attachment error(s).` : '';
+      alert(`The notebooks were imported, but ${skippedAttachments} attachment(s) could not be saved locally.\n\n${examples}${more}`);
+    }
   } catch (error) {
     if (workspaceCommitted && originalNotes) {
       state.docs.notes = originalNotes;
       persist();
       renderNotesWorkspace();
     }
+    const cleanupFailures = [];
     for (const metadata of importedAttachmentMetadata) {
-      try { await window.brightdesk.removeNoteAttachment(metadata); } catch {}
+      try { await window.brightdesk.removeNoteAttachment(metadata); }
+      catch (cleanupError) { cleanupFailures.push(cleanupError); }
     }
-    setStatus(`Joplin import failed: ${error.message || 'Unknown error.'}`);
-    alert(error.message || 'The Joplin archive could not be imported.');
+    if (error?.name === 'AbortError') {
+      const cleanupMessage = cleanupFailures.length
+        ? ` ${cleanupFailures.length} temporary attachment(s) could not be removed automatically; check local storage before retrying.`
+        : ' Temporary attachments were removed.';
+      setStatus(`Joplin import cancelled. No notebooks were added.${cleanupMessage}`);
+    } else {
+      const message = error?.message || 'Unknown error.';
+      const cleanupMessage = cleanupFailures.length ? ` ${cleanupFailures.length} temporary attachment(s) could not be removed automatically.` : '';
+      setStatus(`Joplin import failed while processing ${currentImportLocation}: ${message}.${cleanupMessage}`);
+      alert(`Joplin import failed while processing ${currentImportLocation}: ${message}.${cleanupMessage}`);
+    }
   } finally {
+    if (activeNotesJoplinImportSession === importSession) activeNotesJoplinImportSession = null;
+    cancelButton.hidden = true;
+    cancelButton.disabled = true;
     button.disabled = false;
     input.value = '';
   }
@@ -2256,6 +2326,7 @@ $('notes-move-page-up').addEventListener('click',()=>reorderNotesPage(-1));
 $('notes-move-page-down').addEventListener('click',()=>reorderNotesPage(1));
 $('notes-attach-file').addEventListener('click',attachNotesFile);
 $('notes-import-joplin').addEventListener('click', () => $('notes-joplin-file').click());
+$('notes-cancel-joplin-import').addEventListener('click', cancelNotesJoplinImport);
 $('notes-joplin-file').addEventListener('change', importNotesJoplinArchive);
 $('notes-save-version').addEventListener('click',saveNotesVersion);
 $('notes-manage-access').addEventListener('click',()=>{state.notesAccessOpen=!state.notesAccessOpen;renderNotesWorkspace();});

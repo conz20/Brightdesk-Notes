@@ -96,7 +96,9 @@ This checklist extends the Notes master issue (#61). It records the requirements
 - [ ] Review `onenote.rs` as a read-only parser reference. Its repository declares MPL-2.0; do not copy or add it as a dependency until licence compatibility and attribution obligations have been reviewed. A OneNote writer is not part of this requirement.
 - [x] Add a safe offline Joplin `.jex` archive importer with tar checksum/path validation, image-signature and page-size validation, notebook and section-group mapping, note Markdown (tables, headings, lists, quotes and code blocks), tags/to-do metadata, and referenced supported attachments stored locally. The original archive remains unchanged. (Implementation and regression coverage added; full test execution/native desktop acceptance pending.)
 - [x] Provide a no-write import preview/confirmation, archive validation, per-notebook progress status, pre-import cancellation and warnings for missing/unsupported resources or attachments that fail local storage. (Full test execution pending.)
-- [ ] Add mid-import cancellation and detailed per-item error reporting for very large or partially damaged archives.
+- [x] Allow cancellation during an import, yield between imported items so the cancel control remains responsive, and remove any temporary local attachments before returning.
+- [x] Report example resource names/IDs for missing or unsupported items, and identify the notebook/page/attachment when local attachment storage fails. (Full test execution pending.)
+- [ ] Complete real-world Joplin archive acceptance on Windows, macOS and Linux.
 - [ ] Preserve the original source archive and never overwrite existing notebooks without explicit confirmation.
 - [ ] Add regression fixtures for malformed archives, path traversal, oversized files, missing resources, duplicate IDs, corrupt data and interrupted imports.
 - [ ] Keep Brightdesk project backup/restore and attachment integrity checks working across schema upgrades.

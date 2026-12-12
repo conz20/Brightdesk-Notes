@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseJoplinArchive } = require('../src/notes-joplin-import');
+const { parseJoplinArchive, createImportSession } = require('../src/notes-joplin-import');
 
 function tarHeader(name, size, type = '0') {
   const header = Buffer.alloc(512);
@@ -134,6 +134,8 @@ test('reports missing and unsupported resources in the import summary', () => {
   assert.equal(result.counts.attachments, 0);
   assert.equal(result.counts.warnings.missingResources, 1);
   assert.equal(result.counts.warnings.unsupportedResources, 1);
+  assert.deepEqual(result.counts.warnings.details.missingResources, [{ id: missingId, fileName: null }]);
+  assert.deepEqual(result.counts.warnings.details.unsupportedResources, [{ id: unsupportedId, fileName: 'blocked.exe' }]);
 });
 
 
@@ -165,4 +167,17 @@ test('reports raster resources whose bytes do not match their filename extension
   const result = parseJoplinArchive(archive, 'invalid-image.jex');
   assert.equal(result.counts.attachments, 0);
   assert.equal(result.counts.warnings.unsupportedResources, 1);
+});
+
+
+test('supports cancelling an in-progress Joplin import session', () => {
+  const session = createImportSession();
+  assert.equal(session.cancelled, false);
+  assert.doesNotThrow(() => session.throwIfCancelled());
+
+  session.cancel();
+  assert.equal(session.cancelled, true);
+  assert.throws(() => session.throwIfCancelled(), error =>
+    error.name === 'AbortError' && /cancelled/i.test(error.message)
+  );
 });
