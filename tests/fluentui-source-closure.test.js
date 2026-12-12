@@ -42,13 +42,37 @@ const pilotFiles = [
   "dialog/dialog.definition.ts",
   "dialog/dialog.styles.ts",
   "dialog/dialog.template.ts",
-  "dialog/define.ts"
+  "dialog/define.ts",
+  "dropdown/dropdown.base.ts",
+  "dropdown/dropdown.options.ts",
+  "dropdown/dropdown.ts",
+  "dropdown/dropdown.definition.ts",
+  "dropdown/dropdown.styles.ts",
+  "dropdown/dropdown.template.ts",
+  "dropdown/define.ts",
+  "listbox/listbox.options.ts",
+  "listbox/listbox.ts",
+  "listbox/listbox.definition.ts",
+  "listbox/listbox.styles.ts",
+  "listbox/listbox.template.ts",
+  "listbox/define.ts",
+  "option/option.options.ts",
+  "option/option.ts",
+  "option/option.definition.ts",
+  "option/option.styles.ts",
+  "option/option.template.ts",
+  "option/define.ts",
+  "utils/direction.ts",
+  "utils/language.ts",
+  "utils/request-idle-callback.ts",
+  "utils/unique-id.ts",
+  "styles/partials/typography.partials.ts",
 ];
 function gitBlobSha(filePath) {
   const content = fs.readFileSync(filePath);
   return crypto.createHash('sha1').update(Buffer.concat([Buffer.from('blob ' + content.length + '\0', 'utf8'), content])).digest('hex');
 }
-test('the Fluent UI button, checkbox, text-input and dialog pilot matches the pinned Microsoft source commit', () => {
+test('the Fluent UI button, checkbox, text-input, dialog, dropdown, listbox and option pilot matches the pinned Microsoft source commit', () => {
   assert.ok(fs.existsSync(manifestPath), 'The pinned upstream source manifest must be present.');
   assert.equal(sourceManifest.schemaVersion, 1);
   assert.equal(sourceManifest.upstream.repository, 'microsoft/fluentui');
@@ -64,7 +88,7 @@ test('the Fluent UI button, checkbox, text-input and dialog pilot matches the pi
   }
   assert.ok(fs.existsSync(path.join(vendorRoot, 'LICENSE')), 'The upstream MIT licence notice must remain present.');
 });
-test('every relative import used by the Fluent UI button, checkbox, text-input and dialog pilot resolves locally', () => {
+test('every relative import used by the Fluent UI button, checkbox, text-input, dialog, dropdown, listbox and option pilot resolves locally', () => {
   const externalImports = new Set();
   for (const relativePath of pilotFiles) {
     const absolutePath = path.join(vendorRoot, relativePath);
