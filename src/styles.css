@@ -177,3 +177,23 @@
 .notes-editor a[data-note-asset-id]:hover {
   text-decoration: underline;
 }
+
+/* Notebook hierarchy actions and recoverable deleted pages. */
+.notes-tree-group,.notes-tree-section,.notes-tree-page-row { display:flex; align-items:center; gap:6px; }
+.notes-tree-group,.notes-tree-section { justify-content:space-between; }
+.notes-tree-page-row { min-width:0; }
+.notes-tree-page { flex:1; min-width:0; text-align:left; overflow:hidden; text-overflow:ellipsis; }
+.notes-tree-manage { border:0; background:transparent; color:#77798d; cursor:pointer; font-size:10px; padding:4px 5px; border-radius:5px; white-space:nowrap; }
+.notes-tree-manage:hover { background:#f0efff; color:#514bc8; }
+.notes-tree-manage:focus-visible { outline:2px solid #7771e6; outline-offset:1px; }
+.notes-tree-delete:hover { background:#fff0ef; color:#b43e36; }
+.notes-recycle-bin { border-top:1px solid #eeeef3; margin:12px 0; padding-top:10px; }
+.notes-recycle-bin summary { cursor:pointer; color:#626579; font-size:11px; font-weight:700; }
+.notes-recycle-bin-items { display:flex; flex-direction:column; gap:8px; padding:8px 0; }
+.notes-recycle-bin-items>p { color:#999bab; font-size:11px; margin:0; }
+.notes-recycle-bin-entry { display:flex; flex-direction:column; gap:5px; padding:8px; border:1px solid #ececf3; border-radius:8px; }
+.notes-recycle-bin-description { display:flex; flex-direction:column; gap:3px; min-width:0; }
+.notes-recycle-bin-description strong { font-size:11px; overflow-wrap:anywhere; }
+.notes-recycle-bin-description small { color:#9699aa; font-size:10px; }
+.notes-recycle-bin-actions { display:flex; gap:8px; flex-wrap:wrap; }
+.notes-recycle-bin>button { width:100%; }
