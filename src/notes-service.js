@@ -619,6 +619,21 @@ function removeLastInkStroke(notebook, pageId, actorId) {
   return true;
 }
 
+function removeInkStrokeAt(notebook, pageId, index, actorId) {
+  if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
+    throw new Error('You do not have permission to erase ink on this page.');
+  }
+  const location = findPageLocation(notebook, pageId);
+  if (!location) throw new Error('The target page could not be found.');
+  if (!Number.isInteger(index) || index < 0 || !Array.isArray(location.page.inkStrokes) || index >= location.page.inkStrokes.length) return false;
+  location.page.inkStrokes.splice(index, 1);
+  const timestamp = new Date().toISOString();
+  location.page.updatedAt = timestamp;
+  location.section.updatedAt = timestamp;
+  notebook.updatedAt = timestamp;
+  return true;
+}
+
 function clearInkStrokes(notebook, pageId, actorId) {
   if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
     throw new Error('You do not have permission to erase ink on this page.');
@@ -847,6 +862,7 @@ const NotesServiceApi = {
   restorePageVersion,
   addInkStroke,
   removeLastInkStroke,
+  removeInkStrokeAt,
   clearInkStrokes,
   setPageTags,
   setNotebookColor,
