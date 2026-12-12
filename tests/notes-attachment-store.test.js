@@ -183,3 +183,57 @@ test('rejects text attachment search when the stored content no longer matches i
     await fs.rm(directory, { recursive: true, force: true });
   }
 });
+
+
+test('previews verified UTF-8 text attachments as bounded plain text', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-text-preview-'));
+  try {
+    const store = createNotesAttachmentStore({ baseDirectory: path.join(directory, 'stored') });
+    const original = '\uFEFFMeeting notes\nOwners: Casey and Morgan.\u0000';
+    const metadata = await store.importBytes('meeting-notes.md', Buffer.from(original, 'utf8'));
+
+    const result = await store.readTextPreview(metadata);
+    assert.equal(result.fileName, 'meeting-notes.md');
+    assert.equal(result.text, 'Meeting notes\nOwners: Casey and Morgan.');
+    assert.equal(result.sizeBytes, Buffer.byteLength(original));
+    assert.equal(result.truncated, false);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('truncates text previews at the fixed display limit', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-text-preview-long-'));
+  try {
+    const store = createNotesAttachmentStore({ baseDirectory: path.join(directory, 'stored') });
+    const content = 'a'.repeat(20_001);
+    const metadata = await store.importBytes('long.txt', Buffer.from(content, 'utf8'));
+
+    const result = await store.readTextPreview(metadata);
+    assert.equal(result.text.length, 20_000);
+    assert.equal(result.text, content.slice(0, 20_000));
+    assert.equal(result.truncated, true);
+    assert.equal(result.sizeBytes, Buffer.byteLength(content));
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('rejects binary, oversized, invalid UTF-8 and changed text preview attachments', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-text-preview-invalid-'));
+  try {
+    const store = createNotesAttachmentStore({ baseDirectory: path.join(directory, 'stored') });
+    const binary = await store.importBytes('archive.zip', Buffer.from('not text'));
+    const large = await store.importBytes('large.csv', Buffer.alloc(1024 * 1024 + 1, 0x61));
+    const invalid = await store.importBytes('broken.json', Buffer.from([0xc3, 0x28]));
+    const changed = await store.importBytes('changed.txt', Buffer.from('original text'));
+    await fs.writeFile(await store.resolvePath(changed), 'changed text');
+
+    await assert.rejects(store.readTextPreview(binary), /text files only/i);
+    await assert.rejects(store.readTextPreview(large), /1 MB search limit/i);
+    await assert.rejects(store.readTextPreview(invalid), /valid UTF-8 text/i);
+    await assert.rejects(store.readTextPreview(changed), /integrity check/i);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
