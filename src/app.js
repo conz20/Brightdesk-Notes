@@ -243,6 +243,11 @@ function renderNotesBacklinks() {
     host.append(button);
   });
 }
+function isPreviewableNotesImage(attachment) {
+  const extension = String(attachment?.fileName || '').toLowerCase().split('.').pop();
+  return ['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(extension);
+}
+
 function renderNotesAttachments() {
   const host = $('notes-attachment-list'), page = activeNotesPage();
   if (!host) return;
@@ -253,6 +258,7 @@ function renderNotesAttachments() {
     empty.textContent = 'No files attached to this page yet.'; host.append(empty); return;
   }
   attachments.forEach((attachment,index) => {
+    const item = document.createElement('div'); item.className = 'notes-attachment-item';
     const row = document.createElement('div'); row.className = 'notes-attachment-row';
     const details = document.createElement('span'); details.className = 'notes-attachment-details';
     const name = document.createElement('strong'); name.textContent = attachment.fileName;
@@ -261,6 +267,62 @@ function renderNotesAttachments() {
       ? `${Math.max(1,Math.round(attachment.sizeBytes/1024))} KB`
       : `${(attachment.sizeBytes/(1024*1024)).toFixed(1)} MB`;
     details.append(name,size); row.append(details);
+
+    if (isPreviewableNotesImage(attachment)) {
+      const previewButton = document.createElement('button');
+      previewButton.type = 'button';
+      previewButton.className = 'notes-attachment-preview-toggle';
+      previewButton.textContent = 'Preview image';
+      previewButton.setAttribute('aria-expanded', 'false');
+      previewButton.setAttribute('aria-label', `Preview image ${attachment.fileName}`);
+
+      const preview = document.createElement('div');
+      preview.className = 'notes-attachment-preview';
+      preview.hidden = true;
+
+      previewButton.addEventListener('click', async () => {
+        if (!preview.hidden) {
+          preview.hidden = true;
+          previewButton.textContent = 'Preview image';
+          previewButton.setAttribute('aria-expanded', 'false');
+          return;
+        }
+
+        previewButton.disabled = true;
+        previewButton.textContent = 'Loading preview…';
+        try {
+          const result = await window.brightdesk.previewNoteAttachment(attachment);
+          if (!item.isConnected) return;
+          if (!result || !['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(result.mimeType) ||
+              typeof result.dataBase64 !== 'string' || !result.dataBase64 ||
+              result.dataBase64.length > 14 * 1024 * 1024) {
+            throw new Error('The local image preview data is invalid.');
+          }
+
+          const image = document.createElement('img');
+          image.className = 'notes-attachment-preview-image';
+          image.alt = `Preview of ${attachment.fileName}`;
+          image.src = `data:${result.mimeType};base64,${result.dataBase64}`;
+          image.loading = 'lazy';
+          image.decoding = 'async';
+          preview.replaceChildren(image);
+          preview.hidden = false;
+          previewButton.textContent = 'Hide preview';
+          previewButton.setAttribute('aria-expanded', 'true');
+        } catch(error) {
+          setStatus(`Could not preview attachment: ${error.message}`);
+        } finally {
+          previewButton.disabled = false;
+          if (preview.hidden) previewButton.textContent = 'Preview image';
+        }
+      });
+
+      row.append(previewButton);
+      item.append(row, preview);
+    } else {
+      item.append(row);
+    }
+
     const open = document.createElement('button'); open.type = 'button'; open.className = 'notes-attachment-open'; open.textContent = 'Open';
     open.addEventListener('click',async()=>{
       try { await window.brightdesk.openNoteAttachment(attachment); }
@@ -274,7 +336,7 @@ function renderNotesAttachments() {
         page.attachments.splice(index,1); persist(); renderNotesAttachments();
       } catch(error) { setStatus(`Could not remove attachment: ${error.message}`); }
     });
-    row.append(open,remove); host.append(row);
+    row.append(open,remove); host.append(item);
   });
 }
 async function attachNotesFile() {
