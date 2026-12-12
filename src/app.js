@@ -1928,6 +1928,7 @@ function activateNotesCanvasBlocks(editor = $('notes-editor')) {
   const blocks = notesCanvasBlocks(editor);
   editor.classList.toggle('notes-canvas-layout', blocks.length > 0);
   editor.dataset.canvasLayout = blocks.length ? 'true' : 'false';
+  editor.contentEditable = blocks.length ? 'false' : 'true';
   blocks.forEach((block, index) => decorateNotesCanvasBlock(block, index));
   return blocks;
 }
@@ -1981,6 +1982,7 @@ function returnNotesCanvasToFlow() {
   editor.replaceChildren(content);
   editor.classList.remove('notes-canvas-layout');
   editor.dataset.canvasLayout = 'false';
+  editor.contentEditable = 'true';
   saveActiveNotesPage();
   renderToolbar();
   return true;
