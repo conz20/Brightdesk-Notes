@@ -75,6 +75,7 @@ test('keeps a bounded page history when content changes and restores an earlier 
   const section = notes.createSection(workspace, book.id, 'Notes');
   const page = notes.createPage(workspace, book.id, section.id, 'Draft');
   notes.updatePage(workspace, page.id, { content: '<p>First version</p>' });
+  notes.savePageVersion(workspace, page.id);
   notes.updatePage(workspace, page.id, { content: '<p>Second version</p>' });
   const versions = notes.listPageVersions(workspace, page.id);
   assert.equal(versions.length, 1);
@@ -90,6 +91,7 @@ test('does not create duplicate page-history entries when content is unchanged',
   const section = notes.createSection(workspace, book.id, 'Notes');
   const page = notes.createPage(workspace, book.id, section.id, 'Draft');
   notes.updatePage(workspace, page.id, { content: 'Same content' });
-  notes.updatePage(workspace, page.id, { content: 'Same content' });
-  assert.equal(notes.listPageVersions(workspace, page.id).length, 0);
+  notes.savePageVersion(workspace, page.id);
+  notes.savePageVersion(workspace, page.id);
+  assert.equal(notes.listPageVersions(workspace, page.id).length, 1);
 });
