@@ -251,3 +251,18 @@
 
 .notes-diagram-example { display:flex; align-items:center; gap:8px; margin:10px 0; color:#55596c; font-size:12px; }
 .notes-diagram-example select { min-width:150px; border:1px solid #e5e6ee; border-radius:7px; background:#fff; padding:7px 9px; color:#303348; font:inherit; }
+
+/* Functional checklist inputs embedded in Notes page content. */
+.notes-editor input[type="checkbox"][data-note-task="true"] {
+  display:inline-block;
+  width:16px;
+  height:16px;
+  margin:0 0.5rem 0 0.1rem;
+  vertical-align:middle;
+  accent-color:#625bd2;
+  cursor:pointer;
+}
+.notes-editor input[type="checkbox"][data-note-task="true"]:focus-visible {
+  outline:2px solid #7771e6;
+  outline-offset:2px;
+}
