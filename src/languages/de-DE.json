@@ -216,6 +216,9 @@
     "notes.insertEquation": "Gleichung einfügen",
     "notes.equationPrompt": "Geben Sie eine Formel ein. Verwenden Sie ^ für Potenzen und _ für Indizes; geschweifte Klammern gruppieren den Ausdruck (z. B. x^{n+1}).",
     "notes.equationLabel": "Gleichung: ",
-    "notes.printPage": "Seite drucken"
+    "notes.printPage": "Seite drucken",
+    "notes.spellCheckOn": "Rechtschreibprüfung ist aktiviert.",
+    "notes.spellCheckOff": "Rechtschreibprüfung ist deaktiviert.",
+    "notes.checkWithDictionary": "Mit Wörterbuch prüfen"
   }
 }
