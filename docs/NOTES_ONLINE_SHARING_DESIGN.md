@@ -95,3 +95,23 @@ The service must be deployable and operated independently of a developer's Mac. 
 ## Not included in the first shared release
 
 Real-time collaborative editing, anonymous public links, unrestricted shared folders, third-party cloud drives, external AI, telemetry and mandatory sign-in for local notebooks.
+
+
+## Product-owner constraints: separate modes and first-party sharing
+
+The following product constraints are mandatory additions to this proposal:
+
+- **Offline mode and Online mode are two separate, clearly labelled modes.** Offline is the complete local mode and remains usable without internet, identity verification or the sharing service. Online is optional and enabled per notebook only after the owner chooses to share or synchronise it.
+- The owner may prepare local Owner/Editor/Viewer permission intent while offline. Those local entries are not authentication. When Online mode is enabled, each person must accept an invitation and bind to a verified cryptographic identity before the service treats the entry as a grant.
+- The first-party Brightdesk Notes service is the only supported online sharing/synchronisation destination. Do not integrate OneDrive, Dropbox, Google Drive, iCloud Drive, Nextcloud or another third-party consumer file-sync provider as a storage or sharing mechanism. In particular, do not copy NoteCraft's local cloud-folder discovery as a substitute for online sharing.
+- No paid customer edition, subscription, tier, trial or billing flow is permitted. The service is Brightdesk-operated infrastructure for Brightdesk Notes; it must not become an additional customer product. Offline Notes must never depend on its availability.
+- Do not require a general Brightdesk customer account or password to create or use offline notebooks. Any online identity mechanism exists only to authenticate a person/device for an explicitly shared notebook.
+- Limit desktop support to Windows, macOS and Linux. Do not expand this work to Android, iOS or browser editions.
+- Do not expose anonymous public sharing links in the first release. Start with invitations to verified people, scoped permissions, expiry and revocation.
+- The first online milestone is durable asynchronous multi-device synchronisation and controlled sharing. Simultaneous live co-authoring remains a later feature requiring its own conflict, presence and security design.
+
+## Additional Notes feature gaps from reference review
+
+The implementation checklist in [NOTES_REFERENCE_GAP_AND_DELIVERY_CHECKLIST.md](NOTES_REFERENCE_GAP_AND_DELIVERY_CHECKLIST.md) is the source of truth for the wider Notes delivery scope. The additional compatible features to assess are OneNote import, Joplin `.jex` import, safe rich-format clipboard paste, page appearance/templates, proofing, local dictation and native desktop print/send-to workflows. Import work is read-only with respect to source formats: Brightdesk Notes does not need to write proprietary OneNote files.
+
+The `onenote.rs` project is MPL-2.0 licensed. Any dependency use or code adaptation requires a licence and attribution review before it is considered. Reference review does not authorise copying its implementation into Brightdesk.
