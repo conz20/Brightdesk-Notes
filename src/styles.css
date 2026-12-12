@@ -262,3 +262,12 @@
 
 /* Notes whole-stroke eraser mode */
 .notes-ink-canvas.is-erasing{cursor:crosshair;touch-action:manipulation}
+
+/* Notes pen controls */
+.notes-ink-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 12px;border:1px solid #e7e8ef;border-radius:7px;background:#fbfbfe;color:#55596c;font-size:12px}
+.notes-ink-controls[hidden]{display:none}
+.notes-ink-controls input[type=color]{width:34px;height:28px;padding:2px;border:1px solid #d9dce6;border-radius:5px;background:#fff;cursor:pointer}
+.notes-ink-controls input[type=range]{width:min(180px,32vw);accent-color:#5b57d9;cursor:pointer}
+.notes-ink-controls output{min-width:42px;font-variant-numeric:tabular-nums;color:#41445a}
+.notes-ink-controls :focus-visible{outline:2px solid #7771e6;outline-offset:3px}
+@media(max-width:560px){.notes-ink-controls{gap:7px}.notes-ink-controls input[type=range]{flex:1;min-width:110px}}
