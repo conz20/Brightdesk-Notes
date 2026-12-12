@@ -676,6 +676,10 @@ test('rejects unsupported page paper patterns in updates and imported notebooks'
   const page = notebook.sections[0].pages[0];
 
   assert.throws(() => Notes.setPageBackgroundPattern(notebook, page.id, 'url(https://example.com)', 'owner-1'), /supported page background pattern/i);
+  assert.throws(
+    () => Notes.createPage(notebook, notebook.sections[0].id, { title: 'Invalid pattern', backgroundPattern: 'url(https://example.com)' }, { now: fixedNow, createId: ids() }),
+    /supported page background pattern/i
+  );
   page.backgroundPattern = 'url(javascript:alert(1))';
   assert.throws(() => Notes.validateNotesDocument(document), /unsupported page background pattern/i);
 });
