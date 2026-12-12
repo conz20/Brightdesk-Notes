@@ -183,6 +183,10 @@
     "notes.noStrokeToErase": "Dort wurde kein Zeichenstrich gefunden.",
     "notes.penColour": "Stiftfarbe",
     "notes.penThickness": "Strichstärke",
-    "notes.penThicknessValue": "{value} px"
+    "notes.penThicknessValue": "{value} px",
+    "notes.fontSize": "Schriftgröße",
+    "notes.textColour": "Textfarbe",
+    "notes.highlightColour": "Hervorhebungsfarbe",
+    "notes.formatSelectionRequired": "Wählen Sie zuerst Text in Ihrer Notiz aus."
   }
 }
