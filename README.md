@@ -50,7 +50,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Create local notebooks, sections and pages.
 - Move between pages in the notebook navigation pane and search page titles and content.
 - Keep existing quick-note text when it is first opened in the notebook workspace.
-- Format page content with bold, italic, underline, headings, lists and quotations.
+- Format page content with bold, italic, underline, strikethrough, headings, lists, quotations and code blocks.
 - Insert checklists and simple tables into a page.
 - Add comma-separated tags to pages and search page titles, content and tags.
 - Create nested subpages beneath the selected page.
