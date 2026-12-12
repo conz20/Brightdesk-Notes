@@ -212,6 +212,9 @@
     "notes.backgroundCream": "Crema",
     "notes.backgroundSky": "Cielo",
     "notes.backgroundMint": "Menta",
-    "notes.backgroundLilac": "Lila"
+    "notes.backgroundLilac": "Lila",
+    "notes.insertEquation": "Insertar ecuación",
+    "notes.equationPrompt": "Escribe una fórmula. Usa ^ para potencias y _ para subíndices; usa llaves para agrupar (por ejemplo, x^{n+1}).",
+    "notes.equationLabel": "Ecuación: "
   }
 }
