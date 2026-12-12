@@ -296,7 +296,7 @@
 @media print {
   body.printing-notes-page .notes-sidebar,
   body.printing-notes-page .notes-page-actions,
-  body.printing-notes-page .notes-location-label,
+  body.printing-notes-page #notes-location-label,
   body.printing-notes-page .notes-tags-field,
   body.printing-notes-page .notes-reminder-field,
   body.printing-notes-page .notes-versions-panel,
@@ -310,7 +310,7 @@
     display: none !important;
   }
 
-  body.printing-notes-page .notes-wrap {
+  body.printing-notes-page #notes-wrap {
     display: block;
     overflow: visible;
     padding: 0;
