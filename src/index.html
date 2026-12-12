@@ -59,6 +59,13 @@
           <div id="notes-section-list" class="notes-navigation-list"></div>
           <div class="notes-sidebar-divider"></div>
           <div class="notes-group-heading"><span>PAGES</span><button id="notes-add-page" type="button" aria-label="Create page">＋</button></div>
+          <label class="notes-template-label" for="notes-page-template" data-i18n="notes.pageTemplate">New page template</label>
+          <select id="notes-page-template" class="notes-template-picker" aria-label="New page template">
+            <option value="blank" data-i18n="notes.templateBlank">Blank</option>
+            <option value="meeting" data-i18n="notes.templateMeeting">Meeting notes</option>
+            <option value="project" data-i18n="notes.templateProject">Project plan</option>
+            <option value="study" data-i18n="notes.templateStudy">Study notes</option>
+          </select>
           <input id="notes-search" class="notes-search" type="search" placeholder="Search all notebooks" aria-label="Search all notebooks" autocomplete="off"><div id="notes-page-list" class="notes-navigation-list notes-page-navigation"></div>
           <div class="notes-local-status" role="status" aria-live="polite">
             <strong data-i18n="notes.offlineMode">Offline mode</strong>
