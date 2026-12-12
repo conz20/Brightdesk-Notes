@@ -218,6 +218,9 @@
     "notes.backgroundCream": "Cream",
     "notes.backgroundSky": "Sky",
     "notes.backgroundMint": "Mint",
-    "notes.backgroundLilac": "Lilac"
+    "notes.backgroundLilac": "Lilac",
+    "notes.insertEquation": "Insert equation",
+    "notes.equationPrompt": "Enter a formula. Use ^ for powers and _ for subscripts; use braces to group them (for example, x^{n+1}).",
+    "notes.equationLabel": "Equation: "
   }
 }
