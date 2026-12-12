@@ -47,6 +47,8 @@ if (!commonJsonStorage) throw new Error('Brightdesk common storage helper was no
 function clone(value) { return commonJsonStorage.cloneJsonValue(value); }
 function activeDoc() { return state.docs[state.app]; }
 const notesWorkspace = window.BrightdeskNotesWorkspace;
+const notesAssets = window.BrightdeskNotesAssets;
+if (!notesAssets) throw new Error('Brightdesk Notes attachment storage was not loaded.');
 function activeNotePage() { return notesWorkspace.getActivePage(activeDoc()); }
 function saveActiveNotePage() { const doc = activeDoc(), page = activeNotePage(); if (page) { page.title = $('doc-title').value || page.title; page.content = safeHtml($('notes-editor').innerHTML); page.tags = $('notes-tags').value.split(',').map(tag => tag.trim()).filter(Boolean).slice(0, 30); doc.title = page.title; doc.text = page.content; notesWorkspace.updatePage(doc.workspace, page.id, { content: page.content, tags: page.tags }); } persist(); }
 function renderNotesWorkspace() {
@@ -114,6 +116,8 @@ function renderNotesWorkspace() {
   $('notes-page-title').textContent = active?.title || 'Untitled page';
   $('notes-page-location').textContent = found ? `${found.book.title} · ${found.section.title}` : '';
   $('notes-editor').innerHTML = safeHtml(active?.content || ''); $('notes-tags').value = (active?.tags || []).join(', ');
+  notesAssets.revokeObjectUrls();
+  if (active?.id) notesAssets.hydrate($('notes-editor'), active.id).catch(error => setStatus(error.message || 'Could not load this page attachment.'));
   $('doc-title').value = active?.title || doc.title || 'Untitled page';
   $('notes-add-section').disabled = !found;
   $('notes-add-page').disabled = !found;
@@ -206,7 +210,7 @@ function appLabel(id) { return catalog.find(item => item.id === id)?.name || id;
 
 function safeHtml(html) {
   const parsed = new DOMParser().parseFromString(String(html || ''), 'text/html');
-  const allowed = new Set(['P','DIV','H1','H2','H3','STRONG','B','EM','I','U','S','STRIKE','DEL','CODE','PRE','UL','OL','LI','BLOCKQUOTE','BR','SPAN','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','HR','A']);
+  const allowed = new Set(['P','DIV','H1','H2','H3','STRONG','B','EM','I','U','S','STRIKE','DEL','CODE','PRE','UL','OL','LI','BLOCKQUOTE','BR','SPAN','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','HR','A','IMG']);
   const walk = (node) => {
     [...node.childNodes].forEach(child => {
       if (child.nodeType === Node.ELEMENT_NODE) {
@@ -216,7 +220,10 @@ function safeHtml(html) {
           const isSpan = isCell && (attr.name === 'colspan' || attr.name === 'rowspan') && /^[1-9]\d{0,2}$/.test(attr.value) && Number(attr.value) <= 100;
           const isNotesPageLink = child.tagName === 'A' && attr.name === 'href' && /^#notes-page-[a-zA-Z0-9%_-]{1,160}$/.test(attr.value);
           const isExternalLink = child.tagName === 'A' && attr.name === 'href' && /^https?:\/\//i.test(attr.value);
-          if (!isSpan && !isNotesPageLink && !isExternalLink) child.removeAttribute(attr.name);
+          const isAssetId = ['A','IMG'].includes(child.tagName) && attr.name === 'data-note-asset-id' && /^note-asset-[a-z0-9-]{8,80}$/i.test(attr.value);
+          const isAssetName = child.tagName === 'A' && attr.name === 'data-note-asset-name' && attr.value.length <= 180;
+          const isImageAlt = child.tagName === 'IMG' && attr.name === 'alt' && attr.value.length <= 500;
+          if (!isSpan && !isNotesPageLink && !isExternalLink && !isAssetId && !isAssetName && !isImageAlt) child.removeAttribute(attr.name);
         });
         walk(child);
       } else if (child.nodeType !== Node.TEXT_NODE) child.remove();
@@ -353,6 +360,8 @@ function renderToolbar() {
     } else if (tab === 'insert') {
       const insert = group('tools');
       addButton(insert, 'Link to page', linkNotesPage);
+      addButton(insert, 'Insert image', () => insertNoteAsset(true), 'Insert a PNG, JPEG, GIF or WebP image stored on this device');
+      addButton(insert, 'Attach file', () => insertNoteAsset(false), 'Attach a file stored on this device (maximum 25 MB)');
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
       addButton(insert, label('divider'), () => insertNoteText('\n\n---\n\n'));
       addButton(insert, label('checklistItem'), () => insertNoteText('\n☐ '));
@@ -399,6 +408,57 @@ function applyEditorZoom() { editor.style.fontSize = `${14 * state.editorZoom / 
 function changeSheetZoom(delta) { state.sheetZoom = Math.max(70, Math.min(160, state.sheetZoom + delta)); applySheetZoom(); }
 function applySheetZoom() { sheetWrap.style.zoom = `${state.sheetZoom}%`; setStatus(`Sheet zoom ${state.sheetZoom}%`); }
 function insertNoteText(value) { const input = $('notes-editor'); input.focus(); document.execCommand('insertText', false, value); saveActiveNotePage(); }
+async function insertNoteAsset(imagesOnly = false) {
+  const editor = $('notes-editor');
+  const page = activeNotePage();
+  if (!page) { setStatus('Open a Notes page before adding an attachment'); return; }
+  const selection = window.getSelection();
+  const savedRange = selection && selection.rangeCount && editor.contains(selection.anchorNode)
+    ? selection.getRangeAt(0).cloneRange() : null;
+  const picker = document.createElement('input');
+  picker.type = 'file';
+  picker.accept = imagesOnly ? 'image/png,image/jpeg,image/gif,image/webp' : '';
+  picker.hidden = true;
+  document.body.append(picker);
+  picker.addEventListener('change', async () => {
+    const file = picker.files && picker.files[0];
+    if (!file) { picker.remove(); return; }
+    try {
+      const asset = await notesAssets.addAttachment(page.id, file, { imagesOnly });
+      editor.focus();
+      const range = savedRange && editor.contains(savedRange.commonAncestorContainer)
+        ? savedRange : document.createRange();
+      if (!savedRange || !editor.contains(savedRange.commonAncestorContainer)) {
+        range.selectNodeContents(editor);
+        range.collapse(false);
+      }
+      const node = document.createElement(imagesOnly ? 'img' : 'a');
+      node.setAttribute('data-note-asset-id', asset.id);
+      if (imagesOnly) {
+        node.alt = asset.name;
+      } else {
+        node.setAttribute('data-note-asset-name', asset.name);
+        node.textContent = asset.name;
+      }
+      range.deleteContents();
+      range.insertNode(node);
+      range.setStartAfter(node);
+      range.collapse(true);
+      const currentSelection = window.getSelection();
+      currentSelection.removeAllRanges();
+      currentSelection.addRange(range);
+      saveActiveNotePage();
+      await notesAssets.hydrate(editor, page.id);
+      setStatus(imagesOnly ? 'Image added to this page and saved on this device' : 'Attachment added to this page and saved on this device');
+    } catch (error) {
+      setStatus(error.message || 'Could not add this attachment');
+    } finally {
+      picker.remove();
+    }
+  }, { once: true });
+  picker.addEventListener('cancel', () => picker.remove(), { once: true });
+  picker.click();
+}
 function addSlideWithContent(title, body) { activeDoc().slides.push({ title, body }); activeDoc().current = activeDoc().slides.length - 1; renderSlides(); renderToolbar(); persist(); }
 function setSlideTheme(theme) { state.slideTheme = theme; renderSlides(); setStatus(`${theme[0].toUpperCase()}${theme.slice(1)} theme selected`); }
 function setCell(row,col,value) { while (activeDoc().cells.length <= row) activeDoc().cells.push([]); while (activeDoc().cells[row].length <= col) activeDoc().cells[row].push(''); activeDoc().cells[row][col]=value; persist(); }
