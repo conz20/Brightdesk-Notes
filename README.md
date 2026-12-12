@@ -56,6 +56,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Create nested subpages beneath the selected page.
 - Move a page and its entire subpage tree to another section, or drag it onto another page to make it a subpage.
 - Move sections between notebooks and reorder them by dragging them onto another section or notebook.
+- Reorder notebooks by dragging them before another notebook.
 - Use the existing Move commands as an accessible alternative to dragging.
 - Rename notebooks, sections and pages.
 - Move complete notebooks and sections into Recently deleted, including empty containers and all their pages.
@@ -77,7 +78,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Export the selected page as Markdown or plain text.
 - Use the shared Brightdesk display-language and spelling tools where supported.
 
-**Current boundaries:** Advanced charts, native OneNote import, dragging entire notebooks, richer multi-level folder management and collaboration are not yet implemented. The diagram editor currently supports a bounded flowchart, pie and X/Y chart subset; full Mermaid syntax, sequence diagrams, advanced chart options and editable vector diagrams are not yet implemented. The equation editor supports a defined TeX subset rather than full LaTeX. Native OneNote `.one`, `.onepkg` and `.onetoc2` imports are not yet implemented; imported Markdown images and HTML image references are shown as placeholders rather than fetched from a network or copied from external paths. Drawing is currently a single-layer canvas saved as a PNG image; full vector ink editing, pressure curves and multi-layer drawing are not yet implemented. Embedded images accept PNG, JPEG, GIF and WebP only; each individual attachment is limited to 25 MB; `.bdesk` project backups include up to 25 MB total attachment data, while standalone Markdown/plain-text exports contain text only. Nested pages can be created, expanded and collapsed in an unlimited-depth page tree. Brightdesk Notes remains local-first and does not sync notebooks to a cloud service.
+**Current boundaries:** Advanced charts, native OneNote import, richer multi-level folder management and collaboration are not yet implemented. The diagram editor currently supports a bounded flowchart, pie and X/Y chart subset; full Mermaid syntax, sequence diagrams, advanced chart options and editable vector diagrams are not yet implemented. The equation editor supports a defined TeX subset rather than full LaTeX. Native OneNote `.one`, `.onepkg` and `.onetoc2` imports are not yet implemented; imported Markdown images and HTML image references are shown as placeholders rather than fetched from a network or copied from external paths. Drawing is currently a single-layer canvas saved as a PNG image; full vector ink editing, pressure curves and multi-layer drawing are not yet implemented. Embedded images accept PNG, JPEG, GIF and WebP only; each individual attachment is limited to 25 MB; `.bdesk` project backups include up to 25 MB total attachment data, while standalone Markdown/plain-text exports contain text only. Nested pages can be created, expanded and collapsed in an unlimited-depth page tree. Brightdesk Notes remains local-first and does not sync notebooks to a cloud service.
 
 ## Desktop installers
 
