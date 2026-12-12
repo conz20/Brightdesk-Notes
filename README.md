@@ -83,7 +83,7 @@ The current `main` branch baseline provides quick-note capture/editing, local sa
 
 Imports can be cancelled after they begin. Brightdesk Notes removes temporary attachment files from a cancelled import, keeps the original notebook workspace unchanged, and reports examples of missing/unsupported resources or attachment-save failures.
 
-**Still unfinished:** Full free-form canvas/container editing, previews for non-image attachments and richer document/media previews, diagrams/equations, OneNote import/export, pixel-level ink editing, stroke selection and advanced handwriting tools, advanced tags/reminders, robust conflict resolution, online identity, hosted storage, sync, invitations, server-enforced sharing and multi-person collaboration. The current offline permission settings record intended access; they do not authenticate another person on the same computer or replace server-side authorisation. Do not describe any pending or unverified feature as released.
+**Still unfinished:** Full free-form canvas/container editing, previews for non-image attachments and richer document/media previews, advanced diagram tools and a full visual formula editor, OneNote import, pixel-level ink editing, stroke selection and advanced handwriting tools, advanced tags/reminders, robust conflict resolution, online identity, hosted storage, sync, invitations, server-enforced sharing and multi-person collaboration. The current offline permission settings record intended access; they do not authenticate another person on the same computer or replace server-side authorisation. Do not describe any pending or unverified feature as released.
 
 
 
@@ -204,3 +204,6 @@ The Electron main process validates the configured product ID against the shared
 
 
 **Page background presets:** Each Notes page can use one of six built-in backgrounds: White, Mist, Cream, Sky, Mint and Lilac. The chosen preset is saved with the page and applies only to its editing canvas. Only fixed Brightdesk colours are accepted; arbitrary CSS and image backgrounds are not allowed. The controls are translated in the four bundled languages.
+
+
+**Offline equations:** Insert a mathematical expression into a Notes page with the Insert ribbon's **Insert equation** command. Type linear notation such as `E = mc^2`, `x_1` or `a^{n+1}`; use `^` for superscripts and `_` for subscripts, with braces to group a power or subscript. Equations are stored in the local page, rendered as safe text with superscript/subscript formatting, and exposed with an accessible mathematical label. This is a lightweight equation inserter, not a full visual formula editor or a symbolic calculator.
