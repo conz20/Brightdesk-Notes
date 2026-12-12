@@ -85,7 +85,8 @@ This checklist extends the Notes master issue (#61). It records the requirements
 - [ ] Verify keyboard navigation, shortcuts, focus, screen readers, high contrast, zoom, reduced motion, touch and stylus input.
 - [ ] Complete and verify expected note-taking tools where missing: rich text, headings, lists, checklists, tables, links, tags, search, page history, pictures, file attachments, drawing/ink and safe erase/undo.
 - [ ] Review page templates, page backgrounds/colours, equation support, spell-check/proofing, local dictation and native print/send-to workflows as useful additions; add only where they fit the Brightdesk offline/privacy rules.
-- [ ] Preserve formatting when pasting from Word, OneNote, browsers and other editors. Clean clipboard HTML with a strict allow-list; discard scripts, active content, unsafe attributes and unsupported embedded objects.
+- [x] Add sanitised rich-format clipboard paste for compatible HTML sources, preserving supported headings, lists, tables, links, text appearance and paragraph alignment; remove active embedded content and unsupported attributes before insertion. Plain-text paste remains available. (12 December 2026; regression checks added, full execution and desktop acceptance pending.)
+- [ ] Extend paste coverage for additional real-world Word/OneNote/browser clipboard samples, including embedded image handling and unsupported-content reporting.
 - [ ] Keep native printing available through supported desktop print workflows. Do not add a PDF-conversion product or external document-conversion service.
 
 ## 7. Import and portability improvements
