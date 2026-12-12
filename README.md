@@ -25,10 +25,20 @@ The shared motion stylesheet now animates the entry of the document and product 
 
 ## Shared motion foundation
 
-This product bundles the canonical Brightdesk motion stylesheet locally at `src/motion.css`, loaded after `src/design-system.css`. Existing product controls use the shared fast timing and standard easing tokens (120 ms); the shared scale also defines 180 ms and 260 ms transitions. Reusable surface, interactive-control, overlay, progress and loading-indicator primitives are available for product-owned components.
+Notes includes local Brightdesk motion primitives in `src/motion.css`, loaded after its local design styles. It also contains Notes/Suite-specific interaction and workspace animations. This file is an extended product copy, not a byte-for-byte copy of the canonical `Brightdesk-Design-System/css/motion.css`; upstream changes must be reviewed and merged without removing Notes-owned behaviour.
 
-The stylesheet is packaged with the desktop product and does not load from GitHub or another network service at runtime. The `prefers-reduced-motion: reduce` setting disables the shared transitions and spinner animation. Motion does not replace keyboard focus, accessibility semantics or component-specific state handling.
+The stylesheet is packaged with Notes and does not load from GitHub or another network service at runtime. The `prefers-reduced-motion: reduce` setting must preserve the information conveyed by status and progress while reducing or removing animation. Motion does not replace keyboard focus, accessibility semantics or component-specific state handling.
 
+## Brightdesk Notes product-window shell
+
+The review branch vendors the canonical Brightdesk Design-System `tokens.css` and `product-window.css` from commit [`4129955`](https://github.com/conz20/Brightdesk-Design-System/commit/412995548c6b641ff744bf784e55d3fad2825824). The full upstream commit and exact Git blob hashes are recorded in `src/vendor/brightdesk-design-system/UPSTREAM.json`. The vendored CSS is loaded locally before Notes-specific window styles; it does not require a network connection at runtime.
+
+The shared `is-product-window` shell is activated only when Brightdesk Notes is launched as its own product window. Notes keeps its own notebook, section and page navigation inside the workspace. A Notes-specific CSS bridge adapts the canonical shell to the actual `.notes-notebook-workspace` layout without changing the shared Design-System files.
+
+The outer product navigation has an accessible collapse/expand control. Its visual state, arrow, accessible name, tooltip and `aria-expanded` value stay in sync. The labels are included in the bundled English (Australia), French, German and Spanish language packs.
+
+**Verification status:** `tests/notes-product-window.test.js` covers the vendored source hashes, local stylesheet order, Notes-only activation, navigation accessibility state, Notes workspace layout and language labels. Focused source-level review checks passed, but the committed test file and full `npm test` suite have not yet completed in GitHub Actions. The latest test and README workflow attempts stopped before returning executable job steps. Running desktop visual, keyboard/screen-reader and Windows/macOS/Linux acceptance remains outstanding. This is development-branch work, not a released or fully verified feature.
+ 
 ## Cross-platform consistency
 
 The Windows, macOS and Linux editions use the same approved Brightdesk interface and supported product scope. Shared layout, typography, spacing, component states and navigation follow the [Brightdesk visual and interaction standard](https://github.com/conz20/Brightdesk-suite/blob/main/docs/BRIGHTDESK_VISUAL_STANDARD.md). This product's original icon and approved accent remain the same on every operating system. Only operating-system integrations such as window controls, native file dialogs, keyboard conventions and package formats may adapt to platform conventions.
@@ -135,9 +145,15 @@ The root README is maintained alongside the product, not as an end-of-project ta
 
 ## Shared local storage foundation
 
-This product vendors the browser-compatible JSON storage helper from [Brightdesk Common Libraries](https://github.com/conz20/Brightdesk-Common-Libs/blob/0f1bd6bc1c4d88466dea4bd35f89f69660ad7d3c/src/browser/json-storage.js). The upstream commit is `0f1bd6bc1c4d88466dea4bd35f89f69660ad7d3c`; the source Git blob is pinned to `c32eed522d283bcf24aeda25729c79f655b37497`.
+This product vendors the browser-compatible JSON storage helper from [Brightdesk Common Libraries](https://github.com/conz20/Brightdesk-Common-Libs/blob/5adecbc4d1e4236a1587bd295addeb706f1aab86/src/browser/json-storage.js). The upstream commit is `5adecbc4d1e4236a1587bd295addeb706f1aab86`; the source Git blob is pinned to `c32eed522d283bcf24aeda25729c79f655b37497`.
 
 The checked-in copy is loaded locally before the renderer. It is not fetched from a package registry or any remote service at runtime. Existing document keys are preserved: current documents continue to save under `brightdesk-docs-v3`, legacy `brightdesk-docs-v2` data remains readable, and setup preferences remain under `brightdesk-app-setup-v1`. Document content and settings remain on this device.
+
+## Shared local JSON storage
+
+Notes uses the Brightdesk Common-Libs JSON storage helper from a checked-in local copy at `src/vendor/brightdesk-common-libs/json-storage.js`. The exact upstream revision, source path, API version and Git blob SHA are recorded in `src/vendor/brightdesk-common-libs/UPSTREAM.json`. The consumer tests verify the pin, load order and existing storage-key compatibility.
+
+The checked-in copy is loaded locally before the renderer. No package registry, GitHub access or runtime network request is required. Current documents continue to save under `brightdesk-docs-v3`, legacy `brightdesk-docs-v2` data remains readable, and setup preferences remain under `brightdesk-app-setup-v1`. Document content and settings remain on this device.
 
 ## Customer network policy
 
@@ -149,10 +165,6 @@ The product may also check for, download and install official Brightdesk updates
 
 No advertising, tracking, telemetry, crash reporting or external AI processing is permitted in either mode.
 
-
-## Shared local JSON storage
-
-Notes uses the Brightdesk Common-Libs JSON storage helper from a checked-in local copy at `src/vendor/brightdesk-common-libs/json-storage.js`. The renderer loads it before `app.js`; no package registry, GitHub access or runtime network request is required. `src/vendor/brightdesk-common-libs/UPSTREAM.json` records the exact upstream revision and Git blob SHA. The consumer test verifies that provenance and the local storage contract.
 
 ## Application identity
 
