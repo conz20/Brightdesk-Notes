@@ -1612,16 +1612,18 @@ function renderToolbar() {
     } else if (tab === 'review') {
       const proofing = group('proofing');
       const notesEditor = $('notes-editor');
-      addButton(proofing, label('spellCheck'), () => {
+      const spellCheckButton = addButton(proofing, label('spellCheck'), () => {
         notesEditor.spellcheck = !notesEditor.spellcheck;
+        spellCheckButton.setAttribute('aria-pressed', String(notesEditor.spellcheck));
         setStatus(t(notesEditor.spellcheck ? 'notes.spellCheckOn' : 'notes.spellCheckOff'));
       });
+      spellCheckButton.setAttribute('aria-pressed', String(notesEditor.spellcheck));
       if (state.installedDictionaries.length) {
         addButton(proofing, t('notes.checkWithDictionary'), checkCurrentDocumentSpelling);
       }
       const textTools = group('text');
       addButton(textTools, label('wordCount'), () => {
-        const count = (currentDocumentText().trim().match(/\\S+/g) || []).length;
+        const count = (currentDocumentText().trim().match(/\S+/g) || []).length;
         setStatus(`${count} ${t('common.words')}`);
       });
     } else {
