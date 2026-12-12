@@ -1759,7 +1759,7 @@ function insertNotesEquation() {
   try {
     const html = window.BrightdeskNotesEquations.formatLinearEquation(entered, t('notes.equationLabel'));
     const editor = $('notes-editor');
-    editor.focus();
+    focusNotesCanvasSelection(editor);
     document.execCommand('insertHTML', false, html);
     saveActiveNotesPage();
     rememberNotesSelection();
@@ -1806,11 +1806,18 @@ function applyNotesCanvasRect(block, value) {
 function focusNotesCanvasSelection(editor = $('notes-editor')) {
   if (!editor) return null;
   const selection = window.getSelection();
-  const node = selection && selection.rangeCount ? selection.getRangeAt(0).startContainer : null;
+  const savedRange = state.notesSelectionRange && editor.contains(state.notesSelectionRange.commonAncestorContainer)
+    ? state.notesSelectionRange : null;
+  const node = savedRange ? savedRange.startContainer :
+    (selection && selection.rangeCount ? selection.getRangeAt(0).startContainer : null);
   const element = node instanceof Element ? node : node && node.parentElement;
   const block = element && element.closest('.notes-canvas-block');
   const target = block && editor.contains(block) ? block : editor;
   target.focus();
+  if (savedRange && selection) {
+    selection.removeAllRanges();
+    selection.addRange(savedRange);
+  }
   return target;
 }
 
@@ -2030,7 +2037,7 @@ function restoreNotesSelection() {
   if (!editor || !range || !editor.contains(range.commonAncestorContainer)) return false;
   const selection = window.getSelection();
   if (!selection) return false;
-  editor.focus();
+  focusNotesCanvasSelection(editor);
   selection.removeAllRanges();
   selection.addRange(range);
   return !selection.isCollapsed;
@@ -2113,7 +2120,7 @@ function formatNotesParagraph(command) {
   const editor = $('notes-editor');
   const selection = window.getSelection();
   const savedRange = state.notesSelectionRange;
-  editor.focus();
+  focusNotesCanvasSelection(editor);
   if (selection && savedRange && editor.contains(savedRange.commonAncestorContainer)) {
     selection.removeAllRanges();
     selection.addRange(savedRange);
@@ -2137,7 +2144,7 @@ function formatNotesParagraph(command) {
 }
 function formatNote(command, value = null) {
   const editor = $('notes-editor');
-  editor.focus();
+  focusNotesCanvasSelection(editor);
   document.execCommand(command, false, value);
   saveActiveNotesPage();
 }
@@ -2156,7 +2163,7 @@ function insertNotesPageLink() {
   if (!matches.length) { setStatus('No page with that title was found.'); return; }
   if (matches.length > 1) { setStatus('More than one page has that title. Give the pages different titles and try again.'); return; }
   const target = matches[0];
-  const editor = $('notes-editor'); editor.focus();
+  const editor = $('notes-editor'); focusNotesCanvasSelection(editor);
   document.execCommand('insertHTML', false, `<a href="brightdesk-notes:${target.page.id}">${escapeHtml(target.page.title)}</a>`);
   saveActiveNotesPage();
 }
@@ -2186,14 +2193,14 @@ function insertNotesLink() {
     }
     const displayText = prompt('Text to display for this link', url.href);
     if (displayText === null) return;
-    const editor = $('notes-editor'); editor.focus();
+    const editor = $('notes-editor'); focusNotesCanvasSelection(editor);
     document.execCommand('insertHTML', false, `<a href="${escapeHtml(url.href)}">${escapeHtml(displayText)}</a>`);
     saveActiveNotesPage();
   } catch (error) { alert(error.message || 'Enter a valid web address or email link.'); }
 }
 function insertNoteText(value) {
   const editor = $('notes-editor');
-  editor.focus();
+  focusNotesCanvasSelection(editor);
   if (value.includes('---')) document.execCommand('insertHorizontalRule');
   else if (value.includes('☐')) document.execCommand('insertHTML', false, '<ul><li>☐ </li></ul><p></p>');
   else document.execCommand('insertText', false, value);
