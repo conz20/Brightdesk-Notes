@@ -268,3 +268,33 @@ test('does not allow deleting the last notebook', () => {
   assert.equal(workspace.notebooks.length, 1);
   assert.equal(workspace.recycleBin.length, 0);
 });
+
+test('preserves deleted notebook and section recovery data when the workspace is normalised after reload', () => {
+  let workspace = notes.createWorkspace();
+  const keep = notes.createNotebook(workspace, 'Keep');
+  notes.createSection(workspace, keep.id, 'General');
+  const source = notes.createNotebook(workspace, 'Research');
+  const section = notes.createSection(workspace, source.id, 'Ideas');
+  const page = notes.createPage(workspace, source.id, section.id, 'Recovered page');
+  const deleted = notes.deleteNotebook(workspace, source.id);
+
+  workspace = notes.createWorkspace(workspace);
+  assert.equal(workspace.recycleBin[0].kind, 'notebook');
+  assert.equal(workspace.recycleBin[0].sections[0].id, section.id);
+  const restored = notes.restoreDeletedPage(workspace, deleted.id);
+  assert.equal(restored.id, page.id);
+  assert.equal(notes.findPage(workspace, page.id).book.title, 'Research');
+
+  const second = notes.createNotebook(workspace, 'Second');
+  const firstSection = notes.createSection(workspace, second.id, 'General');
+  const laterSection = notes.createSection(workspace, second.id, 'Later');
+  const laterPage = notes.createPage(workspace, second.id, laterSection.id, 'Keep this');
+  const removed = notes.deleteSection(workspace, second.id, laterSection.id);
+  workspace = notes.createWorkspace(workspace);
+  assert.equal(workspace.recycleBin[0].kind, 'section');
+  const restoredSectionPage = notes.restoreDeletedPage(workspace, removed.id);
+  assert.equal(restoredSectionPage.id, laterPage.id);
+  assert.equal(notes.findPage(workspace, laterPage.id).section.title, 'Later');
+  assert.equal(notes.findPage(workspace, laterPage.id).book.id, second.id);
+  assert.equal(firstSection.title, 'General');
+});
