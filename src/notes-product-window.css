@@ -36,7 +36,8 @@ html.is-product-window .sidebar-toggle {
   line-height: 1;
 }
 
-html.is-product-window .sidebar-toggle[hidden] {
+html.is-product-window .sidebar-toggle[hidden],
+html:not(.is-product-window) .sidebar-toggle {
   display: none !important;
 }
 
