@@ -192,6 +192,14 @@
     "notes.formatSelectionRequired": "Sélectionnez d’abord du texte dans votre note.",
     "common.indentation": "Retrait",
     "common.indent": "Augmenter le retrait",
-    "common.outdent": "Diminuer le retrait"
+    "common.outdent": "Diminuer le retrait",
+    "notes.pageReminder": "Rappel",
+    "notes.clearReminder": "Effacer",
+    "notes.reminderNone": "Aucun rappel défini.",
+    "notes.reminderScheduled": "Une notification de bureau apparaîtra lorsque Brightdesk Notes sera ouvert.",
+    "notes.reminderOverdue": "L’heure de ce rappel est passée.",
+    "notes.reminderSaved": "Rappel enregistré sur cet appareil.",
+    "notes.reminderCleared": "Rappel effacé.",
+    "notes.reminderUnavailable": "Les notifications de bureau ne sont pas prises en charge sur cet appareil."
   }
 }
