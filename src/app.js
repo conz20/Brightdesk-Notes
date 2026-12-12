@@ -27,6 +27,7 @@ const configs = {
 const genericConfigs = Object.fromEntries((window.BrightdeskAppCatalog || []).filter(item => !['pages','sheets','slides','notes'].includes(item.id)).map(item => [item.id, { title: item.name, heading: item.name, desc: item.description }]));
 const fullCatalog = window.BrightdeskAppCatalog || [];
 const launchAppId = window.brightdesk.launchAppId || null;
+if (launchAppId) document.documentElement.classList.add('is-product-window');
 const catalog = fullCatalog;
 const installableCatalog = catalog.filter(item => item.availability === 'available');
 const state = {
@@ -81,6 +82,16 @@ function saveAppSetup() {
 }
 function installedApp(id) { return state.installedApps.includes(id); }
 function appLabel(id) { return catalog.find(item => item.id === id)?.name || id; }
+
+function createProductIcon(id, variant = 'navigation') {
+  const image = document.createElement('img');
+  image.className = variant === 'card' ? 'app-icon-image app-card-app-icon' : 'app-icon-image app-nav-icon';
+  image.src = window.BrightdeskProductIcons.getProductIconPath(id);
+  image.alt = '';
+  image.setAttribute('aria-hidden', 'true');
+  if (variant === 'card') { image.width = 48; image.height = 48; }
+  return image;
+}
 
 function safeHtml(html) {
   const parsed = new DOMParser().parseFromString(String(html || ''), 'text/html');
@@ -545,18 +556,7 @@ function renderAppManager() {
     const card = document.createElement('article'); card.className = 'app-card';
     const preview = document.createElement('img'); preview.className = 'app-preview'; preview.src = `assets/apps/${item.id}.svg`; preview.alt = `${item.name} example screen`;
     const header = document.createElement('div'); header.className = 'app-card-header';
-    let icon;
-    if (item.id === 'notes') {
-      icon = document.createElement('img');
-      icon.className = 'app-icon-image app-card-app-icon';
-      icon.src = 'branding/icons/notes.svg';
-      icon.alt = `${item.name} icon`;
-      icon.width = 48; icon.height = 48;
-    } else {
-      icon = document.createElement('span');
-      icon.className = `app-icon ${item.className}`;
-      icon.textContent = item.icon;
-    }
+    const icon = createProductIcon(item.id, 'card');
     const heading = document.createElement('div'); heading.className = 'app-card-heading';
     const name = document.createElement('b'); name.textContent = item.name;
     const subtitle = document.createElement('small'); subtitle.textContent = item.subtitle;
@@ -614,7 +614,7 @@ function syncAppNavigation() {
   host.innerHTML = '';
   catalog.filter(item => !['pages','sheets','slides','notes'].includes(item.id) && installedApp(item.id)).forEach(item => {
     const button=document.createElement('button'); button.className='nav'; button.dataset.app=item.id;
-    const icon=document.createElement('span'); icon.className=`app-icon ${item.className}`; icon.textContent=item.icon;
+    const icon=createProductIcon(item.id, 'navigation');
     const label=document.createElement('span'); const name=document.createElement('b'); name.textContent=item.name; const sub=document.createElement('small'); sub.textContent=item.subtitle;
     label.append(name,sub); button.append(icon,label);
     button.addEventListener('click',()=>setApp(item.id)); host.append(button);
@@ -997,6 +997,27 @@ window.brightdesk.onUpdateState?.(updateState => {
     addActionButton(t('common.updateInstall'), () => window.brightdesk.installUpdate(), t('common.updateInstallStarting'));
   }
 });
+const productSidebar = document.querySelector('.sidebar');
+const productSidebarToggle = $('sidebar-toggle');
+function setSidebarState(sidebarState) {
+  if (!productSidebar || !productSidebarToggle) return;
+  const compact = sidebarState === 'compact';
+  productSidebar.classList.toggle('is-compact', compact);
+  const label = compact ? 'Expand navigation' : 'Collapse navigation';
+  productSidebarToggle.setAttribute('aria-expanded', String(!compact));
+  productSidebarToggle.setAttribute('aria-label', label);
+  productSidebarToggle.title = label;
+}
+function syncSidebarDensity() {
+  setSidebarState(launchAppId && window.innerWidth <= 1007 ? 'compact' : 'expanded');
+}
+productSidebarToggle?.addEventListener('click', () => {
+  if (!launchAppId) return;
+  setSidebarState(productSidebar.classList.contains('is-compact') ? 'expanded' : 'compact');
+});
+window.addEventListener('resize', syncSidebarDensity);
+syncSidebarDensity();
+
 loadLocal();$('platform').textContent=`Brightdesk desktop · ${window.brightdesk.platform}`;
 (async()=>{
   try {

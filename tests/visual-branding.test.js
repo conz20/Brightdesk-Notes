@@ -1,3 +1,3 @@
 'use strict';
 const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');
-test('Brightdesk Notes bundles its original branded icon and workspace preview',()=>{const root=path.join(__dirname,'..');for(const file of ['icons/notes.svg','mark.svg','previews/notes.svg'])assert.ok(fs.existsSync(path.join(root,'src','branding',file)));const html=fs.readFileSync(path.join(root,'src','index.html'),'utf8');assert.ok(html.includes('branding/icons/notes.svg'));});
+test('Brightdesk Notes bundles its original branded icon and workspace preview',()=>{const root=path.join(__dirname,'..');for(const file of ['icons/notes.svg','mark.svg','previews/notes.svg'])assert.ok(fs.existsSync(path.join(root,'src','branding',file)));const html=fs.readFileSync(path.join(root,'src','index.html'),'utf8');assert.ok(html.includes('assets/product-icons/notes.svg'));});
