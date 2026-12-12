@@ -596,3 +596,31 @@ test('viewers cannot erase a selected ink stroke', () => {
   assert.throws(() => Notes.removeInkStrokeAt(notebook, page.id, 0, 'stroke-viewer'), /permission/i);
   assert.equal(page.inkStrokes.length, 1);
 });
+
+
+test('creates, validates, updates and clears a local page reminder', () => {
+  const document = workspace(), notebook = document.notebooks[0], page = document.notebooks[0].sections[0].pages[0];
+  assert.equal(page.reminderAt, null);
+  const reminderAt = '2026-12-13T03:30:00.000Z';
+  assert.equal(Notes.setPageReminder(notebook, page.id, reminderAt, 'owner-1', { now: fixedNow }), reminderAt);
+  assert.equal(page.reminderAt, reminderAt);
+  assert.doesNotThrow(() => Notes.validateNotesDocument(document));
+  assert.equal(Notes.setPageReminder(notebook, page.id, null, 'owner-1', { now: fixedNow }), null);
+  assert.equal(page.reminderAt, null);
+  assert.doesNotThrow(() => Notes.validateNotesDocument(document));
+});
+
+test('rejects invalid page reminder dates and times in updates and imported notebooks', () => {
+  const document = workspace(), notebook = document.notebooks[0], page = document.notebooks[0].sections[0].pages[0];
+  assert.throws(() => Notes.setPageReminder(notebook, page.id, 'tomorrow', 'owner-1'), /reminder date and time/i);
+  page.reminderAt = '2026-02-30T10:00:00.000Z';
+  assert.throws(() => Notes.validateNotesDocument(document), /reminder date and time/i);
+});
+
+test('viewers cannot set or clear page reminders', () => {
+  const document = workspace(), notebook = document.notebooks[0], page = document.notebooks[0].sections[0].pages[0];
+  Notes.setPermission(notebook, { principalId: 'reminder-viewer', role: 'viewer' }, 'owner-1');
+  assert.throws(() => Notes.setPageReminder(notebook, page.id, '2026-12-13T03:30:00.000Z', 'reminder-viewer'), /permission/i);
+  assert.throws(() => Notes.setPageReminder(notebook, page.id, null, 'reminder-viewer'), /permission/i);
+  assert.equal(page.reminderAt, null);
+});
