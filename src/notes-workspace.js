@@ -264,18 +264,29 @@
     if (index < 0) throw new Error('Deleted page not found.');
     const entry = workspace.recycleBin[index];
     if (entry.kind === 'notebook') {
-      if (workspace.notebooks.some(book => book.id === entry.notebookId)) throw new Error('A notebook with this saved identity already exists.');
       const restoredSections = (entry.sections || []).map(section => ({
         id: section.id, title: clean(section.title) || 'New section', pages: clonePages(section.pages)
       }));
       assertRestoredPageIdsAreAvailable(workspace, restoredSections.flatMap(section => section.pages));
-      const book = { id: entry.notebookId || makeId(), title: clean(entry.title) || 'Recovered notebook', sections: restoredSections };
-      const sectionIds = new Set();
-      for (const existing of workspace.notebooks) for (const section of existing.sections) sectionIds.add(section.id);
-      if (restoredSections.some(section => sectionIds.has(section.id)) || new Set(restoredSections.map(section => section.id)).size !== restoredSections.length) {
+      const book = workspace.notebooks.find(item => item.id === entry.notebookId);
+      const existingSectionIds = new Set();
+      for (const existing of workspace.notebooks) for (const section of existing.sections) existingSectionIds.add(section.id);
+      if (restoredSections.some(section => existingSectionIds.has(section.id)) ||
+          new Set(restoredSections.map(section => section.id)).size !== restoredSections.length) {
         throw new Error('A section with this saved identity already exists.');
       }
-      workspace.notebooks.push(book);
+      if (book) {
+        if (book.title !== (clean(entry.title) || 'Recovered notebook')) {
+          throw new Error('A different notebook is already using this saved identity.');
+        }
+        book.sections.push(...restoredSections);
+      } else {
+        workspace.notebooks.push({
+          id: entry.notebookId || makeId(),
+          title: clean(entry.title) || 'Recovered notebook',
+          sections: restoredSections
+        });
+      }
       workspace.recycleBin.splice(index, 1);
       return restoredSections.flatMap(section => section.pages).find(page => page.id === entry.rootPageId) ||
         restoredSections.flatMap(section => section.pages)[0] || null;
