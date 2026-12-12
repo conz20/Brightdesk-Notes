@@ -180,7 +180,7 @@ test('checks access to every page being moved and to the destination parent', ()
   Notes.setPermission(notebook, { principalId: 'editor-1', role: 'viewer', resourceType: 'page', resourceId: parent.id }, 'owner-1');
   assert.throws(() => Notes.movePage(notebook, root.id, target.id, null, 'editor-1'), /every page in this page tree/i);
   Notes.removePermission(notebook, { principalId: 'editor-1', resourceType: 'page', resourceId: child.id }, 'owner-1');
-  assert.throws(() => Notes.movePage(notebook, root.id, target.id, parent.id, 'editor-1'), /destination parent/i);
+  assert.throws(() => Notes.movePage(notebook, root.id, target.id, parent.id, 'editor-1'), /selected parent/i);
   assert.throws(() => Notes.movePage(notebook, root.id, target.id, null, 'viewer-unknown'), /permission/i);
 });
 
