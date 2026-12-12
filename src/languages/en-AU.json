@@ -178,6 +178,14 @@
     "notes.previewImage": "Preview image",
     "notes.hidePreview": "Hide preview",
     "notes.loadingPreview": "Loading preview…",
-    "notes.previewFailed": "Could not preview attachment"
+    "notes.previewFailed": "Could not preview attachment",
+    "notes.eraser": "Eraser",
+    "notes.eraserActive": "Eraser active",
+    "notes.drawHint": "Draw with your mouse, finger or stylus. Strokes are saved with this page.",
+    "notes.eraserHint": "Tap a stroke to erase the whole stroke. Switch back to Draw to continue writing.",
+    "notes.drawingCanvasLabel": "Drawing area. Draw using a mouse, touchscreen or stylus.",
+    "notes.eraserCanvasLabel": "Drawing eraser. Tap a stroke to remove it.",
+    "notes.strokeErased": "Drawing stroke erased.",
+    "notes.noStrokeToErase": "No drawing stroke was found there."
   }
 }
