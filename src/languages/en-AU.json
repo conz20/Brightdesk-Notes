@@ -225,6 +225,8 @@
     "notes.printPage": "Print page",
     "notes.spellCheckOn": "Spell check is on.",
     "notes.spellCheckOff": "Spell check is off.",
-    "notes.checkWithDictionary": "Check with dictionary"
+    "notes.checkWithDictionary": "Check with dictionary",
+    "notes.previewText": "Preview text",
+    "notes.previewTextTruncated": "Preview shortened to 20,000 characters. Open the attachment to read the full file."
   }
 }
