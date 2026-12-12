@@ -46,12 +46,12 @@
     <label class="notes-search-label" for="notes-search">Search all notes</label>
     <input id="notes-search" type="search" placeholder="Find a note…" autocomplete="off">
     <div id="notes-tree" class="notes-tree" role="tree" aria-label="Notebooks, sections and pages"></div>
-    <div class="notes-navigation-actions"><button id="notes-add-section" class="secondary" type="button">New section</button><button id="notes-add-page" class="primary" type="button">New page</button></div>
+    <div class="notes-navigation-actions"><button id="notes-add-section" class="secondary" type="button">New section</button><button id="notes-add-page" class="primary" type="button">New page</button><button id="notes-add-subpage" class="secondary" type="button">New subpage</button></div>
     <p class="notes-local-note">Saved on this device.</p>
   </aside>
   <div class="notes-page">
     <header class="notes-page-heading"><div><div class="eyebrow">BRIGHTDESK NOTES</div><h2 id="notes-page-title">Untitled page</h2></div><span id="notes-page-location" class="notes-page-location"></span></header>
-    <textarea id="notes-editor" aria-label="Notes editor" placeholder="Start writing your notes…" data-i18n-placeholder="common.notesPlaceholder"></textarea>
+    <label class="notes-tags-label" for="notes-tags">Tags</label><input id="notes-tags" class="notes-tags" type="text" placeholder="Add tags, separated by commas" aria-label="Page tags"><div id="notes-editor" class="notes-editor" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="true" aria-label="Notes editor" data-placeholder="Start writing your notes…"></div>
     <div class="notes-hint" data-i18n="common.notesHint">Your notes save automatically on this device.</div>
   </div>
 </section>
