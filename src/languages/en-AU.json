@@ -198,6 +198,14 @@
     "notes.formatSelectionRequired": "Select some text in your note first.",
     "common.indentation": "Indentation",
     "common.indent": "Indent",
-    "common.outdent": "Outdent"
+    "common.outdent": "Outdent",
+    "notes.pageReminder": "Reminder",
+    "notes.clearReminder": "Clear",
+    "notes.reminderNone": "No reminder set.",
+    "notes.reminderScheduled": "A desktop notification will appear while Brightdesk Notes is running.",
+    "notes.reminderOverdue": "This reminder time has passed.",
+    "notes.reminderSaved": "Reminder saved on this device.",
+    "notes.reminderCleared": "Reminder cleared.",
+    "notes.reminderUnavailable": "Desktop notifications are not supported on this device."
   }
 }
