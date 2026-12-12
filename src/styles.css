@@ -425,3 +425,96 @@
   background-position: 0 0, 16px 27.713px;
   background-size: 32px 55.426px, 32px 55.426px;
 }
+
+/* Brightdesk Notes free-form page canvas. Positions and dimensions are validated in notes-canvas.js. */
+.notes-rich-editor.notes-canvas-layout {
+  position: relative;
+  min-width: 900px;
+  min-height: 900px;
+  overflow: auto;
+  padding: 16px;
+  isolation: isolate;
+}
+
+.notes-rich-editor.notes-canvas-layout > .notes-canvas-block {
+  position: absolute;
+  box-sizing: border-box;
+  display: block;
+  min-width: 160px;
+  min-height: 100px;
+  margin: 0;
+  padding: 36px 16px 18px;
+  overflow: auto;
+  border: 1px solid #cbd7e0;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .92);
+  box-shadow: 0 4px 14px rgba(35, 52, 68, .09);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.notes-canvas-controls {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  min-height: 29px;
+  padding: 3px 7px;
+  border-bottom: 1px solid #dce5eb;
+  border-radius: 8px 8px 0 0;
+  background: #f4f8fa;
+}
+
+.notes-canvas-move {
+  min-height: 23px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #536a7c;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 650;
+  cursor: grab;
+  touch-action: none;
+}
+
+.notes-canvas-move:active { cursor: grabbing; }
+
+.notes-canvas-resize {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 0;
+  width: 27px;
+  height: 27px;
+  border: 0;
+  border-radius: 7px 0 8px 0;
+  background: #eaf1f5;
+  color: #496579;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+.notes-canvas-move:focus-visible,
+.notes-canvas-resize:focus-visible {
+  outline: 2px solid #287fa5;
+  outline-offset: 2px;
+}
+
+.notes-canvas-block > p:first-child,
+.notes-canvas-block > h1:first-child,
+.notes-canvas-block > h2:first-child,
+.notes-canvas-block > h3:first-child {
+  margin-top: 2px;
+}
+
+@media(max-width:720px) {
+  .notes-rich-editor.notes-canvas-layout { min-width: 720px; }
+}
