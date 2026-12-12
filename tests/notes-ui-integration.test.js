@@ -671,3 +671,25 @@ test('Notes loads and inserts safe offline equations with accessible semantics',
     assert.doesNotThrow(() => languageService.validateLanguagePack(pack), `${language} language pack must remain valid`);
   }
 });
+
+
+test('Notes prints only the saved current page through the native system print dialog', () => {
+  const app = read('src/app.js');
+  const css = read('src/styles.css');
+  const languageService = require('../src/language-service');
+
+  assert.match(app, /function printNotesPage\(/);
+  assert.match(app, /function printNotesPage\(\)[\s\S]*?saveActiveNotesPage\(\)[\s\S]*?printing-notes-page[\s\S]*?window\.print\(\)/);
+  assert.match(app, /addButton\(note, t\('notes\.printPage'\), printNotesPage\)/);
+  assert.match(css, /body\.printing-notes-page \.notes-sidebar/);
+  assert.match(css, /body\.printing-notes-page #notes-editor/);
+  assert.match(css, /body\.printing-notes-page \.notes-attachments-panel/);
+  assert.match(css, /body\.printing-notes-page \.notes-page-actions/);
+  assert.ok(languageService.BASE_TRANSLATION_KEYS.includes('notes.printPage'));
+
+  for (const language of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read(`src/languages/${language}.json`));
+    assert.equal(typeof pack.translations['notes.printPage'], 'string', `${language} is missing notes.printPage`);
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), `${language} language pack must remain valid`);
+  }
+});
