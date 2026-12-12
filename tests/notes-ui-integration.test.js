@@ -410,7 +410,11 @@ test('Notes exposes paragraph alignment and indent controls with safe alignment 
   const languageService = read('src/language-service.js');
   assert.match(app, /notes: \['home', 'insert', 'layout', 'view'\]/);
   assert.match(app, /function formatNotesParagraph\(/);
-  for (const command of ['justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull', 'indent', 'outdent']) {
+  for (const command of ['justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull']) {
+    assert.ok(app.includes(`'${command}'`), `missing paragraph alignment: ${command}`);
+  }
+  assert.match(app, /formatNotesParagraph\(command\)/);
+  for (const command of ['indent', 'outdent']) {
     assert.ok(app.includes(`formatNotesParagraph('${command}')`), `missing paragraph command: ${command}`);
   }
   assert.match(app, /function safeNotesBlockStyle\(/);
