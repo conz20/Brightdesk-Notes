@@ -248,3 +248,6 @@
 .notes-diagram-preview { min-height:150px; max-height:42vh; overflow:auto; border:1px solid #e5e6ee; border-radius:8px; padding:12px; display:grid; place-items:center; background:#fafaff; }
 .notes-diagram-preview img { display:block; max-width:100%; max-height:40vh; object-fit:contain; }
 .notes-diagram-actions { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:14px; }
+
+.notes-diagram-example { display:flex; align-items:center; gap:8px; margin:10px 0; color:#55596c; font-size:12px; }
+.notes-diagram-example select { min-width:150px; border:1px solid #e5e6ee; border-radius:7px; background:#fff; padding:7px 9px; color:#303348; font:inherit; }
