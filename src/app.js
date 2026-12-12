@@ -2541,6 +2541,11 @@ $('notes-page-background').addEventListener('change',()=>{
   try{window.BrightdeskNotesService.setPageBackground(notebook,page.id,$('notes-page-background').value,'local-owner');persist();renderNotesWorkspace();}
   catch(error){alert(error.message);renderNotesWorkspace();}
 });
+$('notes-page-background').addEventListener('change',()=>{
+  const page=activeNotesPage(),notebook=activeNotesNotebook();if(!page||!notebook)return;
+  try{window.BrightdeskNotesService.setPageBackground(notebook,page.id,$('notes-page-background').value,'local-owner');persist();renderNotesWorkspace();}
+  catch(error){alert(error.message);renderNotesWorkspace();}
+});
 $('notes-page-reminder').addEventListener('change',async()=>{
   const page=activeNotesPage(),notebook=activeNotesNotebook(); if(!page||!notebook)return;
   try{const value=$('notes-page-reminder').value;const reminderAt=value?new Date(value).toISOString():null;
