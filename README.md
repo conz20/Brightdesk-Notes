@@ -179,7 +179,7 @@ The checked-in copy is loaded locally before the renderer. No package registry, 
 
 ## Customer network policy
 
-**Offline mode:** Notes must remain fully usable without an internet connection. Notebook content remains on the device unless the owner explicitly chooses to use the future online mode. Local editing, saving, export and search must not depend on a network service.
+**Offline mode:** Notes must remain fully usable without an internet connection. Notebook content remains on the device unless the owner explicitly chooses to use the future online mode. Local editing, saving, export and search must not depend on a network service. The notebook sidebar shows the current offline-only state and explains that sync and sharing are not active in this build.
 
 **Notes-only online mode:** The owner has authorised an optional online mode for synchronising notebooks between the owner's computers and sharing selected notebooks/pages with other people. This is a specific Brightdesk Notes exception; it does not change the network policy of the other Brightdesk products. Online identity, hosted storage, invitations, encryption/key management, server-side permissions, data deletion and account/identity lifecycle still require a reviewed security and service design. No online service, account sign-in, notebook upload, invitation or sync is implemented or enabled by this review branch. Do not send customer notebook content to a service until that design is approved and the customer explicitly enables sharing/sync.
 
