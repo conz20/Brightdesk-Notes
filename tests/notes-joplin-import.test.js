@@ -104,7 +104,21 @@ test('rejects malformed tar checksums and truncated archives', () => {
 });
 
 test('rejects unsafe archive paths and unsupported archive signatures', () => {
-  assert.throws(() => parseJoplinArchive(makeTar([{ name: '../escape.md', data: 'x' }]), 'unsafe.jex'), /unsafe archive path/i);
+  const unsafePaths = [
+    '../escape.md',
+    '/absolute.md',
+    'C:/escape.md',
+    'folder/../escape.md',
+    'folder\\..\\escape.md',
+    '\\\\server\\share\\escape.md'
+  ];
+  for (const name of unsafePaths) {
+    assert.throws(
+      () => parseJoplinArchive(makeTar([{ name, data: 'x' }]), 'unsafe.jex'),
+      /unsafe archive path/i,
+      name
+    );
+  }
   assert.throws(() => parseJoplinArchive(Buffer.from('PK\u0003\u0004'), 'zip.jex'), /tar archive|archive size/i);
 });
 
@@ -185,6 +199,43 @@ test('rejects partially numeric and decimal Joplin item type metadata', () => {
     { path: partialTypeId + '.md', reason: 'The item metadata or ID could not be parsed.' },
     { path: decimalTypeId + '.md', reason: 'The item metadata or ID could not be parsed.' }
   ]);
+});
+
+
+test('rejects duplicate Joplin metadata keys and duplicate item/resource identifiers', () => {
+  const notebookId = '1'.repeat(32);
+  const validNoteId = '2'.repeat(32);
+  const duplicateTypeId = '3'.repeat(32);
+  const duplicateType = item(duplicateTypeId, 1, 'Ambiguous item', 'Must be skipped.');
+  duplicateType.data = duplicateType.data.replace('type_: 1', 'type_: 1\ntype_: 2');
+  const archive = makeTar([
+    item(notebookId, 2, 'Notebook'),
+    item(validNoteId, 1, 'Valid page', 'Keep this page.', { parent_id: notebookId }),
+    duplicateType
+  ]);
+  const result = parseJoplinArchive(archive, 'duplicate-metadata.jex');
+  assert.equal(result.counts.pages, 1);
+  assert.equal(result.counts.warnings.skippedItems, 1);
+  assert.deepEqual(result.counts.warnings.details.skippedItems, [
+    { path: duplicateTypeId + '.md', reason: 'The item metadata or ID could not be parsed.' }
+  ]);
+
+  const duplicateItemId = '4'.repeat(32);
+  assert.throws(() => parseJoplinArchive(makeTar([
+    item(duplicateItemId, 2, 'Notebook'),
+    item(duplicateItemId, 1, 'Conflicting note', 'Duplicate ID')
+  ]), 'duplicate-items.jex'), /Duplicate Joplin item ID/i);
+
+  const resourceId = '5'.repeat(32);
+  const noteId = '6'.repeat(32);
+  const imageBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  assert.throws(() => parseJoplinArchive(makeTar([
+    item(notebookId, 2, 'Notebook'),
+    item(noteId, 1, 'Page', '![Image](:/' + resourceId + ')', { parent_id: notebookId }),
+    item(resourceId, 4, 'image.png', '', { filename: 'image.png', file_extension: 'png' }),
+    { name: 'resources/' + resourceId + '.png', data: imageBytes },
+    { name: 'resources/' + resourceId + '.jpg', data: imageBytes }
+  ]), 'duplicate-resources.jex'), /Duplicate Joplin resource ID/i);
 });
 
 test('converts Joplin Markdown tables into Brightdesk table markup', () => {

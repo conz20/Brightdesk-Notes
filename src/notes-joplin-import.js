@@ -90,7 +90,12 @@ function parseItem(raw) {
   }
   if(start===lines.length)return null;
   const metadata=Object.create(null);
-  for(const line of lines.slice(start)){const pair=parseKeyValue(line);if(pair)metadata[pair[0]]=pair[1];}
+  for(const line of lines.slice(start)){
+    const pair=parseKeyValue(line);
+    if(!pair)continue;
+    if(Object.prototype.hasOwnProperty.call(metadata,pair[0]))return null;
+    metadata[pair[0]]=pair[1];
+  }
   const id=String(metadata.id||'').toLowerCase();
   const rawType=String(metadata.type_||'');
   const type=/^(?:0|[1-9]\d*)$/.test(rawType)?Number(rawType):NaN;

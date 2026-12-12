@@ -290,6 +290,6 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 
 - [x] Require each Joplin `type_` field to be a complete non-negative safe integer; reject numeric prefixes and decimal values rather than silently coercing them.
 - [x] Preserve valid notes while recording malformed item records in the bounded skipped-item report.
-- [x] Add regression coverage for `type_: 1junk` and `type_: 1.5`.
+- [x] Add regression coverage for `type_: 1junk`, `type_: 1.5`, duplicate metadata keys, duplicate item/resource IDs, and Unix/Windows absolute or traversal paths.
 - [ ] Execute the focused Joplin importer tests and full `npm test` suite on the exact PR head.
 - [ ] Complete representative archive acceptance on Windows, macOS and Linux.
