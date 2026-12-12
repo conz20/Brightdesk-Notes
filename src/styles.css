@@ -398,3 +398,30 @@
   display: block;
   margin-top: 8px;
 }
+
+/* Fixed, local paper patterns. Pattern names are selected from the Notes service allow-list. */
+.notes-rich-editor[data-background-pattern="dots-small"] {
+  background-image: radial-gradient(circle, rgba(74, 91, 111, .24) 1px, transparent 1.25px);
+  background-position: 0 0;
+  background-size: 16px 16px;
+}
+
+.notes-rich-editor[data-background-pattern="dots-medium"] {
+  background-image: radial-gradient(circle, rgba(74, 91, 111, .24) 1.2px, transparent 1.5px);
+  background-position: 0 0;
+  background-size: 24px 24px;
+}
+
+.notes-rich-editor[data-background-pattern="dots-large"] {
+  background-image: radial-gradient(circle, rgba(74, 91, 111, .24) 1.4px, transparent 1.7px);
+  background-position: 0 0;
+  background-size: 32px 32px;
+}
+
+.notes-rich-editor[data-background-pattern="dots-triangle"] {
+  background-image:
+    radial-gradient(circle, rgba(74, 91, 111, .24) 1.3px, transparent 1.6px),
+    radial-gradient(circle, rgba(74, 91, 111, .24) 1.3px, transparent 1.6px);
+  background-position: 0 0, 16px 27.713px;
+  background-size: 32px 55.426px, 32px 55.426px;
+}
