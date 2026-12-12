@@ -695,3 +695,28 @@ test('Notes prints only the saved current page through the native system print d
     assert.doesNotThrow(() => languageService.validateLanguagePack(pack), `${language} language pack must remain valid`);
   }
 });
+
+
+test('Notes provides local proofing controls in its Review ribbon', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const languageService = require('../src/language-service');
+  assert.match(html, /id="notes-editor"[^>]*spellcheck="true"/);
+  assert.match(app, /notes: \['home', 'insert', 'layout', 'review', 'view'\]/);
+  assert.match(app, /else if \(tab === 'review'\)[\s\S]*?notesEditor\.spellcheck = !notesEditor\.spellcheck/);
+  assert.match(app, /currentDocumentText\(\)/);
+  assert.match(app, /state\.app === 'notes'\) setStatus/);
+  assert.match(app, /notes\.checkWithDictionary/);
+
+  const keys = ['notes.spellCheckOn', 'notes.spellCheckOff', 'notes.checkWithDictionary'];
+  for (const key of keys) {
+    assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), `missing Notes translation contract key: ${key}`);
+  }
+  for (const language of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read(`src/languages/${language}.json`));
+    for (const key of keys) {
+      assert.equal(typeof pack.translations[key], 'string', `${language} is missing ${key}`);
+    }
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), `${language} language pack must remain valid`);
+  }
+});
