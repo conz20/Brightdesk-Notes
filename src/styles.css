@@ -259,3 +259,6 @@
 .notes-version-details strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#405368;font-size:9px}
 .notes-version-details small{color:#909ba5;font-size:9px}
 .notes-version-restore{border:0;background:transparent;color:#287fa5;font:inherit;font-size:9px;cursor:pointer}
+
+/* Notes whole-stroke eraser mode */
+.notes-ink-canvas.is-erasing{cursor:crosshair;touch-action:manipulation}
