@@ -838,7 +838,9 @@ function renderNotesWorkspace() {
   renderNotesReminderStatus(page);
   $('notes-editor').innerHTML = page.format === 'html' ? safeHtml(page.content) : (page.content ? `<p>${escapeHtml(page.content).replace(/\n/g, '<br>')}</p>` : '');
   $('notes-editor').style.backgroundColor = page.backgroundColor || '#ffffff';
+  $('notes-editor').dataset.backgroundPattern = page.backgroundPattern || 'none';
   $('notes-page-background').value = page.backgroundColor || '#ffffff';
+  $('notes-page-pattern').value = page.backgroundPattern || 'none';
   const activeGroup = (notebook.sectionGroups || []).find(group => group.id === section.groupId);
   $('notes-location-label').textContent = activeGroup ? `${notebook.title} · ${activeGroup.title} · ${section.title}` : `${notebook.title} · ${section.title}`;
   const groupSelect = $('notes-move-section-group');
@@ -2669,9 +2671,9 @@ $('notes-page-background').addEventListener('change',()=>{
   try{window.BrightdeskNotesService.setPageBackground(notebook,page.id,$('notes-page-background').value,'local-owner');persist();renderNotesWorkspace();}
   catch(error){alert(error.message);renderNotesWorkspace();}
 });
-$('notes-page-background').addEventListener('change',()=>{
+$('notes-page-pattern').addEventListener('change',()=>{
   const page=activeNotesPage(),notebook=activeNotesNotebook();if(!page||!notebook)return;
-  try{window.BrightdeskNotesService.setPageBackground(notebook,page.id,$('notes-page-background').value,'local-owner');persist();renderNotesWorkspace();}
+  try{window.BrightdeskNotesService.setPageBackgroundPattern(notebook,page.id,$('notes-page-pattern').value,'local-owner');persist();renderNotesWorkspace();}
   catch(error){alert(error.message);renderNotesWorkspace();}
 });
 $('notes-page-reminder').addEventListener('change',async()=>{
