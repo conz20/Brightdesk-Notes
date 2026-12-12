@@ -54,10 +54,12 @@ These are configured build targets, not confirmation that a package has passed i
 - Insert interactive checklists whose completion state is saved with the page, plus simple tables.
 - Add comma-separated tags to pages and search page titles, content and tags.
 - Create nested subpages beneath the selected page.
-- Move a page and its entire subpage tree to another section.
-- Move sections between notebooks and reorder them within a notebook.
+- Move a page and its entire subpage tree to another section, or drag it onto another page to make it a subpage.
+- Move sections between notebooks and reorder them by dragging them onto another section or notebook.
+- Use the existing Move commands as an accessible alternative to dragging.
 - Rename notebooks, sections and pages.
 - Move complete notebooks and sections into Recently deleted, including empty containers and all their pages.
+- Drag pages, sections and notebooks targets in the navigation tree to organise content without a prompt.
 - Restore deleted notebooks, sections and pages with their original IDs and nested-page relationships, or permanently remove them.
 - Keep attachments while their pages are in Recently deleted; permanently deleting a container or page also removes its local attachments.
 - Link selected text directly to another page in the same local notebook workspace.
@@ -75,7 +77,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Export the selected page as Markdown or plain text.
 - Use the shared Brightdesk display-language and spelling tools where supported.
 
-**Current boundaries:** Advanced charts, native OneNote import, drag-and-drop notebook/section/page reordering, richer multi-level folder management and collaboration are not yet implemented. The diagram editor currently supports a bounded flowchart, pie and X/Y chart subset; full Mermaid syntax, sequence diagrams, advanced chart options and editable vector diagrams are not yet implemented. The equation editor supports a defined TeX subset rather than full LaTeX. Native OneNote `.one`, `.onepkg` and `.onetoc2` imports are not yet implemented; imported Markdown images and HTML image references are shown as placeholders rather than fetched from a network or copied from external paths. Drawing is currently a single-layer canvas saved as a PNG image; full vector ink editing, pressure curves and multi-layer drawing are not yet implemented. Embedded images accept PNG, JPEG, GIF and WebP only; each individual attachment is limited to 25 MB; `.bdesk` project backups include up to 25 MB total attachment data, while standalone Markdown/plain-text exports contain text only. Nested pages can be created, expanded and collapsed in an unlimited-depth page tree. Brightdesk Notes remains local-first and does not sync notebooks to a cloud service.
+**Current boundaries:** Advanced charts, native OneNote import, dragging entire notebooks, richer multi-level folder management and collaboration are not yet implemented. The diagram editor currently supports a bounded flowchart, pie and X/Y chart subset; full Mermaid syntax, sequence diagrams, advanced chart options and editable vector diagrams are not yet implemented. The equation editor supports a defined TeX subset rather than full LaTeX. Native OneNote `.one`, `.onepkg` and `.onetoc2` imports are not yet implemented; imported Markdown images and HTML image references are shown as placeholders rather than fetched from a network or copied from external paths. Drawing is currently a single-layer canvas saved as a PNG image; full vector ink editing, pressure curves and multi-layer drawing are not yet implemented. Embedded images accept PNG, JPEG, GIF and WebP only; each individual attachment is limited to 25 MB; `.bdesk` project backups include up to 25 MB total attachment data, while standalone Markdown/plain-text exports contain text only. Nested pages can be created, expanded and collapsed in an unlimited-depth page tree. Brightdesk Notes remains local-first and does not sync notebooks to a cloud service.
 
 ## Desktop installers
 
