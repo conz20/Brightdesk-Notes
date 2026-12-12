@@ -172,6 +172,14 @@
     "notes.previewImage": "Vista previa de imagen",
     "notes.hidePreview": "Ocultar vista previa",
     "notes.loadingPreview": "Cargando vista previa…",
-    "notes.previewFailed": "No se pudo mostrar la vista previa"
+    "notes.previewFailed": "No se pudo mostrar la vista previa",
+    "notes.eraser": "Borrador",
+    "notes.eraserActive": "Borrador activo",
+    "notes.drawHint": "Dibuja con el ratón, el dedo o un lápiz. Los trazos se guardan en esta página.",
+    "notes.eraserHint": "Toca un trazo para borrarlo entero. Vuelve a Dibujar para continuar.",
+    "notes.drawingCanvasLabel": "Área de dibujo. Dibuja con ratón, pantalla táctil o lápiz.",
+    "notes.eraserCanvasLabel": "Borrador de dibujo. Toca un trazo para eliminarlo.",
+    "notes.strokeErased": "Trazo borrado.",
+    "notes.noStrokeToErase": "No se encontró ningún trazo en ese punto."
   }
 }
