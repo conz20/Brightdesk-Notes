@@ -66,6 +66,7 @@ The current `main` branch baseline provides quick-note capture/editing, local sa
 - Move a page and its complete nested subpage tree between sections, optionally placing it under a destination page; access, cycle, depth and empty-section checks apply.
 - Reorder pages up or down within their own sibling group without separating their subpages.
 - Rich-text formatting commands, including bold, italic, underline, seven text sizes, selectable text colour and highlight colour, paragraph alignment, indent/outdent, headings, lists, quotes, tables, links, undo and redo.
+- Sanitised rich-format clipboard paste: supported headings, lists, tables, links, paragraph alignment, text size, colour and highlighting are retained from compatible HTML sources; active embedded content and unsupported attributes are removed before clipboard HTML is inserted. Plain-text paste remains available.
 - A per-page drawing surface that accepts mouse, touch and stylus pointer input and stores validated ink strokes, with undo-last-stroke, clear-ink, a whole-stroke tap eraser, and adjustable pen colour and thickness (1–20 px). The eraser selects the nearest stroke, preserves written content and respects page edit permissions.
 - Per-page local version history with up to 10 saved checkpoints and restore.
 - Per-page local file attachments with a 10 MB per-file limit, safe open/remove controls, attachment bytes included in Brightdesk project backups, and on-demand local previews for PNG, JPEG, GIF and WebP images after file-signature and SHA-256 verification.
