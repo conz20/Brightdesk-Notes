@@ -1559,6 +1559,7 @@ function renderToolbar() {
       addButton(links, 'Link', insertNotesLink);
       addButton(links, 'Page link', insertNotesPageLink);
       const note = group('note'); addButton(note, label('exportNote'), exportCurrent);
+      addButton(note, t('notes.printPage'), printNotesPage);
       addButton(note, label('clearNote'), () => { if (confirm('Clear this page?')) { $('notes-editor').innerHTML = ''; const page = activeNotesPage(); if (page) { page.content = ''; page.format = 'html'; } activeDoc().text = ''; persist(); } });
     } else if (tab === 'insert') {
       const insert = group('tools');
@@ -1662,6 +1663,16 @@ function insertNotesEquation() {
     rememberNotesSelection();
   } catch (error) {
     setStatus(error.message);
+  }
+}
+function printNotesPage() {
+  saveActiveNotesPage();
+  const body = document.body;
+  body.classList.add('printing-notes-page');
+  try {
+    window.print();
+  } finally {
+    body.classList.remove('printing-notes-page');
   }
 }
 function saveActiveNotesPage() {
