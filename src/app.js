@@ -1398,7 +1398,7 @@ function safeHtml(html) {
             child.getAttribute('role') === 'math' &&
             child.getAttribute('contenteditable') === 'false' &&
             equationLabel.trim().length > 0 && equationLabel.length <= 600 &&
-            !/[\\u0000-\\u001f\\u007f]/.test(equationLabel);
+            !Array.from(equationLabel).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127);
           if (isEquation) {
             if (!equationChildrenAreSafe) child.textContent = child.textContent || '';
             [...child.attributes].forEach(attr => child.removeAttribute(attr.name));
