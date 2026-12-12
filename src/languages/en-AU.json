@@ -193,6 +193,9 @@
     "notes.fontSize": "Text size",
     "notes.textColour": "Text colour",
     "notes.highlightColour": "Highlight colour",
-    "notes.formatSelectionRequired": "Select some text in your note first."
+    "notes.formatSelectionRequired": "Select some text in your note first.",
+    "common.indentation": "Indentation",
+    "common.indent": "Indent",
+    "common.outdent": "Outdent"
   }
 }
