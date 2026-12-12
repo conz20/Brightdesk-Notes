@@ -5,6 +5,7 @@ const ROLE_ORDER = Object.freeze({ viewer: 1, editor: 2, owner: 3 });
 const VALID_RESOURCE_TYPES = new Set(['notebook', 'section', 'page']);
 const MAX_TITLE_LENGTH = 200;
 const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+const PAGE_BACKGROUNDS = Object.freeze(['#ffffff', '#f6f8fb', '#fff8e8', '#edf6ff', '#eef8f0', '#f7f0ff']);
 
 function utf8ByteLength(value) {
   const text = String(value ?? '');
@@ -43,6 +44,7 @@ function createPageRecord(input, order, options) {
     parentPageId: input.parentPageId || null,
     tags: Array.isArray(input.tags) ? input.tags : [],
     reminderAt: input.reminderAt || null,
+    backgroundColor: input.backgroundColor || PAGE_BACKGROUNDS[0],
     inkStrokes: Array.isArray(input.inkStrokes) ? input.inkStrokes : [],
     attachments: Array.isArray(input.attachments) ? input.attachments : [],
     versions: Array.isArray(input.versions) ? input.versions : [],
@@ -161,6 +163,9 @@ function validateNotesDocument(document) {
         validateTitle(page.title, 'Page title');
         if (typeof page.content !== 'string' || page.content.length > 10 * 1024 * 1024) throw new Error('The page content is invalid or exceeds the 10 MB limit.');
         if (!['text', 'html'].includes(page.format)) throw new Error('The page has an unsupported content format.');
+        if (page.backgroundColor !== undefined && page.backgroundColor !== null && !PAGE_BACKGROUNDS.includes(String(page.backgroundColor).toLowerCase())) {
+          throw new Error('The page contains an unsupported page background colour.');
+        }
         if (page.reminderAt !== undefined && page.reminderAt !== null) {
           if (typeof page.reminderAt !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(page.reminderAt) ||
               !Number.isFinite(Date.parse(page.reminderAt)) || new Date(page.reminderAt).toISOString() !== page.reminderAt) {
@@ -656,6 +661,20 @@ function clearInkStrokes(notebook, pageId, actorId) {
   return removed;
 }
 
+function setPageBackground(notebook, pageId, color, actorId, options = {}) {
+  if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) throw new Error('You do not have permission to change this page background.');
+  const selected = String(color || '').toLowerCase();
+  if (!PAGE_BACKGROUNDS.includes(selected)) throw new Error('Choose a supported page background colour.');
+  const location = findPageLocation(notebook, pageId);
+  if (!location) throw new Error('The target page could not be found.');
+  location.page.backgroundColor = selected;
+  const timestamp = readOptions(options).now();
+  location.page.updatedAt = timestamp;
+  location.section.updatedAt = timestamp;
+  notebook.updatedAt = timestamp;
+  return selected;
+}
+
 function setPageReminder(notebook, pageId, reminderAt, actorId, options = {}) {
   if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) throw new Error('You do not have permission to change this page reminder.');
   if (reminderAt !== null && (typeof reminderAt !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(reminderAt) || !Number.isFinite(Date.parse(reminderAt)) || new Date(reminderAt).toISOString() !== reminderAt)) throw new Error('The page reminder date and time are invalid.');
@@ -886,6 +905,8 @@ const NotesServiceApi = {
   clearInkStrokes,
   setPageTags,
   setPageReminder,
+  setPageBackground,
+  PAGE_BACKGROUNDS,
   setNotebookColor,
   setSectionColor,
   renameSection,
