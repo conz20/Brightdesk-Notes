@@ -168,6 +168,10 @@
     "common.updateInstallStarting": "Démarrage de l’installation…",
     "common.updateActionFailed": "L’action de mise à jour n’a pas pu aboutir.",
     "notes.navigationCollapse": "Réduire la navigation du produit",
-    "notes.navigationExpand": "Développer la navigation du produit"
+    "notes.navigationExpand": "Développer la navigation du produit",
+    "notes.previewImage": "Aperçu de l’image",
+    "notes.hidePreview": "Masquer l’aperçu",
+    "notes.loadingPreview": "Chargement de l’aperçu…",
+    "notes.previewFailed": "Impossible d’afficher l’aperçu"
   }
 }
