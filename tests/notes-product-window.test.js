@@ -6,6 +6,7 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
+const { BASE_TRANSLATION_KEYS } = require('../src/language-service');
 
 const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'src', 'index.html'), 'utf8');
@@ -119,6 +120,11 @@ test('Notes overrides the shared generic note wrapper selector without changing 
   assert.match(notesWindowCss, /html\.is-product-window\s+\.notes-notebook-workspace\s*\{/);
   assert.match(notesWindowCss, /min-height:\s*0/);
   assert.match(notesWindowCss, /flex:\s*1\s+1\s+auto/);
+});
+
+test('navigation accessibility labels are part of the validated translation contract', () => {
+  assert.ok(BASE_TRANSLATION_KEYS.includes('notes.navigationCollapse'));
+  assert.ok(BASE_TRANSLATION_KEYS.includes('notes.navigationExpand'));
 });
 
 test('navigation labels exist in every bundled Notes interface language', () => {
