@@ -111,6 +111,9 @@ test('exports local attachments into a project backup and restores their binary 
   const extra = file('other.pdf', 'application/pdf', 'other file');
   await assets.addAttachment('page-87654321', extra);
   assert.equal((await assets.listPageAttachments('page-87654321')).length, 1);
+  assert.equal(await assets.pruneUnreferenced([metadata.id]), 1);
+  assert.equal((await assets.listPageAttachments('page-87654321')).length, 0);
+  assert.equal((await assets.listPageAttachments('page-12345678')).length, 1);
 
   assert.equal(await assets.deletePageAttachments('page-12345678'), 1);
   assert.equal((await assets.listPageAttachments('page-12345678')).length, 0);
