@@ -702,6 +702,7 @@ async function importNotesJoplinArchive(event) {
   let workspaceCommitted = false;
   let skippedAttachments = 0;
   try {
+    if (!/\.jex$/i.test(file.name)) throw new Error('Choose a Joplin .jex archive file.');
     if (!window.BrightdeskJoplinImport?.parseJoplinArchive) {
       throw new Error('The Joplin import tool is not available in this Brightdesk build.');
     }
