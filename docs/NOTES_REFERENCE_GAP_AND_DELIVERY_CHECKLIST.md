@@ -84,7 +84,9 @@ This checklist extends the Notes master issue (#61). It records the requirements
 - [ ] Keep the same product capabilities and visual language on Windows, macOS and Linux; adapt only genuine operating-system conventions.
 - [ ] Verify keyboard navigation, shortcuts, focus, screen readers, high contrast, zoom, reduced motion, touch and stylus input.
 - [ ] Complete and verify expected note-taking tools where missing: rich text, headings, lists, checklists, tables, links, tags, search, page history, pictures, file attachments, drawing/ink and safe erase/undo.
-- [ ] Review page templates, page backgrounds/colours, equation support, spell-check/proofing, local dictation and native print/send-to workflows as useful additions; add only where they fit the Brightdesk offline/privacy rules.
+- [x] Add built-in offline page templates and six fixed, locally saved page background presets (tracked in sections 27 and 28).
+- [x] Add basic offline equation insertion using linear notation, with superscript/subscript support, safe storage and accessible labels (tracked in section 29). This is not a full visual formula editor or symbolic calculator.
+- [ ] Review advanced spell-check/proofing, local dictation and native print/send-to workflows; add only where they fit the Brightdesk offline/privacy rules.
 - [x] Add sanitised rich-format clipboard paste for compatible HTML sources, preserving supported headings, lists, tables, links, text appearance and paragraph alignment; remove active embedded content and unsupported attributes before insertion. Plain-text paste remains available. (12 December 2026; regression checks added, full execution and desktop acceptance pending.)
 - [ ] Extend paste coverage for additional real-world Word/OneNote/browser clipboard samples, including embedded image handling and unsupported-content reporting.
 - [ ] Keep native printing available through supported desktop print workflows. Do not add a PDF-conversion product or external document-conversion service.
@@ -199,3 +201,19 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [x] Add service/UI regression tests and translations in English (Australia), French, German and Spanish.
 - [ ] Run the committed service/UI tests and full npm test suite on the exact PR head.
 - [ ] Verify page background contrast, screen-reader naming and responsive layout on Windows, macOS and Linux.
+
+
+## 29. Basic offline equation insertion (12 December 2026)
+
+- [x] Add a Notes Insert-ribbon command that asks for a linear mathematical expression and inserts it at the current editor selection.
+- [x] Support inline powers with `^` and subscripts with `_`; support braced groups such as `x^{n+1}` and `x_{i+1}`.
+- [x] Limit formulas to 500 characters and reject empty, multiline, incomplete or malformed script notation.
+- [x] Escape visible formula text and accessible labels; do not interpret formula input as HTML.
+- [x] Store equations as ordinary local page markup with a non-editable atomic formula span and an accessible math role/label.
+- [x] Preserve only the exact equation class/role/label/non-editable attributes through Notes HTML sanitisation; flatten unexpected nested active/unsupported markup.
+- [x] Load the formatter locally before the Notes renderer; add no external script, network request or package dependency.
+- [x] Add unit and UI regression tests and translated command/prompt/accessible labels in en-AU, fr-FR, de-DE and es-ES.
+- [x] Update the product README and this delivery checklist.
+- [ ] Execute the equation unit test, Notes UI integration test and full `npm test` suite on the exact PR head.
+- [ ] Verify equation insertion, save/reopen, copy/paste, keyboard use, screen-reader announcements and zoom in native Windows, macOS and Linux desktop builds.
+- [ ] Evaluate a full visual equation editor, fractions, matrices, calculus layouts, and equation editing as separate future work; this basic inserter does not provide them.
