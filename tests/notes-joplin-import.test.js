@@ -118,3 +118,20 @@ test('rejects excessive archives and resource sizes before import planning', () 
   const large = Buffer.alloc(60 * 1024 * 1024);
   assert.throws(() => parseJoplinArchive(large, 'large.jex'), /50 MB archive limit|archive size/i);
 });
+
+test('reports missing and unsupported resources in the import summary', () => {
+  const notebookId = '7'.repeat(32);
+  const noteId = '8'.repeat(32);
+  const unsupportedId = '9'.repeat(32);
+  const missingId = 'a'.repeat(32);
+  const archive = makeTar([
+    item(notebookId, 2, 'Notebook'),
+    item(noteId, 1, 'Page', `![Missing](:/${missingId}) ![Unsupported](:/${unsupportedId})`, { parent_id: notebookId }),
+    item(unsupportedId, 4, 'blocked.exe', '', { filename: 'blocked.exe', file_extension: 'exe' }),
+    { name: `resources/${unsupportedId}.exe`, data: Buffer.from('not executable content') }
+  ]);
+  const result = parseJoplinArchive(archive, 'warnings.jex');
+  assert.equal(result.counts.attachments, 0);
+  assert.equal(result.counts.warnings.missingResources, 1);
+  assert.equal(result.counts.warnings.unsupportedResources, 1);
+});
