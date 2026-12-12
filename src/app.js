@@ -673,6 +673,160 @@ function createNotesNotebook() {
     persist(); renderNotesWorkspace();
   } catch (error) { setStatus(error.message); }
 }
+function uniqueImportedNotebookTitle(title, usedTitles) {
+  const base = String(title || 'Imported notebook').trim().slice(0, 200) || 'Imported notebook';
+  let candidate = base, suffix = 2;
+  while (usedTitles.has(candidate.toLocaleLowerCase())) {
+    const tail = ` (${suffix++})`;
+    candidate = base.slice(0, 200 - tail.length).trimEnd() + tail;
+  }
+  usedTitles.add(candidate.toLocaleLowerCase());
+  return candidate;
+}
+
+function setImportedPageContent(page, importedPage) {
+  page.title = importedPage.title;
+  page.content = safeHtml(importedPage.content);
+  page.format = 'html';
+  page.tags = Array.isArray(importedPage.tags) ? importedPage.tags.slice(0, 20) : [];
+  page.updatedAt = new Date().toISOString();
+}
+
+async function importNotesJoplinArchive(event) {
+  const input = event?.target || $('notes-joplin-file');
+  const file = input.files?.[0];
+  if (!file) return;
+  const button = $('notes-import-joplin');
+  const importedAttachmentMetadata = [];
+  let skippedAttachments = 0;
+  try {
+    if (!window.BrightdeskJoplinImport?.parseJoplinArchive) {
+      throw new Error('The Joplin import tool is not available in this Brightdesk build.');
+    }
+    if (file.size > window.BrightdeskJoplinImport.MAX_ARCHIVE_BYTES) {
+      throw new Error('The Joplin archive exceeds the 50 MB import limit.');
+    }
+    button.disabled = true;
+    setStatus('Reading and checking the Joplin archive…');
+    const parsed = window.BrightdeskJoplinImport.parseJoplinArchive(await file.arrayBuffer(), file.name);
+    const summary = parsed.counts;
+    const notebookPreview = parsed.notebooks.slice(0, 5).map(item => `• ${item.title}`).join('\n');
+    const extraNotebooks = parsed.notebooks.length > 5 ? `\n• and ${parsed.notebooks.length - 5} more` : '';
+    const attachmentSize = summary.attachmentBytes ? ` ${(summary.attachmentBytes / (1024 * 1024)).toFixed(1)} MB of attachments` : '';
+    const approved = confirm(
+      `Joplin import preview\n\nFile: ${file.name}\nNotebooks: ${summary.notebooks}\nSections: ${summary.sections}\nPages: ${summary.pages}\nAttachments: ${summary.attachments}${attachmentSize}\n\n${notebookPreview}${extraNotebooks}\n\nThe original .jex file will not be changed. Imported notes and attachments will be stored locally on this device. Nothing will be uploaded or shared online.\n\nImport these notebooks?`
+    );
+    if (!approved) {
+      setStatus('Joplin import cancelled. Nothing was added.');
+      return;
+    }
+
+    const existingWorkspace = getNotesWorkspace();
+    if (existingWorkspace.notebooks.length + summary.notebooks > 200) {
+      throw new Error('This import would exceed the 200-notebook limit. Remove or export notebooks before importing this archive.');
+    }
+    const stagedWorkspace = clone(existingWorkspace);
+    const usedTitles = new Set(stagedWorkspace.notebooks.map(item => item.title.toLocaleLowerCase()));
+    let firstImportedSelection = null;
+
+    for (let notebookIndex = 0; notebookIndex < parsed.notebooks.length; notebookIndex += 1) {
+      const importRecord = parsed.notebooks[notebookIndex];
+      setStatus(`Importing notebook ${notebookIndex + 1} of ${parsed.notebooks.length}: ${importRecord.title}`);
+      const firstSection = importRecord.sections[0];
+      const firstPage = firstSection?.pages[0];
+      if (!firstSection || !firstPage) continue;
+
+      const title = uniqueImportedNotebookTitle(importRecord.title, usedTitles);
+      const created = window.BrightdeskNotesService.createNotesWorkspace({
+        ownerId: 'local-owner',
+        notebookTitle: title,
+        sectionTitle: firstSection.title,
+        pageTitle: firstPage.title
+      });
+      const notebook = created.notebooks[0];
+      const groupIds = new Map();
+
+      const groupIdFor = groupTitle => {
+        if (!groupTitle) return null;
+        const key = String(groupTitle).toLocaleLowerCase();
+        if (!groupIds.has(key)) {
+          const group = window.BrightdeskNotesService.createSectionGroup(notebook, { title: groupTitle });
+          groupIds.set(key, group.id);
+        }
+        return groupIds.get(key);
+      };
+
+      for (let sectionIndex = 0; sectionIndex < importRecord.sections.length; sectionIndex += 1) {
+        const sectionRecord = importRecord.sections[sectionIndex];
+        const groupId = groupIdFor(sectionRecord.groupTitle);
+        let section;
+        if (sectionIndex === 0) {
+          section = notebook.sections[0];
+          section.title = sectionRecord.title;
+          section.groupId = groupId;
+        } else {
+          section = window.BrightdeskNotesService.createSection(notebook, {
+            title: sectionRecord.title,
+            groupId
+          });
+        }
+
+        for (let pageIndex = 0; pageIndex < sectionRecord.pages.length; pageIndex += 1) {
+          const importedPage = sectionRecord.pages[pageIndex];
+          const page = sectionIndex === 0 && pageIndex === 0
+            ? section.pages[0]
+            : window.BrightdeskNotesService.createPage(notebook, section.id, { title: importedPage.title });
+          setImportedPageContent(page, importedPage);
+
+          for (const resource of importedPage.resources || []) {
+            try {
+              const metadata = await window.brightdesk.importNoteAttachment(resource.fileName, resource.data);
+              page.attachments.push(metadata);
+              importedAttachmentMetadata.push(metadata);
+            } catch (error) {
+              skippedAttachments += 1;
+              console.warn('A Joplin attachment could not be imported.', error);
+            }
+          }
+
+          if (!firstImportedSelection) {
+            firstImportedSelection = {
+              notebookId: notebook.id,
+              sectionId: section.id,
+              pageId: page.id
+            };
+          }
+        }
+      }
+
+      stagedWorkspace.notebooks.push(notebook);
+    }
+
+    if (!firstImportedSelection) throw new Error('The Joplin archive did not contain any importable notebook pages.');
+    window.BrightdeskNotesService.validateNotesDocument(stagedWorkspace);
+    stagedWorkspace.activeNotebookId = firstImportedSelection.notebookId;
+    stagedWorkspace.activeSectionId = firstImportedSelection.sectionId;
+    stagedWorkspace.activePageId = firstImportedSelection.pageId;
+    state.docs.notes = stagedWorkspace;
+    state.docs.notes.title = stagedWorkspace.notebooks.find(item => item.id === firstImportedSelection.notebookId)?.title || 'Imported notebook';
+    state.docs.notes.text = '';
+    state.notesSectionGroupId = null;
+    persist();
+    renderNotesWorkspace();
+    const skippedMessage = skippedAttachments ? ` ${skippedAttachments} attachment(s) could not be added.` : '';
+    setStatus(`Imported ${summary.notebooks} notebook(s), ${summary.sections} section(s) and ${summary.pages} page(s). ${importedAttachmentMetadata.length} attachment(s) saved locally.${skippedMessage}`);
+  } catch (error) {
+    for (const metadata of importedAttachmentMetadata) {
+      try { await window.brightdesk.removeNoteAttachment(metadata); } catch {}
+    }
+    setStatus(`Joplin import failed: ${error.message || 'Unknown error.'}`);
+    alert(error.message || 'The Joplin archive could not be imported.');
+  } finally {
+    button.disabled = false;
+    input.value = '';
+  }
+}
+
 function createNotesSectionGroup() {
   const notebook = activeNotesNotebook();
   if (!notebook) return;
@@ -2086,6 +2240,8 @@ $('notes-move-page').addEventListener('click',moveNotesPage);
 $('notes-move-page-up').addEventListener('click',()=>reorderNotesPage(-1));
 $('notes-move-page-down').addEventListener('click',()=>reorderNotesPage(1));
 $('notes-attach-file').addEventListener('click',attachNotesFile);
+$('notes-import-joplin').addEventListener('click', () => $('notes-joplin-file').click());
+$('notes-joplin-file').addEventListener('change', importNotesJoplinArchive);
 $('notes-save-version').addEventListener('click',saveNotesVersion);
 $('notes-manage-access').addEventListener('click',()=>{state.notesAccessOpen=!state.notesAccessOpen;renderNotesWorkspace();});
 $('notes-rename-section').addEventListener('click',renameNotesSection);
