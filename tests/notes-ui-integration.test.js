@@ -414,9 +414,10 @@ test('Notes exposes paragraph alignment and indent controls with safe alignment 
     assert.ok(app.includes(`formatNotesParagraph('${command}')`), `missing paragraph command: ${command}`);
   }
   assert.match(app, /function safeNotesBlockStyle\(/);
+  assert.match(app, /safeNotesBlockStyle/);
   assert.match(app, /text-align/);
   assert.match(app, /notes-paragraph-style/);
-  for (const key of ['common.indent', 'common.outdent']) {
+  for (const key of ['common.indentation', 'common.indent', 'common.outdent']) {
     assert.ok(languageService.includes(key), `missing translation contract key: ${key}`);
   }
 });
