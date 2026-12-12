@@ -160,6 +160,15 @@
     objectUrls.clear();
   }
 
+  async function deletePageAttachments(pageId) {
+    const records = await listPageAttachments(pageId);
+    let deleted = 0;
+    for (const record of records) {
+      if (await deleteAttachment(record.id, pageId)) deleted += 1;
+    }
+    return deleted;
+  }
+
   async function deleteAttachment(id, pageId) {
     const record = await getAttachment(id);
     if (!record || (pageId && record.pageId !== pageId)) return false;
@@ -180,6 +189,6 @@
   return {
     MAX_ATTACHMENT_BYTES, MAX_IMAGE_BYTES, detectImageMime, cleanAttachmentName,
     validateAttachmentFile, addAttachment, getAttachment, listPageAttachments,
-    getObjectUrl, hydrate, revokeObjectUrls, deleteAttachment
+    getObjectUrl, hydrate, revokeObjectUrls, deleteAttachment, deletePageAttachments
   };
 });
