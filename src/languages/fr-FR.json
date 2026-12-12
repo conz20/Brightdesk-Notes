@@ -219,6 +219,8 @@
     "notes.printPage": "Imprimer la page",
     "notes.spellCheckOn": "La vérification orthographique est activée.",
     "notes.spellCheckOff": "La vérification orthographique est désactivée.",
-    "notes.checkWithDictionary": "Vérifier avec le dictionnaire"
+    "notes.checkWithDictionary": "Vérifier avec le dictionnaire",
+    "notes.previewText": "Aperçu du texte",
+    "notes.previewTextTruncated": "L’aperçu est limité à 20 000 caractères. Ouvrez la pièce jointe pour lire le fichier complet."
   }
 }
