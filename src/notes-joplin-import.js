@@ -211,6 +211,23 @@ function inferResourceName(meta,path) {
   const base=cleanTitle(raw.replace(/\.[^.]*$/,'').trim(),'Joplin attachment').replace(/[. ]+$/g,'');
   return {fileName:base+(extension?'.'+extension:''),extension};
 }
+function hasRasterImageSignature(data, extension) {
+  if (extension === 'png') {
+    return data.length >= 8 && data[0] === 0x89 && data[1] === 0x50 && data[2] === 0x4e && data[3] === 0x47 &&
+      data[4] === 0x0d && data[5] === 0x0a && data[6] === 0x1a && data[7] === 0x0a;
+  }
+  if (extension === 'jpg' || extension === 'jpeg') return data.length >= 3 && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff;
+  if (extension === 'gif') {
+    const signature = String.fromCharCode(...data.subarray(0, 6));
+    return data.length >= 6 && (signature === 'GIF87a' || signature === 'GIF89a');
+  }
+  if (extension === 'webp') {
+    return data.length >= 12 && String.fromCharCode(...data.subarray(0, 4)) === 'RIFF' &&
+      String.fromCharCode(...data.subarray(8, 12)) === 'WEBP';
+  }
+  return true;
+}
+
 function parseJoplinArchive(input,archiveName='Joplin import') {
   const entries=readTarEntries(input),items=new Map(),resourceBytes=new Map(),resourcePaths=new Map();
   for(const entry of entries){
@@ -252,7 +269,7 @@ function parseJoplinArchive(input,archiveName='Joplin import') {
     const meta=resourceMeta.get(id),data=resourceBytes.get(id),path=resourcePaths.get(id);
     if(!meta||!data||!path){missingResources.add(id);return null;}
     const named=inferResourceName(meta,path);
-    if(!SUPPORTED_RESOURCE_EXTENSIONS.has(named.extension)||data.length>MAX_RESOURCE_BYTES){unsupportedResources.add(id);return null;}
+    if(!SUPPORTED_RESOURCE_EXTENSIONS.has(named.extension)||data.length>MAX_RESOURCE_BYTES||!hasRasterImageSignature(data,named.extension)){unsupportedResources.add(id);return null;}
     return {id,fileName:named.fileName,extension:named.extension,mimeType:RESOURCE_MIME_TYPES[named.extension]||'application/octet-stream',sizeBytes:data.length,data};
   };
   const convertNote=note=>{
@@ -260,7 +277,9 @@ function parseJoplinArchive(input,archiveName='Joplin import') {
     while((match=pattern.exec(note.body)))ids.add(match[1].toLowerCase());
     const resources=[...ids].map(resourceFor).filter(Boolean);
     if(resources.length>20)throw new Error('A Joplin note refers to more than 20 attachments.');
-    return {title:note.title,content:renderMarkdown(note.body),tags:note.tags.slice(0,20),resources};
+    const content=renderMarkdown(note.body);
+    if(content.length>10*1024*1024)throw new Error('The imported page "'+note.title+'" exceeds Brightdesk’s 10 MB page-content limit after formatting.');
+    return {title:note.title,content,tags:note.tags.slice(0,20),resources};
   };
   const imported=[],usedTitles=new Set();
   const archiveTitle=cleanTitle(String(archiveName||'').replace(/\.jex$/i,'').split(/[\\/]/).pop(),'Joplin import');
