@@ -94,8 +94,9 @@ This checklist extends the Notes master issue (#61). It records the requirements
 - [ ] Investigate an import-only OneNote path for `.one` section files and `.onetoc2` notebook indexes, including page hierarchy, text, tables, images, ink/handwriting, equations and attachments where the format supports them.
 - [ ] Assess `.onepkg` package import and report unsupported content rather than silently dropping it.
 - [ ] Review `onenote.rs` as a read-only parser reference. Its repository declares MPL-2.0; do not copy or add it as a dependency until licence compatibility and attribution obligations have been reviewed. A OneNote writer is not part of this requirement.
-- [ ] Add a safe Joplin `.jex` archive importer, preserving notebooks/folders, pages, tags, tasks, images and resources where available.
-- [ ] Provide import preview/dry-run, progress, cancellation, validation reports and a clear list of skipped or unsupported items.
+- [x] Add a safe offline Joplin `.jex` archive importer with tar checksum/path validation, notebook and section-group mapping, note Markdown, tags/to-do metadata, and referenced supported attachments stored locally. The original archive remains unchanged. (Implementation and regression coverage added; full test execution/native desktop acceptance pending.)
+- [x] Provide a no-write import preview/confirmation, archive validation, per-notebook progress status, pre-import cancellation and warnings for missing/unsupported resources or attachments that fail local storage. (Full test execution pending.)
+- [ ] Add mid-import cancellation and detailed per-item error reporting for very large or partially damaged archives.
 - [ ] Preserve the original source archive and never overwrite existing notebooks without explicit confirmation.
 - [ ] Add regression fixtures for malformed archives, path traversal, oversized files, missing resources, duplicate IDs, corrupt data and interrupted imports.
 - [ ] Keep Brightdesk project backup/restore and attachment integrity checks working across schema upgrades.
