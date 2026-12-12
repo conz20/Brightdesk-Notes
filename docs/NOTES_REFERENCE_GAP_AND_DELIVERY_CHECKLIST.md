@@ -188,3 +188,14 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Run the template tests and full npm test suite on the exact PR head.
 - [ ] Verify template picker accessibility and layout at supported desktop window sizes.
 - [ ] Review page background/colour templates separately; no backgrounds are included in this change.
+
+
+## 28. Safe page background presets (12 December 2026)
+
+- [x] Save one page background colour with each page; default new and legacy pages to white.
+- [x] Offer six fixed Brightdesk background presets and apply the selected colour to the page editing canvas.
+- [x] Validate the palette in the Notes service and reject arbitrary CSS values in imported or updated notebook data.
+- [x] Enforce page edit permission before changing a page background.
+- [x] Add service/UI regression tests and translations in English (Australia), French, German and Spanish.
+- [ ] Run the committed service/UI tests and full npm test suite on the exact PR head.
+- [ ] Verify page background contrast, screen-reader naming and responsive layout on Windows, macOS and Linux.
