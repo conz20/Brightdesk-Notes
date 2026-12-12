@@ -54,6 +54,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Insert checklists and simple tables into a page.
 - Add comma-separated tags to pages and search page titles, content and tags.
 - Create nested subpages beneath the selected page.
+- Link selected text directly to another page in the same local notebook workspace.
 - Save page content and tags automatically on this device.
 - Export the selected page as Markdown or plain text.
 - Use the shared Brightdesk display-language and spelling tools where supported.
