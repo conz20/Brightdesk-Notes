@@ -391,7 +391,9 @@ test('Notes exposes accessible font size, text colour and highlight tools with s
   assert.match(app, /notes-highlight-colour/);
   assert.match(app, /font-size/);
   assert.match(app, /background-color/);
-  assert.match(app, /text-decoration/);
+  assert.match(app, /safeNotesSpanStyle/);
+  assert.match(app, /safeNotesInlineColour/);
+  assert.match(app, /safeNotesFontSize/);
   assert.match(app, /notes-editor'\)\.addEventListener\('keyup'/);
   assert.match(app, /notes-editor'\)\.addEventListener\('mouseup'/);
   assert.match(app, /notes-editor'\)\.addEventListener\('touchend'/);
