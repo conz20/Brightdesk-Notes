@@ -686,6 +686,8 @@ test('Notes prints only the saved current page through the native system print d
   assert.match(css, /body\.printing-notes-page \.notes-attachments-panel/);
   assert.match(css, /body\.printing-notes-page \.notes-page-actions/);
   assert.ok(languageService.BASE_TRANSLATION_KEYS.includes('notes.printPage'));
+  assert.match(css, /body\\.printing-notes-page #notes-wrap/);
+  assert.match(css, /body\\.printing-notes-page #notes-location-label/);
 
   for (const language of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
     const pack = JSON.parse(read(`src/languages/${language}.json`));
