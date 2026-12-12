@@ -715,6 +715,10 @@ async function importNotesJoplinArchive(event) {
     const notebookPreview = parsed.notebooks.slice(0, 5).map(item => `• ${item.title}`).join('\n');
     const extraNotebooks = parsed.notebooks.length > 5 ? `\n• and ${parsed.notebooks.length - 5} more` : '';
     const attachmentSize = summary.attachmentBytes ? ` ${(summary.attachmentBytes / (1024 * 1024)).toFixed(1)} MB of attachments` : '';
+    const resourceWarnings = [];
+    if (summary.warnings?.missingResources) resourceWarnings.push(`${summary.warnings.missingResources} referenced resource(s) were missing from the archive`);
+    if (summary.warnings?.unsupportedResources) resourceWarnings.push(`${summary.warnings.unsupportedResources} resource(s) use unsupported file types`);
+    const warningPreview = resourceWarnings.length ? `\n\nImport warnings:\n• ${resourceWarnings.join('\n• ')}` : '';
     const approved = confirm(
       `Joplin import preview\n\nFile: ${file.name}\nNotebooks: ${summary.notebooks}\nSections: ${summary.sections}\nPages: ${summary.pages}\nAttachments: ${summary.attachments}${attachmentSize}\n\n${notebookPreview}${extraNotebooks}\n\nThe original .jex file will not be changed. Imported notes and attachments will be stored locally on this device. Nothing will be uploaded or shared online.\n\nImport these notebooks?`
     );
@@ -817,8 +821,9 @@ async function importNotesJoplinArchive(event) {
     state.notesSectionGroupId = null;
     persist();
     renderNotesWorkspace();
-    const skippedMessage = skippedAttachments ? ` ${skippedAttachments} attachment(s) could not be added.` : '';
-    setStatus(`Imported ${summary.notebooks} notebook(s), ${summary.sections} section(s) and ${summary.pages} page(s). ${importedAttachmentMetadata.length} attachment(s) saved locally.${skippedMessage}`);
+    const skippedMessage = skippedAttachments ? ` ${skippedAttachments} attachment(s) could not be added to local storage.` : '';
+    const warningMessage = resourceWarnings.length ? ` Import warnings: ${resourceWarnings.join('; ')}.` : '';
+    setStatus(`Imported ${summary.notebooks} notebook(s), ${summary.sections} section(s) and ${summary.pages} page(s). ${importedAttachmentMetadata.length} attachment(s) saved locally.${skippedMessage}${warningMessage}`);
   } catch (error) {
     if (workspaceCommitted && originalNotes) {
       state.docs.notes = originalNotes;
