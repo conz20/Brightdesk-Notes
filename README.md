@@ -70,6 +70,7 @@ The current `main` branch baseline provides quick-note capture/editing, local sa
 - A per-page drawing surface that accepts mouse, touch and stylus pointer input and stores validated ink strokes, with undo-last-stroke, clear-ink, a whole-stroke tap eraser, and adjustable pen colour and thickness (1–20 px). The eraser selects the nearest stroke, preserves written content and respects page edit permissions.
 - Per-page local version history with up to 10 saved checkpoints and restore.
 - Per-page local file attachments with a 10 MB per-file limit, safe open/remove controls, attachment bytes included in Brightdesk project backups, and on-demand local previews for PNG, JPEG, GIF and WebP images after file-signature and SHA-256 verification.
+- Import Joplin `.jex` archives offline after a preview and confirmation. The importer validates the tar structure, maps notebooks/folders into Brightdesk notebooks and section groups, brings across Markdown note content, tags and to-do state, and imports referenced supported attachments into the trusted local file store. Missing or unsupported resources are reported; the original archive is never changed.
 - Search across notebook names, section names, page titles, page tags and page contents.
 - Internal page links and backlinks showing which other pages link to the current page.
 - Add and edit page tags with duplicate and length limits.
