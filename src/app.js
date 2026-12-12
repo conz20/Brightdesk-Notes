@@ -322,21 +322,36 @@ function insertNoteDiagram() {
   const savedRange = selection && selection.rangeCount && editor.contains(selection.anchorNode)
     ? selection.getRangeAt(0).cloneRange() : null;
   const dialog = document.createElement('dialog'); dialog.className = 'notes-diagram-dialog';
-  const heading = document.createElement('h2'); heading.textContent = 'Create a flowchart';
-  const hint = document.createElement('p'); hint.textContent = 'Use the simple flowchart format shown below. Everything is rendered on this device.';
+  const heading = document.createElement('h2'); heading.textContent = 'Create a diagram or chart';
+  const hint = document.createElement('p'); hint.textContent = 'Choose a sample or write supported Mermaid-style flowchart, pie chart or X/Y chart text. Everything is rendered on this device.';
+  const examples = {
+    flowchart: 'flowchart TD\nA[Start] --> B[Gather ideas]\nB --> C{Ready?}\nC -->|Yes| D[Done]\nC -->|No| E[Revise]\nE --> B',
+    pie: 'pie showData\ntitle "Device share"\n"Desktop" : 55\n"Mobile" : 35\n"Tablet" : 10',
+    bar: 'xychart-beta\ntitle "Monthly totals"\nx-axis "Month" [Jan, Feb, Mar, Apr]\ny-axis "Items" 0 --> 100\nbar [18, 34, 58, 82]',
+    line: 'xychart-beta\ntitle "Weekly progress"\nx-axis [Mon, Tue, Wed, Thu, Fri]\ny-axis "Progress" 0 --> 100\nline [12, 25, 40, 68, 90]'
+  };
+  const exampleRow = document.createElement('label'); exampleRow.className = 'notes-diagram-example';
+  exampleRow.append(document.createTextNode('Example '));
+  const examplePicker = document.createElement('select'); examplePicker.setAttribute('aria-label', 'Diagram or chart example');
+  [['flowchart','Flowchart'],['pie','Pie chart'],['bar','Bar chart'],['line','Line chart']].forEach(([value,label]) => {
+    const option = document.createElement('option'); option.value = value; option.textContent = label; examplePicker.append(option);
+  });
+  exampleRow.append(examplePicker);
   const source = document.createElement('textarea'); source.className = 'notes-diagram-source';
-  source.setAttribute('aria-label', 'Flowchart source'); source.spellcheck = false;
-  source.value = 'flowchart TD\nA[Start] --> B[Gather ideas]\nB --> C{Ready?}\nC -->|Yes| D[Done]\nC -->|No| E[Revise]\nE --> B';
+  source.setAttribute('aria-label', 'Diagram or chart source'); source.spellcheck = false;
+  source.value = examples.flowchart;
   const previewHeading = document.createElement('h3'); previewHeading.textContent = 'Preview';
   const preview = document.createElement('div'); preview.className = 'notes-diagram-preview';
   const previewImage = document.createElement('img'); previewImage.alt = 'Flowchart preview';
   preview.append(previewImage);
   const tools = document.createElement('div'); tools.className = 'notes-diagram-actions';
   const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'secondary'; cancel.textContent = 'Cancel';
-  const draw = document.createElement('button'); draw.type = 'button'; draw.className = 'secondary'; draw.textContent = 'Preview diagram';
-  const insert = document.createElement('button'); insert.type = 'button'; insert.className = 'primary'; insert.textContent = 'Insert diagram'; insert.disabled = true;
+  const draw = document.createElement('button'); draw.type = 'button'; draw.className = 'secondary'; draw.textContent = 'Preview';
+  const insert = document.createElement('button'); insert.type = 'button'; insert.className = 'primary'; insert.textContent = 'Insert';
+  insert.disabled = true;
   tools.append(cancel, draw, insert);
-  dialog.append(heading, hint, source, previewHeading, preview, tools);
+  examplePicker.addEventListener('change', () => { source.value = examples[examplePicker.value]; setPreview(); });
+  dialog.append(heading, hint, exampleRow, source, previewHeading, preview, tools);
   document.body.append(dialog);
   let renderedSvg = '', previewUrl = '';
   const setPreview = () => {
@@ -345,10 +360,10 @@ function insertNoteDiagram() {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
       previewUrl = URL.createObjectURL(new Blob([renderedSvg], { type: 'image/svg+xml;charset=utf-8' }));
       previewImage.src = previewUrl; insert.disabled = false;
-      setStatus('Flowchart preview ready');
+      setStatus('Diagram or chart preview ready');
     } catch (error) {
       renderedSvg = ''; insert.disabled = true;
-      setStatus(error.message || 'Could not draw this flowchart');
+      setStatus(error.message || 'Could not draw this diagram or chart');
     }
   };
   draw.addEventListener('click', setPreview);
@@ -378,7 +393,7 @@ function insertNoteDiagram() {
       context.fillStyle = '#ffffff'; context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
       const blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('Could not save the flowchart image.')), 'image/png'));
-      const file = new File([blob], 'Brightdesk-Notes-Flowchart.png', { type: 'image/png' });
+      const file = new File([blob], 'Brightdesk-Notes-Diagram.png', { type: 'image/png' });
       await insertNotesAssetFile(page, file, true, savedRange);
       dialog.close(); setStatus('Flowchart inserted and saved on this device');
     } catch (error) {
