@@ -126,3 +126,62 @@ test('permanently deletes one recycle-bin entry and can empty the remaining bin'
   assert.equal(notes.emptyRecycleBin(workspace), 1);
   assert.equal(workspace.recycleBin.length, 0);
 });
+
+test('moves a page and its nested subpages to another section without losing page data', () => {
+  const workspace = notes.createWorkspace();
+  const notebook = notes.createNotebook(workspace, 'Projects');
+  const source = notes.createSection(workspace, notebook.id, 'Planning');
+  const target = notes.createSection(workspace, notebook.id, 'Research');
+  const parent = notes.createPage(workspace, notebook.id, source.id, 'Project plan');
+  const child = notes.createPage(workspace, notebook.id, source.id, 'Research notes', parent.id);
+  notes.updatePage(workspace, child.id, { content: '<p>Keep this content</p>', tags: ['Important'] });
+  notes.savePageVersion(workspace, child.id);
+
+  const moved = notes.movePage(workspace, parent.id, notebook.id, target.id);
+  assert.equal(source.pages.length, 0);
+  assert.equal(target.pages.length, 2);
+  assert.equal(moved.pages.length, 2);
+  assert.equal(parent.parentId, null);
+  assert.equal(child.parentId, parent.id);
+  assert.equal(notes.findPage(workspace, child.id).section.id, target.id);
+  assert.equal(child.content, '<p>Keep this content</p>');
+  assert.deepEqual(child.tags, ['Important']);
+  assert.equal(notes.listPageVersions(workspace, child.id).length, 1);
+  assert.equal(notes.buildPageTree(target.pages)[0].children[0].page.id, child.id);
+});
+
+test('rejects moves that create a page cycle or target a missing destination', () => {
+  const workspace = notes.createWorkspace();
+  const notebook = notes.createNotebook(workspace, 'Projects');
+  const section = notes.createSection(workspace, notebook.id, 'Planning');
+  const parent = notes.createPage(workspace, notebook.id, section.id, 'Parent');
+  const child = notes.createPage(workspace, notebook.id, section.id, 'Child', parent.id);
+  assert.throws(() => notes.movePage(workspace, parent.id, notebook.id, section.id, child.id), /own subpage tree/);
+  assert.throws(() => notes.movePage(workspace, parent.id, 'missing', section.id), /Destination notebook not found/);
+  assert.throws(() => notes.movePage(workspace, parent.id, notebook.id, 'missing'), /Destination section not found/);
+  assert.throws(() => notes.movePage(workspace, parent.id, notebook.id, section.id, 'missing'), /destination parent page/);
+  assert.equal(section.pages.length, 2);
+  assert.equal(parent.parentId, null);
+  assert.equal(child.parentId, parent.id);
+});
+
+test('moves a whole section between notebooks and reorders sections within one notebook', () => {
+  const workspace = notes.createWorkspace();
+  const first = notes.createNotebook(workspace, 'First notebook');
+  const second = notes.createNotebook(workspace, 'Second notebook');
+  const firstSection = notes.createSection(workspace, first.id, 'Projects');
+  const lastSection = notes.createSection(workspace, first.id, 'Archive');
+  const targetSection = notes.createSection(workspace, second.id, 'Personal');
+  const page = notes.createPage(workspace, first.id, firstSection.id, 'Keep me');
+
+  const moved = notes.moveSection(workspace, first.id, firstSection.id, second.id);
+  assert.equal(moved, firstSection);
+  assert.deepEqual(first.sections.map(section => section.title), ['Archive']);
+  assert.deepEqual(second.sections.map(section => section.title), ['Personal', 'Projects']);
+  assert.equal(notes.findPage(workspace, page.id).book.id, second.id);
+
+  notes.moveSection(workspace, second.id, targetSection.id, second.id);
+  assert.deepEqual(second.sections.map(section => section.title), ['Projects', 'Personal']);
+  assert.throws(() => notes.moveSection(workspace, 'missing', firstSection.id, second.id), /Source notebook not found/);
+  assert.throws(() => notes.moveSection(workspace, second.id, 'missing', first.id), /Section not found/);
+});
