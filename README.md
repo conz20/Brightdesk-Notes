@@ -201,3 +201,6 @@ The Electron main process validates the configured product ID against the shared
 
 
 **Offline page templates:** New Notes pages can start as Blank, Meeting notes, Project plan or Study notes. Templates are built into Brightdesk Notes, saved as ordinary editable local pages, and never require a network connection. New subpages continue to start blank.
+
+
+**Page background presets:** Each Notes page can use one of six built-in backgrounds: White, Mist, Cream, Sky, Mint and Lilac. The chosen preset is saved with the page and applies only to its editing canvas. Only fixed Brightdesk colours are accepted; arbitrary CSS and image backgrounds are not allowed. The controls are translated in the four bundled languages.
