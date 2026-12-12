@@ -610,3 +610,29 @@ test('Notes creates pages from the selected built-in template and keeps subpages
     assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack remains valid');
   }
 });
+
+
+test('Notes applies only the approved local page background presets', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const service = read('src/notes-service.js');
+  const languageService = require('../src/language-service');
+
+  assert.ok(html.includes('id="notes-page-background"'));
+  for (const color of ['#ffffff', '#f6f8fb', '#fff8e8', '#edf6ff', '#eef8f0', '#f7f0ff']) {
+    assert.ok(html.includes('value="' + color + '"'), 'missing page background option: ' + color);
+  }
+  assert.ok(app.includes("setPageBackground(notebook,page.id,$('notes-page-background').value,'local-owner')"));
+  assert.ok(app.includes("$('notes-editor').style.backgroundColor = page.backgroundColor || '#ffffff'"));
+  assert.ok(service.includes("PAGE_BACKGROUNDS = Object.freeze(['#ffffff', '#f6f8fb', '#fff8e8', '#edf6ff', '#eef8f0', '#f7f0ff'])"));
+  for (const key of ['notes.pageBackground', 'notes.backgroundWhite', 'notes.backgroundMist', 'notes.backgroundCream', 'notes.backgroundSky', 'notes.backgroundMint', 'notes.backgroundLilac']) {
+    assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing background translation key: ' + key);
+  }
+  for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+    for (const key of ['notes.pageBackground', 'notes.backgroundWhite', 'notes.backgroundLilac']) {
+      assert.equal(typeof pack.translations[key], 'string', locale + ' missing ' + key);
+    }
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack remains valid');
+  }
+});
