@@ -1450,12 +1450,12 @@ async function exportPdf(){try{const result=await window.brightdesk.exportPdf({t
 async function importProject(data){
   if (launchAppId && data?.kind && data.kind !== launchAppId) throw new Error(`This Brightdesk ${appLabel(launchAppId)} installation opens ${appLabel(launchAppId)} files only.`);
   if(data?.docs && typeof data.docs === 'object'){
+    if (Array.isArray(data.notesAssets)) await notesAssets.importAll(data.notesAssets);
     state.docs={...clone(defaults),...data.docs};
     for (const id of Object.keys(configs)) if (!state.docs[id] || typeof state.docs[id] !== 'object') state.docs[id] = clone(defaults[id]);
     const preferred = configs[state.app] ? state.app : 'pages';
     const target = state.setupComplete && installedApp(preferred) ? preferred : 'pages';
     if (!state.setupComplete || !installedApp(target)) { state.installedApps = [target]; state.setupComplete = true; }
-    if (Array.isArray(data.notesAssets)) await notesAssets.importAll(data.notesAssets);
     state.app = target; state.view = 'workspace'; state.ribbonTab = 'home'; state.focusMode = false;
     saveAppSetup(); return;
   }
