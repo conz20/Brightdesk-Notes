@@ -841,3 +841,36 @@ test('Notes supports a safe, accessible movable and resizable page canvas', () =
   }
 });
 
+test('Notes adds offline geometric shapes through the existing permission-checked ink service', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const shapes = read('src/notes-shapes.js');
+  const languageService = require('../src/language-service');
+  const shapeScript = html.indexOf('src="notes-shapes.js"');
+  const appScript = html.indexOf('src="app.js"');
+
+  assert.ok(shapeScript >= 0 && shapeScript < appScript, 'shape geometry must load before app.js');
+  assert.match(app, /function addNotesShape\(/);
+  assert.match(app, /BrightdeskNotesShapes\.createShapePoints/);
+  assert.match(app, /BrightdeskNotesService\.addInkStroke/);
+  for (const type of ['rectangle', 'ellipse', 'triangle', 'diamond', 'line', 'arrow']) {
+    assert.ok(shapes.includes("'" + type + "'"), 'missing shape geometry: ' + type);
+  }
+  const keys = [
+    'notes.shapes',
+    'notes.shapeRectangle',
+    'notes.shapeEllipse',
+    'notes.shapeTriangle',
+    'notes.shapeDiamond',
+    'notes.shapeLine',
+    'notes.shapeArrow',
+    'notes.shapeAdded'
+  ];
+  for (const key of keys) assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing shape translation contract: ' + key);
+  for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+    for (const key of keys) assert.equal(typeof pack.translations[key], 'string', locale + ' missing ' + key);
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack remains valid');
+  }
+});
+
