@@ -95,7 +95,7 @@ This checklist extends the Notes master issue (#61). It records the requirements
 
 - [ ] Investigate an import-only OneNote path for `.one` section files and `.onetoc2` notebook indexes, including page hierarchy, text, tables, images, ink/handwriting, equations and attachments where the format supports them.
 - [ ] Assess `.onepkg` package import and report unsupported content rather than silently dropping it.
-- [ ] Review `onenote.rs` as a read-only parser reference. Its repository declares MPL-2.0; do not copy or add it as a dependency until licence compatibility and attribution obligations have been reviewed. A OneNote writer is not part of this requirement.
+- [x] Review `onenote.rs` as a read-only parser reference and inspect MPL-2.0 conditions. Do not copy or add it as a dependency until formal licence approval, source-availability and notice requirements are agreed. A OneNote writer is not part of this requirement.
 - [x] Add a safe offline Joplin `.jex` archive importer with tar checksum/path validation, image-signature and page-size validation, notebook and section-group mapping, note Markdown (tables, headings, lists, quotes and code blocks), tags/to-do metadata, and referenced supported attachments stored locally. The original archive remains unchanged. (Implementation and regression coverage added; full test execution/native desktop acceptance pending.)
 - [x] Provide a no-write import preview/confirmation, archive validation, per-notebook progress status, pre-import cancellation and warnings for missing/unsupported resources or attachments that fail local storage. (Full test execution pending.)
 - [x] Allow cancellation during an import, yield between imported items so the cancel control remains responsive, and remove any temporary local attachments before returning.
@@ -142,7 +142,7 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [NoteCraft v0.0.33 release](https://github.com/AlienTechSoftware/notecraft/releases/tag/v0.0.33)
 - [NoteCraft v0.0.34 comparison supplied for review](https://github.com/AlienTechSoftware/notecraft/compare/v0.0.34...v0.0.33)
 - [NoteCraft v0.0.35 comparison supplied for review](https://github.com/AlienTechSoftware/notecraft/compare/v0.0.35...v0.0.33)
-- [onenote.rs parser](https://github.com/AlienTechSoftware/onenote.rs)
+- [onenote.rs parser](https://github.com/msiemens/onenote.rs) (canonical upstream reviewed; MPL-2.0)
 - [I-SUCCESS](https://github.com/AlienTechSoftware/i-success)
 - [Brightdesk Notes master issue #61](https://github.com/conz20/Brightdesk-Notes/issues/61)
 - [Brightdesk Notes implementation PR #62](https://github.com/conz20/Brightdesk-Notes/pull/62)
@@ -249,3 +249,22 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Execute the Notes UI integration test and full `npm test` suite on the exact PR head.
 - [ ] Verify native OS underlining, custom dictionary results, language switching, keyboard use, screen-reader announcements and large-page responsiveness on Windows, macOS and Linux.
 - [ ] Review dictionary catalogue delivery and actual installed dictionary coverage separately; this change does not add new dictionary files or enable online dictionary downloads.
+
+
+## 32. Local OneNote import research (12 December 2026)
+
+- [x] Confirm official MS-ONESTORE format coverage and Microsoft's current OneNote web export restrictions.
+- [x] Identify the canonical parser repository as msiemens/onenote.rs; correct the earlier AlienTechSoftware/onenote.rs reference.
+- [x] Review upstream parser revision ffa522cf6972d534266125b87b42262f1adea56e, crate version 2.1.1, Rust edition/MSRV, public API, read-only behaviour and security changelog.
+- [x] Confirm the parser exposes useful typed content for notebook/section hierarchy, page text, styling, lists, tables, note tags, links, pictures, attachments, ink/recognition and inline equations.
+- [x] Review MPL-2.0 obligations and record source/notice conditions; do not treat this technical review as final legal approval.
+- [x] Inspect the upstream .onepkg CAB path and identify the in-memory entry buffering concern.
+- [x] Inspect Brightdesk Notes build structure: JavaScript/Electron, Node.js 24.22.2 pin, no Rust workspace/helper, and no native helper package target.
+- [x] Record the proposed safe first pass and implementation gates in docs/ONENOTE_IMPORT_RESEARCH.md.
+- [ ] Select and approve a cross-platform Rust helper or Node-API design and native installer integration.
+- [ ] Add the parser as a pinned dependency only after the licence, helper and build decisions are approved.
+- [ ] Implement bounded .one section import and .onetoc2 notebook-folder import with typed conversion, preview, staged commit/rollback and reports.
+- [ ] Defer .onepkg until a bounded CAB extraction layer has file-count, compressed/uncompressed byte, per-entry, path and cancellation limits with adversarial tests.
+- [ ] Complete parser fuzz/sample acceptance, Windows/macOS/Linux native helper and installer tests.
+
+**Decision:** research is complete; OneNote import itself is not implemented. No parser dependency, Rust runtime/helper, new network permission or OneNote writer has been added to Brightdesk Notes. The reviewed parser is read-only, version 2.1.1, MPL-2.0 and supports .one/.onetoc2; .onepkg must remain deferred until bounded CAB extraction is designed and verified.
