@@ -293,6 +293,10 @@ function isPreviewableNotesImage(attachment) {
   const extension = String(attachment?.fileName || '').toLowerCase().split('.').pop();
   return ['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(extension);
 }
+function isPreviewableNotesText(attachment) {
+  const extension = String(attachment?.fileName || '').toLowerCase().split('.').pop();
+  return ['txt', 'md', 'csv', 'json'].includes(extension);
+}
 
 function renderNotesAttachments() {
   const host = $('notes-attachment-list'), page = activeNotesPage();
@@ -360,6 +364,61 @@ function renderNotesAttachments() {
         } finally {
           previewButton.disabled = false;
           if (preview.hidden) previewButton.textContent = t('notes.previewImage');
+        }
+      });
+
+      row.append(previewButton);
+      item.append(row, preview);
+    } else if (isPreviewableNotesText(attachment)) {
+      const previewButton = document.createElement('button');
+      previewButton.type = 'button';
+      previewButton.className = 'notes-attachment-preview-toggle';
+      previewButton.textContent = t('notes.previewText');
+      previewButton.setAttribute('aria-expanded', 'false');
+      previewButton.setAttribute('aria-label', `${t('notes.previewText')}: ${attachment.fileName}`);
+
+      const preview = document.createElement('div');
+      preview.className = 'notes-attachment-preview notes-attachment-text-preview';
+      preview.hidden = true;
+
+      previewButton.addEventListener('click', async () => {
+        if (!preview.hidden) {
+          preview.hidden = true;
+          previewButton.textContent = t('notes.previewText');
+          previewButton.setAttribute('aria-expanded', 'false');
+          return;
+        }
+
+        previewButton.disabled = true;
+        previewButton.textContent = t('notes.loadingPreview');
+        try {
+          const result = await window.brightdesk.previewNoteAttachmentText(attachment);
+          if (!item.isConnected) return;
+          if (!result || result.fileName !== attachment.fileName ||
+              typeof result.text !== 'string' || result.text.length > 20_000 ||
+              !Number.isSafeInteger(result.sizeBytes) || result.sizeBytes < 0 ||
+              result.sizeBytes > 1024 * 1024 || typeof result.truncated !== 'boolean') {
+            throw new Error('The local text preview data is invalid.');
+          }
+
+          const textPreview = document.createElement('pre');
+          textPreview.className = 'notes-attachment-preview-text';
+          textPreview.textContent = result.text;
+          preview.replaceChildren(textPreview);
+          if (result.truncated) {
+            const note = document.createElement('small');
+            note.className = 'notes-attachment-preview-truncated';
+            note.textContent = t('notes.previewTextTruncated');
+            preview.append(note);
+          }
+          preview.hidden = false;
+          previewButton.textContent = t('notes.hidePreview');
+          previewButton.setAttribute('aria-expanded', 'true');
+        } catch(error) {
+          setStatus(`${t('notes.previewFailed')}: ${error.message}`);
+        } finally {
+          previewButton.disabled = false;
+          if (preview.hidden) previewButton.textContent = t('notes.previewText');
         }
       });
 
