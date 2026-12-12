@@ -40,6 +40,28 @@ const state = {
   installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || ''
 };
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
+if (launchAppId === 'notes') {
+  document.documentElement.classList.add('is-product-window');
+  $('sidebar-toggle').hidden = false;
+}
+
+function setProductNavigationCompact(collapsed) {
+  const sidebar = document.querySelector('.sidebar');
+  const toggle = $('sidebar-toggle');
+  if (!sidebar || !toggle) return false;
+
+  const isCompact = Boolean(collapsed);
+  sidebar.classList.toggle('is-compact', isCompact);
+  const expanded = !isCompact;
+  const label = expanded ? 'Collapse product navigation' : 'Expand product navigation';
+  toggle.setAttribute('aria-expanded', String(expanded));
+  toggle.setAttribute('aria-label', label);
+  toggle.title = label;
+
+  const icon = toggle.querySelector('[data-sidebar-toggle-icon]');
+  if (icon) icon.textContent = expanded ? '‹' : '›';
+  return true;
+}
 const pageLayout = window.BrightdeskPageLayout;
 const commonJsonStorage = window.BrightdeskCommonLibs;
 if (!commonJsonStorage) throw new Error('Brightdesk common storage helper was not loaded.');
@@ -1690,6 +1712,10 @@ async function saveProject(){try{const result=await window.brightdesk.saveProjec
 function setApp(app){if((launchAppId && app !== launchAppId) || !(configs[app] || genericConfigs[app]) || !installedApp(app))return;state.app=app;state.view='workspace';state.ribbonTab='home';render();persist();}
 
 document.querySelectorAll('.nav[data-app]').forEach(btn=>btn.addEventListener('click',()=>setApp(btn.dataset.app)));
+$('sidebar-toggle').addEventListener('click', () => {
+  const sidebar = document.querySelector('.sidebar');
+  if (sidebar) setProductNavigationCompact(!sidebar.classList.contains('is-compact'));
+});
 $('manage-apps').addEventListener('click',()=>{if (launchAppId) return; state.view='manager';render();});
 $('manage-languages').addEventListener('click',openLanguageManager);
 $('display-language').addEventListener('change',event=>changeDisplayLanguage(event.target.value));
