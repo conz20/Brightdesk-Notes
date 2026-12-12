@@ -1190,8 +1190,13 @@ function applyNotesTextStyle(command, value) {
   }
   const cssMode = command !== 'fontSize';
   if (cssMode) document.execCommand('styleWithCSS', false, true);
-  const applied = document.execCommand(command, false, value);
-  if (cssMode) document.execCommand('styleWithCSS', false, false);
+  let applied = false;
+  try {
+    applied = document.execCommand(command, false, value);
+    if (!applied && command === 'hiliteColor') applied = document.execCommand('backColor', false, value);
+  } finally {
+    if (cssMode) document.execCommand('styleWithCSS', false, false);
+  }
   if (!applied) {
     setStatus(t('notes.formatSelectionRequired'));
     return false;
