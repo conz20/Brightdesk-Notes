@@ -885,6 +885,12 @@ function safeNotesSpanStyle(element) {
   if (background) declarations.push(`background-color: ${background}`);
   return declarations.join('; ');
 }
+function safeNotesBlockStyle(element) {
+  const probe = document.createElement('div');
+  probe.setAttribute('style', element.getAttribute('style') || '');
+  const alignment = String(probe.style.textAlign || '').toLowerCase();
+  return ['left', 'center', 'right', 'justify'].includes(alignment) ? `text-align: ${alignment}` : '';
+}
 function safeHtml(html) {
   const parsed = new DOMParser().parseFromString(String(html || ''), 'text/html');
   const allowed = new Set(['P','DIV','H1','H2','H3','STRONG','B','EM','I','U','UL','OL','LI','BLOCKQUOTE','BR','SPAN','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','HR','A']);
@@ -922,11 +928,14 @@ function safeHtml(html) {
           [...child.attributes].forEach(attr => child.removeAttribute(attr.name));
           if (style) child.setAttribute('style', style);
         } else {
+          const isCell = child.tagName === 'TD' || child.tagName === 'TH';
+          const blockTags = new Set(['P', 'DIV', 'H1', 'H2', 'H3', 'LI', 'BLOCKQUOTE', 'TD', 'TH']);
+          const blockStyle = blockTags.has(child.tagName) ? safeNotesBlockStyle(child) : '';
           [...child.attributes].forEach(attr => {
-            const isCell = child.tagName === 'TD' || child.tagName === 'TH';
             const isSpan = isCell && (attr.name === 'colspan' || attr.name === 'rowspan') && /^[1-9]\\d{0,2}$/.test(attr.value) && Number(attr.value) <= 100;
             if (!isSpan) child.removeAttribute(attr.name);
           });
+          if (blockStyle) child.setAttribute('style', blockStyle);
         }
         walk(child);
       } else if (child.nodeType !== Node.TEXT_NODE) child.remove();
@@ -942,7 +951,7 @@ const ribbonTabs = {
   pages: ['home', 'insert', 'layout', 'review', 'view'],
   sheets: ['home', 'insert', 'formulas', 'data', 'view'],
   slides: ['home', 'insert', 'design', 'slideShow', 'view'],
-  notes: ['home', 'insert', 'view']
+  notes: ['home', 'insert', 'layout', 'view']
 };
 function ribbonGroup(toolbar, label) {
   const group = document.createElement('div'); group.className = 'ribbon-group';
@@ -1106,6 +1115,14 @@ function renderToolbar() {
       });
       addButton(insert, label('divider'), () => insertNoteText('\n\n---\n\n'));
       addButton(insert, label('checklistItem'), () => insertNoteText('\n☐ '));
+    } else if (tab === 'layout') {
+      const alignment = ribbonGroup(toolbar, label('paragraph'));
+      [[label('alignLeft'), 'justifyLeft'], [label('centre'), 'justifyCenter'], [label('alignRight'), 'justifyRight'], [label('justify'), 'justifyFull']].forEach(([caption, command]) => {
+        addButton(alignment, caption, () => formatNotesParagraph(command));
+      });
+      const indentation = ribbonGroup(toolbar, label('indentation'));
+      addButton(indentation, label('indent'), () => formatNotesParagraph('indent'));
+      addButton(indentation, label('outdent'), () => formatNotesParagraph('outdent'));
     } else {
       const view = group('zoom'); addButton(view, label('focusMode'), () => { state.focusMode = !state.focusMode; $('workspace').classList.toggle('focus-mode', state.focusMode); });
     }
@@ -1248,6 +1265,32 @@ function addNotesTextStyleControls(container) {
   };
   addColourField('notes-text-colour', 'notes.textColour', '#202338', 'foreColor', 'notesTextColour');
   addColourField('notes-highlight-colour', 'notes.highlightColour', '#fff2a8', 'hiliteColor', 'notesHighlightColour');
+}
+function formatNotesParagraph(command) {
+  const editor = $('notes-editor');
+  const selection = window.getSelection();
+  const savedRange = state.notesSelectionRange;
+  editor.focus();
+  if (selection && savedRange && editor.contains(savedRange.commonAncestorContainer)) {
+    selection.removeAllRanges();
+    selection.addRange(savedRange);
+  }
+  const alignmentCommands = new Set(['justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull']);
+  const useCss = alignmentCommands.has(command);
+  if (useCss) document.execCommand('styleWithCSS', false, true);
+  let applied = false;
+  try {
+    applied = document.execCommand(command, false, null);
+  } finally {
+    if (useCss) document.execCommand('styleWithCSS', false, false);
+  }
+  if (!applied) {
+    setStatus('Could not apply that paragraph setting.');
+    return false;
+  }
+  saveActiveNotesPage();
+  rememberNotesSelection();
+  return true;
 }
 function formatNote(command, value = null) {
   const editor = $('notes-editor');
