@@ -379,6 +379,8 @@ function renderNotesAttachments() {
 
       const preview = document.createElement('div');
       preview.className = 'notes-attachment-preview notes-attachment-text-preview';
+      preview.setAttribute('role', 'region');
+      preview.setAttribute('aria-label', `${t('notes.previewText')}: ${attachment.fileName}`);
       preview.hidden = true;
 
       previewButton.addEventListener('click', async () => {
