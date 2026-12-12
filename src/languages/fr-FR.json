@@ -183,6 +183,10 @@
     "notes.noStrokeToErase": "Aucun trait n’a été trouvé à cet endroit.",
     "notes.penColour": "Couleur du stylo",
     "notes.penThickness": "Épaisseur du trait",
-    "notes.penThicknessValue": "{value} px"
+    "notes.penThicknessValue": "{value} px",
+    "notes.fontSize": "Taille du texte",
+    "notes.textColour": "Couleur du texte",
+    "notes.highlightColour": "Couleur de surbrillance",
+    "notes.formatSelectionRequired": "Sélectionnez d’abord du texte dans votre note."
   }
 }
