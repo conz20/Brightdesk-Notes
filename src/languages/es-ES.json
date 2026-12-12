@@ -183,6 +183,10 @@
     "notes.noStrokeToErase": "No se encontró ningún trazo en ese punto.",
     "notes.penColour": "Color del lápiz",
     "notes.penThickness": "Grosor del trazo",
-    "notes.penThicknessValue": "{value} px"
+    "notes.penThicknessValue": "{value} px",
+    "notes.fontSize": "Tamaño del texto",
+    "notes.textColour": "Color del texto",
+    "notes.highlightColour": "Color de resaltado",
+    "notes.formatSelectionRequired": "Primero selecciona texto en tu nota."
   }
 }
