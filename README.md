@@ -195,3 +195,6 @@ The Electron main process validates the configured product ID against the shared
 ## Test discovery
 
 `npm test` uses Node.js 24's built-in automatic test discovery (`node --test`). It runs discovered test files under `tests/`, including newly added regression tests, without maintaining a manually curated file list. Platform-specific installer acceptance must still be run on the relevant native operating system; a macOS test run does not verify Windows or Linux installer behaviour.
+
+
+**Local page reminders:** Set one reminder date and time on a notebook page. Brightdesk Notes stores it with the notebook and shows a native desktop notification when it becomes due while the app is running. If the app is closed at the reminder time, the page shows the reminder as overdue the next time Notes is opened. Reminders are local-only; they do not use an account or online service. Recurring reminders and background alerts while Notes is closed are not included.
