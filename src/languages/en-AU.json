@@ -211,6 +211,13 @@
     "notes.templateBlank": "Blank",
     "notes.templateMeeting": "Meeting notes",
     "notes.templateProject": "Project plan",
-    "notes.templateStudy": "Study notes"
+    "notes.templateStudy": "Study notes",
+    "notes.pageBackground": "Page background",
+    "notes.backgroundWhite": "White",
+    "notes.backgroundMist": "Mist",
+    "notes.backgroundCream": "Cream",
+    "notes.backgroundSky": "Sky",
+    "notes.backgroundMint": "Mint",
+    "notes.backgroundLilac": "Lilac"
   }
 }
