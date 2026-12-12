@@ -836,7 +836,7 @@ function renderNotesWorkspace() {
   $('notes-page-title').value = page.title;
   $('notes-page-tags').value = (page.tags || []).join(', ');
   renderNotesReminderStatus(page);
-  $('notes-editor').innerHTML = page.format === 'html' ? safeHtml(page.content) : (page.content ? `<p>${escapeHtml(page.content).replace(/\n/g, '<br>')}</p>` : '');
+  $('notes-editor').innerHTML = page.format === 'html' ? safeHtml(page.content, true) : (page.content ? `<p>${escapeHtml(page.content).replace(/\n/g, '<br>')}</p>` : '');
   activateNotesCanvasBlocks($('notes-editor'));
   $('notes-editor').style.backgroundColor = page.backgroundColor || '#ffffff';
   $('notes-editor').dataset.backgroundPattern = page.backgroundPattern || 'none';
@@ -1479,7 +1479,7 @@ function safeHtml(html, allowCanvasBlocks = false) {
           }
         } else {
           const isCell = child.tagName === 'TD' || child.tagName === 'TH';
-          const isCanvasBlock = allowCanvasBlocks && child.tagName === 'DIV' &&
+          const isCanvasBlock = allowCanvasBlocks && node === parsed.body && child.tagName === 'DIV' &&
             child.getAttribute('data-notes-canvas-block') === '1' &&
             canvasBlockCount < window.BrightdeskNotesCanvas.MAX_CANVAS_BLOCKS;
           const blockTags = new Set(['P', 'DIV', 'H1', 'H2', 'H3', 'LI', 'BLOCKQUOTE', 'TD', 'TH']);
@@ -1643,7 +1643,7 @@ function renderToolbar() {
       addButton(links, 'Page link', insertNotesPageLink);
       const note = group('note'); addButton(note, label('exportNote'), exportCurrent);
       addButton(note, t('notes.printPage'), printNotesPage);
-      addButton(note, label('clearNote'), () => { if (confirm('Clear this page?')) { $('notes-editor').innerHTML = ''; const page = activeNotesPage(); if (page) { page.content = ''; page.format = 'html'; } activeDoc().text = ''; persist(); } });
+      addButton(note, label('clearNote'), () => { if (confirm('Clear this page?')) { const notesEditor = $('notes-editor'); notesEditor.innerHTML = ''; notesEditor.classList.remove('notes-canvas-layout'); notesEditor.dataset.canvasLayout = 'false'; const page = activeNotesPage(); if (page) { page.content = ''; page.format = 'html'; } activeDoc().text = ''; persist(); } });
     } else if (tab === 'insert') {
       const insert = group('tools');
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
