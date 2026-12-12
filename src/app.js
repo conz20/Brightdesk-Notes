@@ -52,16 +52,62 @@ function saveActiveNotePage() { const doc = activeDoc(), page = activeNotePage()
 function renderNotesWorkspace() {
   const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc), tree = $('notes-tree'), query = $('notes-search').value.trim();
   tree.replaceChildren();
-  const results = query ? notesWorkspace.searchPages(workspace, query) : null;
-  const entries = results || workspace.notebooks.flatMap(book => book.sections.flatMap(section => section.pages.map(page => ({ notebookId: book.id, notebook: book.title, sectionId: section.id, section: section.title, page }))));
-  workspace.notebooks.forEach(book => {
-    const bookHeading = document.createElement('div'); bookHeading.className = 'notes-tree-group'; bookHeading.textContent = book.title; bookHeading.setAttribute('role','group'); tree.append(bookHeading);
-    book.sections.forEach(section => {
-      const sectionHeading = document.createElement('div'); sectionHeading.className = 'notes-tree-section'; sectionHeading.textContent = section.title; tree.append(sectionHeading);
-      entries.filter(item => item.notebookId === book.id && item.sectionId === section.id).forEach(item => {
-        const button = document.createElement('button'); button.type = 'button'; button.className = 'notes-tree-page'; button.textContent = item.page.title; button.setAttribute('role','treeitem'); button.setAttribute('aria-current',String(item.page.id === doc.activePageId)); button.classList.toggle('active', item.page.id === doc.activePageId); button.style.paddingLeft = item.page.parentId ? '42px' : '28px';
-        button.addEventListener('click', () => { saveActiveNotePage(); doc.activePageId = item.page.id; const found = notesWorkspace.findPage(workspace,item.page.id); doc.title = found.page.title; doc.text = found.page.content; render(); }); tree.append(button);
+  const openPage = page => {
+    saveActiveNotePage();
+    doc.activePageId = page.id;
+    const found = notesWorkspace.findPage(workspace, page.id);
+    doc.title = found.page.title;
+    doc.text = found.page.content;
+    render();
+  };
+  const appendPage = (node, depth, parent) => {
+    const row = document.createElement('div'); row.className = 'notes-tree-page-row';
+    row.style.paddingLeft = `${depth * 16}px`;
+    const hasChildren = node.children.length > 0;
+    if (hasChildren) {
+      const toggle = document.createElement('button'); toggle.type = 'button';
+      toggle.className = 'notes-tree-toggle'; toggle.textContent = '▾';
+      toggle.setAttribute('aria-label', `Collapse ${node.page.title}`);
+      toggle.setAttribute('aria-expanded', 'true');
+      row.append(toggle);
+      const children = document.createElement('div'); children.className = 'notes-tree-children';
+      toggle.addEventListener('click', () => {
+        children.hidden = !children.hidden;
+        toggle.textContent = children.hidden ? '▸' : '▾';
+        toggle.setAttribute('aria-expanded', String(!children.hidden));
+        toggle.setAttribute('aria-label', `${children.hidden ? 'Expand' : 'Collapse'} ${node.page.title}`);
       });
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'notes-tree-page';
+      button.textContent = node.page.title; button.setAttribute('role','treeitem');
+      button.setAttribute('aria-current',String(node.page.id === doc.activePageId));
+      button.classList.toggle('active', node.page.id === doc.activePageId);
+      button.addEventListener('click', () => openPage(node.page));
+      row.append(button); parent.append(row); parent.append(children);
+      node.children.forEach(child => appendPage(child, depth + 1, children));
+    } else {
+      const spacer = document.createElement('span'); spacer.className = 'notes-tree-toggle-spacer'; row.append(spacer);
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'notes-tree-page';
+      button.textContent = node.page.title; button.setAttribute('role','treeitem');
+      button.setAttribute('aria-current',String(node.page.id === doc.activePageId));
+      button.classList.toggle('active', node.page.id === doc.activePageId);
+      button.addEventListener('click', () => openPage(node.page));
+      row.append(button); parent.append(row);
+    }
+  };
+  const results = query ? notesWorkspace.searchPages(workspace, query) : null;
+  workspace.notebooks.forEach(book => {
+    const bookHeading = document.createElement('div'); bookHeading.className = 'notes-tree-group';
+    bookHeading.textContent = book.title; bookHeading.setAttribute('role','group'); tree.append(bookHeading);
+    book.sections.forEach(section => {
+      const sectionHeading = document.createElement('div'); sectionHeading.className = 'notes-tree-section';
+      sectionHeading.textContent = section.title; tree.append(sectionHeading);
+      if (results) {
+        results.filter(item => item.notebookId === book.id && item.sectionId === section.id).forEach(item => {
+          appendPage({ page: item.page, children: [] }, 0, tree);
+        });
+      } else {
+        notesWorkspace.buildPageTree(section.pages).forEach(node => appendPage(node, 0, tree));
+      }
     });
   });
   const active = activeNotePage(), found = active && notesWorkspace.findPage(workspace, active.id);
