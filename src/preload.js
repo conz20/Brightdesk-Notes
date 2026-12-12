@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('brightdesk', {
   exportFile: (payload) => ipcRenderer.invoke('file:export', payload),
   openExternal: (url) => ipcRenderer.invoke('links:open-external', url),
   addNoteAttachment: () => ipcRenderer.invoke('notes:attachment:add'),
+  importNoteAttachment: (fileName, bytes) => ipcRenderer.invoke('notes:attachment:import', fileName, bytes),
   openNoteAttachment: (metadata) => ipcRenderer.invoke('notes:attachment:open', metadata),
   previewNoteAttachment: (metadata) => ipcRenderer.invoke('notes:attachment:preview', metadata),
   removeNoteAttachment: (metadata) => ipcRenderer.invoke('notes:attachment:remove', metadata),
