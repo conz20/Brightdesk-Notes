@@ -180,6 +180,9 @@
     "notes.drawingCanvasLabel": "Zone de dessin. Dessinez avec une souris, un écran tactile ou un stylet.",
     "notes.eraserCanvasLabel": "Gomme de dessin. Touchez un trait pour le supprimer.",
     "notes.strokeErased": "Trait effacé.",
-    "notes.noStrokeToErase": "Aucun trait n’a été trouvé à cet endroit."
+    "notes.noStrokeToErase": "Aucun trait n’a été trouvé à cet endroit.",
+    "notes.penColour": "Couleur du stylo",
+    "notes.penThickness": "Épaisseur du trait",
+    "notes.penThicknessValue": "{value} px"
   }
 }
