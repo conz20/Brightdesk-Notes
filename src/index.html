@@ -88,6 +88,12 @@
             </div>
           </header>
           <label class="notes-tags-field" for="notes-page-tags">Page tags<input id="notes-page-tags" type="text" maxlength="700" placeholder="Add tags separated by commas" autocomplete="off"></label>
+          <div class="notes-reminder-field">
+            <label for="notes-page-reminder" data-i18n="notes.pageReminder">Reminder</label>
+            <input id="notes-page-reminder" type="datetime-local" step="60" aria-describedby="notes-reminder-status">
+            <button id="notes-clear-reminder" class="secondary" type="button" data-i18n="notes.clearReminder" disabled>Clear</button>
+            <small id="notes-reminder-status" role="status" aria-live="polite">No reminder set.</small>
+          </div>
           <section class="notes-versions-panel" aria-label="Page version history">
             <div class="notes-attachments-heading"><strong>Version history</strong><button id="notes-save-version" class="secondary" type="button">Save version</button></div>
             <div id="notes-version-list" class="notes-version-list"></div>
