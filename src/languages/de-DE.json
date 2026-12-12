@@ -192,6 +192,14 @@
     "notes.formatSelectionRequired": "Wählen Sie zuerst Text in Ihrer Notiz aus.",
     "common.indentation": "Einzug",
     "common.indent": "Einzug vergrößern",
-    "common.outdent": "Einzug verkleinern"
+    "common.outdent": "Einzug verkleinern",
+    "notes.pageReminder": "Erinnerung",
+    "notes.clearReminder": "Löschen",
+    "notes.reminderNone": "Keine Erinnerung festgelegt.",
+    "notes.reminderScheduled": "Eine Desktop-Benachrichtigung erscheint, solange Brightdesk Notes geöffnet ist.",
+    "notes.reminderOverdue": "Der Zeitpunkt dieser Erinnerung ist vergangen.",
+    "notes.reminderSaved": "Erinnerung auf diesem Gerät gespeichert.",
+    "notes.reminderCleared": "Erinnerung gelöscht.",
+    "notes.reminderUnavailable": "Desktop-Benachrichtigungen werden auf diesem Gerät nicht unterstützt."
   }
 }
