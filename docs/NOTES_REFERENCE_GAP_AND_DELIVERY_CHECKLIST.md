@@ -232,3 +232,20 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Execute the Notes UI integration test and full `npm test` suite on the exact PR head.
 - [ ] Verify print preview, page breaks, margins, tables, images and colour/background behaviour with physical or OS-provided printers on Windows, macOS and Linux.
 - [ ] Verify keyboard operation and screen-reader access to the Print page command in native desktop builds.
+
+
+## 31. Notes Review tab and local proofing (12 December 2026)
+
+- [x] Add a Notes **Review** ribbon tab.
+- [x] Enable the operating-system spell checker in the editable Notes page by default, with a toggle to turn it on/off.
+- [x] Expose the toggle state with an accessible pressed state and translated status message.
+- [x] Apply the selected proofing language to the Notes editor through the existing document-language update.
+- [x] Add a word-count command for the current Notes page.
+- [x] Surface the existing protected local dictionary engine as **Check with dictionary** when a bundled dictionary is installed.
+- [x] Route the local dictionary result/error status to the visible workspace status when Notes is active.
+- [x] Keep dictionary processing on the device through the sender-checked desktop IPC and local DictionaryService. No page content is sent to a remote service. The dictionary engine caps each check at 200,000 characters and returns bounded misspelling results.
+- [x] Add UI regression assertions and language contract/translation entries for en-AU, fr-FR, de-DE and es-ES.
+- [x] Update README and the master issue.
+- [ ] Execute the Notes UI integration test and full `npm test` suite on the exact PR head.
+- [ ] Verify native OS underlining, custom dictionary results, language switching, keyboard use, screen-reader announcements and large-page responsiveness on Windows, macOS and Linux.
+- [ ] Review dictionary catalogue delivery and actual installed dictionary coverage separately; this change does not add new dictionary files or enable online dictionary downloads.
