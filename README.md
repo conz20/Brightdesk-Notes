@@ -210,3 +210,6 @@ The Electron main process validates the configured product ID against the shared
 
 
 **Native page printing:** The Notes Home ribbon includes **Print page**. It saves the current page before opening the operating-system print dialog. The print layout keeps the page title and note content while hiding notebook navigation, editing controls, reminders, version history, backlinks and attachment/access panels. The print command uses the normal desktop printing workflow; it does not add a PDF conversion service or require an online provider. Automated test execution and Windows/macOS/Linux printer acceptance remain pending.
+
+
+**Notes Review and offline proofing:** A **Review** ribbon tab provides word count and a toggle for the operating-system spell checker in the page editor. The selected proofing language is applied to the Notes editor. When a protected Brightdesk dictionary is installed, **Check with dictionary** runs a local Hunspell-based check through the trusted desktop process; it does not upload note text. The check is bounded to 200,000 characters and reports possible misspellings and suggestions without changing the page. Automated test execution and native platform proofing acceptance remain pending.
