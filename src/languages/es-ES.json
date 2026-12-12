@@ -219,6 +219,8 @@
     "notes.printPage": "Imprimir página",
     "notes.spellCheckOn": "La corrección ortográfica está activada.",
     "notes.spellCheckOff": "La corrección ortográfica está desactivada.",
-    "notes.checkWithDictionary": "Comprobar con el diccionario"
+    "notes.checkWithDictionary": "Comprobar con el diccionario",
+    "notes.previewText": "Vista previa del texto",
+    "notes.previewTextTruncated": "La vista previa está limitada a 20.000 caracteres. Abre el archivo adjunto para leerlo completo."
   }
 }
