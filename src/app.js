@@ -1388,9 +1388,29 @@ function safeHtml(html) {
           child.setAttribute('rel', 'noopener noreferrer');
           [...child.attributes].forEach(attr => { if (!['href', 'rel'].includes(attr.name)) child.removeAttribute(attr.name); });
         } else if (child.tagName === 'SPAN') {
-          const style = safeNotesSpanStyle(child);
-          [...child.attributes].forEach(attr => child.removeAttribute(attr.name));
-          if (style) child.setAttribute('style', style);
+          const equationLabel = child.getAttribute('aria-label') || '';
+          const equationChildrenAreSafe = [...child.childNodes].every(node =>
+            node.nodeType === Node.TEXT_NODE ||
+            (node.nodeType === Node.ELEMENT_NODE && ['SUP', 'SUB'].includes(node.tagName) &&
+              [...node.childNodes].every(nested => nested.nodeType === Node.TEXT_NODE))
+          );
+          const isEquation = child.getAttribute('class') === 'notes-equation' &&
+            child.getAttribute('role') === 'math' &&
+            child.getAttribute('contenteditable') === 'false' &&
+            equationLabel.trim().length > 0 && equationLabel.length <= 600 &&
+            !/[\\u0000-\\u001f\\u007f]/.test(equationLabel);
+          if (isEquation) {
+            if (!equationChildrenAreSafe) child.textContent = child.textContent || '';
+            [...child.attributes].forEach(attr => child.removeAttribute(attr.name));
+            child.setAttribute('class', 'notes-equation');
+            child.setAttribute('role', 'math');
+            child.setAttribute('aria-label', equationLabel);
+            child.setAttribute('contenteditable', 'false');
+          } else {
+            const style = safeNotesSpanStyle(child);
+            [...child.attributes].forEach(attr => child.removeAttribute(attr.name));
+            if (style) child.setAttribute('style', style);
+          }
         } else {
           const isCell = child.tagName === 'TD' || child.tagName === 'TH';
           const blockTags = new Set(['P', 'DIV', 'H1', 'H2', 'H3', 'LI', 'BLOCKQUOTE', 'TD', 'TH']);
@@ -1579,6 +1599,7 @@ function renderToolbar() {
       });
       addButton(insert, label('divider'), () => insertNoteText('\n\n---\n\n'));
       addButton(insert, label('checklistItem'), () => insertNoteText('\n☐ '));
+      addButton(insert, t('notes.insertEquation'), insertNotesEquation);
     } else if (tab === 'layout') {
       const alignment = ribbonGroup(toolbar, label('paragraph'));
       [[label('alignLeft'), 'justifyLeft'], [label('centre'), 'justifyCenter'], [label('alignRight'), 'justifyRight'], [label('justify'), 'justifyFull']].forEach(([caption, command]) => {
@@ -1629,6 +1650,20 @@ function changeEditorZoom(delta) { state.editorZoom = Math.max(70, Math.min(160,
 function applyEditorZoom() { editor.style.fontSize = `${14 * state.editorZoom / 100}px`; setStatus(`Document zoom ${state.editorZoom}%`); }
 function changeSheetZoom(delta) { state.sheetZoom = Math.max(70, Math.min(160, state.sheetZoom + delta)); applySheetZoom(); }
 function applySheetZoom() { sheetWrap.style.zoom = `${state.sheetZoom}%`; setStatus(`Sheet zoom ${state.sheetZoom}%`); }
+function insertNotesEquation() {
+  const entered = prompt(t('notes.equationPrompt'));
+  if (entered === null) return;
+  try {
+    const html = window.BrightdeskNotesEquations.formatLinearEquation(entered, t('notes.equationLabel'));
+    const editor = $('notes-editor');
+    editor.focus();
+    document.execCommand('insertHTML', false, html);
+    saveActiveNotesPage();
+    rememberNotesSelection();
+  } catch (error) {
+    setStatus(error.message);
+  }
+}
 function saveActiveNotesPage() {
   const editor = $('notes-editor'), page = activeNotesPage();
   if (!page) return;
