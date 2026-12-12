@@ -734,7 +734,10 @@ async function importNotesJoplinArchive(event) {
     const resourceWarnings = [];
     const warningDetails = summary.warnings?.details || {};
     const warningExamples = (items, omitted) => {
-      const names = (items || []).map(item => item.fileName || item.id).filter(Boolean);
+      const names = (items || []).map(item => {
+        const name = item.fileName || item.path || item.id;
+        return item.reason && name ? `${name} (${item.reason})` : name;
+      }).filter(Boolean);
       const exampleText = names.length ? ` Examples: ${names.slice(0, 5).join(', ')}.` : '';
       const omittedText = omitted ? ` ${omitted} additional item(s) omitted from this preview.` : '';
       return exampleText + omittedText;
@@ -744,6 +747,9 @@ async function importNotesJoplinArchive(event) {
     }
     if (summary.warnings?.unsupportedResources) {
       resourceWarnings.push(`${summary.warnings.unsupportedResources} resource(s) use unsupported file types or failed file validation.${warningExamples(warningDetails.unsupportedResources, warningDetails.omittedUnsupportedResources)}`);
+    }
+    if (summary.warnings?.skippedItems) {
+      resourceWarnings.push(`${summary.warnings.skippedItems} Joplin item(s) could not be read and will be skipped.${warningExamples(warningDetails.skippedItems, warningDetails.omittedSkippedItems)}`);
     }
     const warningPreview = resourceWarnings.length ? `\n\nImport warnings:\n• ${resourceWarnings.join('\n• ')}` : '';
     const approved = confirm(

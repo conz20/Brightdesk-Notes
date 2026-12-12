@@ -139,6 +139,27 @@ test('reports missing and unsupported resources in the import summary', () => {
 });
 
 
+test('reports malformed note records and unsupported item types without hiding the partial import', () => {
+  const notebookId = 'd'.repeat(32);
+  const goodNoteId = 'e'.repeat(32);
+  const unsupportedId = 'f'.repeat(32);
+  const archive = makeTar([
+    item(notebookId, 2, 'Notebook'),
+    item(goodNoteId, 1, 'Readable page', 'This page is intact.', { parent_id: notebookId }),
+    { name: 'broken-note.md', data: 'Damaged page\n\nBody\n\nid: ../invalid\ntype_: 1\n' },
+    item(unsupportedId, 77, 'Future item type')
+  ]);
+
+  const result = parseJoplinArchive(archive, 'partially-damaged.jex');
+  assert.equal(result.counts.pages, 1);
+  assert.equal(result.counts.warnings.skippedItems, 2);
+  assert.deepEqual(result.counts.warnings.details.skippedItems, [
+    { path: 'broken-note.md', reason: 'The item metadata or ID could not be parsed.' },
+    { path: unsupportedId + '.md', reason: 'Unsupported Joplin item type 77.' }
+  ]);
+});
+
+
 test('converts Joplin Markdown tables into Brightdesk table markup', () => {
   const notebookId = 'b'.repeat(32);
   const noteId = 'c'.repeat(32);

@@ -230,6 +230,12 @@ function hasRasterImageSignature(data, extension) {
 
 function parseJoplinArchive(input,archiveName='Joplin import') {
   const entries=readTarEntries(input),items=new Map(),resourceBytes=new Map(),resourcePaths=new Map();
+  const skippedItems = [];
+  let skippedItemCount = 0;
+  const recordSkippedItem = (path, reason) => {
+    skippedItemCount += 1;
+    if (skippedItems.length < 10) skippedItems.push({ path, reason });
+  };
   for(const entry of entries){
     if(entry.path.startsWith('resources/')){
       const id=resourceIdFromPath(entry.path);
@@ -238,8 +244,11 @@ function parseJoplinArchive(input,archiveName='Joplin import') {
     }
     if(!entry.path.toLowerCase().endsWith('.md')||entry.path.includes('/'))continue;
     const item=parseItem(new TextDecoder('utf-8',{fatal:false}).decode(entry.data));
-    if(!item)continue;
-    if(items.has(item.id))throw new Error('Duplicate Joplin item ID.');
+    if(!item) {
+      recordSkippedItem(entry.path, 'The item metadata or ID could not be parsed.');
+      continue;
+    }
+    if(items.has(item.id))throw new Error('Duplicate Joplin item ID in '+entry.path+'.');
     items.set(item.id,item);
     if(items.size>MAX_NOTES+5000)throw new Error('The Joplin archive contains too many items.');
   }
@@ -253,6 +262,7 @@ function parseJoplinArchive(input,archiveName='Joplin import') {
     else if(item.type===4)resourceMeta.set(item.id,item.metadata);
     else if(item.type===5)tags.set(item.id,cleanTitle(item.title,'Tag').slice(0,32));
     else if(item.type===6){const noteId=String(item.metadata.note_id||'').toLowerCase(),tagId=String(item.metadata.tag_id||'').toLowerCase();if(SAFE_ID.test(noteId)&&SAFE_ID.test(tagId))tagLinks.push({noteId,tagId});}
+    else recordSkippedItem(item.id+'.md', 'Unsupported Joplin item type '+item.type+'.');
   }
   if(!notes.length)throw new Error('The Joplin archive contains no valid notes.');
   const noteMap=new Map(notes.map(note=>[note.id,note]));
@@ -324,10 +334,12 @@ function parseJoplinArchive(input,archiveName='Joplin import') {
   const warningDetails = {
     missingResources: [...missingResources].slice(0, 10).map(describeResource),
     unsupportedResources: [...unsupportedResources].slice(0, 10).map(describeResource),
+    skippedItems,
     omittedMissingResources: Math.max(0, missingResources.size - 10),
-    omittedUnsupportedResources: Math.max(0, unsupportedResources.size - 10)
+    omittedUnsupportedResources: Math.max(0, unsupportedResources.size - 10),
+    omittedSkippedItems: Math.max(0, skippedItemCount - skippedItems.length)
   };
-  return {notebooks:imported,counts:{notebooks:imported.length,sections:sectionCount,pages,attachments,attachmentBytes,warnings:{missingResources:missingResources.size,unsupportedResources:unsupportedResources.size,details:warningDetails}}};
+  return {notebooks:imported,counts:{notebooks:imported.length,sections:sectionCount,pages,attachments,attachmentBytes,warnings:{missingResources:missingResources.size,unsupportedResources:unsupportedResources.size,skippedItems:skippedItemCount,details:warningDetails}}};
 }
 
 function createImportSession() {
