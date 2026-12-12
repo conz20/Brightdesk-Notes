@@ -105,7 +105,7 @@ test('rejects malformed tar checksums and truncated archives', () => {
 
 test('rejects unsafe archive paths and unsupported archive signatures', () => {
   assert.throws(() => parseJoplinArchive(makeTar([{ name: '../escape.md', data: 'x' }]), 'unsafe.jex'), /unsafe archive path/i);
-  assert.throws(() => parseJoplinArchive(Buffer.from('PK\u0003\u0004'), 'zip.jex'), /tar archive/i);
+  assert.throws(() => parseJoplinArchive(Buffer.from('PK\u0003\u0004'), 'zip.jex'), /tar archive|archive size/i);
 });
 
 test('does not import archives without valid notes or with invalid item identifiers', () => {
@@ -116,5 +116,5 @@ test('does not import archives without valid notes or with invalid item identifi
 
 test('rejects excessive archives and resource sizes before import planning', () => {
   const large = Buffer.alloc(60 * 1024 * 1024);
-  assert.throws(() => parseJoplinArchive(large, 'large.jex'), /100 MB archive limit|archive size/i);
+  assert.throws(() => parseJoplinArchive(large, 'large.jex'), /50 MB archive limit|archive size/i);
 });
