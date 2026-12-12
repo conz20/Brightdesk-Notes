@@ -740,6 +740,8 @@ test('Notes previews TXT, Markdown, CSV and JSON attachments as safe bounded pla
   assert.match(app, /function isPreviewableNotesText\(/);
   assert.match(app, /previewNoteAttachmentText\(attachment\)/);
   assert.match(app, /textPreview\.textContent = result\.text/);
+  assert.match(app, /preview\.setAttribute\('role', 'region'\)/);
+  assert.match(app, /preview\.setAttribute\('aria-label'/);
   assert.match(app, /result\.text\.length > 20_000/);
   assert.match(main, /ipcMain\.handle\('notes:attachment:preview-text'[\s\S]*?readTextPreview\(metadata\)/);
   assert.match(preload, /previewNoteAttachmentText: \(metadata\) => ipcRenderer\.invoke\('notes:attachment:preview-text', metadata\)/);
