@@ -12,6 +12,7 @@ const html = fs.readFileSync(path.join(root, 'src', 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(root, 'src', 'app.js'), 'utf8');
 const notesWindowCss = fs.readFileSync(path.join(root, 'src', 'notes-product-window.css'), 'utf8');
 const provenancePath = path.join(root, 'src', 'vendor', 'brightdesk-design-system', 'UPSTREAM.json');
+const languageRoot = path.join(root, 'src', 'languages');
 const vendorRoot = path.join(root, 'src', 'vendor', 'brightdesk-design-system');
 
 function gitBlobSha(bytes) {
@@ -93,7 +94,8 @@ test('navigation collapse updates the visual state and accessible expanded state
   };
   const context = {
     document: { querySelector(selector) { return selector === '.sidebar' ? sidebar : null; } },
-    $(id) { return id === 'sidebar-toggle' ? toggle : null; }
+    $(id) { return id === 'sidebar-toggle' ? toggle : null; },
+    t(key) { return ({ 'notes.navigationCollapse': 'Collapse product navigation', 'notes.navigationExpand': 'Expand product navigation' })[key] || key; }
   };
   vm.runInNewContext(match[0] + '; setProductNavigationCompact', context);
   const setCompact = vm.runInNewContext('setProductNavigationCompact', context);
@@ -117,4 +119,12 @@ test('Notes overrides the shared generic note wrapper selector without changing 
   assert.match(notesWindowCss, /html\.is-product-window\s+\.notes-notebook-workspace\s*\{/);
   assert.match(notesWindowCss, /min-height:\s*0/);
   assert.match(notesWindowCss, /flex:\s*1\s+1\s+auto/);
+});
+
+test('navigation labels exist in every bundled Notes interface language', () => {
+  for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(fs.readFileSync(path.join(languageRoot, locale + '.json'), 'utf8'));
+    assert.ok(pack.translations['notes.navigationCollapse'], locale + ' collapse label');
+    assert.ok(pack.translations['notes.navigationExpand'], locale + ' expand label');
+  }
 });
