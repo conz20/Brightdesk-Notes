@@ -524,7 +524,10 @@ test('Notes global search includes verified local text attachments only', () => 
   assert.match(app, /window\.brightdesk\.readNoteAttachmentText\(/);
   assert.match(app, /attachmentNames/);
   assert.match(app, /MAX_SEARCH_ATTACHMENT_COUNT/);
+  assert.match(app, /MAX_SEARCH_ATTACHMENT_CANDIDATES/);
   assert.match(app, /MAX_SEARCH_ATTACHMENT_BYTES/);
+  assert.match(app, /function createNotesSearchSnippet\(/);
+  assert.match(app, /attachmentMatches\.push/);
   assert.match(main, /ipcMain\.handle\('notes:attachment:search-text'/);
   assert.match(main, /senderIsMain\(event\)/);
   assert.match(main, /readTextForSearch\(metadata\)/);
