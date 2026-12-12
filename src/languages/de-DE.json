@@ -205,6 +205,13 @@
     "notes.templateBlank": "Leer",
     "notes.templateMeeting": "Besprechungsnotizen",
     "notes.templateProject": "Projektplan",
-    "notes.templateStudy": "Lernnotizen"
+    "notes.templateStudy": "Lernnotizen",
+    "notes.pageBackground": "Seitenhintergrund",
+    "notes.backgroundWhite": "Weiß",
+    "notes.backgroundMist": "Nebel",
+    "notes.backgroundCream": "Creme",
+    "notes.backgroundSky": "Himmelblau",
+    "notes.backgroundMint": "Mint",
+    "notes.backgroundLilac": "Flieder"
   }
 }
