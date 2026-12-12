@@ -372,8 +372,8 @@ test('Notes drawing surface exposes accessible pen colour and thickness controls
   assert.match(html, /id="notes-ink-width-value"/);
   assert.match(app, /notesInkColor: '#287fa5'/);
   assert.match(app, /notesInkWidth: 2/);
-  assert.match(app, /addEventListener\('input',[\s\S]*?notes-ink-width/);
-  assert.match(app, /addEventListener\('change',[\s\S]*?notes-ink-color/);
+  assert.match(app, /notes-ink-width'\)\.addEventListener\('input'/);
+  assert.match(app, /notes-ink-color'\)\.addEventListener\('change'/);
   assert.match(app, /color: state\.notesInkColor, width: state\.notesInkWidth/);
   for (const key of ['notes.penColour', 'notes.penThickness', 'notes.penThicknessValue']) {
     assert.ok(languageService.includes(key), `missing translation validation key: ${key}`);
