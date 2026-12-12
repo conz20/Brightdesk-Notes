@@ -36,7 +36,7 @@ const state = {
   installedApps: [], setupComplete: false, firstRunSelection: new Set(installableCatalog.map(item => item.id)),
   slideTheme: 'lavender', focusMode: false, editorZoom: 100, sheetZoom: 100,
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
-  displayLanguage: 'en-AU', proofingLanguage: 'en-AU', notesAccessOpen: false, notesInkOpen: false, notesInkEraserMode: false, notesInkColor: '#287fa5', notesInkWidth: 2, notesActiveInkStroke: null, notesSectionGroupId: null, notesSearchQuery: '',
+  displayLanguage: 'en-AU', proofingLanguage: 'en-AU', notesAccessOpen: false, notesInkOpen: false, notesInkEraserMode: false, notesInkColor: '#287fa5', notesInkWidth: 2, notesFontSize: '14', notesTextColour: '#202338', notesHighlightColour: '#fff2a8', notesSelectionRange: null, notesActiveInkStroke: null, notesSectionGroupId: null, notesSearchQuery: '',
   installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || ''
 };
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
@@ -855,12 +855,54 @@ function saveAppSetup() {
 function installedApp(id) { return state.installedApps.includes(id); }
 function appLabel(id) { return catalog.find(item => item.id === id)?.name || id; }
 
+function safeNotesInlineColour(value) {
+  const text = String(value || '').trim().toLowerCase();
+  if (/^#[0-9a-f]{6}$/.test(text)) return text;
+  const match = text.match(/^rgb\\(\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*\\)$/);
+  if (!match) return '';
+  const channels = match.slice(1).map(Number);
+  if (channels.some(channel => channel < 0 || channel > 255)) return '';
+  return `rgb(${channels.join(', ')})`;
+}
+function safeNotesFontSize(value) {
+  const text = String(value || '').trim().toLowerCase();
+  const keywords = { 'xx-small': '10px', 'x-small': '12px', small: '14px', medium: '14px', large: '18px', 'x-large': '24px', 'xx-large': '36px' };
+  if (keywords[text]) return keywords[text];
+  const match = text.match(/^(\\d{1,2})px$/);
+  if (!match) return '';
+  const size = Number(match[1]);
+  return size >= 8 && size <= 72 ? `${size}px` : '';
+}
+function safeNotesSpanStyle(element) {
+  const probe = document.createElement('span');
+  probe.setAttribute('style', element.getAttribute('style') || '');
+  const declarations = [];
+  const fontSize = safeNotesFontSize(probe.style.fontSize);
+  const colour = safeNotesInlineColour(probe.style.color);
+  const background = safeNotesInlineColour(probe.style.backgroundColor);
+  if (fontSize) declarations.push(`font-size: ${fontSize}`);
+  if (colour) declarations.push(`color: ${colour}`);
+  if (background) declarations.push(`background-color: ${background}`);
+  return declarations.join('; ');
+}
 function safeHtml(html) {
   const parsed = new DOMParser().parseFromString(String(html || ''), 'text/html');
   const allowed = new Set(['P','DIV','H1','H2','H3','STRONG','B','EM','I','U','UL','OL','LI','BLOCKQUOTE','BR','SPAN','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','HR','A']);
+  const fontSizes = { '1': '10px', '2': '12px', '3': '14px', '4': '18px', '5': '24px', '6': '36px', '7': '48px' };
   const walk = (node) => {
-    [...node.childNodes].forEach(child => {
+    [...node.childNodes].forEach(originalChild => {
+      let child = originalChild;
       if (child.nodeType === Node.ELEMENT_NODE) {
+        if (child.tagName === 'FONT') {
+          const span = document.createElement('span');
+          const fontSize = fontSizes[child.getAttribute('size') || ''];
+          const colour = safeNotesInlineColour(child.getAttribute('color'));
+          if (fontSize) span.style.fontSize = fontSize;
+          if (colour) span.style.color = colour;
+          span.append(...child.childNodes);
+          child.replaceWith(span);
+          child = span;
+        }
         if (!allowed.has(child.tagName)) { child.replaceWith(document.createTextNode(child.textContent || '')); return; }
         if (child.tagName === 'A') {
           let safeLink = null;
@@ -875,10 +917,14 @@ function safeHtml(html) {
           child.setAttribute('href', safeLink);
           child.setAttribute('rel', 'noopener noreferrer');
           [...child.attributes].forEach(attr => { if (!['href', 'rel'].includes(attr.name)) child.removeAttribute(attr.name); });
+        } else if (child.tagName === 'SPAN') {
+          const style = safeNotesSpanStyle(child);
+          [...child.attributes].forEach(attr => child.removeAttribute(attr.name));
+          if (style) child.setAttribute('style', style);
         } else {
           [...child.attributes].forEach(attr => {
             const isCell = child.tagName === 'TD' || child.tagName === 'TH';
-            const isSpan = isCell && (attr.name === 'colspan' || attr.name === 'rowspan') && /^[1-9]\d{0,2}$/.test(attr.value) && Number(attr.value) <= 100;
+            const isSpan = isCell && (attr.name === 'colspan' || attr.name === 'rowspan') && /^[1-9]\\d{0,2}$/.test(attr.value) && Number(attr.value) <= 100;
             if (!isSpan) child.removeAttribute(attr.name);
           });
         }
@@ -1006,6 +1052,7 @@ function renderToolbar() {
       addButton(formatting, 'Bold', () => formatNote('bold'));
       addButton(formatting, 'Italic', () => formatNote('italic'));
       addButton(formatting, 'Underline', () => formatNote('underline'));
+      addNotesTextStyleControls(formatting);
       const paragraph = ribbonGroup(toolbar, 'Paragraph');
       addButton(paragraph, 'Heading 1', () => formatNote('formatBlock', 'H1'));
       addButton(paragraph, 'Heading 2', () => formatNote('formatBlock', 'H2'));
@@ -1109,6 +1156,93 @@ function saveActiveNotesPage() {
   page.updatedAt = new Date().toISOString();
   activeDoc().text = editor.innerText || editor.textContent || '';
   persist();
+}
+function rememberNotesSelection() {
+  const editor = $('notes-editor'), selection = window.getSelection();
+  if (!editor || !selection || !selection.rangeCount) return false;
+  const range = selection.getRangeAt(0);
+  if (!editor.contains(range.commonAncestorContainer) || range.collapsed) return false;
+  state.notesSelectionRange = range.cloneRange();
+  return true;
+}
+function restoreNotesSelection() {
+  const editor = $('notes-editor'), range = state.notesSelectionRange;
+  if (!editor || !range || !editor.contains(range.commonAncestorContainer)) return false;
+  const selection = window.getSelection();
+  if (!selection) return false;
+  editor.focus();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  return !selection.isCollapsed;
+}
+function preserveNotesSelectionOnControl(control) {
+  ['pointerdown', 'mousedown', 'touchstart'].forEach(type => control.addEventListener(type, rememberNotesSelection, { passive: true }));
+}
+function applyNotesTextStyle(command, value) {
+  if (!restoreNotesSelection()) {
+    setStatus(t('notes.formatSelectionRequired'));
+    return false;
+  }
+  const selection = window.getSelection();
+  if (!selection || selection.isCollapsed) {
+    setStatus(t('notes.formatSelectionRequired'));
+    return false;
+  }
+  const cssMode = command !== 'fontSize';
+  if (cssMode) document.execCommand('styleWithCSS', false, true);
+  const applied = document.execCommand(command, false, value);
+  if (cssMode) document.execCommand('styleWithCSS', false, false);
+  if (!applied) {
+    setStatus(t('notes.formatSelectionRequired'));
+    return false;
+  }
+  saveActiveNotesPage();
+  rememberNotesSelection();
+  return true;
+}
+function addNotesTextStyleControls(container) {
+  const sizeField = document.createElement('label');
+  sizeField.className = 'notes-format-control';
+  sizeField.textContent = t('notes.fontSize');
+  const sizeSelect = document.createElement('select');
+  sizeSelect.id = 'notes-font-size';
+  sizeSelect.setAttribute('aria-label', t('notes.fontSize'));
+  [['10','10 px'],['12','12 px'],['14','14 px'],['18','18 px'],['24','24 px'],['36','36 px'],['48','48 px']].forEach(([value,label]) => {
+    const option = document.createElement('option');
+    option.value = value; option.textContent = label; sizeSelect.append(option);
+  });
+  sizeSelect.value = state.notesFontSize;
+  preserveNotesSelectionOnControl(sizeSelect);
+  sizeSelect.addEventListener('change', () => {
+    const sizeMap = { '10':'1', '12':'2', '14':'3', '18':'4', '24':'5', '36':'6', '48':'7' };
+    state.notesFontSize = sizeSelect.value;
+    applyNotesTextStyle('fontSize', sizeMap[sizeSelect.value]);
+  });
+  sizeField.append(sizeSelect);
+  container.append(sizeField);
+
+  const addColourField = (id, key, initial, command, stateKey) => {
+    const field = document.createElement('label');
+    field.className = 'notes-format-control notes-format-colour';
+    field.textContent = t(key);
+    const input = document.createElement('input');
+    input.type = 'color'; input.id = id; input.value = state[stateKey];
+    input.setAttribute('aria-label', t(key));
+    preserveNotesSelectionOnControl(input);
+    input.addEventListener('change', () => {
+      const colour = String(input.value || '').toLowerCase();
+      if (!/^#[0-9a-f]{6}$/.test(colour)) {
+        input.value = state[stateKey];
+        return;
+      }
+      state[stateKey] = colour;
+      applyNotesTextStyle(command, colour);
+    });
+    field.append(input);
+    container.append(field);
+  };
+  addColourField('notes-text-colour', 'notes.textColour', '#202338', 'foreColor', 'notesTextColour');
+  addColourField('notes-highlight-colour', 'notes.highlightColour', '#fff2a8', 'hiliteColor', 'notesHighlightColour');
 }
 function formatNote(command, value = null) {
   const editor = $('notes-editor');
@@ -1846,6 +1980,9 @@ $('finish-app-setup').addEventListener('click',()=>{if(state.setupComplete){stat
 $('doc-title').addEventListener('change',()=>{if(state.app==='notes'){const notebook=activeNotesNotebook();if(notebook)notebook.title=$('doc-title').value.trim()||'My notebook';activeDoc().title=$('doc-title').value;}else activeDoc().title=$('doc-title').value;persist();if(state.app==='notes')renderNotesWorkspace();});
 editor.addEventListener('input',()=>{activeDoc().html=editor.innerHTML;persist();});
 $('notes-editor').addEventListener('input',saveActiveNotesPage);
+$('notes-editor').addEventListener('keyup',rememberNotesSelection);
+$('notes-editor').addEventListener('mouseup',rememberNotesSelection);
+$('notes-editor').addEventListener('touchend',rememberNotesSelection,{passive:true});
 $('notes-editor').addEventListener('click',event=>{
   const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null;
   if (!anchor) return;
