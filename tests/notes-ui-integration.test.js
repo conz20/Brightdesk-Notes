@@ -512,3 +512,23 @@ test('Notes supports cancelling a running Joplin import and reports item-level f
   assert.match(parser, /skippedItems,/);
   assert.match(app, /summary\.warnings\?\.skippedItems/);
 });
+
+
+test('Notes global search includes verified local text attachments only', () => {
+  const app = read('src/app.js');
+  const main = read('src/main.js');
+  const preload = read('src/preload.js');
+  const store = read('src/notes-attachment-store.js');
+
+  assert.match(app, /async function performNotesSearch\(/);
+  assert.match(app, /window\.brightdesk\.readNoteAttachmentText\(/);
+  assert.match(app, /attachmentNames/);
+  assert.match(app, /MAX_SEARCH_ATTACHMENT_COUNT/);
+  assert.match(app, /MAX_SEARCH_ATTACHMENT_BYTES/);
+  assert.match(main, /ipcMain\.handle\('notes:attachment:search-text'/);
+  assert.match(main, /senderIsMain\(event\)/);
+  assert.match(main, /readTextForSearch\(metadata\)/);
+  assert.match(preload, /readNoteAttachmentText: \(metadata\) => ipcRenderer\.invoke\('notes:attachment:search-text', metadata\)/);
+  assert.match(store, /async function readTextForSearch\(metadata\)/);
+  assert.match(store, /hashBuffer\(buffer\) !== metadata\.sha256\.toLowerCase\(\)/);
+});

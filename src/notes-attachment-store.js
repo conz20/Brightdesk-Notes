@@ -5,6 +5,8 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const DEFAULT_MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+const MAX_SEARCHABLE_TEXT_BYTES = 1024 * 1024;
+const SEARCHABLE_TEXT_EXTENSIONS = new Set(['.txt', '.md', '.csv', '.json']);
 const SAFE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const MIME_TYPES = Object.freeze({
   '.txt': 'text/plain', '.md': 'text/markdown', '.html': 'text/html',
@@ -127,6 +129,41 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     return buffer.toString('base64');
   }
 
+  async function readTextForSearch(metadata) {
+    const fileName = safeFileName(metadata?.fileName);
+    const extension = safeExtension(fileName);
+    if (!SEARCHABLE_TEXT_EXTENSIONS.has(extension)) {
+      throw new Error('Attachment text search is available for TXT, Markdown, CSV and JSON files only.');
+    }
+    if (!Number.isSafeInteger(metadata?.sizeBytes) || metadata.sizeBytes < 0 || metadata.sizeBytes > MAX_SEARCHABLE_TEXT_BYTES) {
+      throw new Error('The text attachment exceeds the 1 MB search limit or has invalid size metadata.');
+    }
+    if (typeof metadata?.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(metadata.sha256)) {
+      throw new Error('The text attachment checksum metadata is invalid.');
+    }
+
+    const target = await resolvePath(metadata);
+    const buffer = await fs.readFile(target);
+    if (buffer.length !== metadata.sizeBytes || hashBuffer(buffer) !== metadata.sha256.toLowerCase()) {
+      throw new Error('The stored attachment failed its integrity check.');
+    }
+    if (buffer.length > MAX_SEARCHABLE_TEXT_BYTES) {
+      throw new Error('The text attachment exceeds the 1 MB search limit.');
+    }
+
+    let text;
+    try {
+      text = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+    } catch {
+      throw new Error('The attachment is not valid UTF-8 text.');
+    }
+    return {
+      fileName,
+      text: text.replace(/^\uFEFF/, '').replace(/\u0000/g, ''),
+      sizeBytes: buffer.length
+    };
+  }
+
   async function readImagePreview(metadata) {
     const fileName = safeFileName(metadata?.fileName);
     const extension = safeExtension(fileName);
@@ -218,7 +255,7 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     }
   }
 
-  return Object.freeze({ addFile, resolvePath, exportBase64, readImagePreview, importBase64, importBytes, removeFile });
+  return Object.freeze({ addFile, resolvePath, exportBase64, readImagePreview, readTextForSearch, importBase64, importBytes, removeFile });
 }
 
 module.exports = { createNotesAttachmentStore, DEFAULT_MAX_ATTACHMENT_BYTES };

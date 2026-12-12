@@ -354,6 +354,10 @@ ipcMain.handle('notes:attachment:preview', async (event, metadata) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   return getNotesAttachmentStore().readImagePreview(metadata);
 });
+ipcMain.handle('notes:attachment:search-text', async (event, metadata) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  return getNotesAttachmentStore().readTextForSearch(metadata);
+});
 ipcMain.handle('notes:attachment:open', async (event, metadata) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   const extension = path.extname(String(metadata?.fileName || '')).toLowerCase();

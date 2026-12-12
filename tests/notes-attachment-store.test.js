@@ -137,3 +137,49 @@ test('rejects invalid names and oversized raw imported attachment bytes', async 
     await fs.rm(directory, { recursive: true, force: true });
   }
 });
+
+
+test('reads verified local UTF-8 text attachments for notebook search', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-text-search-'));
+  try {
+    const store = createNotesAttachmentStore({ baseDirectory: path.join(directory, 'stored') });
+    const original = '\uFEFFPlan for tomorrow\nReview the launch checklist.\u0000';
+    const metadata = await store.importBytes('meeting-notes.md', Buffer.from(original, 'utf8'));
+
+    const result = await store.readTextForSearch(metadata);
+    assert.equal(result.fileName, 'meeting-notes.md');
+    assert.equal(result.text, 'Plan for tomorrow\nReview the launch checklist.');
+    assert.equal(result.sizeBytes, Buffer.byteLength(original));
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('rejects unsupported, oversized and invalid UTF-8 text search attachments', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-text-search-invalid-'));
+  try {
+    const store = createNotesAttachmentStore({ baseDirectory: path.join(directory, 'stored') });
+    const binary = await store.importBytes('archive.zip', Buffer.from('not text'));
+    const large = await store.importBytes('large.txt', Buffer.alloc(1024 * 1024 + 1, 0x61));
+    const invalid = await store.importBytes('broken.md', Buffer.from([0xc3, 0x28]));
+
+    await assert.rejects(store.readTextForSearch(binary), /text files only/i);
+    await assert.rejects(store.readTextForSearch(large), /1 MB search limit/i);
+    await assert.rejects(store.readTextForSearch(invalid), /valid UTF-8 text/i);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('rejects text attachment search when the stored content no longer matches its checksum', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-text-search-integrity-'));
+  try {
+    const store = createNotesAttachmentStore({ baseDirectory: path.join(directory, 'stored') });
+    const metadata = await store.importBytes('minutes.txt', Buffer.from('original text'));
+    await fs.writeFile(await store.resolvePath(metadata), 'changed text');
+
+    await assert.rejects(store.readTextForSearch(metadata), /integrity check/i);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});

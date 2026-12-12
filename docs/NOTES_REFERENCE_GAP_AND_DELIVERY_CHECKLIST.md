@@ -144,3 +144,13 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [I-SUCCESS](https://github.com/AlienTechSoftware/i-success)
 - [Brightdesk Notes master issue #61](https://github.com/conz20/Brightdesk-Notes/issues/61)
 - [Brightdesk Notes implementation PR #62](https://github.com/conz20/Brightdesk-Notes/pull/62)
+
+
+## 24. Local text-attachment search follow-up (12 December 2026)
+
+- [x] Extend notebook-wide search to include supported local TXT, Markdown, CSV and JSON attachments.
+- [x] Read attachment text only through the sender-checked main-process bridge; do not expose attachment filesystem paths to the renderer.
+- [x] Enforce a 1 MB per-file text-search limit, a 20 MB aggregate per-query budget and a 1,000-file query cap; verify the stored file size and SHA-256 before decoding.
+- [x] Reject unsupported extensions and invalid UTF-8; skip unreadable/corrupt files and show a summary to the user.
+- [ ] Run the committed attachment-store and UI integration tests on the exact PR head.
+- [ ] Verify search performance and accessibility with large notebooks and keyboard/screen-reader navigation.

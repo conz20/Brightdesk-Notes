@@ -71,7 +71,7 @@ The current `main` branch baseline provides quick-note capture/editing, local sa
 - Per-page local version history with up to 10 saved checkpoints and restore.
 - Per-page local file attachments with a 10 MB per-file limit, safe open/remove controls, attachment bytes included in Brightdesk project backups, and on-demand local previews for PNG, JPEG, GIF and WebP images after file-signature and SHA-256 verification.
 - Import Joplin `.jex` archives offline after a preview and confirmation. The importer checks the `.jex` extension, validates tar checksums and safe paths, checks raster-image signatures and Brightdesk page-size limits, then maps notebooks/folders into Brightdesk notebooks and section groups, brings across Markdown note content (including headings, lists, quotes, code blocks and tables), tags and to-do state, and imports referenced supported attachments into the trusted local file store. Missing or unsupported resources and malformed/unsupported item records are reported with example filenames or IDs; the original archive is never changed.
-- Search across notebook names, section names, page titles, page tags and page contents.
+- Search across notebook names, section names, page titles, page tags, page contents and local TXT, Markdown, CSV and JSON attachments. Attachment text is read through the trusted local store, checked against its SHA-256 digest and searched within a bounded size budget.
 - Internal page links and backlinks showing which other pages link to the current page.
 - Add and edit page tags with duplicate and length limits.
 - Set and change Owner, Editor and Viewer permission rules at notebook, section and page levels, with restrictive inheritance.

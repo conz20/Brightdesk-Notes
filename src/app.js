@@ -531,41 +531,163 @@ function finishNotesInk() {
     persist(); renderNotesInk();
   } catch (error) { setStatus(error.message); renderNotesInk(); }
 }
+let notesSearchRequestId = 0;
+let notesSearchTimer = null;
+const MAX_SEARCH_ATTACHMENT_COUNT = 1000;
+const MAX_SEARCH_ATTACHMENT_BYTES = 20 * 1024 * 1024;
+const MAX_SEARCHABLE_ATTACHMENT_BYTES = 1024 * 1024;
+
 function renderNotesSearchResults(query) {
-  const workspace = getNotesWorkspace(), results = [];
+  const requestId = ++notesSearchRequestId;
+  if (notesSearchTimer !== null) window.clearTimeout(notesSearchTimer);
+  notesSearchTimer = null;
   const needle = String(query || '').trim().toLocaleLowerCase();
+  const host = $('notes-page-list');
   if (!needle) return;
+  host.replaceChildren();
+  const heading = document.createElement('small');
+  heading.className = 'notes-search-summary';
+  heading.textContent = 'Searching notebook pages and text attachments…';
+  host.append(heading);
+  notesSearchTimer = window.setTimeout(() => {
+    notesSearchTimer = null;
+    performNotesSearch(needle, requestId).catch(() => {
+      if (requestId !== notesSearchRequestId) return;
+      host.replaceChildren();
+      const error = document.createElement('small');
+      error.className = 'notes-search-summary';
+      error.textContent = 'Search could not be completed. Your local notebook data has not been changed.';
+      host.append(error);
+    });
+  }, 180);
+}
+
+async function performNotesSearch(needle, requestId) {
+  const workspace = getNotesWorkspace();
+  const resultsByPage = new Map();
+  const attachmentCandidates = [];
+  let unreadableAttachments = 0;
+  let notSearchedAttachments = 0;
+
+  const addResult = (notebook, section, page, attachmentName = null) => {
+    let result = resultsByPage.get(page.id);
+    if (!result) {
+      result = { notebook, section, page, attachmentNames: [] };
+      resultsByPage.set(page.id, result);
+    }
+    if (attachmentName && !result.attachmentNames.includes(attachmentName)) {
+      result.attachmentNames.push(attachmentName);
+    }
+  };
+
   workspace.notebooks.forEach(notebook => {
     (notebook.sections || []).forEach(section => {
       (section.pages || []).forEach(page => {
         const plainContent = String(page.content || '').replace(/<[^>]*>/g, ' ');
         const haystack = `${notebook.title} ${section.title} ${page.title} ${(page.tags || []).join(' ')} ${plainContent}`.toLocaleLowerCase();
-        if (haystack.includes(needle)) results.push({ notebook, section, page });
+        if (haystack.includes(needle)) {
+          addResult(notebook, section, page);
+          return;
+        }
+        (page.attachments || []).forEach(attachment => {
+          if (!/\.(?:txt|md|csv|json)$/i.test(String(attachment.fileName || ''))) return;
+          if (!Number.isSafeInteger(attachment.sizeBytes) || attachment.sizeBytes < 0 ||
+              attachment.sizeBytes > MAX_SEARCHABLE_ATTACHMENT_BYTES) {
+            notSearchedAttachments += 1;
+            return;
+          }
+          attachmentCandidates.push({ notebook, section, page, attachment });
+        });
       });
     });
   });
-  const host = $('notes-page-list'); host.replaceChildren();
-  const heading = document.createElement('small'); heading.className = 'notes-search-summary';
-  heading.textContent = `${results.length} result${results.length === 1 ? '' : 's'}`; host.append(heading);
+
+  attachmentCandidates.sort((a, b) => a.attachment.sizeBytes - b.attachment.sizeBytes);
+  const selectedAttachments = [];
+  let selectedBytes = 0;
+  for (const candidate of attachmentCandidates) {
+    const size = candidate.attachment.sizeBytes;
+    if (selectedAttachments.length >= MAX_SEARCH_ATTACHMENT_COUNT ||
+        selectedBytes + size > MAX_SEARCH_ATTACHMENT_BYTES) {
+      notSearchedAttachments += 1;
+      continue;
+    }
+    selectedAttachments.push(candidate);
+    selectedBytes += size;
+  }
+
+  for (let offset = 0; offset < selectedAttachments.length; offset += 4) {
+    if (requestId !== notesSearchRequestId) return;
+    const batch = selectedAttachments.slice(offset, offset + 4);
+    const outcomes = await Promise.all(batch.map(async candidate => {
+      try {
+        const value = await window.brightdesk.readNoteAttachmentText(candidate.attachment);
+        return { candidate, text: String(value?.text || '') };
+      } catch {
+        return { candidate, error: true };
+      }
+    }));
+    if (requestId !== notesSearchRequestId) return;
+    outcomes.forEach(outcome => {
+      if (outcome.error) {
+        unreadableAttachments += 1;
+        return;
+      }
+      if (outcome.text.toLocaleLowerCase().includes(needle)) {
+        addResult(outcome.candidate.notebook, outcome.candidate.section, outcome.candidate.page,
+          outcome.candidate.attachment.fileName);
+      }
+    });
+  }
+
+  if (requestId !== notesSearchRequestId || needle !== String(state.notesSearchQuery || '').trim().toLocaleLowerCase()) return;
+  const results = [...resultsByPage.values()];
+  const host = $('notes-page-list');
+  host.replaceChildren();
+  const heading = document.createElement('small');
+  heading.className = 'notes-search-summary';
+  heading.textContent = `${results.length} result${results.length === 1 ? '' : 's'}`;
+  host.append(heading);
   results.slice(0, 100).forEach(result => {
-    const button = document.createElement('button'); button.type = 'button';
+    const button = document.createElement('button');
+    button.type = 'button';
     button.className = `notes-nav-item notes-search-result${result.page.id === activeNotesPage()?.id ? ' active' : ''}`;
-    button.textContent = `${result.notebook.title} · ${result.section.title} — ${result.page.title}`;
+    const location = `${result.notebook.title} · ${result.section.title} — ${result.page.title}`;
+    button.textContent = result.attachmentNames.length
+      ? `${location} · Attachment: ${result.attachmentNames.join(', ')}`
+      : location;
     button.title = button.textContent;
     button.addEventListener('click', () => {
-      workspace.activeNotebookId = result.notebook.id;
+      const currentWorkspace = getNotesWorkspace();
+      currentWorkspace.activeNotebookId = result.notebook.id;
       state.notesSectionGroupId = result.section.groupId || null;
-      workspace.activeSectionId = result.section.id;
-      workspace.activePageId = result.page.id;
-      persist(); renderNotesWorkspace();
+      currentWorkspace.activeSectionId = result.section.id;
+      currentWorkspace.activePageId = result.page.id;
+      persist();
+      renderNotesWorkspace();
     });
     host.append(button);
   });
   if (results.length > 100) {
-    const note = document.createElement('small'); note.className = 'notes-search-summary';
-    note.textContent = 'Showing the first 100 matches. Refine your search to see more.'; host.append(note);
+    const note = document.createElement('small');
+    note.className = 'notes-search-summary';
+    note.textContent = 'Showing the first 100 matches. Refine your search to see more.';
+    host.append(note);
+  }
+  if (notSearchedAttachments) {
+    const note = document.createElement('small');
+    note.className = 'notes-search-summary';
+    note.textContent = `${notSearchedAttachments} text attachment(s) were not checked because they exceed the per-file or search-size limit.`;
+    host.append(note);
+  }
+  if (unreadableAttachments) {
+    const note = document.createElement('small');
+    note.className = 'notes-search-summary';
+    note.textContent = `${unreadableAttachments} text attachment(s) could not be read or failed their integrity check.`;
+    host.append(note);
   }
 }
+
 function renderNotesWorkspace() {
   const workspace = getNotesWorkspace(), notebook = activeNotesNotebook(), section = activeNotesSection(), page = activeNotesPage();
   const notebookList = $('notes-notebook-list'), groupList = $('notes-section-group-list'), sectionList = $('notes-section-list'), pageList = $('notes-page-list');
@@ -652,6 +774,11 @@ function renderNotesWorkspace() {
   };
   addPageTree(null, 0);
   if (state.notesSearchQuery) renderNotesSearchResults(state.notesSearchQuery);
+  else {
+    notesSearchRequestId += 1;
+    if (notesSearchTimer !== null) window.clearTimeout(notesSearchTimer);
+    notesSearchTimer = null;
+  }
   $('notes-add-subpage').disabled = !page;
   renderNotesInk();
   renderNotesAttachments();

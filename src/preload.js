@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('brightdesk', {
   importNoteAttachment: (fileName, bytes) => ipcRenderer.invoke('notes:attachment:import', fileName, bytes),
   openNoteAttachment: (metadata) => ipcRenderer.invoke('notes:attachment:open', metadata),
   previewNoteAttachment: (metadata) => ipcRenderer.invoke('notes:attachment:preview', metadata),
+  readNoteAttachmentText: (metadata) => ipcRenderer.invoke('notes:attachment:search-text', metadata),
   removeNoteAttachment: (metadata) => ipcRenderer.invoke('notes:attachment:remove', metadata),
   saveProject: (project) => ipcRenderer.invoke('project:save', project),
   loadProject: () => ipcRenderer.invoke('project:open'),
