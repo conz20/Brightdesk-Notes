@@ -187,6 +187,9 @@
     "notes.fontSize": "Tamaño del texto",
     "notes.textColour": "Color del texto",
     "notes.highlightColour": "Color de resaltado",
-    "notes.formatSelectionRequired": "Primero selecciona texto en tu nota."
+    "notes.formatSelectionRequired": "Primero selecciona texto en tu nota.",
+    "common.indentation": "Sangría",
+    "common.indent": "Aumentar sangría",
+    "common.outdent": "Reducir sangría"
   }
 }
