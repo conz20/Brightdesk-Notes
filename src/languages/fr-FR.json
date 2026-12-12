@@ -172,6 +172,14 @@
     "notes.previewImage": "Aperçu de l’image",
     "notes.hidePreview": "Masquer l’aperçu",
     "notes.loadingPreview": "Chargement de l’aperçu…",
-    "notes.previewFailed": "Impossible d’afficher l’aperçu"
+    "notes.previewFailed": "Impossible d’afficher l’aperçu",
+    "notes.eraser": "Gomme",
+    "notes.eraserActive": "Gomme activée",
+    "notes.drawHint": "Dessinez avec la souris, le doigt ou un stylet. Les traits sont enregistrés avec cette page.",
+    "notes.eraserHint": "Touchez un trait pour l’effacer entièrement. Revenez au dessin pour continuer.",
+    "notes.drawingCanvasLabel": "Zone de dessin. Dessinez avec une souris, un écran tactile ou un stylet.",
+    "notes.eraserCanvasLabel": "Gomme de dessin. Touchez un trait pour le supprimer.",
+    "notes.strokeErased": "Trait effacé.",
+    "notes.noStrokeToErase": "Aucun trait n’a été trouvé à cet endroit."
   }
 }
