@@ -425,3 +425,24 @@ test('Notes exposes paragraph alignment and indent controls with safe alignment 
     assert.ok(languageService.includes(key), `missing translation contract key: ${key}`);
   }
 });
+
+
+test('Notes sanitises rich clipboard HTML before inserting pasted content', () => {
+  const app = read('src/app.js');
+  assert.match(app, /function handleNotesPaste\(event\)/);
+  assert.match(app, /notes-editor'\)\.addEventListener\('paste',\s*handleNotesPaste\)/);
+  assert.match(app, /clipboardData\.getData\('text\/html'\)/);
+  assert.match(app, /clipboardData\.getData\('text\/plain'\)/);
+  assert.match(app, /event\.preventDefault\(\)/);
+  assert.match(app, /const safeHtmlContent = safeHtml\(clipboardHtml\)/);
+  assert.match(app, /document\.execCommand\('insertHTML', false, safeHtmlContent\)/);
+  assert.match(app, /document\.execCommand\('insertText', false, plainText\)/);
+  assert.match(app, /saveActiveNotesPage\(\)/);
+});
+
+test('Notes clipboard sanitiser keeps useful text structures but removes active embedded content', () => {
+  const app = read('src/app.js');
+  assert.match(app, /const allowed = new Set\(\[[\s\S]*?'H4'[\s\S]*?'H5'[\s\S]*?'H6'[\s\S]*?'S'[\s\S]*?'CODE'[\s\S]*?'PRE'[\s\S]*?'SUB'[\s\S]*?'SUP'/);
+  assert.match(app, /const removedContents = new Set\(\[[\s\S]*?'SCRIPT'[\s\S]*?'STYLE'[\s\S]*?'IFRAME'[\s\S]*?'OBJECT'[\s\S]*?'EMBED'/);
+  assert.match(app, /removedContents\.has\(child\.tagName\)/);
+});
