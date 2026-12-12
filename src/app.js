@@ -408,11 +408,14 @@ function renderNotesRecycleBin(workspace) {
 }
 function restoreNotesRecycleEntry(entryId) {
   const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc);
+  const entry = workspace.recycleBin.find(item => item.id === entryId);
   try {
     const page = notesWorkspace.restoreDeletedPage(workspace, entryId);
     if (page) { doc.activePageId = page.id; doc.title = page.title; doc.text = page.content; }
-    persist(); render(); setStatus('Deleted page restored');
-  } catch (error) { setStatus(error.message || 'Could not restore this page'); }
+    const message = entry?.kind === 'notebook' ? 'Notebook restored'
+      : entry?.kind === 'section' ? 'Section restored' : 'Deleted page restored';
+    persist(); render(); setStatus(message);
+  } catch (error) { setStatus(error.message || 'Could not restore this item'); }
 }
 async function permanentlyDeleteNotesEntry(entryId) {
   const workspace = notesWorkspace.ensureWorkspace(activeDoc());
@@ -434,8 +437,26 @@ async function emptyNotesRecycleBin() {
     persist(); render(); setStatus('Recently deleted is empty');
   } catch (error) { setStatus(error.message || 'Could not empty Recently deleted'); }
 }
-function addNotesNotebook() { const doc=activeDoc(),workspace=notesWorkspace.ensureWorkspace(doc); const book=notesWorkspace.createNotebook(workspace,window.prompt('Notebook name','New notebook')||'New notebook'); const section=notesWorkspace.createSection(workspace,book.id,'General'); const page=notesWorkspace.createPage(workspace,book.id,section.id,'Welcome'); doc.activePageId=page.id; doc.title=page.title;doc.text='';persist();render(); }
-function addNotesSection() { const doc=activeDoc(),workspace=notesWorkspace.ensureWorkspace(doc),found=notesWorkspace.findPage(workspace,doc.activePageId); if(!found)return; const section=notesWorkspace.createSection(workspace,found.book.id,window.prompt('Section name','New section')||'New section'); const page=notesWorkspace.createPage(workspace,found.book.id,section.id,'New page');doc.activePageId=page.id;doc.title=page.title;doc.text='';persist();render(); }
+function addNotesNotebook() {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc);
+  const title = window.prompt('Notebook name', 'New notebook');
+  if (title === null) return;
+  const book = notesWorkspace.createNotebook(workspace, title);
+  const section = notesWorkspace.createSection(workspace, book.id, 'General');
+  const page = notesWorkspace.createPage(workspace, book.id, section.id, 'Welcome');
+  doc.activePageId = page.id; doc.title = page.title; doc.text = '';
+  persist(); render(); setStatus('Notebook created');
+}
+function addNotesSection() {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc), found = notesWorkspace.findPage(workspace, doc.activePageId);
+  if (!found) return;
+  const title = window.prompt('Section name', 'New section');
+  if (title === null) return;
+  const section = notesWorkspace.createSection(workspace, found.book.id, title);
+  const page = notesWorkspace.createPage(workspace, found.book.id, section.id, 'New page');
+  doc.activePageId = page.id; doc.title = page.title; doc.text = '';
+  persist(); render(); setStatus('Section created');
+}
 function addNotesPage(parentId = null) { const doc=activeDoc(),workspace=notesWorkspace.ensureWorkspace(doc),found=notesWorkspace.findPage(workspace,doc.activePageId); if(!found)return; const page=notesWorkspace.createPage(workspace,found.book.id,found.section.id,parentId ? 'New subpage' : 'New page',parentId);doc.activePageId=page.id;doc.title=page.title;doc.text='';persist();render(); }
 function openNotesPage(pageId) {
   const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc), found = notesWorkspace.findPage(workspace, pageId);
