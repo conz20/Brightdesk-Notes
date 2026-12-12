@@ -166,6 +166,8 @@
     "common.updateInstall": "Installer la mise à jour",
     "common.updateDownloadStarting": "Démarrage du téléchargement…",
     "common.updateInstallStarting": "Démarrage de l’installation…",
-    "common.updateActionFailed": "L’action de mise à jour n’a pas pu aboutir."
+    "common.updateActionFailed": "L’action de mise à jour n’a pas pu aboutir.",
+    "notes.navigationCollapse": "Réduire la navigation du produit",
+    "notes.navigationExpand": "Développer la navigation du produit"
   }
 }
