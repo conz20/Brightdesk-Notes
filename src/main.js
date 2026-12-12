@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, shell, Notification } = require('electron');
 const packageConfig = require('../package.json');
 const { APP_SLUGS } = require('./standalone-downloads');
 const path = require('node:path');
@@ -10,6 +10,7 @@ const { DictionaryService } = require('./dictionary-service');
 const { getUpdaterPreferences } = require('./update-policy');
 const { validateExternalLink } = require('./link-security');
 const { createNotesAttachmentStore } = require('./notes-attachment-store');
+const { createNotesReminderScheduler } = require('./notes-reminders');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -42,6 +43,17 @@ function createWindow() {
   mainWindow.on('focus', () => { if (autoUpdater) checkForUpdates({ quiet: true }); });
 }
 function senderIsMain(event) { return mainWindow && event.sender === mainWindow.webContents; }
+
+let notesReminderScheduler;
+function getNotesReminderScheduler() {
+  if (!notesReminderScheduler) notesReminderScheduler = createNotesReminderScheduler({
+    notify: reminder => {
+      if (!Notification.isSupported()) return;
+      new Notification({ title: 'Reminder: ' + reminder.pageTitle, body: 'Brightdesk Notes · ' + reminder.notebookTitle }).show();
+    }
+  });
+  return notesReminderScheduler;
+}
 
 let notesAttachmentStore;
 function getNotesAttachmentStore() {
@@ -337,6 +349,12 @@ function initUpdater() {
   } catch (error) { sendUpdateState({ status: 'unavailable', message: 'Update service is not configured in this build.' }); }
 }
 
+ipcMain.handle('notes:reminders:sync', async (event, reminders) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (!Notification.isSupported()) return { supported: false, scheduled: 0, skippedPast: 0 };
+  return { supported: true, ...getNotesReminderScheduler().replace(reminders) };
+});
+
 ipcMain.handle('notes:attachment:add', async event => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   const result = await dialog.showOpenDialog(mainWindow, {
@@ -435,4 +453,5 @@ ipcMain.handle('updates:download', async event => { if (!senderIsMain(event)) th
 ipcMain.handle('updates:install', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); if (!autoUpdater) return { ok: false }; autoUpdater.quitAndInstall(); return { ok: true }; });
 
 app.whenReady().then(async () => { app.setName(packageConfig.productName || 'Brightdesk'); dictionaryService = new DictionaryService(app.getPath('userData')); Menu.setApplicationMenu(null); termsAccepted = await hasCurrentTermsAcceptance(); if (termsAccepted) { createWindow(); initUpdater(); } else { createAgreementWindow(); } app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) { if (termsAccepted) createWindow(); else createAgreementWindow(); } }); });
+app.on('before-quit', () => { notesReminderScheduler?.dispose(); });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
