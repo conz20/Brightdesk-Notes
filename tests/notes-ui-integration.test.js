@@ -389,6 +389,7 @@ test('Notes exposes accessible font size, text colour and highlight tools with s
   assert.match(app, /notes-font-size/);
   assert.match(app, /notes-text-colour/);
   assert.match(app, /notes-highlight-colour/);
+  assert.match(app, /command === 'hiliteColor'[\\s\\S]*?backColor/);
   assert.match(app, /font-size/);
   assert.match(app, /background-color/);
   assert.match(app, /safeNotesSpanStyle/);
