@@ -344,3 +344,29 @@ test('moves a section between notebooks before a selected destination section', 
   assert.equal(sourceBook.sections.length, 0);
   assert.deepEqual(targetBook.sections.map(section => section.id), [first.id, moving.id, second.id]);
 });
+
+test('reorders notebooks before a selected notebook without changing their contents', () => {
+  const workspace = notes.createWorkspace();
+  const first = notes.createNotebook(workspace, 'First');
+  const firstSection = notes.createSection(workspace, first.id, 'General');
+  notes.createPage(workspace, first.id, firstSection.id, 'Keep first');
+  const second = notes.createNotebook(workspace, 'Second');
+  const secondSection = notes.createSection(workspace, second.id, 'General');
+  const secondPage = notes.createPage(workspace, second.id, secondSection.id, 'Keep second');
+  const third = notes.createNotebook(workspace, 'Third');
+
+  notes.moveNotebook(workspace, third.id, second.id);
+  assert.deepEqual(workspace.notebooks.map(book => book.id), [first.id, third.id, second.id]);
+  assert.equal(notes.findPage(workspace, secondPage.id).book.title, 'Second');
+  assert.equal(notes.findPage(workspace, 'missing'), null);
+  assert.equal(firstSection.title, 'General');
+});
+
+test('moves a notebook to the end when no destination notebook is supplied', () => {
+  const workspace = notes.createWorkspace();
+  const first = notes.createNotebook(workspace, 'First');
+  const second = notes.createNotebook(workspace, 'Second');
+  const third = notes.createNotebook(workspace, 'Third');
+  notes.moveNotebook(workspace, first.id);
+  assert.deepEqual(workspace.notebooks.map(book => book.id), [second.id, third.id, first.id]);
+});
