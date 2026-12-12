@@ -45,3 +45,73 @@ test('cleans unsafe attachment filenames without losing the extension', async ()
   assert.equal(metadata.name, '_folder_report.pdf');
   assert.equal(metadata.type, 'application/pdf');
 });
+
+test('exports local attachments into a project backup and restores their binary content', async () => {
+  class FakeObjectStore {
+    constructor() { this.records = new Map(); }
+    createIndex() {}
+  }
+  class FakeDatabase {
+    constructor() {
+      this.store = new FakeObjectStore();
+      this.created = false;
+      this.objectStoreNames = { contains: () => this.created };
+    }
+    createObjectStore() { this.created = true; return this.store; }
+    transaction() {
+      const complete = tx => Promise.resolve().then(() => tx.oncomplete?.());
+      const request = (tx, read) => {
+        const result = {};
+        Promise.resolve().then(() => {
+          try { result.result = read(); result.onsuccess?.(); }
+          catch (error) { result.error = error; tx.onerror?.(); }
+        });
+        return result;
+      };
+      const tx = {
+        objectStore: () => ({
+          add: record => {
+            if (this.store.records.has(record.id)) throw new Error('Duplicate attachment ID');
+            this.store.records.set(record.id, record);
+            complete(tx);
+          },
+          put: record => { this.store.records.set(record.id, record); complete(tx); },
+          delete: id => { this.store.records.delete(id); complete(tx); },
+          get: id => request(tx, () => this.store.records.get(id) || null),
+          getAll: () => request(tx, () => [...this.store.records.values()]),
+          index: () => ({ getAll: pageId => request(tx, () => [...this.store.records.values()].filter(record => record.pageId === pageId)) })
+        })
+      };
+      return tx;
+    }
+  }
+
+  const database = new FakeDatabase();
+  globalThis.indexedDB = {
+    open() {
+      const request = {};
+      Promise.resolve().then(() => {
+        request.result = database;
+        if (!database.created) request.onupgradeneeded?.();
+        request.onsuccess?.();
+      });
+      return request;
+    }
+  };
+
+  const pngBytes = Uint8Array.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]);
+  const image = file('page-image.png', 'image/png', pngBytes);
+  const metadata = await assets.addAttachment('page-12345678', image, { imagesOnly: true });
+  const backup = await assets.exportAll();
+  assert.equal(backup.length, 1);
+  assert.equal(backup[0].id, metadata.id);
+  assert.equal(backup[0].dataBase64.length > 0, true);
+
+  assert.equal(await assets.deletePageAttachments('page-12345678'), 1);
+  assert.equal((await assets.listPageAttachments('page-12345678')).length, 0);
+
+  assert.equal(await assets.importAll(backup), 1);
+  const restored = await assets.getAttachment(metadata.id);
+  assert.equal(restored.pageId, 'page-12345678');
+  assert.deepEqual([...new Uint8Array(await restored.blob.arrayBuffer())], [...pngBytes]);
+});
