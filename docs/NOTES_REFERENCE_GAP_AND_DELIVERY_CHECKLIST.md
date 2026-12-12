@@ -268,3 +268,19 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Complete parser fuzz/sample acceptance, Windows/macOS/Linux native helper and installer tests.
 
 **Decision:** research is complete; OneNote import itself is not implemented. No parser dependency, Rust runtime/helper, new network permission or OneNote writer has been added to Brightdesk Notes. The reviewed parser is read-only, version 2.1.1, MPL-2.0 and supports .one/.onetoc2; .onepkg must remain deferred until bounded CAB extraction is designed and verified.
+
+
+## 33. Bounded plain-text attachment previews (12 December 2026)
+
+- [x] Add on-demand previews for TXT, Markdown, CSV and JSON attachments.
+- [x] Reuse the trusted local text reader, strict UTF-8 decoding, stored-size validation, SHA-256 verification and 1 MB file-read limit.
+- [x] Limit the displayed preview to 20,000 characters and show a translated notice when the preview is truncated.
+- [x] Render content only with a text node in a plain-text preformatted region; do not parse HTML, execute content or render Markdown links/images.
+- [x] Keep the renderer free of file-system paths; use sender-checked desktop IPC and the limited preload bridge.
+- [x] Add store tests for normal, truncated, binary, oversized, invalid UTF-8 and checksum-mismatch cases, plus UI integration assertions.
+- [x] Add translated preview/truncation labels and shared language-contract requirements for en-AU, fr-FR, de-DE and es-ES.
+- [x] Keep normal attachment opening available for the full file; do not replace the original attachment.
+- [ ] Execute the attachment-store and Notes UI tests and full `npm test` suite on the exact PR head.
+- [ ] Verify large previews, screen-reader announcement, keyboard open/collapse and long-line wrapping in native Windows, macOS and Linux desktop builds.
+
+**Security boundary:** these are plain-text previews only. DOCX, XLSX, PPTX, PDF, HTML, SVG, archives and other formats are not parsed or previewed by this feature. The 20,000-character display cap is in addition to the existing 1 MB verified text-read limit.
