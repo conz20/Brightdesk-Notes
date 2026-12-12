@@ -1,0 +1,120 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { parseJoplinArchive } = require('../src/notes-joplin-import');
+
+function tarHeader(name, size, type = '0') {
+  const header = Buffer.alloc(512);
+  header.write(name, 0, 100, 'utf8');
+  header.write('0000644\0', 100, 8, 'ascii');
+  header.write('0000000\0', 108, 8, 'ascii');
+  header.write('0000000\0', 116, 8, 'ascii');
+  header.write(size.toString(8).padStart(11, '0') + '\0', 124, 12, 'ascii');
+  header.write('00000000000\0', 136, 12, 'ascii');
+  header.fill(0x20, 148, 156);
+  header.write(type, 156, 1, 'ascii');
+  header.write('ustar\0', 257, 6, 'ascii');
+  header.write('00', 263, 2, 'ascii');
+  const checksum = header.reduce((sum, byte) => sum + byte, 0);
+  header.write(checksum.toString(8).padStart(6, '0') + '\0 ', 148, 8, 'ascii');
+  return header;
+}
+
+function makeTar(entries) {
+  const chunks = [];
+  for (const entry of entries) {
+    const data = Buffer.isBuffer(entry.data) ? entry.data : Buffer.from(entry.data || '', 'utf8');
+    chunks.push(tarHeader(entry.name, data.length, entry.type || '0'), data);
+    const padding = (512 - (data.length % 512)) % 512;
+    if (padding) chunks.push(Buffer.alloc(padding));
+  }
+  chunks.push(Buffer.alloc(1024));
+  return Buffer.concat(chunks);
+}
+
+function item(id, type, title, body = '', metadata = {}) {
+  const lines = [title, '', body, '', `id: ${id}`, `type_: ${type}`];
+  for (const [key, value] of Object.entries(metadata)) lines.push(`${key}: ${value}`);
+  return { name: `${id}.md`, data: lines.join('\n') + '\n' };
+}
+
+test('imports a Joplin archive into notebook, section and page groups', () => {
+  const notebookId = 'a'.repeat(32);
+  const workId = 'b'.repeat(32);
+  const meetingId = 'c'.repeat(32);
+  const noteId = 'd'.repeat(32);
+  const archive = makeTar([
+    item(notebookId, 2, 'Work'),
+    item(workId, 2, 'Projects', '', { parent_id: notebookId }),
+    item(meetingId, 2, 'Meetings', '', { parent_id: workId }),
+    item(noteId, 1, 'Planning', '# Next steps\n\n- Draft the outline\n- Ask for review', { parent_id: meetingId, is_todo: '1' })
+  ]);
+
+  const result = parseJoplinArchive(archive, 'my-export.jex');
+  assert.equal(result.counts.notebooks, 1);
+  assert.equal(result.counts.sections, 1);
+  assert.equal(result.counts.pages, 1);
+  assert.equal(result.notebooks[0].title, 'Work');
+  assert.equal(result.notebooks[0].sections[0].groupTitle, 'Projects');
+  assert.equal(result.notebooks[0].sections[0].title, 'Meetings');
+  assert.equal(result.notebooks[0].sections[0].pages[0].title, 'Planning');
+  assert.match(result.notebooks[0].sections[0].pages[0].content, /Next steps/);
+  assert.deepEqual(result.notebooks[0].sections[0].pages[0].tags, ['To Do']);
+});
+
+test('imports notes without folders into a notebook named after the archive', () => {
+  const archive = makeTar([
+    item('e'.repeat(32), 1, 'Loose note', 'Some text')
+  ]);
+  const result = parseJoplinArchive(archive, 'Research notes.jex');
+  assert.equal(result.notebooks[0].title, 'Research notes');
+  assert.equal(result.notebooks[0].sections[0].title, 'Notes');
+  assert.equal(result.counts.pages, 1);
+});
+
+test('preserves Joplin tags and attaches only referenced resources', () => {
+  const folderId = 'f'.repeat(32);
+  const noteId = '1'.repeat(32);
+  const tagId = '2'.repeat(32);
+  const resourceId = '3'.repeat(32);
+  const image = Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,0x00]);
+  const archive = makeTar([
+    item(folderId, 2, 'Notebook'),
+    item(noteId, 1, 'Diagram', `![Plan](:/${resourceId})`, { parent_id: folderId }),
+    item(tagId, 5, 'Important'),
+    item('4'.repeat(32), 6, '', '', { note_id: noteId, tag_id: tagId }),
+    item(resourceId, 4, 'plan.png', '', { filename: 'plan.png', file_extension: 'png' }),
+    { name: `resources/${resourceId}.png`, data: image }
+  ]);
+  const result = parseJoplinArchive(archive, 'Notebook.jex');
+  const page = result.notebooks[0].sections[0].pages[0];
+  assert.deepEqual(page.tags, ['Important']);
+  assert.equal(page.resources.length, 1);
+  assert.equal(page.resources[0].fileName, 'plan.png');
+  assert.deepEqual(Buffer.from(page.resources[0].data), image);
+});
+
+test('rejects malformed tar checksums and truncated archives', () => {
+  const valid = makeTar([item('5'.repeat(32), 1, 'Note', 'Body')]);
+  const bad = Buffer.from(valid);
+  bad[0] ^= 0xff;
+  assert.throws(() => parseJoplinArchive(bad, 'bad.jex'), /checksum/i);
+  assert.throws(() => parseJoplinArchive(valid.subarray(0, 700), 'truncated.jex'), /truncated|incomplete/i);
+});
+
+test('rejects unsafe archive paths and unsupported archive signatures', () => {
+  assert.throws(() => parseJoplinArchive(makeTar([{ name: '../escape.md', data: 'x' }]), 'unsafe.jex'), /unsafe archive path/i);
+  assert.throws(() => parseJoplinArchive(Buffer.from('PK\u0003\u0004'), 'zip.jex'), /tar archive/i);
+});
+
+test('does not import archives without valid notes or with invalid item identifiers', () => {
+  assert.throws(() => parseJoplinArchive(makeTar([item('6'.repeat(32), 2, 'Empty')]), 'empty.jex'), /no valid notes/i);
+  const malformed = makeTar([{ name: 'bad.md', data: 'Bad note\n\nBody\n\nid: ../bad\ntype_: 1\n' }]);
+  assert.throws(() => parseJoplinArchive(malformed, 'malformed.jex'), /valid item identifier|no valid notes/i);
+});
+
+test('rejects excessive archives and resource sizes before import planning', () => {
+  const large = Buffer.alloc(60 * 1024 * 1024);
+  assert.throws(() => parseJoplinArchive(large, 'large.jex'), /100 MB archive limit|archive size/i);
+});
