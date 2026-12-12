@@ -172,6 +172,8 @@
     "common.updateInstall": "Install update",
     "common.updateDownloadStarting": "Starting download…",
     "common.updateInstallStarting": "Starting installation…",
-    "common.updateActionFailed": "The update action could not be completed."
+    "common.updateActionFailed": "The update action could not be completed.",
+    "notes.navigationCollapse": "Collapse product navigation",
+    "notes.navigationExpand": "Expand product navigation"
   }
 }
