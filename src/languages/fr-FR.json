@@ -187,6 +187,9 @@
     "notes.fontSize": "Taille du texte",
     "notes.textColour": "Couleur du texte",
     "notes.highlightColour": "Couleur de surbrillance",
-    "notes.formatSelectionRequired": "Sélectionnez d’abord du texte dans votre note."
+    "notes.formatSelectionRequired": "Sélectionnez d’abord du texte dans votre note.",
+    "common.indentation": "Retrait",
+    "common.indent": "Augmenter le retrait",
+    "common.outdent": "Diminuer le retrait"
   }
 }
