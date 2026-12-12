@@ -60,6 +60,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Link selected text directly to another page in the same local notebook workspace.
 - Insert PNG, JPEG, GIF and WebP images directly into a page.
 - Draw with a mouse, trackpad or pen and insert the drawing as a locally stored PNG image.
+- Insert offline equations using a built-in TeX-subset parser and native MathML rendering.
 - Attach other files to a page as downloadable attachments, up to 25 MB per file.
 - Keep attachment data separately in local IndexedDB rather than embedding large binary files in page HTML.
 - Save up to 50 named page versions and restore an earlier version from local history.
@@ -67,7 +68,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Export the selected page as Markdown or plain text.
 - Use the shared Brightdesk display-language and spelling tools where supported.
 
-**Current boundaries:** Equations, diagrams/charts, OneNote import, richer notebook file/folder management and collaboration are not yet implemented. Drawing is currently a single-layer canvas saved as a PNG image; full vector ink editing, pressure curves and multi-layer drawing are not yet implemented. Embedded images accept PNG, JPEG, GIF and WebP only; each attachment is limited to 25 MB and remains stored on this device. Nested pages can be created, expanded and collapsed in an unlimited-depth page tree. Brightdesk Notes remains local-first and does not sync notebooks to a cloud service.
+**Current boundaries:** Diagrams/charts, OneNote import, richer notebook file/folder management and collaboration are not yet implemented. The equation editor supports a defined TeX subset rather than full LaTeX. Drawing is currently a single-layer canvas saved as a PNG image; full vector ink editing, pressure curves and multi-layer drawing are not yet implemented. Embedded images accept PNG, JPEG, GIF and WebP only; each attachment is limited to 25 MB and remains stored on this device. Nested pages can be created, expanded and collapsed in an unlimited-depth page tree. Brightdesk Notes remains local-first and does not sync notebooks to a cloud service.
 
 ## Desktop installers
 
