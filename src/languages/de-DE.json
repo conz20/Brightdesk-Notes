@@ -168,6 +168,10 @@
     "common.updateInstallStarting": "Installation wird gestartet…",
     "common.updateActionFailed": "Die Update-Aktion konnte nicht abgeschlossen werden.",
     "notes.navigationCollapse": "Produktnavigation einklappen",
-    "notes.navigationExpand": "Produktnavigation ausklappen"
+    "notes.navigationExpand": "Produktnavigation ausklappen",
+    "notes.previewImage": "Bildvorschau",
+    "notes.hidePreview": "Vorschau ausblenden",
+    "notes.loadingPreview": "Vorschau wird geladen…",
+    "notes.previewFailed": "Bildvorschau nicht möglich"
   }
 }
