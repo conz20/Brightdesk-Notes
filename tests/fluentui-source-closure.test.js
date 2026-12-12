@@ -39,6 +39,7 @@ function gitBlobSha(filePath) {
   return crypto.createHash('sha1').update(Buffer.concat([Buffer.from('blob ' + content.length + '\0', 'utf8'), content])).digest('hex');
 }
 test('the Fluent UI button and checkbox pilot matches the pinned Microsoft source commit', () => {
+  assert.ok(fs.existsSync(manifestPath), 'The pinned upstream source manifest must be present.');
   assert.equal(sourceManifest.schemaVersion, 1);
   assert.equal(sourceManifest.upstream.repository, 'microsoft/fluentui');
   assert.equal(sourceManifest.upstream.package, '@fluentui/web-components');
