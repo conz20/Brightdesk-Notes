@@ -759,3 +759,38 @@ test('Notes previews TXT, Markdown, CSV and JSON attachments as safe bounded pla
     assert.doesNotThrow(() => languageService.validateLanguagePack(pack), `${language} language pack must remain valid`);
   }
 });
+
+test('Notes provides fixed offline paper patterns with accessible translated labels', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const service = read('src/notes-service.js');
+  const languageService = require('../src/language-service');
+  const keys = [
+    'notes.pagePattern',
+    'notes.patternNone',
+    'notes.patternDotsSmall',
+    'notes.patternDotsMedium',
+    'notes.patternDotsLarge',
+    'notes.patternDotsTriangle'
+  ];
+
+  assert.ok(html.includes('id="notes-page-pattern"'));
+  for (const pattern of ['none', 'dots-small', 'dots-medium', 'dots-large', 'dots-triangle']) {
+    assert.ok(html.includes('value="' + pattern + '"'), 'missing paper pattern option: ' + pattern);
+  }
+  assert.ok(app.includes("setPageBackgroundPattern(notebook,page.id,$('notes-page-pattern').value,'local-owner')"));
+  assert.match(app, /notes-editor'\)\.dataset\.backgroundPattern\s*=\s*page\.backgroundPattern/);
+  assert.ok(service.includes("PAGE_BACKGROUND_PATTERNS = Object.freeze(['none', 'dots-small', 'dots-medium', 'dots-large', 'dots-triangle'])"));
+  for (const key of keys) {
+    assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing paper pattern translation key: ' + key);
+  }
+  for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+    for (const key of keys) assert.equal(typeof pack.translations[key], 'string', locale + ' missing ' + key);
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack remains valid');
+  }
+  const css = read('src/styles.css');
+  for (const pattern of ['dots-small', 'dots-medium', 'dots-large', 'dots-triangle']) {
+    assert.ok(css.includes('data-background-pattern="' + pattern + '"'), 'missing paper pattern style: ' + pattern);
+  }
+});
