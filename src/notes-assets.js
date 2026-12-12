@@ -124,6 +124,91 @@
     });
   }
 
+  const MAX_PROJECT_ASSET_BYTES = 25 * 1024 * 1024;
+  function bytesToBase64(bytes) {
+    let binary = '';
+    const chunkSize = 0x8000;
+    for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+      binary += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + chunkSize, bytes.length)));
+    }
+    return root.btoa(binary);
+  }
+  function base64ToBytes(value) {
+    const encoded = String(value || '');
+    if (!encoded || encoded.length % 4 !== 0 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded)) {
+      throw new Error('The project contains an invalid attachment encoding.');
+    }
+    const binary = root.atob(encoded);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+    return bytes;
+  }
+  async function exportAll() {
+    const db = await openDatabase();
+    const records = await new Promise((resolve, reject) => {
+      const transaction = db.transaction(STORE_NAME, 'readonly');
+      const request = transaction.objectStore(STORE_NAME).getAll();
+      request.onsuccess = () => resolve(request.result || []);
+      request.onerror = () => reject(request.error || new Error('Could not read Notes attachments for project export.'));
+    });
+    const totalBytes = records.reduce((sum, record) => sum + Number(record.size || 0), 0);
+    if (totalBytes > MAX_PROJECT_ASSET_BYTES) {
+      throw new Error('Notes attachments exceed the 25 MB project-file limit. Remove some attachments before saving the project.');
+    }
+    const exported = [];
+    for (const record of records) {
+      if (!record.blob || typeof record.blob.arrayBuffer !== 'function') continue;
+      const bytes = new Uint8Array(await record.blob.arrayBuffer());
+      exported.push({
+        id: record.id, pageId: record.pageId, name: record.name,
+        type: record.type, size: bytes.length,
+        createdAt: record.createdAt, dataBase64: bytesToBase64(bytes)
+      });
+    }
+    return exported;
+  }
+  async function importAll(entries) {
+    if (!Array.isArray(entries)) throw new Error('The project attachment list is invalid.');
+    if (entries.length > 1000) throw new Error('The project contains too many Notes attachments.');
+    const records = [];
+    let totalBytes = 0;
+    const ids = new Set();
+    for (const entry of entries) {
+      if (!entry || typeof entry !== 'object' ||
+          !/^note-asset-[a-z0-9-]{8,80}$/i.test(String(entry.id || '')) ||
+          typeof entry.pageId !== 'string' || !entry.pageId.trim() || entry.pageId.length > 180 ||
+          !Number.isInteger(entry.size) || entry.size < 1 || entry.size > MAX_ATTACHMENT_BYTES ||
+          typeof entry.name !== 'string' || !entry.name.trim() || entry.name.length > 180 ||
+          typeof entry.type !== 'string' || entry.type.length > 128) {
+        throw new Error('The project contains invalid Notes attachment metadata.');
+      }
+      if (ids.has(entry.id)) throw new Error('The project contains duplicate Notes attachment IDs.');
+      ids.add(entry.id);
+      const bytes = base64ToBytes(entry.dataBase64);
+      if (bytes.length !== entry.size) throw new Error('A Notes attachment has an incorrect file size.');
+      totalBytes += bytes.length;
+      if (totalBytes > MAX_PROJECT_ASSET_BYTES) throw new Error('Notes attachments exceed the 25 MB project-file limit.');
+      const name = cleanAttachmentName(entry.name);
+      const type = entry.type.split(';')[0].trim().toLowerCase() || 'application/octet-stream';
+      const blob = new root.Blob([bytes], { type });
+      records.push({
+        id: entry.id, pageId: entry.pageId, name, type,
+        size: bytes.length, createdAt: String(entry.createdAt || new Date().toISOString()), blob
+      });
+    }
+    if (!records.length) return 0;
+    const db = await openDatabase();
+    await new Promise((resolve, reject) => {
+      const transaction = db.transaction(STORE_NAME, 'readwrite');
+      const store = transaction.objectStore(STORE_NAME);
+      for (const record of records) store.put(record);
+      transaction.oncomplete = resolve;
+      transaction.onerror = () => reject(transaction.error || new Error('Could not restore Notes attachments from the project.'));
+      transaction.onabort = () => reject(transaction.error || new Error('Restoring Notes attachments was cancelled.'));
+    });
+    return records.length;
+  }
+
   async function getObjectUrl(id, pageId) {
     const key = String(id || '');
     const record = await getAttachment(key);
@@ -187,8 +272,9 @@
   }
 
   return {
-    MAX_ATTACHMENT_BYTES, MAX_IMAGE_BYTES, detectImageMime, cleanAttachmentName,
+    MAX_ATTACHMENT_BYTES, MAX_IMAGE_BYTES, MAX_PROJECT_ASSET_BYTES, detectImageMime, cleanAttachmentName,
     validateAttachmentFile, addAttachment, getAttachment, listPageAttachments,
-    getObjectUrl, hydrate, revokeObjectUrls, deleteAttachment, deletePageAttachments
+    getObjectUrl, hydrate, revokeObjectUrls, deleteAttachment, deletePageAttachments,
+    exportAll, importAll
   };
 });
