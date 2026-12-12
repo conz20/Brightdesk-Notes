@@ -108,3 +108,32 @@ test('rejects image previews when stored bytes no longer match the attachment ch
     await fs.rm(directory, { recursive: true, force: true });
   }
 });
+
+test('imports raw Joplin resource bytes into the trusted local attachment store', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-joplin-resource-'));
+  try {
+    const store = createNotesAttachmentStore({ baseDirectory: path.join(directory, 'stored') });
+    const data = Buffer.from([0, 1, 2, 3, 4, 255]);
+    const metadata = await store.importBytes('diagram.bin', data);
+    assert.equal(metadata.fileName, 'diagram.bin');
+    assert.equal(metadata.sizeBytes, data.length);
+    assert.match(metadata.sha256, /^[a-f0-9]{64}$/);
+    assert.deepEqual(await fs.readFile(await store.resolvePath(metadata)), data);
+    assert.equal(await store.exportBase64(metadata), data.toString('base64'));
+    assert.equal(await store.removeFile(metadata), true);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('rejects invalid names and oversized raw imported attachment bytes', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-joplin-resource-invalid-'));
+  try {
+    const store = createNotesAttachmentStore({ baseDirectory: path.join(directory, 'stored'), maxAttachmentBytes: 32 });
+    await assert.rejects(store.importBytes('../escape.txt', Buffer.from('safe')), /invalid attachment filename/i);
+    await assert.rejects(store.importBytes('large.txt', Buffer.alloc(33)), /10 MB attachment limit/i);
+    await assert.rejects(store.importBytes('bad.txt', 'not bytes'), /imported attachment data is invalid/i);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
