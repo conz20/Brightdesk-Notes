@@ -130,14 +130,16 @@ function linkNotesPage() {
   const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc), editor = $('notes-editor');
   const pages = workspace.notebooks.flatMap(book => book.sections.flatMap(section => section.pages.map(page => ({...page, location: book.title + ' · ' + section.title}))));
   if (!pages.length) return;
-  const title = window.prompt('Enter the exact title of the page to link to:', pages.map(page => page.title).join(', '));
-  if (!title) return;
-  const target = pages.find(page => page.title.toLocaleLowerCase() === title.trim().toLocaleLowerCase());
-  if (!target) { setStatus('No page with that title was found'); return; }
-  editor.focus();
   const selection = window.getSelection();
   if (!selection || !selection.rangeCount || selection.isCollapsed) { setStatus('Select text first, then add the page link'); return; }
-  document.execCommand('createLink', false, `#notes-page-${encodeURIComponent(target.id)}`);
+  const savedRange = selection.getRangeAt(0).cloneRange();
+  const title = window.prompt('Enter the exact title of the page to link to:', pages.map(page => page.title).join(', '));
+  if (!title) return;
+  const matches = pages.filter(page => page.title.toLocaleLowerCase() === title.trim().toLocaleLowerCase());
+  if (matches.length !== 1) { setStatus(matches.length ? 'More than one page has that title; rename one first' : 'No page with that title was found'); return; }
+  editor.focus();
+  selection.removeAllRanges(); selection.addRange(savedRange);
+  document.execCommand('createLink', false, `#notes-page-${encodeURIComponent(matches[0].id)}`);
   saveActiveNotePage();
 }
 function formatNote(command, value = null) { $('notes-editor').focus(); document.execCommand(command, false, value); saveActiveNotePage(); }
