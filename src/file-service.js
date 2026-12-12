@@ -84,9 +84,7 @@ function validateProject(project) {
           attachmentIds.has(asset.id) ||
           typeof asset.pageId !== 'string' || !asset.pageId.trim() || asset.pageId.length > 180 ||
           typeof asset.name !== 'string' || !asset.name.trim() || Buffer.byteLength(asset.name, 'utf8') > 720 ||
-          typeof asset.type !== 'string' || !/^[a-z0-9!#  const docs = project.docs || {};
-  for (const [appId, doc] of Object.entries(docs)) {^_.+-]+\/[a-z0-9!#  const docs = project.docs || {};
-  for (const [appId, doc] of Object.entries(docs)) {^_.+-]+$/i.test(asset.type) ||
+          typeof asset.type !== 'string' || !/^[a-z0-9_.+-]+\/[a-z0-9_.+-]+$/i.test(asset.type) ||
           !Number.isSafeInteger(asset.size) || asset.size < 1 || asset.size > MAX_PROJECT_ASSET_BYTES ||
           typeof asset.dataBase64 !== 'string' || !asset.dataBase64.length ||
           !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(asset.dataBase64)) {
