@@ -1,0 +1,140 @@
+# Brightdesk Notes — reference gaps and delivery checklist
+
+**Reviewed:** 12 December 2026  
+**Scope:** Brightdesk Notes only  
+**Working branch:** `feature/notes-notebook-foundation` (PR #62)  
+**Platforms:** Windows, macOS and Linux desktop only  
+**Status:** Accepted product scope and delivery checklist; unchecked items are not implemented or verified merely because they are listed here.
+
+This checklist extends the Notes master issue (#61). It records the requirements gathered on 12 December 2026 and the useful, compatible ideas found in NoteCraft, onenote.rs and I-SUCCESS. It does not authorise changes to the other Brightdesk products or repositories.
+
+## 1. Non-negotiable product boundaries
+
+- [x] Keep this work inside Brightdesk Notes.
+- [x] Support Windows, macOS and Linux desktop editions only.
+- [x] Preserve Brightdesk's own name, source, assets, icons, fonts and design system. Use familiar interaction patterns as inspiration, not copied proprietary code or artwork.
+- [x] Keep the current offline-first model and local files usable without a network connection.
+- [ ] Do not integrate OneDrive, Dropbox, Google Drive, iCloud Drive, Nextcloud, Google Workspace or another third-party consumer file-sync service as Notes storage or sharing.
+- [ ] Do not make a third-party cloud drive, paid provider, subscription, trial, tier, billing account or customer payment a requirement for any Notes feature.
+- [ ] If online sharing is provided, build and operate a first-party Brightdesk Notes service. Any internal hosting cost is a Brightdesk operating concern, not a paid customer edition.
+- [ ] If the Brightdesk service is unavailable or online mode is disabled, offline Notes must continue to work normally.
+- [ ] Do not add telemetry, advertising, crash reporting, external AI processing or silent notebook uploads.
+
+## 2. Two clearly separate operating modes
+
+### Offline mode
+
+- [x] Keep local notebook editing and storage independent from the internet.
+- [x] Keep the existing local notebook, section, page and attachment model.
+- [x] Allow a person to prepare Owner, Editor and Viewer access rules while offline.
+- [ ] Add an obvious Offline mode state and make it clear that no cloud copy or remote sharing is active.
+- [ ] Verify that editing, search, attachments, backups, restore, history and local permission settings all work with networking disabled.
+- [ ] Keep local export and backup available even if the online service is unavailable.
+- [ ] Explain that local permission metadata records intended access but cannot authenticate different people using the same desktop login.
+
+### Online mode
+
+- [ ] Add a separate, explicit Online mode. It must be optional and selectable per notebook; it must not silently turn on for every notebook.
+- [ ] Let a person choose exactly which notebook to share or synchronise. Show what will be uploaded before the first transfer and require confirmation.
+- [ ] Allow the same authorised notebook to be opened on the owner's other Windows, macOS or Linux computers.
+- [ ] Let the owner invite another person to a notebook or an allowed section/page, then let that person access it on their own computer after identity verification.
+- [ ] Show online/offline connectivity, last successful sync, pending changes, errors and conflicts in plain language.
+- [ ] Queue offline edits locally and synchronise them when the person explicitly returns to Online mode and connectivity is available.
+- [ ] Never require online mode, a Brightdesk-wide account or a network connection to create or use local notebooks.
+
+## 3. Sharing and permissions
+
+- [x] Retain the local Owner, Editor and Viewer role model and restrictive inheritance in the existing Notes foundation.
+- [ ] Build a people-and-access panel showing each invited person, their role, scope, invitation state and last access/sync information where appropriate.
+- [ ] Support inviting a specific verified person, accepting or declining an invitation, resending an invitation, expiry, cancellation and revocation.
+- [ ] Support changing a person's role between Viewer and Editor, and removing their access without deleting the owner's notebook.
+- [ ] Support access at notebook, section and page level. A child rule may reduce inherited rights but must never elevate them.
+- [ ] Preserve at least one Owner. Require explicit acceptance for ownership transfer.
+- [ ] Use verified, person-bound invitations and a reviewed passwordless/passkey or equivalent cryptographic identity design. Do not create a general Brightdesk customer profile or password account just to use offline Notes.
+- [ ] Do not enable anonymous public links by default. Any future link-based invitation must be scoped, expiring, revocable and tied to an accepted identity before notebook content is disclosed.
+- [ ] Enforce permissions in the service for every read, revision, attachment, write, invitation, key and deletion request. Renderer controls are not a security boundary.
+- [ ] Explain honestly that revocation prevents future access but cannot erase a copy a recipient already downloaded.
+- [ ] Bind the offline access rules to verified online identities only when a person chooses to share; never treat an offline alias or local role label as proof of identity.
+
+## 4. First-party online service and protection
+
+- [ ] Design and build a Brightdesk-operated Notes sharing/sync service; this is infrastructure for Notes, not another customer product.
+- [ ] Keep the service independent from a developer's Mac and deployable/operable through controlled infrastructure and documented runbooks.
+- [ ] Use reviewed, maintained cryptographic standards and libraries. Encrypt notebook content and attachments on the client before upload; do not invent a Brightdesk cipher.
+- [ ] Protect transport, device registration, invitations, key envelopes, storage, backups, revocation and deletion.
+- [ ] Store only the minimum routing and permission metadata needed alongside encrypted content. Do not log note bodies, attachments, invitation secrets or encryption keys.
+- [ ] Include rate limits, abuse prevention, audit events that do not expose note content, retention rules, recovery and service incident procedures.
+- [ ] No service outage, expiry, sign-in or sync error may delete or block access to the local copy.
+
+## 5. Cross-device synchronisation and recovery
+
+- [ ] Use a durable local outbox and immutable, uniquely identified changes with base-revision information.
+- [ ] Preserve all concurrent edits. Never silently overwrite one device's changes using last-write-wins.
+- [ ] Provide a conflict view and safe ways to compare, keep both or choose a merged result.
+- [ ] Synchronise page content, hierarchy, tags, ink, revisions, permission changes and attachments consistently.
+- [ ] Verify attachment size, checksum and encrypted blob integrity before committing references.
+- [ ] Test airplane-mode editing, reconnect, interrupted uploads, retries, duplicate operations, app restarts and service outages.
+- [ ] Include complete export, restore and account/identity closure procedures for all local and encrypted shared data.
+- [ ] Treat asynchronous sync as the first secure release. Real-time simultaneous co-editing, cursor presence and live awareness require a separately reviewed later phase; do not imply that they exist in the first release.
+
+## 6. Familiar Notes experience and editor completeness
+
+- [ ] Refine the interface toward the familiar Microsoft OneNote workflow: quick-access commands, a clear ribbon with contextual tabs, notebook navigation, section tabs/groups, page/subpage navigation, a large page canvas, search, tags and contextual menus.
+- [ ] Review the supplied ArtCraft visual direction alongside OneNote and NoteCraft, while preserving original Brightdesk branding and the shared Brightdesk Design-System.
+- [ ] Keep the same product capabilities and visual language on Windows, macOS and Linux; adapt only genuine operating-system conventions.
+- [ ] Verify keyboard navigation, shortcuts, focus, screen readers, high contrast, zoom, reduced motion, touch and stylus input.
+- [ ] Complete and verify expected note-taking tools where missing: rich text, headings, lists, checklists, tables, links, tags, search, page history, pictures, file attachments, drawing/ink and safe erase/undo.
+- [ ] Review page templates, page backgrounds/colours, equation support, spell-check/proofing, local dictation and native print/send-to workflows as useful additions; add only where they fit the Brightdesk offline/privacy rules.
+- [ ] Preserve formatting when pasting from Word, OneNote, browsers and other editors. Clean clipboard HTML with a strict allow-list; discard scripts, active content, unsafe attributes and unsupported embedded objects.
+- [ ] Keep native printing available through supported desktop print workflows. Do not add a PDF-conversion product or external document-conversion service.
+
+## 7. Import and portability improvements
+
+- [ ] Investigate an import-only OneNote path for `.one` section files and `.onetoc2` notebook indexes, including page hierarchy, text, tables, images, ink/handwriting, equations and attachments where the format supports them.
+- [ ] Assess `.onepkg` package import and report unsupported content rather than silently dropping it.
+- [ ] Review `onenote.rs` as a read-only parser reference. Its repository declares MPL-2.0; do not copy or add it as a dependency until licence compatibility and attribution obligations have been reviewed. A OneNote writer is not part of this requirement.
+- [ ] Add a safe Joplin `.jex` archive importer, preserving notebooks/folders, pages, tags, tasks, images and resources where available.
+- [ ] Provide import preview/dry-run, progress, cancellation, validation reports and a clear list of skipped or unsupported items.
+- [ ] Preserve the original source archive and never overwrite existing notebooks without explicit confirmation.
+- [ ] Add regression fixtures for malformed archives, path traversal, oversized files, missing resources, duplicate IDs, corrupt data and interrupted imports.
+- [ ] Keep Brightdesk project backup/restore and attachment integrity checks working across schema upgrades.
+
+## 8. Reference review — what to use and what not to use
+
+### NoteCraft
+
+Useful concepts to evaluate and implement in Brightdesk's own design include its Office-style ribbon, notebook/page organisation, tags, drawing/ink, proofing, native desktop workflows, safer rich-format paste, Joplin archive import, documented limitations and cross-platform testing.
+
+The supplied v0.0.33 release is explicitly described by its authors as an alpha/nightly build whose folder format may change. The supplied v0.0.34 and v0.0.35 comparison links were reviewed for additional changes, including the Joplin importer, clipboard HTML cleaner, cloud-store folder detection and platform-specific Send To code.
+
+**Explicit exclusion:** NoteCraft's `crates/store/src/cloud.rs` detects local folders belonging to OneDrive, Google Drive, Dropbox, kDrive, Nextcloud, ownCloud and iCloud Drive. Its own comments say NoteCraft does not talk to those cloud services. This is not the first-party online sharing system requested for Brightdesk and must not be adopted as Notes' sharing architecture.
+
+### onenote.rs
+
+This is a read-only Rust parser for OneNote `.one` and `.onetoc2` files, including documented structures and additional ink/equation content. Its useful contribution is a reference for the future import-only compatibility work, subject to the MPL-2.0 licence review above. It is not a sync service or a OneNote writer.
+
+### I-SUCCESS
+
+I-SUCCESS is an adaptive practice/learning product rather than a notebook editor. No direct Notes feature or code dependency is justified by this review. Keep its separate product scope separate.
+
+## 9. Verification and release gates
+
+- [ ] Keep PR #62 in draft while any required check is not running or is failing.
+- [ ] Run the repository's native `npm test` suite and focused Notes tests on the exact reviewed commit.
+- [ ] Fix the current GitHub Actions runner/job-start blocker; an empty step list or missing log is not a test pass and is not proof of a source-code failure.
+- [ ] Test offline mode with network access disabled, including app restart and backup/restore.
+- [ ] Test online mode with at least two devices and two distinct people, covering Viewer/Editor/Owner permissions, invitation expiry, revocation, key access, conflicts and service failure.
+- [ ] Run native application and installer acceptance on Windows, macOS and Linux. No platform is complete based only on source inspection or a configured build target.
+- [ ] Complete accessibility and security review before enabling online sharing for customers.
+- [ ] Do not merge to `main` or publish a release until exact-head checks and release gates pass.
+
+## Source references
+
+- [NoteCraft README](https://github.com/AlienTechSoftware/notecraft)
+- [NoteCraft v0.0.33 release](https://github.com/AlienTechSoftware/notecraft/releases/tag/v0.0.33)
+- [NoteCraft v0.0.34 comparison supplied for review](https://github.com/AlienTechSoftware/notecraft/compare/v0.0.34...v0.0.33)
+- [NoteCraft v0.0.35 comparison supplied for review](https://github.com/AlienTechSoftware/notecraft/compare/v0.0.35...v0.0.33)
+- [onenote.rs parser](https://github.com/AlienTechSoftware/onenote.rs)
+- [I-SUCCESS](https://github.com/AlienTechSoftware/i-success)
+- [Brightdesk Notes master issue #61](https://github.com/conz20/Brightdesk-Notes/issues/61)
+- [Brightdesk Notes implementation PR #62](https://github.com/conz20/Brightdesk-Notes/pull/62)
