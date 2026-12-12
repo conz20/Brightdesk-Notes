@@ -35,6 +35,13 @@ function requiredText(value, label, limit = MAX_TITLE_LENGTH) {
   return result;
 }
 
+function normalisePageBackgroundPattern(value) {
+  if (value === undefined || value === null) return PAGE_BACKGROUND_PATTERNS[0];
+  const selected = String(value);
+  if (!PAGE_BACKGROUND_PATTERNS.includes(selected)) throw new Error('Choose a supported page background pattern.');
+  return selected;
+}
+
 function createPageRecord(input, order, options) {
   const now = options.now();
   return {
@@ -46,7 +53,7 @@ function createPageRecord(input, order, options) {
     tags: Array.isArray(input.tags) ? input.tags : [],
     reminderAt: input.reminderAt || null,
     backgroundColor: input.backgroundColor || PAGE_BACKGROUNDS[0],
-    backgroundPattern: input.backgroundPattern || PAGE_BACKGROUND_PATTERNS[0],
+    backgroundPattern: normalisePageBackgroundPattern(input.backgroundPattern),
     inkStrokes: Array.isArray(input.inkStrokes) ? input.inkStrokes : [],
     attachments: Array.isArray(input.attachments) ? input.attachments : [],
     versions: Array.isArray(input.versions) ? input.versions : [],
@@ -682,8 +689,7 @@ function setPageBackground(notebook, pageId, color, actorId, options = {}) {
 
 function setPageBackgroundPattern(notebook, pageId, pattern, actorId, options = {}) {
   if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) throw new Error('You do not have permission to change this page background pattern.');
-  const selected = String(pattern || '');
-  if (!PAGE_BACKGROUND_PATTERNS.includes(selected)) throw new Error('Choose a supported page background pattern.');
+  const selected = normalisePageBackgroundPattern(pattern);
   const location = findPageLocation(notebook, pageId);
   if (!location) throw new Error('The target page could not be found.');
   location.page.backgroundPattern = selected;
