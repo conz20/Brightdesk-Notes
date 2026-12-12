@@ -48,7 +48,7 @@ function clone(value) { return commonJsonStorage.cloneJsonValue(value); }
 function activeDoc() { return state.docs[state.app]; }
 const notesWorkspace = window.BrightdeskNotesWorkspace;
 function activeNotePage() { return notesWorkspace.getActivePage(activeDoc()); }
-function saveActiveNotePage() { const doc = activeDoc(), page = activeNotePage(); if (page) { page.title = $('doc-title').value || page.title; page.content = $('notes-editor').value; doc.title = page.title; doc.text = page.content; } persist(); }
+function saveActiveNotePage() { const doc = activeDoc(), page = activeNotePage(); if (page) { page.title = $('doc-title').value || page.title; page.content = safeHtml($('notes-editor').innerHTML); page.tags = $('notes-tags').value.split(',').map(tag => tag.trim()).filter(Boolean).slice(0, 30); doc.title = page.title; doc.text = page.content; notesWorkspace.updatePage(doc.workspace, page.id, { content: page.content, tags: page.tags }); } persist(); }
 function renderNotesWorkspace() {
   const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc), tree = $('notes-tree'), query = $('notes-search').value.trim();
   tree.replaceChildren();
@@ -67,14 +67,16 @@ function renderNotesWorkspace() {
   const active = activeNotePage(), found = active && notesWorkspace.findPage(workspace, active.id);
   $('notes-page-title').textContent = active?.title || 'Untitled page';
   $('notes-page-location').textContent = found ? `${found.book.title} · ${found.section.title}` : '';
-  $('notes-editor').value = active?.content || '';
+  $('notes-editor').innerHTML = safeHtml(active?.content || ''); $('notes-tags').value = (active?.tags || []).join(', ');
   $('doc-title').value = active?.title || doc.title || 'Untitled page';
   $('notes-add-section').disabled = !found;
   $('notes-add-page').disabled = !found;
 }
 function addNotesNotebook() { const doc=activeDoc(),workspace=notesWorkspace.ensureWorkspace(doc); const book=notesWorkspace.createNotebook(workspace,window.prompt('Notebook name','New notebook')||'New notebook'); const section=notesWorkspace.createSection(workspace,book.id,'General'); const page=notesWorkspace.createPage(workspace,book.id,section.id,'Welcome'); doc.activePageId=page.id; doc.title=page.title;doc.text='';persist();render(); }
 function addNotesSection() { const doc=activeDoc(),workspace=notesWorkspace.ensureWorkspace(doc),found=notesWorkspace.findPage(workspace,doc.activePageId); if(!found)return; const section=notesWorkspace.createSection(workspace,found.book.id,window.prompt('Section name','New section')||'New section'); const page=notesWorkspace.createPage(workspace,found.book.id,section.id,'New page');doc.activePageId=page.id;doc.title=page.title;doc.text='';persist();render(); }
-function addNotesPage() { const doc=activeDoc(),workspace=notesWorkspace.ensureWorkspace(doc),found=notesWorkspace.findPage(workspace,doc.activePageId); if(!found)return; const page=notesWorkspace.createPage(workspace,found.book.id,found.section.id,'New page');doc.activePageId=page.id;doc.title=page.title;doc.text='';persist();render(); }
+function addNotesPage(parentId = null) { const doc=activeDoc(),workspace=notesWorkspace.ensureWorkspace(doc),found=notesWorkspace.findPage(workspace,doc.activePageId); if(!found)return; const page=notesWorkspace.createPage(workspace,found.book.id,found.section.id,parentId ? 'New subpage' : 'New page',parentId);doc.activePageId=page.id;doc.title=page.title;doc.text='';persist();render(); }
+function formatNote(command, value = null) { $('notes-editor').focus(); document.execCommand(command, false, value); saveActiveNotePage(); }
+function insertNoteHtml(html) { $('notes-editor').focus(); document.execCommand('insertHTML', false, html); saveActiveNotePage(); }
 function setStatus(message) { $('save-status').textContent = message; }
 function persist() {
   try { commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs); setStatus('Saved on this device'); }
@@ -243,8 +245,17 @@ function renderToolbar() {
     }
   } else if (app === 'notes') {
     if (tab === 'home') {
-      const note = group('note'); addButton(note, label('exportNote'), exportCurrent);
-      addButton(note, label('clearNote'), () => { if (confirm('Clear this note?')) { $('notes-editor').value = ''; activeDoc().text = ''; persist(); } });
+      const note = group('text');
+      [['Bold','bold'],['Italic','italic'],['Underline','underline']].forEach(([caption,command]) => addButton(note, caption, () => formatNote(command)));
+      addButton(note, 'Heading', () => formatNote('formatBlock','H2'));
+      addButton(note, 'Bullets', () => formatNote('insertUnorderedList'));
+      addButton(note, 'Numbering', () => formatNote('insertOrderedList'));
+      addButton(note, 'Quote', () => formatNote('formatBlock','BLOCKQUOTE'));
+      addButton(note, 'Undo', () => formatNote('undo')); addButton(note, 'Redo', () => formatNote('redo'));
+      const files = group('note'); addButton(files, label('exportNote'), exportCurrent);
+      addButton(files, 'Add checklist', () => insertNoteHtml('<p>☐ New task</p>'));
+      addButton(files, 'Insert table', () => insertNoteHtml('<table><tbody><tr><td> </td><td> </td></tr><tr><td> </td><td> </td></tr></tbody></table><p></p>'));
+      addButton(files, label('clearNote'), () => { if (confirm('Clear this page?')) { $('notes-editor').replaceChildren(); saveActiveNotePage(); } });
     } else if (tab === 'insert') {
       const insert = group('tools');
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
@@ -292,7 +303,7 @@ function changeEditorZoom(delta) { state.editorZoom = Math.max(70, Math.min(160,
 function applyEditorZoom() { editor.style.fontSize = `${14 * state.editorZoom / 100}px`; setStatus(`Document zoom ${state.editorZoom}%`); }
 function changeSheetZoom(delta) { state.sheetZoom = Math.max(70, Math.min(160, state.sheetZoom + delta)); applySheetZoom(); }
 function applySheetZoom() { sheetWrap.style.zoom = `${state.sheetZoom}%`; setStatus(`Sheet zoom ${state.sheetZoom}%`); }
-function insertNoteText(value) { const input = $('notes-editor'); const start = input.selectionStart, end = input.selectionEnd; input.setRangeText(value, start, end, 'end'); saveActiveNotePage(); input.focus(); }
+function insertNoteText(value) { const input = $('notes-editor'); input.focus(); document.execCommand('insertText', false, value); saveActiveNotePage(); }
 function addSlideWithContent(title, body) { activeDoc().slides.push({ title, body }); activeDoc().current = activeDoc().slides.length - 1; renderSlides(); renderToolbar(); persist(); }
 function setSlideTheme(theme) { state.slideTheme = theme; renderSlides(); setStatus(`${theme[0].toUpperCase()}${theme.slice(1)} theme selected`); }
 function setCell(row,col,value) { while (activeDoc().cells.length <= row) activeDoc().cells.push([]); while (activeDoc().cells[row].length <= col) activeDoc().cells[row].push(''); activeDoc().cells[row][col]=value; persist(); }
@@ -788,7 +799,7 @@ function renderAvailableDictionaryCatalogue() {
 
 function currentDocumentText() {
   if (state.app === 'pages') return editor.innerText || '';
-  if (state.app === 'notes') return $('notes-editor').value || '';
+  if (state.app === 'notes') return $('notes-editor').innerText || '';
   if (state.app === 'slides') return (activeDoc().slides || []).map(slide => `${slide.title || ''}\n${slide.body || ''}`).join('\n');
   if (state.app === 'sheets') return (activeDoc().cells || []).flat().filter(value => !String(value ?? '').startsWith('=')).map(value => String(value ?? '')).join('\n');
   return '';
@@ -915,7 +926,7 @@ function exportPayload(){
   if(state.app==='pages')return {kind:'pages',title,html:editor.innerHTML,blocks:collectDocxBlocks()};
   if(state.app==='sheets')return {kind:'sheets',title,rows:doc.cells||[]};
   if(state.app==='slides')return {kind:'slides',title,slides:doc.slides||[]};
-  return {kind:'notes',title,text:$('notes-editor').value||''};
+  return {kind:'notes',title,text:$('notes-editor').innerText||'',workspace:doc.workspace,activePageId:doc.activePageId};
 }
 async function exportCurrent(){try{const result=await window.brightdesk.exportFile(exportPayload());if(result?.canceled)return;setStatus('Exported successfully');}catch(error){alert(`Export failed: ${error.message}`);}}
 async function exportPdf(){try{const result=await window.brightdesk.exportPdf({title:$('doc-title').value});if(!result?.canceled)setStatus('PDF exported');}catch(error){alert(`PDF export failed: ${error.message}`);}}
@@ -956,10 +967,12 @@ $('finish-app-setup').addEventListener('click',()=>{if(state.setupComplete){stat
 $('doc-title').addEventListener('change',()=>{activeDoc().title=$('doc-title').value;persist();});
 editor.addEventListener('input',()=>{activeDoc().html=editor.innerHTML;persist();});
 $('notes-editor').addEventListener('input',saveActiveNotePage);
+$('notes-tags').addEventListener('change',saveActiveNotePage);
 $('notes-search').addEventListener('input',renderNotesWorkspace);
 $('notes-add-notebook').addEventListener('click',addNotesNotebook);
 $('notes-add-section').addEventListener('click',addNotesSection);
-$('notes-add-page').addEventListener('click',addNotesPage);
+$('notes-add-page').addEventListener('click',()=>addNotesPage());
+$('notes-add-subpage').addEventListener('click',()=>addNotesPage(activeDoc().activePageId));
 $('doc-title').addEventListener('change',()=>{if(state.app==='notes'){const page=activeNotePage();if(page){page.title=$('doc-title').value||'Untitled page';activeDoc().title=page.title;renderNotesWorkspace();persist();}}});
 $('todo-create-form').addEventListener('submit', createTodoTask);
 $('todo-search').addEventListener('input', event => { state.todoQuery = event.target.value; renderTodoWorkspace(); });
