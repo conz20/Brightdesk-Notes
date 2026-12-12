@@ -99,6 +99,9 @@
   "overrides": {
     "pptxgenjs": {
       "image-size": "2.0.4"
+    },
+    "exceljs": {
+      "unzipper": "0.12.5"
     }
   },
   "build": {

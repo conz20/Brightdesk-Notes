@@ -109,7 +109,7 @@ Pull requests and pushes to `main` run the product validation job. Markdown-only
 
 A scheduled maintenance validation runs every **Wednesday at 04:41 UTC**. The scheduled run performs the Ubuntu-based test, release-preflight and dependency-audit job only; it does not create desktop installers.
 
-The Windows, macOS and Linux installer matrix remains available through a manual workflow dispatch with `build_installers: true`. Publishing remains a separate opt-in action with `publish_release: true`. This keeps routine checks lighter without removing any operating-system build target or reducing cross-platform release coverage.
+The required test and README checks use GitHub-hosted Ubuntu runners; no private Mac runner or personal computer is needed. Windows, macOS and Linux installer builds remain manual, separate GitHub-hosted jobs. Publishing remains a separate opt-in action after all platform builds pass. No installer matrix runs on ordinary pull requests or pushes.
 
 ## Documentation freshness
 
@@ -138,3 +138,8 @@ The Electron main process validates the configured product ID against the shared
 ## Test discovery
 
 `npm test` uses Node.js 24's built-in automatic test discovery (`node --test`). It runs discovered test files under `tests/`, including newly added regression tests, without maintaining a manually curated file list. Platform-specific installer acceptance must still be run on the relevant native operating system; a macOS test run does not verify Windows or Linux installer behaviour.
+
+
+## Dependency security
+
+ExcelJS's nested `unzipper` dependency is pinned to the patched `0.12.5` release. The lockfile and regression test guard the resolved version, and GitHub Actions runs the high-severity npm audit.
