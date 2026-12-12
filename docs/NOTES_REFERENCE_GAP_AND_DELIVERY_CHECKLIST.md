@@ -176,3 +176,15 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Run the committed reminder tests and full npm test suite on the exact PR head.
 - [ ] Verify Windows, macOS and Linux native notification behaviour and notification settings.
 - [ ] Evaluate recurring reminders and background alerts while Notes is closed as separate future requirements.
+
+
+## 27. Built-in offline page templates (12 December 2026)
+
+- [x] Add Blank, Meeting notes, Project plan and Study notes page templates.
+- [x] Keep template content as ordinary editable page HTML/text; templates are built into Brightdesk Notes and need no network access.
+- [x] Keep new subpages blank even when another page template is selected.
+- [x] Add accessible template selection and English (Australia), French, German and Spanish labels.
+- [x] Add unit and UI regression coverage for template data, independent copies, invalid template IDs, page creation wiring and language-pack contracts.
+- [ ] Run the template tests and full npm test suite on the exact PR head.
+- [ ] Verify template picker accessibility and layout at supported desktop window sizes.
+- [ ] Review page background/colour templates separately; no backgrounds are included in this change.
