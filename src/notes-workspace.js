@@ -92,5 +92,24 @@
     }
     return results;
   }
-  return { VERSION, createWorkspace, createNotebook, createSection, createPage, ensureWorkspace, getActivePage, findPage, updatePage, searchPages };
+  function buildPageTree(pages) {
+    const nodes = new Map((Array.isArray(pages) ? pages : []).map(page => [page.id, { page, children: [] }]));
+    const roots = [];
+    for (const node of nodes.values()) {
+      const parent = node.page.parentId && nodes.get(node.page.parentId);
+      if (parent && parent !== node) parent.children.push(node);
+      else roots.push(node);
+    }
+    const visited = new Set();
+    const mark = node => {
+      if (visited.has(node.page.id)) return;
+      visited.add(node.page.id);
+      node.children = node.children.filter(child => !visited.has(child.page.id));
+      node.children.forEach(mark);
+    };
+    roots.forEach(mark);
+    for (const node of nodes.values()) if (!visited.has(node.page.id)) roots.push(node);
+    return roots;
+  }
+  return { VERSION, createWorkspace, createNotebook, createSection, createPage, ensureWorkspace, getActivePage, findPage, updatePage, searchPages, buildPageTree };
 });
