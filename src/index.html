@@ -46,6 +46,11 @@
     <label class="notes-search-label" for="notes-search">Search all notes</label>
     <input id="notes-search" type="search" placeholder="Find a note…" autocomplete="off">
     <div id="notes-tree" class="notes-tree" role="tree" aria-label="Notebooks, sections and pages"></div>
+    <details class="notes-recycle-bin">
+      <summary>Recently deleted</summary>
+      <div id="notes-recycle-bin-items" class="notes-recycle-bin-items"><p>No deleted pages.</p></div>
+      <button id="notes-empty-recycle-bin" class="secondary" type="button" disabled>Empty recycle bin</button>
+    </details>
     <div class="notes-navigation-actions"><button id="notes-add-section" class="secondary" type="button">New section</button><button id="notes-add-page" class="primary" type="button">New page</button><button id="notes-add-subpage" class="secondary" type="button">New subpage</button></div>
     <p class="notes-local-note">Saved on this device.</p>
   </aside>
