@@ -446,3 +446,45 @@ test('Notes clipboard sanitiser keeps useful text structures but removes active 
   assert.match(app, /const removedContents = new Set\(\[[\s\S]*?'SCRIPT'[\s\S]*?'STYLE'[\s\S]*?'IFRAME'[\s\S]*?'OBJECT'[\s\S]*?'EMBED'/);
   assert.match(app, /removedContents\.has\(child\.tagName\)/);
 });
+
+
+test('Notes imports Joplin archives locally after a count preview and explicit confirmation', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const parser = read('src/notes-joplin-import.js');
+  const service = read('src/notes-service.js');
+  assert.match(html, /id="notes-import-joplin"/);
+  assert.match(html, /id="notes-joplin-file"[^>]*accept="\.jex/);
+  assert.match(html, /src="notes-joplin-import\.js"/);
+  assert.match(app, /function importNotesJoplinArchive\(event\)/);
+  assert.match(app, /parseJoplinArchive\(await file\.arrayBuffer\(\), file\.name\)/);
+  assert.match(app, /Joplin import preview/);
+  assert.match(app, /const approved = confirm/);
+  assert.match(app, /createNotesWorkspace/);
+  assert.match(app, /createSectionGroup/);
+  assert.match(app, /createSection/);
+  assert.match(app, /createPage/);
+  assert.match(app, /validateNotesDocument\(stagedWorkspace\)/);
+  assert.match(app, /nothing was added/i);
+  assert.match(app, /Nothing will be uploaded or shared online/);
+  assert.match(parser, /function parseJoplinArchive/);
+  assert.match(service, /function validateNotesDocument/);
+});
+
+test('Joplin import stores only referenced resources through the trusted local attachment service', () => {
+  const app = read('src/app.js');
+  const preload = read('src/preload.js');
+  const main = read('src/main.js');
+  const store = read('src/notes-attachment-store.js');
+  const tests = read('tests/notes-attachment-store.test.js');
+  assert.match(app, /window\.brightdesk\.importNoteAttachment\(resource\.fileName, resource\.data\)/);
+  assert.match(app, /page\.attachments\.push\(metadata\)/);
+  assert.match(app, /removeNoteAttachment\(metadata\)/);
+  assert.match(preload, /importNoteAttachment: \(fileName, bytes\) => ipcRenderer\.invoke\('notes:attachment:import', fileName, bytes\)/);
+  assert.match(main, /ipcMain\.handle\('notes:attachment:import'/);
+  assert.match(main, /senderIsMain\(event\)/);
+  assert.match(main, /getNotesAttachmentStore\(\)\.importBytes\(fileName, bytes\)/);
+  assert.match(store, /async function importBytes\(fileNameValue, inputBytes\)/);
+  assert.match(store, /sha256: hashBuffer\(buffer\)/);
+  assert.match(tests, /imports raw Joplin resource bytes into the trusted local attachment store/);
+});
