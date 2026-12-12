@@ -728,3 +728,32 @@ test('Notes provides local proofing controls in its Review ribbon', () => {
     assert.doesNotThrow(() => languageService.validateLanguagePack(pack), `${language} language pack must remain valid`);
   }
 });
+
+
+test('Notes previews TXT, Markdown, CSV and JSON attachments as safe bounded plain text', () => {
+  const app = read('src/app.js');
+  const main = read('src/main.js');
+  const preload = read('src/preload.js');
+  const store = read('src/notes-attachment-store.js');
+  const languageService = require('../src/language-service');
+
+  assert.match(app, /function isPreviewableNotesText\(/);
+  assert.match(app, /previewNoteAttachmentText\(attachment\)/);
+  assert.match(app, /textPreview\.textContent = result\.text/);
+  assert.match(app, /result\.text\.length > 20_000/);
+  assert.match(main, /ipcMain\.handle\('notes:attachment:preview-text'[\s\S]*?readTextPreview\(metadata\)/);
+  assert.match(preload, /previewNoteAttachmentText: \(metadata\) => ipcRenderer\.invoke\('notes:attachment:preview-text', metadata\)/);
+  assert.match(store, /MAX_TEXT_PREVIEW_CHARS = 20_000/);
+  assert.match(store, /async function readTextPreview\(metadata\)/);
+  assert.match(store, /readTextForSearch\(metadata\)/);
+  assert.ok(languageService.BASE_TRANSLATION_KEYS.includes('notes.previewText'));
+  assert.ok(languageService.BASE_TRANSLATION_KEYS.includes('notes.previewTextTruncated'));
+
+  for (const language of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read(`src/languages/${language}.json`));
+    for (const key of ['notes.previewText', 'notes.previewTextTruncated']) {
+      assert.equal(typeof pack.translations[key], 'string', `${language} is missing ${key}`);
+    }
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), `${language} language pack must remain valid`);
+  }
+});
