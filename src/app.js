@@ -49,6 +49,8 @@ function activeDoc() { return state.docs[state.app]; }
 const notesWorkspace = window.BrightdeskNotesWorkspace;
 const notesAssets = window.BrightdeskNotesAssets;
 if (!notesAssets) throw new Error('Brightdesk Notes attachment storage was not loaded.');
+const notesMath = window.BrightdeskNotesMath;
+if (!notesMath) throw new Error('Brightdesk Notes equation support was not loaded.');
 function activeNotePage() { return notesWorkspace.getActivePage(activeDoc()); }
 function saveActiveNotePage() { const doc = activeDoc(), page = activeNotePage(); if (page) { page.title = $('doc-title').value || page.title; page.content = safeHtml($('notes-editor').innerHTML); page.tags = $('notes-tags').value.split(',').map(tag => tag.trim()).filter(Boolean).slice(0, 30); doc.title = page.title; doc.text = page.content; notesWorkspace.updatePage(doc.workspace, page.id, { content: page.content, tags: page.tags }); } persist(); }
 function renderNotesWorkspace() {
@@ -301,6 +303,16 @@ function showNotesPageHistory() {
 }
 function formatNote(command, value = null) { $('notes-editor').focus(); document.execCommand(command, false, value); saveActiveNotePage(); }
 function insertNoteHtml(html) { $('notes-editor').focus(); document.execCommand('insertHTML', false, html); saveActiveNotePage(); }
+function insertNoteEquation() {
+  const source = window.prompt('Enter an equation using a simple TeX format:', '\\frac{a}{b}');
+  if (!source) return;
+  try {
+    insertNoteHtml(notesMath.texToMathML(source));
+    setStatus('Equation inserted');
+  } catch (error) {
+    setStatus(error.message || 'Could not insert this equation');
+  }
+}
 function setStatus(message) { $('save-status').textContent = message; }
 function persist() {
   try { commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs); setStatus('Saved on this device'); }
@@ -339,7 +351,7 @@ function appLabel(id) { return catalog.find(item => item.id === id)?.name || id;
 
 function safeHtml(html) {
   const parsed = new DOMParser().parseFromString(String(html || ''), 'text/html');
-  const allowed = new Set(['P','DIV','H1','H2','H3','STRONG','B','EM','I','U','S','STRIKE','DEL','CODE','PRE','UL','OL','LI','BLOCKQUOTE','BR','SPAN','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','HR','A','IMG']);
+  const allowed = new Set(['P','DIV','H1','H2','H3','STRONG','B','EM','I','U','S','STRIKE','DEL','CODE','PRE','UL','OL','LI','BLOCKQUOTE','BR','SPAN','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','HR','A','IMG','MATH','MROW','MI','MN','MO','MTEXT','MFRAC','MSQRT','MROOT','MSUP','MSUB','MSUBSUP','MSPACE']);
   const walk = (node) => {
     [...node.childNodes].forEach(child => {
       if (child.nodeType === Node.ELEMENT_NODE) {
@@ -493,6 +505,7 @@ function renderToolbar() {
       addButton(insert, 'Insert image', () => insertNoteAsset(true), 'Insert a PNG, JPEG, GIF or WebP image stored on this device');
       addButton(insert, 'Attach file', () => insertNoteAsset(false), 'Attach a file stored on this device (maximum 25 MB)');
       addButton(insert, 'Draw', openNotesDrawingCanvas, 'Draw with a mouse, trackpad or pen and insert it as a local image');
+      addButton(insert, 'Equation', insertNoteEquation, 'Insert an offline MathML equation using a TeX subset');
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
       addButton(insert, label('divider'), () => insertNoteText('\n\n---\n\n'));
       addButton(insert, label('checklistItem'), () => insertNoteText('\n☐ '));
