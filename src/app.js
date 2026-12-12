@@ -57,6 +57,66 @@ const notesImport = window.BrightdeskNotesImport;
 if (!notesImport) throw new Error('Brightdesk Notes import support was not loaded.');
 function activeNotePage() { return notesWorkspace.getActivePage(activeDoc()); }
 function saveActiveNotePage() { const doc = activeDoc(), page = activeNotePage(); if (page) { page.title = $('doc-title').value || page.title; page.content = safeHtml($('notes-editor').innerHTML); page.tags = $('notes-tags').value.split(',').map(tag => tag.trim()).filter(Boolean).slice(0, 30); doc.title = page.title; doc.text = page.content; notesWorkspace.updatePage(doc.workspace, page.id, { content: page.content, tags: page.tags }); } persist(); }
+const NOTES_DRAG_TYPE = 'application/x-brightdesk-notes-item';
+function enableNotesDragSource(element, item) {
+  element.draggable = true;
+  element.addEventListener('dragstart', event => {
+    if (!event.dataTransfer) return;
+    event.dataTransfer.setData(NOTES_DRAG_TYPE, JSON.stringify(item));
+    event.dataTransfer.effectAllowed = 'move';
+    element.classList.add('notes-dragging');
+  });
+  element.addEventListener('dragend', () => element.classList.remove('notes-dragging'));
+}
+function enableNotesDropTarget(element, target) {
+  element.addEventListener('dragover', event => {
+    if (!event.dataTransfer || !Array.from(event.dataTransfer.types || []).includes(NOTES_DRAG_TYPE)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    element.classList.add('notes-drop-target');
+  });
+  element.addEventListener('dragleave', event => {
+    if (!element.contains(event.relatedTarget)) element.classList.remove('notes-drop-target');
+  });
+  element.addEventListener('drop', event => {
+    if (!event.dataTransfer) return;
+    const raw = event.dataTransfer.getData(NOTES_DRAG_TYPE);
+    if (!raw) return;
+    event.preventDefault();
+    event.stopPropagation();
+    element.classList.remove('notes-drop-target');
+    let item;
+    try { item = JSON.parse(raw); }
+    catch { setStatus('That item could not be moved'); return; }
+    moveNotesTreeItem(item, target);
+  });
+}
+function moveNotesTreeItem(item, target) {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc);
+  try {
+    if (item?.type === 'page' && typeof item.pageId === 'string') {
+      if (target.type !== 'section' && target.type !== 'page') return;
+      const parentId = target.type === 'page' ? target.parentId : null;
+      const result = notesWorkspace.movePage(workspace, item.pageId, target.notebookId, target.sectionId, parentId);
+      persist(); render();
+      setStatus(`Moved ${result.pages.length} page(s) to ${target.bookTitle} · ${target.sectionTitle}`);
+      return;
+    }
+    if (item?.type === 'section' && typeof item.sectionId === 'string') {
+      if (target.type === 'notebook') {
+        const moved = notesWorkspace.moveSection(workspace, item.notebookId, item.sectionId, target.notebookId);
+        persist(); render(); setStatus(`Moved section to ${target.notebookTitle}`);
+        return;
+      }
+      if (target.type === 'section') {
+        notesWorkspace.moveSection(workspace, item.notebookId, item.sectionId, target.notebookId, target.sectionId);
+        persist(); render(); setStatus(`Moved section before ${target.sectionTitle}`);
+      }
+    }
+  } catch (error) {
+    setStatus(error.message || 'Could not move this notebook item');
+  }
+}
 function renderNotesWorkspace() {
   const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc), tree = $('notes-tree'), query = $('notes-search').value.trim();
   tree.replaceChildren();
@@ -71,6 +131,12 @@ function renderNotesWorkspace() {
   const appendPage = (node, depth, parent) => {
     const row = document.createElement('div'); row.className = 'notes-tree-page-row';
     row.style.paddingLeft = `${depth * 16}px`;
+    enableNotesDragSource(row, { type: 'page', pageId: node.page.id });
+    enableNotesDropTarget(row, { type: 'page', notebookId: notesWorkspace.findPage(workspace, node.page.id).book.id,
+      sectionId: notesWorkspace.findPage(workspace, node.page.id).section.id,
+      bookTitle: notesWorkspace.findPage(workspace, node.page.id).book.title,
+      sectionTitle: notesWorkspace.findPage(workspace, node.page.id).section.title,
+      parentId: node.page.id });
     const hasChildren = node.children.length > 0;
     if (hasChildren) {
       const toggle = document.createElement('button'); toggle.type = 'button';
@@ -123,6 +189,7 @@ function renderNotesWorkspace() {
   const results = query ? notesWorkspace.searchPages(workspace, query) : null;
   workspace.notebooks.forEach(book => {
     const bookHeading = document.createElement('div'); bookHeading.className = 'notes-tree-group';
+    enableNotesDropTarget(bookHeading, { type: 'notebook', notebookId: book.id, notebookTitle: book.title });
     const bookTitle = document.createElement('span'); bookTitle.textContent = book.title;
     const renameBook = document.createElement('button'); renameBook.type = 'button'; renameBook.className = 'notes-tree-manage';
     renameBook.textContent = 'Rename'; renameBook.setAttribute('aria-label', `Rename notebook ${book.title}`);
@@ -135,6 +202,9 @@ function renderNotesWorkspace() {
     bookHeading.append(bookTitle, renameBook, removeBook); bookHeading.setAttribute('role','group'); tree.append(bookHeading);
     book.sections.forEach(section => {
       const sectionHeading = document.createElement('div'); sectionHeading.className = 'notes-tree-section';
+      enableNotesDragSource(sectionHeading, { type: 'section', notebookId: book.id, sectionId: section.id });
+      enableNotesDropTarget(sectionHeading, { type: 'section', notebookId: book.id, sectionId: section.id,
+        bookTitle: book.title, sectionTitle: section.title });
       const sectionTitle = document.createElement('span'); sectionTitle.textContent = section.title;
       const renameSection = document.createElement('button'); renameSection.type = 'button'; renameSection.className = 'notes-tree-manage';
       renameSection.textContent = 'Rename'; renameSection.setAttribute('aria-label', `Rename section ${section.title}`);
