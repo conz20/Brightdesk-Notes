@@ -1,0 +1,46 @@
+{
+  "upstreamRepository": "https://github.com/thejacedev/Noteriv",
+  "upstreamCommit": "e91aa2b16cd8020434b1375469e443de137f1429",
+  "upstreamVersion": "3.0.7",
+  "sourceLicense": "MIT",
+  "copyright": "Copyright (c) 2026 Jace",
+  "sourceFiles": {
+    "LICENSE": {
+      "gitBlobSha": "5071fdd22b227c708b7181a05e06da83b60e63ce",
+      "bytes": 1061
+    },
+    "desktop/src/lib/frontmatter-block.ts": {
+      "gitBlobSha": "4f6b3fbbe16d33b6a2caf9423818c2cf61d386bd",
+      "bytes": 1924
+    },
+    "desktop/src/lib/link-resolve.ts": {
+      "gitBlobSha": "6d9256493e2d96456788477ae55a8ae4dd5756db",
+      "bytes": 13502
+    },
+    "desktop/src/lib/toc-utils.ts": {
+      "gitBlobSha": "20f6b52257d8dd433a3ca92bfa11ad665cb06293",
+      "bytes": 4456
+    },
+    "desktop/src/lib/wiki-link-utils.ts": {
+      "gitBlobSha": "ec26b26d7b2e18d84e780c697c124d67c187b973",
+      "bytes": 10079
+    },
+    "desktop/src/lib/mentions.ts": {
+      "gitBlobSha": "73d1cff8a383f2efda3e0d940dbfbd9e7228c4e8",
+      "bytes": 7560
+    },
+    "desktop/src/lib/__tests__/link-resolve.test.ts": {
+      "gitBlobSha": "09b7842866f618fb9a2fd3a48b9944b4c1cda6be",
+      "bytes": 6935
+    },
+    "desktop/src/lib/__tests__/mentions.test.ts": {
+      "gitBlobSha": "ecf9cb4d4a84b3d3a47355022f54a33a6663238d",
+      "bytes": 4095
+    },
+    "desktop/src/lib/__fixtures__/link-resolution.json": {
+      "gitBlobSha": "8934bbf369ae263ff6f942b510a3d9801db6f040",
+      "bytes": 11989
+    }
+  },
+  "selectionNotes": "Selected portable Markdown note helpers and their upstream reference tests/fixture. React/Tauri editor components, sync, collaboration, network APIs, PDF functionality and updater are not imported."
+}
