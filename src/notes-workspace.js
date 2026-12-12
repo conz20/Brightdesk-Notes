@@ -96,19 +96,18 @@
     const nodes = new Map((Array.isArray(pages) ? pages : []).map(page => [page.id, { page, children: [] }]));
     const roots = [];
     for (const node of nodes.values()) {
+      let parentId = node.page.parentId;
+      let cyclic = false;
+      const chain = new Set([node.page.id]);
+      while (parentId && nodes.has(parentId)) {
+        if (chain.has(parentId)) { cyclic = true; break; }
+        chain.add(parentId);
+        parentId = nodes.get(parentId).page.parentId;
+      }
       const parent = node.page.parentId && nodes.get(node.page.parentId);
-      if (parent && parent !== node) parent.children.push(node);
+      if (parent && parent !== node && !cyclic) parent.children.push(node);
       else roots.push(node);
     }
-    const visited = new Set();
-    const mark = node => {
-      if (visited.has(node.page.id)) return;
-      visited.add(node.page.id);
-      node.children = node.children.filter(child => !visited.has(child.page.id));
-      node.children.forEach(mark);
-    };
-    roots.forEach(mark);
-    for (const node of nodes.values()) if (!visited.has(node.page.id)) roots.push(node);
     return roots;
   }
   return { VERSION, createWorkspace, createNotebook, createSection, createPage, ensureWorkspace, getActivePage, findPage, updatePage, searchPages, buildPageTree };
