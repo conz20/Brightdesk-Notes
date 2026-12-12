@@ -65,7 +65,7 @@ The current `main` branch baseline provides quick-note capture/editing, local sa
 - Rename or remove section groups safely; removing a group keeps all of its sections and pages.
 - Move a page and its complete nested subpage tree between sections, optionally placing it under a destination page; access, cycle, depth and empty-section checks apply.
 - Reorder pages up or down within their own sibling group without separating their subpages.
-- Basic rich-text formatting commands, including bold, italic, underline, headings, lists, quotes, tables, links, undo and redo.
+- Rich-text formatting commands, including bold, italic, underline, seven text sizes, selectable text colour and highlight colour, headings, lists, quotes, tables, links, undo and redo.
 - A per-page drawing surface that accepts mouse, touch and stylus pointer input and stores validated ink strokes, with undo-last-stroke, clear-ink, a whole-stroke tap eraser, and adjustable pen colour and thickness (1–20 px). The eraser selects the nearest stroke, preserves written content and respects page edit permissions.
 - Per-page local version history with up to 10 saved checkpoints and restore.
 - Per-page local file attachments with a 10 MB per-file limit, safe open/remove controls, attachment bytes included in Brightdesk project backups, and on-demand local previews for PNG, JPEG, GIF and WebP images after file-signature and SHA-256 verification.
@@ -85,6 +85,8 @@ The current `main` branch baseline provides quick-note capture/editing, local sa
 
 
 
+
+**Rich-text appearance controls:** The review branch adds seven text sizes (10–48 px), a text-colour picker and a highlight-colour picker to the Notes Home ribbon. They act on selected text and preserve only approved inline size/colour/background styles when content is sanitised for local saving. Unapproved style declarations and other unsafe attributes are discarded. The labels are translated in all four bundled languages; tests have been added, while full test execution and desktop acceptance remain outstanding.
 
 **Drawing pen controls:** The review branch adds a native colour picker and a 1–20 px pen thickness slider above the drawing canvas. New strokes use the selected settings; existing ink is not recoloured or resized. The controls and their labels are local, accessible and translated in all four bundled language packs. Regression coverage has been added; full test and native desktop verification remain outstanding.
 
