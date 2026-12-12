@@ -187,6 +187,9 @@
     "notes.fontSize": "Schriftgröße",
     "notes.textColour": "Textfarbe",
     "notes.highlightColour": "Hervorhebungsfarbe",
-    "notes.formatSelectionRequired": "Wählen Sie zuerst Text in Ihrer Notiz aus."
+    "notes.formatSelectionRequired": "Wählen Sie zuerst Text in Ihrer Notiz aus.",
+    "common.indentation": "Einzug",
+    "common.indent": "Einzug vergrößern",
+    "common.outdent": "Einzug verkleinern"
   }
 }
