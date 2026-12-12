@@ -1585,7 +1585,36 @@ async function importProject(data){
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 async function openFile(){try{const data=await window.brightdesk.openFile();if(!data)return;await importProject(data);persist();render();setStatus('File opened');}catch(error){alert(`Could not open file: ${error.message}`);}}
-async function saveProject(){try{const notesAssetsBackup=await notesAssets.exportAll();const result=await window.brightdesk.saveProject({title:$('doc-title').value,docs:state.docs,notesAssets:notesAssetsBackup});if(!result?.canceled)setStatus('Project and Notes attachments saved');}catch(error){alert(`Could not save project: ${error.message}`);}}
+function collectNotesAssetIds() {
+  const doc = state.docs.notes;
+  if (!doc) return [];
+  const workspace = notesWorkspace.createWorkspace(doc.workspace || {});
+  const pages = workspace.notebooks.flatMap(book => book.sections.flatMap(section => section.pages))
+    .concat(workspace.recycleBin.flatMap(entry => entry.pages || []));
+  const contents = [String(doc.text || '')];
+  for (const page of pages) {
+    contents.push(String(page.content || ''));
+    for (const version of (Array.isArray(page.history) ? page.history : [])) contents.push(String(version.content || ''));
+  }
+  const references = new Set();
+  const pattern = /data-note-asset-id\\s*=\\s*["'](note-asset-[a-z0-9-]{8,80})["']/gi;
+  for (const html of contents) {
+    let match;
+    while ((match = pattern.exec(html))) references.add(match[1]);
+    pattern.lastIndex = 0;
+  }
+  return [...references];
+}
+async function saveProject(){
+  try {
+    if (state.app === 'notes') saveActiveNotePage();
+    const referencedAssets = collectNotesAssetIds();
+    await notesAssets.pruneUnreferenced(referencedAssets);
+    const notesAssetsBackup = await notesAssets.exportAll();
+    const result = await window.brightdesk.saveProject({ title: $('doc-title').value, docs: state.docs, notesAssets: notesAssetsBackup });
+    if (!result?.canceled) setStatus('Project and Notes attachments saved');
+  } catch (error) { alert(`Could not save project: ${error.message}`); }
+}
 function setApp(app){if((launchAppId && app !== launchAppId) || !(configs[app] || genericConfigs[app]) || !installedApp(app))return;state.app=app;state.view='workspace';state.ribbonTab='home';render();persist();}
 
 document.querySelectorAll('.nav[data-app]').forEach(btn=>btn.addEventListener('click',()=>setApp(btn.dataset.app)));
