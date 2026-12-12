@@ -314,3 +314,22 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify pattern appearance, colour contrast, zoom, keyboard selection, screen-reader labels, native printing and page persistence/reopen on Windows, macOS and Linux.
 
 **Verification boundary:** implementation and regression tests are committed to PR #62. The committed tests have not been executed in a repository runtime, the full suite has not passed, and no native desktop acceptance is claimed.
+
+## 36. Free-form page canvas and movable text containers (12 December 2026)
+
+- [x] Allow a normal page to enter an optional canvas layout without losing its existing formatted content; the existing page becomes the first container.
+- [x] Add independent rich-text containers to a canvas page.
+- [x] Move containers with mouse/touch pointer dragging and retain their coordinates with the page.
+- [x] Resize containers with pointer interaction and retain their dimensions with the page.
+- [x] Support keyboard movement and resizing with arrow keys; Shift plus an arrow uses a one-pixel adjustment, while a normal arrow uses ten pixels.
+- [x] Bound coordinates to 0–20,000 px, width to 160–2,400 px and height to 100–2,000 px; cap the page at 100 containers.
+- [x] Keep the geometry as fixed numeric data attributes in saved page HTML; strip runtime Move/Resize controls before saving and on paste.
+- [x] Keep legacy text and rich HTML pages unchanged until the owner chooses the canvas layout; provide a Return to text layout command that preserves all container content in page order.
+- [x] Add keyboard focus styling and translated accessible names in English (Australia), French, German and Spanish.
+- [x] Keep the implementation local/offline with no third-party runtime, cloud service, remote asset or new package.
+- [x] Make the native print layout stack canvas containers in reading order and hide editing controls.
+- [x] Add geometry unit tests and Notes UI integration regression coverage.
+- [ ] Execute the geometry and UI tests plus full `npm test` on the exact PR head; the private GitHub-hosted runner issue remains unresolved.
+- [ ] Verify save/close/reopen, multiple containers, move/resize with mouse/touch/stylus, keyboard operation, screen readers, zoom, page-background combinations and printing in native Windows, macOS and Linux builds.
+
+**Verification boundary:** implementation, unit/UI regression tests and documentation are committed to PR #62. The tests have not been executed by the repository's Node.js test runner, and native platform acceptance is outstanding. Do not describe this as verified or released until those checks pass.
