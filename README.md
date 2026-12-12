@@ -198,3 +198,6 @@ The Electron main process validates the configured product ID against the shared
 
 
 **Local page reminders:** Set one reminder date and time on a notebook page. Brightdesk Notes stores it with the notebook and shows a native desktop notification when it becomes due while the app is running. If the app is closed at the reminder time, the page shows the reminder as overdue the next time Notes is opened. Reminders are local-only; they do not use an account or online service. Recurring reminders and background alerts while Notes is closed are not included.
+
+
+**Offline page templates:** New Notes pages can start as Blank, Meeting notes, Project plan or Study notes. Templates are built into Brightdesk Notes, saved as ordinary editable local pages, and never require a network connection. New subpages continue to start blank.
