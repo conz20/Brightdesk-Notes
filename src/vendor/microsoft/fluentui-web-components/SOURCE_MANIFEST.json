@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "upstream": {
+    "repository": "microsoft/fluentui",
+    "package": "@fluentui/web-components",
+    "packageVersion": "3.2.6",
+    "commit": "e94c027c56db4f2b5596fdcec57a2f7486c27ef0"
+  },
+  "license": "MIT",
+  "files": {
+    "fluent-design-system.ts": "f711419ba6828803be9686aa328c6a41efac0f7d",
+    "patterns/start-end.ts": "4b206e14b78d5c6eadf46995899eefc92f265287",
+    "utils/apply-mixins.ts": "ea2ec74fb7c5df14feb146784361b69b662b03fe",
+    "utils/autofocus.ts": "69ede1129ec4863bbde4db83a39e416d2f113fc0",
+    "utils/element-internals.ts": "b60b03c172bc46b62d6544539ced85be6941d72f",
+    "utils/support.ts": "ce343fc4982ca1a3899005fc3f91ecbcc9bad760",
+    "utils/template-helpers.ts": "f270dd7c573243490f367004ce9f00747d19c27c",
+    "utils/typings.ts": "fef60f6bd31f433ea603e2a09d2795e3a8eae06a",
+    "utils/display.ts": "a015f23f8aea2251274aa642a3c73d6d833890ec",
+    "theme/design-tokens.ts": "414364721f8334adb696f7898f72212d5cf1c995",
+    "styles/states/index.ts": "fe06c0764bf492184378b6c539c956b5e0bf3138",
+    "button/button.base.ts": "891e46f5b59c3f05ab5af5c3216dea33695bca46",
+    "button/button.options.ts": "17ce4f1ba7fa4a2d8367feb446cb3f32ea96a25d",
+    "button/button.ts": "6064e2cfea78f1c07cebf41a12bdb135da99c1d9",
+    "button/button.definition.ts": "623b3a4aa6d2403739897c8aefbd52c6e0944313",
+    "button/button.styles.ts": "3a220df4f58ff2df739ba5b66747c1bf88c29c99",
+    "button/button.template.ts": "c93af28dd46babc95a16fefd9efdb768a7297458",
+    "button/define.ts": "b6251a206d8eb420870a059aa39edf03e6f54c25",
+    "checkbox/checkbox.base.ts": "b9660fe1911cd4527691a6dd923036dac1267b73",
+    "checkbox/checkbox.options.ts": "1c4546d7f3993fc4de032d4bd05c4fffa1b156d5",
+    "checkbox/checkbox.ts": "aff0ec47a022536449745e6d2c2ff9030e2224b5",
+    "checkbox/checkbox.definition.ts": "cc2ada53dcffc0d4aac76a16f7cf2f94d452209c",
+    "checkbox/checkbox.styles.ts": "4ef59bb5236b5415cf09f3653eb54ed2daad4508",
+    "checkbox/checkbox.template.ts": "759e33564d75d781960e2c5d895ea82839850dae",
+    "checkbox/define.ts": "0d1b5a7b0fa043ea34c7cfd8bd9045650fcbaaef"
+  }
+}
