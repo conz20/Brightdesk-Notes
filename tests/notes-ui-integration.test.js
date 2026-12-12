@@ -700,6 +700,8 @@ test('Notes prints only the saved current page through the native system print d
 test('Notes provides local proofing controls in its Review ribbon', () => {
   const html = read('src/index.html');
   const app = read('src/app.js');
+  const main = read('src/main.js');
+  const dictionaryService = read('src/dictionary-service.js');
   const languageService = require('../src/language-service');
   assert.match(html, /id="notes-editor"[^>]*spellcheck="true"/);
   assert.match(app, /notes: \['home', 'insert', 'layout', 'review', 'view'\]/);
@@ -707,6 +709,12 @@ test('Notes provides local proofing controls in its Review ribbon', () => {
   assert.match(app, /currentDocumentText\(\)/);
   assert.match(app, /state\.app === 'notes'\) setStatus/);
   assert.match(app, /notes\.checkWithDictionary/);
+  assert.match(app, /spellCheckButton\.setAttribute\('aria-pressed', String\(notesEditor\.spellcheck\)\)/);
+  assert.match(app, /const count = \(currentDocumentText\(\)\.trim\(\)\.match\(/);
+  assert.match(app, /function currentDocumentText\(\)[\s\S]*?state\.app === 'notes'\) return \$\('notes-editor'\)\.innerText/);
+  assert.match(main, /ipcMain\.handle\('dictionaries:check'[\s\S]*?dictionaryService\.checkText\(payload\.locale, payload\.text\)/);
+  assert.match(dictionaryService, /async checkText\(locale, text\)/);
+  assert.match(dictionaryService, /MAX_TEXT_LENGTH = 200_000/);
 
   const keys = ['notes.spellCheckOn', 'notes.spellCheckOff', 'notes.checkWithDictionary'];
   for (const key of keys) {
