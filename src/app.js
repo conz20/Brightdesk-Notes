@@ -539,7 +539,7 @@ const MAX_SEARCH_ATTACHMENT_BYTES = 20 * 1024 * 1024;
 const MAX_SEARCHABLE_ATTACHMENT_BYTES = 1024 * 1024;
 
 function createNotesSearchSnippet(value, needle) {
-  const text = String(value || '').replace(/\\s+/g, ' ').trim();
+  const text = String(value || '').replace(/\s+/g, ' ').trim();
   const index = text.toLocaleLowerCase().indexOf(needle);
   if (index < 0) return '';
   const start = Math.max(0, index - 48);
@@ -588,6 +588,7 @@ async function performNotesSearch(needle, requestId) {
     if (attachmentName && !result.attachmentNames.includes(attachmentName)) {
       result.attachmentNames.push(attachmentName);
     }
+    return result;
   };
 
   workspace.notebooks.forEach(notebook => {
