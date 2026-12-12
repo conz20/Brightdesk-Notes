@@ -111,7 +111,11 @@ This checklist extends the Notes master issue (#61). It records the requirements
 
 Useful concepts to evaluate and implement in Brightdesk's own design include its Office-style ribbon, notebook/page organisation, tags, drawing/ink, proofing, native desktop workflows, safer rich-format paste, Joplin archive import, documented limitations and cross-platform testing.
 
-The supplied v0.0.33 release is explicitly described by its authors as an alpha/nightly build whose folder format may change. The supplied v0.0.34 and v0.0.35 comparison links were reviewed for additional changes, including the Joplin importer, clipboard HTML cleaner, cloud-store folder detection and platform-specific Send To code.
+The supplied v0.0.33 release is explicitly described by its authors as an alpha/nightly build whose folder format may change; its authors advise keeping backups, and the listed desktop builds are unsigned. The comparison URLs require a direction correction: the supplied `v0.0.34...v0.0.33` link is backwards and returns no changed files because v0.0.33 is 34 commits behind v0.0.34. The forward comparison `v0.0.33...v0.0.34` contains 34 commits and 158 changed files. The supplied `v0.0.35...v0.0.33` comparison reports 57 commits and 300 changed files with v0.0.33 ahead of the v0.0.35 tag; a GitHub release lookup for v0.0.35 returns no published release, so it is an older comparison base, not a later published release. The v0.0.34 release was published on 12 December 2026, after v0.0.33 on 11 December 2026.
+
+The review separates product features from translations, documentation, CI, packaging, platform-specific fixes and vendor changes. The v0.0.34 range includes dotted paper (small/medium/large square grids and a triangular dot lattice), RTL list editing fixes, touch/pen interaction corrections, locked-page preservation, archive symlink rejection, localisation and licence/advisory checks. The earlier range includes the Joplin importer, HTML paste fidelity, editor/caret fixes, File screen redesign, dictionary/localisation updates, installer work and third-party cloud-folder discovery. Brightdesk already has a local Joplin importer, sanitised rich-format paste, notebook navigation, local attachments, drawing, proofing and page templates in PR #62; these are not copied or duplicated. Dotted paper was the next confirmed gap and is now implemented natively in PR #62 (see section 35).
+
+**Explicit exclusions:** NoteCraft's `crates/store/src/cloud.rs` detects folders used by OneDrive, Google Drive, Dropbox, kDrive, Nextcloud, ownCloud and iCloud Drive. It does not itself operate those cloud services, but adopting this third-party-folder storage model would conflict with the Brightdesk requirement for a Brightdesk-owned optional online service and no consumer-cloud dependency. Do not port it. Rust-only Android, FreeBSD or web targets and NoteCraft's runtime are outside the Brightdesk Notes desktop scope. NoteCraft's README identifies its source as MIT OR Apache-2.0; any future source reuse requires checking the exact file's licence, notices, dependencies and compatibility. The patterned-paper feature here is an independent Brightdesk CSS implementation of a workflow idea; no NoteCraft code, fonts, icons or artwork were copied.
 
 **Explicit exclusion:** NoteCraft's `crates/store/src/cloud.rs` detects local folders belonging to OneDrive, Google Drive, Dropbox, kDrive, Nextcloud, ownCloud and iCloud Drive. Its own comments say NoteCraft does not talk to those cloud services. This is not the first-party online sharing system requested for Brightdesk and must not be adopted as Notes' sharing architecture.
 
@@ -293,3 +297,20 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [x] Add regression coverage for `type_: 1junk`, `type_: 1.5`, duplicate metadata keys, duplicate item/resource IDs, and Unix/Windows absolute or traversal paths.
 - [ ] Execute the focused Joplin importer tests and full `npm test` suite on the exact PR head.
 - [ ] Complete representative archive acceptance on Windows, macOS and Linux.
+
+## 35. Offline patterned paper backgrounds (12 December 2026)
+
+- [x] Identify the gap against NoteCraft's v0.0.34 dotted-paper update: Brightdesk already offered six solid page colours but no paper grid.
+- [x] Add a page-specific **Paper pattern** setting: Plain, Small dots, Medium dots, Large dots and Triangle dots.
+- [x] Keep the setting separate from the six solid background colours, so users can combine any colour with any pattern.
+- [x] Store only the fixed pattern ID on each page; older pages without this field continue to display Plain without a schema-version change.
+- [x] Validate pattern IDs in the Notes service and imported notebook data; reject arbitrary CSS, URLs and unrecognised values.
+- [x] Enforce page edit permission before changing the pattern.
+- [x] Draw patterns with local CSS gradients, with no remote assets, third-party dependencies or network requests. The square grids use 16, 24 and 32 CSS-pixel spacing; the triangular lattice uses a 32-pixel horizontal step with alternating rows.
+- [x] Add English (Australia), French, German and Spanish labels and translation-contract coverage.
+- [x] Add service and UI regression tests for defaults, valid patterns, invalid patterns, permission checks, CSS hooks and language packs.
+- [x] Update the Notes README and reference comparison record in this PR.
+- [ ] Execute the new service/UI tests and full `npm test` suite on the exact PR head. GitHub-hosted Actions has previously failed before starting any steps; an empty step list is not a test result.
+- [ ] Verify pattern appearance, colour contrast, zoom, keyboard selection, screen-reader labels, native printing and page persistence/reopen on Windows, macOS and Linux.
+
+**Verification boundary:** implementation and regression tests are committed to PR #62. The committed tests have not been executed in a repository runtime, the full suite has not passed, and no native desktop acceptance is claimed.
