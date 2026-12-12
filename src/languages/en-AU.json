@@ -186,6 +186,9 @@
     "notes.drawingCanvasLabel": "Drawing area. Draw using a mouse, touchscreen or stylus.",
     "notes.eraserCanvasLabel": "Drawing eraser. Tap a stroke to remove it.",
     "notes.strokeErased": "Drawing stroke erased.",
-    "notes.noStrokeToErase": "No drawing stroke was found there."
+    "notes.noStrokeToErase": "No drawing stroke was found there.",
+    "notes.penColour": "Pen colour",
+    "notes.penThickness": "Pen thickness",
+    "notes.penThicknessValue": "{value} px"
   }
 }
