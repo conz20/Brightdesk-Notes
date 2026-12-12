@@ -15,6 +15,33 @@ const MIME_TYPES = Object.freeze({
   '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
   '.csv': 'text/csv', '.json': 'application/json'
 });
+const IMAGE_PREVIEW_MIME_TYPES = Object.freeze({
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp'
+});
+
+function hasValidImageSignature(buffer, extension) {
+  if (!Buffer.isBuffer(buffer)) return false;
+  if (extension === '.png') {
+    return buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  }
+  if (extension === '.jpg' || extension === '.jpeg') {
+    return buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  }
+  if (extension === '.gif') {
+    const signature = buffer.subarray(0, 6).toString('ascii');
+    return buffer.length >= 6 && (signature === 'GIF87a' || signature === 'GIF89a');
+  }
+  if (extension === '.webp') {
+    return buffer.length >= 12 &&
+      buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      buffer.subarray(8, 12).toString('ascii') === 'WEBP';
+  }
+  return false;
+}
 
 function safeFileName(value) {
   if (typeof value !== 'string' || !value.trim() || value.length > 255) {
@@ -100,6 +127,33 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     return buffer.toString('base64');
   }
 
+  async function readImagePreview(metadata) {
+    const fileName = safeFileName(metadata?.fileName);
+    const extension = safeExtension(fileName);
+    const mimeType = IMAGE_PREVIEW_MIME_TYPES[extension];
+    if (!mimeType) {
+      throw new Error('Previews are available for PNG, JPEG, GIF and WebP images only.');
+    }
+    if (!Number.isSafeInteger(metadata?.sizeBytes) || metadata.sizeBytes < 1 || metadata.sizeBytes > maxAttachmentBytes) {
+      throw new Error('The image preview size metadata is invalid or exceeds the attachment limit.');
+    }
+
+    const target = await resolvePath(metadata);
+    const buffer = await fs.readFile(target);
+    if (buffer.length !== metadata.sizeBytes || hashBuffer(buffer) !== metadata.sha256) {
+      throw new Error('The stored attachment failed its integrity check.');
+    }
+    if (!hasValidImageSignature(buffer, extension)) {
+      throw new Error('The stored attachment does not match its supported image signature.');
+    }
+
+    return {
+      mimeType,
+      dataBase64: buffer.toString('base64'),
+      sizeBytes: buffer.length
+    };
+  }
+
   async function importBase64(metadata, base64) {
     const fileName = safeFileName(metadata?.fileName);
     if (typeof base64 !== 'string' || !base64 || base64.length > Math.ceil(maxAttachmentBytes / 3) * 4 + 4 ||
@@ -141,7 +195,7 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     }
   }
 
-  return Object.freeze({ addFile, resolvePath, exportBase64, importBase64, removeFile });
+  return Object.freeze({ addFile, resolvePath, exportBase64, readImagePreview, importBase64, removeFile });
 }
 
 module.exports = { createNotesAttachmentStore, DEFAULT_MAX_ATTACHMENT_BYTES };
