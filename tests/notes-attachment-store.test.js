@@ -54,3 +54,57 @@ test('rejects invalid attachment IDs, filenames, base64 data and checksum mismat
     await fs.rm(directory, { recursive: true, force: true });
   }
 });
+
+
+test('previews only verified raster images and derives MIME type from the filename', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-image-preview-'));
+  try {
+    const source = path.join(directory, 'diagram.png');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aM5sAAAAASUVORK5CYII=', 'base64');
+    await fs.writeFile(source, png);
+    const store = createNotesAttachmentStore({ baseDirectory: path.join(directory, 'stored') });
+    const metadata = await store.addFile(source);
+
+    const preview = await store.readImagePreview(metadata);
+    assert.equal(preview.mimeType, 'image/png');
+    assert.equal(preview.sizeBytes, png.length);
+    assert.equal(Buffer.from(preview.dataBase64, 'base64').compare(png), 0);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('rejects SVG, unsupported extensions and image files with mismatched signatures', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-image-preview-invalid-'));
+  try {
+    const svgPath = path.join(directory, 'picture.svg');
+    const fakePngPath = path.join(directory, 'picture.png');
+    await fs.writeFile(svgPath, '<svg xmlns="http://www.w3.org/2000/svg"></svg>');
+    await fs.writeFile(fakePngPath, 'This is not a PNG image.');
+    const store = createNotesAttachmentStore({ baseDirectory: path.join(directory, 'stored') });
+    const svg = await store.addFile(svgPath);
+    const fakePng = await store.addFile(fakePngPath);
+
+    await assert.rejects(store.readImagePreview(svg), /PNG, JPEG, GIF and WebP/i);
+    await assert.rejects(store.readImagePreview(fakePng), /image signature/i);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('rejects image previews when stored bytes no longer match the attachment checksum', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-image-preview-integrity-'));
+  try {
+    const source = path.join(directory, 'picture.png');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aM5sAAAAASUVORK5CYII=', 'base64');
+    await fs.writeFile(source, png);
+    const store = createNotesAttachmentStore({ baseDirectory: path.join(directory, 'stored') });
+    const metadata = await store.addFile(source);
+    const storedPath = await store.resolvePath(metadata);
+    await fs.writeFile(storedPath, Buffer.from('changed bytes'));
+
+    await assert.rejects(store.readImagePreview(metadata), /integrity check/i);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
