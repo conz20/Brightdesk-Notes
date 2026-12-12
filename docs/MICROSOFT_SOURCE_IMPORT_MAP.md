@@ -59,6 +59,7 @@ The following Microsoft Fluent UI Web Components source families are copied as o
 - **Checkbox:** base class, component class, options, CSS styles and HTML template.
 - **Dialog:** component class, options, CSS styles, HTML template and definition.
 - **Menu:** component class, options, CSS styles, HTML template and definition.
+- **Menu item:** component class, options, CSS styles, HTML template and definition required by the menu.
 - **Text input:** base class, component class, options, CSS styles and HTML template.
 - The shared `LICENSE` file carries Microsoft's MIT licence. Component-level `SOURCE_IMPORT.md` / `UPSTREAM.md` notes point to the upstream source and record dependency and integration constraints.
 
