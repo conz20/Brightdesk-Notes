@@ -168,6 +168,10 @@
     "common.updateInstallStarting": "Iniciando la instalación…",
     "common.updateActionFailed": "No se pudo completar la acción de actualización.",
     "notes.navigationCollapse": "Contraer la navegación del producto",
-    "notes.navigationExpand": "Expandir la navegación del producto"
+    "notes.navigationExpand": "Expandir la navegación del producto",
+    "notes.previewImage": "Vista previa de imagen",
+    "notes.hidePreview": "Ocultar vista previa",
+    "notes.loadingPreview": "Cargando vista previa…",
+    "notes.previewFailed": "No se pudo mostrar la vista previa"
   }
 }
