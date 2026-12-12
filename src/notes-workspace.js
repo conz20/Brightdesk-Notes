@@ -5,33 +5,31 @@
   if (root) root.BrightdeskNotesWorkspace = api;
 })(typeof window !== 'undefined' ? window : globalThis, function() {
   const VERSION = 1;
-  const id = () => `note-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const makeId = () => `note-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   const clean = value => String(value ?? '').trim().slice(0, 160);
   function createWorkspace(existing = {}) {
     const source = existing && typeof existing === 'object' ? existing : {};
-    const notebooks = Array.isArray(source.notebooks) ? source.notebooks : [];
-    const normalized = notebooks.map(book => ({
-      id: String(book.id || id()), title: clean(book.title) || 'Untitled notebook',
+    return { version: VERSION, notebooks: (Array.isArray(source.notebooks) ? source.notebooks : []).map(book => ({
+      id: String(book.id || makeId()), title: clean(book.title) || 'Untitled notebook',
       sections: (Array.isArray(book.sections) ? book.sections : []).map(section => ({
-        id: String(section.id || id()), title: clean(section.title) || 'New section',
+        id: String(section.id || makeId()), title: clean(section.title) || 'New section',
         pages: (Array.isArray(section.pages) ? section.pages : []).map(page => ({
-          id: String(page.id || id()), parentId: page.parentId ? String(page.parentId) : null,
+          id: String(page.id || makeId()), parentId: page.parentId ? String(page.parentId) : null,
           title: clean(page.title) || 'Untitled page', content: String(page.content || ''),
-          tags: Array.isArray(page.tags) ? page.tags.map(clean).filter(Boolean).slice(0, 30) : [],
+          tags: Array.isArray(page.tags) ? [...new Set(page.tags.map(clean).filter(Boolean))].slice(0, 30) : [],
           createdAt: page.createdAt || new Date().toISOString(), updatedAt: page.updatedAt || new Date().toISOString()
         }))
       }))
-    }));
-    return { version: VERSION, notebooks: normalized };
+    })) };
   }
   function createNotebook(workspace, title = 'New notebook') {
-    const book = { id: id(), title: clean(title) || 'New notebook', sections: [] };
+    const book = { id: makeId(), title: clean(title) || 'New notebook', sections: [] };
     workspace.notebooks.push(book); return book;
   }
   function createSection(workspace, notebookId, title = 'New section') {
     const book = workspace.notebooks.find(item => item.id === notebookId);
     if (!book) throw new Error('Notebook not found.');
-    const section = { id: id(), title: clean(title) || 'New section', pages: [] };
+    const section = { id: makeId(), title: clean(title) || 'New section', pages: [] };
     book.sections.push(section); return section;
   }
   function createPage(workspace, notebookId, sectionId, title = 'New page', parentId = null) {
@@ -39,20 +37,50 @@
     if (!section) throw new Error('Section not found.');
     if (parentId && !section.pages.some(page => page.id === parentId)) throw new Error('Parent page not found in this section.');
     const now = new Date().toISOString();
-    const page = { id: id(), parentId, title: clean(title) || 'New page', content: '', tags: [], createdAt: now, updatedAt: now };
+    const page = { id: makeId(), parentId, title: clean(title) || 'New page', content: '', tags: [], createdAt: now, updatedAt: now };
     section.pages.push(page); return page;
   }
-  function updatePage(workspace, pageId, changes = {}) {
+  function ensureWorkspace(document) {
+    if (!document.workspace || typeof document.workspace !== 'object') document.workspace = createWorkspace();
+    else document.workspace = createWorkspace(document.workspace);
+    let book = document.workspace.notebooks[0];
+    if (!book) book = createNotebook(document.workspace, 'My notebook');
+    let section = book.sections[0];
+    if (!section) section = createSection(document.workspace, book.id, 'General');
+    let page = section.pages.find(item => item.id === document.activePageId) || section.pages[0];
+    if (!page) {
+      page = createPage(document.workspace, book.id, section.id, document.title || 'Quick note');
+      page.content = String(document.text || '');
+    } else if (document.text && !page.content) {
+      page.content = String(document.text);
+    }
+    document.activePageId = page.id;
+    document.text = page.content;
+    return document.workspace;
+  }
+  function getActivePage(document) {
+    const workspace = ensureWorkspace(document);
+    for (const book of workspace.notebooks) for (const section of book.sections) {
+      const page = section.pages.find(item => item.id === document.activePageId);
+      if (page) return page;
+    }
+    return null;
+  }
+  function findPage(workspace, pageId) {
     for (const book of workspace.notebooks) for (const section of book.sections) {
       const page = section.pages.find(item => item.id === pageId);
-      if (page) {
-        if (Object.hasOwn(changes, 'title')) page.title = clean(changes.title) || 'Untitled page';
-        if (Object.hasOwn(changes, 'content')) page.content = String(changes.content ?? '');
-        if (Object.hasOwn(changes, 'tags')) page.tags = Array.isArray(changes.tags) ? [...new Set(changes.tags.map(clean).filter(Boolean))].slice(0, 30) : [];
-        page.updatedAt = new Date().toISOString(); return page;
-      }
+      if (page) return { book, section, page };
     }
-    throw new Error('Page not found.');
+    return null;
+  }
+  function updatePage(workspace, pageId, changes = {}) {
+    const found = findPage(workspace, pageId);
+    if (!found) throw new Error('Page not found.');
+    if (Object.hasOwn(changes, 'title')) found.page.title = clean(changes.title) || 'Untitled page';
+    if (Object.hasOwn(changes, 'content')) found.page.content = String(changes.content ?? '');
+    if (Object.hasOwn(changes, 'tags')) found.page.tags = Array.isArray(changes.tags) ? [...new Set(changes.tags.map(clean).filter(Boolean))].slice(0, 30) : [];
+    found.page.updatedAt = new Date().toISOString();
+    return found.page;
   }
   function searchPages(workspace, query) {
     const term = String(query || '').trim().toLocaleLowerCase();
@@ -64,5 +92,5 @@
     }
     return results;
   }
-  return { VERSION, createWorkspace, createNotebook, createSection, createPage, updatePage, searchPages };
+  return { VERSION, createWorkspace, createNotebook, createSection, createPage, ensureWorkspace, getActivePage, findPage, updatePage, searchPages };
 });

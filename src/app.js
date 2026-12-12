@@ -46,6 +46,35 @@ if (!commonJsonStorage) throw new Error('Brightdesk common storage helper was no
 
 function clone(value) { return commonJsonStorage.cloneJsonValue(value); }
 function activeDoc() { return state.docs[state.app]; }
+const notesWorkspace = window.BrightdeskNotesWorkspace;
+function activeNotePage() { return notesWorkspace.getActivePage(activeDoc()); }
+function saveActiveNotePage() { const doc = activeDoc(), page = activeNotePage(); if (page) { page.title = $('doc-title').value || page.title; page.content = $('notes-editor').value; doc.title = page.title; doc.text = page.content; } persist(); }
+function renderNotesWorkspace() {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc), tree = $('notes-tree'), query = $('notes-search').value.trim();
+  tree.replaceChildren();
+  const results = query ? notesWorkspace.searchPages(workspace, query) : null;
+  const entries = results || workspace.notebooks.flatMap(book => book.sections.flatMap(section => section.pages.map(page => ({ notebookId: book.id, notebook: book.title, sectionId: section.id, section: section.title, page }))));
+  workspace.notebooks.forEach(book => {
+    const bookHeading = document.createElement('div'); bookHeading.className = 'notes-tree-group'; bookHeading.textContent = book.title; bookHeading.setAttribute('role','group'); tree.append(bookHeading);
+    book.sections.forEach(section => {
+      const sectionHeading = document.createElement('div'); sectionHeading.className = 'notes-tree-section'; sectionHeading.textContent = section.title; tree.append(sectionHeading);
+      entries.filter(item => item.notebookId === book.id && item.sectionId === section.id).forEach(item => {
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'notes-tree-page'; button.textContent = item.page.title; button.setAttribute('role','treeitem'); button.setAttribute('aria-current',String(item.page.id === doc.activePageId)); button.classList.toggle('active', item.page.id === doc.activePageId);
+        button.addEventListener('click', () => { saveActiveNotePage(); doc.activePageId = item.page.id; const found = notesWorkspace.findPage(workspace,item.page.id); doc.title = found.page.title; doc.text = found.page.content; render(); }); tree.append(button);
+      });
+    });
+  });
+  const active = activeNotePage(), found = active && notesWorkspace.findPage(workspace, active.id);
+  $('notes-page-title').textContent = active?.title || 'Untitled page';
+  $('notes-page-location').textContent = found ? `${found.book.title} · ${found.section.title}` : '';
+  $('notes-editor').value = active?.content || '';
+  $('doc-title').value = active?.title || doc.title || 'Untitled page';
+  $('notes-add-section').disabled = !found;
+  $('notes-add-page').disabled = !found;
+}
+function addNotesNotebook() { const doc=activeDoc(),workspace=notesWorkspace.ensureWorkspace(doc); const book=notesWorkspace.createNotebook(workspace,window.prompt('Notebook name','New notebook')||'New notebook'); const section=notesWorkspace.createSection(workspace,book.id,'General'); const page=notesWorkspace.createPage(workspace,book.id,section.id,'Welcome'); doc.activePageId=page.id; doc.title=page.title;doc.text='';persist();render(); }
+function addNotesSection() { const doc=activeDoc(),workspace=notesWorkspace.ensureWorkspace(doc),found=notesWorkspace.findPage(workspace,doc.activePageId); if(!found)return; const section=notesWorkspace.createSection(workspace,found.book.id,window.prompt('Section name','New section')||'New section'); const page=notesWorkspace.createPage(workspace,found.book.id,section.id,'New page');doc.activePageId=page.id;doc.title=page.title;doc.text='';persist();render(); }
+function addNotesPage() { const doc=activeDoc(),workspace=notesWorkspace.ensureWorkspace(doc),found=notesWorkspace.findPage(workspace,doc.activePageId); if(!found)return; const page=notesWorkspace.createPage(workspace,found.book.id,found.section.id,'New page');doc.activePageId=page.id;doc.title=page.title;doc.text='';persist();render(); }
 function setStatus(message) { $('save-status').textContent = message; }
 function persist() {
   try { commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs); setStatus('Saved on this device'); }
@@ -847,7 +876,7 @@ function render() {
     editor.hidden = !['pages'].includes(state.app); sheetWrap.hidden = state.app !== 'sheets'; slideWrap.hidden = state.app !== 'slides'; notesWrap.hidden = !['notes'].includes(state.app);
     editor.innerHTML = state.app === 'pages' ? safeHtml(doc.html) : '';
     if (state.app === 'pages') applyPageLayout(); else editor.removeAttribute('style');
-    $('notes-editor').value = state.app === 'notes' ? (doc.text || '') : '';
+    if (state.app === 'notes') renderNotesWorkspace(); else $('notes-editor').value = '';
     updateDocumentLanguage();
     if (state.app === 'sheets') renderSheet(); if (state.app === 'slides') renderSlides();
     if (isTodo) renderTodoWorkspace();
@@ -906,7 +935,7 @@ function importProject(data){
   if(kind==='pages')state.docs.pages={title:data.title||'Imported document',html:data.html?safeHtml(data.html):`<p>${escapeHtml(data.text||'')}</p>`};
   if(kind==='sheets')state.docs.sheets={title:data.title||'Imported spreadsheet',cells:(data.cells||[]).map(row=>row.map(v=>String(v??'')))};
   if(kind==='slides')state.docs.slides={title:data.title||'Imported presentation',slides:data.slides||clone(defaults.slides.slides),current:0};
-  if(kind==='notes')state.docs.notes={title:data.title||'Imported note',text:data.text||''};
+  if(kind==='notes')state.docs.notes={title:data.title||'Imported note',text:data.text||'',workspace:data.workspace||null};
   state.app=kind; state.ribbonTab='home';
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
@@ -926,7 +955,12 @@ $('back-to-apps').addEventListener('click',()=>{state.view=state.setupComplete?'
 $('finish-app-setup').addEventListener('click',()=>{if(state.setupComplete){state.view='workspace';render();}else completeAppSetup();});
 $('doc-title').addEventListener('change',()=>{activeDoc().title=$('doc-title').value;persist();});
 editor.addEventListener('input',()=>{activeDoc().html=editor.innerHTML;persist();});
-$('notes-editor').addEventListener('input',()=>{activeDoc().text=$('notes-editor').value;persist();});
+$('notes-editor').addEventListener('input',saveActiveNotePage);
+$('notes-search').addEventListener('input',renderNotesWorkspace);
+$('notes-add-notebook').addEventListener('click',addNotesNotebook);
+$('notes-add-section').addEventListener('click',addNotesSection);
+$('notes-add-page').addEventListener('click',addNotesPage);
+$('doc-title').addEventListener('change',()=>{if(state.app==='notes'){const page=activeNotePage();if(page){page.title=$('doc-title').value||'Untitled page';activeDoc().title=page.title;renderNotesWorkspace();persist();}}});
 $('todo-create-form').addEventListener('submit', createTodoTask);
 $('todo-search').addEventListener('input', event => { state.todoQuery = event.target.value; renderTodoWorkspace(); });
 document.querySelectorAll('[data-todo-view]').forEach(button => button.addEventListener('click', () => { state.todoView = button.dataset.todoView; renderTodoWorkspace(); }));

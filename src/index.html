@@ -40,7 +40,21 @@
       <div id="editor" class="editor" contenteditable="true" spellcheck="true" aria-label="Document editor"></div>
       <div id="sheet-wrap" class="sheet-wrap" hidden></div>
       <div id="slide-wrap" class="slide-wrap" hidden></div>
-      <div id="notes-wrap" class="notes-wrap" hidden><textarea id="notes-editor" aria-label="Notes editor" placeholder="Type a note, idea or reminder…" data-i18n-placeholder="common.notesPlaceholder"></textarea><div class="notes-hint" data-i18n="common.notesHint">Your notes save automatically on this device.</div></div>
+      <section id="notes-wrap" class="notes-workspace" aria-label="Brightdesk Notes workspace" hidden>
+  <aside class="notes-navigation" aria-label="Notebook navigation">
+    <div class="notes-navigation-heading"><strong>NOTEBOOKS</strong><button id="notes-add-notebook" type="button" title="New notebook" aria-label="New notebook">＋</button></div>
+    <label class="notes-search-label" for="notes-search">Search all notes</label>
+    <input id="notes-search" type="search" placeholder="Find a note…" autocomplete="off">
+    <div id="notes-tree" class="notes-tree" role="tree" aria-label="Notebooks, sections and pages"></div>
+    <div class="notes-navigation-actions"><button id="notes-add-section" class="secondary" type="button">New section</button><button id="notes-add-page" class="primary" type="button">New page</button></div>
+    <p class="notes-local-note">Saved on this device.</p>
+  </aside>
+  <div class="notes-page">
+    <header class="notes-page-heading"><div><div class="eyebrow">BRIGHTDESK NOTES</div><h2 id="notes-page-title">Untitled page</h2></div><span id="notes-page-location" class="notes-page-location"></span></header>
+    <textarea id="notes-editor" aria-label="Notes editor" placeholder="Start writing your notes…" data-i18n-placeholder="common.notesPlaceholder"></textarea>
+    <div class="notes-hint" data-i18n="common.notesHint">Your notes save automatically on this device.</div>
+  </div>
+</section>
       <section id="todo-wrap" class="todo-app" aria-label="Brightdesk To Do" hidden>
         <nav class="todo-sidebar" aria-label="Task views">
           <h2>My tasks</h2>
@@ -120,6 +134,7 @@
   <script src="database-workspace.js"></script>
   <script src="workspace-service.js"></script>
   <script src="workspace-editor.js"></script>
+  <script src="notes-workspace.js"></script>
   <script src="i18n.js"></script>
   <script src="vendor/brightdesk-common-libs/json-storage.js"></script>
   <script src="app.js"></script>
