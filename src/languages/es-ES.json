@@ -216,6 +216,9 @@
     "notes.insertEquation": "Insertar ecuación",
     "notes.equationPrompt": "Escribe una fórmula. Usa ^ para potencias y _ para subíndices; usa llaves para agrupar (por ejemplo, x^{n+1}).",
     "notes.equationLabel": "Ecuación: ",
-    "notes.printPage": "Imprimir página"
+    "notes.printPage": "Imprimir página",
+    "notes.spellCheckOn": "La corrección ortográfica está activada.",
+    "notes.spellCheckOff": "La corrección ortográfica está desactivada.",
+    "notes.checkWithDictionary": "Comprobar con el diccionario"
   }
 }
