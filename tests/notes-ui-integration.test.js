@@ -458,6 +458,7 @@ test('Notes imports Joplin archives locally after a count preview and explicit c
   assert.match(html, /src="notes-joplin-import\.js"/);
   assert.match(app, /function importNotesJoplinArchive\(event\)/);
   assert.match(app, /parseJoplinArchive\(await file\.arrayBuffer\(\), file\.name\)/);
+  assert.match(app, /\\.jex\$\/i\.test\(file\.name\)/);
   assert.match(app, /Joplin import preview/);
   assert.match(app, /const approved = confirm/);
   assert.match(app, /const warningPreview = resourceWarnings\.length/);
