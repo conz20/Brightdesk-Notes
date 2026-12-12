@@ -52,6 +52,7 @@ The current `main` branch baseline provides quick-note capture/editing, local sa
 **Implemented in the review branch, pending verification and review:**
 - Notebook, section-group, section and page navigation.
 - Create notebooks, section groups and sections, create pages and nested subpages, and move sections between groups.
+- Rename or remove section groups safely; removing a group keeps all of its sections and pages.
 - Move a page and its complete nested subpage tree between sections, optionally placing it under a destination page; access, cycle, depth and empty-section checks apply.
 - Basic rich-text formatting commands, including bold, italic, underline, headings, lists, quotes, tables, links, undo and redo.
 - A per-page drawing surface that accepts mouse, touch and stylus pointer input and stores validated ink strokes, with undo-last-stroke and clear-ink actions.

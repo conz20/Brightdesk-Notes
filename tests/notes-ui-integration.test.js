@@ -150,6 +150,12 @@ test('Notes section group controls create and filter section collections', () =>
   assert.match(app, /notesSectionGroupId/);
   assert.match(app, /BrightdeskNotesService\.createSectionGroup/);
   assert.match(service, /function moveSectionToGroup\(/);
+  assert.match(html, /id="notes-rename-section-group"/);
+  assert.match(html, /id="notes-delete-section-group"/);
+  assert.match(app, /function renameNotesSectionGroup\(/);
+  assert.match(app, /function deleteNotesSectionGroup\(/);
+  assert.match(service, /function renameSectionGroup\(/);
+  assert.match(service, /function removeSectionGroup\(/);
 });
 
 test('Notes provides a stylus and pointer drawing surface saved per page', () => {

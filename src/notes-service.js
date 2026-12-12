@@ -304,6 +304,37 @@ function createSectionGroup(notebook, input = {}, options = {}) {
   return group;
 }
 
+
+function renameSectionGroup(notebook, groupId, title, actorId, options = {}) {
+  if (!can(notebook, actorId, 'edit', { type: 'notebook' })) throw new Error('You do not have permission to rename section groups in this notebook.');
+  const group = (notebook.sectionGroups || []).find(item => item.id === groupId);
+  if (!group) throw new Error('The target section group could not be found.');
+  group.title = requiredText(title, 'Section group title');
+  group.updatedAt = readOptions(options).now();
+  notebook.updatedAt = group.updatedAt;
+  return group;
+}
+
+function removeSectionGroup(notebook, groupId, actorId, options = {}) {
+  if (!can(notebook, actorId, 'edit', { type: 'notebook' })) throw new Error('You do not have permission to remove section groups in this notebook.');
+  if (!Array.isArray(notebook.sectionGroups)) throw new Error('The section group could not be found.');
+  const groupIndex = notebook.sectionGroups.findIndex(item => item.id === groupId);
+  if (groupIndex < 0) throw new Error('The target section group could not be found.');
+  const [group] = notebook.sectionGroups.splice(groupIndex, 1);
+  const timestamp = readOptions(options).now();
+  const ungroupedSectionIds = [];
+  for (const section of notebook.sections) {
+    if (section.groupId === groupId) {
+      section.groupId = null;
+      section.updatedAt = timestamp;
+      ungroupedSectionIds.push(section.id);
+    }
+  }
+  notebook.sectionGroups.forEach((item, index) => { item.order = index; });
+  notebook.updatedAt = timestamp;
+  return { group, ungroupedSectionIds };
+}
+
 function createSection(notebook, input = {}, options = {}) {
   if (!notebook || !Array.isArray(notebook.sections)) throw new Error('The target notebook is invalid.');
   const groupId = input.groupId || null;
@@ -771,6 +802,8 @@ const NotesServiceApi = {
   migrateNotesDocument,
   validateNotesDocument,
   createSectionGroup,
+  renameSectionGroup,
+  removeSectionGroup,
   createSection,
   moveSectionToGroup,
   createPage,

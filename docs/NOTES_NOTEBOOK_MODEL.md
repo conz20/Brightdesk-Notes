@@ -46,6 +46,9 @@ The local service is `src/notes-service.js` and exposes:
 
 - `createNotesWorkspace`
 - `migrateNotesDocument`
+- `createSectionGroup`
+- `renameSectionGroup` (renames a group without changing its sections)
+- `removeSectionGroup` (removes only the group and keeps its sections/pages in All sections)
 - `createSection`
 - `createPage`
 - `renameSection`
@@ -79,7 +82,7 @@ Internal page links and backlinks are implemented in the review branch; they rem
 
 ## Section groups
 
-Notebooks may contain named section groups in addition to the ordered section list. Sections use an optional `groupId`; a missing or null group means the section remains in All sections. A group cannot be referenced unless it exists in that notebook. The workspace supports creating groups, filtering the section list by group, adding a new section to the selected group, and moving a section between a group and All sections. Existing notebooks without a `sectionGroups` array remain valid and are treated as having no groups.
+Notebooks may contain named section groups in addition to the ordered section list. Sections use an optional `groupId`; a missing or null group means the section remains in All sections. A group cannot be referenced unless it exists in that notebook. The workspace supports creating, renaming and removing groups, filtering the section list by group, adding a new section to the selected group, and moving a section between a group and All sections. Removing a group never deletes its sections or pages; member sections become ungrouped and remain visible under All sections. Group rename/removal requires notebook edit access. Existing notebooks without a `sectionGroups` array remain valid and are treated as having no groups.
 
 ## Moving pages between sections
 

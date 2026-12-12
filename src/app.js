@@ -484,6 +484,9 @@ function renderNotesWorkspace() {
     });
     groupList.append(button);
   });
+  const selectedGroupExists = (notebook.sectionGroups || []).some(group => group.id === state.notesSectionGroupId);
+  $('notes-rename-section-group').disabled = !selectedGroupExists;
+  $('notes-delete-section-group').disabled = !selectedGroupExists;
   sectionList.replaceChildren();
   notebook.sections.filter(item => state.notesSectionGroupId === null || item.groupId === state.notesSectionGroupId).slice().sort((a,b) => a.order - b.order).forEach(item => {
     const button = document.createElement('button'); button.type = 'button';
@@ -545,6 +548,36 @@ function createNotesSectionGroup() {
     persist(); renderNotesWorkspace();
   } catch (error) { setStatus(error.message); }
 }
+
+function renameNotesSectionGroup() {
+  const notebook = activeNotesNotebook();
+  if (!notebook || !state.notesSectionGroupId) return;
+  const group = (notebook.sectionGroups || []).find(item => item.id === state.notesSectionGroupId);
+  if (!group) { state.notesSectionGroupId = null; renderNotesWorkspace(); return; }
+  const title = prompt('Section group name', group.title);
+  if (title === null) return;
+  try {
+    window.BrightdeskNotesService.renameSectionGroup(notebook, group.id, title, 'local-owner');
+    persist(); renderNotesWorkspace();
+    setStatus('Section group renamed.');
+  } catch (error) { setStatus(error.message); }
+}
+
+function deleteNotesSectionGroup() {
+  const notebook = activeNotesNotebook();
+  if (!notebook || !state.notesSectionGroupId) return;
+  const group = (notebook.sectionGroups || []).find(item => item.id === state.notesSectionGroupId);
+  if (!group) { state.notesSectionGroupId = null; renderNotesWorkspace(); return; }
+  const sectionCount = notebook.sections.filter(section => section.groupId === group.id).length;
+  if (!confirm(`Remove the section group “${group.title}”? Its ${sectionCount} section(s) and all pages will be kept in All sections.`)) return;
+  try {
+    const result = window.BrightdeskNotesService.removeSectionGroup(notebook, group.id, 'local-owner');
+    state.notesSectionGroupId = null;
+    persist(); renderNotesWorkspace();
+    setStatus(`Removed the group. Kept ${result.ungroupedSectionIds.length} section(s) and all their pages.`);
+  } catch (error) { setStatus(error.message); }
+}
+
 function createNotesSection() {
   const notebook = activeNotesNotebook(); if (!notebook) return;
   const title = prompt('Section name', 'New section'); if (title === null) return;
@@ -1655,6 +1688,8 @@ $('notes-page-tags').addEventListener('change',()=>{const page=activeNotesPage()
 $('notes-add-notebook').addEventListener('click',createNotesNotebook);
 $('notes-add-section').addEventListener('click',createNotesSection);
 $('notes-add-section-group').addEventListener('click',createNotesSectionGroup);
+$('notes-rename-section-group').addEventListener('click',renameNotesSectionGroup);
+$('notes-delete-section-group').addEventListener('click',deleteNotesSectionGroup);
 $('notes-add-page').addEventListener('click',()=>createNotesPage());
 $('notes-add-subpage').addEventListener('click',()=>{const page=activeNotesPage();if(page)createNotesPage(page.id);});
 $('notes-move-page-section').addEventListener('change',event=>renderNotesMovePageParents(event.target.value));

@@ -37,6 +37,51 @@ test('migrating an existing notebook document is idempotent', () => {
   assert.deepEqual(migrated, original);
 });
 
+
+test('renames a section group without changing its sections or pages', () => {
+  const notebook = workspace().notebooks[0];
+  const group = Notes.createSectionGroup(notebook, { title: 'Research' }, { now: fixedNow, createId: ids() });
+  const section = Notes.createSection(notebook, { title: 'Sources', groupId: group.id }, { now: fixedNow, createId: ids() });
+  const page = Notes.createPage(notebook, section.id, { title: 'Source notes' }, { now: fixedNow, createId: ids() });
+  const renamed = Notes.renameSectionGroup(notebook, group.id, 'Reference material', 'owner-1', { now: fixedNow });
+  assert.equal(renamed.title, 'Reference material');
+  assert.equal(section.groupId, group.id);
+  assert.equal(section.pages[0].id, page.id);
+});
+
+test('removes a section group but keeps its sections and pages in All sections', () => {
+  const notebook = workspace().notebooks[0];
+  const group = Notes.createSectionGroup(notebook, { title: 'Research' }, { now: fixedNow, createId: ids() });
+  const first = Notes.createSection(notebook, { title: 'Sources', groupId: group.id }, { now: fixedNow, createId: ids() });
+  const second = Notes.createSection(notebook, { title: 'Quotes', groupId: group.id }, { now: fixedNow, createId: ids() });
+  const firstPage = Notes.createPage(notebook, first.id, { title: 'Source notes' }, { now: fixedNow, createId: ids() });
+  const secondPage = Notes.createPage(notebook, second.id, { title: 'Quote notes' }, { now: fixedNow, createId: ids() });
+  const result = Notes.removeSectionGroup(notebook, group.id, 'owner-1', { now: fixedNow });
+  assert.equal(result.group.id, group.id);
+  assert.deepEqual(result.ungroupedSectionIds, [first.id, second.id]);
+  assert.equal(notebook.sectionGroups.some(item => item.id === group.id), false);
+  assert.equal(first.groupId, null);
+  assert.equal(second.groupId, null);
+  assert.equal(first.pages[0].id, firstPage.id);
+  assert.equal(second.pages[0].id, secondPage.id);
+});
+
+test('section group rename and removal require notebook edit access', () => {
+  const notebook = workspace().notebooks[0];
+  const group = Notes.createSectionGroup(notebook, { title: 'Restricted' }, { now: fixedNow, createId: ids() });
+  Notes.setPermission(notebook, { principalId: 'reader', role: 'viewer' }, 'owner-1');
+  assert.throws(() => Notes.renameSectionGroup(notebook, group.id, 'No access', 'reader'), /permission/i);
+  assert.throws(() => Notes.removeSectionGroup(notebook, group.id, 'reader'), /permission/i);
+  assert.equal(notebook.sectionGroups.some(item => item.id === group.id), true);
+});
+
+test('rejects empty names and missing section groups', () => {
+  const notebook = workspace().notebooks[0];
+  const group = Notes.createSectionGroup(notebook, { title: 'Group' }, { now: fixedNow, createId: ids() });
+  assert.throws(() => Notes.renameSectionGroup(notebook, group.id, '   ', 'owner-1'), /required/i);
+  assert.throws(() => Notes.removeSectionGroup(notebook, 'missing', 'owner-1'), /could not be found/i);
+});
+
 test('creates sections and nested pages with stable parent relationships', () => {
   const data = workspace();
   const notebook = data.notebooks[0];
