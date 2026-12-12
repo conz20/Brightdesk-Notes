@@ -160,6 +160,33 @@ test('reports malformed note records and unsupported item types without hiding t
 });
 
 
+
+test('rejects partially numeric and decimal Joplin item type metadata', () => {
+  const notebookId = 'a'.repeat(32);
+  const validNoteId = 'b'.repeat(32);
+  const partialTypeId = 'c'.repeat(32);
+  const decimalTypeId = 'd'.repeat(32);
+  const partialType = item(partialTypeId, 1, 'Misclassified prefix', 'Must be skipped.');
+  const decimalType = item(decimalTypeId, 1, 'Misclassified decimal', 'Must also be skipped.');
+  partialType.data = partialType.data.replace('type_: 1', 'type_: 1junk');
+  decimalType.data = decimalType.data.replace('type_: 1', 'type_: 1.5');
+
+  const archive = makeTar([
+    item(notebookId, 2, 'Notebook'),
+    item(validNoteId, 1, 'Valid page', 'Keep this page.', { parent_id: notebookId }),
+    partialType,
+    decimalType
+  ]);
+  const result = parseJoplinArchive(archive, 'strict-types.jex');
+
+  assert.equal(result.counts.pages, 1);
+  assert.equal(result.counts.warnings.skippedItems, 2);
+  assert.deepEqual(result.counts.warnings.details.skippedItems, [
+    { path: partialTypeId + '.md', reason: 'The item metadata or ID could not be parsed.' },
+    { path: decimalTypeId + '.md', reason: 'The item metadata or ID could not be parsed.' }
+  ]);
+});
+
 test('converts Joplin Markdown tables into Brightdesk table markup', () => {
   const notebookId = 'b'.repeat(32);
   const noteId = 'c'.repeat(32);

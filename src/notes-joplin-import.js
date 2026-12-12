@@ -91,8 +91,10 @@ function parseItem(raw) {
   if(start===lines.length)return null;
   const metadata=Object.create(null);
   for(const line of lines.slice(start)){const pair=parseKeyValue(line);if(pair)metadata[pair[0]]=pair[1];}
-  const id=String(metadata.id||'').toLowerCase(),type=Number.parseInt(metadata.type_,10);
-  if(!SAFE_ID.test(id)||!Number.isInteger(type))return null;
+  const id=String(metadata.id||'').toLowerCase();
+  const rawType=String(metadata.type_||'');
+  const type=/^(?:0|[1-9]\d*)$/.test(rawType)?Number(rawType):NaN;
+  if(!SAFE_ID.test(id)||!Number.isSafeInteger(type))return null;
   const end=start>0&&!lines[start-1].trim()?start-1:start;
   const content=lines.slice(0,end);
   return {id,type,title:cleanTitle(content[0]),body:content.length>2&&!content[1].trim()?content.slice(2).join('\n'):content.slice(1).join('\n'),metadata};

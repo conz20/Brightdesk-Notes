@@ -284,3 +284,12 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify large previews, screen-reader announcement, keyboard open/collapse and long-line wrapping in native Windows, macOS and Linux desktop builds.
 
 **Security boundary:** these are plain-text previews only. DOCX, XLSX, PPTX, PDF, HTML, SVG, archives and other formats are not parsed or previewed by this feature. The 20,000-character display cap is in addition to the existing 1 MB verified text-read limit.
+
+
+## 34. Strict Joplin item metadata validation (12 December 2026)
+
+- [x] Require each Joplin `type_` field to be a complete non-negative safe integer; reject numeric prefixes and decimal values rather than silently coercing them.
+- [x] Preserve valid notes while recording malformed item records in the bounded skipped-item report.
+- [x] Add regression coverage for `type_: 1junk` and `type_: 1.5`.
+- [ ] Execute the focused Joplin importer tests and full `npm test` suite on the exact PR head.
+- [ ] Complete representative archive acceptance on Windows, macOS and Linux.
