@@ -54,6 +54,9 @@ These are configured build targets, not confirmation that a package has passed i
 - Insert checklists and simple tables into a page.
 - Add comma-separated tags to pages and search page titles, content and tags.
 - Create nested subpages beneath the selected page.
+- Rename notebooks, sections and pages.
+- Move pages and their nested subpages into Recently deleted, restore them, or permanently remove them.
+- Keep page attachments while they are in Recently deleted; permanently deleting a page also removes its local attachments.
 - Link selected text directly to another page in the same local notebook workspace.
 - Insert PNG, JPEG, GIF and WebP images directly into a page.
 - Attach other files to a page as downloadable attachments, up to 25 MB per file.
