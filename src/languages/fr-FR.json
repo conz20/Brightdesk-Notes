@@ -205,6 +205,13 @@
     "notes.templateBlank": "Vierge",
     "notes.templateMeeting": "Notes de réunion",
     "notes.templateProject": "Plan de projet",
-    "notes.templateStudy": "Notes de cours"
+    "notes.templateStudy": "Notes de cours",
+    "notes.pageBackground": "Arrière-plan de page",
+    "notes.backgroundWhite": "Blanc",
+    "notes.backgroundMist": "Brume",
+    "notes.backgroundCream": "Crème",
+    "notes.backgroundSky": "Ciel",
+    "notes.backgroundMint": "Menthe",
+    "notes.backgroundLilac": "Lilas"
   }
 }
