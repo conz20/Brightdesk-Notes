@@ -290,3 +290,88 @@
 /* Offline Notes equations are atomic, accessible pieces of page content. */
 .notes-rich-editor .notes-equation{display:inline-block;padding:2px 7px;margin:0 2px;border:1px solid #cbd5df;border-radius:5px;background:rgba(255,255,255,.72);font-family:"Cambria Math","STIX Two Math",serif;font-size:1.05em;line-height:1.5;white-space:nowrap;vertical-align:baseline}
 .notes-rich-editor .notes-equation sup,.notes-rich-editor .notes-equation sub{font-size:.78em;line-height:0}
+
+
+/* Notes page printing: keep the page title and note content, not navigation or editor controls. */
+@media print {
+  body.printing-notes-page .notes-sidebar,
+  body.printing-notes-page .notes-page-actions,
+  body.printing-notes-page .notes-location-label,
+  body.printing-notes-page .notes-tags-field,
+  body.printing-notes-page .notes-reminder-field,
+  body.printing-notes-page .notes-versions-panel,
+  body.printing-notes-page .notes-backlinks-panel,
+  body.printing-notes-page .notes-attachments-panel,
+  body.printing-notes-page .notes-permissions-panel,
+  body.printing-notes-page .notes-ink-controls,
+  body.printing-notes-page .notes-ink-canvas,
+  body.printing-notes-page .notes-ink-hint,
+  body.printing-notes-page .notes-hint {
+    display: none !important;
+  }
+
+  body.printing-notes-page .notes-wrap {
+    display: block;
+    overflow: visible;
+    padding: 0;
+  }
+
+  body.printing-notes-page .notes-editor-panel {
+    display: block;
+    min-height: 0;
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    background: #fff;
+    box-shadow: none;
+  }
+
+  body.printing-notes-page .notes-page-header {
+    display: block;
+    padding: 0 0 12px;
+    border-bottom: 1px solid #d9dee5;
+  }
+
+  body.printing-notes-page #notes-page-title {
+    width: 100%;
+    padding: 0;
+    border: 0 !important;
+    outline: 0 !important;
+    background: transparent !important;
+    color: #111 !important;
+    font-size: 24px !important;
+    font-weight: 700;
+  }
+
+  body.printing-notes-page #notes-editor {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    overflow: visible;
+    padding: 16px 0 0;
+    color: #111;
+    background: #fff !important;
+    font-size: 12pt;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  body.printing-notes-page .notes-rich-editor img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  body.printing-notes-page .notes-rich-editor pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  body.printing-notes-page .notes-rich-editor tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.printing-notes-page .notes-rich-editor .notes-equation {
+    background: transparent !important;
+  }
+}
