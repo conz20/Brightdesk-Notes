@@ -1677,7 +1677,7 @@ function renderToolbar() {
         } catch (error) { setStatus(error.message); }
       });
       addButton(insert, 'Table', () => {
-        const editor = $('notes-editor'); editor.focus();
+        const editor = $('notes-editor'); focusNotesCanvasSelection(editor);
         document.execCommand('insertHTML', false, '<table><tbody><tr><td> </td><td> </td></tr><tr><td> </td><td> </td></tr></tbody></table><p></p>');
         saveActiveNotesPage();
       });
@@ -1806,8 +1806,8 @@ function applyNotesCanvasRect(block, value) {
 function focusNotesCanvasSelection(editor = $('notes-editor')) {
   if (!editor) return null;
   const selection = window.getSelection();
-  const savedRange = state.notesSelectionRange && editor.contains(state.notesSelectionRange.commonAncestorContainer)
-    ? state.notesSelectionRange : null;
+  const candidateRange = state.notesSelectionRange || state.notesCanvasCaretRange;
+  const savedRange = candidateRange && editor.contains(candidateRange.commonAncestorContainer) ? candidateRange : null;
   const node = savedRange ? savedRange.startContainer :
     (selection && selection.rangeCount ? selection.getRangeAt(0).startContainer : null);
   const element = node instanceof Element ? node : node && node.parentElement;
@@ -2030,7 +2030,12 @@ function rememberNotesSelection() {
   const editor = $('notes-editor'), selection = window.getSelection();
   if (!editor || !selection || !selection.rangeCount) return false;
   const range = selection.getRangeAt(0);
-  if (!editor.contains(range.commonAncestorContainer) || range.collapsed) return false;
+  if (!editor.contains(range.commonAncestorContainer)) return false;
+  state.notesCanvasCaretRange = range.cloneRange();
+  if (range.collapsed) {
+    state.notesSelectionRange = null;
+    return false;
+  }
   state.notesSelectionRange = range.cloneRange();
   return true;
 }
