@@ -55,12 +55,15 @@ These are configured build targets, not confirmation that a package has passed i
 - Add comma-separated tags to pages and search page titles, content and tags.
 - Create nested subpages beneath the selected page.
 - Link selected text directly to another page in the same local notebook workspace.
+- Insert PNG, JPEG, GIF and WebP images directly into a page.
+- Attach other files to a page as downloadable attachments, up to 25 MB per file.
+- Keep attachment data separately in local IndexedDB rather than embedding large binary files in page HTML.
 - Save up to 50 named page versions and restore an earlier version from local history.
 - Save page content and tags automatically on this device.
 - Export the selected page as Markdown or plain text.
 - Use the shared Brightdesk display-language and spelling tools where supported.
 
-**Current boundaries:** File attachments, embedded images, internal page links, drawing, equations, diagrams, page history, OneNote import and collaboration are not yet implemented. Nested pages can be created, expanded and collapsed in an unlimited-depth page tree. Brightdesk Notes remains local-first and does not sync notebooks to a cloud service.
+**Current boundaries:** Drawing/ink, equations, diagrams/charts, OneNote import, richer notebook file/folder management and collaboration are not yet implemented. Embedded images accept PNG, JPEG, GIF and WebP only; each attachment is limited to 25 MB and remains stored on this device. Nested pages can be created, expanded and collapsed in an unlimited-depth page tree. Brightdesk Notes remains local-first and does not sync notebooks to a cloud service.
 
 ## Desktop installers
 
