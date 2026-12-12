@@ -222,6 +222,9 @@
     "notes.insertEquation": "Insert equation",
     "notes.equationPrompt": "Enter a formula. Use ^ for powers and _ for subscripts; use braces to group them (for example, x^{n+1}).",
     "notes.equationLabel": "Equation: ",
-    "notes.printPage": "Print page"
+    "notes.printPage": "Print page",
+    "notes.spellCheckOn": "Spell check is on.",
+    "notes.spellCheckOff": "Spell check is off.",
+    "notes.checkWithDictionary": "Check with dictionary"
   }
 }
