@@ -400,5 +400,5 @@ test('Notes exposes accessible font size, text colour and highlight tools with s
   for (const key of ['notes.fontSize', 'notes.textColour', 'notes.highlightColour', 'notes.formatSelectionRequired']) {
     assert.ok(languageService.includes(key), `missing translation validation key: ${key}`);
   }
-  assert.match(app, /function safeHtml\([\s\S]*?font-size[\s\S]*?background-color/);
+  assert.match(app, /function safeNotesSpanStyle[\s\S]*?font-size[\s\S]*?background-color/);
 });
