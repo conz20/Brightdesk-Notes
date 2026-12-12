@@ -121,6 +121,8 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 ## 9. Verification and release gates
 
 - [ ] Keep PR #62 in draft while any required check is not running or is failing.
+- [ ] Check the private repository's GitHub Actions included-compute balance and any stop-usage budget before expecting hosted runners to start; run only within the remaining included allowance and do not enable paid overage.
+- [ ] Keep all required checks on GitHub-hosted runners. Do not make the private Notes repository public or introduce a developer-owned/self-hosted Mac runner as a workaround.
 - [ ] Run the repository's native `npm test` suite and focused Notes tests on the exact reviewed commit.
 - [ ] Fix the current GitHub Actions runner/job-start blocker; an empty step list or missing log is not a test pass and is not proof of a source-code failure.
 - [ ] Test offline mode with network access disabled, including app restart and backup/restore.
