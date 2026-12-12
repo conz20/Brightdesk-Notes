@@ -489,12 +489,16 @@ function appLabel(id) { return catalog.find(item => item.id === id)?.name || id;
 
 function safeHtml(html) {
   const parsed = new DOMParser().parseFromString(String(html || ''), 'text/html');
-  const allowed = new Set(['P','DIV','H1','H2','H3','STRONG','B','EM','I','U','S','STRIKE','DEL','CODE','PRE','UL','OL','LI','BLOCKQUOTE','BR','SPAN','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','HR','A','IMG','MATH','MROW','MI','MN','MO','MTEXT','MFRAC','MSQRT','MROOT','MSUP','MSUB','MSUBSUP','MSPACE']);
+  const allowed = new Set(['P','DIV','H1','H2','H3','STRONG','B','EM','I','U','S','STRIKE','DEL','CODE','PRE','UL','OL','LI','BLOCKQUOTE','BR','SPAN','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','HR','A','IMG','INPUT','MATH','MROW','MI','MN','MO','MTEXT','MFRAC','MSQRT','MROOT','MSUP','MSUB','MSUBSUP','MSPACE']);
   const walk = (node) => {
     [...node.childNodes].forEach(child => {
       if (child.nodeType === Node.ELEMENT_NODE) {
         const tagName = String(child.tagName || '').toUpperCase();
         if (!allowed.has(tagName)) { child.replaceWith(document.createTextNode(child.textContent || '')); return; }
+        if (tagName === 'INPUT' && !(child.getAttribute('type') === 'checkbox' && child.getAttribute('data-note-task') === 'true')) {
+          child.replaceWith(document.createTextNode(''));
+          return;
+        }
         [...child.attributes].forEach(attr => {
           const isCell = tagName === 'TD' || tagName === 'TH';
           const isSpan = isCell && (attr.name === 'colspan' || attr.name === 'rowspan') && /^[1-9]\d{0,2}$/.test(attr.value) && Number(attr.value) <= 100;
@@ -503,7 +507,11 @@ function safeHtml(html) {
           const isAssetId = ['A','IMG'].includes(tagName) && attr.name === 'data-note-asset-id' && /^note-asset-[a-z0-9-]{8,80}$/i.test(attr.value);
           const isAssetName = tagName === 'A' && attr.name === 'data-note-asset-name' && attr.value.length <= 180;
           const isImageAlt = tagName === 'IMG' && attr.name === 'alt' && attr.value.length <= 500;
-          if (!isSpan && !isNotesPageLink && !isExternalLink && !isAssetId && !isAssetName && !isImageAlt) child.removeAttribute(attr.name);
+          const isTaskType = tagName === 'INPUT' && attr.name === 'type' && attr.value === 'checkbox';
+          const isTaskMarker = tagName === 'INPUT' && attr.name === 'data-note-task' && attr.value === 'true';
+          const isTaskChecked = tagName === 'INPUT' && attr.name === 'checked';
+          const isTaskLabel = tagName === 'INPUT' && attr.name === 'aria-label' && attr.value.length <= 120;
+          if (!isSpan && !isNotesPageLink && !isExternalLink && !isAssetId && !isAssetName && !isImageAlt && !isTaskType && !isTaskMarker && !isTaskChecked && !isTaskLabel) child.removeAttribute(attr.name);
         });
         walk(child);
       } else if (child.nodeType !== Node.TEXT_NODE) child.remove();
@@ -635,7 +643,7 @@ function renderToolbar() {
       addButton(note, 'Undo', () => formatNote('undo')); addButton(note, 'Redo', () => formatNote('redo'));
       const files = group('note'); addButton(files, label('exportNote'), exportCurrent);
       addButton(files, 'Delete page', () => { const page = activeNotePage(); if (page) deleteNotesPage(page.id); });
-      addButton(files, 'Add checklist', () => insertNoteHtml('<p>☐ New task</p>'));
+      addButton(files, 'Add checklist', () => insertNoteHtml('<p><input type="checkbox" data-note-task="true" aria-label="Mark task complete"> New task</p>'));
       addButton(files, 'Insert table', () => insertNoteHtml('<table><tbody><tr><td> </td><td> </td></tr><tr><td> </td><td> </td></tr></tbody></table><p></p>'));
       addButton(files, label('clearNote'), () => { if (confirm('Clear this page?')) { $('notes-editor').replaceChildren(); saveActiveNotePage(); } });
     } else if (tab === 'insert') {
@@ -649,7 +657,7 @@ function renderToolbar() {
       addButton(insert, 'Diagram', insertNoteDiagram, 'Create an offline flowchart from simple text');
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
       addButton(insert, label('divider'), () => insertNoteText('\n\n---\n\n'));
-      addButton(insert, label('checklistItem'), () => insertNoteText('\n☐ '));
+      addButton(insert, label('checklistItem'), () => insertNoteHtml('<p><input type="checkbox" data-note-task="true" aria-label="Mark task complete"> New task</p>'));
     } else {
       const view = group('zoom'); addButton(view, 'Save version', saveNotesPageVersion); addButton(view, 'Page history', showNotesPageHistory); addButton(view, label('focusMode'), () => { state.focusMode = !state.focusMode; $('workspace').classList.toggle('focus-mode', state.focusMode); });
     }
@@ -1528,6 +1536,12 @@ $('finish-app-setup').addEventListener('click',()=>{if(state.setupComplete){stat
 $('doc-title').addEventListener('change',()=>{activeDoc().title=$('doc-title').value;persist();});
 editor.addEventListener('input',()=>{activeDoc().html=editor.innerHTML;persist();});
 $('notes-editor').addEventListener('input',saveActiveNotePage);
+$('notes-editor').addEventListener('change', event => {
+  const task = event.target.closest('input[type="checkbox"][data-note-task="true"]');
+  if (!task || !$('notes-editor').contains(task)) return;
+  task.toggleAttribute('checked', task.checked);
+  saveActiveNotePage();
+});
 $('notes-editor').addEventListener('click', event => {
   const link = event.target.closest('a[href^="#notes-page-"]');
   if (!link) return;
