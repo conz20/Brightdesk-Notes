@@ -15,13 +15,17 @@
   }
 
   function createShapePoints(type) {
-    if (!SHAPE_TYPES.includes(type)) throw new Error('Choose a supported drawing shape.');
-    const source = type === 'ellipse'
-      ? Array.from({ length: 33 }, (_, index) => {
-          const angle = (-Math.PI / 2) + (Math.PI * 2 * index / 32);
-          return [0.5 + Math.cos(angle) * 0.32, 0.5 + Math.sin(angle) * 0.32];
-        })
-      : DEFINITIONS[type];
+    if (!SHAPE_TYPES.includes(type)) throw new Error('Unsupported shape. Choose one of the supported drawing shapes.');
+    let source;
+    if (type === 'ellipse') {
+      source = Array.from({ length: 32 }, (_, index) => {
+        const angle = (-Math.PI / 2) + (Math.PI * 2 * index / 32);
+        return [0.5 + Math.cos(angle) * 0.32, 0.5 + Math.sin(angle) * 0.32];
+      });
+      source.push([source[0][0], source[0][1]]);
+    } else {
+      source = DEFINITIONS[type];
+    }
     return source.map(point => [point[0], point[1]]);
   }
 
