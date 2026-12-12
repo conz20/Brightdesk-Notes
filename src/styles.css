@@ -285,3 +285,8 @@
 .notes-format-control select{max-width:78px;height:28px;padding:3px 5px;border:1px solid #e3e5ed;border-radius:5px;background:#fff;color:#42465a;font:inherit;font-size:11px}
 .notes-format-colour input[type=color]{width:29px;height:27px;padding:2px;border:1px solid #d9dce6;border-radius:5px;background:#fff;cursor:pointer}
 .notes-format-control :focus-visible{outline:2px solid #7771e6;outline-offset:3px}
+
+
+/* Offline Notes equations are atomic, accessible pieces of page content. */
+.notes-rich-editor .notes-equation{display:inline-block;padding:2px 7px;margin:0 2px;border:1px solid #cbd5df;border-radius:5px;background:rgba(255,255,255,.72);font-family:"Cambria Math","STIX Two Math",serif;font-size:1.05em;line-height:1.5;white-space:nowrap;vertical-align:baseline}
+.notes-rich-editor .notes-equation sup,.notes-rich-editor .notes-equation sub{font-size:.78em;line-height:0}
