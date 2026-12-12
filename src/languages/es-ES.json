@@ -200,6 +200,11 @@
     "notes.reminderOverdue": "La hora de este recordatorio ya ha pasado.",
     "notes.reminderSaved": "Recordatorio guardado en este dispositivo.",
     "notes.reminderCleared": "Recordatorio borrado.",
-    "notes.reminderUnavailable": "Este dispositivo no admite notificaciones de escritorio."
+    "notes.reminderUnavailable": "Este dispositivo no admite notificaciones de escritorio.",
+    "notes.pageTemplate": "Plantilla de página nueva",
+    "notes.templateBlank": "En blanco",
+    "notes.templateMeeting": "Notas de reunión",
+    "notes.templateProject": "Plan del proyecto",
+    "notes.templateStudy": "Apuntes de estudio"
   }
 }
