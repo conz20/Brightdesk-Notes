@@ -62,6 +62,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Draw with a mouse, trackpad or pen and insert the drawing as a locally stored PNG image.
 - Insert offline equations using a built-in TeX-subset parser and native MathML rendering.
 - Create and preview flowcharts, pie charts and X/Y bar or line charts using a bounded Mermaid-style syntax; diagrams and charts are inserted as locally stored PNG images.
+- Import Markdown, plain text and HTML files into the current page, with HTML sanitising and a 2 MB file limit.
 - Attach other files to a page as downloadable attachments, up to 25 MB per file.
 - Keep attachment data separately in local IndexedDB rather than embedding large binary files in page HTML.
 - Save up to 50 named page versions and restore an earlier version from local history.
@@ -69,7 +70,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Export the selected page as Markdown or plain text.
 - Use the shared Brightdesk display-language and spelling tools where supported.
 
-**Current boundaries:** Charts, OneNote import, richer notebook file/folder management and collaboration are not yet implemented. The diagram editor currently supports a bounded flowchart, pie and X/Y chart subset; full Mermaid syntax, sequence diagrams, advanced chart options and editable vector diagrams are not yet implemented. The equation editor supports a defined TeX subset rather than full LaTeX. Drawing is currently a single-layer canvas saved as a PNG image; full vector ink editing, pressure curves and multi-layer drawing are not yet implemented. Embedded images accept PNG, JPEG, GIF and WebP only; each attachment is limited to 25 MB and remains stored on this device. Nested pages can be created, expanded and collapsed in an unlimited-depth page tree. Brightdesk Notes remains local-first and does not sync notebooks to a cloud service.
+**Current boundaries:** Charts, OneNote import, richer notebook file/folder management and collaboration are not yet implemented. The diagram editor currently supports a bounded flowchart, pie and X/Y chart subset; full Mermaid syntax, sequence diagrams, advanced chart options and editable vector diagrams are not yet implemented. The equation editor supports a defined TeX subset rather than full LaTeX. Native OneNote `.one`, `.onepkg` and `.onetoc2` imports are not yet implemented; imported Markdown images and HTML image references are shown as placeholders rather than fetched from a network or copied from external paths. Drawing is currently a single-layer canvas saved as a PNG image; full vector ink editing, pressure curves and multi-layer drawing are not yet implemented. Embedded images accept PNG, JPEG, GIF and WebP only; each attachment is limited to 25 MB and remains stored on this device. Nested pages can be created, expanded and collapsed in an unlimited-depth page tree. Brightdesk Notes remains local-first and does not sync notebooks to a cloud service.
 
 ## Desktop installers
 
