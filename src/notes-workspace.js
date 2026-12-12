@@ -31,12 +31,19 @@
     })),
       recycleBin: (Array.isArray(source.recycleBin) ? source.recycleBin : []).map(entry => ({
         id: String(entry.id || makeId()),
+        kind: ['section', 'notebook'].includes(entry.kind) ? entry.kind : 'page',
+        title: clean(entry.title),
         notebookId: String(entry.notebookId || ''),
+        notebookTitle: clean(entry.notebookTitle),
         sectionId: String(entry.sectionId || ''),
         rootPageId: String(entry.rootPageId || entry.pages?.[0]?.id || ''),
         deletedAt: entry.deletedAt || new Date().toISOString(),
-        pages: (Array.isArray(entry.pages) ? entry.pages : []).map(normalizePage)
-      })).filter(entry => entry.pages.length > 0)
+        pages: (Array.isArray(entry.pages) ? entry.pages : []).map(normalizePage),
+        sections: (Array.isArray(entry.sections) ? entry.sections : []).map(section => ({
+          id: String(section.id || makeId()), title: clean(section.title) || 'New section',
+          pages: (Array.isArray(section.pages) ? section.pages : []).map(normalizePage)
+        }))
+      })).filter(entry => entry.pages.length > 0 || ['section', 'notebook'].includes(entry.kind))
     };
   }
   function createNotebook(workspace, title = 'New notebook') {
@@ -150,6 +157,52 @@
     workspace.recycleBin.unshift(entry);
     return entry;
   }
+  function clonePages(pages) {
+    return (Array.isArray(pages) ? pages : []).map(page => normalizePage(page));
+  }
+  function deleteSection(workspace, notebookId, sectionId) {
+    const book = workspace.notebooks.find(item => item.id === notebookId);
+    if (!book) throw new Error('Notebook not found.');
+    const index = book.sections.findIndex(item => item.id === sectionId);
+    if (index < 0) throw new Error('Section not found.');
+    if (book.sections.length <= 1) throw new Error('Cannot delete the last section in a notebook. Add another section or delete the notebook.');
+    const section = book.sections[index];
+    const pages = clonePages(section.pages);
+    const entry = {
+      id: makeId(), kind: 'section', title: section.title,
+      notebookId: book.id, notebookTitle: book.title, sectionId: section.id,
+      rootPageId: pages[0]?.id || '', deletedAt: new Date().toISOString(), pages
+    };
+    book.sections.splice(index, 1);
+    workspace.recycleBin.unshift(entry);
+    return entry;
+  }
+  function deleteNotebook(workspace, notebookId) {
+    const index = workspace.notebooks.findIndex(item => item.id === notebookId);
+    if (index < 0) throw new Error('Notebook not found.');
+    if (workspace.notebooks.length <= 1) throw new Error('Cannot delete the last notebook. Create another notebook first.');
+    const book = workspace.notebooks[index];
+    const sections = book.sections.map(section => ({
+      id: section.id, title: section.title, pages: clonePages(section.pages)
+    }));
+    const pages = sections.flatMap(section => section.pages);
+    const entry = {
+      id: makeId(), kind: 'notebook', title: book.title,
+      notebookId: book.id, notebookTitle: book.title, rootPageId: pages[0]?.id || '',
+      deletedAt: new Date().toISOString(), pages, sections
+    };
+    workspace.notebooks.splice(index, 1);
+    workspace.recycleBin.unshift(entry);
+    return entry;
+  }
+  function assertRestoredPageIdsAreAvailable(workspace, pages) {
+    const existingIds = new Set(workspace.notebooks.flatMap(book => book.sections.flatMap(section => section.pages.map(page => page.id))));
+    const restoredIds = new Set();
+    for (const page of pages) {
+      if (existingIds.has(page.id) || restoredIds.has(page.id)) throw new Error('A page with this saved identity already exists.');
+      restoredIds.add(page.id);
+    }
+  }
   function pageSubtreeIds(pages, rootId) {
     const ids = new Set([rootId]);
     let changed = true;
@@ -210,16 +263,50 @@
     const index = (workspace.recycleBin || []).findIndex(entry => entry.id === entryId);
     if (index < 0) throw new Error('Deleted page not found.');
     const entry = workspace.recycleBin[index];
+    if (entry.kind === 'notebook') {
+      if (workspace.notebooks.some(book => book.id === entry.notebookId)) throw new Error('A notebook with this saved identity already exists.');
+      const restoredSections = (entry.sections || []).map(section => ({
+        id: section.id, title: clean(section.title) || 'New section', pages: clonePages(section.pages)
+      }));
+      assertRestoredPageIdsAreAvailable(workspace, restoredSections.flatMap(section => section.pages));
+      const book = { id: entry.notebookId || makeId(), title: clean(entry.title) || 'Recovered notebook', sections: restoredSections };
+      const sectionIds = new Set();
+      for (const existing of workspace.notebooks) for (const section of existing.sections) sectionIds.add(section.id);
+      if (restoredSections.some(section => sectionIds.has(section.id)) || new Set(restoredSections.map(section => section.id)).size !== restoredSections.length) {
+        throw new Error('A section with this saved identity already exists.');
+      }
+      workspace.notebooks.push(book);
+      workspace.recycleBin.splice(index, 1);
+      return restoredSections.flatMap(section => section.pages).find(page => page.id === entry.rootPageId) ||
+        restoredSections.flatMap(section => section.pages)[0] || null;
+    }
+    if (entry.kind === 'section') {
+      let book = workspace.notebooks.find(item => item.id === entry.notebookId);
+      if (!book) {
+        book = { id: entry.notebookId || makeId(), title: clean(entry.notebookTitle) || 'Recovered notes', sections: [] };
+        workspace.notebooks.push(book);
+      }
+      if (book.sections.some(section => section.id === entry.sectionId)) throw new Error('A section with this saved identity already exists.');
+      const pages = clonePages(entry.pages);
+      assertRestoredPageIdsAreAvailable(workspace, pages);
+      const section = {
+        id: entry.sectionId || makeId(), title: clean(entry.title) || 'Recovered pages', pages
+      };
+      book.sections.push(section);
+      workspace.recycleBin.splice(index, 1);
+      return pages.find(page => page.id === entry.rootPageId) || pages[0] || null;
+    }
     const book = workspace.notebooks.find(item => item.id === entry.notebookId) || workspace.notebooks[0] || createNotebook(workspace, 'Recovered notes');
     const section = book.sections.find(item => item.id === entry.sectionId) || book.sections[0] || createSection(workspace, book.id, 'Recovered pages');
-    const existingIds = new Set(section.pages.map(page => page.id));
-    const restoredIds = new Set(entry.pages.map(page => page.id));
-    if (entry.pages.some(page => existingIds.has(page.id))) throw new Error('A page with this saved identity already exists.');
-    const pages = entry.pages.map(page => ({
-      ...page, tags: [...(page.tags || [])],
-      parentId: page.id === entry.rootPageId && page.parentId && !existingIds.has(page.parentId) && !restoredIds.has(page.parentId)
-        ? null : page.parentId
-    }));
+    const pages = clonePages(entry.pages);
+    assertRestoredPageIdsAreAvailable(workspace, pages);
+    const restoredIds = new Set(pages.map(page => page.id));
+    for (const page of pages) {
+      if (page.id === entry.rootPageId && page.parentId && !restoredIds.has(page.parentId) &&
+          !workspace.notebooks.some(item => item.sections.some(group => group.pages.some(candidate => candidate.id === page.parentId)))) {
+        page.parentId = null;
+      }
+    }
     section.pages.push(...pages);
     workspace.recycleBin.splice(index, 1);
     return pages.find(page => page.id === entry.rootPageId) || pages[0] || null;
@@ -264,5 +351,5 @@
     }
     return roots;
   }
-  return { VERSION, createWorkspace, createNotebook, createSection, createPage, ensureWorkspace, getActivePage, findPage, updatePage, savePageVersion, listPageVersions, restorePageVersion, deletePage, movePage, moveSection, restoreDeletedPage, permanentlyDeletePage, emptyRecycleBin, searchPages, buildPageTree };
+  return { VERSION, createWorkspace, createNotebook, createSection, createPage, ensureWorkspace, getActivePage, findPage, updatePage, savePageVersion, listPageVersions, restorePageVersion, deletePage, deleteSection, deleteNotebook, movePage, moveSection, restoreDeletedPage, permanentlyDeletePage, emptyRecycleBin, searchPages, buildPageTree };
 });
