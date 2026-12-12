@@ -67,12 +67,24 @@ const pilotFiles = [
   "utils/request-idle-callback.ts",
   "utils/unique-id.ts",
   "styles/partials/typography.partials.ts",
+  "menu/menu.definition.ts",
+  "menu/menu.options.ts",
+  "menu/menu.ts",
+  "menu/menu.styles.ts",
+  "menu/menu.template.ts",
+  "menu/define.ts",
+  "menu-item/menu-item.definition.ts",
+  "menu-item/menu-item.options.ts",
+  "menu-item/menu-item.ts",
+  "menu-item/menu-item.styles.ts",
+  "menu-item/menu-item.template.ts",
+  "menu-item/define.ts",
 ];
 function gitBlobSha(filePath) {
   const content = fs.readFileSync(filePath);
   return crypto.createHash('sha1').update(Buffer.concat([Buffer.from('blob ' + content.length + '\0', 'utf8'), content])).digest('hex');
 }
-test('the Fluent UI button, checkbox, text-input, dialog, dropdown, listbox and option pilot matches the pinned Microsoft source commit', () => {
+test('the Fluent UI button, checkbox, text-input, dialog, dropdown, listbox, option, menu and menu-item pilot matches the pinned Microsoft source commit', () => {
   assert.ok(fs.existsSync(manifestPath), 'The pinned upstream source manifest must be present.');
   assert.equal(sourceManifest.schemaVersion, 1);
   assert.equal(sourceManifest.upstream.repository, 'microsoft/fluentui');
@@ -88,7 +100,7 @@ test('the Fluent UI button, checkbox, text-input, dialog, dropdown, listbox and 
   }
   assert.ok(fs.existsSync(path.join(vendorRoot, 'LICENSE')), 'The upstream MIT licence notice must remain present.');
 });
-test('every relative import used by the Fluent UI button, checkbox, text-input, dialog, dropdown, listbox and option pilot resolves locally', () => {
+test('every relative import used by the Fluent UI button, checkbox, text-input, dialog, dropdown, listbox, option, menu and menu-item pilot resolves locally', () => {
   const externalImports = new Set();
   for (const relativePath of pilotFiles) {
     const absolutePath = path.join(vendorRoot, relativePath);
