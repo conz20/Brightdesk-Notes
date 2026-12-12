@@ -150,6 +150,62 @@
     workspace.recycleBin.unshift(entry);
     return entry;
   }
+  function pageSubtreeIds(pages, rootId) {
+    const ids = new Set([rootId]);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const page of pages) {
+        if (page.parentId && ids.has(page.parentId) && !ids.has(page.id)) {
+          ids.add(page.id);
+          changed = true;
+        }
+      }
+    }
+    return ids;
+  }
+  function movePage(workspace, pageId, targetNotebookId, targetSectionId, newParentId = null) {
+    const found = findPage(workspace, pageId);
+    if (!found) throw new Error('Page not found.');
+    const targetBook = workspace.notebooks.find(book => book.id === targetNotebookId);
+    if (!targetBook) throw new Error('Destination notebook not found.');
+    const targetSection = targetBook.sections.find(section => section.id === targetSectionId);
+    if (!targetSection) throw new Error('Destination section not found.');
+    const ids = pageSubtreeIds(found.section.pages, pageId);
+    if (newParentId && ids.has(newParentId)) throw new Error('A page cannot be moved inside its own subpage tree.');
+    if (newParentId && !targetSection.pages.some(page => page.id === newParentId)) {
+      throw new Error('The destination parent page was not found in that section.');
+    }
+    if (targetSection !== found.section) {
+      const existingIds = new Set(targetSection.pages.map(page => page.id));
+      if ([...ids].some(id => existingIds.has(id))) throw new Error('The destination section already contains a page with the same identity.');
+    }
+    const moved = found.section.pages.filter(page => ids.has(page.id));
+    if (!moved.length) throw new Error('The selected page tree could not be moved.');
+    found.section.pages = found.section.pages.filter(page => !ids.has(page.id));
+    found.page.parentId = newParentId || null;
+    found.page.updatedAt = new Date().toISOString();
+    targetSection.pages.push(...moved);
+    return { notebook: targetBook, section: targetSection, page: found.page, pages: moved };
+  }
+  function moveSection(workspace, notebookId, sectionId, targetNotebookId) {
+    const sourceBook = workspace.notebooks.find(book => book.id === notebookId);
+    if (!sourceBook) throw new Error('Source notebook not found.');
+    const targetBook = workspace.notebooks.find(book => book.id === targetNotebookId);
+    if (!targetBook) throw new Error('Destination notebook not found.');
+    const index = sourceBook.sections.findIndex(section => section.id === sectionId);
+    if (index < 0) throw new Error('Section not found.');
+    const section = sourceBook.sections[index];
+    if (sourceBook === targetBook) {
+      sourceBook.sections.splice(index, 1);
+      sourceBook.sections.push(section);
+      return section;
+    }
+    if (targetBook.sections.some(item => item.id === sectionId)) throw new Error('The destination notebook already contains a section with the same identity.');
+    sourceBook.sections.splice(index, 1);
+    targetBook.sections.push(section);
+    return section;
+  }
   function restoreDeletedPage(workspace, entryId) {
     const index = (workspace.recycleBin || []).findIndex(entry => entry.id === entryId);
     if (index < 0) throw new Error('Deleted page not found.');
@@ -208,5 +264,5 @@
     }
     return roots;
   }
-  return { VERSION, createWorkspace, createNotebook, createSection, createPage, ensureWorkspace, getActivePage, findPage, updatePage, savePageVersion, listPageVersions, restorePageVersion, deletePage, restoreDeletedPage, permanentlyDeletePage, emptyRecycleBin, searchPages, buildPageTree };
+  return { VERSION, createWorkspace, createNotebook, createSection, createPage, ensureWorkspace, getActivePage, findPage, updatePage, savePageVersion, listPageVersions, restorePageVersion, deletePage, movePage, moveSection, restoreDeletedPage, permanentlyDeletePage, emptyRecycleBin, searchPages, buildPageTree };
 });
