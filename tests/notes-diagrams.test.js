@@ -28,3 +28,27 @@ test('escapes untrusted labels and rejects unsupported or excessive diagrams', (
   assert.throws(() => diagrams.parse('x'.repeat(diagrams.MAX_SOURCE_CHARS + 1)), /characters or fewer/);
   assert.throws(() => diagrams.parse('flowchart TD\n' + Array.from({length:diagrams.MAX_NODES+1},(_,i)=>'N'+i+'[Node]').join('\n')), /limited to 60 nodes/);
 });
+
+test('renders Mermaid-style pie charts with a title and escaped legend labels', () => {
+  const svg = diagrams.flowchartToSvg('pie showData\ntitle "Device share"\n"Desktop" : 55\n"Mobile" : 45');
+  assert.match(svg, /Device share/);
+  assert.match(svg, /Desktop/);
+  assert.match(svg, /55%/);
+  assert.match(svg, /<path/);
+});
+
+test('renders bar and line X/Y charts using local SVG geometry', () => {
+  const bar = diagrams.flowchartToSvg('xychart-beta\ntitle "Monthly totals"\nx-axis "Month" [Jan, Feb, Mar]\ny-axis "Amount" 0 --> 100\nbar [15, 40, 75]');
+  assert.match(bar, /Monthly totals/);
+  assert.match(bar, /<rect/);
+  assert.match(bar, /Amount/);
+  const line = diagrams.flowchartToSvg('xychart-beta\nx-axis [A, B, C]\nline [5, 12, 9]');
+  assert.match(line, /<polyline/);
+  assert.match(line, /<circle/);
+});
+
+test('rejects invalid chart series, mismatched labels and empty pie data', () => {
+  assert.throws(() => diagrams.flowchartToSvg('pie\n"Only" : 0'), /at least one positive value/);
+  assert.throws(() => diagrams.flowchartToSvg('xychart-beta\nx-axis [A, B]\nbar [1]'), /matching x-axis labels/);
+  assert.throws(() => diagrams.flowchartToSvg('xychart-beta\nx-axis [A, B]\nbar [-1, 2]'), /non-negative/);
+});
