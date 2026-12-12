@@ -46,7 +46,7 @@ function safePath(value) {
 }
 function readTarEntries(input) {
   const bytes=asBytes(input);
-  if(bytes.length<1024||bytes.length>MAX_ARCHIVE_BYTES) throw new Error('The Joplin archive exceeds the 50 MB archive limit or is incomplete.');
+  if(bytes.length<1024||bytes.length>MAX_ARCHIVE_BYTES) throw new Error('The Joplin archive size is invalid or the file is not a complete tar archive (maximum 50 MB).');
   const entries=[]; let offset=0,zeroBlocks=0;
   while(offset+512<=bytes.length) {
     const header=bytes.subarray(offset,offset+512);
