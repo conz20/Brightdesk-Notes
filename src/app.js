@@ -837,6 +837,7 @@ function renderNotesWorkspace() {
   $('notes-page-tags').value = (page.tags || []).join(', ');
   renderNotesReminderStatus(page);
   $('notes-editor').innerHTML = page.format === 'html' ? safeHtml(page.content) : (page.content ? `<p>${escapeHtml(page.content).replace(/\n/g, '<br>')}</p>` : '');
+  activateNotesCanvasBlocks($('notes-editor'));
   $('notes-editor').style.backgroundColor = page.backgroundColor || '#ffffff';
   $('notes-editor').dataset.backgroundPattern = page.backgroundPattern || 'none';
   $('notes-page-background').value = page.backgroundColor || '#ffffff';
@@ -1416,8 +1417,9 @@ function safeNotesBlockStyle(element) {
   const alignment = String(probe.style.textAlign || '').toLowerCase();
   return ['left', 'center', 'right', 'justify'].includes(alignment) ? `text-align: ${alignment}` : '';
 }
-function safeHtml(html) {
+function safeHtml(html, allowCanvasBlocks = false) {
   const parsed = new DOMParser().parseFromString(String(html || ''), 'text/html');
+  let canvasBlockCount = 0;
   const allowed = new Set(['P','DIV','H1','H2','H3','H4','H5','H6','STRONG','B','EM','I','U','S','STRIKE','DEL','CODE','PRE','SUB','SUP','UL','OL','LI','BLOCKQUOTE','BR','SPAN','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','HR','A']);
   const removedContents = new Set(['SCRIPT','STYLE','IFRAME','OBJECT','EMBED','SVG','MATH','TEMPLATE','NOSCRIPT','FORM','INPUT','BUTTON','VIDEO','AUDIO','SOURCE','META','LINK']);
   const fontSizes = { '1': '10px', '2': '12px', '3': '14px', '4': '18px', '5': '24px', '6': '36px', '7': '48px' };
@@ -1425,6 +1427,7 @@ function safeHtml(html) {
     [...node.childNodes].forEach(originalChild => {
       let child = originalChild;
       if (child.nodeType === Node.ELEMENT_NODE) {
+        if (child.getAttribute('data-notes-canvas-ui') === '1') { child.remove(); return; }
         if (removedContents.has(child.tagName)) { child.remove(); return; }
         if (child.tagName === 'FONT') {
           const span = document.createElement('span');
@@ -1476,13 +1479,30 @@ function safeHtml(html) {
           }
         } else {
           const isCell = child.tagName === 'TD' || child.tagName === 'TH';
+          const isCanvasBlock = allowCanvasBlocks && child.tagName === 'DIV' &&
+            child.getAttribute('data-notes-canvas-block') === '1' &&
+            canvasBlockCount < window.BrightdeskNotesCanvas.MAX_CANVAS_BLOCKS;
           const blockTags = new Set(['P', 'DIV', 'H1', 'H2', 'H3', 'LI', 'BLOCKQUOTE', 'TD', 'TH']);
-          const blockStyle = blockTags.has(child.tagName) ? safeNotesBlockStyle(child) : '';
-          [...child.attributes].forEach(attr => {
-            const isSpan = isCell && (attr.name === 'colspan' || attr.name === 'rowspan') && /^[1-9]\\d{0,2}$/.test(attr.value) && Number(attr.value) <= 100;
-            if (!isSpan) child.removeAttribute(attr.name);
-          });
-          if (blockStyle) child.setAttribute('style', blockStyle);
+          const blockStyle = blockTags.has(child.tagName) && !isCanvasBlock ? safeNotesBlockStyle(child) : '';
+          if (isCanvasBlock) {
+            canvasBlockCount += 1;
+            const rect = window.BrightdeskNotesCanvas.normaliseRect({
+              x: child.getAttribute('data-x'),
+              y: child.getAttribute('data-y'),
+              width: child.getAttribute('data-width'),
+              height: child.getAttribute('data-height')
+            });
+            [...child.attributes].forEach(attr => child.removeAttribute(attr.name));
+            child.setAttribute('class', 'notes-canvas-block');
+            child.setAttribute('data-notes-canvas-block', '1');
+            Object.entries(rect).forEach(([key, value]) => child.setAttribute('data-' + key, String(value)));
+          } else {
+            [...child.attributes].forEach(attr => {
+              const isSpan = isCell && (attr.name === 'colspan' || attr.name === 'rowspan') && /^[1-9]\\d{0,2}$/.test(attr.value) && Number(attr.value) <= 100;
+              if (!isSpan) child.removeAttribute(attr.name);
+            });
+            if (blockStyle) child.setAttribute('style', blockStyle);
+          }
         }
         walk(child);
       } else if (child.nodeType !== Node.TEXT_NODE) child.remove();
@@ -1664,6 +1684,8 @@ function renderToolbar() {
       addButton(insert, label('divider'), () => insertNoteText('\n\n---\n\n'));
       addButton(insert, label('checklistItem'), () => insertNoteText('\n☐ '));
       addButton(insert, t('notes.insertEquation'), insertNotesEquation);
+      addButton(insert, t('notes.addContainer'), addNotesCanvasBlock);
+      if (notesCanvasBlocks().length) addButton(insert, t('notes.returnToText'), returnNotesCanvasToFlow);
     } else if (tab === 'layout') {
       const alignment = ribbonGroup(toolbar, label('paragraph'));
       [[label('alignLeft'), 'justifyLeft'], [label('centre'), 'justifyCenter'], [label('alignRight'), 'justifyRight'], [label('justify'), 'justifyFull']].forEach(([caption, command]) => {
@@ -1755,13 +1777,217 @@ function printNotesPage() {
     body.classList.remove('printing-notes-page');
   }
 }
+function notesCanvasBlocks(editor = $('notes-editor')) {
+  if (!editor) return [];
+  return [...editor.children].filter(child =>
+    child instanceof HTMLElement && child.tagName === 'DIV' && child.getAttribute('data-notes-canvas-block') === '1'
+  );
+}
+
+function readNotesCanvasRect(block) {
+  return window.BrightdeskNotesCanvas.normaliseRect({
+    x: block.dataset.x,
+    y: block.dataset.y,
+    width: block.dataset.width,
+    height: block.dataset.height
+  });
+}
+
+function applyNotesCanvasRect(block, value) {
+  const rect = window.BrightdeskNotesCanvas.normaliseRect(value);
+  Object.entries(rect).forEach(([key, number]) => { block.dataset[key] = String(number); });
+  block.style.left = String(rect.x) + 'px';
+  block.style.top = String(rect.y) + 'px';
+  block.style.width = String(rect.width) + 'px';
+  block.style.height = String(rect.height) + 'px';
+  return rect;
+}
+
+function focusNotesCanvasSelection(editor = $('notes-editor')) {
+  if (!editor) return null;
+  const selection = window.getSelection();
+  const node = selection && selection.rangeCount ? selection.getRangeAt(0).startContainer : null;
+  const element = node instanceof Element ? node : node && node.parentElement;
+  const block = element && element.closest('.notes-canvas-block');
+  const target = block && editor.contains(block) ? block : editor;
+  target.focus();
+  return target;
+}
+
+function bindNotesCanvasMove(handle, block) {
+  handle.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const startX = event.clientX, startY = event.clientY, startRect = readNotesCanvasRect(block);
+    const onMove = moveEvent => applyNotesCanvasRect(block, window.BrightdeskNotesCanvas.moveRect(
+      startRect, moveEvent.clientX - startX, moveEvent.clientY - startY
+    ));
+    const onEnd = endEvent => {
+      handle.removeEventListener('pointermove', onMove);
+      handle.removeEventListener('pointerup', onEnd);
+      handle.removeEventListener('pointercancel', onEnd);
+      try { handle.releasePointerCapture(endEvent.pointerId); } catch {}
+      saveActiveNotesPage();
+    };
+    try { handle.setPointerCapture(event.pointerId); } catch {}
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', onEnd);
+    handle.addEventListener('pointercancel', onEnd);
+  });
+  handle.addEventListener('keydown', event => {
+    const step = event.shiftKey ? 1 : 10;
+    const delta = {
+      ArrowLeft: [-step, 0], ArrowRight: [step, 0],
+      ArrowUp: [0, -step], ArrowDown: [0, step]
+    }[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    applyNotesCanvasRect(block, window.BrightdeskNotesCanvas.moveRect(readNotesCanvasRect(block), delta[0], delta[1]));
+    saveActiveNotesPage();
+  });
+}
+
+function bindNotesCanvasResize(handle, block) {
+  handle.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const startX = event.clientX, startY = event.clientY, startRect = readNotesCanvasRect(block);
+    const onMove = moveEvent => applyNotesCanvasRect(block, window.BrightdeskNotesCanvas.resizeRect(
+      startRect, moveEvent.clientX - startX, moveEvent.clientY - startY
+    ));
+    const onEnd = endEvent => {
+      handle.removeEventListener('pointermove', onMove);
+      handle.removeEventListener('pointerup', onEnd);
+      handle.removeEventListener('pointercancel', onEnd);
+      try { handle.releasePointerCapture(endEvent.pointerId); } catch {}
+      saveActiveNotesPage();
+    };
+    try { handle.setPointerCapture(event.pointerId); } catch {}
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', onEnd);
+    handle.addEventListener('pointercancel', onEnd);
+  });
+  handle.addEventListener('keydown', event => {
+    const step = event.shiftKey ? 1 : 10;
+    const delta = {
+      ArrowLeft: [-step, 0], ArrowRight: [step, 0],
+      ArrowUp: [0, -step], ArrowDown: [0, step]
+    }[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    applyNotesCanvasRect(block, window.BrightdeskNotesCanvas.resizeRect(readNotesCanvasRect(block), delta[0], delta[1]));
+    saveActiveNotesPage();
+  });
+}
+
+function decorateNotesCanvasBlock(block, index) {
+  block.classList.add('notes-canvas-block');
+  block.contentEditable = 'true';
+  block.setAttribute('role', 'group');
+  block.setAttribute('aria-label', t('notes.canvasContainer') + ' ' + (index + 1));
+  applyNotesCanvasRect(block, readNotesCanvasRect(block));
+  if (block.querySelector(':scope > [data-notes-canvas-ui="1"]')) return;
+
+  const controls = document.createElement('div');
+  controls.className = 'notes-canvas-controls';
+  controls.setAttribute('data-notes-canvas-ui', '1');
+  controls.contentEditable = 'false';
+
+  const move = document.createElement('button');
+  move.type = 'button';
+  move.className = 'notes-canvas-move';
+  move.textContent = t('notes.moveContainer');
+  move.setAttribute('aria-label', t('notes.moveContainer'));
+  move.title = t('notes.moveContainer');
+  move.setAttribute('aria-keyshortcuts', 'ArrowUp ArrowDown ArrowLeft ArrowRight');
+  bindNotesCanvasMove(move, block);
+  controls.append(move);
+  block.prepend(controls);
+
+  const resize = document.createElement('button');
+  resize.type = 'button';
+  resize.className = 'notes-canvas-resize';
+  resize.textContent = '↘';
+  resize.setAttribute('data-notes-canvas-ui', '1');
+  resize.setAttribute('aria-label', t('notes.resizeContainer'));
+  resize.title = t('notes.resizeContainer');
+  resize.setAttribute('aria-keyshortcuts', 'ArrowUp ArrowDown ArrowLeft ArrowRight');
+  resize.contentEditable = 'false';
+  bindNotesCanvasResize(resize, block);
+  block.append(resize);
+}
+
+function activateNotesCanvasBlocks(editor = $('notes-editor')) {
+  const blocks = notesCanvasBlocks(editor);
+  editor.classList.toggle('notes-canvas-layout', blocks.length > 0);
+  editor.dataset.canvasLayout = blocks.length ? 'true' : 'false';
+  blocks.forEach((block, index) => decorateNotesCanvasBlock(block, index));
+  return blocks;
+}
+
+function makeNotesCanvasBlock(rect, html = '<p><br></p>') {
+  const block = document.createElement('div');
+  block.setAttribute('data-notes-canvas-block', '1');
+  block.innerHTML = html;
+  applyNotesCanvasRect(block, rect);
+  return block;
+}
+
+function addNotesCanvasBlock() {
+  const editor = $('notes-editor');
+  let blocks = notesCanvasBlocks(editor);
+  if (!blocks.length) {
+    const first = makeNotesCanvasBlock(window.BrightdeskNotesCanvas.nextRect(0), editor.innerHTML || '<p><br></p>');
+    editor.replaceChildren(first);
+    blocks = [first];
+  } else {
+    if (!window.BrightdeskNotesCanvas.canAddBlock(blocks.length)) {
+      setStatus(t('notes.canvasLimit'));
+      return false;
+    }
+    const block = makeNotesCanvasBlock(window.BrightdeskNotesCanvas.nextRect(blocks.length));
+    editor.append(block);
+    blocks.push(block);
+  }
+  activateNotesCanvasBlocks(editor);
+  const created = blocks[blocks.length - 1];
+  created.focus();
+  saveActiveNotesPage();
+  renderToolbar();
+  return true;
+}
+
+function returnNotesCanvasToFlow() {
+  const editor = $('notes-editor');
+  const blocks = notesCanvasBlocks(editor);
+  if (!blocks.length) return false;
+  const content = document.createDocumentFragment();
+  [...editor.childNodes].forEach(child => {
+    if (child instanceof HTMLElement && child.getAttribute('data-notes-canvas-block') === '1') {
+      [...child.childNodes].forEach(nested => {
+        if (!(nested instanceof HTMLElement && nested.getAttribute('data-notes-canvas-ui') === '1')) content.append(nested);
+      });
+    } else {
+      content.append(child);
+    }
+  });
+  editor.replaceChildren(content);
+  editor.classList.remove('notes-canvas-layout');
+  editor.dataset.canvasLayout = 'false';
+  saveActiveNotesPage();
+  renderToolbar();
+  return true;
+}
+
 function saveActiveNotesPage() {
   const editor = $('notes-editor'), page = activeNotesPage();
   if (!page) return;
-  page.content = safeHtml(editor.innerHTML);
+  page.content = safeHtml(editor.innerHTML, true);
   page.format = 'html';
   page.updatedAt = new Date().toISOString();
-  activeDoc().text = editor.innerText || editor.textContent || '';
+  const textCopy = editor.cloneNode(true);
+  textCopy.querySelectorAll('[data-notes-canvas-ui="1"]').forEach(control => control.remove());
+  activeDoc().text = textCopy.innerText || textCopy.textContent || '';
   persist();
 }
 function handleNotesPaste(event) {
@@ -1775,7 +2001,7 @@ function handleNotesPaste(event) {
   event.preventDefault();
   const editor = $('notes-editor');
   if (!editor) return;
-  editor.focus();
+  focusNotesCanvasSelection(editor);
 
   if (clipboardHtml) {
     const safeHtmlContent = safeHtml(clipboardHtml);
