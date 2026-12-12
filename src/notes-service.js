@@ -42,6 +42,7 @@ function createPageRecord(input, order, options) {
     format: input.format === 'html' ? 'html' : 'text',
     parentPageId: input.parentPageId || null,
     tags: Array.isArray(input.tags) ? input.tags : [],
+    reminderAt: input.reminderAt || null,
     inkStrokes: Array.isArray(input.inkStrokes) ? input.inkStrokes : [],
     attachments: Array.isArray(input.attachments) ? input.attachments : [],
     versions: Array.isArray(input.versions) ? input.versions : [],
@@ -160,6 +161,12 @@ function validateNotesDocument(document) {
         validateTitle(page.title, 'Page title');
         if (typeof page.content !== 'string' || page.content.length > 10 * 1024 * 1024) throw new Error('The page content is invalid or exceeds the 10 MB limit.');
         if (!['text', 'html'].includes(page.format)) throw new Error('The page has an unsupported content format.');
+        if (page.reminderAt !== undefined && page.reminderAt !== null) {
+          if (typeof page.reminderAt !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(page.reminderAt) ||
+              !Number.isFinite(Date.parse(page.reminderAt)) || new Date(page.reminderAt).toISOString() !== page.reminderAt) {
+            throw new Error('The page reminder date and time are invalid.');
+          }
+        }
         if (page.parentPageId !== null && page.parentPageId !== undefined && (typeof page.parentPageId !== 'string' || !page.parentPageId.trim())) {
           throw new Error('The page has an invalid parent page reference.');
         }
@@ -649,6 +656,19 @@ function clearInkStrokes(notebook, pageId, actorId) {
   return removed;
 }
 
+function setPageReminder(notebook, pageId, reminderAt, actorId, options = {}) {
+  if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) throw new Error('You do not have permission to change this page reminder.');
+  if (reminderAt !== null && (typeof reminderAt !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(reminderAt) || !Number.isFinite(Date.parse(reminderAt)) || new Date(reminderAt).toISOString() !== reminderAt)) throw new Error('The page reminder date and time are invalid.');
+  const location = findPageLocation(notebook, pageId);
+  if (!location) throw new Error('The target page could not be found.');
+  location.page.reminderAt = reminderAt;
+  const timestamp = readOptions(options).now();
+  location.page.updatedAt = timestamp;
+  location.section.updatedAt = timestamp;
+  notebook.updatedAt = timestamp;
+  return reminderAt;
+}
+
 function setPageTags(notebook, pageId, tags, actorId) {
   if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
     throw new Error('You do not have permission to change page tags.');
@@ -865,6 +885,7 @@ const NotesServiceApi = {
   removeInkStrokeAt,
   clearInkStrokes,
   setPageTags,
+  setPageReminder,
   setNotebookColor,
   setSectionColor,
   renameSection,
