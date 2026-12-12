@@ -121,6 +121,25 @@ function renderNotesWorkspace() {
 function addNotesNotebook() { const doc=activeDoc(),workspace=notesWorkspace.ensureWorkspace(doc); const book=notesWorkspace.createNotebook(workspace,window.prompt('Notebook name','New notebook')||'New notebook'); const section=notesWorkspace.createSection(workspace,book.id,'General'); const page=notesWorkspace.createPage(workspace,book.id,section.id,'Welcome'); doc.activePageId=page.id; doc.title=page.title;doc.text='';persist();render(); }
 function addNotesSection() { const doc=activeDoc(),workspace=notesWorkspace.ensureWorkspace(doc),found=notesWorkspace.findPage(workspace,doc.activePageId); if(!found)return; const section=notesWorkspace.createSection(workspace,found.book.id,window.prompt('Section name','New section')||'New section'); const page=notesWorkspace.createPage(workspace,found.book.id,section.id,'New page');doc.activePageId=page.id;doc.title=page.title;doc.text='';persist();render(); }
 function addNotesPage(parentId = null) { const doc=activeDoc(),workspace=notesWorkspace.ensureWorkspace(doc),found=notesWorkspace.findPage(workspace,doc.activePageId); if(!found)return; const page=notesWorkspace.createPage(workspace,found.book.id,found.section.id,parentId ? 'New subpage' : 'New page',parentId);doc.activePageId=page.id;doc.title=page.title;doc.text='';persist();render(); }
+function openNotesPage(pageId) {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc), found = notesWorkspace.findPage(workspace, pageId);
+  if (!found) { setStatus('That linked page could not be found'); return; }
+  saveActiveNotePage(); doc.activePageId = found.page.id; doc.title = found.page.title; doc.text = found.page.content; render();
+}
+function linkNotesPage() {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc), editor = $('notes-editor');
+  const pages = workspace.notebooks.flatMap(book => book.sections.flatMap(section => section.pages.map(page => ({...page, location: book.title + ' · ' + section.title}))));
+  if (!pages.length) return;
+  const title = window.prompt('Enter the exact title of the page to link to:', pages.map(page => page.title).join(', '));
+  if (!title) return;
+  const target = pages.find(page => page.title.toLocaleLowerCase() === title.trim().toLocaleLowerCase());
+  if (!target) { setStatus('No page with that title was found'); return; }
+  editor.focus();
+  const selection = window.getSelection();
+  if (!selection || !selection.rangeCount || selection.isCollapsed) { setStatus('Select text first, then add the page link'); return; }
+  document.execCommand('createLink', false, `#notes-page-${encodeURIComponent(target.id)}`);
+  saveActiveNotePage();
+}
 function formatNote(command, value = null) { $('notes-editor').focus(); document.execCommand(command, false, value); saveActiveNotePage(); }
 function insertNoteHtml(html) { $('notes-editor').focus(); document.execCommand('insertHTML', false, html); saveActiveNotePage(); }
 function setStatus(message) { $('save-status').textContent = message; }
@@ -161,7 +180,7 @@ function appLabel(id) { return catalog.find(item => item.id === id)?.name || id;
 
 function safeHtml(html) {
   const parsed = new DOMParser().parseFromString(String(html || ''), 'text/html');
-  const allowed = new Set(['P','DIV','H1','H2','H3','STRONG','B','EM','I','U','UL','OL','LI','BLOCKQUOTE','BR','SPAN','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','HR']);
+  const allowed = new Set(['P','DIV','H1','H2','H3','STRONG','B','EM','I','U','UL','OL','LI','BLOCKQUOTE','BR','SPAN','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','HR','A']);
   const walk = (node) => {
     [...node.childNodes].forEach(child => {
       if (child.nodeType === Node.ELEMENT_NODE) {
@@ -169,7 +188,9 @@ function safeHtml(html) {
         [...child.attributes].forEach(attr => {
           const isCell = child.tagName === 'TD' || child.tagName === 'TH';
           const isSpan = isCell && (attr.name === 'colspan' || attr.name === 'rowspan') && /^[1-9]\d{0,2}$/.test(attr.value) && Number(attr.value) <= 100;
-          if (!isSpan) child.removeAttribute(attr.name);
+          const isNotesPageLink = child.tagName === 'A' && attr.name === 'href' && /^#notes-page-[a-zA-Z0-9%_-]{1,160}$/.test(attr.value);
+          const isExternalLink = child.tagName === 'A' && attr.name === 'href' && /^https?:\/\//i.test(attr.value);
+          if (!isSpan && !isNotesPageLink && !isExternalLink) child.removeAttribute(attr.name);
         });
         walk(child);
       } else if (child.nodeType !== Node.TEXT_NODE) child.remove();
@@ -304,6 +325,7 @@ function renderToolbar() {
       addButton(files, label('clearNote'), () => { if (confirm('Clear this page?')) { $('notes-editor').replaceChildren(); saveActiveNotePage(); } });
     } else if (tab === 'insert') {
       const insert = group('tools');
+      addButton(insert, 'Link to page', linkNotesPage);
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
       addButton(insert, label('divider'), () => insertNoteText('\n\n---\n\n'));
       addButton(insert, label('checklistItem'), () => insertNoteText('\n☐ '));
@@ -1013,6 +1035,13 @@ $('finish-app-setup').addEventListener('click',()=>{if(state.setupComplete){stat
 $('doc-title').addEventListener('change',()=>{activeDoc().title=$('doc-title').value;persist();});
 editor.addEventListener('input',()=>{activeDoc().html=editor.innerHTML;persist();});
 $('notes-editor').addEventListener('input',saveActiveNotePage);
+$('notes-editor').addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#notes-page-"]');
+  if (!link) return;
+  event.preventDefault();
+  const pageId = decodeURIComponent(link.getAttribute('href').slice('#notes-page-'.length));
+  openNotesPage(pageId);
+});
 $('notes-tags').addEventListener('change',saveActiveNotePage);
 $('notes-search').addEventListener('input',renderNotesWorkspace);
 $('notes-add-notebook').addEventListener('click',addNotesNotebook);
