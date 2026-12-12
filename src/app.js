@@ -142,6 +142,30 @@ function linkNotesPage() {
   document.execCommand('createLink', false, `#notes-page-${encodeURIComponent(matches[0].id)}`);
   saveActiveNotePage();
 }
+function saveNotesPageVersion() {
+  saveActiveNotePage();
+  const page = activeNotePage();
+  if (!page) return;
+  const version = notesWorkspace.savePageVersion(activeDoc().workspace, page.id);
+  persist();
+  setStatus(`Version saved: ${new Date(version.savedAt).toLocaleString()}`);
+}
+function showNotesPageHistory() {
+  saveActiveNotePage();
+  const page = activeNotePage();
+  if (!page) return;
+  const versions = notesWorkspace.listPageVersions(activeDoc().workspace, page.id);
+  if (!versions.length) { setStatus('No saved versions yet. Choose Save version first.'); return; }
+  const choices = versions.map((version, index) => `${index + 1}. ${new Date(version.savedAt).toLocaleString()} — ${version.title}`).join('\\n');
+  const selected = window.prompt(`Saved page versions (newest first):\\n${choices}\\n\\nEnter a version number to restore, or Cancel:`);
+  if (!selected) return;
+  const index = Number(selected) - 1;
+  if (!Number.isInteger(index) || index < 0 || index >= versions.length) { setStatus('That version number is not in the list'); return; }
+  if (!window.confirm('Restore this version? The current page will first be saved as a version.')) return;
+  notesWorkspace.restorePageVersion(activeDoc().workspace, page.id, versions[index].id);
+  activeDoc().title = page.title; activeDoc().text = page.content;
+  persist(); render(); setStatus('Page version restored');
+}
 function formatNote(command, value = null) { $('notes-editor').focus(); document.execCommand(command, false, value); saveActiveNotePage(); }
 function insertNoteHtml(html) { $('notes-editor').focus(); document.execCommand('insertHTML', false, html); saveActiveNotePage(); }
 function setStatus(message) { $('save-status').textContent = message; }
@@ -333,7 +357,7 @@ function renderToolbar() {
       addButton(insert, label('divider'), () => insertNoteText('\n\n---\n\n'));
       addButton(insert, label('checklistItem'), () => insertNoteText('\n☐ '));
     } else {
-      const view = group('zoom'); addButton(view, label('focusMode'), () => { state.focusMode = !state.focusMode; $('workspace').classList.toggle('focus-mode', state.focusMode); });
+      const view = group('zoom'); addButton(view, 'Save version', saveNotesPageVersion); addButton(view, 'Page history', showNotesPageHistory); addButton(view, label('focusMode'), () => { state.focusMode = !state.focusMode; $('workspace').classList.toggle('focus-mode', state.focusMode); });
     }
   } else if (genericConfigs[app]) {
     const tools = group('tools');
