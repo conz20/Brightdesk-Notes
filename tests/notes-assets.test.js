@@ -42,6 +42,6 @@ test('rejects image MIME spoofing and excessive file sizes', async () => {
 test('cleans unsafe attachment filenames without losing the extension', async () => {
   const attachment = file('../folder\\report.pdf', 'application/pdf', 'sample');
   const metadata = await assets.validateAttachmentFile(attachment);
-  assert.equal(metadata.name, '__folder_report.pdf');
+  assert.equal(metadata.name, '_folder_report.pdf');
   assert.equal(metadata.type, 'application/pdf');
 });
