@@ -1435,7 +1435,7 @@ const ribbonTabs = {
   pages: ['home', 'insert', 'layout', 'review', 'view'],
   sheets: ['home', 'insert', 'formulas', 'data', 'view'],
   slides: ['home', 'insert', 'design', 'slideShow', 'view'],
-  notes: ['home', 'insert', 'layout', 'view']
+  notes: ['home', 'insert', 'layout', 'review', 'view']
 };
 function ribbonGroup(toolbar, label) {
   const group = document.createElement('div'); group.className = 'ribbon-group';
@@ -1609,6 +1609,21 @@ function renderToolbar() {
       const indentation = ribbonGroup(toolbar, label('indentation'));
       addButton(indentation, label('indent'), () => formatNotesParagraph('indent'));
       addButton(indentation, label('outdent'), () => formatNotesParagraph('outdent'));
+    } else if (tab === 'review') {
+      const proofing = group('proofing');
+      const notesEditor = $('notes-editor');
+      addButton(proofing, label('spellCheck'), () => {
+        notesEditor.spellcheck = !notesEditor.spellcheck;
+        setStatus(t(notesEditor.spellcheck ? 'notes.spellCheckOn' : 'notes.spellCheckOff'));
+      });
+      if (state.installedDictionaries.length) {
+        addButton(proofing, t('notes.checkWithDictionary'), checkCurrentDocumentSpelling);
+      }
+      const textTools = group('text');
+      addButton(textTools, label('wordCount'), () => {
+        const count = (currentDocumentText().trim().match(/\\S+/g) || []).length;
+        setStatus(`${count} ${t('common.words')}`);
+      });
     } else {
       const view = group('zoom'); addButton(view, label('focusMode'), () => { state.focusMode = !state.focusMode; $('workspace').classList.toggle('focus-mode', state.focusMode); });
     }
@@ -1619,7 +1634,7 @@ function renderToolbar() {
     addButton(tools, 'Date', () => { editor.focus(); document.execCommand('insertText', false, new Date().toLocaleDateString()); persist(); });
     addButton(tools, 'Export PDF', exportPdf, 'Export the current Brightdesk module document as PDF');
   }
-  if (state.installedDictionaries.length) {
+  if (state.installedDictionaries.length && state.app !== 'notes') {
     const dictionaryTools = ribbonGroup(toolbar, 'Dictionary');
     addButton(dictionaryTools, 'Check spelling', checkCurrentDocumentSpelling, 'Check this document with the selected open-source dictionary');
   }
@@ -2395,19 +2410,23 @@ function currentDocumentText() {
 }
 async function checkCurrentDocumentSpelling() {
   const locale = state.selectedDictionary;
-  if (!locale) { $('dictionary-status').textContent = 'Choose or install a spelling dictionary first.'; return; }
+  const reportStatus = message => {
+    if (state.app === 'notes') setStatus(message);
+    else $('dictionary-status').textContent = message;
+  };
+  if (!locale) { reportStatus('Choose or install a spelling dictionary first.'); return; }
   try {
     const result = await window.brightdesk.checkSpelling({ locale, text: currentDocumentText() });
     const issues = result.misspellings || [];
-    $('dictionary-status').textContent = issues.length
+    reportStatus(issues.length
       ? `${issues.length} possible misspelling(s) found using ${locale}.`
-      : `No possible misspellings found using ${locale}.`;
+      : `No possible misspellings found using ${locale}.`);
     if (!issues.length) { alert(`Spelling check complete. No possible misspellings were found using ${locale}.`); return; }
     const lines = issues.slice(0, 40).map(item => `${item.word} (${item.occurrences})${item.suggestions.length ? ` — Suggestions: ${item.suggestions.join(', ')}` : ''}`);
     const extra = issues.length > 40 ? `\n…and ${issues.length - 40} more.` : '';
     const capped = result.truncated ? '\nOnly the first 200 unique words are shown.' : '';
     alert(`Possible spelling issues (${locale}):\n\n${lines.join('\n')}${extra}${capped}\n\nThis check reports suggestions only; it does not change your document.`);
-  } catch (error) { $('dictionary-status').textContent = `Spell check failed: ${error.message}`; }
+  } catch (error) { reportStatus(`Spell check failed: ${error.message}`); }
 }
 async function openLanguageManager() {
   state.view = 'languages';
