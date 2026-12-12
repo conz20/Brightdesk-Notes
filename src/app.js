@@ -776,6 +776,8 @@ function renderNotesWorkspace() {
   $('notes-page-tags').value = (page.tags || []).join(', ');
   renderNotesReminderStatus(page);
   $('notes-editor').innerHTML = page.format === 'html' ? safeHtml(page.content) : (page.content ? `<p>${escapeHtml(page.content).replace(/\n/g, '<br>')}</p>` : '');
+  $('notes-editor').style.backgroundColor = page.backgroundColor || '#ffffff';
+  $('notes-page-background').value = page.backgroundColor || '#ffffff';
   const activeGroup = (notebook.sectionGroups || []).find(group => group.id === section.groupId);
   $('notes-location-label').textContent = activeGroup ? `${notebook.title} · ${activeGroup.title} · ${section.title}` : `${notebook.title} · ${section.title}`;
   const groupSelect = $('notes-move-section-group');
@@ -2534,6 +2536,11 @@ $('notes-editor').addEventListener('click',event=>{
 });
 $('notes-page-title').addEventListener('change',()=>{const page=activeNotesPage();if(page){page.title=$('notes-page-title').value.trim()||'Untitled page';page.updatedAt=new Date().toISOString();persist();renderNotesWorkspace();}});
 $('notes-page-tags').addEventListener('change',()=>{const page=activeNotesPage(),notebook=activeNotesNotebook();if(!page||!notebook)return;try{window.BrightdeskNotesService.setPageTags(notebook,page.id,$('notes-page-tags').value.split(','),'local-owner');persist();renderNotesWorkspace();}catch(error){alert(error.message);$('notes-page-tags').value=(page.tags||[]).join(', ');}});
+$('notes-page-background').addEventListener('change',()=>{
+  const page=activeNotesPage(),notebook=activeNotesNotebook();if(!page||!notebook)return;
+  try{window.BrightdeskNotesService.setPageBackground(notebook,page.id,$('notes-page-background').value,'local-owner');persist();renderNotesWorkspace();}
+  catch(error){alert(error.message);renderNotesWorkspace();}
+});
 $('notes-page-reminder').addEventListener('change',async()=>{
   const page=activeNotesPage(),notebook=activeNotesNotebook(); if(!page||!notebook)return;
   try{const value=$('notes-page-reminder').value;const reminderAt=value?new Date(value).toISOString():null;
