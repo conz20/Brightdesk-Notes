@@ -50,11 +50,15 @@ These are configured build targets, not confirmation that a package has passed i
 - Create local notebooks, sections and pages.
 - Move between pages in the notebook navigation pane and search page titles and content.
 - Keep existing quick-note text when it is first opened in the notebook workspace.
-- Edit page text and save automatically on this device.
+- Format page content with bold, italic, underline, headings, lists and quotations.
+- Insert checklists and simple tables into a page.
+- Add comma-separated tags to pages and search page titles, content and tags.
+- Create nested subpages beneath the selected page.
+- Save page content and tags automatically on this device.
 - Export the selected page as Markdown or plain text.
 - Use the shared Brightdesk display-language and spelling tools where supported.
 
-**Current boundaries:** Rich-text formatting, attachments, nested-page navigation, tags, internal links, drawing, OneNote import and collaboration are not yet implemented. Brightdesk Notes remains local-first and does not sync notebooks to a cloud service.
+**Current boundaries:** File attachments, embedded images, internal page links, drawing, equations, diagrams, page history, OneNote import and collaboration are not yet implemented. Nested pages can be created and are shown indented in the page list; a fully expandable tree is still to come. Brightdesk Notes remains local-first and does not sync notebooks to a cloud service.
 
 ## Desktop installers
 
