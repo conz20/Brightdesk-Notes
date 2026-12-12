@@ -509,6 +509,6 @@ test('Notes supports cancelling a running Joplin import and reports item-level f
   assert.match(app, /removeNoteAttachment\(metadata\)/);
   assert.match(parser, /function createImportSession\(/);
   assert.match(parser, /details:\s*\{/);
-  assert.match(parser, /skippedItems:\s*skippedItems/);
+  assert.match(parser, /skippedItems,/);
   assert.match(app, /summary\.warnings\?\.skippedItems/);
 });
