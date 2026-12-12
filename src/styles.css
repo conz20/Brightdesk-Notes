@@ -375,3 +375,26 @@
     background: transparent !important;
   }
 }
+
+
+/* Plain-text attachment previews never interpret HTML or Markdown. */
+.notes-attachment-text-preview {
+  max-height: 18rem;
+  overflow: auto;
+  padding: 10px;
+  border: 1px solid var(--bd-border, #d8dee6);
+  border-radius: 8px;
+  background: var(--bd-surface-subtle, #f7f9fb);
+}
+.notes-attachment-preview-text {
+  margin: 0;
+  color: var(--bd-text, #202833);
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+.notes-attachment-preview-truncated {
+  display: block;
+  margin-top: 8px;
+}
