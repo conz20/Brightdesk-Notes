@@ -583,3 +583,30 @@ test('Notes schedules local page reminders through a sender-checked native notif
     assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack remains valid');
   }
 });
+
+
+test('Notes creates pages from the selected built-in template and keeps subpages blank', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const templateSource = read('src/notes-page-templates.js');
+  const templates = require('../src/notes-page-templates');
+  const languageService = require('../src/language-service');
+
+  assert.ok(html.includes('id="notes-page-template"'));
+  for (const id of ['blank', 'meeting', 'project', 'study']) {
+    assert.ok(html.includes('value="' + id + '"'), 'missing page template option: ' + id);
+  }
+  assert.ok(html.indexOf('src="notes-page-templates.js"') < html.indexOf('src="app.js"'));
+  assert.ok(app.includes("getPageTemplate(parentPageId ? 'blank' : templateId)"));
+  assert.ok(app.includes("createNotesPage(null,$('notes-page-template').value)"));
+  assert.ok(templateSource.includes('function getPageTemplate('));
+  assert.deepEqual(templates.listPageTemplates().map(item => item.id), ['blank', 'meeting', 'project', 'study']);
+  for (const key of ['notes.pageTemplate', 'notes.templateBlank', 'notes.templateMeeting', 'notes.templateProject', 'notes.templateStudy']) {
+    assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing template translation contract: ' + key);
+  }
+  for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+    assert.equal(typeof pack.translations['notes.templateStudy'], 'string', locale + ' template translation missing');
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack remains valid');
+  }
+});
