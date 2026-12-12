@@ -333,3 +333,17 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify save/close/reopen, multiple containers, move/resize with mouse/touch/stylus, keyboard operation, screen readers, zoom, page-background combinations and printing in native Windows, macOS and Linux builds.
 
 **Verification boundary:** implementation, unit/UI regression tests and documentation are committed to PR #62. The tests have not been executed by the repository's Node.js test runner, and native platform acceptance is outstanding. Do not describe this as verified or released until those checks pass.
+
+## 37. Offline geometric drawing tools (12 December 2026)
+
+- [x] Add Rectangle, Ellipse, Triangle, Diamond, Line and Arrow to the Notes Insert drawing ribbon.
+- [x] Generate each shape as normalised points and save it through the existing Notes ink service; use the current pen colour and thickness.
+- [x] Enforce the same Owner/Editor page permission, valid colour/width/coordinate bounds and 500-stroke limit as freehand drawing.
+- [x] Keep the shape geometry module dependency-free, deterministic and local/offline.
+- [x] Add unit tests for supported shape IDs, normalised coordinates, closed outlines, line behaviour, independent returned point data and unknown shape rejection.
+- [x] Add Notes UI integration coverage and translated labels in English (Australia), French, German and Spanish.
+- [x] Correct the ellipse outline to reuse the first point for exact closure rather than depending on floating-point trigonometric equality.
+- [ ] Execute the committed shape unit/UI regression tests and full `npm test` suite on the exact PR head. The focused isolated shape unit test passes 4/4; that is not a repository test-suite pass.
+- [ ] Verify shape visibility, overlap with handwritten ink, undo/erase, selected pen settings, touch/stylus use, keyboard accessibility and page restore on Windows, macOS and Linux.
+
+**Verification boundary:** implementation and regression tests are committed to PR #62. Four shape geometry tests passed in an isolated Node.js test run. The committed UI test/full test suite and native desktop acceptance have not run.
