@@ -180,6 +180,9 @@
     "notes.drawingCanvasLabel": "Zeichenfläche. Zeichnen Sie mit Maus, Touchscreen oder Stift.",
     "notes.eraserCanvasLabel": "Zeichenflächen-Radierer. Tippen Sie auf einen Strich, um ihn zu entfernen.",
     "notes.strokeErased": "Zeichenstrich gelöscht.",
-    "notes.noStrokeToErase": "Dort wurde kein Zeichenstrich gefunden."
+    "notes.noStrokeToErase": "Dort wurde kein Zeichenstrich gefunden.",
+    "notes.penColour": "Stiftfarbe",
+    "notes.penThickness": "Strichstärke",
+    "notes.penThicknessValue": "{value} px"
   }
 }
