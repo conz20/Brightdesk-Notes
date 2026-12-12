@@ -200,6 +200,11 @@
     "notes.reminderOverdue": "L’heure de ce rappel est passée.",
     "notes.reminderSaved": "Rappel enregistré sur cet appareil.",
     "notes.reminderCleared": "Rappel effacé.",
-    "notes.reminderUnavailable": "Les notifications de bureau ne sont pas prises en charge sur cet appareil."
+    "notes.reminderUnavailable": "Les notifications de bureau ne sont pas prises en charge sur cet appareil.",
+    "notes.pageTemplate": "Modèle de nouvelle page",
+    "notes.templateBlank": "Vierge",
+    "notes.templateMeeting": "Notes de réunion",
+    "notes.templateProject": "Plan de projet",
+    "notes.templateStudy": "Notes de cours"
   }
 }
