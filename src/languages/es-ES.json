@@ -166,6 +166,8 @@
     "common.updateInstall": "Instalar actualización",
     "common.updateDownloadStarting": "Iniciando la descarga…",
     "common.updateInstallStarting": "Iniciando la instalación…",
-    "common.updateActionFailed": "No se pudo completar la acción de actualización."
+    "common.updateActionFailed": "No se pudo completar la acción de actualización.",
+    "notes.navigationCollapse": "Contraer la navegación del producto",
+    "notes.navigationExpand": "Expandir la navegación del producto"
   }
 }
