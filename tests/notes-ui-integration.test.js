@@ -308,3 +308,24 @@ test('Notes provides offline version checkpoints and restore controls', () => {
   assert.match(service, /function createPageVersion\(/);
   assert.match(service, /function restorePageVersion\(/);
 });
+
+
+test('Notes offers safe local image previews through the main-process attachment store', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const main = read('src/main.js');
+  const preload = read('src/preload.js');
+  const attachmentStore = read('src/notes-attachment-store.js');
+
+  assert.match(app, /function isPreviewableNotesImage\(/);
+  assert.match(app, /window\.brightdesk\.previewNoteAttachment\(attachment\)/);
+  assert.match(app, /image\.alt =/);
+  assert.match(app, /image\.src = `data:\$\{preview\.mimeType\};base64,/);
+  assert.match(main, /notes:attachment:preview/);
+  assert.match(main, /getNotesAttachmentStore\(\)\.readImagePreview\(metadata\)/);
+  assert.match(preload, /previewNoteAttachment: \(metadata\) => ipcRenderer\.invoke\('notes:attachment:preview', metadata\)/);
+  assert.match(attachmentStore, /function readImagePreview\(metadata\)/);
+  assert.match(attachmentStore, /IMAGE_PREVIEW_MIME_TYPES/);
+  assert.match(attachmentStore, /hasValidImageSignature/);
+  assert.match(html, /id="notes-attachment-list"/);
+});
