@@ -169,6 +169,8 @@
     "common.updateActionFailed": "No se pudo completar la acción de actualización.",
     "notes.navigationCollapse": "Contraer la navegación del producto",
     "notes.navigationExpand": "Expandir la navegación del producto",
+    "notes.offlineMode": "Modo sin conexión",
+    "notes.offlineDescription": "Tus blocs de notas permanecen en este dispositivo. La sincronización y el uso compartido no están activos.",
     "notes.previewImage": "Vista previa de imagen",
     "notes.hidePreview": "Ocultar vista previa",
     "notes.loadingPreview": "Cargando vista previa…",

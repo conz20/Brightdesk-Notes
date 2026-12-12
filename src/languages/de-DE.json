@@ -169,6 +169,8 @@
     "common.updateActionFailed": "Die Update-Aktion konnte nicht abgeschlossen werden.",
     "notes.navigationCollapse": "Produktnavigation einklappen",
     "notes.navigationExpand": "Produktnavigation ausklappen",
+    "notes.offlineMode": "Offline-Modus",
+    "notes.offlineDescription": "Ihre Notizbücher bleiben auf diesem Gerät. Synchronisierung und Freigabe sind nicht aktiv.",
     "notes.previewImage": "Bildvorschau",
     "notes.hidePreview": "Vorschau ausblenden",
     "notes.loadingPreview": "Vorschau wird geladen…",

@@ -60,7 +60,10 @@
           <div class="notes-sidebar-divider"></div>
           <div class="notes-group-heading"><span>PAGES</span><button id="notes-add-page" type="button" aria-label="Create page">＋</button></div>
           <input id="notes-search" class="notes-search" type="search" placeholder="Search all notebooks" aria-label="Search all notebooks" autocomplete="off"><div id="notes-page-list" class="notes-navigation-list notes-page-navigation"></div>
-          <small class="notes-local-status">Saved on this device</small>
+          <div class="notes-local-status" role="status" aria-live="polite">
+            <strong data-i18n="notes.offlineMode">Offline mode</strong>
+            <small data-i18n="notes.offlineDescription">Your notebooks stay on this device. Sync and sharing are not active.</small>
+          </div>
         </aside>
         <section class="notes-editor-panel" aria-label="Notebook page editor">
           <header class="notes-page-header">

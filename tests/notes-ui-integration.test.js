@@ -535,3 +535,20 @@ test('Notes global search includes verified local text attachments only', () => 
   assert.match(store, /async function readTextForSearch\(metadata\)/);
   assert.match(store, /hashBuffer\(buffer\) !== metadata\.sha256\.toLowerCase\(\)/);
 });
+
+
+test('Notes clearly identifies offline-only notebook storage in all bundled languages', () => {
+  const html = read('src/index.html');
+  const languageService = require('../src/language-service');
+  const keys = ['notes.offlineMode', 'notes.offlineDescription'];
+  assert.match(html, /class="notes-local-status" role="status" aria-live="polite"/);
+  assert.match(html, /data-i18n="notes.offlineMode"/);
+  assert.match(html, /data-i18n="notes.offlineDescription"/);
+  for (const key of keys) assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), key);
+
+  for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+    for (const key of keys) assert.equal(typeof pack.translations[key], 'string', locale + ' must translate ' + key);
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack remains valid');
+  }
+});
