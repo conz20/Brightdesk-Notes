@@ -310,6 +310,19 @@ test('Notes provides offline version checkpoints and restore controls', () => {
 });
 
 
+test('Notes image preview controls have translated and validated labels in every bundled language', () => {
+  const { BASE_TRANSLATION_KEYS, validateLanguagePack } = require('../src/language-service');
+  const keys = ['notes.previewImage', 'notes.hidePreview', 'notes.loadingPreview', 'notes.previewFailed'];
+  const locales = ['en-AU', 'fr-FR', 'de-DE', 'es-ES'];
+
+  for (const key of keys) assert.ok(BASE_TRANSLATION_KEYS.includes(key), key + ' is required by the language contract');
+  for (const locale of locales) {
+    const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+    for (const key of keys) assert.equal(typeof pack.translations[key], 'string', locale + ' must translate ' + key);
+    assert.doesNotThrow(() => validateLanguagePack(pack), locale + ' language pack remains valid');
+  }
+});
+
 test('Notes offers safe local image previews through the main-process attachment store', () => {
   const html = read('src/index.html');
   const app = read('src/app.js');
