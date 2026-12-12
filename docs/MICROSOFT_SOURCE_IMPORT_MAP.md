@@ -49,3 +49,19 @@ Microsoft Fluent UI Web Components is the most direct reusable Microsoft source 
 - Do not copy Microsoft trademarks, product icons, fonts or proprietary assets into Brightdesk branding.
 - The Fluent UI source copied in this branch is a preserved upstream snapshot only. It is not yet wired into the renderer. FAST dependencies, local bundling, Brightdesk theming, accessibility checks and tests must be completed before runtime use.
 - The Open XML SDK is a separate .NET codebase. It must not be added as an untested runtime dependency or bundled with these Electron products without a compatible local integration and full licence review.
+
+
+## Source files actually preserved in this branch
+
+The following Microsoft Fluent UI Web Components source families are copied as original files under `src/vendor/microsoft/fluentui-web-components/`:
+
+- **Button:** base class, component class, options, CSS styles and HTML template.
+- **Checkbox:** base class, component class, options, CSS styles and HTML template.
+- **Dialog:** component class, options, CSS styles, HTML template and definition.
+- **Menu:** component class, options, CSS styles, HTML template and definition.
+- **Text input:** base class, component class, options, CSS styles and HTML template.
+- The shared `LICENSE` file carries Microsoft's MIT licence. Component-level `SOURCE_IMPORT.md` / `UPSTREAM.md` notes point to the upstream source and record dependency and integration constraints.
+
+The Microsoft source search did not find a complete public source tree for the corresponding Microsoft application. The published samples and APIs are recorded above as references, not treated as offline application source.
+
+**Integration status:** These imported source files are not wired into Brightdesk's runtime. Fluent UI components require FAST and additional shared patterns/tokens. The selected Open XML classes require the rest of the .NET SDK and are not directly usable by the current Electron/JavaScript runtime. No cloud APIs, CDNs or Microsoft accounts were added. All imports remain on this review branch.
