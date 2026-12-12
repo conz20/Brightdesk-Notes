@@ -36,7 +36,7 @@ const state = {
   installedApps: [], setupComplete: false, firstRunSelection: new Set(installableCatalog.map(item => item.id)),
   slideTheme: 'lavender', focusMode: false, editorZoom: 100, sheetZoom: 100,
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
-  displayLanguage: 'en-AU', proofingLanguage: 'en-AU', notesAccessOpen: false, notesInkOpen: false, notesInkEraserMode: false, notesActiveInkStroke: null, notesSectionGroupId: null, notesSearchQuery: '',
+  displayLanguage: 'en-AU', proofingLanguage: 'en-AU', notesAccessOpen: false, notesInkOpen: false, notesInkEraserMode: false, notesInkColor: '#287fa5', notesInkWidth: 2, notesActiveInkStroke: null, notesSectionGroupId: null, notesSearchQuery: '',
   installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || ''
 };
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
@@ -438,6 +438,10 @@ function renderNotesInk() {
   if (!canvas || !hint) return;
   canvas.hidden = !state.notesInkOpen;
   hint.hidden = !state.notesInkOpen;
+  $('notes-ink-controls').hidden = !state.notesInkOpen;
+  $('notes-ink-color').value = state.notesInkColor;
+  $('notes-ink-width').value = String(state.notesInkWidth);
+  $('notes-ink-width-value').textContent = t('notes.penThicknessValue').replace('{value}', String(state.notesInkWidth));
   canvas.classList.toggle('is-erasing', Boolean(state.notesInkEraserMode));
   canvas.setAttribute('aria-label', t(state.notesInkEraserMode ? 'notes.eraserCanvasLabel' : 'notes.drawingCanvasLabel'));
   hint.textContent = t(state.notesInkEraserMode ? 'notes.eraserHint' : 'notes.drawHint');
@@ -498,7 +502,7 @@ function startNotesInk(event) {
   const canvas = $('notes-ink-canvas');
   if (state.notesInkEraserMode) { eraseNotesInkAt(event); return; }
   canvas.setPointerCapture?.(event.pointerId);
-  state.notesActiveInkStroke = { notebookId: activeNotesNotebook().id, pageId: page.id, color: '#287fa5', width: 2, points: [inkPointFromEvent(event,canvas)] };
+  state.notesActiveInkStroke = { notebookId: activeNotesNotebook().id, pageId: page.id, color: state.notesInkColor, width: state.notesInkWidth, points: [inkPointFromEvent(event,canvas)] };
   const rect = canvas.getBoundingClientRect(), point = state.notesActiveInkStroke.points[0], context = canvas.getContext('2d');
   context.fillStyle = state.notesActiveInkStroke.color;
   context.beginPath(); context.arc(point[0] * rect.width, point[1] * rect.height, 1, 0, Math.PI * 2); context.fill();
@@ -1897,6 +1901,21 @@ $('notes-move-section').addEventListener('click',()=>{
 $('notes-delete-page').addEventListener('click',deleteNotesPage);
 $('notes-permission-form').addEventListener('submit',submitNotesPermission);
 $('notes-search').addEventListener('input',event=>{state.notesSearchQuery=event.target.value;renderNotesWorkspace();});
+$('notes-ink-color').addEventListener('change', event => {
+  const colour = String(event.target.value || '').toLowerCase();
+  if (!/^#[0-9a-f]{6}$/.test(colour)) {
+    event.target.value = state.notesInkColor;
+    return;
+  }
+  state.notesInkColor = colour;
+});
+$('notes-ink-width').addEventListener('input', event => {
+  const width = Number.parseInt(event.target.value, 10);
+  if (!Number.isInteger(width)) return;
+  state.notesInkWidth = Math.min(20, Math.max(1, width));
+  $('notes-ink-width').value = String(state.notesInkWidth);
+  $('notes-ink-width-value').textContent = t('notes.penThicknessValue').replace('{value}', String(state.notesInkWidth));
+});
 $('notes-ink-canvas').addEventListener('pointerdown',startNotesInk);
 $('notes-ink-canvas').addEventListener('pointermove',continueNotesInk);
 $('notes-ink-canvas').addEventListener('pointerup',finishNotesInk);
