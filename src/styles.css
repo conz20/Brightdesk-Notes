@@ -233,3 +233,18 @@
 /* MathML equations are rendered locally by the Chromium engine. */
 .notes-editor math { display:inline-block; vertical-align:middle; max-width:100%; margin:0.1em 0.18em; font-size:1.08em; }
 .notes-editor math[display="block"] { display:block; margin:0.8em 0; overflow-x:auto; }
+
+/* Offline Mermaid-style flowchart editor and preview. */
+.notes-diagram-dialog {
+  width:min(94vw,1080px); max-width:94vw; max-height:92vh; overflow:auto;
+  padding:22px; border:1px solid #e5e6ee; border-radius:14px; color:#202338;
+  background:#fff; box-shadow:0 18px 70px #17172938;
+}
+.notes-diagram-dialog::backdrop { background:#17172988; }
+.notes-diagram-dialog h2 { margin:0 0 6px; font-size:19px; }
+.notes-diagram-dialog h3 { margin:14px 0 7px; font-size:13px; }
+.notes-diagram-dialog>p { margin:0 0 12px; color:#77798d; font-size:12px; }
+.notes-diagram-source { width:100%; min-height:150px; resize:vertical; border:1px solid #e5e6ee; border-radius:8px; padding:12px; font:12px/1.6 ui-monospace,monospace; color:#303348; }
+.notes-diagram-preview { min-height:150px; max-height:42vh; overflow:auto; border:1px solid #e5e6ee; border-radius:8px; padding:12px; display:grid; place-items:center; background:#fafaff; }
+.notes-diagram-preview img { display:block; max-width:100%; max-height:40vh; object-fit:contain; }
+.notes-diagram-actions { display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:14px; }
