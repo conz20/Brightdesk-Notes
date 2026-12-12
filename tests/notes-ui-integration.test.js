@@ -360,3 +360,22 @@ test('Notes offers safe local image previews through the main-process attachment
   assert.match(attachmentStore, /hasValidImageSignature/);
   assert.match(html, /id="notes-attachment-list"/);
 });
+
+
+test('Notes drawing surface exposes accessible pen colour and thickness controls', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const languageService = read('src/language-service.js');
+  assert.match(html, /id="notes-ink-controls"/);
+  assert.match(html, /id="notes-ink-color"[^>]*type="color"/);
+  assert.match(html, /id="notes-ink-width"[^>]*type="range"[^>]*min="1"[^>]*max="20"/);
+  assert.match(html, /id="notes-ink-width-value"/);
+  assert.match(app, /notesInkColor: '#287fa5'/);
+  assert.match(app, /notesInkWidth: 2/);
+  assert.match(app, /addEventListener\('input',[\s\S]*?notes-ink-width/);
+  assert.match(app, /addEventListener\('change',[\s\S]*?notes-ink-color/);
+  assert.match(app, /color: state\.notesInkColor, width: state\.notesInkWidth/);
+  for (const key of ['notes.penColour', 'notes.penThickness', 'notes.penThicknessValue']) {
+    assert.ok(languageService.includes(key), `missing translation validation key: ${key}`);
+  }
+});
