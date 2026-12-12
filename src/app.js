@@ -720,7 +720,7 @@ async function importNotesJoplinArchive(event) {
     if (summary.warnings?.unsupportedResources) resourceWarnings.push(`${summary.warnings.unsupportedResources} resource(s) use unsupported file types`);
     const warningPreview = resourceWarnings.length ? `\n\nImport warnings:\n• ${resourceWarnings.join('\n• ')}` : '';
     const approved = confirm(
-      `Joplin import preview\n\nFile: ${file.name}\nNotebooks: ${summary.notebooks}\nSections: ${summary.sections}\nPages: ${summary.pages}\nAttachments: ${summary.attachments}${attachmentSize}\n\n${notebookPreview}${extraNotebooks}\n\nThe original .jex file will not be changed. Imported notes and attachments will be stored locally on this device. Nothing will be uploaded or shared online.\n\nImport these notebooks?`
+      `Joplin import preview\n\nFile: ${file.name}\nNotebooks: ${summary.notebooks}\nSections: ${summary.sections}\nPages: ${summary.pages}\nAttachments: ${summary.attachments}${attachmentSize}\n\n${notebookPreview}${extraNotebooks}${warningPreview}\n\nThe original .jex file will not be changed. Imported notes and attachments will be stored locally on this device. Nothing will be uploaded or shared online.\n\nImport these notebooks?`
     );
     if (!approved) {
       setStatus('Joplin import cancelled. Nothing was added.');
