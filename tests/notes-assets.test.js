@@ -115,3 +115,10 @@ test('exports local attachments into a project backup and restores their binary 
   assert.equal(restored.pageId, 'page-12345678');
   assert.deepEqual([...new Uint8Array(await restored.blob.arrayBuffer())], [...pngBytes]);
 });
+
+test('keeps unsupported image formats as download-only binary attachments', async () => {
+  const svg = file('diagram.svg', 'image/svg+xml', '<svg></svg>');
+  assert.deepEqual(await assets.validateAttachmentFile(svg), {
+    name: 'diagram.svg', type: 'application/octet-stream', size: 11
+  });
+});
