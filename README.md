@@ -83,7 +83,7 @@ The current `main` branch baseline provides quick-note capture/editing, local sa
 
 Imports can be cancelled after they begin. Brightdesk Notes removes temporary attachment files from a cancelled import, keeps the original notebook workspace unchanged, and reports examples of missing/unsupported resources or attachment-save failures.
 
-**Still unfinished:** Full free-form canvas/container editing, previews for non-image attachments and richer document/media previews, advanced diagram tools and a full visual formula editor, OneNote import, pixel-level ink editing, stroke selection and advanced handwriting tools, advanced tags/reminders, robust conflict resolution, online identity, hosted storage, sync, invitations, server-enforced sharing and multi-person collaboration. The current offline permission settings record intended access; they do not authenticate another person on the same computer or replace server-side authorisation. Do not describe any pending or unverified feature as released.
+**Still unfinished:** Full free-form canvas/container editing, previews for non-image attachments and richer document/media previews, advanced diagram tools and a full visual formula editor, OneNote import (research complete; import is not implemented), pixel-level ink editing, stroke selection and advanced handwriting tools, advanced tags/reminders, robust conflict resolution, online identity, hosted storage, sync, invitations, server-enforced sharing and multi-person collaboration. The current offline permission settings record intended access; they do not authenticate another person on the same computer or replace server-side authorisation. Do not describe any pending or unverified feature as released.
 
 
 
@@ -213,3 +213,6 @@ The Electron main process validates the configured product ID against the shared
 
 
 **Notes Review and offline proofing:** A **Review** ribbon tab provides word count and a toggle for the operating-system spell checker in the page editor. The selected proofing language is applied to the Notes editor. When a protected Brightdesk dictionary is installed, **Check with dictionary** runs a local Hunspell-based check through the trusted desktop process; it does not upload note text. The check is bounded to 200,000 characters and reports possible misspellings and suggestions without changing the page. Automated test execution and native platform proofing acceptance remain pending.
+
+
+**OneNote import status:** the local import research is recorded in [docs/ONENOTE_IMPORT_RESEARCH.md](docs/ONENOTE_IMPORT_RESEARCH.md). A read-only .one section and .onetoc2 notebook-folder importer appears feasible through a reviewed Rust parser, but Brightdesk Notes does not yet have the Rust helper build or native packaging required to integrate it safely. No OneNote importer or parser dependency is included in this build. .onepkg import is deferred until bounded CAB extraction is implemented and tested. There is no OneNote writer or export-to-OneNote feature.
