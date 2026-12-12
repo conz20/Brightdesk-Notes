@@ -565,3 +565,34 @@ test('Notes service validates page content in a browser context without Node Buf
   });
   assert.equal(revision.content, 'A note with Unicode: café');
 });
+
+
+test('erases a selected ink stroke while preserving the other strokes and written content', () => {
+  const notebook = workspace().notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  page.content = '<p>Keep this text</p>';
+  const first = Notes.addInkStroke(notebook, page.id, { color: '#287fa5', width: 2, points: [[0, 0], [1, 1]] }, 'owner-1');
+  const second = Notes.addInkStroke(notebook, page.id, { color: '#287fa5', width: 2, points: [[0, 1], [1, 0]] }, 'owner-1');
+  assert.equal(Notes.removeInkStrokeAt(notebook, page.id, 0, 'owner-1'), true);
+  assert.deepEqual(page.inkStrokes, [second]);
+  assert.notEqual(page.inkStrokes[0], first);
+  assert.equal(page.content, '<p>Keep this text</p>');
+});
+
+test('selected ink erasing rejects invalid indexes and does not change the drawing', () => {
+  const notebook = workspace().notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  Notes.addInkStroke(notebook, page.id, { color: '#287fa5', width: 2, points: [[0, 0], [1, 1]] }, 'owner-1');
+  assert.equal(Notes.removeInkStrokeAt(notebook, page.id, -1, 'owner-1'), false);
+  assert.equal(Notes.removeInkStrokeAt(notebook, page.id, 1, 'owner-1'), false);
+  assert.equal(page.inkStrokes.length, 1);
+});
+
+test('viewers cannot erase a selected ink stroke', () => {
+  const notebook = workspace().notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  Notes.addInkStroke(notebook, page.id, { color: '#287fa5', width: 2, points: [[0, 0], [1, 1]] }, 'owner-1');
+  Notes.setPermission(notebook, { principalId: 'stroke-viewer', role: 'viewer' }, 'owner-1');
+  assert.throws(() => Notes.removeInkStrokeAt(notebook, page.id, 0, 'stroke-viewer'), /permission/i);
+  assert.equal(page.inkStrokes.length, 1);
+});
