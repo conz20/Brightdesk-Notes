@@ -1265,6 +1265,7 @@ $('notes-add-notebook').addEventListener('click',addNotesNotebook);
 $('notes-add-section').addEventListener('click',addNotesSection);
 $('notes-add-page').addEventListener('click',()=>addNotesPage());
 $('notes-add-subpage').addEventListener('click',()=>addNotesPage(activeDoc().activePageId));
+$('notes-empty-recycle-bin').addEventListener('click',emptyNotesRecycleBin);
 $('doc-title').addEventListener('change',()=>{if(state.app==='notes'){const page=activeNotePage();if(page){page.title=$('doc-title').value||'Untitled page';activeDoc().title=page.title;renderNotesWorkspace();persist();}}});
 $('todo-create-form').addEventListener('submit', createTodoTask);
 $('todo-search').addEventListener('input', event => { state.todoQuery = event.target.value; renderTodoWorkspace(); });
