@@ -182,7 +182,7 @@ function appLabel(id) { return catalog.find(item => item.id === id)?.name || id;
 
 function safeHtml(html) {
   const parsed = new DOMParser().parseFromString(String(html || ''), 'text/html');
-  const allowed = new Set(['P','DIV','H1','H2','H3','STRONG','B','EM','I','U','UL','OL','LI','BLOCKQUOTE','BR','SPAN','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','HR','A']);
+  const allowed = new Set(['P','DIV','H1','H2','H3','STRONG','B','EM','I','U','S','STRIKE','DEL','CODE','PRE','UL','OL','LI','BLOCKQUOTE','BR','SPAN','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','HR','A']);
   const walk = (node) => {
     [...node.childNodes].forEach(child => {
       if (child.nodeType === Node.ELEMENT_NODE) {
@@ -315,11 +315,12 @@ function renderToolbar() {
   } else if (app === 'notes') {
     if (tab === 'home') {
       const note = group('text');
-      [['Bold','bold'],['Italic','italic'],['Underline','underline']].forEach(([caption,command]) => addButton(note, caption, () => formatNote(command)));
+      [['Bold','bold'],['Italic','italic'],['Underline','underline'],['Strikethrough','strikeThrough']].forEach(([caption,command]) => addButton(note, caption, () => formatNote(command)));
       addButton(note, 'Heading', () => formatNote('formatBlock','H2'));
       addButton(note, 'Bullets', () => formatNote('insertUnorderedList'));
       addButton(note, 'Numbering', () => formatNote('insertOrderedList'));
       addButton(note, 'Quote', () => formatNote('formatBlock','BLOCKQUOTE'));
+      addButton(note, 'Code block', () => formatNote('formatBlock','PRE'));
       addButton(note, 'Undo', () => formatNote('undo')); addButton(note, 'Redo', () => formatNote('redo'));
       const files = group('note'); addButton(files, label('exportNote'), exportCurrent);
       addButton(files, 'Add checklist', () => insertNoteHtml('<p>☐ New task</p>'));
