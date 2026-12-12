@@ -206,6 +206,11 @@
     "notes.reminderOverdue": "This reminder time has passed.",
     "notes.reminderSaved": "Reminder saved on this device.",
     "notes.reminderCleared": "Reminder cleared.",
-    "notes.reminderUnavailable": "Desktop notifications are not supported on this device."
+    "notes.reminderUnavailable": "Desktop notifications are not supported on this device.",
+    "notes.pageTemplate": "New page template",
+    "notes.templateBlank": "Blank",
+    "notes.templateMeeting": "Meeting notes",
+    "notes.templateProject": "Project plan",
+    "notes.templateStudy": "Study notes"
   }
 }
