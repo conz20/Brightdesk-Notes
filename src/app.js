@@ -53,7 +53,7 @@ function setProductNavigationCompact(collapsed) {
   const isCompact = Boolean(collapsed);
   sidebar.classList.toggle('is-compact', isCompact);
   const expanded = !isCompact;
-  const label = expanded ? 'Collapse product navigation' : 'Expand product navigation';
+  const label = expanded ? t('notes.navigationCollapse') : t('notes.navigationExpand');
   toggle.setAttribute('aria-expanded', String(expanded));
   toggle.setAttribute('aria-label', label);
   toggle.title = label;
@@ -1611,6 +1611,10 @@ async function changeProofingLanguage(code) {
 
 function render() {
   window.BrightdeskI18n.localizeStaticElements();
+  if (launchAppId === 'notes') {
+    const sidebar = document.querySelector('.sidebar');
+    setProductNavigationCompact(Boolean(sidebar?.classList.contains('is-compact')));
+  }
   document.querySelectorAll('.nav[data-app]').forEach(btn => {
     const appId = btn.dataset.app;
     const name = btn.querySelector('b'); if (name) name.textContent = t(`apps.${appId}`);
