@@ -135,3 +135,18 @@ test('reports missing and unsupported resources in the import summary', () => {
   assert.equal(result.counts.warnings.missingResources, 1);
   assert.equal(result.counts.warnings.unsupportedResources, 1);
 });
+
+
+test('converts Joplin Markdown tables into Brightdesk table markup', () => {
+  const notebookId = 'b'.repeat(32);
+  const noteId = 'c'.repeat(32);
+  const archive = makeTar([
+    item(notebookId, 2, 'Research'),
+    item(noteId, 1, 'Comparison', '| Topic | Status |\n| --- | :---: |\n| Draft | Ready |', { parent_id: notebookId })
+  ]);
+  const page = parseJoplinArchive(archive, 'research.jex').notebooks[0].sections[0].pages[0];
+  assert.match(page.content, /<table><thead>/);
+  assert.match(page.content, /<th>Topic<\/th>/);
+  assert.match(page.content, /<td>Draft<\/td>/);
+  assert.match(page.content, /<td>Ready<\/td>/);
+});
