@@ -154,3 +154,12 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [x] Reject unsupported extensions and invalid UTF-8; skip unreadable/corrupt files and show a summary to the user.
 - [ ] Run the committed attachment-store and UI integration tests on the exact PR head.
 - [ ] Verify search performance and accessibility with large notebooks and keyboard/screen-reader navigation.
+
+
+## 25. Clear offline-only mode indicator (12 December 2026)
+
+- [x] Show an always-visible **Offline mode** status in the Notes notebook navigation.
+- [x] Explain in plain language that notebooks stay on this device and sync/sharing are not active in the current build.
+- [x] Add accessible status semantics and translations for English (Australia), French, German and Spanish.
+- [ ] Run the UI integration test and full language-pack validation on the exact PR head.
+- [ ] Verify the state remains clear with networking disabled and at all supported desktop window sizes.
