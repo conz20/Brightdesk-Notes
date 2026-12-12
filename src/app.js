@@ -102,6 +102,11 @@ function moveNotesTreeItem(item, target) {
       setStatus(`Moved ${result.pages.length} page(s) to ${target.bookTitle} · ${target.sectionTitle}`);
       return;
     }
+    if (item?.type === 'notebook' && target.type === 'notebook' && typeof item.notebookId === 'string') {
+      notesWorkspace.moveNotebook(workspace, item.notebookId, target.notebookId);
+      persist(); render(); setStatus(`Moved notebook before ${target.notebookTitle}`);
+      return;
+    }
     if (item?.type === 'section' && typeof item.sectionId === 'string') {
       if (target.type === 'notebook') {
         const moved = notesWorkspace.moveSection(workspace, item.notebookId, item.sectionId, target.notebookId);
@@ -189,6 +194,7 @@ function renderNotesWorkspace() {
   const results = query ? notesWorkspace.searchPages(workspace, query) : null;
   workspace.notebooks.forEach(book => {
     const bookHeading = document.createElement('div'); bookHeading.className = 'notes-tree-group';
+    enableNotesDragSource(bookHeading, { type: 'notebook', notebookId: book.id });
     enableNotesDropTarget(bookHeading, { type: 'notebook', notebookId: book.id, notebookTitle: book.title });
     const bookTitle = document.createElement('span'); bookTitle.textContent = book.title;
     const renameBook = document.createElement('button'); renameBook.type = 'button'; renameBook.className = 'notes-tree-manage';
