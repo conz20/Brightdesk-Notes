@@ -32,6 +32,10 @@
     "checkbox/checkbox.definition.ts": "cc2ada53dcffc0d4aac76a16f7cf2f94d452209c",
     "checkbox/checkbox.styles.ts": "4ef59bb5236b5415cf09f3653eb54ed2daad4508",
     "checkbox/checkbox.template.ts": "759e33564d75d781960e2c5d895ea82839850dae",
-    "checkbox/define.ts": "0d1b5a7b0fa043ea34c7cfd8bd9045650fcbaaef"
+    "checkbox/define.ts": "0d1b5a7b0fa043ea34c7cfd8bd9045650fcbaaef",
+    "text-input/text-input.definition.ts": "c1c420c2b04eb0a5617d6a3d12ef5ed730310258",
+    "text-input/text-input.styles.ts": "6630afa18603ad26577e24ca4fe15e24bc65f1a0",
+    "text-input/text-input.template.ts": "be19023a9985724f8d6b8f069effbd988f7ad350",
+    "text-input/define.ts": "c07cc7838b135dbeff0d5e83b7c95d469ab0bb33"
   }
 }
