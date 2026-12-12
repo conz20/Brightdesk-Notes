@@ -66,7 +66,7 @@ The current `main` branch baseline provides quick-note capture/editing, local sa
 - Move a page and its complete nested subpage tree between sections, optionally placing it under a destination page; access, cycle, depth and empty-section checks apply.
 - Reorder pages up or down within their own sibling group without separating their subpages.
 - Basic rich-text formatting commands, including bold, italic, underline, headings, lists, quotes, tables, links, undo and redo.
-- A per-page drawing surface that accepts mouse, touch and stylus pointer input and stores validated ink strokes, with undo-last-stroke, clear-ink and a whole-stroke tap eraser. The eraser selects the nearest stroke, preserves written content and respects page edit permissions.
+- A per-page drawing surface that accepts mouse, touch and stylus pointer input and stores validated ink strokes, with undo-last-stroke, clear-ink, a whole-stroke tap eraser, and adjustable pen colour and thickness (1–20 px). The eraser selects the nearest stroke, preserves written content and respects page edit permissions.
 - Per-page local version history with up to 10 saved checkpoints and restore.
 - Per-page local file attachments with a 10 MB per-file limit, safe open/remove controls, attachment bytes included in Brightdesk project backups, and on-demand local previews for PNG, JPEG, GIF and WebP images after file-signature and SHA-256 verification.
 - Search across notebook names, section names, page titles, page tags and page contents.
@@ -83,6 +83,10 @@ The current `main` branch baseline provides quick-note capture/editing, local sa
 
 
 
+
+
+
+**Drawing pen controls:** The review branch adds a native colour picker and a 1–20 px pen thickness slider above the drawing canvas. New strokes use the selected settings; existing ink is not recoloured or resized. The controls and their labels are local, accessible and translated in all four bundled language packs. Regression coverage has been added; full test and native desktop verification remain outstanding.
 
 **Ink eraser:** The review branch adds a tap-to-erase whole-stroke tool. It measures pointer distance to the rendered stroke paths, removes the nearest hit stroke through the permission-checked Notes service, and leaves other strokes and page text intact. The eraser state and canvas instructions are accessible and translated in all four bundled language packs. Automated regression tests have been added; execution and desktop pointer/touch/stylus acceptance remain pending.
 
