@@ -95,3 +95,34 @@ test('does not create duplicate page-history entries when content is unchanged',
   notes.savePageVersion(workspace, page.id);
   assert.equal(notes.listPageVersions(workspace, page.id).length, 1);
 });
+
+test('moves a page and all nested descendants into the recycle bin and restores them', () => {
+  const workspace = notes.createWorkspace();
+  const book = notes.createNotebook(workspace, 'Work');
+  const section = notes.createSection(workspace, book.id, 'Ideas');
+  const parent = notes.createPage(workspace, book.id, section.id, 'Project');
+  const child = notes.createPage(workspace, book.id, section.id, 'Research', parent.id);
+  const entry = notes.deletePage(workspace, parent.id);
+  assert.equal(section.pages.length, 0);
+  assert.deepEqual(entry.pages.map(page => page.id), [parent.id, child.id]);
+  assert.equal(workspace.recycleBin.length, 1);
+  const restored = notes.restoreDeletedPage(workspace, entry.id);
+  assert.equal(restored.id, parent.id);
+  assert.equal(section.pages.length, 2);
+  assert.equal(notes.findPage(workspace, child.id).page.parentId, parent.id);
+  assert.equal(workspace.recycleBin.length, 0);
+});
+
+test('permanently deletes one recycle-bin entry and can empty the remaining bin', () => {
+  const workspace = notes.createWorkspace();
+  const book = notes.createNotebook(workspace, 'Work');
+  const section = notes.createSection(workspace, book.id, 'Ideas');
+  const first = notes.createPage(workspace, book.id, section.id, 'First');
+  const second = notes.createPage(workspace, book.id, section.id, 'Second');
+  const firstEntry = notes.deletePage(workspace, first.id);
+  notes.deletePage(workspace, second.id);
+  assert.equal(notes.permanentlyDeletePage(workspace, firstEntry.id), true);
+  assert.equal(workspace.recycleBin.length, 1);
+  assert.equal(notes.emptyRecycleBin(workspace), 1);
+  assert.equal(workspace.recycleBin.length, 0);
+});
