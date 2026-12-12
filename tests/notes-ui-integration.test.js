@@ -320,7 +320,7 @@ test('Notes offers safe local image previews through the main-process attachment
   assert.match(app, /function isPreviewableNotesImage\(/);
   assert.match(app, /window\.brightdesk\.previewNoteAttachment\(attachment\)/);
   assert.match(app, /image\.alt =/);
-  assert.match(app, /image\.src = `data:\$\{preview\.mimeType\};base64,/);
+  assert.match(app, /image\.src = `data:\$\{result\.mimeType\};base64,/);
   assert.match(main, /notes:attachment:preview/);
   assert.match(main, /getNotesAttachmentStore\(\)\.readImagePreview\(metadata\)/);
   assert.match(preload, /previewNoteAttachment: \(metadata\) => ipcRenderer\.invoke\('notes:attachment:preview', metadata\)/);
