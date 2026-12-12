@@ -127,6 +127,63 @@ test('a viewer cannot delete a page', () => {
   assert.throws(() => Notes.removePage(notebook, page.id, 'viewer-2'), /permission/i);
 });
 
+
+test('moves a page and its complete nested subpage tree to another section', () => {
+  const notebook = workspace().notebooks[0];
+  const source = notebook.sections[0];
+  const root = Notes.createPage(notebook, source.id, { title: 'Research tree' }, { now: fixedNow, createId: ids() });
+  const child = Notes.createPage(notebook, source.id, { title: 'Source A', parentPageId: root.id }, { now: fixedNow, createId: ids() });
+  const grandchild = Notes.createPage(notebook, source.id, { title: 'Quote', parentPageId: child.id }, { now: fixedNow, createId: ids() });
+  const target = Notes.createSection(notebook, { title: 'Archive' }, { now: fixedNow, createId: ids() });
+  const destinationParent = Notes.createPage(notebook, target.id, { title: 'Collected research' }, { now: fixedNow, createId: ids() });
+
+  const result = Notes.movePage(notebook, root.id, target.id, destinationParent.id, 'owner-1', { now: fixedNow });
+  assert.deepEqual(result.movedPageIds, [root.id, child.id, grandchild.id]);
+  assert.equal(source.pages.some(page => page.id === root.id), false);
+  assert.equal(Notes.getPage(notebook, root.id).parentPageId, destinationParent.id);
+  assert.equal(Notes.getPage(notebook, child.id).parentPageId, root.id);
+  assert.equal(Notes.getPage(notebook, grandchild.id).parentPageId, child.id);
+  assert.equal(target.pages.every((page, index) => page.order === index), true);
+  assert.equal(source.pages.every((page, index) => page.order === index), true);
+});
+
+test('rejects moving a page beneath itself or one of its descendants', () => {
+  const notebook = workspace().notebooks[0];
+  const section = notebook.sections[0];
+  const root = Notes.createPage(notebook, section.id, { title: 'Root' }, { now: fixedNow, createId: ids() });
+  const child = Notes.createPage(notebook, section.id, { title: 'Child', parentPageId: root.id }, { now: fixedNow, createId: ids() });
+  assert.throws(() => Notes.movePage(notebook, root.id, section.id, child.id, 'owner-1'), /itself or one of its subpages/i);
+  assert.equal(Notes.getPage(notebook, root.id).parentPageId, null);
+  assert.equal(Notes.getPage(notebook, child.id).parentPageId, root.id);
+});
+
+test('refuses to move the only page tree out of a section', () => {
+  const notebook = workspace().notebooks[0];
+  const source = notebook.sections[0];
+  const root = source.pages[0];
+  Notes.createPage(notebook, source.id, { title: 'Child', parentPageId: root.id }, { now: fixedNow, createId: ids() });
+  const target = Notes.createSection(notebook, { title: 'Destination' }, { now: fixedNow, createId: ids() });
+  Notes.createPage(notebook, target.id, { title: 'Destination page' }, { now: fixedNow, createId: ids() });
+  assert.throws(() => Notes.movePage(notebook, root.id, target.id, null, 'owner-1'), /section must keep at least one page/i);
+  assert.equal(source.pages.length, 2);
+});
+
+test('checks access to every page being moved and to the destination parent', () => {
+  const notebook = workspace().notebooks[0];
+  const source = notebook.sections[0];
+  const root = Notes.createPage(notebook, source.id, { title: 'Movable' }, { now: fixedNow, createId: ids() });
+  const child = Notes.createPage(notebook, source.id, { title: 'Restricted child', parentPageId: root.id }, { now: fixedNow, createId: ids() });
+  const target = Notes.createSection(notebook, { title: 'Destination' }, { now: fixedNow, createId: ids() });
+  const parent = Notes.createPage(notebook, target.id, { title: 'Restricted parent' }, { now: fixedNow, createId: ids() });
+  Notes.setPermission(notebook, { principalId: 'editor-1', role: 'editor' }, 'owner-1');
+  Notes.setPermission(notebook, { principalId: 'editor-1', role: 'viewer', resourceType: 'page', resourceId: child.id }, 'owner-1');
+  Notes.setPermission(notebook, { principalId: 'editor-1', role: 'viewer', resourceType: 'page', resourceId: parent.id }, 'owner-1');
+  assert.throws(() => Notes.movePage(notebook, root.id, target.id, null, 'editor-1'), /every page in this page tree/i);
+  Notes.removePermission(notebook, { principalId: 'editor-1', resourceType: 'page', resourceId: child.id }, 'owner-1');
+  assert.throws(() => Notes.movePage(notebook, root.id, target.id, parent.id, 'editor-1'), /destination parent/i);
+  assert.throws(() => Notes.movePage(notebook, root.id, target.id, null, 'viewer-unknown'), /permission/i);
+});
+
 test('sets unique, bounded page tags and includes them in the saved page model', () => {
   const notebook = workspace().notebooks[0];
   const page = notebook.sections[0].pages[0];

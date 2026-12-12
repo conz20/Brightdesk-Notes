@@ -79,6 +79,20 @@ test('Notes exposes section rename and safe page deletion controls', () => {
   assert.match(app, /BrightdeskNotesService\.removePage/);
 });
 
+
+test('Notes can move a page with its nested subpages between sections', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const service = read('src/notes-service.js');
+  for (const id of ['notes-move-page-section', 'notes-move-page-parent', 'notes-move-page']) {
+    assert.match(html, new RegExp(`id="${id}"`), `missing page-move control: ${id}`);
+  }
+  assert.match(app, /function renderNotesMovePageParents\(/);
+  assert.match(app, /function moveNotesPage\(/);
+  assert.match(app, /BrightdeskNotesService\.movePage/);
+  assert.match(service, /function movePage\(/);
+});
+
 test('Notes supports page tags and includes them in local search', () => {
   const html = read('src/index.html');
   const app = read('src/app.js');

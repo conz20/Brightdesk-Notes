@@ -52,14 +52,13 @@ The current `main` branch baseline provides quick-note capture/editing, local sa
 **Implemented in the review branch, pending verification and review:**
 - Notebook, section-group, section and page navigation.
 - Create notebooks, section groups and sections, create pages and nested subpages, and move sections between groups.
+- Move a page and its complete nested subpage tree between sections, optionally placing it under a destination page; access, cycle, depth and empty-section checks apply.
 - Basic rich-text formatting commands, including bold, italic, underline, headings, lists, quotes, tables, links, undo and redo.
 - A per-page drawing surface that accepts mouse, touch and stylus pointer input and stores validated ink strokes, with undo-last-stroke and clear-ink actions.
 - Per-page local version history with up to 10 saved checkpoints and restore.
 - Per-page local file attachments with a 10 MB per-file limit, safe open/remove controls and attachment bytes included in Brightdesk project backups.
 - Search across notebook names, section names, page titles, page tags and page contents.
 - Internal page links and backlinks showing which other pages link to the current page.
-- Manual page version checkpoints with restore, keeping the last 10 saved versions locally.
-- Internal page links, plus backlinks showing which other pages link to the current page.
 - Add and edit page tags with duplicate and length limits.
 - Set and change Owner, Editor and Viewer permission rules at notebook, section and page levels, with restrictive inheritance.
 - Rename sections and safely delete pages (a page with child pages must be cleared of children first).

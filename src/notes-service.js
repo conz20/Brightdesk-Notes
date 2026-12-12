@@ -359,6 +359,103 @@ function createPage(notebook, sectionId, input = {}, options = {}) {
   return page;
 }
 
+
+function movePage(notebook, pageId, targetSectionId, targetParentPageId = null, actorId, options = {}) {
+  const location = findPageLocation(notebook, pageId);
+  if (!location) throw new Error('The page to move could not be found.');
+  const targetSection = findSection(notebook, targetSectionId);
+  if (!targetSection) throw new Error('The destination section could not be found.');
+  if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) throw new Error('You do not have permission to move this page.');
+  if (!can(notebook, actorId, 'edit', { type: 'section', id: targetSectionId })) throw new Error('You do not have permission to move pages into this section.');
+
+  const movedIds = new Set([pageId]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const candidate of location.section.pages) {
+      if (candidate.parentPageId && movedIds.has(candidate.parentPageId) && !movedIds.has(candidate.id)) {
+        movedIds.add(candidate.id);
+        changed = true;
+      }
+    }
+  }
+  const movedPages = location.section.pages.filter(candidate => movedIds.has(candidate.id));
+  for (const movedPage of movedPages) {
+    if (!can(notebook, actorId, 'edit', { type: 'page', id: movedPage.id })) {
+      throw new Error('You do not have permission to move every page in this page tree.');
+    }
+  }
+
+  let targetParent = null;
+  if (targetParentPageId !== null && targetParentPageId !== undefined && targetParentPageId !== '') {
+    const parentLocation = findPageLocation(notebook, targetParentPageId);
+    if (!parentLocation || parentLocation.section.id !== targetSectionId) {
+      throw new Error('The destination parent must belong to the destination section.');
+    }
+    if (movedIds.has(targetParentPageId)) {
+      throw new Error('A page cannot be moved underneath itself or one of its subpages.');
+    }
+    if (!can(notebook, actorId, 'edit', { type: 'page', id: targetParentPageId })) {
+      throw new Error('You do not have permission to place pages under the selected parent.');
+    }
+    targetParent = parentLocation.page;
+  }
+
+  if (location.section.pages.length === movedPages.length) {
+    throw new Error('Each section must keep at least one page. Create another page before moving this page tree.');
+  }
+
+  let parentDepth = 0;
+  const ancestorIds = new Set();
+  let ancestor = targetParent;
+  while (ancestor) {
+    if (ancestorIds.has(ancestor.id)) throw new Error('The destination page hierarchy already contains a cycle.');
+    ancestorIds.add(ancestor.id);
+    parentDepth++;
+    if (parentDepth > 32) throw new Error('The destination would exceed the 32-level page nesting limit.');
+    ancestor = ancestor.parentPageId ? findPageLocation(notebook, ancestor.parentPageId)?.page || null : null;
+  }
+
+  const childrenByParent = new Map();
+  for (const movedPage of movedPages) {
+    if (!movedPage.parentPageId || !movedIds.has(movedPage.parentPageId)) continue;
+    const siblings = childrenByParent.get(movedPage.parentPageId) || [];
+    siblings.push(movedPage.id);
+    childrenByParent.set(movedPage.parentPageId, siblings);
+  }
+  const measureDepth = (currentId, path = new Set()) => {
+    if (path.has(currentId)) throw new Error('The page tree contains a cycle and cannot be moved.');
+    const nextPath = new Set(path);
+    nextPath.add(currentId);
+    const children = childrenByParent.get(currentId) || [];
+    return 1 + children.reduce((maximum, childId) => Math.max(maximum, measureDepth(childId, nextPath)), 0);
+  };
+  if (parentDepth + measureDepth(pageId) > 32) {
+    throw new Error('The destination would exceed the 32-level page nesting limit.');
+  }
+
+  const sourceSection = location.section;
+  const timestamp = readOptions(options).now();
+  sourceSection.pages = sourceSection.pages.filter(candidate => !movedIds.has(candidate.id));
+  targetSection.pages = targetSection === sourceSection
+    ? sourceSection.pages.concat(movedPages)
+    : targetSection.pages.concat(movedPages);
+  location.page.parentPageId = targetParent ? targetParent.id : null;
+  targetSection.pages.forEach((candidate, index) => { candidate.order = index; });
+  sourceSection.pages.forEach((candidate, index) => { candidate.order = index; });
+  for (const movedPage of movedPages) movedPage.updatedAt = timestamp;
+  sourceSection.updatedAt = timestamp;
+  targetSection.updatedAt = timestamp;
+  notebook.updatedAt = timestamp;
+
+  return {
+    page: location.page,
+    sourceSection,
+    targetSection,
+    movedPageIds: movedPages.map(candidate => candidate.id)
+  };
+}
+
 function createPageVersion(notebook, pageId, actorId, options = {}) {
   if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
     throw new Error('You do not have permission to save a version of this page.');
@@ -677,6 +774,7 @@ const NotesServiceApi = {
   createSection,
   moveSectionToGroup,
   createPage,
+  movePage,
   createPageVersion,
   restorePageVersion,
   addInkStroke,

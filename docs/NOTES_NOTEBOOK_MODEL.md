@@ -49,6 +49,7 @@ The local service is `src/notes-service.js` and exposes:
 - `createSection`
 - `createPage`
 - `renameSection`
+- `movePage` (moves a page together with its nested subpages between sections, optionally reparenting it)
 - `removePage` (refuses to delete a page while child pages remain)
 - `getPage`
 - `getEffectiveRole`
@@ -60,7 +61,7 @@ The service is deliberately storage-agnostic: the caller persists the returned o
 
 ## Notes workspace features in the review branch
 
-The Notes UI now includes notebook-wide local search over notebook names, section names, page titles and page contents; selecting a result opens the matching notebook, section and page. The editor includes basic rich-text formatting (bold, italic, underline, headings, lists, quote, undo/redo) and 2×2 table insertion. Sections can be renamed. Pages can be deleted, but a parent page with children must not be deleted until those child pages are removed or moved.
+The Notes UI includes notebook-wide local search over notebook names, section names, page titles, tags and page contents; selecting a result opens the matching notebook, section and page. The editor includes basic rich-text formatting (bold, italic, underline, headings, lists, quote, undo/redo) and 2×2 table insertion. Sections can be renamed and organised into groups. Pages can be moved between sections together with their nested subpages, and can optionally be nested below a page in the destination section. Moving checks edit access across the entire page tree, prevents cycles and nesting deeper than 32 levels, and refuses to leave the source section empty. Pages can be deleted, but a parent page with children must not be deleted until those child pages are removed or moved.
 
 These controls are still under review and are not considered a released or verified feature until the repository's required checks complete.
 
@@ -74,11 +75,17 @@ The access panel can add, change and remove direct Editor/Viewer rules at notebo
 
 The Notes editor supports HTTPS, HTTP and mailto links. The page HTML allow-list accepts only those absolute link schemes, strips other anchor attributes, and converts unsafe or malformed anchors to plain text. Link activation is routed to a main-process IPC handler; the main process validates the destination again and only then calls Electron's external-link handler. Script, data, file and other URI schemes, credentials in URLs and links longer than 2048 characters are rejected.
 
-Internal page linking and backlinks remain future work.
+Internal page links and backlinks are implemented in the review branch; they remain local to the current notebook data and do not require a network service.
 
 ## Section groups
 
 Notebooks may contain named section groups in addition to the ordered section list. Sections use an optional `groupId`; a missing or null group means the section remains in All sections. A group cannot be referenced unless it exists in that notebook. The workspace supports creating groups, filtering the section list by group, adding a new section to the selected group, and moving a section between a group and All sections. Existing notebooks without a `sectionGroups` array remain valid and are treated as having no groups.
+
+## Moving pages between sections
+
+`movePage` moves the selected page and every nested descendant as one tree. It can place the moved root at the top level of another section or under an existing destination page. Descendant parent links, page content, tags, revisions, ink, permission metadata and attachment IDs are preserved. The operation requires edit permission for every page in the tree and the destination section (plus the destination parent when supplied). It rejects cross-section parent references, cycles, moves that would exceed 32 levels, and moves that would leave the source section empty. Both sections and the notebook receive updated timestamps and contiguous order values.
+
+The renderer provides destination-section and destination-parent selectors. Moving is local-only; attachment files remain in the existing Notes attachment store and are not copied or uploaded.
 
 ## Ink strokes
 
