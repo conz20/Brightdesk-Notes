@@ -207,3 +207,6 @@ The Electron main process validates the configured product ID against the shared
 
 
 **Offline equations:** Insert a mathematical expression into a Notes page with the Insert ribbon's **Insert equation** command. Type linear notation such as `E = mc^2`, `x_1` or `a^{n+1}`; use `^` for superscripts and `_` for subscripts, with braces to group a power or subscript. Equations are stored in the local page, rendered as safe text with superscript/subscript formatting, and exposed with an accessible mathematical label. This is a lightweight equation inserter, not a full visual formula editor or a symbolic calculator.
+
+
+**Native page printing:** The Notes Home ribbon includes **Print page**. It saves the current page before opening the operating-system print dialog. The print layout keeps the page title and note content while hiding notebook navigation, editing controls, reminders, version history, backlinks and attachment/access panels. The print command uses the normal desktop printing workflow; it does not add a PDF conversion service or require an online provider. Automated test execution and Windows/macOS/Linux printer acceptance remain pending.
