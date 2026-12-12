@@ -42,3 +42,29 @@ test('rejects pages whose notebook, section or parent does not exist', () => {
   const section = notes.createSection(workspace, book.id);
   assert.throws(() => notes.createPage(workspace, book.id, section.id, 'Child', 'missing'), /Parent page not found/);
 });
+
+test('builds nested page navigation to unlimited depth', () => {
+  const tree = notes.buildPageTree([
+    { id: 'root', parentId: null, title: 'Root' },
+    { id: 'child', parentId: 'root', title: 'Child' },
+    { id: 'grandchild', parentId: 'child', title: 'Grandchild' }
+  ]);
+  assert.equal(tree.length, 1);
+  assert.equal(tree[0].children[0].page.id, 'child');
+  assert.equal(tree[0].children[0].children[0].page.id, 'grandchild');
+});
+
+test('keeps orphaned pages visible as roots', () => {
+  const tree = notes.buildPageTree([{ id: 'orphan', parentId: 'missing', title: 'Orphan' }]);
+  assert.equal(tree.length, 1);
+  assert.equal(tree[0].page.id, 'orphan');
+});
+
+test('breaks cyclic page relationships rather than creating recursive navigation', () => {
+  const tree = notes.buildPageTree([
+    { id: 'a', parentId: 'b', title: 'A' },
+    { id: 'b', parentId: 'a', title: 'B' }
+  ]);
+  assert.equal(tree.length, 2);
+  assert.deepEqual(tree.map(node => node.children.length), [0, 0]);
+});
