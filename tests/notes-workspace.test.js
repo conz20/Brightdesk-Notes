@@ -320,3 +320,27 @@ test('restores a deleted section first and then merges the rest of its deleted n
   assert.deepEqual(recovered.sections.map(section => section.id).sort(), [removedSection.id, keptSection.id].sort());
   assert.equal(recovered.sections.flatMap(section => section.pages).length, 2);
 });
+
+test('reorders a section before a selected section in the same notebook', () => {
+  const workspace = notes.createWorkspace();
+  const book = notes.createNotebook(workspace, 'Work');
+  const first = notes.createSection(workspace, book.id, 'First');
+  const middle = notes.createSection(workspace, book.id, 'Middle');
+  const last = notes.createSection(workspace, book.id, 'Last');
+
+  notes.moveSection(workspace, book.id, last.id, book.id, middle.id);
+  assert.deepEqual(book.sections.map(section => section.id), [first.id, last.id, middle.id]);
+});
+
+test('moves a section between notebooks before a selected destination section', () => {
+  const workspace = notes.createWorkspace();
+  const sourceBook = notes.createNotebook(workspace, 'Source');
+  const targetBook = notes.createNotebook(workspace, 'Target');
+  const moving = notes.createSection(workspace, sourceBook.id, 'Moving');
+  const first = notes.createSection(workspace, targetBook.id, 'First');
+  const second = notes.createSection(workspace, targetBook.id, 'Second');
+
+  notes.moveSection(workspace, sourceBook.id, moving.id, targetBook.id, second.id);
+  assert.equal(sourceBook.sections.length, 0);
+  assert.deepEqual(targetBook.sections.map(section => section.id), [first.id, moving.id, second.id]);
+});
