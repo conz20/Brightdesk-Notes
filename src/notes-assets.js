@@ -178,8 +178,9 @@
     }
     return exported;
   }
-  async function importAll(entries) {
+  async function importAll(entries, options = {}) {
     if (!Array.isArray(entries)) throw new Error('The project attachment list is invalid.');
+    const replaceExisting = options.replace === true;
     if (entries.length > 1000) throw new Error('The project contains too many Notes attachments.');
     const records = [];
     let totalBytes = 0;
@@ -207,20 +208,25 @@
         size: bytes.length, createdAt: String(entry.createdAt || new Date().toISOString()), blob
       });
     }
-    if (!records.length) return 0;
+    if (!records.length && !replaceExisting) return 0;
     const db = await openDatabase();
     await new Promise((resolve, reject) => {
       const transaction = db.transaction(STORE_NAME, 'readwrite');
       const store = transaction.objectStore(STORE_NAME);
+      if (replaceExisting) store.clear();
       for (const record of records) store.put(record);
       transaction.oncomplete = resolve;
       transaction.onerror = () => reject(transaction.error || new Error('Could not restore Notes attachments from the project.'));
       transaction.onabort = () => reject(transaction.error || new Error('Restoring Notes attachments was cancelled.'));
     });
-    for (const record of records) {
-      const oldUrl = objectUrls.get(record.id);
-      if (oldUrl) root.URL.revokeObjectURL(oldUrl);
-      objectUrls.delete(record.id);
+    if (replaceExisting) {
+      revokeObjectUrls();
+    } else {
+      for (const record of records) {
+        const oldUrl = objectUrls.get(record.id);
+        if (oldUrl) root.URL.revokeObjectURL(oldUrl);
+        objectUrls.delete(record.id);
+      }
     }
     return records.length;
   }
