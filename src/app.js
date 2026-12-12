@@ -679,7 +679,7 @@ async function insertNotesAssetFile(page, file, imagesOnly, savedRange = null) {
   await notesAssets.hydrate(editor, page.id);
   setStatus(imagesOnly ? 'Image added to this page and saved on this device' : 'Attachment added to this page and saved on this device');
 }
-async async function importNotesPageFile() {
+async function importNotesPageFile() {
   const page = activeNotePage();
   if (!page) { setStatus('Open a Notes page before importing a file'); return; }
   const picker = document.createElement('input');
