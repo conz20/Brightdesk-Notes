@@ -656,3 +656,36 @@ test('viewers cannot change a page background', () => {
   assert.throws(() => Notes.setPageBackground(notebook, page.id, '#edf6ff', 'background-viewer'), /permission/i);
   assert.equal(page.backgroundColor, '#ffffff');
 });
+
+test('new pages default to plain paper and can select each supported dotted grid', () => {
+  const document = workspace();
+  const notebook = document.notebooks[0];
+  const page = notebook.sections[0].pages[0];
+
+  assert.equal(page.backgroundPattern, 'none');
+  for (const pattern of ['dots-small', 'dots-medium', 'dots-large', 'dots-triangle']) {
+    assert.equal(Notes.setPageBackgroundPattern(notebook, page.id, pattern, 'owner-1', { now: fixedNow }), pattern);
+    assert.equal(page.backgroundPattern, pattern);
+    assert.doesNotThrow(() => Notes.validateNotesDocument(document));
+  }
+});
+
+test('rejects unsupported page paper patterns in updates and imported notebooks', () => {
+  const document = workspace();
+  const notebook = document.notebooks[0];
+  const page = notebook.sections[0].pages[0];
+
+  assert.throws(() => Notes.setPageBackgroundPattern(notebook, page.id, 'url(https://example.com)', 'owner-1'), /supported page background pattern/i);
+  page.backgroundPattern = 'url(javascript:alert(1))';
+  assert.throws(() => Notes.validateNotesDocument(document), /unsupported page background pattern/i);
+});
+
+test('viewers cannot change a page paper pattern', () => {
+  const document = workspace();
+  const notebook = document.notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  Notes.setPermission(notebook, { principalId: 'pattern-viewer', role: 'viewer' }, 'owner-1');
+
+  assert.throws(() => Notes.setPageBackgroundPattern(notebook, page.id, 'dots-medium', 'pattern-viewer'), /permission/i);
+  assert.equal(page.backgroundPattern, 'none');
+});
