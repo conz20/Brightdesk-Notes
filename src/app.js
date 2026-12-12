@@ -492,6 +492,7 @@ function renderToolbar() {
       addButton(insert, 'Link to page', linkNotesPage);
       addButton(insert, 'Insert image', () => insertNoteAsset(true), 'Insert a PNG, JPEG, GIF or WebP image stored on this device');
       addButton(insert, 'Attach file', () => insertNoteAsset(false), 'Attach a file stored on this device (maximum 25 MB)');
+      addButton(insert, 'Draw', openNotesDrawingCanvas, 'Draw with a mouse, trackpad or pen and insert it as a local image');
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
       addButton(insert, label('divider'), () => insertNoteText('\n\n---\n\n'));
       addButton(insert, label('checklistItem'), () => insertNoteText('\n☐ '));
@@ -538,6 +539,35 @@ function applyEditorZoom() { editor.style.fontSize = `${14 * state.editorZoom / 
 function changeSheetZoom(delta) { state.sheetZoom = Math.max(70, Math.min(160, state.sheetZoom + delta)); applySheetZoom(); }
 function applySheetZoom() { sheetWrap.style.zoom = `${state.sheetZoom}%`; setStatus(`Sheet zoom ${state.sheetZoom}%`); }
 function insertNoteText(value) { const input = $('notes-editor'); input.focus(); document.execCommand('insertText', false, value); saveActiveNotePage(); }
+async function insertNotesAssetFile(page, file, imagesOnly, savedRange = null) {
+  const editor = $('notes-editor');
+  const asset = await notesAssets.addAttachment(page.id, file, { imagesOnly });
+  editor.focus();
+  const range = savedRange && editor.contains(savedRange.commonAncestorContainer)
+    ? savedRange : document.createRange();
+  if (!savedRange || !editor.contains(savedRange.commonAncestorContainer)) {
+    range.selectNodeContents(editor);
+    range.collapse(false);
+  }
+  const node = document.createElement(imagesOnly ? 'img' : 'a');
+  node.setAttribute('data-note-asset-id', asset.id);
+  if (imagesOnly) {
+    node.alt = asset.name;
+  } else {
+    node.setAttribute('data-note-asset-name', asset.name);
+    node.textContent = asset.name;
+  }
+  range.deleteContents();
+  range.insertNode(node);
+  range.setStartAfter(node);
+  range.collapse(true);
+  const currentSelection = window.getSelection();
+  currentSelection.removeAllRanges();
+  currentSelection.addRange(range);
+  saveActiveNotePage();
+  await notesAssets.hydrate(editor, page.id);
+  setStatus(imagesOnly ? 'Image added to this page and saved on this device' : 'Attachment added to this page and saved on this device');
+}
 async function insertNoteAsset(imagesOnly = false) {
   const editor = $('notes-editor');
   const page = activeNotePage();
@@ -554,32 +584,7 @@ async function insertNoteAsset(imagesOnly = false) {
     const file = picker.files && picker.files[0];
     if (!file) { picker.remove(); return; }
     try {
-      const asset = await notesAssets.addAttachment(page.id, file, { imagesOnly });
-      editor.focus();
-      const range = savedRange && editor.contains(savedRange.commonAncestorContainer)
-        ? savedRange : document.createRange();
-      if (!savedRange || !editor.contains(savedRange.commonAncestorContainer)) {
-        range.selectNodeContents(editor);
-        range.collapse(false);
-      }
-      const node = document.createElement(imagesOnly ? 'img' : 'a');
-      node.setAttribute('data-note-asset-id', asset.id);
-      if (imagesOnly) {
-        node.alt = asset.name;
-      } else {
-        node.setAttribute('data-note-asset-name', asset.name);
-        node.textContent = asset.name;
-      }
-      range.deleteContents();
-      range.insertNode(node);
-      range.setStartAfter(node);
-      range.collapse(true);
-      const currentSelection = window.getSelection();
-      currentSelection.removeAllRanges();
-      currentSelection.addRange(range);
-      saveActiveNotePage();
-      await notesAssets.hydrate(editor, page.id);
-      setStatus(imagesOnly ? 'Image added to this page and saved on this device' : 'Attachment added to this page and saved on this device');
+      await insertNotesAssetFile(page, file, imagesOnly, savedRange);
     } catch (error) {
       setStatus(error.message || 'Could not add this attachment');
     } finally {
@@ -588,6 +593,78 @@ async function insertNoteAsset(imagesOnly = false) {
   }, { once: true });
   picker.addEventListener('cancel', () => picker.remove(), { once: true });
   picker.click();
+}
+function openNotesDrawingCanvas() {
+  const editor = $('notes-editor');
+  const page = activeNotePage();
+  if (!page) { setStatus('Open a Notes page before drawing'); return; }
+  const selection = window.getSelection();
+  const savedRange = selection && selection.rangeCount && editor.contains(selection.anchorNode)
+    ? selection.getRangeAt(0).cloneRange() : null;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'notes-drawing-dialog';
+  const heading = document.createElement('h2'); heading.textContent = 'Draw on your page';
+  const hint = document.createElement('p'); hint.textContent = 'Use your mouse, trackpad or pen. Your drawing is saved as an image on this device.';
+  const tools = document.createElement('div'); tools.className = 'notes-drawing-tools';
+  const colourLabel = document.createElement('label'); colourLabel.textContent = 'Pen colour ';
+  const colour = document.createElement('input'); colour.type = 'color'; colour.value = '#202338'; colourLabel.append(colour);
+  const widthLabel = document.createElement('label'); widthLabel.textContent = 'Pen size ';
+  const width = document.createElement('input'); width.type = 'range'; width.min = '1'; width.max = '28'; width.value = '4'; widthLabel.append(width);
+  const clear = document.createElement('button'); clear.type = 'button'; clear.className = 'secondary'; clear.textContent = 'Clear';
+  tools.append(colourLabel, widthLabel, clear);
+  const canvas = document.createElement('canvas'); canvas.className = 'notes-drawing-canvas';
+  canvas.width = 1400; canvas.height = 760; canvas.setAttribute('aria-label', 'Drawing area');
+  const context = canvas.getContext('2d');
+  if (!context) { setStatus('Drawing is not available in this environment'); return; }
+  const paintBackground = () => { context.fillStyle = '#ffffff'; context.fillRect(0, 0, canvas.width, canvas.height); };
+  paintBackground();
+  let drawing = false;
+  let lastPoint = null;
+  const point = event => {
+    const rect = canvas.getBoundingClientRect();
+    return { x: (event.clientX - rect.left) * canvas.width / rect.width, y: (event.clientY - rect.top) * canvas.height / rect.height };
+  };
+  canvas.addEventListener('pointerdown', event => {
+    drawing = true; lastPoint = point(event);
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (!drawing || !lastPoint) return;
+    const next = point(event);
+    context.beginPath(); context.moveTo(lastPoint.x, lastPoint.y); context.lineTo(next.x, next.y);
+    context.strokeStyle = colour.value; context.lineCap = 'round'; context.lineJoin = 'round';
+    context.lineWidth = Number(width.value) * (event.pointerType === 'pen' && event.pressure > 0 ? Math.max(0.35, event.pressure) : 1);
+    context.stroke(); lastPoint = next;
+  });
+  const stopDrawing = () => { drawing = false; lastPoint = null; };
+  canvas.addEventListener('pointerup', stopDrawing);
+  canvas.addEventListener('pointercancel', stopDrawing);
+  canvas.addEventListener('lostpointercapture', stopDrawing);
+  clear.addEventListener('click', paintBackground);
+  const actions = document.createElement('div'); actions.className = 'notes-drawing-actions';
+  const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'secondary'; cancel.textContent = 'Cancel';
+  const save = document.createElement('button'); save.type = 'button'; save.className = 'primary'; save.textContent = 'Insert drawing';
+  actions.append(cancel, save);
+  dialog.append(heading, hint, tools, canvas, actions);
+  document.body.append(dialog);
+  const cleanup = () => dialog.remove();
+  cancel.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', cleanup, { once: true });
+  save.addEventListener('click', async () => {
+    save.disabled = true; save.textContent = 'Saving…';
+    try {
+      const blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('Could not create the drawing image.')), 'image/png'));
+      const file = new File([blob], 'Brightdesk-Notes-Drawing.png', { type: 'image/png' });
+      await insertNotesAssetFile(page, file, true, savedRange);
+      dialog.close();
+      setStatus('Drawing inserted and saved on this device');
+    } catch (error) {
+      save.disabled = false; save.textContent = 'Insert drawing';
+      setStatus(error.message || 'Could not save the drawing');
+    }
+  });
+  dialog.addEventListener('cancel', event => { event.preventDefault(); dialog.close(); });
+  dialog.showModal();
 }
 function addSlideWithContent(title, body) { activeDoc().slides.push({ title, body }); activeDoc().current = activeDoc().slides.length - 1; renderSlides(); renderToolbar(); persist(); }
 function setSlideTheme(theme) { state.slideTheme = theme; renderSlides(); setStatus(`${theme[0].toUpperCase()}${theme.slice(1)} theme selected`); }
