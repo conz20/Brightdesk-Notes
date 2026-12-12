@@ -51,6 +51,8 @@ const notesAssets = window.BrightdeskNotesAssets;
 if (!notesAssets) throw new Error('Brightdesk Notes attachment storage was not loaded.');
 const notesMath = window.BrightdeskNotesMath;
 if (!notesMath) throw new Error('Brightdesk Notes equation support was not loaded.');
+const notesDiagrams = window.BrightdeskNotesDiagrams;
+if (!notesDiagrams) throw new Error('Brightdesk Notes diagram support was not loaded.');
 function activeNotePage() { return notesWorkspace.getActivePage(activeDoc()); }
 function saveActiveNotePage() { const doc = activeDoc(), page = activeNotePage(); if (page) { page.title = $('doc-title').value || page.title; page.content = safeHtml($('notes-editor').innerHTML); page.tags = $('notes-tags').value.split(',').map(tag => tag.trim()).filter(Boolean).slice(0, 30); doc.title = page.title; doc.text = page.content; notesWorkspace.updatePage(doc.workspace, page.id, { content: page.content, tags: page.tags }); } persist(); }
 function renderNotesWorkspace() {
@@ -313,6 +315,82 @@ function insertNoteEquation() {
     setStatus(error.message || 'Could not insert this equation');
   }
 }
+function insertNoteDiagram() {
+  const editor = $('notes-editor'), page = activeNotePage();
+  if (!page) { setStatus('Open a Notes page before inserting a diagram'); return; }
+  const selection = window.getSelection();
+  const savedRange = selection && selection.rangeCount && editor.contains(selection.anchorNode)
+    ? selection.getRangeAt(0).cloneRange() : null;
+  const dialog = document.createElement('dialog'); dialog.className = 'notes-diagram-dialog';
+  const heading = document.createElement('h2'); heading.textContent = 'Create a flowchart';
+  const hint = document.createElement('p'); hint.textContent = 'Use the simple flowchart format shown below. Everything is rendered on this device.';
+  const source = document.createElement('textarea'); source.className = 'notes-diagram-source';
+  source.setAttribute('aria-label', 'Flowchart source'); source.spellcheck = false;
+  source.value = 'flowchart TD\nA[Start] --> B[Gather ideas]\nB --> C{Ready?}\nC -->|Yes| D[Done]\nC -->|No| E[Revise]\nE --> B';
+  const previewHeading = document.createElement('h3'); previewHeading.textContent = 'Preview';
+  const preview = document.createElement('div'); preview.className = 'notes-diagram-preview';
+  const previewImage = document.createElement('img'); previewImage.alt = 'Flowchart preview';
+  preview.append(previewImage);
+  const tools = document.createElement('div'); tools.className = 'notes-diagram-actions';
+  const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'secondary'; cancel.textContent = 'Cancel';
+  const draw = document.createElement('button'); draw.type = 'button'; draw.className = 'secondary'; draw.textContent = 'Preview diagram';
+  const insert = document.createElement('button'); insert.type = 'button'; insert.className = 'primary'; insert.textContent = 'Insert diagram'; insert.disabled = true;
+  tools.append(cancel, draw, insert);
+  dialog.append(heading, hint, source, previewHeading, preview, tools);
+  document.body.append(dialog);
+  let renderedSvg = '', previewUrl = '';
+  const setPreview = () => {
+    try {
+      renderedSvg = notesDiagrams.flowchartToSvg(source.value);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(new Blob([renderedSvg], { type: 'image/svg+xml;charset=utf-8' }));
+      previewImage.src = previewUrl; insert.disabled = false;
+      setStatus('Flowchart preview ready');
+    } catch (error) {
+      renderedSvg = ''; insert.disabled = true;
+      setStatus(error.message || 'Could not draw this flowchart');
+    }
+  };
+  draw.addEventListener('click', setPreview);
+  source.addEventListener('input', () => { insert.disabled = true; renderedSvg = ''; });
+  cancel.addEventListener('click', () => dialog.close());
+  const cleanup = () => { if (previewUrl) URL.revokeObjectURL(previewUrl); dialog.remove(); };
+  dialog.addEventListener('close', cleanup, { once: true });
+  dialog.addEventListener('cancel', event => { event.preventDefault(); dialog.close(); });
+  insert.addEventListener('click', async () => {
+    if (!renderedSvg) return;
+    insert.disabled = true; insert.textContent = 'Inserting…';
+    let svgUrl = '';
+    try {
+      svgUrl = URL.createObjectURL(new Blob([renderedSvg], { type: 'image/svg+xml;charset=utf-8' }));
+      const image = new Image();
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error('The diagram preview could not be converted to an image.'));
+        image.src = svgUrl;
+      });
+      const scale = Math.min(1, 4096 / image.naturalWidth, 4096 / image.naturalHeight);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Image conversion is not available in this environment.');
+      context.fillStyle = '#ffffff'; context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('Could not save the flowchart image.')), 'image/png'));
+      const file = new File([blob], 'Brightdesk-Notes-Flowchart.png', { type: 'image/png' });
+      await insertNotesAssetFile(page, file, true, savedRange);
+      dialog.close(); setStatus('Flowchart inserted and saved on this device');
+    } catch (error) {
+      insert.disabled = false; insert.textContent = 'Insert diagram';
+      setStatus(error.message || 'Could not insert this flowchart');
+    } finally {
+      if (svgUrl) URL.revokeObjectURL(svgUrl);
+    }
+  });
+  dialog.showModal();
+  setPreview();
+}
 function setStatus(message) { $('save-status').textContent = message; }
 function persist() {
   try { commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs); setStatus('Saved on this device'); }
@@ -507,6 +585,7 @@ function renderToolbar() {
       addButton(insert, 'Attach file', () => insertNoteAsset(false), 'Attach a file stored on this device (maximum 25 MB)');
       addButton(insert, 'Draw', openNotesDrawingCanvas, 'Draw with a mouse, trackpad or pen and insert it as a local image');
       addButton(insert, 'Equation', insertNoteEquation, 'Insert an offline MathML equation using a TeX subset');
+      addButton(insert, 'Diagram', insertNoteDiagram, 'Create an offline flowchart from simple text');
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
       addButton(insert, label('divider'), () => insertNoteText('\n\n---\n\n'));
       addButton(insert, label('checklistItem'), () => insertNoteText('\n☐ '));
