@@ -7,20 +7,32 @@
   const VERSION = 1;
   const makeId = () => `note-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
   const clean = value => String(value ?? '').trim().slice(0, 160);
+  function normalizePage(page = {}) {
+    return {
+      id: String(page.id || makeId()), parentId: page.parentId ? String(page.parentId) : null,
+      title: clean(page.title) || 'Untitled page', content: String(page.content || ''),
+      tags: Array.isArray(page.tags) ? [...new Set(page.tags.map(clean).filter(Boolean))].slice(0, 30) : [],
+      createdAt: page.createdAt || new Date().toISOString(), updatedAt: page.updatedAt || new Date().toISOString()
+    };
+  }
   function createWorkspace(existing = {}) {
     const source = existing && typeof existing === 'object' ? existing : {};
     return { version: VERSION, notebooks: (Array.isArray(source.notebooks) ? source.notebooks : []).map(book => ({
       id: String(book.id || makeId()), title: clean(book.title) || 'Untitled notebook',
       sections: (Array.isArray(book.sections) ? book.sections : []).map(section => ({
         id: String(section.id || makeId()), title: clean(section.title) || 'New section',
-        pages: (Array.isArray(section.pages) ? section.pages : []).map(page => ({
-          id: String(page.id || makeId()), parentId: page.parentId ? String(page.parentId) : null,
-          title: clean(page.title) || 'Untitled page', content: String(page.content || ''),
-          tags: Array.isArray(page.tags) ? [...new Set(page.tags.map(clean).filter(Boolean))].slice(0, 30) : [],
-          createdAt: page.createdAt || new Date().toISOString(), updatedAt: page.updatedAt || new Date().toISOString()
-        }))
+        pages: (Array.isArray(section.pages) ? section.pages : []).map(normalizePage)
       }))
-    })) };
+    })),
+      recycleBin: (Array.isArray(source.recycleBin) ? source.recycleBin : []).map(entry => ({
+        id: String(entry.id || makeId()),
+        notebookId: String(entry.notebookId || ''),
+        sectionId: String(entry.sectionId || ''),
+        rootPageId: String(entry.rootPageId || entry.pages?.[0]?.id || ''),
+        deletedAt: entry.deletedAt || new Date().toISOString(),
+        pages: (Array.isArray(entry.pages) ? entry.pages : []).map(normalizePage)
+      })).filter(entry => entry.pages.length > 0)
+    };
   }
   function createNotebook(workspace, title = 'New notebook') {
     const book = { id: makeId(), title: clean(title) || 'New notebook', sections: [] };
@@ -82,6 +94,59 @@
     found.page.updatedAt = new Date().toISOString();
     return found.page;
   }
+  function deletePage(workspace, pageId) {
+    const found = findPage(workspace, pageId);
+    if (!found) throw new Error('Page not found.');
+    const removedIds = new Set([pageId]);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const page of found.section.pages) {
+        if (page.parentId && removedIds.has(page.parentId) && !removedIds.has(page.id)) {
+          removedIds.add(page.id); changed = true;
+        }
+      }
+    }
+    const removed = found.section.pages.filter(page => removedIds.has(page.id)).map(page => ({ ...page, tags: [...(page.tags || [])] }));
+    found.section.pages = found.section.pages.filter(page => !removedIds.has(page.id));
+    if (!Array.isArray(workspace.recycleBin)) workspace.recycleBin = [];
+    const entry = {
+      id: makeId(), notebookId: found.book.id, sectionId: found.section.id,
+      rootPageId: found.page.id, deletedAt: new Date().toISOString(), pages: removed
+    };
+    workspace.recycleBin.unshift(entry);
+    return entry;
+  }
+  function restoreDeletedPage(workspace, entryId) {
+    const index = (workspace.recycleBin || []).findIndex(entry => entry.id === entryId);
+    if (index < 0) throw new Error('Deleted page not found.');
+    const entry = workspace.recycleBin[index];
+    const book = workspace.notebooks.find(item => item.id === entry.notebookId) || workspace.notebooks[0] || createNotebook(workspace, 'Recovered notes');
+    const section = book.sections.find(item => item.id === entry.sectionId) || book.sections[0] || createSection(workspace, book.id, 'Recovered pages');
+    const existingIds = new Set(section.pages.map(page => page.id));
+    const restoredIds = new Set(entry.pages.map(page => page.id));
+    if (entry.pages.some(page => existingIds.has(page.id))) throw new Error('A page with this saved identity already exists.');
+    const pages = entry.pages.map(page => ({
+      ...page, tags: [...(page.tags || [])],
+      parentId: page.id === entry.rootPageId && page.parentId && !existingIds.has(page.parentId) && !restoredIds.has(page.parentId)
+        ? null : page.parentId
+    }));
+    section.pages.push(...pages);
+    workspace.recycleBin.splice(index, 1);
+    return pages.find(page => page.id === entry.rootPageId) || pages[0] || null;
+  }
+  function permanentlyDeletePage(workspace, entryId) {
+    if (!Array.isArray(workspace.recycleBin)) workspace.recycleBin = [];
+    const index = workspace.recycleBin.findIndex(entry => entry.id === entryId);
+    if (index < 0) return false;
+    workspace.recycleBin.splice(index, 1);
+    return true;
+  }
+  function emptyRecycleBin(workspace) {
+    const count = Array.isArray(workspace.recycleBin) ? workspace.recycleBin.length : 0;
+    workspace.recycleBin = [];
+    return count;
+  }
   function searchPages(workspace, query) {
     const term = String(query || '').trim().toLocaleLowerCase();
     if (!term) return [];
@@ -110,5 +175,5 @@
     }
     return roots;
   }
-  return { VERSION, createWorkspace, createNotebook, createSection, createPage, ensureWorkspace, getActivePage, findPage, updatePage, searchPages, buildPageTree };
+  return { VERSION, createWorkspace, createNotebook, createSection, createPage, ensureWorkspace, getActivePage, findPage, updatePage, deletePage, restoreDeletedPage, permanentlyDeletePage, emptyRecycleBin, searchPages, buildPageTree };
 });
