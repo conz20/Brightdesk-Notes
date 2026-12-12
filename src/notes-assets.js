@@ -151,14 +151,21 @@
       request.onsuccess = () => resolve(request.result || []);
       request.onerror = () => reject(request.error || new Error('Could not read Notes attachments for project export.'));
     });
-    const totalBytes = records.reduce((sum, record) => sum + Number(record.size || 0), 0);
+    const totalBytes = records.reduce((sum, record) => {
+      if (!record.blob || typeof record.blob.arrayBuffer !== 'function' || !Number.isFinite(record.blob.size)) {
+        throw new Error('A locally stored Notes attachment could not be read. Resolve it before saving the project.');
+      }
+      return sum + Number(record.blob.size);
+    }, 0);
     if (totalBytes > MAX_PROJECT_ASSET_BYTES) {
       throw new Error('Notes attachments exceed the 25 MB project-file limit. Remove some attachments before saving the project.');
     }
     const exported = [];
     for (const record of records) {
-      if (!record.blob || typeof record.blob.arrayBuffer !== 'function') continue;
       const bytes = new Uint8Array(await record.blob.arrayBuffer());
+      if (bytes.length !== record.blob.size || bytes.length !== record.size) {
+        throw new Error('A locally stored Notes attachment has inconsistent file data. Resolve it before saving the project.');
+      }
       exported.push({
         id: record.id, pageId: record.pageId, name: record.name,
         type: record.type, size: bytes.length,
@@ -206,6 +213,11 @@
       transaction.onerror = () => reject(transaction.error || new Error('Could not restore Notes attachments from the project.'));
       transaction.onabort = () => reject(transaction.error || new Error('Restoring Notes attachments was cancelled.'));
     });
+    for (const record of records) {
+      const oldUrl = objectUrls.get(record.id);
+      if (oldUrl) root.URL.revokeObjectURL(oldUrl);
+      objectUrls.delete(record.id);
+    }
     return records.length;
   }
 
