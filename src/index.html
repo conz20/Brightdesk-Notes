@@ -8,12 +8,16 @@
   <title>Brightdesk Notes</title>
   <link rel="icon" type="image/svg+xml" href="branding/mark.svg">
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="vendor/brightdesk-design-system/tokens.css" />
   <link rel="stylesheet" href="design-system.css" />
+  <link rel="stylesheet" href="vendor/brightdesk-design-system/product-window.css" />
+  <link rel="stylesheet" href="notes-product-window.css" />
   <link rel="stylesheet" href="motion.css" />
 </head>
 <body>
-  <aside class="sidebar">
+  <aside class="sidebar" id="product-navigation">
     <div class="brand"><img class="brand-mark-image" src="branding/mark.svg" alt="" aria-hidden="true"><div><b>brightdesk</b><small data-i18n="sidebar.workspace">YOUR WORKSPACE</small></div></div>
+    <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-controls="product-navigation" aria-expanded="true" aria-label="Collapse product navigation" title="Collapse product navigation" hidden><span data-sidebar-toggle-icon aria-hidden="true">‹</span></button>
     <div class="section-label" data-i18n="sidebar.yourApps">YOUR PRODUCTS</div>
     <button class="nav active" data-app="notes"><img class="app-icon-image" src="branding/icons/notes.svg" alt="" aria-hidden="true"><span><b>Brightdesk Notes</b><small>Notes and notebooks</small></span></button>
     <div id="dynamic-app-nav" hidden></div>
