@@ -276,6 +276,25 @@
     return deleted;
   }
 
+  async function pruneUnreferenced(referencedAssetIds) {
+    if (!Array.isArray(referencedAssetIds) && !(referencedAssetIds instanceof Set)) {
+      throw new Error('A list of attachment references is required for cleanup.');
+    }
+    const keep = new Set([...referencedAssetIds].filter(id => typeof id === 'string'));
+    const db = await openDatabase();
+    const records = await new Promise((resolve, reject) => {
+      const transaction = db.transaction(STORE_NAME, 'readonly');
+      const request = transaction.objectStore(STORE_NAME).getAll();
+      request.onsuccess = () => resolve(request.result || []);
+      request.onerror = () => reject(request.error || new Error('Could not inspect local Notes attachments.'));
+    });
+    let deleted = 0;
+    for (const record of records) {
+      if (!keep.has(record.id) && await deleteAttachment(record.id)) deleted += 1;
+    }
+    return deleted;
+  }
+
   async function deleteAttachment(id, pageId) {
     const record = await getAttachment(id);
     if (!record || (pageId && record.pageId !== pageId)) return false;
@@ -297,6 +316,6 @@
     MAX_ATTACHMENT_BYTES, MAX_IMAGE_BYTES, MAX_PROJECT_ASSET_BYTES, detectImageMime, cleanAttachmentName,
     validateAttachmentFile, addAttachment, getAttachment, listPageAttachments,
     getObjectUrl, hydrate, revokeObjectUrls, deleteAttachment, deletePageAttachments,
-    exportAll, importAll
+    exportAll, importAll, pruneUnreferenced
   };
 });
