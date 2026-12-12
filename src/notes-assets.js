@@ -126,9 +126,9 @@
 
   async function getObjectUrl(id, pageId) {
     const key = String(id || '');
-    if (objectUrls.has(key)) return objectUrls.get(key);
     const record = await getAttachment(key);
     if (!record || (pageId && record.pageId !== pageId) || !record.blob) return null;
+    if (objectUrls.has(key)) return objectUrls.get(key);
     const url = root.URL.createObjectURL(record.blob);
     objectUrls.set(key, url);
     return url;
