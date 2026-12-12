@@ -36,7 +36,7 @@ const state = {
   installedApps: [], setupComplete: false, firstRunSelection: new Set(installableCatalog.map(item => item.id)),
   slideTheme: 'lavender', focusMode: false, editorZoom: 100, sheetZoom: 100,
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
-  displayLanguage: 'en-AU', proofingLanguage: 'en-AU', notesAccessOpen: false, notesInkOpen: false, notesActiveInkStroke: null, notesSectionGroupId: null, notesSearchQuery: '',
+  displayLanguage: 'en-AU', proofingLanguage: 'en-AU', notesAccessOpen: false, notesInkOpen: false, notesInkEraserMode: false, notesActiveInkStroke: null, notesSectionGroupId: null, notesSearchQuery: '',
   installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || ''
 };
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
@@ -438,6 +438,9 @@ function renderNotesInk() {
   if (!canvas || !hint) return;
   canvas.hidden = !state.notesInkOpen;
   hint.hidden = !state.notesInkOpen;
+  canvas.classList.toggle('is-erasing', Boolean(state.notesInkEraserMode));
+  canvas.setAttribute('aria-label', t(state.notesInkEraserMode ? 'notes.eraserCanvasLabel' : 'notes.drawingCanvasLabel'));
+  hint.textContent = t(state.notesInkEraserMode ? 'notes.eraserHint' : 'notes.drawHint');
   if (!state.notesInkOpen || !page) return;
   const width = Math.max(320, canvas.clientWidth || 320), height = Math.max(160, canvas.clientHeight || 180);
   const ratio = Math.max(1, window.devicePixelRatio || 1);
@@ -454,11 +457,46 @@ function inkPointFromEvent(event, canvas) {
   const y = Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height));
   return [x,y];
 }
+function distanceToInkSegment(point, start, end, width, height) {
+  const px = point[0] * width, py = point[1] * height;
+  const ax = start[0] * width, ay = start[1] * height;
+  const bx = end[0] * width, by = end[1] * height;
+  const dx = bx - ax, dy = by - ay, lengthSquared = dx * dx + dy * dy;
+  const projection = lengthSquared ? Math.min(1, Math.max(0, ((px - ax) * dx + (py - ay) * dy) / lengthSquared)) : 0;
+  return Math.hypot(px - (ax + projection * dx), py - (ay + projection * dy));
+}
+function eraseNotesInkAt(event) {
+  const notebook = activeNotesNotebook(), page = activeNotesPage(), canvas = $('notes-ink-canvas');
+  if (!notebook || !page || !canvas) return false;
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return false;
+  const point = inkPointFromEvent(event, canvas), strokes = page.inkStrokes || [];
+  for (let index = strokes.length - 1; index >= 0; index -= 1) {
+    const stroke = strokes[index];
+    if (!Array.isArray(stroke.points) || stroke.points.length < 2) continue;
+    const threshold = 14 + (Number(stroke.width) || 2) / 2;
+    let nearest = Infinity;
+    for (let pointIndex = 1; pointIndex < stroke.points.length; pointIndex += 1) {
+      nearest = Math.min(nearest, distanceToInkSegment(point, stroke.points[pointIndex - 1], stroke.points[pointIndex], rect.width, rect.height));
+      if (nearest <= threshold) break;
+    }
+    if (nearest <= threshold) {
+      try {
+        const removed = window.BrightdeskNotesService.removeInkStrokeAt(notebook, page.id, index, 'local-owner');
+        if (removed) { persist(); setStatus(t('notes.strokeErased')); renderNotesInk(); }
+        return Boolean(removed);
+      } catch (error) { setStatus(error.message); return false; }
+    }
+  }
+  setStatus(t('notes.noStrokeToErase'));
+  return false;
+}
 function startNotesInk(event) {
   if (!state.notesInkOpen || event.button !== 0) return;
   const page = activeNotesPage(); if (!page) return;
   event.preventDefault();
   const canvas = $('notes-ink-canvas');
+  if (state.notesInkEraserMode) { eraseNotesInkAt(event); return; }
   canvas.setPointerCapture?.(event.pointerId);
   state.notesActiveInkStroke = { notebookId: activeNotesNotebook().id, pageId: page.id, color: '#287fa5', width: 2, points: [inkPointFromEvent(event,canvas)] };
   const rect = canvas.getBoundingClientRect(), point = state.notesActiveInkStroke.points[0], context = canvas.getContext('2d');
@@ -981,7 +1019,17 @@ function renderToolbar() {
     } else if (tab === 'insert') {
       const insert = group('tools');
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
-      addButton(insert, state.notesInkOpen ? 'Close drawing' : 'Draw', () => { state.notesInkOpen = !state.notesInkOpen; renderNotesInk(); });
+      addButton(insert, state.notesInkOpen ? 'Close drawing' : 'Draw', () => { state.notesInkOpen = !state.notesInkOpen; if (!state.notesInkOpen) state.notesInkEraserMode = false; renderNotesInk(); });
+      const eraserButton = addButton(insert, t('notes.eraser'), () => {
+        state.notesInkOpen = true;
+        state.notesInkEraserMode = !state.notesInkEraserMode;
+        eraserButton.textContent = t(state.notesInkEraserMode ? 'notes.eraserActive' : 'notes.eraser');
+        eraserButton.setAttribute('aria-pressed', String(state.notesInkEraserMode));
+        renderNotesInk();
+      });
+      eraserButton.type = 'button';
+      eraserButton.setAttribute('aria-pressed', String(state.notesInkEraserMode));
+      eraserButton.title = t('notes.eraser');
       addButton(insert, 'Undo ink', () => {
         const notebook = activeNotesNotebook(), page = activeNotesPage();
         if (!notebook || !page) return;
