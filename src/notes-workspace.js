@@ -93,17 +93,23 @@
   function updatePage(workspace, pageId, changes = {}) {
     const found = findPage(workspace, pageId);
     if (!found) throw new Error('Page not found.');
-    const nextTitle = Object.hasOwn(changes, 'title') ? clean(changes.title) || 'Untitled page' : found.page.title;
-    const nextContent = Object.hasOwn(changes, 'content') ? String(changes.content ?? '') : found.page.content;
-    const nextTags = Object.hasOwn(changes, 'tags') ? (Array.isArray(changes.tags) ? [...new Set(changes.tags.map(clean).filter(Boolean))].slice(0, 30) : []) : found.page.tags;
-    if (nextTitle !== found.page.title || nextContent !== found.page.content || JSON.stringify(nextTags) !== JSON.stringify(found.page.tags)) {
-      if (!Array.isArray(found.page.history)) found.page.history = [];
-      found.page.history.unshift({ id: makeId(), title: found.page.title, content: found.page.content, tags: [...found.page.tags], savedAt: new Date().toISOString() });
-      found.page.history = found.page.history.slice(0, 50);
-      found.page.title = nextTitle; found.page.content = nextContent; found.page.tags = nextTags;
-      found.page.updatedAt = new Date().toISOString();
-    }
+    if (Object.hasOwn(changes, 'title')) found.page.title = clean(changes.title) || 'Untitled page';
+    if (Object.hasOwn(changes, 'content')) found.page.content = String(changes.content ?? '');
+    if (Object.hasOwn(changes, 'tags')) found.page.tags = Array.isArray(changes.tags) ? [...new Set(changes.tags.map(clean).filter(Boolean))].slice(0, 30) : [];
+    found.page.updatedAt = new Date().toISOString();
     return found.page;
+  }
+  function savePageVersion(workspace, pageId) {
+    const found = findPage(workspace, pageId);
+    if (!found) throw new Error('Page not found.');
+    if (!Array.isArray(found.page.history)) found.page.history = [];
+    const current = { title: found.page.title, content: found.page.content, tags: [...found.page.tags] };
+    const previous = found.page.history[0];
+    if (previous && previous.title === current.title && previous.content === current.content && JSON.stringify(previous.tags || []) === JSON.stringify(current.tags)) return previous;
+    const version = { id: makeId(), ...current, savedAt: new Date().toISOString() };
+    found.page.history.unshift(version);
+    found.page.history = found.page.history.slice(0, 50);
+    return version;
   }
   function listPageVersions(workspace, pageId) {
     const found = findPage(workspace, pageId);
@@ -117,6 +123,7 @@
     const version = (found.page.history || []).find(item => item.id === versionId);
     if (!version) throw new Error('Page version not found.');
     const snapshot = { title: version.title, content: version.content, tags: [...(version.tags || [])] };
+    savePageVersion(workspace, pageId);
     updatePage(workspace, pageId, snapshot);
     return found.page;
   }
@@ -201,5 +208,5 @@
     }
     return roots;
   }
-  return { VERSION, createWorkspace, createNotebook, createSection, createPage, ensureWorkspace, getActivePage, findPage, updatePage, listPageVersions, restorePageVersion, deletePage, restoreDeletedPage, permanentlyDeletePage, emptyRecycleBin, searchPages, buildPageTree };
+  return { VERSION, createWorkspace, createNotebook, createSection, createPage, ensureWorkspace, getActivePage, findPage, updatePage, savePageVersion, listPageVersions, restorePageVersion, deletePage, restoreDeletedPage, permanentlyDeletePage, emptyRecycleBin, searchPages, buildPageTree };
 });
