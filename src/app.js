@@ -534,8 +534,18 @@ function finishNotesInk() {
 let notesSearchRequestId = 0;
 let notesSearchTimer = null;
 const MAX_SEARCH_ATTACHMENT_COUNT = 1000;
+const MAX_SEARCH_ATTACHMENT_CANDIDATES = 5000;
 const MAX_SEARCH_ATTACHMENT_BYTES = 20 * 1024 * 1024;
 const MAX_SEARCHABLE_ATTACHMENT_BYTES = 1024 * 1024;
+
+function createNotesSearchSnippet(value, needle) {
+  const text = String(value || '').replace(/\\s+/g, ' ').trim();
+  const index = text.toLocaleLowerCase().indexOf(needle);
+  if (index < 0) return '';
+  const start = Math.max(0, index - 48);
+  const end = Math.min(text.length, index + needle.length + 72);
+  return `${start > 0 ? '…' : ''}${text.slice(start, end)}${end < text.length ? '…' : ''}`;
+}
 
 function renderNotesSearchResults(query) {
   const requestId = ++notesSearchRequestId;
@@ -572,7 +582,7 @@ async function performNotesSearch(needle, requestId) {
   const addResult = (notebook, section, page, attachmentName = null) => {
     let result = resultsByPage.get(page.id);
     if (!result) {
-      result = { notebook, section, page, attachmentNames: [] };
+      result = { notebook, section, page, attachmentNames: [], attachmentMatches: [], pageSnippet: '' };
       resultsByPage.set(page.id, result);
     }
     if (attachmentName && !result.attachmentNames.includes(attachmentName)) {
@@ -587,12 +597,18 @@ async function performNotesSearch(needle, requestId) {
         const haystack = `${notebook.title} ${section.title} ${page.title} ${(page.tags || []).join(' ')} ${plainContent}`.toLocaleLowerCase();
         if (haystack.includes(needle)) {
           addResult(notebook, section, page);
+          const snippet = createNotesSearchSnippet(plainContent, needle);
+          if (snippet) resultsByPage.get(page.id).pageSnippet = snippet;
           return;
         }
         (page.attachments || []).forEach(attachment => {
           if (!/\.(?:txt|md|csv|json)$/i.test(String(attachment.fileName || ''))) return;
           if (!Number.isSafeInteger(attachment.sizeBytes) || attachment.sizeBytes < 0 ||
               attachment.sizeBytes > MAX_SEARCHABLE_ATTACHMENT_BYTES) {
+            notSearchedAttachments += 1;
+            return;
+          }
+          if (attachmentCandidates.length >= MAX_SEARCH_ATTACHMENT_CANDIDATES) {
             notSearchedAttachments += 1;
             return;
           }
@@ -633,9 +649,12 @@ async function performNotesSearch(needle, requestId) {
         unreadableAttachments += 1;
         return;
       }
-      if (outcome.text.toLocaleLowerCase().includes(needle)) {
-        addResult(outcome.candidate.notebook, outcome.candidate.section, outcome.candidate.page,
+      const matchIndex = outcome.text.toLocaleLowerCase().indexOf(needle);
+      if (matchIndex >= 0) {
+        const result = addResult(outcome.candidate.notebook, outcome.candidate.section, outcome.candidate.page,
           outcome.candidate.attachment.fileName);
+        const snippet = createNotesSearchSnippet(outcome.text, needle);
+        result.attachmentMatches.push({ fileName: outcome.candidate.attachment.fileName, snippet });
       }
     });
   }
@@ -656,7 +675,14 @@ async function performNotesSearch(needle, requestId) {
     button.textContent = result.attachmentNames.length
       ? `${location} · Attachment: ${result.attachmentNames.join(', ')}`
       : location;
-    button.title = button.textContent;
+    const snippetParts = [
+      result.pageSnippet ? `Page: ${result.pageSnippet}` : '',
+      ...result.attachmentMatches.map(match => `${match.fileName}: ${match.snippet}`)
+    ].filter(Boolean);
+    if (snippetParts.length) {
+      button.title = `${button.textContent}\\n${snippetParts.join('\\n')}`;
+      button.setAttribute('aria-label', `${button.textContent}. ${snippetParts.join('. ')}`);
+    } else button.title = button.textContent;
     button.addEventListener('click', () => {
       const currentWorkspace = getNotesWorkspace();
       currentWorkspace.activeNotebookId = result.notebook.id;
@@ -667,6 +693,12 @@ async function performNotesSearch(needle, requestId) {
       renderNotesWorkspace();
     });
     host.append(button);
+    if (snippetParts.length) {
+      const snippet = document.createElement('small');
+      snippet.className = 'notes-search-summary';
+      snippet.textContent = snippetParts.join(' · ');
+      host.append(snippet);
+    }
   });
   if (results.length > 100) {
     const note = document.createElement('small');
@@ -677,7 +709,7 @@ async function performNotesSearch(needle, requestId) {
   if (notSearchedAttachments) {
     const note = document.createElement('small');
     note.className = 'notes-search-summary';
-    note.textContent = `${notSearchedAttachments} text attachment(s) were not checked because they exceed the per-file or search-size limit.`;
+    note.textContent = `${notSearchedAttachments} text attachment(s) were not checked because they exceed the per-file, item-count or overall search-size limit.`;
     host.append(note);
   }
   if (unreadableAttachments) {
