@@ -815,6 +815,9 @@ test('Notes supports a safe, accessible movable and resizable page canvas', () =
   assert.match(app, /data-notes-canvas-block/);
   assert.match(app, /setPointerCapture/);
   assert.match(app, /aria-keyshortcuts/);
+  assert.match(app, /editor\.contentEditable = blocks\.length \? 'false' : 'true'/);
+  assert.match(app, /state\.notesCanvasCaretRange = range\.cloneRange\(\)/);
+  assert.match(app, /focusNotesCanvasSelection\(editor\)/);
   assert.match(app, /notes\.addContainer/);
   assert.match(app, /notes\.returnToText/);
   assert.match(canvas, /MAX_CANVAS_BLOCKS = 100/);
