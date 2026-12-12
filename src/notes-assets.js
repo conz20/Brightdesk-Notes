@@ -43,14 +43,18 @@
     if (size <= 0) throw new Error('The selected file is empty.');
     if (size > limit) throw new Error(`Files must be no larger than ${Math.round(limit / 1024 / 1024)} MB.`);
     let type = String(file.type || '').split(';')[0].trim().toLowerCase() || 'application/octet-stream';
-    if (imagesOnly) {
+    if (imagesOnly || type.startsWith('image/')) {
       const bytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
       const detected = detectImageMime(bytes);
-      if (!detected) throw new Error('Use a PNG, JPEG, GIF or WebP image. SVG and other image formats are not accepted.');
-      if (type !== 'application/octet-stream' && type !== detected) {
+      if (imagesOnly && !detected) throw new Error('Use a PNG, JPEG, GIF or WebP image. SVG and other image formats are not accepted.');
+      if (type.startsWith('image/') && !detected) {
+        if (imagesOnly) throw new Error('Use a PNG, JPEG, GIF or WebP image. SVG and other image formats are not accepted.');
+        type = 'application/octet-stream';
+      } else if (detected && type !== 'application/octet-stream' && type !== detected) {
         throw new Error('The image file type does not match its contents.');
+      } else if (imagesOnly || detected) {
+        type = detected;
       }
-      type = detected;
     }
     return { name: cleanAttachmentName(file.name), type, size };
   }
@@ -186,7 +190,7 @@
           typeof entry.pageId !== 'string' || !entry.pageId.trim() || entry.pageId.length > 180 ||
           !Number.isInteger(entry.size) || entry.size < 1 || entry.size > MAX_ATTACHMENT_BYTES ||
           typeof entry.name !== 'string' || !entry.name.trim() || entry.name.length > 180 ||
-          typeof entry.type !== 'string' || entry.type.length > 128) {
+          typeof entry.type !== 'string' || entry.type.length > 128 || !/^[a-z0-9_.+-]+\/[a-z0-9_.+-]+$/i.test(entry.type)) {
         throw new Error('The project contains invalid Notes attachment metadata.');
       }
       if (ids.has(entry.id)) throw new Error('The project contains duplicate Notes attachment IDs.');
