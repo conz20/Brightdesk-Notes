@@ -189,6 +189,10 @@
     "notes.noStrokeToErase": "No drawing stroke was found there.",
     "notes.penColour": "Pen colour",
     "notes.penThickness": "Pen thickness",
-    "notes.penThicknessValue": "{value} px"
+    "notes.penThicknessValue": "{value} px",
+    "notes.fontSize": "Text size",
+    "notes.textColour": "Text colour",
+    "notes.highlightColour": "Highlight colour",
+    "notes.formatSelectionRequired": "Select some text in your note first."
   }
 }
