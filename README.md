@@ -69,6 +69,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Attach other files to a page as downloadable attachments, up to 25 MB per file.
 - Keep attachment data separately in local IndexedDB rather than embedding large binary files in page HTML.
 - Include local Notes attachments in `.bdesk` project backups and restore them when the project is opened; project backups allow up to 25 MB of attachment data.
+- Remove unreferenced local attachment files before a project backup, while keeping files referenced by live pages, saved page versions and Recently deleted pages.
 - Save up to 50 named page versions and restore an earlier version from local history.
 - Save page content and tags automatically on this device.
 - Export the selected page as Markdown or plain text.
