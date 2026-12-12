@@ -511,7 +511,8 @@ function safeHtml(html) {
           const isTaskMarker = tagName === 'INPUT' && attr.name === 'data-note-task' && attr.value === 'true';
           const isTaskChecked = tagName === 'INPUT' && attr.name === 'checked';
           const isTaskLabel = tagName === 'INPUT' && attr.name === 'aria-label' && attr.value.length <= 120;
-          if (!isSpan && !isNotesPageLink && !isExternalLink && !isAssetId && !isAssetName && !isImageAlt && !isTaskType && !isTaskMarker && !isTaskChecked && !isTaskLabel) child.removeAttribute(attr.name);
+          const isTaskEditable = tagName === 'INPUT' && attr.name === 'contenteditable' && attr.value === 'false';
+          if (!isSpan && !isNotesPageLink && !isExternalLink && !isAssetId && !isAssetName && !isImageAlt && !isTaskType && !isTaskMarker && !isTaskChecked && !isTaskLabel && !isTaskEditable) child.removeAttribute(attr.name);
         });
         walk(child);
       } else if (child.nodeType !== Node.TEXT_NODE) child.remove();
@@ -643,7 +644,7 @@ function renderToolbar() {
       addButton(note, 'Undo', () => formatNote('undo')); addButton(note, 'Redo', () => formatNote('redo'));
       const files = group('note'); addButton(files, label('exportNote'), exportCurrent);
       addButton(files, 'Delete page', () => { const page = activeNotePage(); if (page) deleteNotesPage(page.id); });
-      addButton(files, 'Add checklist', () => insertNoteHtml('<p><input type="checkbox" data-note-task="true" aria-label="Mark task complete"> New task</p>'));
+      addButton(files, 'Add checklist', () => insertNoteHtml('<p><input type="checkbox" data-note-task="true" contenteditable="false" aria-label="Mark task complete"> New task</p>'));
       addButton(files, 'Insert table', () => insertNoteHtml('<table><tbody><tr><td> </td><td> </td></tr><tr><td> </td><td> </td></tr></tbody></table><p></p>'));
       addButton(files, label('clearNote'), () => { if (confirm('Clear this page?')) { $('notes-editor').replaceChildren(); saveActiveNotePage(); } });
     } else if (tab === 'insert') {
@@ -657,7 +658,7 @@ function renderToolbar() {
       addButton(insert, 'Diagram', insertNoteDiagram, 'Create an offline flowchart from simple text');
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
       addButton(insert, label('divider'), () => insertNoteText('\n\n---\n\n'));
-      addButton(insert, label('checklistItem'), () => insertNoteHtml('<p><input type="checkbox" data-note-task="true" aria-label="Mark task complete"> New task</p>'));
+      addButton(insert, label('checklistItem'), () => insertNoteHtml('<p><input type="checkbox" data-note-task="true" contenteditable="false" aria-label="Mark task complete"> New task</p>'));
     } else {
       const view = group('zoom'); addButton(view, 'Save version', saveNotesPageVersion); addButton(view, 'Page history', showNotesPageHistory); addButton(view, label('focusMode'), () => { state.focusMode = !state.focusMode; $('workspace').classList.toggle('focus-mode', state.focusMode); });
     }
