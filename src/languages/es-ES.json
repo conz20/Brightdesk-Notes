@@ -192,6 +192,14 @@
     "notes.formatSelectionRequired": "Primero selecciona texto en tu nota.",
     "common.indentation": "Sangría",
     "common.indent": "Aumentar sangría",
-    "common.outdent": "Reducir sangría"
+    "common.outdent": "Reducir sangría",
+    "notes.pageReminder": "Recordatorio",
+    "notes.clearReminder": "Borrar",
+    "notes.reminderNone": "No hay ningún recordatorio.",
+    "notes.reminderScheduled": "Aparecerá una notificación de escritorio mientras Brightdesk Notes esté abierto.",
+    "notes.reminderOverdue": "La hora de este recordatorio ya ha pasado.",
+    "notes.reminderSaved": "Recordatorio guardado en este dispositivo.",
+    "notes.reminderCleared": "Recordatorio borrado.",
+    "notes.reminderUnavailable": "Este dispositivo no admite notificaciones de escritorio."
   }
 }
