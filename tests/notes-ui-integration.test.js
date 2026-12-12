@@ -403,3 +403,20 @@ test('Notes exposes accessible font size, text colour and highlight tools with s
   }
   assert.match(app, /function safeNotesSpanStyle[\s\S]*?font-size[\s\S]*?background-color/);
 });
+
+
+test('Notes exposes paragraph alignment and indent controls with safe alignment persistence', () => {
+  const app = read('src/app.js');
+  const languageService = read('src/language-service.js');
+  assert.match(app, /notes: \['home', 'insert', 'layout', 'view'\]/);
+  assert.match(app, /function formatNotesParagraph\(/);
+  for (const command of ['justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull', 'indent', 'outdent']) {
+    assert.ok(app.includes(`formatNotesParagraph('${command}')`), `missing paragraph command: ${command}`);
+  }
+  assert.match(app, /function safeNotesBlockStyle\(/);
+  assert.match(app, /text-align/);
+  assert.match(app, /notes-paragraph-style/);
+  for (const key of ['common.indent', 'common.outdent']) {
+    assert.ok(languageService.includes(key), `missing translation contract key: ${key}`);
+  }
+});
