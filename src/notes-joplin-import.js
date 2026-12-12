@@ -114,34 +114,90 @@ function renderInline(value) {
   return html;
 }
 function renderMarkdown(value) {
-  const lines=String(value||'').replace(/\r\n?/g,'\n').split('\n'),out=[];
-  let paragraph=[],list=null,code=false,codeLines=[];
-  const flush=()=>{if(paragraph.length)out.push('<p>'+paragraph.map(renderInline).join('<br>')+'</p>');paragraph=[];};
-  const close=()=>{if(list)out.push('</'+list+'>');list=null;};
-  for(const line of lines){
-    if(/^\s*\x60{3}/.test(line)){
-      flush();close();
-      if(code){out.push('<pre><code>'+escapeHtml(codeLines.join('\n'))+'</code></pre>');codeLines=[];code=false;}else code=true;
+  const lines = String(value || '').replace(/\r\n?/g, '\n').split('\n');
+  const output = [];
+  let paragraph = [], listType = null, inCode = false, codeLines = [];
+  const flushParagraph = () => {
+    if (paragraph.length) output.push('<p>' + paragraph.map(renderInline).join('<br>') + '</p>');
+    paragraph = [];
+  };
+  const closeList = () => {
+    if (listType) output.push('</' + listType + '>');
+    listType = null;
+  };
+  const tableCells = line => {
+    let text = String(line || '').trim();
+    if (text.startsWith('|')) text = text.slice(1);
+    if (text.endsWith('|')) text = text.slice(0, -1);
+    return text.replace(/\\\|/g, '\u0000').split('|').map(cell => cell.replace(/\u0000/g, '|').trim());
+  };
+  const isTableDivider = line => {
+    const cells = tableCells(line);
+    return cells.length > 0 && cells.every(cell => /^:?-{3,}:?$/.test(cell));
+  };
+  const renderTableRow = (cells, tag, columnCount) => {
+    const normalized = Array.from({ length: columnCount }, (_, index) => cells[index] || '');
+    output.push('<tr>' + normalized.map(cell => '<' + tag + '>' + renderInline(cell) + '</' + tag + '>').join('') + '</tr>');
+  };
+
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (/^\s*\x60{3}/.test(line)) {
+      flushParagraph(); closeList();
+      if (inCode) {
+        output.push('<pre><code>' + escapeHtml(codeLines.join('\n')) + '</code></pre>');
+        codeLines = []; inCode = false;
+      } else inCode = true;
       continue;
     }
-    if(code){codeLines.push(line);continue;}
-    if(!line.trim()){flush();close();continue;}
-    const heading=line.match(/^(#{1,6})\s+(.+)$/);
-    if(heading){flush();close();const level=Math.min(6,heading[1].length);out.push('<h'+level+'>'+renderInline(heading[2])+'</h'+level+'>');continue;}
-    const quote=line.match(/^\s*>\s?(.*)$/);
-    if(quote){flush();close();out.push('<blockquote><p>'+renderInline(quote[1])+'</p></blockquote>');continue;}
-    const listItem=line.match(/^\s*(?:[-+*]|\d+[.)])\s+(.*)$/);
-    if(listItem){
-      flush();const next=/^\s*\d/.test(line)?'ol':'ul';
-      if(list!==next){close();out.push('<'+next+'>');list=next;}
-      const task=listItem[1].match(/^\[([ xX])\]\s*(.*)$/);
-      const text=task?(task[1].toLowerCase()==='x'?'☑':'☐')+' '+task[2]:listItem[1];
-      out.push('<li>'+renderInline(text)+'</li>');continue;
+    if (inCode) { codeLines.push(line); continue; }
+    if (!line.trim()) { flushParagraph(); closeList(); continue; }
+
+    if (line.includes('|') && index + 1 < lines.length && isTableDivider(lines[index + 1])) {
+      flushParagraph(); closeList();
+      const headers = tableCells(line);
+      const columnCount = Math.max(1, headers.length);
+      output.push('<table><thead>');
+      renderTableRow(headers, 'th', columnCount);
+      output.push('</thead><tbody>');
+      index += 2;
+      while (index < lines.length && lines[index].includes('|') && lines[index].trim()) {
+        renderTableRow(tableCells(lines[index]), 'td', columnCount);
+        index += 1;
+      }
+      output.push('</tbody></table>');
+      index -= 1;
+      continue;
     }
-    flush();close();paragraph.push(line);
+
+    const heading = line.match(/^(#{1,6})\s+(.+)$/);
+    if (heading) {
+      flushParagraph(); closeList();
+      const level = Math.min(6, heading[1].length);
+      output.push('<h' + level + '>' + renderInline(heading[2]) + '</h' + level + '>');
+      continue;
+    }
+    const quote = line.match(/^\s*>\s?(.*)$/);
+    if (quote) {
+      flushParagraph(); closeList();
+      output.push('<blockquote><p>' + renderInline(quote[1]) + '</p></blockquote>');
+      continue;
+    }
+    const listItem = line.match(/^\s*(?:[-+*]|\d+[.)])\s+(.*)$/);
+    if (listItem) {
+      flushParagraph();
+      const next = /^\s*\d/.test(line) ? 'ol' : 'ul';
+      if (listType !== next) { closeList(); output.push('<' + next + '>'); listType = next; }
+      const task = listItem[1].match(/^\[([ xX])\]\s*(.*)$/);
+      const text = task ? (task[1].toLowerCase() === 'x' ? '☑' : '☐') + ' ' + task[2] : listItem[1];
+      output.push('<li>' + renderInline(text) + '</li>');
+      continue;
+    }
+    flushParagraph(); closeList(); paragraph.push(line);
   }
-  flush();close();if(code)out.push('<pre><code>'+escapeHtml(codeLines.join('\n'))+'</code></pre>');
-  return out.join('');
+  flushParagraph(); closeList();
+  if (inCode) output.push('<pre><code>' + escapeHtml(codeLines.join('\n')) + '</code></pre>');
+  return output.join('');
 }
 function resourceIdFromPath(path) {
   const name=path.slice(10).split('/').pop(),id=name.split('.')[0].toLowerCase();
