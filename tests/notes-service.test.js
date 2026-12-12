@@ -624,3 +624,35 @@ test('viewers cannot set or clear page reminders', () => {
   assert.throws(() => Notes.setPageReminder(notebook, page.id, null, 'reminder-viewer'), /permission/i);
   assert.equal(page.reminderAt, null);
 });
+
+
+test('creates pages with a white background and allows the owner to choose a preset', () => {
+  const document = workspace();
+  const notebook = document.notebooks[0];
+  const page = notebook.sections[0].pages[0];
+
+  assert.equal(page.backgroundColor, '#ffffff');
+  assert.equal(Notes.setPageBackground(notebook, page.id, '#fff8e8', 'owner-1', { now: fixedNow }), '#fff8e8');
+  assert.equal(page.backgroundColor, '#fff8e8');
+  assert.doesNotThrow(() => Notes.validateNotesDocument(document));
+});
+
+test('rejects unsupported page background colours in updates and imported notebooks', () => {
+  const document = workspace();
+  const notebook = document.notebooks[0];
+  const page = notebook.sections[0].pages[0];
+
+  assert.throws(() => Notes.setPageBackground(notebook, page.id, 'url(https://example.com)', 'owner-1'), /supported page background/i);
+  page.backgroundColor = 'red; background-image:url(javascript:alert(1))';
+  assert.throws(() => Notes.validateNotesDocument(document), /unsupported page background/i);
+});
+
+test('viewers cannot change a page background', () => {
+  const document = workspace();
+  const notebook = document.notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  Notes.setPermission(notebook, { principalId: 'background-viewer', role: 'viewer' }, 'owner-1');
+
+  assert.throws(() => Notes.setPageBackground(notebook, page.id, '#edf6ff', 'background-viewer'), /permission/i);
+  assert.equal(page.backgroundColor, '#ffffff');
+});
