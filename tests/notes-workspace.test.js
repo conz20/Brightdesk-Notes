@@ -298,3 +298,25 @@ test('preserves deleted notebook and section recovery data when the workspace is
   assert.equal(notes.findPage(workspace, laterPage.id).book.id, second.id);
   assert.equal(firstSection.title, 'General');
 });
+
+test('restores a deleted section first and then merges the rest of its deleted notebook', () => {
+  const workspace = notes.createWorkspace();
+  const keep = notes.createNotebook(workspace, 'Keep');
+  notes.createSection(workspace, keep.id, 'General');
+  const book = notes.createNotebook(workspace, 'Archive');
+  const removedSection = notes.createSection(workspace, book.id, 'Removed first');
+  const keptSection = notes.createSection(workspace, book.id, 'Removed with notebook');
+  const firstPage = notes.createPage(workspace, book.id, removedSection.id, 'First page');
+  const secondPage = notes.createPage(workspace, book.id, keptSection.id, 'Second page');
+
+  const sectionEntry = notes.deleteSection(workspace, book.id, removedSection.id);
+  const notebookEntry = notes.deleteNotebook(workspace, book.id);
+  const restoredFirst = notes.restoreDeletedPage(workspace, sectionEntry.id);
+  assert.equal(restoredFirst.id, firstPage.id);
+  const restoredSecond = notes.restoreDeletedPage(workspace, notebookEntry.id);
+  assert.equal(restoredSecond.id, secondPage.id);
+  const recovered = workspace.notebooks.find(item => item.id === book.id);
+  assert.equal(recovered.title, 'Archive');
+  assert.deepEqual(recovered.sections.map(section => section.id).sort(), [removedSection.id, keptSection.id].sort());
+  assert.equal(recovered.sections.flatMap(section => section.pages).length, 2);
+});
