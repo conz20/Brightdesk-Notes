@@ -47,12 +47,15 @@ These are configured build targets, not confirmation that a package has passed i
 
 ## Current first-use workflows
 
-- Capture and edit quick notes and ideas.
-- Keep note text saved locally as you work.
-- Export a note as Markdown or plain text.
+- Create local notebooks, sections and pages.
+- Move between pages in the notebook navigation pane and search page titles and content.
+- Keep existing quick-note text when it is first opened in the notebook workspace.
+- Edit page text and save automatically on this device.
+- Export the selected page as Markdown or plain text.
 - Use the shared Brightdesk display-language and spelling tools where supported.
 
-**Known boundaries:** The current Notes workflow is a quick-note editor. Do not describe notebook hierarchies, sections, linked pages, attachments or collaborative notebooks as finished features.
+**Current boundaries:** Rich-text formatting, attachments, nested-page navigation, tags, internal links, drawing, OneNote import and collaboration are not yet implemented. Brightdesk Notes remains local-first and does not sync notebooks to a cloud service.
+
 ## Desktop installers
 
 | Platform | Installer |

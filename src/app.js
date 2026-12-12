@@ -59,7 +59,7 @@ function renderNotesWorkspace() {
     book.sections.forEach(section => {
       const sectionHeading = document.createElement('div'); sectionHeading.className = 'notes-tree-section'; sectionHeading.textContent = section.title; tree.append(sectionHeading);
       entries.filter(item => item.notebookId === book.id && item.sectionId === section.id).forEach(item => {
-        const button = document.createElement('button'); button.type = 'button'; button.className = 'notes-tree-page'; button.textContent = item.page.title; button.setAttribute('role','treeitem'); button.setAttribute('aria-current',String(item.page.id === doc.activePageId)); button.classList.toggle('active', item.page.id === doc.activePageId);
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'notes-tree-page'; button.textContent = item.page.title; button.setAttribute('role','treeitem'); button.setAttribute('aria-current',String(item.page.id === doc.activePageId)); button.classList.toggle('active', item.page.id === doc.activePageId); button.style.paddingLeft = item.page.parentId ? '42px' : '28px';
         button.addEventListener('click', () => { saveActiveNotePage(); doc.activePageId = item.page.id; const found = notesWorkspace.findPage(workspace,item.page.id); doc.title = found.page.title; doc.text = found.page.content; render(); }); tree.append(button);
       });
     });
@@ -292,7 +292,7 @@ function changeEditorZoom(delta) { state.editorZoom = Math.max(70, Math.min(160,
 function applyEditorZoom() { editor.style.fontSize = `${14 * state.editorZoom / 100}px`; setStatus(`Document zoom ${state.editorZoom}%`); }
 function changeSheetZoom(delta) { state.sheetZoom = Math.max(70, Math.min(160, state.sheetZoom + delta)); applySheetZoom(); }
 function applySheetZoom() { sheetWrap.style.zoom = `${state.sheetZoom}%`; setStatus(`Sheet zoom ${state.sheetZoom}%`); }
-function insertNoteText(value) { const input = $('notes-editor'); const start = input.selectionStart, end = input.selectionEnd; input.setRangeText(value, start, end, 'end'); activeDoc().text = input.value; persist(); input.focus(); }
+function insertNoteText(value) { const input = $('notes-editor'); const start = input.selectionStart, end = input.selectionEnd; input.setRangeText(value, start, end, 'end'); saveActiveNotePage(); input.focus(); }
 function addSlideWithContent(title, body) { activeDoc().slides.push({ title, body }); activeDoc().current = activeDoc().slides.length - 1; renderSlides(); renderToolbar(); persist(); }
 function setSlideTheme(theme) { state.slideTheme = theme; renderSlides(); setStatus(`${theme[0].toUpperCase()}${theme.slice(1)} theme selected`); }
 function setCell(row,col,value) { while (activeDoc().cells.length <= row) activeDoc().cells.push([]); while (activeDoc().cells[row].length <= col) activeDoc().cells[row].push(''); activeDoc().cells[row][col]=value; persist(); }
@@ -935,7 +935,7 @@ function importProject(data){
   if(kind==='pages')state.docs.pages={title:data.title||'Imported document',html:data.html?safeHtml(data.html):`<p>${escapeHtml(data.text||'')}</p>`};
   if(kind==='sheets')state.docs.sheets={title:data.title||'Imported spreadsheet',cells:(data.cells||[]).map(row=>row.map(v=>String(v??'')))};
   if(kind==='slides')state.docs.slides={title:data.title||'Imported presentation',slides:data.slides||clone(defaults.slides.slides),current:0};
-  if(kind==='notes')state.docs.notes={title:data.title||'Imported note',text:data.text||'',workspace:data.workspace||null};
+  if(kind==='notes')state.docs.notes={title:data.title||'Imported note',text:data.text||'',workspace:data.workspace||null,activePageId:data.activePageId||null};
   state.app=kind; state.ribbonTab='home';
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
