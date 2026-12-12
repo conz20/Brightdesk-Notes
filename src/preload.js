@@ -14,6 +14,7 @@ contextBridge.exposeInMainWorld('brightdesk', {
   openExternal: (url) => ipcRenderer.invoke('links:open-external', url),
   addNoteAttachment: () => ipcRenderer.invoke('notes:attachment:add'),
   openNoteAttachment: (metadata) => ipcRenderer.invoke('notes:attachment:open', metadata),
+  previewNoteAttachment: (metadata) => ipcRenderer.invoke('notes:attachment:preview', metadata),
   removeNoteAttachment: (metadata) => ipcRenderer.invoke('notes:attachment:remove', metadata),
   saveProject: (project) => ipcRenderer.invoke('project:save', project),
   loadProject: () => ipcRenderer.invoke('project:open'),
