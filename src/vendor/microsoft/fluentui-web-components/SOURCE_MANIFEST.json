@@ -36,6 +36,12 @@
     "text-input/text-input.definition.ts": "c1c420c2b04eb0a5617d6a3d12ef5ed730310258",
     "text-input/text-input.styles.ts": "6630afa18603ad26577e24ca4fe15e24bc65f1a0",
     "text-input/text-input.template.ts": "be19023a9985724f8d6b8f069effbd988f7ad350",
-    "text-input/define.ts": "c07cc7838b135dbeff0d5e83b7c95d469ab0bb33"
+    "text-input/define.ts": "c07cc7838b135dbeff0d5e83b7c95d469ab0bb33",
+    "dialog/dialog.options.ts": "faadf938143cae51c32119ad6979ea63d735a330",
+    "dialog/dialog.ts": "569e20ddf4dd49c93953bf59b3aa8c045b40bc81",
+    "dialog/dialog.definition.ts": "70ae142fca6ec5104c5b4cf0b52830fdd169a755",
+    "dialog/dialog.styles.ts": "00679ae12b064014d47da6cc218cf1008d54dc06",
+    "dialog/dialog.template.ts": "2a4991d760aab527f0a20f035aceab6bb7bf10e5",
+    "dialog/define.ts": "1f28a66c5aec3bb561a740477c231d1bc8e627cf"
   }
 }

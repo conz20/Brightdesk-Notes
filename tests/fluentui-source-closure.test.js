@@ -36,13 +36,19 @@ const pilotFiles = [
   "text-input/text-input.definition.ts",
   "text-input/text-input.styles.ts",
   "text-input/text-input.template.ts",
-  "text-input/define.ts"
+  "text-input/define.ts",
+  "dialog/dialog.options.ts",
+  "dialog/dialog.ts",
+  "dialog/dialog.definition.ts",
+  "dialog/dialog.styles.ts",
+  "dialog/dialog.template.ts",
+  "dialog/define.ts"
 ];
 function gitBlobSha(filePath) {
   const content = fs.readFileSync(filePath);
   return crypto.createHash('sha1').update(Buffer.concat([Buffer.from('blob ' + content.length + '\0', 'utf8'), content])).digest('hex');
 }
-test('the Fluent UI button, checkbox and text-input pilot matches the pinned Microsoft source commit', () => {
+test('the Fluent UI button, checkbox, text-input and dialog pilot matches the pinned Microsoft source commit', () => {
   assert.ok(fs.existsSync(manifestPath), 'The pinned upstream source manifest must be present.');
   assert.equal(sourceManifest.schemaVersion, 1);
   assert.equal(sourceManifest.upstream.repository, 'microsoft/fluentui');
@@ -58,7 +64,7 @@ test('the Fluent UI button, checkbox and text-input pilot matches the pinned Mic
   }
   assert.ok(fs.existsSync(path.join(vendorRoot, 'LICENSE')), 'The upstream MIT licence notice must remain present.');
 });
-test('every relative import used by the Fluent UI button, checkbox and text-input pilot resolves locally', () => {
+test('every relative import used by the Fluent UI button, checkbox, text-input and dialog pilot resolves locally', () => {
   const externalImports = new Set();
   for (const relativePath of pilotFiles) {
     const absolutePath = path.join(vendorRoot, relativePath);
