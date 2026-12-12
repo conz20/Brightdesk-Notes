@@ -540,6 +540,29 @@ function drawInkStroke(context, stroke, width, height) {
   });
   context.stroke();
 }
+function addNotesShape(type) {
+  const notebook = activeNotesNotebook(), page = activeNotesPage();
+  if (!notebook || !page) return false;
+  try {
+    const points = window.BrightdeskNotesShapes.createShapePoints(type);
+    state.notesInkOpen = true;
+    state.notesInkEraserMode = false;
+    window.BrightdeskNotesService.addInkStroke(notebook, page.id, {
+      color: state.notesInkColor,
+      width: state.notesInkWidth,
+      points
+    }, 'local-owner');
+    persist();
+    renderNotesInk();
+    setStatus(t('notes.shapeAdded'));
+    return true;
+  } catch (error) {
+    setStatus(error.message);
+    renderNotesInk();
+    return false;
+  }
+}
+
 function renderNotesInk() {
   const canvas = $('notes-ink-canvas'), hint = $('notes-ink-hint'), page = activeNotesPage();
   if (!canvas || !hint) return;
@@ -1676,6 +1699,15 @@ function renderToolbar() {
           persist(); renderNotesInk();
         } catch (error) { setStatus(error.message); }
       });
+      const shapeTools = ribbonGroup(toolbar, t('notes.shapes'));
+      [
+        ['rectangle', 'notes.shapeRectangle'],
+        ['ellipse', 'notes.shapeEllipse'],
+        ['triangle', 'notes.shapeTriangle'],
+        ['diamond', 'notes.shapeDiamond'],
+        ['line', 'notes.shapeLine'],
+        ['arrow', 'notes.shapeArrow']
+      ].forEach(([shape, key]) => addButton(shapeTools, t(key), () => addNotesShape(shape)));
       addButton(insert, 'Table', () => {
         const editor = $('notes-editor'); focusNotesCanvasSelection(editor);
         document.execCommand('insertHTML', false, '<table><tbody><tr><td> </td><td> </td></tr><tr><td> </td><td> </td></tr></tbody></table><p></p>');
