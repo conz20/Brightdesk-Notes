@@ -103,7 +103,8 @@
       const pct = (item.value / total * 100).toFixed(1).replace(/\.0$/, '');
       return `<rect x="455" y="${y-12}" width="14" height="14" rx="3" fill="${palette[index % palette.length]}"/><text x="480" y="${y}" font-family="Arial,sans-serif" font-size="14" fill="#28263a">${escapeXml(item.label.slice(0,70))} — ${pct}%</text>`;
     }).join('');
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="540" viewBox="0 0 800 540"><rect width="100%" height="100%" fill="#ffffff"/><text x="400" y="55" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#28263a">${escapeXml(title)}</text>${shapes.join('')}${legend}</svg>`;
+    const height = Math.max(540, 170 + values.length * 30);
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="${height}" viewBox="0 0 800 ${height}"><rect width="100%" height="100%" fill="#ffffff"/><text x="400" y="55" text-anchor="middle" font-family="Arial,sans-serif" font-size="23" font-weight="700" fill="#28263a">${escapeXml(title)}</text>${shapes.join('')}${legend}</svg>`;
   }
 
   function xychartToSvg(source) {
@@ -132,7 +133,7 @@
     if (labels.length > 20) throw new Error('X/Y charts are limited to 20 data points.');
     if (max === null) max = Math.max(1, ...values) * 1.1;
     if (!(max > min)) throw new Error('The y-axis maximum must be greater than its minimum.');
-    if (values.some(value => value < min || value > max)) throw new Error('Every chart value must be within the y-axis range.');
+    if (values.some(value => value < 0 || value < min || value > max)) throw new Error('Chart values must be non-negative and within the y-axis range.');
     const x0 = 95, y0 = 425, plotW = 650, plotH = 300;
     const y = value => y0 - (value - min) / (max - min) * plotH;
     const x = index => x0 + (labels.length === 1 ? plotW / 2 : index * plotW / (labels.length - 1));
