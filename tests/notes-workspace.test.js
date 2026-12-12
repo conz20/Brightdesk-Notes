@@ -68,3 +68,28 @@ test('breaks cyclic page relationships rather than creating recursive navigation
   assert.equal(tree.length, 2);
   assert.deepEqual(tree.map(node => node.children.length), [0, 0]);
 });
+
+test('keeps a bounded page history when content changes and restores an earlier version', () => {
+  const workspace = notes.createWorkspace();
+  const book = notes.createNotebook(workspace, 'Work');
+  const section = notes.createSection(workspace, book.id, 'Notes');
+  const page = notes.createPage(workspace, book.id, section.id, 'Draft');
+  notes.updatePage(workspace, page.id, { content: '<p>First version</p>' });
+  notes.updatePage(workspace, page.id, { content: '<p>Second version</p>' });
+  const versions = notes.listPageVersions(workspace, page.id);
+  assert.equal(versions.length, 1);
+  assert.equal(versions[0].content, '<p>First version</p>');
+  notes.restorePageVersion(workspace, page.id, versions[0].id);
+  assert.equal(page.content, '<p>First version</p>');
+  assert.equal(notes.listPageVersions(workspace, page.id).length, 2);
+});
+
+test('does not create duplicate page-history entries when content is unchanged', () => {
+  const workspace = notes.createWorkspace();
+  const book = notes.createNotebook(workspace, 'Work');
+  const section = notes.createSection(workspace, book.id, 'Notes');
+  const page = notes.createPage(workspace, book.id, section.id, 'Draft');
+  notes.updatePage(workspace, page.id, { content: 'Same content' });
+  notes.updatePage(workspace, page.id, { content: 'Same content' });
+  assert.equal(notes.listPageVersions(workspace, page.id).length, 0);
+});
