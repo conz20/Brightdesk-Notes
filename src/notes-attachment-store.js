@@ -154,6 +154,29 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     };
   }
 
+  async function importBytes(fileNameValue, inputBytes) {
+    const fileName = safeFileName(fileNameValue);
+    let buffer;
+    if (Buffer.isBuffer(inputBytes)) buffer = Buffer.from(inputBytes);
+    else if (inputBytes instanceof ArrayBuffer) buffer = Buffer.from(inputBytes);
+    else if (ArrayBuffer.isView(inputBytes)) buffer = Buffer.from(inputBytes.buffer, inputBytes.byteOffset, inputBytes.byteLength);
+    else throw new Error('The imported attachment data is invalid.');
+    if (buffer.length > maxAttachmentBytes) throw new Error('The attachment exceeds the 10 MB attachment limit.');
+    const id = crypto.randomUUID();
+    const target = attachmentPath({ id, fileName });
+    await ensureRoot();
+    await fs.writeFile(target, buffer, { flag: 'wx', mode: 0o600 });
+    const extension = safeExtension(fileName);
+    return {
+      id,
+      fileName,
+      mimeType: MIME_TYPES[extension] || 'application/octet-stream',
+      sizeBytes: buffer.length,
+      sha256: hashBuffer(buffer),
+      createdAt: new Date().toISOString()
+    };
+  }
+
   async function importBase64(metadata, base64) {
     const fileName = safeFileName(metadata?.fileName);
     if (typeof base64 !== 'string' || !base64 || base64.length > Math.ceil(maxAttachmentBytes / 3) * 4 + 4 ||
@@ -195,7 +218,7 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     }
   }
 
-  return Object.freeze({ addFile, resolvePath, exportBase64, readImagePreview, importBase64, removeFile });
+  return Object.freeze({ addFile, resolvePath, exportBase64, readImagePreview, importBase64, importBytes, removeFile });
 }
 
 module.exports = { createNotesAttachmentStore, DEFAULT_MAX_ATTACHMENT_BYTES };
