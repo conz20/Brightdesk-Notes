@@ -241,7 +241,7 @@
     targetSection.pages.push(...moved);
     return { notebook: targetBook, section: targetSection, page: found.page, pages: moved };
   }
-  function moveSection(workspace, notebookId, sectionId, targetNotebookId) {
+  function moveSection(workspace, notebookId, sectionId, targetNotebookId, beforeSectionId = null) {
     const sourceBook = workspace.notebooks.find(book => book.id === notebookId);
     if (!sourceBook) throw new Error('Source notebook not found.');
     const targetBook = workspace.notebooks.find(book => book.id === targetNotebookId);
@@ -249,14 +249,18 @@
     const index = sourceBook.sections.findIndex(section => section.id === sectionId);
     if (index < 0) throw new Error('Section not found.');
     const section = sourceBook.sections[index];
-    if (sourceBook === targetBook) {
-      sourceBook.sections.splice(index, 1);
-      sourceBook.sections.push(section);
-      return section;
+    if (beforeSectionId === sectionId && sourceBook === targetBook) return section;
+    if (sourceBook !== targetBook && targetBook.sections.some(item => item.id === sectionId)) {
+      throw new Error('The destination notebook already contains a section with the same identity.');
     }
-    if (targetBook.sections.some(item => item.id === sectionId)) throw new Error('The destination notebook already contains a section with the same identity.');
+    if (beforeSectionId && !targetBook.sections.some(item => item.id === beforeSectionId)) {
+      throw new Error('The destination position was not found.');
+    }
     sourceBook.sections.splice(index, 1);
-    targetBook.sections.push(section);
+    const targetIndex = beforeSectionId
+      ? targetBook.sections.findIndex(item => item.id === beforeSectionId)
+      : targetBook.sections.length;
+    targetBook.sections.splice(targetIndex < 0 ? targetBook.sections.length : targetIndex, 0, section);
     return section;
   }
   function restoreDeletedPage(workspace, entryId) {
