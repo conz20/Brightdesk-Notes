@@ -105,49 +105,261 @@ function helperEnvironment(source = process.env) {
   return env;
 }
 
+const HELPER_RESULT_LIMITS = Object.freeze({
+  maxSections: 10_000,
+  maxGroups: 10_000,
+  maxGroupDepth: 32,
+  maxPages: 50_000,
+  maxBlocks: 250_000,
+  maxRunsPerParagraph: 10_000,
+  maxTotalRuns: 100_000,
+  maxTableRows: 5_000,
+  maxTableColumns: 1_000,
+  maxTableCells: 100_000,
+  maxTextCodeUnitsPerValue: 2_000_000,
+  maxTotalTextCodeUnits: 8_000_000,
+  maxWarnings: 10_000
+});
+
+function helperRecord(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function helperString(value, label, maximum, allowEmpty = false) {
+  if (typeof value !== 'string' || value.length > maximum ||
+      (!allowEmpty && !value.trim()) ||
+      Array.from(value).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) {
+    throw new Error('The OneNote helper returned an invalid ' + label + '.');
+  }
+  return value;
+}
+
+function helperNullableTime(value, label) {
+  if (value === null) return null;
+  if (typeof value !== 'string' || value.length > 64 ||
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) ||
+      !Number.isFinite(Date.parse(value))) {
+    throw new Error('The OneNote helper returned an invalid ' + label + ' timestamp.');
+  }
+  return value;
+}
+
+function validateOneNoteResult(result, expectedKind) {
+  if (!helperRecord(result) || !['section', 'notebook'].includes(result.kind) ||
+      (expectedKind && result.kind !== expectedKind)) {
+    throw new Error('The OneNote helper returned a result type that does not match the request.');
+  }
+
+  const counters = { sections: 0, groups: 0, pages: 0, blocks: 0, runs: 0, tableCells: 0, textCodeUnits: 0 };
+
+  const addTextBudget = (value, label) => {
+    const text = helperString(value, label, HELPER_RESULT_LIMITS.maxTextCodeUnitsPerValue, true);
+    counters.textCodeUnits += text.length;
+    if (counters.textCodeUnits > HELPER_RESULT_LIMITS.maxTotalTextCodeUnits) {
+      throw new Error('The OneNote helper returned too much text content.');
+    }
+    return text;
+  };
+
+  const validateRuns = (runs, text) => {
+    if (!Array.isArray(runs) || runs.length > HELPER_RESULT_LIMITS.maxRunsPerParagraph) {
+      throw new Error('The OneNote helper returned an invalid rich-text run collection.');
+    }
+    if (counters.runs + runs.length > HELPER_RESULT_LIMITS.maxTotalRuns) {
+      throw new Error('The OneNote helper returned too many rich-text runs.');
+    }
+    counters.runs += runs.length;
+    let previousEnd = 0;
+    return runs.map(run => {
+      if (!helperRecord(run) ||
+          !Number.isSafeInteger(run.start) || !Number.isSafeInteger(run.end) ||
+          run.start < previousEnd || run.end <= run.start || run.end > text.length ||
+          !['bold', 'italic', 'underline', 'strikethrough', 'superscript', 'subscript'].every(key => typeof run[key] === 'boolean') ||
+          !(run.link === null || (typeof run.link === 'string' && run.link.length <= 2048 &&
+            !Array.from(run.link).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)))) {
+        throw new Error('The OneNote helper returned an invalid rich-text run.');
+      }
+      previousEnd = run.end;
+      return {
+        start: run.start,
+        end: run.end,
+        bold: run.bold,
+        italic: run.italic,
+        underline: run.underline,
+        strikethrough: run.strikethrough,
+        superscript: run.superscript,
+        subscript: run.subscript,
+        link: run.link
+      };
+    });
+  };
+
+  const validateTags = tags => {
+    if (!Array.isArray(tags) || tags.length > 128) {
+      throw new Error('The OneNote helper returned an invalid tag collection.');
+    }
+    return tags.map(tag => {
+      if (!helperRecord(tag) ||
+          !(tag.label === null || (typeof tag.label === 'string' && tag.label.length <= 256)) ||
+          typeof tag.status !== 'string' || tag.status.length > 80) {
+        throw new Error('The OneNote helper returned invalid tag metadata.');
+      }
+      return { label: tag.label, status: tag.status };
+    });
+  };
+
+  const validateBlock = block => {
+    counters.blocks += 1;
+    if (counters.blocks > HELPER_RESULT_LIMITS.maxBlocks || !helperRecord(block)) {
+      throw new Error('The OneNote helper returned an invalid or oversized block collection.');
+    }
+    if (block.kind === 'paragraph') {
+      if (!['left', 'center', 'right', 'unknown'].includes(block.alignment)) {
+        throw new Error('The OneNote helper returned an invalid paragraph alignment.');
+      }
+      const text = addTextBudget(block.text, 'paragraph text');
+      return {
+        kind: 'paragraph',
+        text,
+        alignment: block.alignment,
+        runs: validateRuns(block.runs, text),
+        tags: validateTags(block.tags)
+      };
+    }
+    if (block.kind === 'table') {
+      if (!Array.isArray(block.rows) || block.rows.length > HELPER_RESULT_LIMITS.maxTableRows) {
+        throw new Error('The OneNote helper returned an invalid table row collection.');
+      }
+      const rows = block.rows.map(row => {
+        if (!Array.isArray(row) || row.length > HELPER_RESULT_LIMITS.maxTableColumns) {
+          throw new Error('The OneNote helper returned an invalid table row.');
+        }
+        counters.tableCells += row.length;
+        if (counters.tableCells > HELPER_RESULT_LIMITS.maxTableCells) {
+          throw new Error('The OneNote helper returned too many table cells.');
+        }
+        return row.map(cell => addTextBudget(cell, 'table cell'));
+      });
+      return { kind: 'table', rows };
+    }
+    if (block.kind === 'unknown') {
+      return { kind: 'unknown', description: helperString(block.description, 'unsupported-content description', 1_000, true) };
+    }
+    throw new Error('The OneNote helper returned an unsupported content block type.');
+  };
+
+  const validatePage = page => {
+    counters.pages += 1;
+    if (counters.pages > HELPER_RESULT_LIMITS.maxPages || !helperRecord(page)) {
+      throw new Error('The OneNote helper returned an invalid or oversized page collection.');
+    }
+    const id = helperString(page.id, 'page ID', 128);
+    const title = helperString(page.title, 'page title', 512);
+    if (!Number.isSafeInteger(page.level) || page.level < 0 || page.level > 64) {
+      throw new Error('The OneNote helper returned an invalid page hierarchy level.');
+    }
+    if (!Array.isArray(page.blocks)) {
+      throw new Error('The OneNote helper returned an invalid page block collection.');
+    }
+    const author = page.author === null ? null : helperString(page.author, 'page author', 256, true);
+    return {
+      id,
+      title,
+      level: page.level,
+      createdAt: helperNullableTime(page.createdAt, 'page-created'),
+      updatedAt: helperNullableTime(page.updatedAt, 'page-updated'),
+      author,
+      blocks: page.blocks.map(validateBlock)
+    };
+  };
+
+  const validateEntry = (entry, depth) => {
+    if (!helperRecord(entry)) throw new Error('The OneNote helper returned an invalid notebook entry.');
+    const id = helperString(entry.id, 'section or group ID', 128);
+    const title = helperString(entry.title, 'section or group title', 512);
+    if (entry.kind === 'section') {
+      counters.sections += 1;
+      if (counters.sections > HELPER_RESULT_LIMITS.maxSections || !Array.isArray(entry.pages)) {
+        throw new Error('The OneNote helper returned an invalid section.');
+      }
+      return { kind: 'section', id, title, pages: entry.pages.map(validatePage) };
+    }
+    if (entry.kind === 'sectionGroup') {
+      counters.groups += 1;
+      if (counters.groups > HELPER_RESULT_LIMITS.maxGroups ||
+          depth >= HELPER_RESULT_LIMITS.maxGroupDepth ||
+          !Array.isArray(entry.entries)) {
+        throw new Error('The OneNote helper returned an invalid section group.');
+      }
+      return { kind: 'sectionGroup', id, title, entries: entry.entries.map(child => validateEntry(child, depth + 1)) };
+    }
+    throw new Error('The OneNote helper returned an unsupported notebook entry type.');
+  };
+
+  const title = helperString(result.title, 'result title', 512);
+  if (!Array.isArray(result.entries)) throw new Error('The OneNote helper returned an invalid section collection.');
+  if (result.kind === 'section' && (result.entries.length !== 1 || result.entries[0]?.kind !== 'section')) {
+    throw new Error('The OneNote section result must contain exactly one section entry.');
+  }
+  const entries = result.entries.map(entry => validateEntry(entry, 0));
+  if (!Array.isArray(result.attachments) || result.attachments.length !== 0) {
+    throw new Error('The OneNote helper returned attachments before attachment extraction is enabled.');
+  }
+
+  return { kind: result.kind, title, entries, attachments: [] };
+}
+
+function validateHelperWarnings(warnings) {
+  if (!Array.isArray(warnings) || warnings.length > HELPER_RESULT_LIMITS.maxWarnings) {
+    throw new Error('The OneNote helper returned too many warnings.');
+  }
+  return warnings.map(warning => {
+    if (!helperRecord(warning) ||
+        !['notebook', 'section', 'page', 'attachment'].includes(warning.scope) ||
+        typeof warning.code !== 'string' || !/^[a-z0-9_-]{1,80}$/i.test(warning.code) ||
+        typeof warning.message !== 'string' || warning.message.length > 4_000 ||
+        (warning.pageId !== undefined && (typeof warning.pageId !== 'string' || warning.pageId.length > 128)) ||
+        (warning.pageTitle !== undefined && (typeof warning.pageTitle !== 'string' || warning.pageTitle.length > 1_024))) {
+      throw new Error('The OneNote helper returned an invalid warning.');
+    }
+    return {
+      scope: warning.scope,
+      code: warning.code,
+      message: warning.message,
+      ...(warning.pageId === undefined ? {} : { pageId: warning.pageId }),
+      ...(warning.pageTitle === undefined ? {} : { pageTitle: warning.pageTitle })
+    };
+  });
+}
+
 function validateHelperResponse(output, expectedKind) {
-  if (!output || typeof output !== 'object' || Array.isArray(output)) {
+  if (!helperRecord(output)) {
     throw new Error('The OneNote helper returned an invalid response envelope.');
   }
   if (output.protocolVersion !== PROTOCOL_VERSION) {
     throw new Error('The OneNote helper returned an unsupported protocol version.');
   }
   if (output.status === 'error') {
-    const message = typeof output.error?.message === 'string'
+    if (!helperRecord(output.error)) {
+      throw new Error('The OneNote helper returned an invalid error response.');
+    }
+    const message = typeof output.error.message === 'string'
       ? output.error.message.slice(0, 2000)
       : 'The OneNote parser reported an unspecified error.';
     const error = new Error(message);
-    if (typeof output.error?.code === 'string' && /^[a-z0-9_-]{1,80}$/i.test(output.error.code)) {
+    if (typeof output.error.code === 'string' && /^[a-z0-9_-]{1,80}$/i.test(output.error.code)) {
       error.code = output.error.code;
     }
     throw error;
   }
-  if (output.status !== 'ok' || !output.result || typeof output.result !== 'object' || Array.isArray(output.result)) {
-    throw new Error('The OneNote helper returned an invalid result.');
-  }
-  if (!['section', 'notebook'].includes(output.result.kind) ||
-      (expectedKind && output.result.kind !== expectedKind)) {
-    throw new Error('The OneNote helper returned a result type that does not match the request.');
-  }
-  if (typeof output.result.title !== 'string' || !output.result.title.trim() ||
-      output.result.title.length > 512 ||
-      Array.from(output.result.title).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) {
-    throw new Error('The OneNote helper returned an invalid title.');
-  }
-  if (output.warnings !== undefined) {
-    if (!Array.isArray(output.warnings) || output.warnings.length > 10_000) {
-      throw new Error('The OneNote helper returned too many warnings.');
-    }
-    for (const warning of output.warnings) {
-      if (!warning || typeof warning !== 'object' || Array.isArray(warning) ||
-          typeof warning.message !== 'string' || warning.message.length > 2000) {
-        throw new Error('The OneNote helper returned an invalid warning.');
-      }
-    }
-  }
-  return output;
+  if (output.status !== 'ok') throw new Error('The OneNote helper returned an invalid result status.');
+  return {
+    protocolVersion: PROTOCOL_VERSION,
+    status: 'ok',
+    result: validateOneNoteResult(output.result, expectedKind),
+    warnings: validateHelperWarnings(output.warnings)
+  };
 }
-
 function runOneNoteHelper(options) {
   const helperPath = options?.helperPath;
   if (typeof helperPath !== 'string' || !path.isAbsolute(helperPath)) {
