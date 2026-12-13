@@ -27,8 +27,8 @@ Microsoft's current [Export and import OneNote notebooks guidance](https://suppo
 ### Upstream identity and reviewed revision
 
 - Repository: https://github.com/msiemens/onenote.rs
-- Reviewed upstream branch commit: [ffa522cf6972d534266125b87b42262f1adea56e](https://github.com/msiemens/onenote.rs/commit/ffa522cf6972d534266125b87b42262f1adea56e)
-- Parser crate: onenote_parser, workspace version 2.1.1
+- Reviewed upstream release tag: [v2.1.1](https://github.com/msiemens/onenote.rs/tree/v2.1.1) (5 December 2026)
+- Parser crate: onenote_parser, exact planned dependency pin `=2.1.1`
 - Cargo workspace edition: Rust 2024
 - Declared minimum Rust version: 1.85
 - Licence: Mozilla Public License 2.0 (MPL-2.0)
@@ -37,7 +37,7 @@ Microsoft's current [Export and import OneNote notebooks guidance](https://suppo
 - Public data access includes notebook section/group entries, page series/pages, page titles and timestamps, outlines, rich text and paragraph formatting, hyperlinks, lists, note tags, tables, images, embedded files, ink/handwriting recognition, and inline math objects. This offers a credible conversion surface for the Notes data model.
 - The parser exposes warnings/reports for recoverable problems; Brightdesk should show these to users rather than silently dropping content.
 
-The upstream changelog identifies version 2.1.1, dated 5 December 2026, and records security fixes for cyclic/repeated outline references, deeply nested structures, chained revision data, malformed input and panics. It also adds fuzz targets for whole notebook/section files and object graphs. This is useful evidence of active parser hardening, not proof that all hostile files are safe. Brightdesk must still apply its own limits, run untrusted parsing outside the Notes UI process, and test malformed inputs.
+The upstream changelog identifies version 2.1.1, dated 5 December 2026, and records security fixes for cyclic/repeated outline references, deeply nested structures, chained revision data, malformed input and panics. It also adds fuzz targets for whole notebook/section files and object graphs. This is useful evidence of active parser hardening, not proof that all hostile files are safe. The reviewed `master` workspace still declares version 2.1.1, edition 2024 and Rust 1.85 MSRV. Brightdesk must still apply its own limits, run untrusted parsing outside the Notes UI process, stage a private copy of the selected files, and test malformed inputs.
 
 Useful upstream source files:
 - [Parser API and supported formats](https://github.com/msiemens/onenote.rs/blob/master/crates/parser/src/onenote/mod.rs)
@@ -71,14 +71,13 @@ Only after bounded extraction has produced a validated local folder should the o
 
 ## Brightdesk Notes integration gap
 
-The reviewed Notes branch is currently a JavaScript/Electron product:
-- Root build and dependency configuration is in package.json and package-lock.json.
-- The declared runtime is Node.js 24.22.2; the repository's AGENTS.md explicitly says not to change this pin without owner approval.
-- There is no root Cargo.toml, Rust workspace, Rust build script, or existing OneNote native helper.
-- The Electron package's current files list includes src/**/*, package metadata and legal text; the product build config does not currently define a Rust helper binary or native resource bundle.
-- The parser crate builds as a Rust cdylib and Rust library. That alone does not make it a Node-API module; the reviewed parser crate does not declare a Node-API binding dependency.
+The reviewed Notes branch is a JavaScript/Electron product with Node.js 24.22.2 pinned by `AGENTS.md`. The parser is a Rust library and does not declare a Node-API binding dependency. It cannot be treated as an ordinary JavaScript package.
 
-This means the parser cannot safely be added as an ordinary JavaScript dependency. A cross-platform integration needs a deliberate boundary. Preferred candidate for evaluation: a small Rust command-line helper launched by the Electron main process, with a versioned JSON request/response protocol, bounded temporary attachment output and no renderer filesystem access. A Node-API bridge is another option, but it adds ABI/build and native module packaging requirements. Do not implement either until Windows, macOS and Linux CI can build and test the selected route.
+**Architecture decision:** use a small Rust command-line helper launched by the Electron main process. Keep the renderer unaware of parser paths and binaries. A versioned JSON protocol, no-shell process launch, timeout/cancellation, bounded output and typed response validation form the boundary. The decision is recorded in [ADR 0001](adr/0001-onenote-import-rust-helper.md).
+
+The current preparatory implementation is `src/notes-onenote-staging.js`. It copies only `.one` and `.onetoc2` files from the user-selected input into a private temporary root, keeps nested section-group paths, rejects symlinks/special files/non-portable names/case-insensitive collisions, checks for source-file changes and enforces 128 MiB per file, 256 MiB total, 10,000 OneNote files, 20,000 directory entries and 32 directory levels. The staging tests cover these checks. The module is not yet connected to a customer-facing import action.
+
+No Rust workspace, parser dependency, Cargo lockfile, helper executable or native resource packaging is in place yet. The package config currently includes `src/**/*` but no helper binary. The next engineering gate is a reproducible Rust toolchain/Cargo build on all three desktop operating systems before the exact parser dependency is added.
 
 The renderer must never parse binary notebook files. The Electron main process should own the selected file/folder paths and communicate only with the helper. Keep import offline; the parser does not need network access.
 
@@ -127,12 +126,13 @@ Read MPL-2.0 sections 2 and 3, especially source-form distribution, executable-f
 - [x] Confirm the official OneNote file specifications and Microsoft cloud-export limitations.
 - [x] Locate and review the canonical parser repository, version metadata, parser API, security changelog, .onepkg code and MPL-2.0 licence.
 - [x] Confirm the current Notes repository has no Rust build/helper or native helper packaging path.
-- [ ] Approve a Rust helper versus Node-API architecture and cross-platform packaging plan.
-- [ ] Pin and add the reviewed parser only after the build/licence gates are agreed.
-- [ ] Implement bounded .one section import.
-- [ ] Implement bounded .onetoc2 notebook-folder import.
+- [x] Approve the Rust helper-process architecture instead of Node-API; record its JSON protocol and packaging requirements in ADR 0001.
+- [x] Add bounded local staging for selected `.one` files and `.onetoc2` notebook folders, preserving nested section-group paths.
+- [ ] Add the pinned parser crate, Cargo lockfile and reproducible Rust toolchain build after CI can verify Windows, macOS and Linux.
+- [ ] Implement the Rust helper protocol and parse bounded `.one` section files.
+- [ ] Parse bounded `.onetoc2` notebook folders and preserve section-group hierarchy.
 - [ ] Implement typed conversion, preview/confirm, staged commit/rollback and import reports.
 - [ ] Defer .onepkg until bounded CAB extraction is independently implemented and tested.
 - [ ] Complete native Windows, macOS and Linux acceptance.
 
-**Current decision:** parser review complete; no parser code, dependency, runtime, download or cloud service has been added to Brightdesk Notes. OneNote import remains unfinished until the unchecked gates pass.
+**Current decision:** the parser is reviewed and the Rust helper architecture is selected. Safe local file staging is implemented and tested, but the parser dependency, helper binary, content conversion and customer-facing OneNote import are not implemented yet. No OneNote file is parsed by Brightdesk at this stage. Import remains unavailable until the unchecked build, security, conversion and native-platform gates pass.
