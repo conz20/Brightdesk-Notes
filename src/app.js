@@ -620,6 +620,11 @@ function renderNotesInk() {
   $('notes-ink-width-value').textContent = t('notes.penThicknessValue').replace('{value}', String(state.notesInkWidth));
   canvas.classList.toggle('is-erasing', Boolean(state.notesInkEraserMode));
   canvas.classList.toggle('is-lassoing', Boolean(state.notesInkSelectionMode));
+  const hasInkSelection = Boolean(state.notesInkSelectedStrokeIndices.length);
+  ['notes-ink-scale-up', 'notes-ink-scale-down', 'notes-ink-rotate-left', 'notes-ink-rotate-right'].forEach(id => {
+    const button = $(id);
+    if (button) button.disabled = !hasInkSelection;
+  });
   canvas.setAttribute('aria-label', t(
     state.notesInkSelectionMode ? 'notes.lassoCanvasLabel' :
       state.notesInkEraserMode ? 'notes.eraserCanvasLabel' : 'notes.drawingCanvasLabel'
@@ -810,6 +815,39 @@ function moveSelectedNotesInkByPixels(deltaX, deltaY) {
     return Boolean(changed);
   } catch (error) {
     setStatus(error.message || 'Could not move the selected ink.');
+    return false;
+  }
+}
+
+function transformSelectedNotesInk(kind, value) {
+  const notebook = activeNotesNotebook();
+  const page = activeNotesPage();
+  if (!notebook || !page || state.notesInkSelectionPageId !== page.id ||
+      !state.notesInkSelectedStrokeIndices.length) return false;
+  try {
+    const transform = kind === 'scale'
+      ? window.BrightdeskNotesCanvas.scaleStrokes
+      : window.BrightdeskNotesCanvas.rotateStrokes;
+    if (typeof transform !== 'function') throw new Error('This drawing transform is not available.');
+    const result = transform(page.inkStrokes || [], state.notesInkSelectedStrokeIndices, value);
+    const unchanged = result.updates.every(update =>
+      JSON.stringify(update.points) === JSON.stringify(page.inkStrokes[update.index]?.points)
+    );
+    if (unchanged) {
+      setStatus(t('notes.inkTransformNoChange'));
+      return false;
+    }
+    const changed = window.BrightdeskNotesService.updateInkStrokePoints(
+      notebook, page.id, result.updates, 'local-owner'
+    );
+    if (changed) {
+      persist();
+      renderNotesInk();
+      setStatus(t('notes.inkTransformed').replace('{count}', String(changed)));
+    }
+    return Boolean(changed);
+  } catch (error) {
+    setStatus(error.message || 'Could not transform the selected ink.');
     return false;
   }
 }
@@ -2012,6 +2050,14 @@ function renderToolbar() {
         renderNotesInk();
         setStatus(t('notes.noInkSelection'));
       });
+      const scaleUpButton = addButton(insert, t('notes.inkScaleUp'), () => transformSelectedNotesInk('scale', 1.15));
+      scaleUpButton.id = 'notes-ink-scale-up';
+      const scaleDownButton = addButton(insert, t('notes.inkScaleDown'), () => transformSelectedNotesInk('scale', 0.87));
+      scaleDownButton.id = 'notes-ink-scale-down';
+      const rotateLeftButton = addButton(insert, t('notes.inkRotateLeft'), () => transformSelectedNotesInk('rotate', -15));
+      rotateLeftButton.id = 'notes-ink-rotate-left';
+      const rotateRightButton = addButton(insert, t('notes.inkRotateRight'), () => transformSelectedNotesInk('rotate', 15));
+      rotateRightButton.id = 'notes-ink-rotate-right';
       addButton(insert, 'Undo ink', () => {
         const notebook = activeNotesNotebook(), page = activeNotesPage();
         if (!notebook || !page) return;
