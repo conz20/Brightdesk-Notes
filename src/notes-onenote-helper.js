@@ -432,7 +432,11 @@ function runOneNoteHelper(options) {
         finish(error);
         terminate();
       };
-      const onAbort = () => failAndTerminate(new Error('OneNote import helper was cancelled.'));
+      const onAbort = () => {
+        const error = new Error('OneNote import helper was cancelled.');
+        error.name = 'AbortError';
+        failAndTerminate(error);
+      };
 
       if (options.signal?.aborted) {
         finish(new Error('OneNote import helper was cancelled.'));
