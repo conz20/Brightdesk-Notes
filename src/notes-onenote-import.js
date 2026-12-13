@@ -288,21 +288,13 @@ function renderPageBlocks(blocks, context) {
         const altText = boundedText(block.altText || '', 1_000, 'image alternative text');
         html += '<p><strong>Image attachment:</strong> ' + displayName +
           (altText ? ' — ' + escapeHtml(altText) : '') +
-          ' (available in this page’s Attachments list).</p>';
-        makeWarning(context.warnings, {
-          scope: 'page', code: 'image_attachment_imported',
-          message: 'An embedded OneNote image was extracted and attached to this page.',
-          pageId: context.pageId, pageTitle: context.pageTitle
-        });
+          ' (attached to this page; see its Attachments list).</p>';
+
       } else {
         const sourceName = boundedText(block.displayName || attachment.displayName, 255, 'embedded-file display name');
         html += '<p><strong>Embedded file attachment:</strong> ' + escapeHtml(sourceName) +
           ' (available in this page’s Attachments list).</p>';
-        makeWarning(context.warnings, {
-          scope: 'page', code: 'embedded_file_imported',
-          message: 'An embedded OneNote file was extracted and attached to this page.',
-          pageId: context.pageId, pageTitle: context.pageTitle
-        });
+
       }
     } else if (block.kind === 'unknown') {
       const description = boundedText(block.description || 'Unsupported OneNote content.', 1_000, 'unsupported-content description');
