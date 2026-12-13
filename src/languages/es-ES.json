@@ -294,6 +294,7 @@
     "notes.markdownExported": "La página actual se exportó como Markdown.",
     "notes.markdownImportFailed": "Error al importar o exportar Markdown:",
     "notes.importOneNote": "Importar bloc de notas de OneNote",
+    "notes.cancelOneNoteImport": "Cancelar importación de OneNote",
     "notes.oneNoteImportPrompt": "Revisa esta importación local de OneNote antes de añadir un nuevo bloc de notas.",
     "notes.oneNoteImported": "Bloc de notas de OneNote importado localmente.",
     "notes.oneNoteImportCancelled": "Importación de OneNote cancelada. No se añadió ningún bloc de notas.",
