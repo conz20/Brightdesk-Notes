@@ -1281,6 +1281,27 @@ function setImportedPageContent(page, importedPage) {
   page.updatedAt = new Date().toISOString();
 }
 
+function restoreNotesMarkdownDiagrams(markdownHtml) {
+  const parsed = new DOMParser().parseFromString(String(markdownHtml || ''), 'text/html');
+  const sourceBlocks = parsed.querySelectorAll('pre > code.language-brightdesk-diagram');
+  for (const code of sourceBlocks) {
+    const source = code.textContent || '';
+    try {
+      const model = window.BrightdeskNotesDiagrams.parseDiagramSource(source);
+      const diagram = parsed.createElement('pre');
+      diagram.className = 'notes-diagram-source';
+      diagram.setAttribute('data-notes-diagram', '1');
+      diagram.setAttribute('data-diagram-type', model.type);
+      diagram.setAttribute('contenteditable', 'false');
+      diagram.textContent = source;
+      code.parentElement.replaceWith(diagram);
+    } catch {
+      // Keep invalid or unsupported fenced content as ordinary, escaped code.
+    }
+  }
+  return parsed.body.innerHTML;
+}
+
 async function importNotesMarkdownFile(event) {
   const input = event?.target || $('notes-markdown-file');
   const file = input.files?.[0];
@@ -1294,7 +1315,8 @@ async function importNotesMarkdownFile(event) {
     const bytes = await file.arrayBuffer();
     const source = new TextDecoder('utf-8', { fatal: true }).decode(bytes).replace(/^\uFEFF/, '');
     const markdownHtml = window.BrightdeskNotesMarkdown.markdownToHtml(source);
-    const importedHtml = safeHtml(markdownHtml);
+    const restoredHtml = restoreNotesMarkdownDiagrams(markdownHtml);
+    const importedHtml = safeHtml(restoredHtml);
     const preview = source.split(/\r?\n/).filter(line => line.trim()).slice(0, 10).join('\n').slice(0, 900);
     const approved = confirm(
       t('notes.markdownImportPrompt') + '\n\n' +
@@ -1324,6 +1346,7 @@ async function importNotesMarkdownFile(event) {
     state.notesSectionGroupId = section.groupId || null;
     persist();
     renderNotesWorkspace();
+    window.BrightdeskNotesDiagrams.renderStoredDiagrams($('notes-editor'), t('notes.editDiagramSource'));
     setStatus(t('notes.markdownImported'));
   } catch (error) {
     setStatus(t('notes.markdownImportFailed') + ' ' + (error.message || ''));
