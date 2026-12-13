@@ -108,7 +108,12 @@ test('preserves underscores inside identifiers instead of treating them as empha
 });
 
 test('marks exported Brightdesk diagram fences for validated restoration on import', () => {
-  const html = markdownToHtml('\\`\\`\\`brightdesk-diagram\\nflowchart TD\\nA[Start] --> B[Done]\\n\\`\\`\\`');
+  const html = markdownToHtml([
+    '```brightdesk-diagram',
+    'flowchart TD',
+    'A[Start] --> B[Done]',
+    '```'
+  ].join('\n'));
   assert.match(html, /class="language-brightdesk-diagram"/);
   assert.match(html, /flowchart TD/);
   assert.match(html, /A\[Start\] --&gt; B\[Done\]/);
