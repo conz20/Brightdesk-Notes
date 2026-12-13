@@ -241,6 +241,12 @@
     "notes.spellCheckOff": "Rechtschreibprüfung ist deaktiviert.",
     "notes.checkWithDictionary": "Mit Wörterbuch prüfen",
     "notes.previewText": "Textvorschau",
-    "notes.previewTextTruncated": "Die Vorschau ist auf 20.000 Zeichen begrenzt. Öffnen Sie den Anhang, um die vollständige Datei zu lesen."
+    "notes.previewTextTruncated": "Die Vorschau ist auf 20.000 Zeichen begrenzt. Öffnen Sie den Anhang, um die vollständige Datei zu lesen.",
+    "notes.viewSource": "Seitendaten anzeigen",
+    "notes.pageSourceTitle": "Seitendaten",
+    "notes.pageSourceDescription": "Schreibgeschützte Ansicht der gespeicherten Seitendaten. Ihre Notiz wird nicht geändert.",
+    "notes.pageSourceContent": "Gespeicherte Seitendaten (JSON)",
+    "notes.pageSourceClose": "Schließen",
+    "notes.pageSourceTruncated": "Es werden nur die ersten 100.000 Zeichen des Seiteninhalts angezeigt. Die gespeicherte Notiz bleibt unverändert."
   }
 }
