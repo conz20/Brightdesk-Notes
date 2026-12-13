@@ -127,8 +127,9 @@ function safeImportedAttachmentName(displayName, extension, id) {
   const withoutSuffix = cleaned.toLowerCase().endsWith(suffix)
     ? cleaned.slice(0, cleaned.length - suffix.length)
     : cleaned;
-  const stem = withoutSuffix.slice(0, 180).trim().replace(/[ .]+$/g, '') ||
+  let stem = withoutSuffix.slice(0, 180).trim().replace(/[ .]+$/g, '') ||
     ('OneNote attachment ' + id.slice(0, 8));
+  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(stem)) stem = '_' + stem;
   return stem + suffix;
 }
 
