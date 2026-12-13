@@ -962,6 +962,8 @@ test('Notes inserts, saves, previews and edits validated offline diagrams and ch
   assert.match(diagrams, /MAX_DIAGRAM_SOURCE_CHARS = 4000/);
   assert.match(css, /\.notes-diagram-preview/);
   assert.match(css, /\.notes-diagram-source/);
+  assert.match(css, /\.notes-diagram-svg\.notes-diagram-flowchart/);
+  assert.match(css, /\.notes-diagram-svg\.notes-diagram-sequence/);
 
   const keys = [
     'notes.insertDiagramChart',
