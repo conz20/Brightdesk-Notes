@@ -86,7 +86,7 @@ The current `main` branch baseline provides quick-note capture/editing, local sa
 
 Imports can be cancelled after they begin. Brightdesk Notes removes temporary attachment files from a cancelled import, keeps the original notebook workspace unchanged, and reports examples of missing/unsupported resources or attachment-save failures.
 
-**Still unfinished:** Full free-form canvas/container editing, richer document/media previews beyond the new bounded TXT/Markdown/CSV/JSON previews, advanced diagram tools and a full visual formula editor, OneNote import (research complete; import is not implemented), pixel-level ink editing, stroke selection and advanced handwriting tools, advanced tags/reminders, robust conflict resolution, online identity, hosted storage, sync, invitations, server-enforced sharing and multi-person collaboration. The current offline permission settings record intended access; they do not authenticate another person on the same computer or replace server-side authorisation. Do not describe any pending or unverified feature as released.
+**Still unfinished:** A secure offline diagram/chart renderer, a full visual formula editor, OneNote import (research complete; import is not implemented), lasso/stroke selection and advanced ink manipulation, advanced tags/reminders, Markdown page-format interoperability, local dictation and audio/video recording, OCR, robust conflict resolution, online identity, hosted storage, sync, invitations, server-enforced sharing and multi-person collaboration. The current offline permission settings record intended access; they do not authenticate another person on the same computer or replace server-side authorisation. Do not describe any pending or unverified feature as released.
 
 
 
