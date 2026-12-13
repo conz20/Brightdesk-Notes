@@ -110,7 +110,7 @@ function parseInline(source, depth = 0) {
         const after = source[end + delimiter.length] || '';
         if (/[A-Za-z0-9]/.test(before) || /[A-Za-z0-9]/.test(after)) continue;
       }
-      if (/\\s/.test(source[index + delimiter.length]) || /\\s/.test(source[end - 1])) continue;
+      if (/\s/.test(source[index + delimiter.length]) || /\s/.test(source[end - 1])) continue;
       output += '<' + tag + '>' + parseInline(inner, depth + 1) + '</' + tag + '>';
       index = end + delimiter.length;
       matched = true;
