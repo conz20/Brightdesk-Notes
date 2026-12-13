@@ -244,7 +244,7 @@ test('rejects unreferenced, duplicate or malformed OneNote attachment bytes', ()
     { kind: 'embeddedFile', attachmentId: id, displayName: 'File.pdf' }
   ])])]);
   malformed.result.attachments = [{ ...attachment, sizeBytes: 999 }];
-  assert.throws(() => createOneNoteImportPlan(malformed, deterministicOptions()), /attachment size/i);
+  assert.throws(() => createOneNoteImportPlan(malformed, deterministicOptions()), /attachment bytes|attachment size/i);
 });
 
 test('rejects invalid helper envelopes and empty notebook results', () => {
