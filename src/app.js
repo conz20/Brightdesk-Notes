@@ -1862,13 +1862,8 @@ function insertNotesDiagram() {
   const example = [
     'flowchart TD',
     'A[Start] --> B[Review]',
-    'B --> C[Done]',
-    '',
-    'bar: Monthly sales',
-    'January: 12',
-    'February: 18',
-    'March: 15'
-  ].join('\\n');
+    'B --> C[Done]'
+  ].join('\n');
   const entered = prompt(t('notes.diagramSourcePrompt'), example);
   if (entered === null) return;
 
