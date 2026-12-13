@@ -1,6 +1,6 @@
 use onenote_parser::{
     Parser,
-    contents::{Content, EmbeddedFile, Image, NoteTag, OutlineElement, OutlineItem, Picture, RichText, Table},
+    contents::{Content, EmbeddedFile, Image, NoteTag, OutlineElement, OutlineItem, RichText, Table},
     page::{Page, PageContent},
     section::{Section, SectionEntry},
     warn::Report,
