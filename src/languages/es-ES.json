@@ -241,6 +241,12 @@
     "notes.spellCheckOff": "La corrección ortográfica está desactivada.",
     "notes.checkWithDictionary": "Comprobar con el diccionario",
     "notes.previewText": "Vista previa del texto",
-    "notes.previewTextTruncated": "La vista previa está limitada a 20.000 caracteres. Abre el archivo adjunto para leerlo completo."
+    "notes.previewTextTruncated": "La vista previa está limitada a 20.000 caracteres. Abre el archivo adjunto para leerlo completo.",
+    "notes.viewSource": "Ver datos de la página",
+    "notes.pageSourceTitle": "Datos de la página",
+    "notes.pageSourceDescription": "Vista de solo lectura de los datos guardados de la página. La nota no se modifica.",
+    "notes.pageSourceContent": "Datos guardados de la página (JSON)",
+    "notes.pageSourceClose": "Cerrar",
+    "notes.pageSourceTruncated": "Solo se muestran los primeros 100.000 caracteres del contenido. La nota guardada no se modifica."
   }
 }
