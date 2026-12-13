@@ -716,3 +716,60 @@
 
 .notes-ink-canvas.is-lassoing { cursor: crosshair; }
 .notes-ink-canvas.is-lassoing:focus-visible { outline-color: #315fce; }
+
+
+
+/* Safe locally rendered equation structures: fractions, roots and text groups. */
+.notes-rich-editor .notes-equation {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.notes-rich-editor .notes-equation-fraction {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  margin: 0 .12em;
+  vertical-align: middle;
+  text-align: center;
+  line-height: 1.15;
+  font-size: .92em;
+}
+.notes-rich-editor .notes-equation-numerator {
+  display: block;
+  padding: 0 .22em .08em;
+  border-bottom: 1px solid currentColor;
+}
+.notes-rich-editor .notes-equation-denominator {
+  display: block;
+  padding: .08em .22em 0;
+}
+.notes-rich-editor .notes-equation-root {
+  display: inline-flex;
+  align-items: stretch;
+  vertical-align: middle;
+  margin: 0 .08em;
+}
+.notes-rich-editor .notes-equation-radical {
+  align-self: stretch;
+  padding-right: .06em;
+  font-size: 1.35em;
+  line-height: 1;
+}
+.notes-rich-editor .notes-equation-radicand {
+  align-self: stretch;
+  padding: .08em .12em 0;
+  border-top: 1px solid currentColor;
+}
+.notes-rich-editor .notes-equation-text {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: normal;
+  font-weight: 400;
+}
+@media print {
+  body.printing-notes-page .notes-rich-editor .notes-equation-fraction,
+  body.printing-notes-page .notes-rich-editor .notes-equation-root {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
