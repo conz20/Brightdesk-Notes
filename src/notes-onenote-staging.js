@@ -32,6 +32,13 @@ function validatePortableSegment(segment) {
   return segment;
 }
 
+function throwIfAborted(signal) {
+  if (!signal?.aborted) return;
+  const error = new Error('OneNote import staging was cancelled.');
+  error.name = 'AbortError';
+  throw error;
+}
+
 function getLimits(overrides = {}) {
   const limits = { ...DEFAULT_LIMITS, ...overrides };
   for (const key of Object.keys(DEFAULT_LIMITS)) {
@@ -60,7 +67,8 @@ async function openRegularFile(filePath, expectedStat) {
   }
 }
 
-async function copyBoundedFile(sourcePath, destinationPath, expectedStat, limits, state) {
+async function copyBoundedFile(sourcePath, destinationPath, expectedStat, limits, state, signal) {
+  throwIfAborted(signal);
   const { handle: source, stat } = await openRegularFile(sourcePath, expectedStat);
   let destination;
   try {
@@ -80,6 +88,7 @@ async function copyBoundedFile(sourcePath, destinationPath, expectedStat, limits
     let position = 0;
 
     while (true) {
+      throwIfAborted(signal);
       const { bytesRead } = await source.read(buffer, 0, buffer.length, position);
       if (!bytesRead) break;
       position += bytesRead;
@@ -114,6 +123,7 @@ async function prepareOneNoteInput(selectedPath, stagingParent, options = {}) {
   if (typeof stagingParent !== 'string' || !stagingParent.trim()) {
     throw new TypeError('A private staging directory is required.');
   }
+  throwIfAborted(options.signal);
   const limits = getLimits(options);
   const originalSelectedStat = await fs.lstat(nativePath(selectedPath));
   if (originalSelectedStat.isSymbolicLink() || !originalSelectedStat.isFile()) {
@@ -150,7 +160,8 @@ async function prepareOneNoteInput(selectedPath, stagingParent, options = {}) {
         path.join(stagingRoot, fileName),
         selectedStat,
         limits,
-        state
+        state,
+        options.signal
       );
       state.sectionCount = 1;
     } else {
@@ -163,12 +174,14 @@ async function prepareOneNoteInput(selectedPath, stagingParent, options = {}) {
       const collisionKeys = new Set();
 
       async function walkDirectory(sourceDirectory, destinationDirectory, relativeDirectory, depth) {
+        throwIfAborted(options.signal);
         if (depth > limits.maxDepth) {
           throw new Error('The selected notebook exceeds the directory-depth limit.');
         }
         const entries = await fs.readdir(nativePath(sourceDirectory), { withFileTypes: true });
         entries.sort((left, right) => left.name.localeCompare(right.name, 'en'));
         for (const entry of entries) {
+          throwIfAborted(options.signal);
           state.entryCount += 1;
           if (state.entryCount > limits.maxEntries) {
             throw new Error('The selected notebook exceeds the directory-entry limit.');
@@ -198,7 +211,7 @@ async function prepareOneNoteInput(selectedPath, stagingParent, options = {}) {
 
           const fileExtension = path.extname(name).toLowerCase();
           if (!['.one', '.onetoc2'].includes(fileExtension)) continue;
-          await copyBoundedFile(sourceEntryPath, destinationEntryPath, entryStat, limits, state);
+          await copyBoundedFile(sourceEntryPath, destinationEntryPath, entryStat, limits, state, options.signal);
           if (fileExtension === '.one') state.sectionCount += 1;
         }
       }
