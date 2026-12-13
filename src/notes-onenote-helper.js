@@ -11,6 +11,22 @@ const MAX_TIMEOUT_MS = 600_000;
 const DEFAULT_MAX_STDOUT_BYTES = 32 * 1024 * 1024;
 const DEFAULT_MAX_STDERR_BYTES = 64 * 1024;
 
+function resolveOneNoteHelperPath({ isPackaged, resourcesPath, appPath, platform = process.platform } = {}) {
+  const executableName = platform === 'win32'
+    ? 'brightdesk-onenote-helper.exe'
+    : 'brightdesk-onenote-helper';
+  if (!['win32', 'darwin', 'linux'].includes(platform)) {
+    throw new Error('OneNote import is not supported on this operating system.');
+  }
+  const basePath = isPackaged ? resourcesPath : appPath;
+  if (typeof basePath !== 'string' || !path.isAbsolute(basePath)) {
+    throw new TypeError('An absolute OneNote helper base path is required.');
+  }
+  return isPackaged
+    ? path.join(basePath, 'onenote-helper', executableName)
+    : path.join(basePath, 'target', 'release', executableName);
+}
+
 function isWithinRoot(rootPath, candidatePath) {
   const relative = path.relative(rootPath, candidatePath);
   return relative !== '' && relative !== '..' &&
@@ -243,6 +259,7 @@ function runOneNoteHelper(options) {
 
 module.exports = {
   PROTOCOL_VERSION,
+  resolveOneNoteHelperPath,
   DEFAULT_TIMEOUT_MS,
   DEFAULT_MAX_STDOUT_BYTES,
   DEFAULT_MAX_STDERR_BYTES,
