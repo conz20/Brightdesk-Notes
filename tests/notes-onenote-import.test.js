@@ -112,7 +112,7 @@ test('converts rich-text runs to escaped and allow-listed HTML with safe links o
   ]);
   const result = createOneNoteImportPlan(response, deterministicOptions());
   const pageRecord = result.workspace.notebooks[0].sections[0].pages[0];
-  assert.match(pageRecord.content, /&lt;draft&gt; &amp;/);
+  assert.match(pageRecord.content, /&lt;draft&gt;<\/em> <u>&amp;/);
   assert.match(pageRecord.content, /<strong>A<\/strong>/);
   assert.match(pageRecord.content, /<a href="https:\/\/example\.com\/notes"/);
   assert.doesNotMatch(pageRecord.content, /javascript:/i);
