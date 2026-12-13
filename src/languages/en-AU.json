@@ -256,6 +256,8 @@
     "notes.pageSourceTruncated": "Only the first 100,000 characters of page content are shown. The saved note remains unchanged.",
     "notes.insertDiagramChart": "Diagram or chart",
     "notes.diagramSourcePrompt": "Enter a simple flowchart or chart. Use flowchart TD or LR with A[Start] --> B[Done], or bar:, line: or pie: followed by Label: number rows.",
-    "notes.diagramAdded": "Diagram added to this page."
+    "notes.diagramAdded": "Diagram added to this page.",
+    "notes.editDiagramSource": "Edit source",
+    "notes.diagramUpdated": "Diagram updated."
   }
 }
