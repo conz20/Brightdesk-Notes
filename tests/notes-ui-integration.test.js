@@ -1284,7 +1284,7 @@ test('Notes imports OneNote sections and notebooks through a preview-first nativ
   assert.match(app, /BrightdeskNotesOneNoteImport\.createOneNoteImportPlan/);
   assert.match(app, /confirm\(/);
   assert.match(app, /warning\.pageTitle/);
-  assert.match(app, /Page \\"/);
+  assert.match(app, /Page "/);
   assert.match(app, /BrightdeskNotesService\.validateNotesDocument/);
   assert.match(app, /state\.docs\.notes = stagedWorkspace/);
   assert.match(app, /safeHtml\(page\.content\)/);
