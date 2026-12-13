@@ -184,7 +184,7 @@ function validateOneNoteResult(result, expectedKind) {
     }
     // Text nodes may legitimately contain tabs and line breaks. Replace other C0
     // controls instead of rejecting the whole OneNote page or passing raw controls on.
-    const text = value.replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/g, ' ');
+    const text = value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ');
     counters.textCodeUnits += text.length;
     if (counters.textCodeUnits > HELPER_RESULT_LIMITS.maxTotalTextCodeUnits) {
       throw new Error('The OneNote helper returned too much text content.');
