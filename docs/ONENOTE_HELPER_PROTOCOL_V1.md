@@ -3,7 +3,7 @@
 
 ## Status
 
-This is the target data contract for the isolated Rust helper and Node-side client. The Node-side client currently implements request validation, process isolation, timeout/cancellation and bounded JSON-envelope checks. The Rust executable and full result-data validation are not implemented yet. Do not treat this document as evidence that OneNote import works.
+This is the v1 data contract used by the isolated Rust helper and Node-side client. The branch contains request validation, process isolation, timeout/cancellation, typed result validation and private attachment extraction. The helper and installer builds have not yet been compiler- or CI-verified. Do not treat this document as evidence that OneNote import is released or ready for customers.
 
 ## Process boundary
 
@@ -112,20 +112,23 @@ The helper never emits HTML. The main process builds an allow-listed markup tree
 
 ## Attachments
 
-Attachment bytes are written under the helper's fixed output folder __brightdesk_output/ inside the private staging root. Names are generated UUID-based identifiers with a validated extension, not names taken from OneNote metadata. The helper response lists:
+Attachment bytes are written lazily to the helper's fixed output folder __brightdesk_output/ inside the private staging root. The helper uses UUID-only disk names; it never writes using the original OneNote filename. Each manifest entry contains:
 
     {
-      "id": "generated-opaque-id",
-      "relativePath": "__brightdesk_output/3b0a4db5-6e70-46ce-bc06-1c01d2d2f7a1.bin",
-      "displayName": "original-file-name-from-onenote",
+      "id": "3b0a4db5-6e70-46ce-bc06-1c01d2d2f7a1",
+      "kind": "image",
+      "extension": "png",
+      "fileName": "brightdesk-image-3b0a4db5-6e70-46ce-bc06-1c01d2d2f7a1.png",
+      "displayName": "diagram.png",
       "sizeBytes": 12345,
-      "sha256": "lowercase-hex-digest",
-      "mediaType": "application/octet-stream"
+      "relativePath": "__brightdesk_output/3b0a4db5-6e70-46ce-bc06-1c01d2d2f7a1.png"
     }
 
-Initial attachment limits are 10 MiB per item, 100 MiB total and 500 items per import. The main process independently verifies path containment, file size, actual bytes and SHA-256. It uses generated Brightdesk attachment IDs and safe filenames in the existing trusted attachment store. Parser-provided names, MIME hints and extensions are not trusted. Image signatures are checked against supported image formats; unknown or unsafe payloads are not previewed.
+The helper enforces 10 MiB per item, 20 MiB total and 100 items per import. The Node main process independently validates UUIDs, kinds, extensions, generated relative paths, basenames, references and aggregate limits; it rejects symlinks/non-regular files and paths outside the private output folder, reads the bytes, checks raster-image signatures and computes SHA-256. The renderer rechecks byte counts/signatures and imports the bytes through the existing trusted local attachment store, then links the stored metadata to the corresponding page. The source filename is sanitised into a display/storage filename only after it has crossed the path boundary. No attachment bytes are placed in helper stdout or uploaded remotely.
 
-If a payload is unavailable, invalid or over a limit, no output file is created for it. The page/block remains with a warning so the user can see what was not imported.
+The helper's JSON manifest does not include SHA-256 or raw bytes. After the Node main process reads each private output file, the in-memory IPC result is enriched with data and sha256 for typed conversion and local storage.
+
+If a payload is unavailable, invalid or over a limit, it is not added to the manifest. A detected size mismatch removes the partial file immediately; a fatal I/O/process failure causes the runtime cleanup path to remove the temporary staging root.
 
 ## Warnings
 
@@ -167,10 +170,10 @@ Error messages are bounded and must not include absolute user filesystem paths o
 
 1. [x] Define the process boundary and operation names.
 2. [x] Implement Node-side request/response validation, operation-matched result types, no-shell launch, path checks, output limits, timeout and cancellation.
-3. [ ] Implement the Rust helper request parser and result serializer.
-4. [ ] Pin and build onenote_parser = 2.1.1, with its MPL-2.0 source and notices.
-5. [ ] Implement typed notebook/section/page/block conversion and bounded attachment output.
-6. [ ] Validate all response data again in the Electron main process before creating Brightdesk notebook records.
-7. [ ] Add fixture-based parser and converter tests, malformed-input tests, and Windows/macOS/Linux packaging and acceptance.
+3. [x] Add the Rust helper request parser, .one/.onetoc2 parser calls and typed result serializer (source implementation; compilation pending).
+4. [x] Pin onenote_parser = 2.1.1 and include MPL-2.0 licence text and parser-specific notices (Cargo.lock and distribution-source checks pending).
+5. [x] Add typed notebook/section/page/block conversion and bounded image/embedded-file streaming into private staging output (Rust compilation and fixture coverage pending).
+6. [x] Validate helper envelopes and typed attachment references in the Node process, verify staged paths/bytes/signatures, compute SHA-256 and import into the existing trusted local store (full native test run pending).
+7. [ ] Add/execute real .one and .onetoc2 fixtures, malformed-input tests, and Windows/macOS/Linux packaging and acceptance.
 
-**Current state:** the request parser, Rust helper process, `.one`/`.onetoc2` parser calls, notebook/section groups, page titles/levels/timestamps, paragraph text/rich-text runs and simple text tables have initial source implementations, but they are not compiler-verified yet. Table cells are plain-text strings in reading order; nested content is flattened with warnings. Images, embedded files and ink are currently represented by warnings/placeholders; the `attachments` array remains empty. Cargo.lock, actual Rust CI results, Electron main-process result validation, installer packaging and the user-facing import flow remain pending. No OneNote import is available to customers.
+**Current state:** the Rust source now streams supported raster images and embedded files from the parser's lazy readers into generated files beneath the private staging root and returns metadata references. The Node process validates metadata/references, rejects unsafe paths and symlinks, checks size and raster signatures, computes SHA-256 and enriches the in-memory response with bytes. The typed converter maps those records to safe page attachments; the Notes UI saves them into the trusted attachment store and rolls back saved attachments on failure. Vector-ink conversion is not implemented; unsupported ink and other structures remain visible warnings/placeholders. Table cells are plain text in reading order and nested structures are flattened with warnings. Cargo.lock, Rust compilation/format/Clippy, exact-head Actions results, real fixture coverage and native installer acceptance remain pending. No OneNote import is available to customers.
