@@ -471,7 +471,7 @@ test('parses a bounded state diagram with named states, start/end markers and la
 
 test('rejects undeclared state syntax, duplicate transitions and state diagram limits', () => {
   assert.throws(() => parseDiagramSource('stateDiagram-v2\nDraft => Review'), /invalid state transition/i);
-  assert.throws(() => parseDiagramSource('stateDiagram-v2\nA --> B\nA --> B'), /duplicate transition/i);
+  assert.throws(() => parseDiagramSource('stateDiagram-v2\nA --> B\nA --> B'), /transition is duplicated/i);
   const states = ['stateDiagram-v2', ...Array.from({ length: MAX_STATE_DIAGRAM_STATES + 1 }, (_, i) => `state "State ${i}" as S${i}`)];
   assert.throws(() => parseDiagramSource(states.join('\n')), /limited to 15 states/i);
   const transitions = ['stateDiagram-v2', 'state A', 'state B', ...Array.from({ length: MAX_STATE_DIAGRAM_TRANSITIONS + 1 }, (_, i) => `A --> B : action${i}`)];
