@@ -18,6 +18,21 @@ B --> C[Review]
 
 Node IDs must start with a letter and contain no more than 12 letters, digits or underscores. Labels are plain text, not HTML. This first version supports simple acyclic flowcharts, not every Mermaid shape, edge, conditional label, subgraph or layout instruction.
 
+### Gantt timeline
+
+Use `gantt: Title`, optional `section Name` headings, and dated task rows. Each task uses an inclusive calendar range in ISO date format.
+
+```text
+gantt: Delivery plan
+section Planning
+Research: 2026-12-14, 2026-12-16
+Design: 2026-12-17, 2026-12-20
+section Build
+Implementation: 2026-12-21, 2026-12-28
+```
+
+Dates must be real calendar dates in `YYYY-MM-DD` format. End dates cannot precede start dates, and each task range is limited to 366 elapsed days. Task names are unique within a diagram. This first version does not support dependencies, milestones, completion percentages, weekends/working-day calendars, date formats other than ISO or Mermaid's full Gantt syntax.
+
 ### Entity relationship diagram
 
 Use `erDiagram`, declare entities with `entity Name`, and add one attribute per line as `Name : attribute type`. Relationship lines use one of four cardinality markers at each end.
@@ -129,11 +144,11 @@ Labels may be unquoted when they do not contain a colon. Use quotes for labels t
 ## Limits in this first version
 
 - Source text is limited to 4,000 characters.
-- Flowcharts allow up to 20 nodes and 40 connections. Cycles are rejected. Sequence diagrams allow up to 8 participants and 24 messages, with participant names limited to 31 characters and message labels limited to 100 characters. Mind maps allow up to 20 nodes and five child levels below the root, with labels limited to 60 characters. Class diagrams allow up to 10 classes, 8 members per class and 20 relationships. ER diagrams allow up to 12 entities, 8 attributes per entity and 20 relationships. State diagrams allow up to 15 states and 25 transitions; state IDs are limited to 12 characters and labels to 60 characters.
+- Flowcharts allow up to 20 nodes and 40 connections. Cycles are rejected. Sequence diagrams allow up to 8 participants and 24 messages, with participant names limited to 31 characters and message labels limited to 100 characters. Mind maps allow up to 20 nodes and five child levels below the root, with labels limited to 60 characters. Class diagrams allow up to 10 classes, 8 members per class and 20 relationships. ER diagrams allow up to 12 entities, 8 attributes per entity and 20 relationships. State diagrams allow up to 15 states and 25 transitions; state IDs are limited to 12 characters and labels to 60 characters. Gantt timelines allow up to 12 tasks, 6 sections and 366 elapsed days per task; task and section names are limited to 50 characters.
 - Bar, line and pie charts need 2–12 data points.
 - Chart labels are limited to 50 characters; titles are limited to 80 characters.
 - Numeric values must be non-negative, have no more than three decimal places, and must not exceed 1,000,000,000. Pie values must be greater than zero.
-- This is not full Mermaid syntax. Conditional edges, subgraphs, Gantt charts, and imported Mermaid blocks are not supported in this increment.
+- This is not full Mermaid syntax. Conditional edges, subgraphs, task dependencies, Gantt milestones and imported Mermaid blocks are not supported in this increment.
 
 ## Storage, safety and privacy
 
