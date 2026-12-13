@@ -6,6 +6,8 @@ const {
   MAX_DIAGRAM_SOURCE_CHARS,
   MAX_FLOWCHART_NODES,
   MAX_FLOWCHART_EDGES,
+  MAX_SEQUENCE_PARTICIPANTS,
+  MAX_SEQUENCE_MESSAGES,
   MAX_CHART_POINTS,
   parseDiagramSource
 } = require('../src/notes-diagrams');
@@ -152,4 +154,50 @@ test('enforces the flowchart connection limit independently of the node limit', 
     }
   }
   assert.throws(() => parseDiagramSource(['flowchart LR', ...edges].join('\n')), /limited to 40 connections/i);
+});
+
+
+test('parses a bounded sequence diagram with explicit message direction', () => {
+  const model = parseDiagramSource([
+    'sequenceDiagram',
+    'Alice->>API: Request data',
+    'API-->>Alice: Return result',
+    'Alice->Bob: Follow up'
+  ].join('\n'));
+  assert.equal(model.type, 'sequence');
+  assert.deepEqual(model.participants, ['Alice', 'API', 'Bob']);
+  assert.deepEqual(model.messages, [
+    { from: 'Alice', to: 'API', label: 'Request data', dashed: false, arrow: true },
+    { from: 'API', to: 'Alice', label: 'Return result', dashed: true, arrow: true },
+    { from: 'Alice', to: 'Bob', label: 'Follow up', dashed: false, arrow: false }
+  ]);
+});
+
+test('rejects malformed sequence messages and excessive participant or message counts', () => {
+  assert.throws(() => parseDiagramSource('sequenceDiagram\nAlice Bob: no arrow'), /invalid sequence message/i);
+  const participants = Array.from({ length: MAX_SEQUENCE_PARTICIPANTS + 1 }, (_, i) => `Person${i}->>Target: Message ${i}`);
+  assert.throws(() => parseDiagramSource(['sequenceDiagram', ...participants].join('\n')), /participant limit/i);
+  const messages = Array.from({ length: MAX_SEQUENCE_MESSAGES + 1 }, (_, i) => `Alice->>Bob: Message ${i}`);
+  assert.throws(() => parseDiagramSource(['sequenceDiagram', ...messages].join('\n')), /message limit/i);
+});
+
+test('renders sequence participants and message arrows as safe SVG elements', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const svg = createDiagramSvg(documentRef, 'sequenceDiagram\nAlice->>Bob: <script>read</script>');
+  const found = [];
+  const visit = node => { found.push(node); node.children.forEach(visit); };
+  visit(svg);
+  assert.equal(svg.getAttribute('role'), 'img');
+  assert.ok(found.some(node => node.tagName === 'text' && node.textContent === '<script>read</script>'));
+  assert.ok(found.some(node => node.tagName === 'line' && node.attributes['stroke-dasharray'] === '5 5'));
+  assert.equal(found.some(node => node.tagName === 'script'), false);
 });
