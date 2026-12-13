@@ -144,6 +144,7 @@ Read MPL-2.0 sections 2 and 3, especially source-form distribution, executable-f
 - [x] Add a native helper crate with exact `onenote_parser = "=2.1.1"` and typed-path dependencies; retain the upstream MPL-2.0 licence text and parser-specific notices.
 - [x] Implement the version 1 Rust request parser, local `.one` and `.onetoc2` parser path, notebook/section-group tree, page metadata, rich-text run metadata, simple tables and bounded parser/conversion warnings in source.
 - [x] Add a Windows/macOS/Linux Rust CI workflow that creates one shared Cargo.lock, runs formatting and unit tests, builds Windows/Linux helpers, and cross-compiles plus combines universal arm64/x86_64 macOS helper slices.
+- [x] Add a translated inspection Cancel control and propagate abort signals through the main-process bridge, bounded staging scans/copies, and the helper process.
 - [ ] Obtain and commit the generated Cargo.lock and verify the actual Windows, universal macOS and Linux workflow results before relying on this native code.
 - [ ] Complete image and embedded-file payload extraction, ink/vector conversion, and main-process validation of every nested result field.
 - [ ] Implement the Notes import preview/confirm, staged commit/rollback and page-level import reports.
