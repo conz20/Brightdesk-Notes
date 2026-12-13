@@ -1214,3 +1214,18 @@ test('Notes imports and exports Markdown pages locally without replacing noteboo
     assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack must remain valid');
   }
 });
+
+
+test('Notes restores validated Brightdesk diagram fences when importing Markdown pages', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  assert.ok(html.indexOf('notes-diagrams.js') < html.indexOf('app.js'), 'the local diagram parser must load before the Notes renderer');
+  assert.match(app, /function restoreNotesMarkdownDiagrams\(/);
+  assert.match(app, /querySelectorAll\('pre > code\.language-brightdesk-diagram'\)/);
+  assert.match(app, /BrightdeskNotesDiagrams\.parseDiagramSource/);
+  assert.match(app, /data-notes-diagram/);
+  assert.match(app, /data-diagram-type/);
+  assert.match(app, /notes-diagram-source/);
+  assert.match(app, /restoreNotesMarkdownDiagrams\(markdownHtml\)/);
+  assert.match(app, /renderStoredDiagrams/);
+});
