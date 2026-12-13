@@ -982,6 +982,15 @@ mod tests {
     }
 
     #[test]
+    fn enforces_the_same_section_group_depth_limit_as_the_node_validator() {
+        assert!(validate_section_group_depth(MAX_GROUP_DEPTH - 1).is_ok());
+        assert_eq!(
+            validate_section_group_depth(MAX_GROUP_DEPTH).unwrap_err().code,
+            "section_group_depth_exceeded"
+        );
+    }
+
+    #[test]
     fn preserves_a_bounded_versioned_error_envelope() {
         let response = HelperError::new("invalid_path", "The input path is invalid.").response();
         assert_eq!(response["protocolVersion"], PROTOCOL_VERSION);
