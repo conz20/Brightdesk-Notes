@@ -1047,6 +1047,13 @@ test('Notes supports lasso selection, grouped stroke movement and permission-che
   assert.match(app, /function continueNotesInk\(/);
   assert.match(app, /function finishNotesInk\(/);
   assert.match(app, /function moveSelectedNotesInkByPixels\(/);
+  assert.match(app, /function transformSelectedNotesInk\(/);
+  assert.match(app, /BrightdeskNotesCanvas\.scaleStrokes/);
+  assert.match(app, /BrightdeskNotesCanvas\.rotateStrokes/);
+  assert.match(app, /id = 'notes-ink-scale-up'/);
+  assert.match(app, /id = 'notes-ink-scale-down'/);
+  assert.match(app, /id = 'notes-ink-rotate-left'/);
+  assert.match(app, /id = 'notes-ink-rotate-right'/);
   assert.match(app, /function handleNotesInkKeydown\(/);
   assert.match(app, /ArrowLeft[\s\S]*ArrowRight[\s\S]*ArrowUp[\s\S]*ArrowDown/);
   assert.match(app, /function cancelNotesInkPointer\(/);
@@ -1060,6 +1067,8 @@ test('Notes supports lasso selection, grouped stroke movement and permission-che
 
   assert.match(canvas, /function selectStrokesInPolygon\(/);
   assert.match(canvas, /function translateStrokes\(/);
+  assert.match(canvas, /function scaleStrokes\(/);
+  assert.match(canvas, /function rotateStrokes\(/);
   assert.match(service, /function updateInkStrokePoints\(/);
   assert.match(service, /can\(notebook, actorId, 'edit', \{ type: 'page', id: pageId \}\)/);
   assert.match(service, /Moved ink coordinates must be between 0 and 1/);
@@ -1074,7 +1083,13 @@ test('Notes supports lasso selection, grouped stroke movement and permission-che
     'notes.noInkSelection',
     'notes.lassoLimit',
     'notes.inkMoved',
-    'notes.inkMoveCancelled'
+    'notes.inkMoveCancelled',
+    'notes.inkScaleUp',
+    'notes.inkScaleDown',
+    'notes.inkRotateLeft',
+    'notes.inkRotateRight',
+    'notes.inkTransformed',
+    'notes.inkTransformNoChange'
   ];
   for (const key of keys) assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing lasso translation key: ' + key);
   for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
