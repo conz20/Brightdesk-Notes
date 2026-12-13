@@ -67,7 +67,7 @@ Labels may be unquoted when they do not contain a colon. Use quotes for labels t
 - Bar, line and pie charts need 2–12 data points.
 - Chart labels are limited to 50 characters; titles are limited to 80 characters.
 - Numeric values must be non-negative, have no more than three decimal places, and must not exceed 1,000,000,000. Pie values must be greater than zero.
-- This is not full Mermaid syntax. Conditional edges, subgraphs, sequence diagrams, class diagrams, Gantt charts, mind maps, and imported Mermaid blocks are not supported in this increment.
+- This is not full Mermaid syntax. Conditional edges, subgraphs, class/state/ER diagrams, Gantt charts, mind maps, and imported Mermaid blocks are not supported in this increment.
 
 ## Storage, safety and privacy
 
