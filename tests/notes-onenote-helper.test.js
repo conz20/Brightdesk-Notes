@@ -276,6 +276,29 @@ test('surfaces bounded helper error responses', async () => {
   });
 });
 
+test('preserves structured parser error details when the helper exits non-zero', async () => {
+  await withStagedSection(async root => {
+    const fake = createFakeSpawn({
+      code: 2,
+      response: {
+        protocolVersion: 1,
+        status: 'error',
+        error: { code: 'invalid_one_file', message: 'The OneNote section could not be parsed.' }
+      }
+    });
+    await assert.rejects(
+      runOneNoteHelper({
+        helperPath: path.join(root, 'helper'),
+        operation: 'inspect-section',
+        stagingRoot: root,
+        inputPath: 'Section.one',
+        spawnProcess: fake.spawnProcess
+      }),
+      error => error.code === 'invalid_one_file' && /could not be parsed/i.test(error.message)
+    );
+  });
+});
+
 test('rejects non-zero helper exit codes even when stdout contains a response', async () => {
   await withStagedSection(async root => {
     const fake = createFakeSpawn({ code: 2 });
