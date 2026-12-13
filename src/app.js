@@ -2173,6 +2173,8 @@ const SAFE_NOTES_EQUATION_TOKENS = new Set([
 
 function addNotesEquationToPage(source) {
   const html = window.BrightdeskNotesEquations.formatLinearEquation(source, t('notes.equationLabel'));
+  const dialog = $('notes-equation-dialog');
+  if (dialog && dialog.open) dialog.close();
   const editor = $('notes-editor');
   focusNotesCanvasSelection(editor);
   document.execCommand('insertHTML', false, html);
@@ -2248,7 +2250,7 @@ function commitNotesEquation() {
   }
 }
 
-function insertNotesEquation() {
+function openNotesEquationEditor() {
   const dialog = $('notes-equation-dialog');
   if (!dialog || typeof dialog.showModal !== 'function') {
     const entered = prompt(t('notes.equationPrompt'));
@@ -2268,6 +2270,9 @@ function insertNotesEquation() {
   updateNotesEquationPreview();
   if (!dialog.open) dialog.showModal();
   source.focus();
+}
+function insertNotesEquation() {
+  return openNotesEquationEditor();
 }
 function editNotesDiagramSource(sourceNode) {
   if (!sourceNode || !sourceNode.isConnected) return;
