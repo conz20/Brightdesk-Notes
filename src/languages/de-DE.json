@@ -294,6 +294,7 @@
     "notes.markdownExported": "Aktuelle Seite als Markdown exportiert.",
     "notes.markdownImportFailed": "Markdown-Import oder -Export fehlgeschlagen:",
     "notes.importOneNote": "OneNote-Notizbuch importieren",
+    "notes.cancelOneNoteImport": "OneNote-Import abbrechen",
     "notes.oneNoteImportPrompt": "Überprüfen Sie diesen lokalen OneNote-Import, bevor ein neues Notizbuch hinzugefügt wird.",
     "notes.oneNoteImported": "OneNote-Notizbuch lokal importiert.",
     "notes.oneNoteImportCancelled": "OneNote-Import abgebrochen. Es wurde kein Notizbuch hinzugefügt.",
