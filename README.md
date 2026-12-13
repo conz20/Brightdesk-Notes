@@ -226,3 +226,5 @@ The Electron main process validates the configured product ID against the shared
 
 
 **Plain-text attachment previews:** TXT, Markdown, CSV and JSON files can be previewed directly in the attachment list. Brightdesk Notes reuses the trusted local text reader, which verifies the stored SHA-256, enforces strict UTF-8 and a 1 MB read limit, then displays at most 20,000 characters in a plain-text region. Markdown and HTML-like strings remain literal text; they are not rendered or executed. Longer files show a translated truncation notice and can still be opened normally. Preview content is not sent to a remote service.
+
+The Markdown interchange support is documented in [Notes Markdown import and export](docs/NOTES_MARKDOWN_INTEROPERABILITY.md).
