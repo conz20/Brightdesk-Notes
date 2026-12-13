@@ -50,6 +50,119 @@
     });
   }
 
+  const MAX_LASSO_POINTS = 2000;
+
+  function isNormalisedPoint(point) {
+    return Array.isArray(point) && point.length === 2 &&
+      point.every(value => Number.isFinite(value) && value >= 0 && value <= 1);
+  }
+
+  function pointOnSegment(point, start, end) {
+    const cross = (point[1] - start[1]) * (end[0] - start[0]) -
+      (point[0] - start[0]) * (end[1] - start[1]);
+    if (Math.abs(cross) > 1e-9) return false;
+    const dot = (point[0] - start[0]) * (end[0] - start[0]) +
+      (point[1] - start[1]) * (end[1] - start[1]);
+    if (dot < 0) return false;
+    const lengthSquared = (end[0] - start[0]) ** 2 + (end[1] - start[1]) ** 2;
+    return dot <= lengthSquared;
+  }
+
+  function pointInPolygon(point, polygon) {
+    let inside = false;
+    for (let index = 0, previous = polygon.length - 1; index < polygon.length; previous = index, index += 1) {
+      const a = polygon[previous], b = polygon[index];
+      if (pointOnSegment(point, a, b)) return true;
+      const crosses = (b[1] > point[1]) !== (a[1] > point[1]) &&
+        point[0] < ((a[0] - b[0]) * (point[1] - b[1])) / (a[1] - b[1]) + b[0];
+      if (crosses) inside = !inside;
+    }
+    return inside;
+  }
+
+  function orientation(a, b, c) {
+    const value = (b[1] - a[1]) * (c[0] - b[0]) - (b[0] - a[0]) * (c[1] - b[1]);
+    return Math.abs(value) <= 1e-9 ? 0 : value > 0 ? 1 : 2;
+  }
+
+  function segmentsIntersect(a, b, c, d) {
+    const first = orientation(a, b, c);
+    const second = orientation(a, b, d);
+    const third = orientation(c, d, a);
+    const fourth = orientation(c, d, b);
+    if (first !== second && third !== fourth) return true;
+    return (first === 0 && pointOnSegment(c, a, b)) ||
+      (second === 0 && pointOnSegment(d, a, b)) ||
+      (third === 0 && pointOnSegment(a, c, d)) ||
+      (fourth === 0 && pointOnSegment(b, c, d));
+  }
+
+  function strokeIntersectsPolygon(points, polygon) {
+    if (!Array.isArray(points) || points.length < 2) return false;
+    if (points.some(point => pointInPolygon(point, polygon))) return true;
+    for (let pointIndex = 1; pointIndex < points.length; pointIndex += 1) {
+      const start = points[pointIndex - 1], end = points[pointIndex];
+      for (let edgeIndex = 0; edgeIndex < polygon.length; edgeIndex += 1) {
+        if (segmentsIntersect(start, end, polygon[edgeIndex], polygon[(edgeIndex + 1) % polygon.length])) return true;
+      }
+    }
+    return false;
+  }
+
+  function selectStrokesInPolygon(strokes, polygon) {
+    if (!Array.isArray(polygon) || polygon.length < 3) {
+      throw new Error('A lasso selection needs at least three points.');
+    }
+    if (polygon.length > MAX_LASSO_POINTS) {
+      throw new Error('A lasso selection exceeds the point limit.');
+    }
+    if (!polygon.every(isNormalisedPoint)) {
+      throw new Error('Lasso points must use normalised coordinates between 0 and 1.');
+    }
+    if (!Array.isArray(strokes)) return [];
+    return strokes.reduce((selected, stroke, index) => {
+      if (strokeIntersectsPolygon(stroke?.points, polygon)) selected.push(index);
+      return selected;
+    }, []);
+  }
+
+  function getStrokeBounds(strokes, indexes) {
+    if (!Array.isArray(strokes) || !Array.isArray(indexes) || !indexes.length) return null;
+    const selected = [...new Set(indexes)];
+    if (selected.some(index => !Number.isInteger(index) || index < 0 || index >= strokes.length)) {
+      throw new Error('Selection contains invalid stroke indexes.');
+    }
+    const points = selected.flatMap(index => Array.isArray(strokes[index]?.points) ? strokes[index].points : []);
+    if (!points.length || !points.every(isNormalisedPoint)) return null;
+    const xs = points.map(point => point[0]);
+    const ys = points.map(point => point[1]);
+    const minX = Math.min(...xs), minY = Math.min(...ys);
+    const maxX = Math.max(...xs), maxY = Math.max(...ys);
+    return { minX, minY, maxX, maxY, x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+  }
+
+  function translateStrokes(strokes, indexes, deltaX, deltaY) {
+    if (!Array.isArray(strokes) || !Array.isArray(indexes) || !indexes.length) {
+      throw new Error('Move selection requires valid stroke indexes.');
+    }
+    if (!Number.isFinite(deltaX) || !Number.isFinite(deltaY)) {
+      throw new Error('Move selection offsets must be finite.');
+    }
+    const selected = [...new Set(indexes)];
+    if (selected.some(index => !Number.isInteger(index) || index < 0 || index >= strokes.length)) {
+      throw new Error('Move selection contains invalid stroke indexes.');
+    }
+    const bounds = getStrokeBounds(strokes, selected);
+    if (!bounds) throw new Error('Move selection contains no valid stroke points.');
+    const appliedX = Math.max(-bounds.minX, Math.min(1 - bounds.maxX, deltaX));
+    const appliedY = Math.max(-bounds.minY, Math.min(1 - bounds.maxY, deltaY));
+    const updates = selected.map(index => ({
+      index,
+      points: strokes[index].points.map(point => [point[0] + appliedX, point[1] + appliedY])
+    }));
+    return { updates, deltaX: appliedX, deltaY: appliedY };
+  }
+
   function canAddBlock(existingCount) {
     return Number.isInteger(existingCount) && existingCount >= 0 && existingCount < MAX_CANVAS_BLOCKS;
   }
@@ -61,7 +174,11 @@
     moveRect,
     resizeRect,
     nextRect,
-    canAddBlock
+    canAddBlock,
+    MAX_LASSO_POINTS,
+    selectStrokesInPolygon,
+    getStrokeBounds,
+    translateStrokes
   });
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
