@@ -1442,7 +1442,7 @@ async function importNotesOneNote() {
 
     const approved = confirm(
       t('notes.oneNoteImportPrompt') + '\n\n' + importDetails + warningSummary +
-      '\n\nThe selected OneNote source will not be modified. Supported images and embedded files will be copied into the local Notes attachment store and linked to their pages. Unsupported handwriting and other OneNote objects will be listed as warnings. Nothing will be uploaded or shared online.\n\nImport this notebook?'
+      '\n\nThe selected OneNote source will not be modified. Supported images and embedded files will be copied into the local Notes attachment store and linked to their pages. Handwriting will be converted into editable strokes; exact page placement and some pen effects may be approximated. Other unsupported OneNote objects will be listed as warnings. Nothing will be uploaded or shared online.\n\nImport this notebook?'
     );
     if (!approved) {
       setStatus(t('notes.oneNoteImportCancelled'));
