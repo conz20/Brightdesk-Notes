@@ -288,6 +288,16 @@ test('removes control-character links from rich-text runs', () => {
   );
 });
 
+test('preserves paragraph tabs and line breaks while neutralising other control characters', () => {
+  const response = validResponse();
+  response.result.entries[0].pages[0].blocks[0].text = 'First line\nSecond\tcolumn\u0000end';
+  const validated = validateHelperResponse(response, 'section');
+  assert.equal(
+    validated.result.entries[0].pages[0].blocks[0].text,
+    'First line\nSecond\tcolumn end'
+  );
+});
+
 test('rejects invalid rich-text offsets and style metadata', () => {
   const response = validResponse();
   response.result.entries[0].pages[0].blocks[0].runs[0].end = 500;
