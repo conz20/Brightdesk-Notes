@@ -1180,22 +1180,22 @@ test('Notes imports and exports Markdown pages locally without replacing noteboo
 
   assert.ok(markdownIndex >= 0, 'the Markdown converter must be loaded locally');
   assert.ok(rendererIndex > markdownIndex, 'the Markdown converter must load before the Notes renderer');
-  assert.match(markdown, /function markdownToHtml\\(/);
-  assert.match(markdown, /function htmlToMarkdown\\(/);
-  assert.match(app, /async function importNotesMarkdownFile\\(/);
-  assert.match(app, /async function exportNotesMarkdownFile\\(/);
-  assert.match(app, /BrightdeskNotesMarkdown\\.markdownToHtml/);
-  assert.match(app, /BrightdeskNotesMarkdown\\.htmlToMarkdown/);
-  assert.match(app, /new TextDecoder\\('utf-8', \\{ fatal: true \\}\\)/);
-  assert.match(app, /BrightdeskNotesService\\.createPage/);
-  assert.match(app, /safeHtml\\(importedHtml\\)/);
-  assert.match(app, /confirm\\(/);
-  assert.match(app, /window\\.brightdesk\\.exportFile\\(\\{ kind: 'notes', title, text: markdown \\}\\)/);
+  assert.match(markdown, /function markdownToHtml\(/);
+  assert.match(markdown, /function htmlToMarkdown\(/);
+  assert.match(app, /async function importNotesMarkdownFile\(/);
+  assert.match(app, /async function exportNotesMarkdownFile\(/);
+  assert.match(app, /BrightdeskNotesMarkdown\.markdownToHtml/);
+  assert.match(app, /BrightdeskNotesMarkdown\.htmlToMarkdown/);
+  assert.match(app, /new TextDecoder\('utf-8', \{ fatal: true \}\)/);
+  assert.match(app, /BrightdeskNotesService\.createPage/);
+  assert.match(app, /safeHtml\(importedHtml\)/);
+  assert.match(app, /confirm\(/);
+  assert.match(app, /window\.brightdesk\.exportFile\(\{ kind: 'notes', title, text: markdown \}\)/);
   assert.match(app, /notes-markdown-file/);
   assert.match(html, /id="notes-import-markdown"/);
   assert.match(html, /id="notes-export-markdown"/);
   assert.match(html, /id="notes-markdown-file"/);
-  assert.match(html, /accept="\\.md,text\\/markdown"/);
+  assert.match(html, /accept="\.md,text\/markdown"/);
 
   const keys = [
     'notes.importMarkdown',
