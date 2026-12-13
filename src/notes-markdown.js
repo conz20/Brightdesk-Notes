@@ -92,7 +92,7 @@ function parseInline(source, depth = 0) {
         const safeUrl = safeMarkdownUrl(rawUrl);
         output += safeUrl
           ? '<a href="' + escapeHtml(safeUrl) + '" rel="noopener noreferrer">' + parseInline(link[1], depth + 1) + '</a>'
-          : escapeHtml(link[0]);
+          : escapeHtml('[' + link[1] + ']');
         index += link[0].length;
         continue;
       }
