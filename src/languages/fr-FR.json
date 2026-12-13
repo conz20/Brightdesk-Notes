@@ -247,6 +247,9 @@
     "notes.pageSourceDescription": "Vue en lecture seule des données enregistrées de la page. Votre note ne sera pas modifiée.",
     "notes.pageSourceContent": "Données enregistrées de la page (JSON)",
     "notes.pageSourceClose": "Fermer",
-    "notes.pageSourceTruncated": "Seuls les 100 000 premiers caractères du contenu sont affichés. La note enregistrée reste inchangée."
+    "notes.pageSourceTruncated": "Seuls les 100 000 premiers caractères du contenu sont affichés. La note enregistrée reste inchangée.",
+    "notes.insertDiagramChart": "Diagramme ou graphique",
+    "notes.diagramSourcePrompt": "Saisissez un organigramme ou un graphique simple. Utilisez flowchart TD ou LR avec A[Début] --> B[Terminé], ou bar:, line: ou pie: suivis de lignes Libellé : nombre.",
+    "notes.diagramAdded": "Diagramme ajouté à cette page."
   }
 }
