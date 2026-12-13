@@ -518,7 +518,7 @@
     }
     const model = parseDiagramSource(source);
     const svg = documentRef.createElementNS(SVG_NS, 'svg');
-    svg.setAttribute('class', 'notes-diagram-svg');
+    svg.setAttribute('class', `notes-diagram-svg notes-diagram-${model.type}`);
     if (model.type === 'flowchart') renderFlowchart(documentRef, svg, model);
     else if (model.type === 'sequence') renderSequenceDiagram(documentRef, svg, model);
     else if (model.type === 'pie') renderPieChart(documentRef, svg, model);
