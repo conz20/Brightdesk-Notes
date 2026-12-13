@@ -125,10 +125,18 @@ function helperRecord(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
+function hasHelperControlCharacter(value) {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code < 32 || code === 127) return true;
+  }
+  return false;
+}
+
 function helperString(value, label, maximum, allowEmpty = false) {
   if (typeof value !== 'string' || value.length > maximum ||
       (!allowEmpty && !value.trim()) ||
-      Array.from(value).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) {
+      hasHelperControlCharacter(value)) {
     throw new Error('The OneNote helper returned an invalid ' + label + '.');
   }
   return value;
@@ -200,8 +208,8 @@ function validateOneNoteResult(result, expectedKind) {
     }
     return tags.map(tag => {
       if (!helperRecord(tag) ||
-          !(tag.label === null || (typeof tag.label === 'string' && tag.label.length <= 256)) ||
-          typeof tag.status !== 'string' || tag.status.length > 80) {
+          !(tag.label === null || (typeof tag.label === 'string' && tag.label.length <= 256 && !hasHelperControlCharacter(tag.label))) ||
+          typeof tag.status !== 'string' || tag.status.length > 80 || hasHelperControlCharacter(tag.status)) {
         throw new Error('The OneNote helper returned invalid tag metadata.');
       }
       return { label: tag.label, status: tag.status };
@@ -344,7 +352,7 @@ function validateHelperResponse(output, expectedKind) {
       throw new Error('The OneNote helper returned an invalid error response.');
     }
     const message = typeof output.error.message === 'string'
-      ? output.error.message.slice(0, 2000)
+      ? output.error.message.replace(/[\\u0000-\\u001f\\u007f]/g, ' ').slice(0, 2000)
       : 'The OneNote parser reported an unspecified error.';
     const error = new Error(message);
     if (typeof output.error.code === 'string' && /^[a-z0-9_-]{1,80}$/i.test(output.error.code)) {
