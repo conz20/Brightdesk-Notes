@@ -99,7 +99,7 @@ Map only data that can be represented safely by the current Notes model:
 - notebook, section-group, section and page hierarchy, preserving parser order;
 - page title, timestamps, plain/rich text, paragraph formatting, lists, note tags and tables;
 - hyperlinks only after URL scheme validation; do not auto-open links during import;
-- inline math as escaped editable text or the existing safe equation representation;
+- inline math as a visible warning while retaining available paragraph text, until the parser exposes full formula text and reliable object positions; do not reconstruct an equation by guessing token order;
 - images and embedded files through bounded streaming, generated local filenames, content-signature checks, SHA-256 and the existing trusted attachment store;
 - ink as bounded editable stroke paths, with a documented normalisation to the Notes drawing surface; exact OneNote canvas placement and some pen effects remain approximate.
 
@@ -155,3 +155,8 @@ Read MPL-2.0 sections 2 and 3, especially source-form distribution, executable-f
 - [ ] Complete native Windows, macOS and Linux acceptance.
 
 **Current decision:** the parser is reviewed and pinned in the Rust helper manifest. The staging layer, Node process client, Rust request/parser source, main-process import bridge, preview-first UI and trusted attachment-store integration are present. Text/rich-text/table conversion, bounded image/file extraction and first-pass editable ink stroke conversion are implemented in source; exact page placement and some pen effects remain approximate. A translated Cancel control aborts staging/helper work and triggers temporary cleanup; local attachment persistence is rolled back if the final import fails. The helper-resource verifier has 4/4 focused tests and the OneNote conversion suite passes 15/15 in an isolated source/test harness; six selected helper-boundary checks and three targeted UI source-regression checks also passed. Rust compilation, Cargo.lock commit and actual Windows/universal-macOS/Linux CI and installer results remain unverified. Import is not available in a released build until those gates pass.
+
+
+### Inline math status
+
+The upstream parser exposes a typed list of inline math objects with object type, argument count and selected characters. It does not expose a complete formula string with reliable source offsets in the paragraph. The Brightdesk helper therefore reports `inline_math_not_reconstructed` for paragraphs with inline math tokens and retains the paragraph text; it does not fabricate a formula. A future conversion needs a position-aware parser representation and licensed .one fixtures for fractions, radicals, scripts, matrices and nested math structures.
