@@ -172,35 +172,35 @@
       const value = line.trim();
       if (!value || value.startsWith('%%')) return;
       if (value.length > MAX_DIAGRAM_LINE_LENGTH) {
-        throw new Error(`Class diagram line ${index + 2} is too long.`);
+        throw new Error('Class diagram line ' + (index + 2) + ' is too long.');
       }
 
-      const declaration = value.match(/^class\\s+([A-Za-z][A-Za-z0-9_]{0,23})$/);
+      const declaration = value.match(/^class\s+([A-Za-z][A-Za-z0-9_]{0,23})$/);
       if (declaration) {
         const id = declaration[1];
-        if (classes.has(id)) throw new Error(`Class "${id}" is declared more than once.`);
+        if (classes.has(id)) throw new Error('Class "' + id + '" is declared more than once.');
         classes.set(id, { id, members: [] });
         if (classes.size > MAX_CLASS_DIAGRAM_CLASSES) {
-          throw new Error(`Class diagrams are limited to ${MAX_CLASS_DIAGRAM_CLASSES} classes.`);
+          throw new Error('Class diagrams are limited to ' + MAX_CLASS_DIAGRAM_CLASSES + ' classes.');
         }
         return;
       }
 
-      const member = value.match(/^([A-Za-z][A-Za-z0-9_]{0,23})\\s*:\\s*(.{1,80})$/);
+      const member = value.match(/^([A-Za-z][A-Za-z0-9_]{0,23})\s*:\s*(.{1,80})$/);
       if (member) {
         const id = member[1];
         const klass = classes.get(id);
-        if (!klass) throw new Error(`Class "${id}" must be declared before its members.`);
+        if (!klass) throw new Error('Class "' + id + '" must be declared before its members.');
         const label = member[2].trim();
         if (!label || label.length > 80) throw new Error('Class members must contain 1 to 80 characters.');
         klass.members.push(label);
         if (klass.members.length > MAX_CLASS_MEMBERS) {
-          throw new Error(`Class diagrams are limited to ${MAX_CLASS_MEMBERS} members per class.`);
+          throw new Error('Class diagrams are limited to ' + MAX_CLASS_MEMBERS + ' members per class.');
         }
         return;
       }
 
-      const relation = value.match(/^([A-Za-z][A-Za-z0-9_]{0,23})\\s*(-->|\\.\\.>|--)\\s*([A-Za-z][A-Za-z0-9_]{0,23})(?:\\s*:\\s*(.{1,60}))?$/);
+      const relation = value.match(/^([A-Za-z][A-Za-z0-9_]{0,23})\s*(-->|\\.\\.>|--)\s*([A-Za-z][A-Za-z0-9_]{0,23})(?:\s*:\s*(.{1,60}))?$/);
       if (relation) {
         const from = relation[1], to = relation[3];
         if (!classes.has(from) || !classes.has(to)) {
@@ -210,7 +210,7 @@
         const label = (relation[4] || '').trim();
         relationships.push({ from, to, kind, label });
         if (relationships.length > MAX_CLASS_DIAGRAM_RELATIONSHIPS) {
-          throw new Error(`Class diagrams are limited to ${MAX_CLASS_DIAGRAM_RELATIONSHIPS} relationships.`);
+          throw new Error('Class diagrams are limited to ' + MAX_CLASS_DIAGRAM_RELATIONSHIPS + ' relationships.');
         }
         return;
       }
