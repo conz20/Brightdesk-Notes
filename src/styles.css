@@ -548,3 +548,63 @@
 @media(max-width:720px) {
   .notes-rich-editor.notes-canvas-layout { min-width: 720px; }
 }
+
+
+/* Read-only, bounded page source inspection inspired by NoteCraft's "Look inside a page". */
+.notes-source-dialog {
+  width: min(920px, calc(100vw - 32px));
+  max-width: 920px;
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #d8e0e8;
+  border-radius: 12px;
+  background: #fff;
+  color: #26364d;
+  box-shadow: 0 24px 80px #15243a40;
+}
+.notes-source-dialog::backdrop { background: #17233480; }
+.notes-source-dialog-content {
+  display: grid;
+  gap: 12px;
+  max-height: calc(100vh - 64px);
+  margin: 0;
+  padding: 18px;
+  overflow: auto;
+}
+.notes-source-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.notes-source-heading h2 { margin: 0; color: #26364d; font-size: 18px; }
+.notes-source-dialog-content > p { margin: 0; color: #647386; font-size: 12px; line-height: 1.5; }
+.notes-source-dialog-content > label { color: #405368; font-size: 11px; font-weight: 700; }
+#notes-source-content {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: min(56vh, 520px);
+  max-height: 62vh;
+  padding: 12px;
+  resize: vertical;
+  overflow: auto;
+  border: 1px solid #dce3eb;
+  border-radius: 8px;
+  background: #f7f9fc;
+  color: #26364d;
+  font: 12px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+  white-space: pre;
+  tab-size: 2;
+}
+#notes-source-content:focus-visible {
+  outline: 2px solid var(--bd-accent, #315fce);
+  outline-offset: 2px;
+}
+.notes-source-truncated { padding: 8px 10px; border-radius: 6px; background: #fff5df; color: #79531a !important; }
+.notes-source-truncated[hidden] { display: none; }
+@media (max-width: 620px) {
+  .notes-source-dialog { width: calc(100vw - 20px); max-height: calc(100vh - 20px); }
+  .notes-source-dialog-content { max-height: calc(100vh - 40px); padding: 12px; }
+  #notes-source-content { min-height: 42vh; max-height: 55vh; font-size: 11px; }
+}
