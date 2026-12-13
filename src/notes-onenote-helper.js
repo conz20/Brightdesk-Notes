@@ -246,16 +246,7 @@ function runOneNoteHelper(options) {
       child.once('error', error => finish(new Error('The OneNote helper failed: ' + error.message)));
       child.once('close', (code, signal) => {
         if (settled) return;
-        if (code !== 0) {
-          const diagnostic = Buffer.concat(stderr).toString('utf8').trim().slice(0, 1000);
-          finish(new Error(
-            'The OneNote helper exited with code ' + String(code) +
-            (signal ? ' (' + signal + ')' : '') +
-            (diagnostic ? ': ' + diagnostic : '.')
-          ));
-          return;
-        }
-
+        const diagnostic = Buffer.concat(stderr).toString('utf8').trim().slice(0, 1000);
         try {
           const responseText = new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(stdout)).trim();
           if (!responseText || /[\r\n]/.test(responseText)) {
@@ -263,10 +254,26 @@ function runOneNoteHelper(options) {
           }
           const expectedKind = request.operation === 'inspect-section' ? 'section' : 'notebook';
           const response = validateHelperResponse(JSON.parse(responseText), expectedKind);
+          if (code !== 0) {
+            throw new Error(
+              'The OneNote helper exited with code ' + String(code) +
+              (signal ? ' (' + signal + ')' : '') +
+              (diagnostic ? ': ' + diagnostic : '.')
+            );
+          }
           finish(null, response);
         } catch (error) {
           if (error.code) finish(error);
-          else finish(new Error('The OneNote helper returned invalid JSON or protocol data: ' + error.message));
+          else if (code !== 0) {
+            finish(new Error(
+              'The OneNote helper exited with code ' + String(code) +
+              (signal ? ' (' + signal + ')' : '') +
+              (diagnostic ? ': ' + diagnostic : '') +
+              ': ' + error.message
+            ));
+          } else {
+            finish(new Error('The OneNote helper returned invalid JSON or protocol data: ' + error.message));
+          }
         }
       });
 
