@@ -712,3 +712,7 @@
   max-width: none;
   min-width: 0;
 }
+
+
+.notes-ink-canvas.is-lassoing { cursor: crosshair; }
+.notes-ink-canvas.is-lassoing:focus-visible { outline-color: #315fce; }
