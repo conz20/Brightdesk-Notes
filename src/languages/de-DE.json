@@ -292,6 +292,11 @@
     "notes.markdownImportPrompt": "Diese Markdown-Datei als neue Seite im aktiven Abschnitt importieren? Unten wird eine kurze Vorschau angezeigt.",
     "notes.markdownImported": "Markdown-Seite importiert. Vorhandene Seiten blieben erhalten.",
     "notes.markdownExported": "Aktuelle Seite als Markdown exportiert.",
-    "notes.markdownImportFailed": "Markdown-Import oder -Export fehlgeschlagen:"
+    "notes.markdownImportFailed": "Markdown-Import oder -Export fehlgeschlagen:",
+    "notes.importOneNote": "OneNote-Notizbuch importieren",
+    "notes.oneNoteImportPrompt": "Überprüfen Sie diesen lokalen OneNote-Import, bevor ein neues Notizbuch hinzugefügt wird.",
+    "notes.oneNoteImported": "OneNote-Notizbuch lokal importiert.",
+    "notes.oneNoteImportCancelled": "OneNote-Import abgebrochen. Es wurde kein Notizbuch hinzugefügt.",
+    "notes.oneNoteImportFailed": "OneNote-Import fehlgeschlagen:"
   }
 }
