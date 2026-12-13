@@ -234,7 +234,7 @@
     "notes.shapeLine": "Línea",
     "notes.shapeArrow": "Flecha",
     "notes.shapeAdded": "Forma añadida al área de dibujo.",
-    "notes.equationPrompt": "Escribe una fórmula. Usa ^ para potencias y _ para subíndices; usa llaves para agrupar (por ejemplo, x^{n+1}).",
+    "notes.equationPrompt": "Escribe una fórmula. Usa ^ para potencias y _ para subíndices; las llaves agrupan expresiones. También puedes usar \\\\frac{a}{b} para fracciones, \\\\sqrt{x} para raíces cuadradas y comandos como \\\\alpha, \\\\theta, \\\\times, \\\\leq y \\\\infty. Los comandos no compatibles se rechazan.",
     "notes.equationLabel": "Ecuación: ",
     "notes.printPage": "Imprimir página",
     "notes.spellCheckOn": "La corrección ortográfica está activada.",
