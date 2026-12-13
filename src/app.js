@@ -882,7 +882,7 @@ function renderNotesWorkspace() {
   renderNotesReminderStatus(page);
   $('notes-editor').innerHTML = page.format === 'html' ? safeHtml(page.content, true) : (page.content ? `<p>${escapeHtml(page.content).replace(/\n/g, '<br>')}</p>` : '');
   activateNotesCanvasBlocks($('notes-editor'));
-  window.BrightdeskNotesDiagrams.renderStoredDiagrams($('notes-editor'));
+  window.BrightdeskNotesDiagrams.renderStoredDiagrams($('notes-editor'), t('notes.editDiagramSource'));
   $('notes-editor').style.backgroundColor = page.backgroundColor || '#ffffff';
   $('notes-editor').dataset.backgroundPattern = page.backgroundPattern || 'none';
   $('notes-page-background').value = page.backgroundColor || '#ffffff';
@@ -1840,6 +1840,24 @@ function insertNotesEquation() {
     setStatus(error.message);
   }
 }
+function editNotesDiagramSource(sourceNode) {
+  if (!sourceNode || !sourceNode.isConnected) return;
+  const entered = prompt(t('notes.diagramSourcePrompt'), sourceNode.textContent || '');
+  if (entered === null) return;
+
+  try {
+    const model = window.BrightdeskNotesDiagrams.parseDiagramSource(entered);
+    sourceNode.textContent = entered;
+    sourceNode.setAttribute('data-diagram-type', model.type);
+    saveActiveNotesPage();
+    window.BrightdeskNotesDiagrams.renderStoredDiagrams($('notes-editor'), t('notes.editDiagramSource'));
+    setStatus(t('notes.diagramUpdated'));
+  } catch (error) {
+    setStatus(error.message || 'Could not update this diagram.');
+  }
+}
+window.BrightdeskNotesEditDiagramSource = editNotesDiagramSource;
+
 function insertNotesDiagram() {
   const example = [
     'flowchart TD',
@@ -1861,7 +1879,7 @@ function insertNotesDiagram() {
     focusNotesCanvasSelection(editor);
     document.execCommand('insertHTML', false, sourceHtml);
     saveActiveNotesPage();
-    window.BrightdeskNotesDiagrams.renderStoredDiagrams(editor);
+    window.BrightdeskNotesDiagrams.renderStoredDiagrams(editor, t('notes.editDiagramSource'));
     setStatus(t('notes.diagramAdded'));
   } catch (error) {
     setStatus(error.message || 'Could not add this diagram.');
