@@ -8,12 +8,13 @@ The first import path accepts a local OneNote .one section file or a .onetoc2 no
 
 1. The Notes UI invokes a native file picker in the Electron main process.
 2. The user selects a .one file or .onetoc2 file.
-3. The main process stages a private copy of the selected input. For .onetoc2, only regular .one and .onetoc2 files under the selected notebook directory are copied.
-4. Staging rejects symbolic links, special files, unsafe/non-portable paths, case-insensitive path collisions, source changes during copy and files exceeding configured byte/file/depth budgets.
-5. The main process launches the platform-specific Rust helper with shell=false, no user-controlled command arguments, a minimal environment, a bounded timeout and stdout/stderr limits.
-6. The helper parses the file locally and returns a versioned JSON result. The staging directory is cleaned in a finally path after the helper call.
-7. The renderer builds a new Notes notebook in memory, previews counts and warnings, then asks the user to confirm.
-8. After confirmation, the new notebook is appended to a clone of the current Notes workspace. The combined workspace is validated before persistence. Existing notebooks are preserved.
+3. A translated Cancel control becomes available while inspection runs. It sends a sender-checked cancellation request to the main process; the child helper is terminated and staging checks the abort signal while scanning/copying.
+4. The main process stages a private copy of the selected input. For .onetoc2, only regular .one and .onetoc2 files under the selected notebook directory are copied.
+5. Staging rejects symbolic links, special files, unsafe/non-portable paths, case-insensitive path collisions, source changes during copy and files exceeding configured byte/file/depth budgets.
+6. The main process launches the platform-specific Rust helper with shell=false, no user-controlled command arguments, a minimal environment, a bounded timeout and stdout/stderr limits.
+7. The helper parses the file locally and returns a versioned JSON result. The staging directory is cleaned in a finally path after the helper call, including when the user cancels.
+8. The renderer builds a new Notes notebook in memory, previews counts and warnings, then asks the user to confirm.
+9. After confirmation, the new notebook is appended to a clone of the current Notes workspace. The combined workspace is validated before persistence. Existing notebooks are preserved.
 
 ## Converted in the first pass
 
@@ -46,6 +47,7 @@ The parser runs in a separate local process. No OneNote content is uploaded or s
 ## Packaging and platform status
 
 - The helper path resolver supports Windows, macOS and Linux.
+- The OneNote inspection Cancel button is translated in en-AU, fr-FR, de-DE and es-ES and aborts the main-process import operation; temporary staging cleanup is still performed.
 - The Rust workflow builds a native helper for Windows x64 and Linux x64.
 - On macOS, the workflow cross-compiles both `aarch64-apple-darwin` and `x86_64-apple-darwin`, combines them with `lipo`, and uploads one universal helper binary for the universal app installer.
 - The installer job depends on the Rust helper matrix and downloads the matching platform binary.
@@ -60,9 +62,9 @@ The current feature branch includes focused tests for staging, process-client pr
 | Suite | Result |
 | --- | ---: |
 | Typed OneNote result conversion | 11/11 (previous focused run; tag-limit regression added afterward) |
-| OneNote runtime cleanup | 6/6 |
+| OneNote runtime cleanup | 6/6 (previous focused run; cancellation test added afterward) |
 | Helper packaging paths | 3/3 |
 | Helper resource verification | 4/4 |
-| OneNote UI integration | 1/1 |
+| OneNote UI integration | 1/1 (previous focused run; cancellation and translated-cancel assertions added afterward) |
 
 These focused harness checks are not a replacement for the repository's required Node.js 24.22.2 npm test run, Rust cargo test, Rust formatting/Clippy, real OneNote fixtures or native desktop acceptance.
