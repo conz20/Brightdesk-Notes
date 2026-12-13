@@ -349,7 +349,7 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 **Verification boundary:** implementation and regression tests are committed to PR #62. Four shape geometry tests passed in an isolated Node.js test run. The committed UI test/full test suite and native desktop acceptance have not run.
 
 
-## 36. Independent Brightdesk versioning and desktop platform commitments (13 December 2026)
+## 38. Independent Brightdesk versioning and desktop platform commitments (13 December 2026)
 
 - [x] Brightdesk Notes uses its own independent version number and release cadence. NoteCraft version numbers (including 0.0.34) are comparison references only; Brightdesk does not need to match, follow or synchronise with them.
 - [x] Keep Brightdesk package metadata, release tags, changelogs and compatibility decisions under Brightdesk's own version policy.
