@@ -120,6 +120,20 @@ test('converts rich-text runs to escaped and allow-listed HTML with safe links o
   assert.equal(pageRecord.format, 'html');
 });
 
+test('keeps the page-tag collection bounded and warns when source tags exceed the Notes limit', () => {
+  const blocks = Array.from({ length: 40 }, (_, index) =>
+    paragraph('Line ' + index, [], [{ label: 'Tag ' + index, status: 'active' }])
+  );
+  const response = helperResponse([
+    section('section-1', 'General', [page('p1', 'Many tags', 0, blocks)])
+  ]);
+  const result = createOneNoteImportPlan(response, deterministicOptions());
+  const importedPage = result.workspace.notebooks[0].sections[0].pages[0];
+  assert.equal(importedPage.tags.length, 20);
+  assert.equal(new Set(importedPage.tags).size, 20);
+  assert.equal(result.warnings.filter(item => item.code === 'tag_limit_or_empty_tag').length, 1);
+});
+
 test('converts bounded OneNote tables and unknown blocks to visible content with warnings', () => {
   const response = helperResponse([
     section('section-1', 'General', [
