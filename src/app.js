@@ -1631,6 +1631,34 @@ function safeNotesBlockStyle(element) {
   const alignment = String(probe.style.textAlign || '').toLowerCase();
   return ['left', 'center', 'right', 'justify'].includes(alignment) ? `text-align: ${alignment}` : '';
 }
+const SAFE_NOTES_EQUATION_SPAN_CLASSES = new Set([
+  'notes-equation-fraction',
+  'notes-equation-numerator',
+  'notes-equation-denominator',
+  'notes-equation-root',
+  'notes-equation-radical',
+  'notes-equation-radicand',
+  'notes-equation-text'
+]);
+
+function isSafeNotesEquationChild(node, depth = 0) {
+  if (depth > 8) return false;
+  if (node.nodeType === Node.TEXT_NODE) return true;
+  if (node.nodeType !== Node.ELEMENT_NODE) return false;
+
+  if (node.tagName === 'SUP' || node.tagName === 'SUB') {
+    return node.attributes.length === 0 &&
+      [...node.childNodes].every(child => isSafeNotesEquationChild(child, depth + 1));
+  }
+  if (node.tagName === 'SPAN') {
+    const className = node.getAttribute('class') || '';
+    return SAFE_NOTES_EQUATION_SPAN_CLASSES.has(className) &&
+      [...node.attributes].every(attribute => attribute.name === 'class') &&
+      [...node.childNodes].every(child => isSafeNotesEquationChild(child, depth + 1));
+  }
+  return false;
+}
+
 function safeHtml(html, allowCanvasBlocks = false) {
   const parsed = new DOMParser().parseFromString(String(html || ''), 'text/html');
   let canvasBlockCount = 0;
@@ -1669,11 +1697,7 @@ function safeHtml(html, allowCanvasBlocks = false) {
           [...child.attributes].forEach(attr => { if (!['href', 'rel'].includes(attr.name)) child.removeAttribute(attr.name); });
         } else if (child.tagName === 'SPAN') {
           const equationLabel = child.getAttribute('aria-label') || '';
-          const equationChildrenAreSafe = [...child.childNodes].every(node =>
-            node.nodeType === Node.TEXT_NODE ||
-            (node.nodeType === Node.ELEMENT_NODE && ['SUP', 'SUB'].includes(node.tagName) &&
-              [...node.childNodes].every(nested => nested.nodeType === Node.TEXT_NODE))
-          );
+          const equationChildrenAreSafe = [...child.childNodes].every(node => isSafeNotesEquationChild(node));
           const isEquation = child.getAttribute('class') === 'notes-equation' &&
             child.getAttribute('role') === 'math' &&
             child.getAttribute('contenteditable') === 'false' &&
@@ -1686,6 +1710,7 @@ function safeHtml(html, allowCanvasBlocks = false) {
             child.setAttribute('role', 'math');
             child.setAttribute('aria-label', equationLabel);
             child.setAttribute('contenteditable', 'false');
+            return;
           } else {
             const style = safeNotesSpanStyle(child);
             [...child.attributes].forEach(attr => child.removeAttribute(attr.name));
