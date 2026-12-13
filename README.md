@@ -160,7 +160,7 @@ MIT does not grant a general right to present a modified build as an official Br
 
 ## CI and installer build cadence
 
-Pull requests and pushes to `main` run the product validation job. Markdown-only changes are excluded from this test workflow because they do not change executable product code; the README freshness check remains responsible for documentation changes.
+Pull requests and pushes to `main` run the product validation job. Markdown-only changes are excluded from this test workflow because they do not change executable product code; the README freshness check remains responsible for documentation changes. A separate **Cross-platform tests** workflow runs the exact Node.js `24.22.2` runtime, lock verification, licence verification and `npm test` on Ubuntu, Windows and macOS for executable changes. It verifies tests only; it does not build installers or publish releases.
 
 A scheduled maintenance validation runs every **Wednesday at 04:41 UTC**. The scheduled run performs the Ubuntu-based test, release-preflight and dependency-audit job only; it does not create desktop installers.
 
