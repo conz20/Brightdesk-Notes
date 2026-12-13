@@ -262,6 +262,12 @@
     "notes.noInkSelection": "Es wurden keine Striche ausgewählt.",
     "notes.lassoLimit": "Das Lasso hat die Punktgrenze erreicht.",
     "notes.inkMoved": "{count} Striche verschoben.",
-    "notes.inkMoveCancelled": "Die Zeichenaktion wurde abgebrochen. Ihre gespeicherten Striche wurden nicht geändert."
+    "notes.inkMoveCancelled": "Die Zeichenaktion wurde abgebrochen. Ihre gespeicherten Striche wurden nicht geändert.",
+    "notes.inkScaleUp": "Vergrößern",
+    "notes.inkScaleDown": "Verkleinern",
+    "notes.inkRotateLeft": "15° nach links drehen",
+    "notes.inkRotateRight": "15° nach rechts drehen",
+    "notes.inkTransformed": "{count} Striche transformiert.",
+    "notes.inkTransformNoChange": "Die Auswahl kann innerhalb der Seite nicht weiter verändert werden."
   }
 }
