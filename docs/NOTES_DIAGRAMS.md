@@ -1,0 +1,69 @@
+# Brightdesk Notes diagrams and charts
+
+Brightdesk Notes includes a small, offline diagram and chart feature. It is an original Brightdesk implementation; it does not embed NoteCraft's Rust renderer or a third-party diagram package.
+
+## Add a diagram or chart
+
+Open a Notes page, choose **Insert → Diagram or chart**, and enter one of the supported text formats. After insertion, the page shows the rendered graphic and its source. Choose **Edit source** under the graphic to change it.
+
+### Flowchart
+
+Use `flowchart LR` for left-to-right layout or `flowchart TD` for top-to-bottom layout. Each connection is one line. A node can have an optional label in square brackets.
+
+```text
+flowchart TD
+A[Capture idea] --> B[Organise notes]
+B --> C[Review]
+```
+
+Node IDs must start with a letter and contain no more than 12 letters, digits or underscores. Labels are plain text, not HTML. This first version supports simple acyclic flowcharts, not every Mermaid shape, edge, conditional label, subgraph or layout instruction.
+
+### Bar chart
+
+```text
+bar: Monthly sales
+January: 12
+February: 18
+March: 15
+```
+
+### Line chart
+
+```text
+line: Weekly temperatures
+Monday: 18
+Tuesday: 21
+Wednesday: 19
+```
+
+### Pie chart
+
+```text
+pie: Household budget
+"Rent": 60
+"Food": 25
+"Other": 15
+```
+
+Labels may be unquoted when they do not contain a colon. Use quotes for labels that contain a colon.
+
+## Limits in this first version
+
+- Source text is limited to 4,000 characters.
+- Flowcharts allow up to 20 nodes and 40 connections. Cycles are rejected.
+- Bar, line and pie charts need 2–12 data points.
+- Chart labels are limited to 50 characters; titles are limited to 80 characters.
+- Numeric values must be non-negative, have no more than three decimal places, and must not exceed 1,000,000,000. Pie values must be greater than zero.
+- This is not full Mermaid syntax. Conditional edges, subgraphs, sequence diagrams, class diagrams, Gantt charts, mind maps, and imported Mermaid blocks are not supported in this increment.
+
+## Storage, safety and privacy
+
+Each diagram is stored as validated plain-text source inside the Notes page. The SVG preview is generated locally when the page opens; it is not the authoritative stored content. Saving removes the generated preview and revalidates the source.
+
+The renderer creates SVG elements through DOM APIs and writes labels with text nodes. It does not interpret labels as HTML, load external images, run scripts, fetch remote resources or require a network connection. The page sanitiser retains only a recognised diagram source element whose type agrees with the parsed source. Invalid or unsupported source markup loses its special diagram attributes and remains ordinary text.
+
+No NoteCraft code, NoteCraft artwork, diagram runtime, external model, or new npm dependency is bundled for this feature.
+
+## Verification status
+
+Unit and Notes UI integration tests have been added for parsing, bounds, cycles, invalid input, safe SVG text rendering, storage sanitisation, translated labels and the edit workflow. They must run on the exact PR head before this feature is considered verified. Native Windows, macOS and Linux acceptance is also still required.
