@@ -46,7 +46,7 @@ test('reports valid equation source without throwing', () => {
 
 
 test('formats safe stacked fractions with nested numerator and denominator expressions', () => {
-  const html = Equations.formatLinearEquation('\\\\frac{a^2 + 1}{b_1 + 3}');
+  const html = Equations.formatLinearEquation('\\frac{a^2 + 1}{b_1 + 3}');
   assert.match(html, /notes-equation-fraction/);
   assert.match(html, /notes-equation-numerator/);
   assert.match(html, /notes-equation-denominator/);
@@ -55,7 +55,7 @@ test('formats safe stacked fractions with nested numerator and denominator expre
 });
 
 test('formats square roots and common Greek letters and operators', () => {
-  const html = Equations.formatLinearEquation('\\\\sqrt{x^2} + \\\\alpha + \\\\theta \\\\times \\\\pi \\\\leq \\\\infty');
+  const html = Equations.formatLinearEquation('\\sqrt{x^2} + \\alpha + \\theta \\times \\pi \\leq \\infty');
   assert.match(html, /notes-equation-root/);
   assert.match(html, /notes-equation-radicand/);
   assert.match(html, /√/);
@@ -68,14 +68,14 @@ test('formats square roots and common Greek letters and operators', () => {
 });
 
 test('supports nested fractions and roots within superscripts and subscripts', () => {
-  const html = Equations.formatLinearEquation('x^{\\\\frac{a}{b}} + \\\\sqrt{y_{i+1}}');
+  const html = Equations.formatLinearEquation('x^{\\frac{a}{b}} + \\sqrt{y_{i+1}}');
   assert.match(html, /<sup><span class="notes-equation-fraction">/);
   assert.match(html, /<sub>i\+1<\\/sub>/);
   assert.match(html, /notes-equation-radicand/);
 });
 
 test('rejects unsupported TeX commands, missing fraction arguments and excessive nesting', () => {
-  for (const value of ['\\\\unknown{x}', '\\\\frac{a}', '\\\\sqrt{x', 'x^{a^{b^{c^{d^{e^{f^{g^{h^{i}}}}}}}}}']) {
+  for (const value of ['\\unknown{x}', '\\frac{a}', '\\sqrt{x', 'x^{a^{b^{c^{d^{e^{f^{g^{h^{i}}}}}}}}}']) {
     assert.throws(() => Equations.formatLinearEquation(value), /equation|command|fraction|root|nesting/i);
   }
 });
