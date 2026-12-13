@@ -247,6 +247,9 @@
     "notes.pageSourceDescription": "Vista de solo lectura de los datos guardados de la página. La nota no se modifica.",
     "notes.pageSourceContent": "Datos guardados de la página (JSON)",
     "notes.pageSourceClose": "Cerrar",
-    "notes.pageSourceTruncated": "Solo se muestran los primeros 100.000 caracteres del contenido. La nota guardada no se modifica."
+    "notes.pageSourceTruncated": "Solo se muestran los primeros 100.000 caracteres del contenido. La nota guardada no se modifica.",
+    "notes.insertDiagramChart": "Diagrama o gráfico",
+    "notes.diagramSourcePrompt": "Introduce un diagrama de flujo o gráfico sencillo. Usa flowchart TD o LR con A[Inicio] --> B[Fin], o bar:, line: o pie: seguidos de líneas Etiqueta: número.",
+    "notes.diagramAdded": "Se ha añadido el diagrama a esta página."
   }
 }
