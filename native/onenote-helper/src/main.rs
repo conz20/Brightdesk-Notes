@@ -957,10 +957,28 @@ mod tests {
 
     #[test]
     fn rejects_portability_conflicts_in_path_components() {
-        let nul_path = "bad\0name.one";
-        assert!(validate_relative_input_path(nul_path, Operation::InspectSection).is_err());
-            assert!(validate_relative_input_path(path, Operation::InspectSection).is_err(), "{path}");
+        for path in [
+            "bad\0name.one",
+            "bad<name.one",
+            "bad|name.one",
+            "bad:name.one",
+            "folder/name .one",
+            "folder/name..",
+        ] {
+            assert!(
+                validate_relative_input_path(path, Operation::InspectSection).is_err(),
+                "{path}"
+            );
         }
+    }
+
+    #[test]
+    fn preserves_windows_device_names_for_verbatim_staging_paths() {
+        // Brightdesk stages Windows paths through the verbatim `\\?\` namespace,
+        // so parser-supported OneNote names such as CON.one remain addressable.
+        assert!(validate_relative_input_path("CON.one", Operation::InspectSection).is_ok());
+        assert!(validate_relative_input_path("NUL.one", Operation::InspectSection).is_ok());
+        assert!(validate_relative_input_path("Research/COM1.one", Operation::InspectSection).is_ok());
     }
 
     #[test]
