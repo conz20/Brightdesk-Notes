@@ -37,7 +37,7 @@ Validated Brightdesk diagram source is exported as a fenced `brightdesk-diagram`
 | Task list markers | Converted to visible ☐ / ☑ text | Visible task markers are retained as text |
 | Blockquotes and horizontal rules | Yes | Yes |
 | Simple pipe tables | Yes | Yes |
-| Brightdesk diagram source | Imported as a code block | Exported as a fenced code block |
+| Brightdesk diagram source | Valid `brightdesk-diagram` fences are parsed, validated and restored as editable diagram source; unsupported/invalid fences remain code | Exported as a fenced `brightdesk-diagram` code block; generated SVG is excluded |
 | Raw HTML | Escaped and shown as text | Not generated |
 | Images, embedded media and file attachments | Not downloaded or embedded | Not embedded; manage attachments separately |
 | Footnotes, nested tables, complex list nesting and full GFM extensions | Not guaranteed | Not guaranteed |
@@ -47,6 +47,7 @@ Validated Brightdesk diagram source is exported as a fenced `brightdesk-diagram`
 - The importer creates only the fixed HTML structures produced by the local parser. The result is passed through the existing Notes HTML sanitiser before saving.
 - Links are limited to HTTP, HTTPS and mailto. JavaScript, data, file and other schemes are not retained as active links.
 - Markdown input is bounded by source length and file size. Oversized input is rejected before page creation.
+- Valid `brightdesk-diagram` fences are converted to the Notes diagram source element only after the local diagram parser accepts the source. Unsupported or invalid diagram fences remain ordinary code blocks.
 - Import is preview-first. Cancelling the confirmation does not create a page.
 - Existing notebooks, pages, attachments and local permissions are not replaced by the imported page.
 - Export reads the current saved page content and writes only the selected Markdown/text file through the existing native save dialog.
