@@ -11,6 +11,8 @@ const { getUpdaterPreferences } = require('./update-policy');
 const { validateExternalLink } = require('./link-security');
 const { createNotesAttachmentStore } = require('./notes-attachment-store');
 const { createNotesReminderScheduler } = require('./notes-reminders');
+const { inspectOneNoteFile } = require('./notes-onenote-runtime');
+const { resolveOneNoteHelperPath } = require('./notes-onenote-helper');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -348,6 +350,32 @@ function initUpdater() {
     setInterval(() => checkForUpdates({ quiet: true, force: true }), 6 * 60 * 60 * 1000);
   } catch (error) { sendUpdateState({ status: 'unavailable', message: 'Update service is not configured in this build.' }); }
 }
+
+ipcMain.handle('notes:onenote:inspect', async event => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (standaloneAppId && standaloneAppId !== 'notes') {
+    throw new Error('OneNote import is only available in Brightdesk Notes.');
+  }
+  const selection = await dialog.showOpenDialog(mainWindow, {
+    properties: ['openFile'],
+    filters: [{ name: 'Microsoft OneNote', extensions: ['one', 'onetoc2'] }]
+  });
+  if (selection.canceled || !selection.filePaths[0]) return { canceled: true };
+
+  const selectedPath = selection.filePaths[0];
+  const helperPath = resolveOneNoteHelperPath({
+    isPackaged: app.isPackaged,
+    resourcesPath: process.resourcesPath,
+    appPath: app.getAppPath(),
+    platform: process.platform
+  });
+  const inspected = await inspectOneNoteFile({
+    selectedPath,
+    stagingParent: path.join(app.getPath('temp'), 'brightdesk-onenote-staging'),
+    helperPath
+  });
+  return { canceled: false, fileName: path.basename(selectedPath), ...inspected };
+});
 
 ipcMain.handle('notes:reminders:sync', async (event, reminders) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
