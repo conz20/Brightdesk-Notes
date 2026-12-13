@@ -45,7 +45,7 @@ Only the documented command names are accepted. Unsupported TeX commands are rej
 
 ## Safety and accessibility
 
-The equation formatter escapes all literal text and returns only a fixed set of HTML structures: the outer equation span, nested fraction/root/text spans, and superscript/subscript elements. The Notes HTML sanitiser validates this exact element/class allow-list before preserving the structure; invalid nested markup is flattened to text.
+The equation formatter escapes all literal text and returns only a fixed set of HTML structures: the outer equation span, nested fraction/root/text spans, and superscript/subscript elements. The Notes HTML sanitiser validates this exact element/class allow-list before preserving the structure; invalid nested markup is flattened to text. The sanitiser also limits valid equation content to 100 nested elements and 500 text characters, with a maximum nesting depth of eight.
 
 Each equation has `role="math"` and an accessible label containing its original source expression. Rendering is local and offline. No external scripts, network requests, user-defined macros or remote rendering services are used.
 
