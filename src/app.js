@@ -1373,6 +1373,103 @@ async function exportNotesMarkdownFile() {
   }
 }
 
+async function importNotesOneNote() {
+  const button = $('notes-import-onenote');
+  if (button.disabled) return;
+  button.disabled = true;
+  let originalWorkspace = null;
+  let workspaceCommitted = false;
+
+  try {
+    if (!window.brightdesk?.inspectOneNote || !window.BrightdeskNotesOneNoteImport?.createOneNoteImportPlan) {
+      throw new Error('The local OneNote import helper is not available in this Brightdesk build.');
+    }
+    setStatus('Choose a OneNote .one section or .onetoc2 notebook. The file will be inspected locally.');
+    const inspected = await window.brightdesk.inspectOneNote();
+    if (!inspected || inspected.canceled) {
+      setStatus(t('notes.oneNoteImportCancelled'));
+      return;
+    }
+
+    const plan = window.BrightdeskNotesOneNoteImport.createOneNoteImportPlan(inspected.response);
+    const importedNotebook = plan.workspace.notebooks[0];
+    if (!importedNotebook) throw new Error('The OneNote parser did not return an importable notebook.');
+    const warningPreview = plan.warnings.slice(0, 6)
+      .map(warning => '• ' + warning.message)
+      .join('\n');
+    const omittedWarnings = plan.warnings.length > 6
+      ? '\n…' + (plan.warnings.length - 6) + ' more warning(s).'
+      : '';
+    const warningSummary = plan.warnings.length
+      ? '\n\nImport warnings (' + plan.warnings.length + '):\n' + warningPreview + omittedWarnings
+      : '';
+    const importDetails =
+      'File: ' + inspected.fileName + '\n' +
+      'Notebook: ' + importedNotebook.title + '\n' +
+      'Sections: ' + plan.summary.sections + '\n' +
+      'Section groups: ' + plan.summary.sectionGroups + '\n' +
+      'Pages: ' + plan.summary.pages + '\n' +
+      'Staged files: ' + inspected.fileCount + '\n' +
+      'Staged size: ' + (inspected.totalBytes / (1024 * 1024)).toFixed(1) + ' MB';
+
+    const approved = confirm(
+      t('notes.oneNoteImportPrompt') + '\n\n' + importDetails + warningSummary +
+      '\n\nThe selected OneNote source will not be modified. The new notebook will be stored locally on this device. Unsupported images, embedded files and handwriting may be represented by visible warnings. Nothing will be uploaded or shared online.\n\nImport this notebook?'
+    );
+    if (!approved) {
+      setStatus(t('notes.oneNoteImportCancelled'));
+      return;
+    }
+
+    const existingWorkspace = getNotesWorkspace();
+    originalWorkspace = clone(existingWorkspace);
+    if (existingWorkspace.notebooks.length >= 200) {
+      throw new Error('This import would exceed the 200-notebook limit. Remove or export a notebook before importing.');
+    }
+
+    const stagedWorkspace = clone(existingWorkspace);
+    const stagedNotebook = clone(importedNotebook);
+    const existingIds = new Set(stagedWorkspace.notebooks.map(notebook => notebook.id));
+    if (existingIds.has(stagedNotebook.id)) {
+      throw new Error('A notebook with the imported identity already exists. The source was not added.');
+    }
+    for (const section of stagedNotebook.sections) {
+      for (const page of section.pages) {
+        page.content = safeHtml(page.content || '');
+        page.format = 'html';
+      }
+    }
+    stagedWorkspace.notebooks.push(stagedNotebook);
+    stagedWorkspace.activeNotebookId = stagedNotebook.id;
+    stagedWorkspace.activeSectionId = plan.sectionId;
+    stagedWorkspace.activePageId = plan.pageId;
+    stagedWorkspace.title = stagedNotebook.title;
+    stagedWorkspace.text = '';
+
+    window.BrightdeskNotesService.validateNotesDocument(stagedWorkspace);
+    state.docs.notes = stagedWorkspace;
+    workspaceCommitted = true;
+    state.notesSectionGroupId = null;
+    persist();
+    renderNotesWorkspace();
+    const warningSuffix = plan.warnings.length
+      ? ' ' + plan.warnings.length + ' item(s) need review in the import warnings.'
+      : '';
+    setStatus(t('notes.oneNoteImported') + warningSuffix);
+  } catch (error) {
+    if (workspaceCommitted && originalWorkspace) {
+      state.docs.notes = originalWorkspace;
+      try { persist(); } catch {}
+      renderNotesWorkspace();
+    }
+    const message = error?.message || 'Unknown OneNote import error.';
+    setStatus(t('notes.oneNoteImportFailed') + ' ' + message);
+    alert(t('notes.oneNoteImportFailed') + '\n\n' + message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
 let activeNotesJoplinImportSession = null;
 
 function cancelNotesJoplinImport() {
@@ -3594,6 +3691,7 @@ $('notes-move-page').addEventListener('click',moveNotesPage);
 $('notes-move-page-up').addEventListener('click',()=>reorderNotesPage(-1));
 $('notes-move-page-down').addEventListener('click',()=>reorderNotesPage(1));
 $('notes-attach-file').addEventListener('click',attachNotesFile);
+$('notes-import-onenote').addEventListener('click', importNotesOneNote);
 $('notes-import-joplin').addEventListener('click', () => $('notes-joplin-file').click());
 $('notes-import-markdown').addEventListener('click', () => $('notes-markdown-file').click());
 $('notes-markdown-file').addEventListener('change', importNotesMarkdownFile);
