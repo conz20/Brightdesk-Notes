@@ -142,6 +142,24 @@ function helperString(value, label, maximum, allowEmpty = false) {
   return value;
 }
 
+function safeOneNoteLink(value) {
+  if (value === null) return null;
+  if (typeof value !== 'string' || value.length > 2048) {
+    throw new Error('The OneNote helper returned an invalid rich-text link.');
+  }
+  if (!value.trim() || /\s/.test(value) || hasHelperControlCharacter(value)) return null;
+  try {
+    const url = new URL(value);
+    if (!['http:', 'https:', 'mailto:'].includes(url.protocol) ||
+        url.username || url.password || url.href.length > 2048) {
+      return null;
+    }
+    return url.href;
+  } catch {
+    return null;
+  }
+}
+
 function helperNullableTime(value, label) {
   if (value === null) return null;
   if (typeof value !== 'string' || value.length > 64 ||
@@ -184,10 +202,11 @@ function validateOneNoteResult(result, expectedKind) {
           run.start < previousEnd || run.end <= run.start || run.end > text.length ||
           !['bold', 'italic', 'underline', 'strikethrough', 'superscript', 'subscript'].every(key => typeof run[key] === 'boolean') ||
           !(run.link === null || (typeof run.link === 'string' && run.link.length <= 2048 &&
-            hasHelperControlCharacter(run.link)))) {
+            !hasHelperControlCharacter(run.link)))) {
         throw new Error('The OneNote helper returned an invalid rich-text run.');
       }
       previousEnd = run.end;
+      const link = safeOneNoteLink(run.link);
       return {
         start: run.start,
         end: run.end,
@@ -197,7 +216,7 @@ function validateOneNoteResult(result, expectedKind) {
         strikethrough: run.strikethrough,
         superscript: run.superscript,
         subscript: run.subscript,
-        link: run.link
+        link
       };
     });
   };
