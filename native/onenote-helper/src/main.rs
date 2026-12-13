@@ -9,7 +9,7 @@ use serde_json::{Value, json};
 use std::{
     fs,
     io::{Read, Write},
-    path::{Component, Path, PathBuf},
+    path::{Path, PathBuf},
 };
 use time::format_description::well_known::Rfc3339;
 use typed_path::TypedPath;
@@ -288,19 +288,6 @@ fn validate_staged_input(request: &Request) -> Result<PathBuf, HelperError> {
     Ok(canonical)
 }
 
-fn typed_input_path(path: &Path) -> Result<TypedPath<'_>, HelperError> {
-    let text = path
-        .to_str()
-        .ok_or_else(|| HelperError::new("invalid_path", "The staged OneNote path is not valid Unicode."))?;
-    #[cfg(windows)]
-    {
-        Ok(TypedPath::windows(text.as_bytes()))
-    }
-    #[cfg(not(windows))]
-    {
-        Ok(TypedPath::unix(text.as_bytes()))
-    }
-}
 
 fn format_time(value: time::UtcDateTime) -> Option<String> {
     value.format(&Rfc3339).ok()
@@ -707,9 +694,6 @@ fn page_value(
     }))
 }
 
-fn format_time(value: time::UtcDateTime) -> Option<String> {
-    value.format(&Rfc3339).ok()
-}
 
 fn section_value(
     section: &Section,
