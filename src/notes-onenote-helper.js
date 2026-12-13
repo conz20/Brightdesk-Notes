@@ -185,7 +185,7 @@ function runOneNoteHelper(options) {
       }
 
       options.signal?.addEventListener('abort', onAbort, { once: true });
-      timer = setTimeout(() => failAndTerminate(new Error('The OneNote parser exceeded its time limit.')), timeoutMs);
+      timer = setTimeout(() => failAndTerminate(new Error('The OneNote helper timed out after ' + timeoutMs + ' ms.')), timeoutMs);
 
       child.stdout.on('data', chunk => {
         if (settled) return;
@@ -228,7 +228,8 @@ function runOneNoteHelper(options) {
           const response = validateHelperResponse(JSON.parse(responseText));
           finish(null, response);
         } catch (error) {
-          finish(new Error('The OneNote helper returned invalid JSON or protocol data: ' + error.message));
+          if (error.code) finish(error);
+          else finish(new Error('The OneNote helper returned invalid JSON or protocol data: ' + error.message));
         }
       });
 
