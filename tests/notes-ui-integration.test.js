@@ -1046,6 +1046,12 @@ test('Notes supports lasso selection, grouped stroke movement and permission-che
   assert.match(app, /function startNotesInk\(/);
   assert.match(app, /function continueNotesInk\(/);
   assert.match(app, /function finishNotesInk\(/);
+  assert.match(app, /function moveSelectedNotesInkByPixels\(/);
+  assert.match(app, /function handleNotesInkKeydown\(/);
+  assert.match(app, /ArrowLeft[\s\S]*ArrowRight[\s\S]*ArrowUp[\s\S]*ArrowDown/);
+  assert.match(app, /function cancelNotesInkPointer\(/);
+  assert.match(app, /addEventListener\('pointercancel',cancelNotesInkPointer\)/);
+  assert.match(app, /addEventListener\('keydown',handleNotesInkKeydown\)/);
   assert.match(app, /BrightdeskNotesCanvas\.selectStrokesInPolygon/);
   assert.match(app, /BrightdeskNotesCanvas\.translateStrokes/);
   assert.match(app, /BrightdeskNotesService\.updateInkStrokePoints/);
@@ -1067,7 +1073,8 @@ test('Notes supports lasso selection, grouped stroke movement and permission-che
     'notes.inkSelected',
     'notes.noInkSelection',
     'notes.lassoLimit',
-    'notes.inkMoved'
+    'notes.inkMoved',
+    'notes.inkMoveCancelled'
   ];
   for (const key of keys) assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing lasso translation key: ' + key);
   for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
