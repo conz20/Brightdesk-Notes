@@ -78,7 +78,7 @@ A WASM build is possible in the upstream project, but the initial import needs n
 
 ## Packaging and licence gates
 
-The helper will be built from source for Windows x64, universal macOS (or separately verified architecture targets) and Linux x64. The binary must be included outside Electron ASAR under a private application resource directory and resolved by the main process using a fixed platform mapping. The renderer cannot select the executable path.
+The helper is built from source for Windows x64 and Linux x64. The macOS build cross-compiles arm64 and x86_64 slices and combines them into one universal executable with `lipo`, matching the universal macOS Notes installer. The binary must be included outside Electron ASAR under a private application resource directory and resolved by the main process using a fixed platform mapping. The renderer cannot select the executable path.
 
 Before the helper is distributed:
 - generate and commit the Cargo.lock from the shared lockfile job;
@@ -98,10 +98,10 @@ Before the helper is distributed:
 6. [x] Add the Rust helper crate and exact `onenote_parser = "=2.1.1"` dependency; implement the version 1 request parser, `.one`/`.onetoc2` parser path and first typed page/text/table conversion in source.
 7. [x] Add a three-platform Rust CI workflow that generates a shared Cargo lockfile and runs formatting, tests and release builds on Ubuntu, Windows and macOS.
 8. [x] Retain the upstream MPL-2.0 licence and a parser-specific third-party notice.
-9. [ ] Obtain and commit the generated Cargo.lock; run and review the actual three-platform CI results.
+9. [ ] Obtain and commit the generated Cargo.lock; run and review the Windows, universal macOS and Linux CI results.
 10. [x] Add standalone Notes helper resource configuration, platform-matched Rust artifact downloads, and the Electron main-process native inspect bridge.
 11. [x] Add preview/confirm and atomic creation of a separate Notes notebook from typed text, rich-text and table results; add main-process cleanup of temporary staged source files.
 12. [ ] Complete image/embedded-file attachment extraction and ink/vector conversion; current unsupported objects remain visible warnings/placeholders.
 13. [ ] Validate real licensed OneNote fixtures, malformed inputs, resource limits and import fidelity on Windows, macOS and Linux.
 
-**Current state:** the staging module, Node-side process client, Rust helper manifest/source, pinned parser dependency and parser-specific MPL-2.0 notice are in the branch. The helper source targets local `.one` and `.onetoc2` files and maps notebook/section hierarchy, page titles/levels/timestamps, rich-text runs, simple text tables and warning metadata. The Notes branch now has native inspect/preview/confirm UI, safe conversion into a new notebook, temporary-file cleanup, and platform-specific helper resource wiring in the Notes installer config. Images, embedded files and vector ink remain unextracted and are reported as warnings/placeholders. Conversion/runtime/packaging focused harnesses pass, but the Rust code has not yet been compiled: Cargo.lock has not been committed and no native CI run has been returned. The helper is therefore not yet verified inside an installer.
+**Current state:** the staging module, Node-side process client, Rust helper manifest/source, pinned parser dependency and parser-specific MPL-2.0 notice are in the branch. The helper source targets local `.one` and `.onetoc2` files and maps notebook/section hierarchy, page titles/levels/timestamps, rich-text runs, simple text tables and warning metadata. The Notes branch now has native inspect/preview/confirm UI, safe conversion into a new notebook, temporary-file cleanup, and platform-specific helper resource wiring in the Notes installer config. Images, embedded files and vector ink remain unextracted and are reported as warnings/placeholders. Conversion/runtime/packaging focused harnesses pass, but the Rust code has not yet been compiled: Cargo.lock has not been committed and no native CI run has been returned. The macOS workflow now builds a universal arm64/x86_64 helper, and the packaging verifier has 4/4 focused tests passing. The helper is therefore not yet verified inside an installer.
