@@ -1373,10 +1373,28 @@ async function exportNotesMarkdownFile() {
   }
 }
 
+let activeNotesOneNoteImport = false;
+
+async function cancelNotesOneNoteImport() {
+  if (!activeNotesOneNoteImport) return;
+  const cancelButton = $('notes-cancel-onenote');
+  cancelButton.disabled = true;
+  setStatus('Cancelling OneNote import. Temporary files will be cleaned up…');
+  try {
+    await window.brightdesk.cancelOneNoteImport?.();
+  } catch (error) {
+    setStatus('OneNote cancellation could not be requested: ' + (error.message || 'Unknown error.'));
+  }
+}
+
 async function importNotesOneNote() {
   const button = $('notes-import-onenote');
+  const cancelButton = $('notes-cancel-onenote');
   if (button.disabled) return;
   button.disabled = true;
+  activeNotesOneNoteImport = true;
+  cancelButton.hidden = false;
+  cancelButton.disabled = false;
   let originalWorkspace = null;
   let workspaceCommitted = false;
 
@@ -1462,10 +1480,17 @@ async function importNotesOneNote() {
       try { persist(); } catch {}
       renderNotesWorkspace();
     }
-    const message = error?.message || 'Unknown OneNote import error.';
-    setStatus(t('notes.oneNoteImportFailed') + ' ' + message);
-    alert(t('notes.oneNoteImportFailed') + '\n\n' + message);
+    if (error?.name === 'AbortError') {
+      setStatus(t('notes.oneNoteImportCancelled'));
+    } else {
+      const message = error?.message || 'Unknown OneNote import error.';
+      setStatus(t('notes.oneNoteImportFailed') + ' ' + message);
+      alert(t('notes.oneNoteImportFailed') + '\n\n' + message);
+    }
   } finally {
+    activeNotesOneNoteImport = false;
+    cancelButton.hidden = true;
+    cancelButton.disabled = true;
     button.disabled = false;
   }
 }
@@ -3692,6 +3717,7 @@ $('notes-move-page-up').addEventListener('click',()=>reorderNotesPage(-1));
 $('notes-move-page-down').addEventListener('click',()=>reorderNotesPage(1));
 $('notes-attach-file').addEventListener('click',attachNotesFile);
 $('notes-import-onenote').addEventListener('click', importNotesOneNote);
+$('notes-cancel-onenote').addEventListener('click', cancelNotesOneNoteImport);
 $('notes-import-joplin').addEventListener('click', () => $('notes-joplin-file').click());
 $('notes-import-markdown').addEventListener('click', () => $('notes-markdown-file').click());
 $('notes-markdown-file').addEventListener('change', importNotesMarkdownFile);
