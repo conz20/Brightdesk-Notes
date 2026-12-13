@@ -10,6 +10,9 @@ const {
   MAX_SEQUENCE_MESSAGES,
   MAX_MINDMAP_NODES,
   MAX_MINDMAP_DEPTH,
+  MAX_CLASS_DIAGRAM_CLASSES,
+  MAX_CLASS_MEMBERS,
+  MAX_CLASS_DIAGRAM_RELATIONSHIPS,
   MAX_CHART_POINTS,
   parseDiagramSource
 } = require('../src/notes-diagrams');
@@ -302,4 +305,63 @@ test('renders mind map nodes as SVG and describes the complete hierarchy', () =>
   assert.equal(svg.getAttribute('class'), 'notes-diagram-svg notes-diagram-mindmap');
   assert.ok(all.some(node => node.tagName === 'text' && node.textContent === 'Plan'));
   assert.ok(all.some(node => node.tagName === 'desc' && /Notes.*Plan.*Notebook/s.test(node.textContent)));
+});
+
+
+test('parses a bounded class diagram with members and simple relationships', () => {
+  const model = parseDiagramSource([
+    'classDiagram',
+    'class Note',
+    'Note : +string title',
+    'Note : +save()',
+    'class Attachment',
+    'Attachment : +string fileName',
+    'Note --> Attachment : owns'
+  ].join('\n'));
+  assert.equal(model.type, 'class');
+  assert.deepEqual(model.classes, [
+    { id: 'Note', members: ['+string title', '+save()'] },
+    { id: 'Attachment', members: ['+string fileName'] }
+  ]);
+  assert.deepEqual(model.relationships, [
+    { from: 'Note', to: 'Attachment', kind: 'association', label: 'owns' }
+  ]);
+});
+
+test('rejects undeclared classes, malformed members, and excessive class diagram bounds', () => {
+  assert.throws(() => parseDiagramSource('classDiagram\nclass Note\nNote --> Missing'), /declared class/i);
+  assert.throws(() => parseDiagramSource('classDiagram\nclass Note\nNote : '), /member/i);
+  const classes = ['classDiagram', ...Array.from({ length: MAX_CLASS_DIAGRAM_CLASSES + 1 }, (_, i) => `class Item${i}`)];
+  assert.throws(() => parseDiagramSource(classes.join('\n')), /limited to 10 classes/i);
+  const members = ['classDiagram', 'class Note', ...Array.from({ length: MAX_CLASS_MEMBERS + 1 }, (_, i) => `Note : member ${i}`), 'class Other'];
+  assert.throws(() => parseDiagramSource(members.join('\n')), /limited to 8 members/i);
+  const relationships = ['classDiagram', 'class A', 'class B', ...Array.from({ length: MAX_CLASS_DIAGRAM_RELATIONSHIPS + 1 }, () => 'A --> B')];
+  assert.throws(() => parseDiagramSource(relationships.join('\n')), /limited to 20 relationships/i);
+});
+
+test('renders class boxes, members and relationships as accessible SVG text and paths', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const svg = createDiagramSvg(documentRef, [
+    'classDiagram',
+    'class Note',
+    'Note : +string title',
+    'class Attachment',
+    'Note --> Attachment : owns'
+  ].join('\n'));
+  const found = [];
+  const visit = node => { found.push(node); node.children.forEach(visit); };
+  visit(svg);
+  assert.equal(svg.getAttribute('class'), 'notes-diagram-svg notes-diagram-class');
+  assert.ok(found.some(node => node.tagName === 'text' && node.textContent === '+string title'));
+  assert.ok(found.some(node => node.tagName === 'path'));
+  assert.ok(found.some(node => node.tagName === 'desc' && /Note.*Attachment.*owns/s.test(node.textContent)));
 });
