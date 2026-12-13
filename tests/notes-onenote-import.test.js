@@ -218,8 +218,8 @@ test('imports verified image and embedded-file payload references into page atta
   assert.match(importedPage.content, /Research Diagram\.png/);
   assert.match(importedPage.content, /Experiment results\.pdf/);
   assert.match(importedPage.content, /attached to this page/i);
-  assert.ok(result.warnings.some(item => item.code === 'image_attachment_imported'));
-  assert.ok(result.warnings.some(item => item.code === 'embedded_file_imported'));
+  assert.equal(result.summary.attachments, 2);
+  assert.equal(result.warnings.length, 0);
 });
 
 test('rejects unreferenced, duplicate or malformed OneNote attachment bytes', () => {
