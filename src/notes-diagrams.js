@@ -5,6 +5,8 @@
   const MAX_DIAGRAM_SOURCE_CHARS = 4000;
   const MAX_FLOWCHART_NODES = 20;
   const MAX_FLOWCHART_EDGES = 40;
+  const MAX_SEQUENCE_PARTICIPANTS = 8;
+  const MAX_SEQUENCE_MESSAGES = 24;
   const MAX_CHART_POINTS = 12;
   const MAX_CHART_VALUE = 1_000_000_000;
   const MAX_DIAGRAM_LINE_LENGTH = 120;
@@ -113,6 +115,50 @@
     return { type: 'flowchart', direction, nodes: [...nodes.values()], edges };
   }
 
+  function parseSequenceDiagram(lines) {
+    const participants = [];
+    const participantSet = new Set();
+    const messages = [];
+
+    lines.slice(1).forEach((line, index) => {
+      const value = line.trim();
+      if (!value || value.startsWith('%%')) return;
+      if (value.length > MAX_DIAGRAM_LINE_LENGTH) {
+        throw new Error(`Sequence diagram line ${index + 2} is too long.`);
+      }
+      const match = value.match(/^([A-Za-z][A-Za-z0-9 _-]{0,30}?)\s*(-->>|->>|-->|->)\s*([A-Za-z][A-Za-z0-9 _-]{0,30}?)\s*:\s*(.{1,100})$/);
+      if (!match) throw new Error('Invalid sequence message. Use Sender->>Receiver: Message.');
+      const from = match[1].trim();
+      const to = match[3].trim();
+      const label = match[5].trim();
+      if (!from || !to || !label || label.length > 100) {
+        throw new Error('Sequence participants and messages must contain valid plain text.');
+      }
+      [from, to].forEach(name => {
+        if (!participantSet.has(name)) {
+          participantSet.add(name);
+          participants.push(name);
+          if (participants.length > MAX_SEQUENCE_PARTICIPANTS) {
+            throw new Error(`Sequence diagrams are limited to ${MAX_SEQUENCE_PARTICIPANTS} participants.`);
+          }
+        }
+      });
+      messages.push({
+        from,
+        to,
+        label,
+        dashed: match[2].startsWith('--'),
+        arrow: match[2].endsWith('>>')
+      });
+      if (messages.length > MAX_SEQUENCE_MESSAGES) {
+        throw new Error(`Sequence diagrams are limited to ${MAX_SEQUENCE_MESSAGES} messages.`);
+      }
+    });
+
+    if (!messages.length) throw new Error('A sequence diagram needs at least one message.');
+    return { type: 'sequence', participants, messages };
+  }
+
   function parseChart(lines, header) {
     const type = header[1].toLowerCase();
     const title = (header[2] || '').trim();
@@ -162,10 +208,11 @@
     const lines = normalised.split('\n');
     const header = lines[0].trim().match(/^(?:flowchart|graph)\s+(LR|TD)$/i);
     if (header) return parseFlowchart(lines, header);
+    if (lines[0].trim().toLowerCase() === 'sequencediagram') return parseSequenceDiagram(lines);
 
     const chartHeader = lines[0].trim().match(/^(bar|line|pie)(?:\s*:\s*(.{1,80}))?$/i);
     if (chartHeader) return parseChart(lines, chartHeader);
-    throw new Error('Unsupported diagram type. Start with flowchart LR, flowchart TD, bar:, line: or pie:.');
+    throw new Error('Unsupported diagram type. Start with flowchart LR, flowchart TD, sequenceDiagram, bar:, line: or pie:.');
   }
 
   function svgElement(documentRef, name, attributes = {}, parent = null, text = undefined) {
@@ -253,6 +300,77 @@
       });
     });
     addSvgTitle(svg, 'Flowchart', `${model.nodes.length} nodes and ${model.edges.length} connections, arranged ${horizontal ? 'left to right' : 'top to bottom'}.`, documentRef);
+  }
+
+  function renderSequenceDiagram(documentRef, svg, model) {
+    const width = Math.max(360, 170 + (model.participants.length - 1) * 155);
+    const rowHeight = 58;
+    const top = 112;
+    const height = top + model.messages.length * rowHeight + 35;
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.setAttribute('width', String(width));
+    svg.setAttribute('height', String(height));
+
+    const defs = svgElement(documentRef, 'defs', {}, svg);
+    const marker = svgElement(documentRef, 'marker', {
+      id: `notes-sequence-arrow-${nextSvgId++}`,
+      markerWidth: 9, markerHeight: 7, refX: 8, refY: 3.5,
+      orient: 'auto', markerUnits: 'strokeWidth'
+    }, defs);
+    const markerId = marker.getAttribute('id');
+    svgElement(documentRef, 'path', { d: 'M0,0 L9,3.5 L0,7 z', fill: '#667085' }, marker);
+
+    const positions = new Map();
+    model.participants.forEach((name, index) => {
+      const x = 85 + index * 155;
+      positions.set(name, x);
+      svgElement(documentRef, 'rect', {
+        x: x - 54, y: 38, width: 108, height: 42, rx: 7,
+        fill: '#f4f8fb', stroke: PALETTE[index % PALETTE.length], 'stroke-width': 2
+      }, svg);
+      const text = svgElement(documentRef, 'text', {
+        x, y: 55, 'text-anchor': 'middle',
+        fill: '#26364d', 'font-size': 11, 'font-family': 'system-ui, sans-serif'
+      }, svg);
+      wrapLabel(name, 14).slice(0, 2).forEach((line, lineIndex) => {
+        svgElement(documentRef, 'tspan', {
+          x, dy: lineIndex === 0 ? 0 : 13
+        }, text, line);
+      });
+      svgElement(documentRef, 'line', {
+        x1: x, y1: 80, x2: x, y2: height - 16,
+        stroke: '#a7b4c2', 'stroke-width': 1.5, 'stroke-dasharray': '5 5'
+      }, svg);
+    });
+
+    model.messages.forEach((message, index) => {
+      const fromX = positions.get(message.from);
+      const toX = positions.get(message.to);
+      const y = top + index * rowHeight;
+      let path;
+      if (fromX === toX) {
+        path = `M ${fromX + 54} ${y} L ${fromX + 76} ${y} L ${fromX + 76} ${y + 22} L ${fromX + 54} ${y + 22}`;
+      } else {
+        const direction = toX > fromX ? 1 : -1;
+        const startX = fromX + direction * 54;
+        const endX = toX - direction * 54;
+        path = `M ${startX} ${y} L ${endX} ${y}`;
+      }
+      const attributes = {
+        d: path, fill: 'none', stroke: '#667085', 'stroke-width': 2
+      };
+      if (message.dashed) attributes['stroke-dasharray'] = '6 4';
+      if (message.arrow) attributes['marker-end'] = `url(#${markerId})`;
+      svgElement(documentRef, 'path', attributes, svg);
+      const labelX = fromX === toX ? fromX + 90 : (fromX + toX) / 2;
+      svgElement(documentRef, 'text', {
+        x: labelX, y: y - 8, 'text-anchor': 'middle',
+        fill: '#405368', 'font-size': 10, 'font-family': 'system-ui, sans-serif'
+      }, svg, message.label.length > 40 ? message.label.slice(0, 39) + '…' : message.label);
+    });
+
+    addSvgTitle(svg, 'Sequence diagram',
+      `${model.participants.length} participants and ${model.messages.length} messages.`, documentRef);
   }
 
   function renderCartesianChart(documentRef, svg, model) {
@@ -386,6 +504,7 @@
     const svg = documentRef.createElementNS(SVG_NS, 'svg');
     svg.setAttribute('class', 'notes-diagram-svg');
     if (model.type === 'flowchart') renderFlowchart(documentRef, svg, model);
+    else if (model.type === 'sequence') renderSequenceDiagram(documentRef, svg, model);
     else if (model.type === 'pie') renderPieChart(documentRef, svg, model);
     else renderCartesianChart(documentRef, svg, model);
     return svg;
@@ -432,6 +551,8 @@
     MAX_DIAGRAM_SOURCE_CHARS,
     MAX_FLOWCHART_NODES,
     MAX_FLOWCHART_EDGES,
+    MAX_SEQUENCE_PARTICIPANTS,
+    MAX_SEQUENCE_MESSAGES,
     MAX_CHART_POINTS,
     parseDiagramSource,
     createDiagramSvg,
