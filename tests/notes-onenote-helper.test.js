@@ -54,7 +54,11 @@ function createFakeSpawn(options = {}) {
         else child.stderr.end('');
         child.emit('close', options.code === undefined ? 0 : options.code, options.signal || null);
       };
-      if (options.neverFinish) return;
+      if (options.neverFinish) {
+        if (options.stdout !== undefined) child.stdout.write(options.stdout);
+        if (options.stderr !== undefined) child.stderr.write(options.stderr);
+        return;
+      }
       if (options.delayMs) setTimeout(finish, options.delayMs);
       else queueMicrotask(finish);
     });
@@ -285,8 +289,30 @@ test('supports caller cancellation', async () => {
       signal: controller.signal,
       spawnProcess: fake.spawnProcess
     });
+    for (let attempt = 0; attempt < 20 && !fake.capture.executable; attempt += 1) {
+      await new Promise(resolve => setTimeout(resolve, 5));
+    }
+    assert.ok(fake.capture.executable, 'helper process should start before cancellation');
     controller.abort();
     await assert.rejects(promise, /cancelled/i);
+    assert.equal(fake.capture.killed, true);
+  });
+});
+
+test('enforces the stderr diagnostic limit and terminates the helper', async () => {
+  await withStagedSection(async root => {
+    const fake = createFakeSpawn({ stderr: 'x'.repeat(5000), neverFinish: true });
+    await assert.rejects(
+      runOneNoteHelper({
+        helperPath: path.join(root, 'helper'),
+        operation: 'inspect-section',
+        stagingRoot: root,
+        inputPath: 'Section.one',
+        maxStderrBytes: 100,
+        spawnProcess: fake.spawnProcess
+      }),
+      /stderr size limit/i
+    );
     assert.equal(fake.capture.killed, true);
   });
 });
