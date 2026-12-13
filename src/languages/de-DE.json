@@ -234,7 +234,7 @@
     "notes.shapeLine": "Linie",
     "notes.shapeArrow": "Pfeil",
     "notes.shapeAdded": "Form zur Zeichenfläche hinzugefügt.",
-    "notes.equationPrompt": "Geben Sie eine Formel ein. Verwenden Sie ^ für Potenzen und _ für Indizes; geschweifte Klammern gruppieren den Ausdruck (z. B. x^{n+1}).",
+    "notes.equationPrompt": "Geben Sie eine Formel ein. Verwenden Sie ^ für Potenzen und _ für Indizes; geschweifte Klammern gruppieren Ausdrücke. Außerdem können Sie \\\\frac{a}{b} für Brüche, \\\\sqrt{x} für Quadratwurzeln und Befehle wie \\\\alpha, \\\\theta, \\\\times, \\\\leq und \\\\infty verwenden. Nicht unterstützte Befehle werden abgelehnt.",
     "notes.equationLabel": "Gleichung: ",
     "notes.printPage": "Seite drucken",
     "notes.spellCheckOn": "Rechtschreibprüfung ist aktiviert.",
