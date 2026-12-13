@@ -283,6 +283,9 @@
     "notes.equationSum": "Summenzeichen",
     "notes.equationIntegral": "Integral",
     "notes.equationInsert": "Formel einfügen",
-    "notes.equationCancel": "Abbrechen"
+    "notes.equationCancel": "Abbrechen",
+    "notes.equationTimes": "Multiplikation",
+    "notes.equationLessEqual": "Kleiner oder gleich",
+    "notes.equationInfinity": "Unendlich"
   }
 }
