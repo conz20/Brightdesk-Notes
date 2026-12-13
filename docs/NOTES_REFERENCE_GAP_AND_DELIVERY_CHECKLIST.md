@@ -504,9 +504,31 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [x] Retain the upstream MPL-2.0 licence text and create a dedicated third-party notice for the parser dependency.
 - [x] Add the shared Cargo lockfile-generation job and Rust format/test/Clippy/release-build matrix to the existing installer workflow so it can run for the open PR.
 - [ ] Commit the generated Cargo.lock and confirm the actual workflow and three platform build results.
-- [ ] Add native desktop resource packaging for the compiled Rust helper.
+- [x] Add native desktop resource packaging configuration for the compiled Rust helper and make platform installers download the matching Rust matrix artifact.
 - [ ] Complete image/embedded-file attachment streaming, ink/vector conversion and strict main-process validation of the full typed result.
-- [ ] Add the Notes import preview/confirm UI, warning report, cancellation and atomic notebook commit/rollback.
+- [x] Add the Notes import preview/confirm UI, warning report and atomic notebook commit/rollback; helper process timeout/cancellation is enforced, while a separate in-dialog cancel control remains a follow-up.
 - [ ] Verify real OneNote fixtures, malformed input, symlink/path traversal attempts, resource limits, and desktop acceptance on all three operating systems.
 
-**Verification boundary:** all 14 OneNote staging tests and all 21 Node-side helper-client tests passed on Linux using Node.js 22.16.0 in focused `node --test` runs. These are not the repository-required Node.js 24.22.2 full `npm test` run. Rust code and the three-platform matrix have been added to the existing installer workflow, but no Cargo.lock has been committed and no Rust CI result has yet been returned; parser behavior, Windows/macOS filesystem handling and native packaging are therefore unverified. There is still no bundled helper binary or customer-facing import UI.
+**Verification boundary:** staging/helper-client suites were previously run as focused tests; the new conversion (10), runtime cleanup (6), packaging (3) and targeted UI bridge (1) checks passed in isolated JavaScript harnesses. These do not replace the repository-required Node.js 24.22.2 full `npm test` run. Rust code and the three-platform matrix are present, but no Cargo.lock has been committed and no current Rust CI result has been returned; parser behavior, Windows/macOS filesystem handling and native packaging remain unverified. The helper resource is configured for installer packaging and a preview-first import UI is wired in the feature branch, but no helper binary has yet been verified in an installer.
+
+
+## 47. Preview-first OneNote import path and helper packaging (14 December 2026)
+
+- [x] Add a native main-process file picker for local .one and .onetoc2 inputs only.
+- [x] Stage source files and notebook folders into a private temporary directory; reject symlinks, special files, path collisions, non-portable names and files that change while being copied.
+- [x] Invoke the Rust helper through the absolute platform-specific executable path with shell=false, a minimal environment, protocol validation, output limits, timeout and cancellation support.
+- [x] Clean the temporary staged copy in a finally path after success or failure.
+- [x] Convert the helper's typed result into a separate Brightdesk Notes notebook, retaining section-group and page hierarchy, safe rich text, simple tables, page tags and valid timestamps.
+- [x] Escape all imported text and construct only allow-listed Notes HTML; allow safe HTTP/HTTPS/mailto links and never auto-open them.
+- [x] Keep unsupported image/file/ink objects visible as import warnings/placeholders rather than injecting parser HTML or silently dropping them.
+- [x] Preview notebook, section, group, page and warning counts before confirmation; add the imported notebook only after user approval and validate the combined Notes workspace before persistence.
+- [x] Add UI translation keys for en-AU, fr-FR, de-DE and es-ES.
+- [x] Add per-platform helper artifact download to installer jobs and package the executable as an extra resource only in the standalone Notes app.
+- [ ] Commit a generated Cargo.lock and verify cargo fmt --check, cargo test, cargo clippy and release builds on Ubuntu, Windows and macOS.
+- [ ] Verify that the published installer contains the matching helper executable and that the helper launches correctly from the installed app on all three operating systems.
+- [ ] Add byte extraction, hashing, MIME/signature validation and trusted local storage for embedded OneNote images and files.
+- [ ] Add vector ink conversion; retain current recognized text and explicit warning for ink that is not converted.
+- [ ] Run licensed real-world .one and .onetoc2 fixtures and compare hierarchy, formatting, tables, tags, page ordering and timestamps.
+- [ ] Keep .onepkg deferred until bounded CAB extraction has independent adversarial limits and tests.
+
+**Verification boundary:** converter tests (10), runtime cleanup tests (6), packaging path tests (3) and one targeted OneNote UI bridge regression passed in isolated JavaScript harnesses. This is not the repository's required Node.js 24.22.2 npm test run. The native Rust crate has not been compiled and no current GitHub Actions result has been returned for this exact head. Native Windows/macOS/Linux installer acceptance is not claimed.
