@@ -268,6 +268,21 @@
     "notes.inkRotateLeft": "15° nach links drehen",
     "notes.inkRotateRight": "15° nach rechts drehen",
     "notes.inkTransformed": "{count} Striche transformiert.",
-    "notes.inkTransformNoChange": "Die Auswahl kann innerhalb der Seite nicht weiter verändert werden."
+    "notes.inkTransformNoChange": "Die Auswahl kann innerhalb der Seite nicht weiter verändert werden.",
+    "notes.equationComposerTitle": "Visueller Formeleditor",
+    "notes.equationComposerHelp": "Erstellen Sie eine Formel mit den Struktur- und Symbolschaltflächen. Die Vorschau wird auf diesem Gerät erzeugt.",
+    "notes.equationSourceLabel": "Formelnotation",
+    "notes.equationToolsLabel": "Formelwerkzeuge",
+    "notes.equationPreviewLabel": "Vorschau",
+    "notes.equationFraction": "Bruch",
+    "notes.equationRoot": "Quadratwurzel",
+    "notes.equationPower": "Hochgestellt",
+    "notes.equationSubscript": "Tiefgestellt",
+    "notes.equationAlpha": "Alpha",
+    "notes.equationPi": "Pi",
+    "notes.equationSum": "Summenzeichen",
+    "notes.equationIntegral": "Integral",
+    "notes.equationInsert": "Formel einfügen",
+    "notes.equationCancel": "Abbrechen"
   }
 }
