@@ -2166,19 +2166,108 @@ function changeEditorZoom(delta) { state.editorZoom = Math.max(70, Math.min(160,
 function applyEditorZoom() { editor.style.fontSize = `${14 * state.editorZoom / 100}px`; setStatus(`Document zoom ${state.editorZoom}%`); }
 function changeSheetZoom(delta) { state.sheetZoom = Math.max(70, Math.min(160, state.sheetZoom + delta)); applySheetZoom(); }
 function applySheetZoom() { sheetWrap.style.zoom = `${state.sheetZoom}%`; setStatus(`Sheet zoom ${state.sheetZoom}%`); }
-function insertNotesEquation() {
-  const entered = prompt(t('notes.equationPrompt'));
-  if (entered === null) return;
-  try {
-    const html = window.BrightdeskNotesEquations.formatLinearEquation(entered, t('notes.equationLabel'));
-    const editor = $('notes-editor');
-    focusNotesCanvasSelection(editor);
-    document.execCommand('insertHTML', false, html);
-    saveActiveNotesPage();
-    rememberNotesSelection();
-  } catch (error) {
-    setStatus(error.message);
+const SAFE_NOTES_EQUATION_TOKENS = new Set([
+  '\\frac{}{}', '\\sqrt{}', '^{}', '_{}',
+  '\\alpha', '\\pi', '\\sum', '\\int', '\\times', '\\leq', '\\infty'
+]);
+
+function addNotesEquationToPage(source) {
+  const html = window.BrightdeskNotesEquations.formatLinearEquation(source, t('notes.equationLabel'));
+  const editor = $('notes-editor');
+  focusNotesCanvasSelection(editor);
+  document.execCommand('insertHTML', false, html);
+  saveActiveNotesPage();
+  rememberNotesSelection();
+}
+
+function updateNotesEquationPreview() {
+  const source = $('notes-equation-source');
+  const preview = $('notes-equation-preview');
+  const error = $('notes-equation-error');
+  const insert = $('notes-equation-insert');
+  if (!source || !preview || !error || !insert) return;
+
+  preview.replaceChildren();
+  error.textContent = '';
+  error.hidden = true;
+  if (!source.value.trim()) {
+    insert.disabled = true;
+    return;
   }
+
+  try {
+    const html = window.BrightdeskNotesEquations.formatLinearEquation(source.value, t('notes.equationLabel'));
+    preview.innerHTML = html;
+    insert.disabled = false;
+  } catch (reason) {
+    error.textContent = reason.message || t('notes.equationPrompt');
+    error.hidden = false;
+    insert.disabled = true;
+  }
+}
+
+function insertNotesEquationToken(token) {
+  if (!SAFE_NOTES_EQUATION_TOKENS.has(token)) return;
+  const source = $('notes-equation-source');
+  if (!source) return;
+
+  const start = Number.isInteger(source.selectionStart) ? source.selectionStart : source.value.length;
+  const end = Number.isInteger(source.selectionEnd) ? source.selectionEnd : start;
+  source.setRangeText(token, start, end, 'end');
+  const placeholder = token.indexOf('{}');
+  const cursor = placeholder >= 0 ? start + placeholder + 1 : start + token.length;
+  source.setSelectionRange(cursor, cursor);
+  source.focus();
+  updateNotesEquationPreview();
+}
+
+function bindNotesEquationDialog(dialog) {
+  if (dialog.dataset.bound === 'true') return;
+  const source = $('notes-equation-source');
+  source.addEventListener('input', updateNotesEquationPreview);
+  dialog.querySelectorAll('[data-equation-token]').forEach(button => {
+    button.addEventListener('click', () => insertNotesEquationToken(button.dataset.equationToken));
+  });
+  $('notes-equation-cancel').addEventListener('click', () => dialog.close());
+  $('notes-equation-insert').addEventListener('click', commitNotesEquation);
+  dialog.dataset.bound = 'true';
+}
+
+function commitNotesEquation() {
+  const source = $('notes-equation-source');
+  const dialog = $('notes-equation-dialog');
+  if (!source || !dialog) return false;
+  try {
+    addNotesEquationToPage(source.value);
+    if (dialog.open) dialog.close();
+    return true;
+  } catch (error) {
+    updateNotesEquationPreview();
+    setStatus(error.message || t('notes.equationPrompt'));
+    return false;
+  }
+}
+
+function insertNotesEquation() {
+  const dialog = $('notes-equation-dialog');
+  if (!dialog || typeof dialog.showModal !== 'function') {
+    const entered = prompt(t('notes.equationPrompt'));
+    if (entered === null) return;
+    try {
+      addNotesEquationToPage(entered);
+    } catch (error) {
+      setStatus(error.message);
+    }
+    return;
+  }
+
+  rememberNotesSelection();
+  bindNotesEquationDialog(dialog);
+  const source = $('notes-equation-source');
+  source.value = '';
+  updateNotesEquationPreview();
+  if (!dialog.open) dialog.showModal();
+  source.focus();
 }
 function editNotesDiagramSource(sourceNode) {
   if (!sourceNode || !sourceNode.isConnected) return;
