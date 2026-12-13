@@ -628,6 +628,50 @@ function addInkStroke(notebook, pageId, input = {}, actorId) {
   return stroke;
 }
 
+function updateInkStrokePoints(notebook, pageId, updates, actorId) {
+  if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
+    throw new Error('You do not have permission to move ink on this page.');
+  }
+  const location = findPageLocation(notebook, pageId);
+  if (!location) throw new Error('The target page could not be found.');
+  if (!Array.isArray(updates) || !updates.length || updates.length > 500) {
+    throw new Error('Ink updates must contain between 1 and 500 stroke changes.');
+  }
+  const strokes = Array.isArray(location.page.inkStrokes) ? location.page.inkStrokes : [];
+  const seen = new Set();
+  const prepared = updates.map(update => {
+    if (!update || typeof update !== 'object' || Array.isArray(update) ||
+        !Number.isInteger(update.index) || update.index < 0 || update.index >= strokes.length ||
+        seen.has(update.index)) {
+      throw new Error('Ink updates contain an invalid stroke index.');
+    }
+    seen.add(update.index);
+    const original = strokes[update.index];
+    if (!Array.isArray(update.points) || update.points.length !== original.points.length ||
+        update.points.length < 2 || update.points.length > 5000) {
+      throw new Error('Moved ink must preserve the stroke point count.');
+    }
+    const points = update.points.map(point => {
+      if (!Array.isArray(point) || point.length !== 2 ||
+          !point.every(coordinate => Number.isFinite(coordinate) && coordinate >= 0 && coordinate <= 1)) {
+        throw new Error('Moved ink coordinates must be between 0 and 1.');
+      }
+      return [point[0], point[1]];
+    });
+    return { index: update.index, points };
+  });
+
+  prepared.forEach(update => {
+    strokes[update.index].points = update.points;
+  });
+  location.page.inkStrokes = strokes;
+  const timestamp = new Date().toISOString();
+  location.page.updatedAt = timestamp;
+  location.section.updatedAt = timestamp;
+  notebook.updatedAt = timestamp;
+  return prepared.length;
+}
+
 function removeLastInkStroke(notebook, pageId, actorId) {
   if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
     throw new Error('You do not have permission to erase ink on this page.');
@@ -925,6 +969,7 @@ const NotesServiceApi = {
   createPageVersion,
   restorePageVersion,
   addInkStroke,
+  updateInkStrokePoints,
   removeLastInkStroke,
   removeInkStrokeAt,
   clearInkStrokes,
