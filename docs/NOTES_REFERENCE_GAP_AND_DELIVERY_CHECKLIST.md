@@ -506,11 +506,12 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Commit the generated Cargo.lock and confirm the actual workflow and three platform build results.
 - [x] Add native desktop resource packaging configuration for the compiled Rust helper and make platform installers download the matching Rust matrix artifact.
 - [x] Add bounded raster-image and embedded-file streaming, strict main-process attachment path/size/signature/SHA-256 validation and typed local attachment-store integration.
-- [ ] Complete editable ink/vector conversion and fixture-based/native verification of the full typed result.
-- [x] Add the Notes import preview/confirm UI, warning report and atomic notebook commit/rollback; helper process timeout/cancellation is enforced, while a separate in-dialog cancel control remains a follow-up.
+- [x] Add bounded editable OneNote ink-stroke conversion into the existing Notes model, with page-level limits and explicit approximate-placement warnings.
+- [ ] Complete fixture-based/native verification of the full typed result.
+- [x] Add the Notes import preview/confirm UI, warning report, atomic notebook commit/rollback and in-dialog cancel control; helper process timeout/cancellation is enforced.
 - [ ] Verify real OneNote fixtures, malformed input, symlink/path traversal attempts, resource limits, and desktop acceptance on all three operating systems.
 
-**Verification boundary:** staging/helper-client suites were previously run as focused tests. The current OneNote converter (13), runtime cleanup (7), packaging and targeted UI source checks have isolated harness coverage; the new attachment persistence/rollback UI regression passed an isolated source harness. These do not replace the repository-required Node.js 24.22.2 full `npm test` run. Rust code and the three-platform matrix are present, but no Cargo.lock has been committed and no current Rust CI result has been returned; parser behavior, Windows/macOS filesystem handling and native packaging remain unverified. The helper resource is configured for installer packaging and a preview-first import UI is wired in the feature branch, but no helper binary has yet been verified in an installer.
+**Verification boundary:** staging/helper-client suites were previously run as focused tests. The current OneNote converter (15/15), selected helper-boundary checks (6/6) and targeted OneNote UI source-regression checks (3/3) passed in isolated harnesses. These do not replace the repository-required Node.js 24.22.2 full `npm test` run. Rust code and the three-platform matrix are present, but no Cargo.lock has been committed and no current Rust CI result has been returned; the Rust source, Windows/macOS filesystem handling and native packaging remain unverified. The helper resource is configured for installer packaging, but no helper binary has yet been verified in an installer.
 
 
 ## 47. Preview-first OneNote import path and helper packaging (14 December 2026)
@@ -524,15 +525,15 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [x] Convert supported OneNote ink paths to editable Notes strokes with bounds, relative-position normalisation and explicit warnings for approximate page placement/pen effects; leave invalid or unsupported objects as visible warnings rather than injecting parser HTML or silently dropping them.
 - [x] Preview notebook, section, group, page and warning counts before confirmation; add the imported notebook only after user approval and validate the combined Notes workspace before persistence.
 - [x] Add UI translation keys for en-AU, fr-FR, de-DE and es-ES.
-- [x] Add per-platform helper artifact download to installer jobs and package the executable as an extra resource only in the standalone Notes app.
+- [x] Add per-platform helper artifact download to installer jobs and package the executable as an extra resource in Brightdesk Notes.
 - [ ] Commit a generated Cargo.lock and verify cargo fmt --check, cargo test, cargo clippy and release builds on Ubuntu, Windows and macOS.
 - [ ] Verify that the published installer contains the matching helper executable and that the helper launches correctly from the installed app on all three operating systems.
 - [x] Add bounded image/file extraction, generated private staging paths, main-process byte/path/signature verification, SHA-256 and trusted local attachment storage with page links and rollback cleanup.
-- [ ] Add vector ink conversion; retain current recognized text and explicit warning for ink that is not converted.
+- [x] Convert bounded page-level and outline-level ink paths into editable Notes strokes; retain recognized text and warn that exact page placement and some pen effects are approximate.
 - [ ] Run licensed real-world .one and .onetoc2 fixtures and compare hierarchy, formatting, tables, tags, page ordering and timestamps.
 - [ ] Keep .onepkg deferred until bounded CAB extraction has independent adversarial limits and tests.
 
-**Verification boundary:** converter tests (13/13) and the new attachment persistence/rollback UI regression passed in isolated JavaScript harnesses. The helper metadata/path/size and attachment-store image signature tests have been added but remain unrun through the native repository runner. This is not the repository's required Node.js 24.22.2 npm test run. The native Rust crate has not been compiled and no current GitHub Actions result has been returned for this exact head. Native Windows/macOS/Linux installer acceptance is not claimed.
+**Verification boundary:** all 15 OneNote converter tests, six selected helper attachment/ink boundary checks and three targeted UI source-regression checks passed in isolated JavaScript harnesses. The full helper and attachment-store test files remain unrun through the native repository runner. This is not the repository's required Node.js 24.22.2 npm test run. The native Rust crate has not been compiled and no current GitHub Actions result has been returned for this exact head. Native Windows/macOS/Linux installer acceptance is not claimed.
 
 ## 48. OneNote embedded image and file attachment extraction (14 December 2026)
 
