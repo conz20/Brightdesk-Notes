@@ -77,7 +77,7 @@ The reviewed Notes branch is a JavaScript/Electron product with Node.js 24.22.2 
 
 The current preparatory implementation is `src/notes-onenote-staging.js`. It copies only `.one` and `.onetoc2` files from the user-selected input into a private temporary root, keeps nested section-group paths, rejects symlinks/special files/non-portable names/case-insensitive collisions, checks for source-file changes and enforces 128 MiB per file, 256 MiB total, 10,000 OneNote files, 20,000 directory entries and 32 directory levels. The staging tests cover these checks. The module is not yet connected to a customer-facing import action.
 
-No Rust workspace, parser dependency, Cargo lockfile, helper executable or native resource packaging is in place yet. The package config currently includes `src/**/*` but no helper binary. The next engineering gate is a reproducible Rust toolchain/Cargo build on all three desktop operating systems before the exact parser dependency is added.
+The branch now contains `native/onenote-helper/Cargo.toml`, the initial `src/main.rs` parser/serializer, the pinned `onenote_parser = "=2.1.1"` dependency, and a helper-specific MPL-2.0 licence/notice. The existing installer workflow now includes a shared lockfile-generation job and Windows/macOS/Linux format/test/Clippy/build matrix. The package config still includes only `src/**/*` and does not bundle the helper binary. Cargo.lock has not yet been generated/committed and no compiler/CI result has been returned; the helper remains source-only.
 
 The renderer must never parse binary notebook files. The Electron main process should own the selected file/folder paths and communicate only with the helper. Keep import offline; the parser does not need network access.
 
