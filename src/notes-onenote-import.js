@@ -291,7 +291,7 @@ function normaliseOneNoteInkStrokes(rawStrokes) {
     const points = stroke.points.map(point => {
       if (!Array.isArray(point) || point.length !== 2 ||
           !point.every(value => Number.isFinite(value) && Math.abs(value) <= 1_000_000_000)) {
-        throw new Error('The OneNote helper returned invalid handwriting coordinates.');
+        throw new Error('The OneNote helper returned invalid ink coordinates.');
       }
       minX = Math.min(minX, point[0]);
       minY = Math.min(minY, point[1]);
