@@ -230,4 +230,4 @@ The Electron main process validates the configured product ID against the shared
 The Markdown interchange support is documented in [Notes Markdown import and export](docs/NOTES_MARKDOWN_INTEROPERABILITY.md).
 
 
-**OneNote engineering status:** the preparatory local staging module and its tests are in PR #62. It is not a customer-facing import feature yet: no parser dependency or helper binary has been added, and Brightdesk Notes does not currently parse `.one` or `.onetoc2` files.
+**OneNote engineering status:** PR #62 contains bounded local file staging and a Node-side client for a future Rust helper, with focused tests. These are preparatory components, not a customer-facing import feature. The OneNote parser dependency and Rust helper binary have not been added, and Brightdesk Notes does not currently parse `.one` or `.onetoc2` files.
