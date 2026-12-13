@@ -179,7 +179,12 @@ function validateOneNoteResult(result, expectedKind) {
   const counters = { sections: 0, groups: 0, pages: 0, blocks: 0, runs: 0, tableCells: 0, textCodeUnits: 0 };
 
   const addTextBudget = (value, label) => {
-    const text = helperString(value, label, HELPER_RESULT_LIMITS.maxTextCodeUnitsPerValue, true);
+    if (typeof value !== 'string' || value.length > HELPER_RESULT_LIMITS.maxTextCodeUnitsPerValue) {
+      throw new Error('The OneNote helper returned invalid or oversized ' + label + '.');
+    }
+    // Text nodes may legitimately contain tabs and line breaks. Replace other C0
+    // controls instead of rejecting the whole OneNote page or passing raw controls on.
+    const text = value.replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/g, ' ');
     counters.textCodeUnits += text.length;
     if (counters.textCodeUnits > HELPER_RESULT_LIMITS.maxTotalTextCodeUnits) {
       throw new Error('The OneNote helper returned too much text content.');
