@@ -829,7 +829,7 @@ fn emit(value: &Value) -> Result<(), HelperError> {
     }
     let mut stdout = std::io::stdout().lock();
     stdout.write_all(&serialized)
-        .and_then(|_| stdout.write_all(b"\\n"))
+        .and_then(|_| stdout.write_all(b"\n"))
         .map_err(|_| HelperError::new("stdout_error", "The OneNote helper could not write its result."))
 }
 
