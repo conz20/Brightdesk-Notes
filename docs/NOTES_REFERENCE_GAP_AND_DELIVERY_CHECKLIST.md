@@ -568,3 +568,14 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Complete Cargo lockfile, Rust format/test/Clippy, universal Windows/macOS/Linux helper builds and native handwriting acceptance.
 
 **Verification boundary:** all 15 OneNote converter test bodies, six selected helper-boundary checks and three targeted UI source-regression checks passed in isolated JavaScript harnesses. This is not the repository's full Node.js 24.22.2 test run or a Rust build. Exact OneNote page placement, transparency and some pen effects remain approximate; real-fixture, Cargo and native platform acceptance remain outstanding. Do not claim pixel-perfect OneNote fidelity or released import support.
+
+
+## 50. OneNote inline math fidelity boundary (14 December 2026)
+
+- [x] Detect paragraphs containing parser-exposed OneNote math inline objects.
+- [x] Preserve available rich-text paragraph content and add a page-scoped `inline_math_not_reconstructed` warning rather than silently dropping the structural tokens or inventing a formula.
+- [x] Document the parser API limitation and the use of Brightdesk's existing local equation composer for manual reconstruction.
+- [ ] Add a position-aware math token representation to the parser/helper protocol only when the source offsets and token ordering are demonstrably reliable.
+- [ ] Add licensed .one fixtures covering fractions, radicals, scripts, delimiters, matrices and nested math structures before implementing a formula reconstruction layer.
+
+**Verification boundary:** source implementation and documentation have been reviewed, but no real OneNote equation fixture has been parsed. Full math fidelity is not claimed.
