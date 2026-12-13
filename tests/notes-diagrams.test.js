@@ -546,7 +546,7 @@ test('rejects Gantt task, section and duplicate-name limits', () => {
     sections.push(`section Area ${i}`, `Task ${i}: 2026-01-01, 2026-01-02`);
   }
   assert.throws(() => parseDiagramSource(sections.join('\n')), /limited to 6 sections/i);
-  assert.throws(() => parseDiagramSource('gantt: Duplicate\nsection Work\nTask: 2026-01-01, 2026-01-02\nTask: 2026-01-02, 2026-01-03'), /duplicate task/i);
+  assert.throws(() => parseDiagramSource('gantt: Duplicate\nsection Work\nTask: 2026-01-01, 2026-01-02\nTask: 2026-01-02, 2026-01-03'), /task.*duplicated/i);
 });
 
 test('renders offline Gantt bars, section labels and accessible date summaries', () => {
