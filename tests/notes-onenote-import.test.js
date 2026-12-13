@@ -283,3 +283,55 @@ test('opens a later non-empty section when the first source section is empty', (
   assert.equal(result.workspace.activePageId, notebook.sections[1].pages[0].id);
   assert.match(notebook.sections[0].pages[0].content, /No readable pages/);
 });
+
+
+test('imports bounded OneNote handwriting as editable Notes strokes with relative layout', () => {
+  const response = helperResponse([
+    section('section-ink', 'Handwriting', [
+      page('page-ink', 'Ink notes', 0, [{
+        kind: 'ink',
+        strokes: [
+          { color: '#123456', width: 2.5, points: [[-100, -50], [0, 50]] },
+          { color: '#abcdef', width: 4, points: [[100, 150], [200, 250]] }
+        ]
+      }])
+    ])
+  ]);
+  const result = createOneNoteImportPlan(response, deterministicOptions());
+  const importedPage = result.workspace.notebooks[0].sections[0].pages[0];
+
+  assert.equal(importedPage.inkStrokes.length, 2);
+  assert.equal(importedPage.inkStrokes[0].color, '#123456');
+  assert.equal(importedPage.inkStrokes[0].width, 2.5);
+  assert.equal(importedPage.inkStrokes[1].color, '#abcdef');
+  assert.equal(importedPage.inkStrokes[1].width, 4);
+  assert.ok(importedPage.inkStrokes[0].points.every(point => point.every(value => value >= 0 && value <= 1)));
+  assert.ok(importedPage.inkStrokes[1].points.every(point => point.every(value => value >= 0 && value <= 1)));
+  assert.ok(importedPage.inkStrokes[0].points[0][0] < importedPage.inkStrokes[1].points[0][0]);
+  assert.ok(importedPage.content.includes('editable handwriting'));
+  assert.ok(result.warnings.some(item => item.code === 'ink_position_approximated'));
+});
+
+test('rejects oversized and malformed OneNote ink payloads before page creation', () => {
+  const tooManyStrokes = helperResponse([
+    section('s-ink-limit', 'Ink', [
+      page('p-ink-limit', 'Ink', 0, [{
+        kind: 'ink',
+        strokes: Array.from({ length: 501 }, () => ({
+          color: '#123456', width: 2, points: [[0, 0], [1, 1]]
+        }))
+      }])
+    ])
+  ]);
+  assert.throws(() => createOneNoteImportPlan(tooManyStrokes, deterministicOptions()), /ink stroke limit/i);
+
+  const invalidPoint = helperResponse([
+    section('s-ink-invalid', 'Ink', [
+      page('p-ink-invalid', 'Ink', 0, [{
+        kind: 'ink',
+        strokes: [{ color: '#123456', width: 2, points: [[0, 0], [Infinity, 1]] }]
+      }])
+    ])
+  ]);
+  assert.throws(() => createOneNoteImportPlan(invalidPoint, deterministicOptions()), /invalid ink coordinates/i);
+});
