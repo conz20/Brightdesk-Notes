@@ -1168,3 +1168,49 @@ test('Notes provides an accessible visual equation composer with safe live previ
     assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack must remain valid');
   }
 });
+
+
+test('Notes imports and exports Markdown pages locally without replacing notebook data', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const markdown = read('src/notes-markdown.js');
+  const languageService = require('../src/language-service');
+  const markdownIndex = html.indexOf('<script src="notes-markdown.js"></script>');
+  const rendererIndex = html.indexOf('<script src="app.js"></script>');
+
+  assert.ok(markdownIndex >= 0, 'the Markdown converter must be loaded locally');
+  assert.ok(rendererIndex > markdownIndex, 'the Markdown converter must load before the Notes renderer');
+  assert.match(markdown, /function markdownToHtml\\(/);
+  assert.match(markdown, /function htmlToMarkdown\\(/);
+  assert.match(app, /async function importNotesMarkdownFile\\(/);
+  assert.match(app, /async function exportNotesMarkdownFile\\(/);
+  assert.match(app, /BrightdeskNotesMarkdown\\.markdownToHtml/);
+  assert.match(app, /BrightdeskNotesMarkdown\\.htmlToMarkdown/);
+  assert.match(app, /new TextDecoder\\('utf-8', \\{ fatal: true \\}\\)/);
+  assert.match(app, /BrightdeskNotesService\\.createPage/);
+  assert.match(app, /safeHtml\\(importedHtml\\)/);
+  assert.match(app, /confirm\\(/);
+  assert.match(app, /window\\.brightdesk\\.exportFile\\(\\{ kind: 'notes', title, text: markdown \\}\\)/);
+  assert.match(app, /notes-markdown-file/);
+  assert.match(html, /id="notes-import-markdown"/);
+  assert.match(html, /id="notes-export-markdown"/);
+  assert.match(html, /id="notes-markdown-file"/);
+  assert.match(html, /accept="\\.md,text\\/markdown"/);
+
+  const keys = [
+    'notes.importMarkdown',
+    'notes.exportMarkdown',
+    'notes.markdownImportPrompt',
+    'notes.markdownImported',
+    'notes.markdownExported',
+    'notes.markdownImportFailed'
+  ];
+  for (const key of keys) {
+    assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing Markdown translation key: ' + key);
+  }
+  for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+    for (const key of keys) assert.equal(typeof pack.translations[key], 'string', locale + ' missing ' + key);
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack must remain valid');
+  }
+});
