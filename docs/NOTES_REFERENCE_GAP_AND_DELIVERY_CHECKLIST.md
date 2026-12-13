@@ -423,7 +423,7 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 ## 42. Lasso selection and grouped ink movement (14 December 2026)
 
 - [x] Add bounded lasso geometry that selects strokes wholly inside or crossing the lasso polygon.
-- [x] Limit lasso input to 2,000 normalised points and reject invalid coordinates.
+- [x] Limit lasso input to 512 normalised points and reject invalid coordinates.
 - [x] Highlight selected strokes and preview the complete group movement before saving.
 - [x] Translate selected strokes as one group, clamp the movement to keep all points inside the page and round coordinates to six decimal places.
 - [x] Save moved points through a new Notes service operation with page edit permission checks, unique valid stroke indexes, unchanged point counts and coordinate validation.
