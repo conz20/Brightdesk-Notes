@@ -32,9 +32,11 @@ The first import path accepts a local OneNote .one section file or a .onetoc2 no
 
 All HTML is constructed from typed data using escaped text and a fixed tag/style allow-list. The helper does not generate HTML.
 
-## Not yet converted
+## Handwriting conversion scope and limitations
 
-- Vector handwriting/ink is not recreated as editable Notes strokes yet. Recognized text may be retained when available; the non-converted drawing is reported.
+- Supported OneNote ink containers are converted into the existing page-level editable Notes stroke model. The conversion preserves stroke paths, colour values and relative geometry across the page, with point and stroke limits enforced before the page record is saved.
+- The importer normalises the combined strokes into the Notes drawing area while preserving their relative shape and layout. This is an approximation: exact OneNote canvas position/scale, page width, transparency/opacity, pen-tip effects and some source width semantics are not fully represented by the reviewed parser API.
+- Recognised text remains as ordinary page text when the parser supplies it. Invalid, unsupported or over-limit strokes are reported rather than inserted.
 - Embedded documents/objects and unsupported OneNote structures remain visible warning blocks.
 - Source authors and OneNote-specific properties without a corresponding Brightdesk Notes field are not claimed as preserved.
 - .onepkg import is not supported.
@@ -78,3 +80,12 @@ The current PR source now includes bounded Rust streaming for parser image and e
 The import plan maps image/file references onto their owning Brightdesk pages. The UI copies the validated bytes into the trusted local attachment store, links stored metadata to the correct page, and removes all files already saved if a later copy or notebook validation fails. Page content contains a safe textual attachment label; the attachment remains accessible from that page's Attachments panel.
 
 **Verification boundary:** the 13 OneNote converter test bodies passed in an isolated JavaScript harness. The new OneNote attachment persistence/rollback UI regression passed in an isolated source harness, and the modified JavaScript files passed syntax parsing. The helper metadata and attachment-store signature tests have been added but have not yet run in the repository's native test runner. The Rust code has not been compiled because Cargo is unavailable in this environment. No Cargo.lock, successful exact-head Rust workflow run, real OneNote attachment fixture acceptance or native Windows/macOS/Linux installer acceptance is claimed.
+
+
+### Editable handwriting conversion
+
+The Rust helper emits bounded ink blocks containing per-stroke colour, width and absolute path points. It traverses nested ink containers without accumulating their page-origin offsets, converts the parser's delta-coded stroke path to absolute coordinates, and enforces 500 strokes, 5,000 points per stroke and 100,000 points per page. The Node helper independently validates every colour, width, point pair, finite coordinate and page budget. The typed converter then finds the combined page bounds, preserves aspect ratio, and normalises the stroke points into the existing 0.04–0.96 Notes drawing area. These strokes are assigned to `page.inkStrokes` and are displayed by the existing Notes ink canvas, where the ordinary lasso, move, resize, rotate, erase and undo tools continue to operate.
+
+The conversion is intentionally labelled approximate. The parser documents ink offsets from the OneNote page origin in half-inch increments and exposes stroke paths/width/colour, but it does not provide a complete rendered page-width/layout model or all pen effects. Consequently, import preserves the strokes' relative shape and grouping, not pixel-identical page placement or every source pen rendering effect.
+
+**Verification boundary:** the OneNote conversion test file now includes handwriting success, malformed-coordinate and stroke/point-limit cases; the Node helper validator has matching ink-boundary tests; and the UI integration file verifies that imported strokes are assigned to the page and rendered by the existing Notes ink canvas. Focused harness execution is recorded below as soon as rerun. Rust compilation, native fixture runs, Cargo.lock and Windows/macOS/Linux acceptance remain outstanding.
