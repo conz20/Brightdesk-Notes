@@ -50,7 +50,7 @@
     });
   }
 
-  const MAX_LASSO_POINTS = 2000;
+  const MAX_LASSO_POINTS = 512;
 
   function isNormalisedPoint(point) {
     return Array.isArray(point) && point.length === 2 &&
@@ -97,8 +97,28 @@
       (fourth === 0 && pointOnSegment(b, c, d));
   }
 
-  function strokeIntersectsPolygon(points, polygon) {
+  function getPointsBounds(points) {
+    if (!Array.isArray(points) || !points.length) return null;
+    let minX = 1, minY = 1, maxX = 0, maxY = 0;
+    for (const point of points) {
+      if (!isNormalisedPoint(point)) return null;
+      minX = Math.min(minX, point[0]);
+      minY = Math.min(minY, point[1]);
+      maxX = Math.max(maxX, point[0]);
+      maxY = Math.max(maxY, point[1]);
+    }
+    return { minX, minY, maxX, maxY };
+  }
+
+  function boundsOverlap(first, second) {
+    return first.maxX >= second.minX && first.minX <= second.maxX &&
+      first.maxY >= second.minY && first.minY <= second.maxY;
+  }
+
+  function strokeIntersectsPolygon(points, polygon, polygonBounds) {
     if (!Array.isArray(points) || points.length < 2) return false;
+    const strokeBounds = getPointsBounds(points);
+    if (!strokeBounds || !boundsOverlap(strokeBounds, polygonBounds)) return false;
     if (points.some(point => pointInPolygon(point, polygon))) return true;
     for (let pointIndex = 1; pointIndex < points.length; pointIndex += 1) {
       const start = points[pointIndex - 1], end = points[pointIndex];
@@ -116,12 +136,13 @@
     if (polygon.length > MAX_LASSO_POINTS) {
       throw new Error('A lasso selection exceeds the point limit.');
     }
-    if (!polygon.every(isNormalisedPoint)) {
+    const polygonBounds = getPointsBounds(polygon);
+    if (!polygonBounds) {
       throw new Error('Lasso points must use normalised coordinates between 0 and 1.');
     }
     if (!Array.isArray(strokes)) return [];
     return strokes.reduce((selected, stroke, index) => {
-      if (strokeIntersectsPolygon(stroke?.points, polygon)) selected.push(index);
+      if (strokeIntersectsPolygon(stroke?.points, polygon, polygonBounds)) selected.push(index);
       return selected;
     }, []);
   }
@@ -132,12 +153,20 @@
     if (selected.some(index => !Number.isInteger(index) || index < 0 || index >= strokes.length)) {
       throw new Error('Selection contains invalid stroke indexes.');
     }
-    const points = selected.flatMap(index => Array.isArray(strokes[index]?.points) ? strokes[index].points : []);
-    if (!points.length || !points.every(isNormalisedPoint)) return null;
-    const xs = points.map(point => point[0]);
-    const ys = points.map(point => point[1]);
-    const minX = Math.min(...xs), minY = Math.min(...ys);
-    const maxX = Math.max(...xs), maxY = Math.max(...ys);
+    let minX = 1, minY = 1, maxX = 0, maxY = 0, pointCount = 0;
+    for (const index of selected) {
+      const points = strokes[index]?.points;
+      if (!Array.isArray(points)) continue;
+      for (const point of points) {
+        if (!isNormalisedPoint(point)) return null;
+        pointCount += 1;
+        minX = Math.min(minX, point[0]);
+        minY = Math.min(minY, point[1]);
+        maxX = Math.max(maxX, point[0]);
+        maxY = Math.max(maxY, point[1]);
+      }
+    }
+    if (!pointCount) return null;
     return { minX, minY, maxX, maxY, x: minX, y: minY, width: maxX - minX, height: maxY - minY };
   }
 
