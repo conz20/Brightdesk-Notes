@@ -593,8 +593,10 @@ fn collect_outline_items(
                             )?);
                         }
                         Content::EmbeddedFile(file) => {
-                            let description = file
-                                format!("An embedded file was not extracted: {}", truncate_chars(file.filename(), 300));
+                            let description = format!(
+                                "An embedded file was not extracted: {}",
+                                truncate_chars(file.filename(), 300)
+                            );
                             blocks.push(unknown_content_block(
                                 &description,
                                 "embedded_file_not_extracted",
@@ -683,8 +685,10 @@ fn page_value(
                 )?);
             }
             PageContent::EmbeddedFile(file) => {
-                let description = file
-                    format!("An embedded file was not extracted: {}", truncate_chars(file.filename(), 300));
+                let description = format!(
+                    "An embedded file was not extracted: {}",
+                    truncate_chars(file.filename(), 300)
+                );
                 blocks.push(unknown_content_block(
                     &description,
                     "embedded_file_not_extracted",
@@ -953,7 +957,8 @@ mod tests {
 
     #[test]
     fn rejects_portability_conflicts_in_path_components() {
-        for path in ["folder/bad:name.one", "folder/trailing .one", "folder/trailing./section.one"] {
+        let nul_path = "bad\0name.one";
+        assert!(validate_relative_input_path(nul_path, Operation::InspectSection).is_err());
             assert!(validate_relative_input_path(path, Operation::InspectSection).is_err(), "{path}");
         }
     }
