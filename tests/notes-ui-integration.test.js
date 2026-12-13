@@ -1240,6 +1240,8 @@ test('Notes exposes cancellation for an active OneNote inspection and cleans tem
   const staging = read('src/notes-onenote-staging.js');
   const helper = read('src/notes-onenote-helper.js');
   assert.match(html, /id="notes-cancel-onenote"/);
+  assert.match(html, /data-i18n="notes\.cancelOneNoteImport"/);
+  assert.match(html, /data-i18n-aria-label="notes\.cancelOneNoteImport"/);
   assert.match(app, /function cancelNotesOneNoteImport\(/);
   assert.match(app, /window\.brightdesk\.cancelOneNoteImport\?\.\(\)/);
   assert.match(main, /ipcMain\.handle\('notes:onenote:cancel'/);
