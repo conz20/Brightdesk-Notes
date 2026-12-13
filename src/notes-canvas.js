@@ -216,7 +216,7 @@
     const transformed = points.map(point => transform(point, centreX, centreY));
     const nextBounds = getPointsBounds(transformed);
     if (!nextBounds) throw new Error('The transformed drawing is invalid.');
-    return { selected, transformed, centreX, centreY, nextBounds };
+    return { selected, transformed, bounds, centreX, centreY, nextBounds };
   }
 
   function scaleStrokes(strokes, indexes, factor) {
@@ -228,8 +228,8 @@
       cy + (point[1] - cy) * factor
     ]);
     let appliedFactor = factor;
-    const halfWidth = (result.nextBounds.maxX - result.nextBounds.minX) / 2;
-    const halfHeight = (result.nextBounds.maxY - result.nextBounds.minY) / 2;
+    const halfWidth = (result.bounds.maxX - result.bounds.minX) / 2;
+    const halfHeight = (result.bounds.maxY - result.bounds.minY) / 2;
     if (halfWidth > 0) appliedFactor = Math.min(appliedFactor,
       Math.min(result.centreX, 1 - result.centreX) / halfWidth);
     if (halfHeight > 0) appliedFactor = Math.min(appliedFactor,
