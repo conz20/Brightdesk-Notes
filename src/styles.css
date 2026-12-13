@@ -608,3 +608,72 @@
   .notes-source-dialog-content { max-height: calc(100vh - 40px); padding: 12px; }
   #notes-source-content { min-height: 42vh; max-height: 55vh; font-size: 11px; }
 }
+
+
+
+/* Offline flowcharts and data charts: SVG is generated locally from a bounded text grammar. */
+.notes-diagram-preview {
+  display: grid;
+  justify-items: stretch;
+  gap: 8px;
+  max-width: 100%;
+  margin: 16px 0;
+  padding: 12px;
+  overflow-x: auto;
+  border: 1px solid #dce5ed;
+  border-radius: 10px;
+  background: #fbfcfe;
+}
+.notes-diagram-svg {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  min-height: 150px;
+  margin: 0 auto;
+  overflow: visible;
+  color: #26364d;
+}
+.notes-diagram-edit-source {
+  justify-self: end;
+  min-height: 30px;
+  padding: 5px 10px;
+  border: 1px solid #dce5ed;
+  border-radius: 6px;
+  background: #fff;
+  color: #315fce;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.notes-diagram-edit-source:hover { background: #f2f6fb; }
+.notes-diagram-edit-source:focus-visible {
+  outline: 2px solid var(--bd-accent, #315fce);
+  outline-offset: 2px;
+}
+.notes-diagram-source {
+  max-height: 100px;
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  overflow: auto;
+  border-left: 3px solid #b6c7d7;
+  border-radius: 4px;
+  background: #f5f8fb;
+  color: #5a6a7c;
+  font: 11px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.notes-diagram-error {
+  padding: 10px;
+  border: 1px solid #e7c8c8;
+  border-radius: 6px;
+  background: #fff6f6;
+  color: #8a3434;
+  font-size: 12px;
+}
+@media (max-width: 620px) {
+  .notes-diagram-preview { padding: 8px; }
+  .notes-diagram-svg { min-width: 520px; }
+  .notes-diagram-source { font-size: 10px; }
+}
