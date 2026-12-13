@@ -20,6 +20,9 @@ const LIMITS = Object.freeze({
   maxAttachments: 100,
   maxAttachmentBytes: 10 * 1024 * 1024,
   maxTotalAttachmentBytes: 20 * 1024 * 1024,
+  maxInkStrokesPerPage: 500,
+  maxInkPointsPerStroke: 5_000,
+  maxTotalInkPointsPerPage: 100_000,
   maxTagsPerPage: 20,
   maxTagLength: 32,
   maxPageTitleLength: 200,
@@ -267,6 +270,54 @@ function renderTable(block, context) {
   return html + '</tbody></table>';
 }
 
+function normaliseOneNoteInkStrokes(rawStrokes) {
+  if (!Array.isArray(rawStrokes) || rawStrokes.length > LIMITS.maxInkStrokesPerPage) {
+    throw new Error('The OneNote page exceeds the ink stroke limit.');
+  }
+  let pointCount = 0;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  const prepared = rawStrokes.map(stroke => {
+    if (!isRecord(stroke) || typeof stroke.color !== 'string' ||
+        !/^#[0-9a-f]{6}$/i.test(stroke.color) ||
+        !Number.isFinite(stroke.width) || stroke.width < 1 || stroke.width > 20 ||
+        !Array.isArray(stroke.points) || stroke.points.length < 2 ||
+        stroke.points.length > LIMITS.maxInkPointsPerStroke) {
+      throw new Error('The OneNote helper returned invalid handwriting stroke metadata.');
+    }
+    pointCount += stroke.points.length;
+    if (pointCount > LIMITS.maxTotalInkPointsPerPage) {
+      throw new Error('The OneNote page exceeds the total handwriting point limit.');
+    }
+    const points = stroke.points.map(point => {
+      if (!Array.isArray(point) || point.length !== 2 ||
+          !point.every(value => Number.isFinite(value) && Math.abs(value) <= 1_000_000_000)) {
+        throw new Error('The OneNote helper returned invalid handwriting coordinates.');
+      }
+      minX = Math.min(minX, point[0]);
+      minY = Math.min(minY, point[1]);
+      maxX = Math.max(maxX, point[0]);
+      maxY = Math.max(maxY, point[1]);
+      return [point[0], point[1]];
+    });
+    return { color: stroke.color.toLowerCase(), width: stroke.width, points };
+  });
+  if (!prepared.length) return [];
+  const centreX = (minX + maxX) / 2;
+  const centreY = (minY + maxY) / 2;
+  const scale = Math.max(maxX - minX, maxY - minY, 1);
+  const halfExtent = 0.46;
+  const createdAt = new Date().toISOString();
+  return prepared.map(stroke => ({
+    color: stroke.color,
+    width: stroke.width,
+    points: stroke.points.map(point => [
+      Math.max(0.04, Math.min(0.96, 0.5 + ((point[0] - centreX) / scale) * halfExtent * 2)),
+      Math.max(0.04, Math.min(0.96, 0.5 + ((point[1] - centreY) / scale) * halfExtent * 2))
+    ]),
+    createdAt
+  }));
+}
+
 function renderPageBlocks(blocks, context) {
   if (!Array.isArray(blocks) || blocks.length > LIMITS.maxBlocksPerPage) {
     throw new Error('A OneNote page exceeds the supported content-block limit.');
@@ -282,6 +333,13 @@ function renderPageBlocks(blocks, context) {
       html += renderRichTextParagraph(block, context);
     } else if (block.kind === 'table') {
       html += renderTable(block, context);
+    } else if (block.kind === 'ink') {
+      if (!Array.isArray(block.strokes) || block.strokes.length < 1 ||
+          block.strokes.length > LIMITS.maxInkStrokesPerPage - context.rawInkStrokes.length) {
+        throw new Error('The OneNote helper returned an invalid or oversized handwriting block.');
+      }
+      context.rawInkStrokes.push(...block.strokes);
+      html += '<p><strong>Handwriting:</strong> editable ink strokes were imported. Page placement and some pen effects are approximated.</p>';
     } else if (block.kind === 'image' || block.kind === 'embeddedFile') {
       const attachment = context.attachmentsById?.get(block.attachmentId);
       const expectedKind = block.kind === 'image' ? 'image' : 'file';
@@ -443,9 +501,20 @@ function createOneNoteImportPlan(response, options = {}) {
         pageId: sourcePage.id,
         pageTitle: title,
         attachmentsById,
-        attachmentIds: new Set()
+        attachmentIds: new Set(),
+        rawInkStrokes: []
       };
       const html = renderPageBlocks(sourcePage.blocks || [], pageContext);
+      const importedInkStrokes = normaliseOneNoteInkStrokes(pageContext.rawInkStrokes);
+      if (importedInkStrokes.length) {
+        makeWarning(warnings, {
+          scope: 'page',
+          code: 'ink_position_approximated',
+          message: 'Handwriting was converted to editable ink strokes. Relative placement is retained, but exact OneNote page placement and some pen effects are approximated.',
+          pageId: sourcePage.id,
+          pageTitle: title
+        });
+      }
       contentBudget.totalLength += html.length;
       if (contentBudget.totalLength > LIMITS.maxTotalContent) throw new Error('The OneNote import exceeds the total HTML content limit.');
 
@@ -472,6 +541,7 @@ function createOneNoteImportPlan(response, options = {}) {
       page.format = 'html';
       page.parentPageId = parentPageId;
       page.tags = pageInput.tags;
+      if (importedInkStrokes.length) page.inkStrokes = importedInkStrokes;
       const createdAt = normaliseSourceTimestamp(sourcePage.createdAt);
       const updatedAt = normaliseSourceTimestamp(sourcePage.updatedAt);
       if (createdAt) page.createdAt = createdAt;
