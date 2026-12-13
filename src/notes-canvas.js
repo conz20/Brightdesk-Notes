@@ -196,6 +196,86 @@
     return Number.isInteger(existingCount) && existingCount >= 0 && existingCount < MAX_CANVAS_BLOCKS;
   }
 
+  function roundedPoint(x, y) {
+    return [Number(x.toFixed(6)), Number(y.toFixed(6))];
+  }
+
+  function transformSelectedPoints(strokes, indexes, transform) {
+    if (!Array.isArray(strokes) || !Array.isArray(indexes) || !indexes.length) {
+      throw new Error('A drawing selection is required.');
+    }
+    const selected = [...new Set(indexes)];
+    if (selected.some(index => !Number.isInteger(index) || index < 0 || index >= strokes.length)) {
+      throw new Error('Selection contains invalid stroke indexes.');
+    }
+    const bounds = getStrokeBounds(strokes, selected);
+    if (!bounds) throw new Error('The drawing selection has no valid points.');
+    const points = selected.flatMap(index => strokes[index].points);
+    const centreX = (bounds.minX + bounds.maxX) / 2;
+    const centreY = (bounds.minY + bounds.maxY) / 2;
+    const transformed = points.map(point => transform(point, centreX, centreY));
+    const nextBounds = getPointsBounds(transformed);
+    if (!nextBounds) throw new Error('The transformed drawing is invalid.');
+    return { selected, transformed, centreX, centreY, nextBounds };
+  }
+
+  function scaleStrokes(strokes, indexes, factor) {
+    if (!Number.isFinite(factor) || factor < 0.5 || factor > 2) {
+      throw new Error('Drawing scale must be between 0.5 and 2.');
+    }
+    const result = transformSelectedPoints(strokes, indexes, (point, cx, cy) => [
+      cx + (point[0] - cx) * factor,
+      cy + (point[1] - cy) * factor
+    ]);
+    let appliedFactor = factor;
+    const halfWidth = (result.nextBounds.maxX - result.nextBounds.minX) / 2;
+    const halfHeight = (result.nextBounds.maxY - result.nextBounds.minY) / 2;
+    if (halfWidth > 0) appliedFactor = Math.min(appliedFactor,
+      Math.min(result.centreX, 1 - result.centreX) / halfWidth);
+    if (halfHeight > 0) appliedFactor = Math.min(appliedFactor,
+      Math.min(result.centreY, 1 - result.centreY) / halfHeight);
+    appliedFactor = Math.max(0, appliedFactor);
+
+    const updates = result.selected.map(index => ({
+      index,
+      points: strokes[index].points.map(point => roundedPoint(
+        result.centreX + (point[0] - result.centreX) * appliedFactor,
+        result.centreY + (point[1] - result.centreY) * appliedFactor
+      ))
+    }));
+    return { updates, factor: appliedFactor };
+  }
+
+  function rotateStrokes(strokes, indexes, degrees) {
+    if (!Number.isFinite(degrees) || Math.abs(degrees) > 360 || degrees === 0) {
+      throw new Error('Drawing rotation must be between -360 and 360 degrees.');
+    }
+    const radians = degrees * Math.PI / 180;
+    const cosine = Math.cos(radians), sine = Math.sin(radians);
+    const result = transformSelectedPoints(strokes, indexes, (point, cx, cy) => {
+      const dx = point[0] - cx, dy = point[1] - cy;
+      return [cx + dx * cosine - dy * sine, cy + dx * sine + dy * cosine];
+    });
+    const halfWidth = (result.nextBounds.maxX - result.nextBounds.minX) / 2;
+    const halfHeight = (result.nextBounds.maxY - result.nextBounds.minY) / 2;
+    let fit = 1;
+    if (halfWidth > 0) fit = Math.min(fit, Math.min(result.centreX, 1 - result.centreX) / halfWidth);
+    if (halfHeight > 0) fit = Math.min(fit, Math.min(result.centreY, 1 - result.centreY) / halfHeight);
+    fit = Math.max(0, fit);
+
+    const updates = result.selected.map(index => ({
+      index,
+      points: strokes[index].points.map(point => {
+        const dx = point[0] - result.centreX, dy = point[1] - result.centreY;
+        return roundedPoint(
+          result.centreX + (dx * cosine - dy * sine) * fit,
+          result.centreY + (dx * sine + dy * cosine) * fit
+        );
+      })
+    }));
+    return { updates, fit };
+  }
+
   const api = Object.freeze({
     MAX_CANVAS_BLOCKS,
     DEFAULT_CANVAS_RECT,
@@ -207,7 +287,9 @@
     MAX_LASSO_POINTS,
     selectStrokesInPolygon,
     getStrokeBounds,
-    translateStrokes
+    translateStrokes,
+    scaleStrokes,
+    rotateStrokes
   });
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
