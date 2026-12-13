@@ -116,19 +116,30 @@ function renderRichTextParagraph(block, context) {
   appendSegment(cursor, text.length, null);
 
   const alignmentStyle = alignment === 'left' ? '' : ' style="text-align:' + alignment + '"';
-  const tags = [];
+  let ignoredTag = false;
   for (const tag of Array.isArray(block.tags) ? block.tags : []) {
-    if (!isRecord(tag) || typeof tag.label !== 'string' || !tag.label.trim()) continue;
+    if (!isRecord(tag) || typeof tag.label !== 'string' || !tag.label.trim()) {
+      ignoredTag = true;
+      continue;
+    }
     const label = tag.label.trim().slice(0, LIMITS.maxTagLength);
-    if (!tags.includes(label) && tags.length < LIMITS.maxTagsPerPage) tags.push(label);
+    if (context.pageTagSet?.has(label)) continue;
+    if ((context.pageTagSet?.size ?? context.pageTags.length) >= LIMITS.maxTagsPerPage) {
+      ignoredTag = true;
+      continue;
+    }
+    if (context.pageTagSet) context.pageTagSet.add(label);
+    context.pageTags.push(label);
   }
-  if (Array.isArray(block.tags) && block.tags.length > tags.length) {
+  if (ignoredTag && !context.tagLimitWarningIssued) {
     makeWarning(context.warnings, {
       scope: 'page', code: 'tag_limit_or_empty_tag',
-      message: 'Some OneNote tags were empty, duplicated or exceeded Brightdesk Notes tag limits.'
+      message: 'Some OneNote tags were empty, duplicated or exceeded Brightdesk Notes tag limits.',
+      pageId: context.pageId,
+      pageTitle: context.pageTitle
     });
+    context.tagLimitWarningIssued = true;
   }
-  context.pageTags.push(...tags);
   return '<p' + alignmentStyle + '>' + html + '</p>';
 }
 
@@ -298,7 +309,15 @@ function createOneNoteImportPlan(response, options = {}) {
       const title = sourceTitle.slice(0, LIMITS.maxPageTitleLength);
       if (title !== sourceTitle) makeWarning(warnings, { scope: 'page', code: 'title_truncated', message: 'A page title was shortened to fit Brightdesk Notes limits.', pageId: sourcePage.id, pageTitle: sourceTitle.slice(0, 200) });
 
-      const pageContext = { warnings, counters: conversionCounters, pageTags: [], pageId: sourcePage.id, pageTitle: title };
+      const pageContext = {
+        warnings,
+        counters: conversionCounters,
+        pageTags: [],
+        pageTagSet: new Set(),
+        tagLimitWarningIssued: false,
+        pageId: sourcePage.id,
+        pageTitle: title
+      };
       const html = renderPageBlocks(sourcePage.blocks || [], pageContext);
       contentBudget.totalLength += html.length;
       if (contentBudget.totalLength > LIMITS.maxTotalContent) throw new Error('The OneNote import exceeds the total HTML content limit.');
