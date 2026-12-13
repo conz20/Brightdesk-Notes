@@ -36,7 +36,7 @@ const state = {
   installedApps: [], setupComplete: false, firstRunSelection: new Set(installableCatalog.map(item => item.id)),
   slideTheme: 'lavender', focusMode: false, editorZoom: 100, sheetZoom: 100,
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
-  displayLanguage: 'en-AU', proofingLanguage: 'en-AU', notesAccessOpen: false, notesReminderNotificationSupported: null, notesInkOpen: false, notesInkEraserMode: false, notesInkColor: '#287fa5', notesInkWidth: 2, notesFontSize: '14', notesTextColour: '#202338', notesHighlightColour: '#fff2a8', notesSelectionRange: null, notesActiveInkStroke: null, notesSectionGroupId: null, notesSearchQuery: '',
+  displayLanguage: 'en-AU', proofingLanguage: 'en-AU', notesAccessOpen: false, notesReminderNotificationSupported: null, notesInkOpen: false, notesInkEraserMode: false, notesInkSelectionMode: false, notesInkSelectedStrokeIndices: [], notesInkSelectionPageId: null, notesInkLassoPoints: [], notesActiveInkLasso: null, notesActiveInkMove: null, notesInkColor: '#287fa5', notesInkWidth: 2, notesFontSize: '14', notesTextColour: '#202338', notesHighlightColour: '#fff2a8', notesSelectionRange: null, notesActiveInkStroke: null, notesSectionGroupId: null, notesSearchQuery: '',
   installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || ''
 };
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
@@ -584,9 +584,34 @@ function addNotesShape(type) {
   }
 }
 
+function drawInkSelectionLasso(context, points, width, height) {
+  if (!Array.isArray(points) || points.length < 2) return;
+  context.save();
+  context.beginPath();
+  points.forEach((point, index) => {
+    const x = point[0] * width, y = point[1] * height;
+    if (index === 0) context.moveTo(x, y); else context.lineTo(x, y);
+  });
+  if (points.length >= 3) context.closePath();
+  context.fillStyle = 'rgba(49, 95, 206, 0.08)';
+  context.strokeStyle = '#315fce';
+  context.lineWidth = 1.5;
+  context.setLineDash([6, 4]);
+  if (points.length >= 3) context.fill();
+  context.stroke();
+  context.restore();
+}
+
 function renderNotesInk() {
   const canvas = $('notes-ink-canvas'), hint = $('notes-ink-hint'), page = activeNotesPage();
   if (!canvas || !hint) return;
+  if (page && state.notesInkSelectionPageId && state.notesInkSelectionPageId !== page.id) {
+    state.notesInkSelectedStrokeIndices = [];
+    state.notesInkSelectionPageId = null;
+    state.notesInkLassoPoints = [];
+    state.notesActiveInkLasso = null;
+    state.notesActiveInkMove = null;
+  }
   canvas.hidden = !state.notesInkOpen;
   hint.hidden = !state.notesInkOpen;
   $('notes-ink-controls').hidden = !state.notesInkOpen;
@@ -594,8 +619,14 @@ function renderNotesInk() {
   $('notes-ink-width').value = String(state.notesInkWidth);
   $('notes-ink-width-value').textContent = t('notes.penThicknessValue').replace('{value}', String(state.notesInkWidth));
   canvas.classList.toggle('is-erasing', Boolean(state.notesInkEraserMode));
-  canvas.setAttribute('aria-label', t(state.notesInkEraserMode ? 'notes.eraserCanvasLabel' : 'notes.drawingCanvasLabel'));
-  hint.textContent = t(state.notesInkEraserMode ? 'notes.eraserHint' : 'notes.drawHint');
+  canvas.classList.toggle('is-lassoing', Boolean(state.notesInkSelectionMode));
+  canvas.setAttribute('aria-label', t(
+    state.notesInkSelectionMode ? 'notes.lassoCanvasLabel' :
+      state.notesInkEraserMode ? 'notes.eraserCanvasLabel' : 'notes.drawingCanvasLabel'
+  ));
+  hint.textContent = state.notesInkSelectionMode
+    ? (state.notesInkSelectedStrokeIndices.length ? t('notes.inkMoveHint') : t('notes.lassoHint'))
+    : t(state.notesInkEraserMode ? 'notes.eraserHint' : 'notes.drawHint');
   if (!state.notesInkOpen || !page) return;
   const width = Math.max(320, canvas.clientWidth || 320), height = Math.max(160, canvas.clientHeight || 180);
   const ratio = Math.max(1, window.devicePixelRatio || 1);
@@ -603,9 +634,33 @@ function renderNotesInk() {
   const context = canvas.getContext('2d');
   context.setTransform(ratio,0,0,ratio,0,0);
   context.clearRect(0,0,width,height);
-  (page.inkStrokes || []).forEach(stroke => drawInkStroke(context,stroke,width,height));
+
+  let previewUpdates = new Map();
+  if (state.notesActiveInkMove?.pageId === page.id && state.notesInkSelectedStrokeIndices.length) {
+    try {
+      const preview = window.BrightdeskNotesCanvas.translateStrokes(
+        page.inkStrokes || [],
+        state.notesInkSelectedStrokeIndices,
+        state.notesActiveInkMove.deltaX,
+        state.notesActiveInkMove.deltaY
+      );
+      previewUpdates = new Map(preview.updates.map(item => [item.index, item.points]));
+    } catch {}
+  }
+  const selected = new Set(state.notesInkSelectedStrokeIndices || []);
+  (page.inkStrokes || []).forEach((stroke, index) => {
+    const points = previewUpdates.get(index) || stroke.points;
+    if (selected.has(index)) {
+      drawInkStroke(context, { ...stroke, points, color: '#f0b44a', width: Math.min(20, (stroke.width || 2) + 5) }, width, height);
+    }
+    drawInkStroke(context, { ...stroke, points }, width, height);
+  });
   if (state.notesActiveInkStroke?.pageId === page.id) drawInkStroke(context,state.notesActiveInkStroke,width,height);
+  if (state.notesActiveInkLasso?.pageId === page.id) {
+    drawInkSelectionLasso(context,state.notesInkLassoPoints,width,height);
+  }
 }
+
 function inkPointFromEvent(event, canvas) {
   const rect = canvas.getBoundingClientRect();
   const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
@@ -648,17 +703,73 @@ function eraseNotesInkAt(event) {
 }
 function startNotesInk(event) {
   if (!state.notesInkOpen || event.button !== 0) return;
-  const page = activeNotesPage(); if (!page) return;
+  const page = activeNotesPage();
+  const notebook = activeNotesNotebook();
+  if (!page || !notebook) return;
   event.preventDefault();
   const canvas = $('notes-ink-canvas');
   if (state.notesInkEraserMode) { eraseNotesInkAt(event); return; }
+
+  const point = inkPointFromEvent(event, canvas);
   canvas.setPointerCapture?.(event.pointerId);
-  state.notesActiveInkStroke = { notebookId: activeNotesNotebook().id, pageId: page.id, color: state.notesInkColor, width: state.notesInkWidth, points: [inkPointFromEvent(event,canvas)] };
-  const rect = canvas.getBoundingClientRect(), point = state.notesActiveInkStroke.points[0], context = canvas.getContext('2d');
+
+  if (state.notesInkSelectionMode) {
+    if (state.notesInkSelectedStrokeIndices.length &&
+        state.notesInkSelectionPageId === page.id) {
+      state.notesActiveInkMove = {
+        notebookId: notebook.id,
+        pageId: page.id,
+        strokeIndexes: [...state.notesInkSelectedStrokeIndices],
+        startPoint: point,
+        deltaX: 0,
+        deltaY: 0
+      };
+    } else {
+      state.notesInkSelectedStrokeIndices = [];
+      state.notesInkSelectionPageId = page.id;
+      state.notesInkLassoPoints = [point];
+      state.notesActiveInkLasso = { notebookId: notebook.id, pageId: page.id };
+    }
+    renderNotesInk();
+    return;
+  }
+
+  state.notesActiveInkStroke = {
+    notebookId: notebook.id,
+    pageId: page.id,
+    color: state.notesInkColor,
+    width: state.notesInkWidth,
+    points: [point]
+  };
+  const rect = canvas.getBoundingClientRect(), context = canvas.getContext('2d');
   context.fillStyle = state.notesActiveInkStroke.color;
   context.beginPath(); context.arc(point[0] * rect.width, point[1] * rect.height, 1, 0, Math.PI * 2); context.fill();
 }
+
 function continueNotesInk(event) {
+  if (state.notesActiveInkLasso) {
+    event.preventDefault();
+    const canvas = $('notes-ink-canvas');
+    const point = inkPointFromEvent(event, canvas);
+    const points = state.notesInkLassoPoints;
+    const previous = points[points.length - 1];
+    if (Math.hypot(point[0] - previous[0], point[1] - previous[1]) >= 0.002) {
+      if (points.length < window.BrightdeskNotesCanvas.MAX_LASSO_POINTS) points.push(point);
+      else setStatus(t('notes.lassoLimit'));
+    }
+    renderNotesInk();
+    return;
+  }
+
+  if (state.notesActiveInkMove) {
+    event.preventDefault();
+    const point = inkPointFromEvent(event, $('notes-ink-canvas'));
+    state.notesActiveInkMove.deltaX = point[0] - state.notesActiveInkMove.startPoint[0];
+    state.notesActiveInkMove.deltaY = point[1] - state.notesActiveInkMove.startPoint[1];
+    renderNotesInk();
+    return;
+  }
+
   const stroke = state.notesActiveInkStroke;
   if (!stroke) return;
   event.preventDefault();
@@ -672,13 +783,71 @@ function continueNotesInk(event) {
   context.beginPath(); context.moveTo(previous[0] * rect.width, previous[1] * rect.height);
   context.lineTo(next[0] * rect.width, next[1] * rect.height); context.stroke();
 }
+
 function finishNotesInk() {
+  if (state.notesActiveInkLasso) {
+    const active = state.notesActiveInkLasso;
+    const polygon = state.notesInkLassoPoints;
+    state.notesActiveInkLasso = null;
+    state.notesInkLassoPoints = [];
+    const notebook = getNotesWorkspace().notebooks.find(item => item.id === active.notebookId);
+    const page = notebook && window.BrightdeskNotesService.getPage(notebook, active.pageId);
+    try {
+      const selected = page
+        ? window.BrightdeskNotesCanvas.selectStrokesInPolygon(page.inkStrokes || [], polygon)
+        : [];
+      state.notesInkSelectedStrokeIndices = selected;
+      state.notesInkSelectionPageId = active.pageId;
+      setStatus(selected.length
+        ? t('notes.inkSelected').replace('{count}', String(selected.length))
+        : t('notes.noInkSelection'));
+    } catch (error) {
+      state.notesInkSelectedStrokeIndices = [];
+      setStatus(error.message || t('notes.noInkSelection'));
+    }
+    renderNotesInk();
+    return;
+  }
+
+  if (state.notesActiveInkMove) {
+    const active = state.notesActiveInkMove;
+    state.notesActiveInkMove = null;
+    const notebook = getNotesWorkspace().notebooks.find(item => item.id === active.notebookId);
+    const page = notebook && window.BrightdeskNotesService.getPage(notebook, active.pageId);
+    if (notebook && page && (Math.abs(active.deltaX) > 0.0001 || Math.abs(active.deltaY) > 0.0001)) {
+      try {
+        const moved = window.BrightdeskNotesCanvas.translateStrokes(
+          page.inkStrokes || [],
+          active.strokeIndexes,
+          active.deltaX,
+          active.deltaY
+        );
+        const changed = window.BrightdeskNotesService.updateInkStrokePoints(
+          notebook,
+          active.pageId,
+          moved.updates,
+          'local-owner'
+        );
+        if (changed) {
+          persist();
+          setStatus(t('notes.inkMoved').replace('{count}', String(changed)));
+        }
+      } catch (error) {
+        setStatus(error.message || 'Could not move the selected ink.');
+      }
+    }
+    renderNotesInk();
+    return;
+  }
+
   const stroke = state.notesActiveInkStroke;
   if (!stroke) return;
   state.notesActiveInkStroke = null;
   const notebook = getNotesWorkspace().notebooks.find(item => item.id === stroke.notebookId);
   try {
-    if (stroke.points.length >= 2 && notebook) window.BrightdeskNotesService.addInkStroke(notebook,stroke.pageId,stroke,'local-owner');
+    if (stroke.points.length >= 2 && notebook) {
+      window.BrightdeskNotesService.addInkStroke(notebook,stroke.pageId,stroke,'local-owner');
+    }
     persist(); renderNotesInk();
   } catch (error) { setStatus(error.message); renderNotesInk(); }
 }
