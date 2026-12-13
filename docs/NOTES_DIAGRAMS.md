@@ -73,7 +73,7 @@ Labels may be unquoted when they do not contain a colon. Use quotes for labels t
 
 Each diagram is stored as validated plain-text source inside the Notes page. The SVG preview is generated locally when the page opens; it is not the authoritative stored content. Saving removes the generated preview and revalidates the source.
 
-The renderer creates SVG elements through DOM APIs and writes labels with text nodes. It does not interpret labels as HTML, load external images, run scripts, fetch remote resources or require a network connection. The page sanitiser retains only a recognised diagram source element whose type agrees with the parsed source. Invalid or unsupported source markup loses its special diagram attributes and remains ordinary text.
+The renderer creates SVG elements through DOM APIs and writes labels with text nodes. It does not interpret labels as HTML, load external images, run scripts, fetch remote resources or require a network connection. The page sanitiser retains only a recognised diagram source element whose type agrees with the parsed source. Invalid or unsupported source markup loses its special diagram attributes and remains ordinary text. The Notes export HTML contains the validated text source but excludes the generated preview; the notebook backup retains the source as part of the page record. Printed pages show the rendered graphic and hide the source block and Edit source control.
 
 No NoteCraft code, NoteCraft artwork, diagram runtime, external model, or new npm dependency is bundled for this feature.
 
