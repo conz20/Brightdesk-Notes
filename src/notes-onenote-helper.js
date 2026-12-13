@@ -60,11 +60,22 @@ async function validateOneNoteHelperRequest({ operation, stagingRoot, inputPath 
     throw new Error('The OneNote helper input must stay inside the staging root.');
   }
 
-  const stat = await fs.lstat(candidate);
-  if (stat.isSymbolicLink()) {
-    throw new Error('Symbolic links are not allowed in the OneNote helper input.');
+  let currentPath = rootRealPath;
+  const components = relativeInputPath.split('/');
+  for (let index = 0; index < components.length; index += 1) {
+    currentPath = path.join(currentPath, components[index]);
+    const componentStat = await fs.lstat(currentPath);
+    if (componentStat.isSymbolicLink()) {
+      throw new Error('Symbolic links are not allowed in the OneNote helper input.');
+    }
+    const isLast = index === components.length - 1;
+    if (isLast && !componentStat.isFile()) {
+      throw new Error('The OneNote helper input must be a regular file.');
+    }
+    if (!isLast && !componentStat.isDirectory()) {
+      throw new Error('The OneNote helper input path contains a non-directory component.');
+    }
   }
-  if (!stat.isFile()) throw new Error('The OneNote helper input must be a regular file.');
 
   const realInputPath = await fs.realpath(candidate);
   if (!isWithinRoot(rootRealPath, realInputPath)) {
