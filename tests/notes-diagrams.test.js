@@ -67,7 +67,7 @@ test('parses bounded bar, line and pie chart data', () => {
 });
 
 test('rejects invalid chart values, duplicate labels and fewer than two points', () => {
-  assert.throws(() => parseDiagramSource('bar: Sales\nJan: -2\nFeb: 4'), /non-negative|invalid/i);
+  assert.throws(() => parseDiagramSource('bar: Sales\nJan: -2\nFeb: 4'), /rows must use|non-negative|invalid/i);
   assert.throws(() => parseDiagramSource('line: Trend\nJan: 5'), /at least two/i);
   assert.throws(() => parseDiagramSource('pie: Share\nA: 4\nA: 6'), /duplicate/i);
   assert.throws(() => parseDiagramSource('pie: Share\nA: 0\nB: 3'), /greater than zero/i);
@@ -84,11 +84,58 @@ test('enforces source, node and chart-point bounds', () => {
   assert.throws(() => parseDiagramSource(['flowchart LR', ...nodes, ...edges].join('\n')), /node limit/i);
 
   const points = Array.from({ length: MAX_CHART_POINTS + 1 }, (_, index) => `Item ${index}: ${index + 1}`);
-  assert.throws(() => parseDiagramSource(['bar: Too many', ...points].join('\n')), /point limit/i);
+  assert.throws(() => parseDiagramSource(['bar: Too many', ...points].join('\n')), /limited to|point limit/i);
 });
 
 test('rejects malformed or unsupported source headers', () => {
   assert.throws(() => parseDiagramSource('piechart\nA: 1\nB: 2'), /unsupported diagram type/i);
   assert.throws(() => parseDiagramSource(''), /source is required/i);
   assert.throws(() => parseDiagramSource(null), /source is required/i);
+});
+
+
+test('renders untrusted diagram labels as SVG text nodes, never markup', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const svg = createDiagramSvg(documentRef, 'flowchart LR\nA[<script>alert(1)</script>] --> B[Done]');
+  const all = [];
+  const visit = node => { all.push(node); node.children.forEach(visit); };
+  visit(svg);
+
+  assert.equal(svg.tagName, 'svg');
+  assert.equal(svg.getAttribute('role'), 'img');
+  assert.ok(all.some(node => node.tagName === 'text' && node.textContent === '<script>alert(1)</script>'));
+  assert.equal(all.some(node => ['script', 'foreignObject', 'image'].includes(node.tagName)), false);
+  assert.equal(all.some(node => Object.hasOwn(node, 'innerHTML')), false);
+});
+
+test('renders bar, line and pie chart models as SVG geometry', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const tags = source => {
+    const svg = createDiagramSvg(documentRef, source);
+    const found = [];
+    const visit = node => { found.push(node.tagName); node.children.forEach(visit); };
+    visit(svg);
+    return found;
+  };
+  assert.ok(tags('bar: Sales\nJan: 8\nFeb: 12').includes('rect'));
+  assert.ok(tags('line: Trend\nJan: 8\nFeb: 12').includes('polyline'));
+  assert.ok(tags('pie: Share\nA: 8\nB: 12').includes('path'));
 });
