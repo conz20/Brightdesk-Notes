@@ -18,6 +18,19 @@ B --> C[Review]
 
 Node IDs must start with a letter and contain no more than 12 letters, digits or underscores. Labels are plain text, not HTML. This first version supports simple acyclic flowcharts, not every Mermaid shape, edge, conditional label, subgraph or layout instruction.
 
+### Sequence diagram
+
+Use `sequenceDiagram` followed by one message per line. The supported arrows are `->>` (solid arrow), `-->>` (dashed arrow), `->` (solid line) and `-->` (dashed line).
+
+```text
+sequenceDiagram
+Alice->>API: Request data
+API-->>Alice: Return result
+Alice->Bob: Follow up
+```
+
+Participant names are plain text. The renderer infers participants from the messages; separate participant declarations are not needed.
+
 ### Bar chart
 
 ```text
@@ -50,7 +63,7 @@ Labels may be unquoted when they do not contain a colon. Use quotes for labels t
 ## Limits in this first version
 
 - Source text is limited to 4,000 characters.
-- Flowcharts allow up to 20 nodes and 40 connections. Cycles are rejected.
+- Flowcharts allow up to 20 nodes and 40 connections. Cycles are rejected. Sequence diagrams allow up to 8 participants and 24 messages, with participant names limited to 31 characters and message labels limited to 100 characters.
 - Bar, line and pie charts need 2–12 data points.
 - Chart labels are limited to 50 characters; titles are limited to 80 characters.
 - Numeric values must be non-negative, have no more than three decimal places, and must not exceed 1,000,000,000. Pie values must be greater than zero.
