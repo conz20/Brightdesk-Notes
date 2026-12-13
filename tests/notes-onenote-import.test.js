@@ -2,6 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const { createOneNoteImportPlan } = require('../src/notes-onenote-import');
 
 function helperResponse(entries, warnings = [], title = 'Research notebook') {
@@ -175,10 +176,75 @@ test('creates a visible placeholder for a source section with no readable pages'
   assert.ok(result.warnings.some(item => item.code === 'empty_section'));
 });
 
-test('rejects attachment payloads until the trusted extraction path is implemented', () => {
-  const response = helperResponse([section('section-1', 'General', [page('p1', 'Page', 0, [paragraph('text')])])]);
-  response.result.attachments = [{ id: 'attachment-1' }];
-  assert.throws(() => createOneNoteImportPlan(response, deterministicOptions()), /attachment extraction/i);
+test('imports verified image and embedded-file payload references into page attachment assignments', () => {
+  const imageBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  const fileBytes = Buffer.from('A local embedded document.');
+  const imageId = '12345678-1234-4234-8234-123456789012';
+  const fileId = '22345678-1234-4234-8234-123456789012';
+  const image = {
+    id: imageId, kind: 'image', extension: 'png',
+    fileName: 'onenote-image-01.png', displayName: '../../Research Diagram.png',
+    sizeBytes: imageBytes.length, data: imageBytes,
+    sha256: crypto.createHash('sha256').update(imageBytes).digest('hex')
+  };
+  const file = {
+    id: fileId, kind: 'file', extension: 'pdf',
+    fileName: 'onenote-file-01.pdf', displayName: 'Experiment results.pdf',
+    sizeBytes: fileBytes.length, data: fileBytes,
+    sha256: crypto.createHash('sha256').update(fileBytes).digest('hex')
+  };
+  const response = helperResponse([
+    section('section-1', 'General', [
+      page('p1', 'Page with attachments', 0, [
+        { kind: 'image', attachmentId: imageId, altText: 'Microscope diagram' },
+        { kind: 'embeddedFile', attachmentId: fileId, displayName: 'Experiment results.pdf' }
+      ])
+    ])
+  ]);
+  response.result.attachments = [image, file];
+
+  const result = createOneNoteImportPlan(response, deterministicOptions());
+  const importedPage = result.workspace.notebooks[0].sections[0].pages[0];
+  assert.equal(result.attachments.length, 2);
+  assert.deepEqual(result.attachments.map(item => item.kind), ['image', 'file']);
+  assert.equal(result.attachments[0].fileName, 'Research Diagram.png');
+  assert.equal(result.attachments[0].sha256, image.sha256);
+  assert.deepEqual(Buffer.from(result.attachments[0].data), imageBytes);
+  assert.deepEqual(Buffer.from(result.attachments[1].data), fileBytes);
+  assert.deepEqual(result.attachmentAssignments, [
+    { attachmentId: imageId, sectionId: importedPage.sectionId || result.workspace.notebooks[0].sections[0].id, pageId: importedPage.id },
+    { attachmentId: fileId, sectionId: result.workspace.notebooks[0].sections[0].id, pageId: importedPage.id }
+  ]);
+  assert.match(importedPage.content, /Research Diagram\.png/);
+  assert.match(importedPage.content, /Experiment results\.pdf/);
+  assert.match(importedPage.content, /attached to this page/i);
+  assert.ok(result.warnings.some(item => item.code === 'image_attachment_imported'));
+  assert.ok(result.warnings.some(item => item.code === 'embedded_file_imported'));
+});
+
+test('rejects unreferenced, duplicate or malformed OneNote attachment bytes', () => {
+  const bytes = Buffer.from('safe');
+  const id = '12345678-1234-4234-8234-123456789012';
+  const attachment = {
+    id, kind: 'file', extension: 'pdf', fileName: 'one-file.pdf',
+    displayName: 'File.pdf', sizeBytes: bytes.length, data: bytes,
+    sha256: crypto.createHash('sha256').update(bytes).digest('hex')
+  };
+  const noReference = helperResponse([section('s1', 'Section', [page('p1', 'Page', 0, [paragraph('text')])])]);
+  noReference.result.attachments = [attachment];
+  assert.throws(() => createOneNoteImportPlan(noReference, deterministicOptions()), /not referenced/i);
+
+  const duplicate = helperResponse([section('s1', 'Section', [page('p1', 'Page', 0, [
+    { kind: 'embeddedFile', attachmentId: id, displayName: 'File.pdf' }
+  ])])]);
+  duplicate.result.attachments = [attachment, attachment];
+  assert.throws(() => createOneNoteImportPlan(duplicate, deterministicOptions()), /duplicate attachment/i);
+
+  const malformed = helperResponse([section('s1', 'Section', [page('p1', 'Page', 0, [
+    { kind: 'embeddedFile', attachmentId: id, displayName: 'File.pdf' }
+  ])])]);
+  malformed.result.attachments = [{ ...attachment, sizeBytes: 999 }];
+  assert.throws(() => createOneNoteImportPlan(malformed, deterministicOptions()), /attachment size/i);
 });
 
 test('rejects invalid helper envelopes and empty notebook results', () => {
