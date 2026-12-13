@@ -201,8 +201,7 @@ function validateOneNoteResult(result, expectedKind) {
           !Number.isSafeInteger(run.start) || !Number.isSafeInteger(run.end) ||
           run.start < previousEnd || run.end <= run.start || run.end > text.length ||
           !['bold', 'italic', 'underline', 'strikethrough', 'superscript', 'subscript'].every(key => typeof run[key] === 'boolean') ||
-          !(run.link === null || (typeof run.link === 'string' && run.link.length <= 2048 &&
-            !hasHelperControlCharacter(run.link)))) {
+          !(run.link === null || (typeof run.link === 'string' && run.link.length <= 2048))) {
         throw new Error('The OneNote helper returned an invalid rich-text run.');
       }
       previousEnd = run.end;
