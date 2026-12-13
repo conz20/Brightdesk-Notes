@@ -235,7 +235,13 @@
     const words = String(value).split(/\s+/);
     const lines = [];
     let current = '';
-    words.forEach(word => {
+    words.forEach(originalWord => {
+      let word = originalWord;
+      while (word.length > width) {
+        if (current) { lines.push(current); current = ''; }
+        lines.push(word.slice(0, width));
+        word = word.slice(width);
+      }
       if (!current) current = word;
       else if ((current + ' ' + word).length <= width) current += ' ' + word;
       else { lines.push(current); current = word; }
@@ -299,7 +305,10 @@
         }, text, line);
       });
     });
-    addSvgTitle(svg, 'Flowchart', `${model.nodes.length} nodes and ${model.edges.length} connections, arranged ${horizontal ? 'left to right' : 'top to bottom'}.`, documentRef);
+    const nodeSummary = model.nodes.map(node => `${node.id}: ${node.label}`).join('; ');
+    const edgeSummary = model.edges.map(edge => `${edge.from} to ${edge.to}`).join('; ');
+    addSvgTitle(svg, 'Flowchart',
+      `${horizontal ? 'Left to right' : 'Top to bottom'}; nodes: ${nodeSummary}; connections: ${edgeSummary}.`, documentRef);
   }
 
   function renderSequenceDiagram(documentRef, svg, model) {
@@ -369,8 +378,11 @@
       }, svg, message.label.length > 40 ? message.label.slice(0, 39) + '…' : message.label);
     });
 
+    const messageSummary = model.messages.map(message =>
+      `${message.from} to ${message.to}: ${message.label}`
+    ).join('; ');
     addSvgTitle(svg, 'Sequence diagram',
-      `${model.participants.length} participants and ${model.messages.length} messages.`, documentRef);
+      `Participants: ${model.participants.join(', ')}. Messages: ${messageSummary}.`, documentRef);
   }
 
   function renderCartesianChart(documentRef, svg, model) {
@@ -445,8 +457,9 @@
         fill: '#536579', 'font-size': 11, 'font-family': 'system-ui, sans-serif'
       }, svg, point.label.length > 15 ? point.label.slice(0, 14) + '…' : point.label);
     });
+    const dataSummary = model.data.map(point => `${point.label}: ${point.value}`).join('; ');
     addSvgTitle(svg, model.title || (model.type === 'bar' ? 'Bar chart' : 'Line chart'),
-      `${model.type === 'bar' ? 'Bar' : 'Line'} chart with ${model.data.length} data points.`, documentRef);
+      `${model.type === 'bar' ? 'Bar' : 'Line'} chart data: ${dataSummary}.`, documentRef);
   }
 
   function polarPoint(cx, cy, radius, angle) {
@@ -493,7 +506,10 @@
       }, svg, `${point.label} · ${percentage}%`);
       angle = nextAngle;
     });
-    addSvgTitle(svg, model.title || 'Pie chart', `Pie chart with ${model.data.length} segments.`, documentRef);
+    const dataSummary = model.data.map(point =>
+      `${point.label}: ${point.value} (${(point.value / total * 100).toFixed(1)}%)`
+    ).join('; ');
+    addSvgTitle(svg, model.title || 'Pie chart', `Pie chart data: ${dataSummary}.`, documentRef);
   }
 
   function createDiagramSvg(documentRef, source) {
