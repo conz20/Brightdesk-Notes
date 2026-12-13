@@ -464,12 +464,6 @@ function validateHelperResponse(output, expectedKind) {
     warnings: validateHelperWarnings(output.warnings)
   };
 }
-function isWithinRoot(rootPath, candidatePath) {
-  const relative = path.relative(rootPath, candidatePath);
-  return relative !== '' && relative !== '..' &&
-    !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative);
-}
-
 function hasValidImageSignature(buffer, extension) {
   if (!Buffer.isBuffer(buffer)) return false;
   if (extension === 'png') {
