@@ -562,7 +562,7 @@
 
     const chartHeader = lines[0].trim().match(/^(bar|line|pie)(?:\s*:\s*(.{1,80}))?$/i);
     if (chartHeader) return parseChart(lines, chartHeader);
-    throw new Error('Unsupported diagram type. Start with flowchart LR, flowchart TD, sequenceDiagram, mindmap, classDiagram, erDiagram, bar:, line: or pie:.');
+    throw new Error('Unsupported diagram type. Start with flowchart LR, flowchart TD, sequenceDiagram, mindmap, classDiagram, erDiagram, stateDiagram-v2, gantt:, bar:, line: or pie:.');
   }
 
   function svgElement(documentRef, name, attributes = {}, parent = null, text = undefined) {
