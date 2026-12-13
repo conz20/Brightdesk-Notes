@@ -2,7 +2,7 @@
 
 The original research below preceded implementation. PR #62 now contains an initial preview-first .one/.onetoc2 import path: bounded local staging, a no-shell Rust helper runtime, a native main-process file picker, typed conversion into a separate Notes notebook, explicit confirmation and Windows/macOS/Linux installer resource wiring.
 
-The implementation currently maps notebook section groups, section/page hierarchy, page titles and timestamps, rich-text run styles, safe links, simple text tables and visible parser warnings. It does not yet extract embedded image/file bytes or convert vector ink; recognized text may be retained when available. These items are reported rather than represented as successfully imported attachments or ink. .onepkg remains deferred.
+The implementation currently maps notebook section groups, section/page hierarchy, page titles and timestamps, rich-text run styles, safe links, simple text tables and visible parser warnings. The preview displays the affected page title for page-scoped warnings where the source identifies one; paragraph tabs and line breaks are preserved while other C0 control bytes are neutralised. It does not yet extract embedded image/file bytes or convert vector ink; recognized text may be retained when available. These items are reported rather than represented as successfully imported attachments or ink. .onepkg remains deferred.
 
 This feature is in a draft pull request. A Cargo.lock has not been committed, the Rust crate has not been compiled in this work session, and no successful three-platform Actions run or native installer acceptance has been verified. The architecture and UI wiring must not be described as a released or fully verified OneNote import feature until those gates pass.
 
