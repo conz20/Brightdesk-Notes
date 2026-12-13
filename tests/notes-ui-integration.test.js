@@ -924,3 +924,55 @@ test('Notes offers a bounded read-only page source inspector with translated acc
     assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack must remain valid');
   }
 });
+
+
+test('Notes inserts, saves, previews and edits validated offline diagrams and charts', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const diagrams = read('src/notes-diagrams.js');
+  const css = read('src/styles.css');
+  const languageService = require('../src/language-service');
+
+  assert.ok(html.indexOf('src="notes-diagrams.js"') >= 0);
+  assert.ok(html.indexOf('src="notes-diagrams.js"') < html.indexOf('src="app.js"'));
+  assert.match(app, /function insertNotesDiagram\(/);
+  assert.match(app, /function editNotesDiagramSource\(/);
+  assert.match(app, /BrightdeskNotesDiagrams\.parseDiagramSource/);
+  assert.match(app, /BrightdeskNotesDiagrams\.renderStoredDiagrams/);
+  assert.match(app, /data-diagram-type=/);
+  assert.match(app, /data-notes-diagram-render="1"/);
+  assert.match(app, /notes\.insertDiagramChart/);
+
+  const sanitizerStart = app.indexOf('function safeHtml(');
+  const sanitizerEnd = app.indexOf('function letter(', sanitizerStart);
+  const sanitizer = app.slice(sanitizerStart, sanitizerEnd);
+  assert.match(sanitizer, /isNotesDiagramSource/);
+  assert.match(sanitizer, /parseDiagramSource\(child\.textContent/);
+  assert.match(sanitizer, /data-diagram-type/);
+
+  const saveStart = app.indexOf('function saveActiveNotesPage()');
+  const saveEnd = app.indexOf('function handleNotesPaste(', saveStart);
+  const save = app.slice(saveStart, saveEnd);
+  assert.match(save, /storedCopy\.querySelectorAll\('\[data-notes-diagram-render="1"\]'\)/);
+  assert.match(save, /safeHtml\(storedCopy\.innerHTML, true\)/);
+
+  assert.match(diagrams, /documentRef\.createElementNS/);
+  assert.match(diagrams, /node\.textContent = String\(text\)/);
+  assert.match(diagrams, /MAX_DIAGRAM_SOURCE_CHARS = 4000/);
+  assert.match(css, /\.notes-diagram-preview/);
+  assert.match(css, /\.notes-diagram-source/);
+
+  const keys = [
+    'notes.insertDiagramChart',
+    'notes.diagramSourcePrompt',
+    'notes.diagramAdded',
+    'notes.editDiagramSource',
+    'notes.diagramUpdated'
+  ];
+  for (const key of keys) assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing Notes translation contract key: ' + key);
+  for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+    for (const key of keys) assert.equal(typeof pack.translations[key], 'string', locale + ' missing ' + key);
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack must remain valid');
+  }
+});
