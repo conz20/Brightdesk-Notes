@@ -1062,7 +1062,7 @@ fn collect_outline_items(
                         Content::Ink(ink) => {
                             let mut strokes = Vec::new();
                             collect_ink_strokes(
-                                ink, 0.0, 0.0, 0, ink_budget, context,
+                                ink, 0, ink_budget, context,
                                 page_id, page_title, &mut strokes,
                             )?;
                             if !strokes.is_empty() {
