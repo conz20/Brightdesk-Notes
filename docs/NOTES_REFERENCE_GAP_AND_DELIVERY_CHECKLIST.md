@@ -392,4 +392,23 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 
 **Adoption rule:** use the NoteCraft feature matrix to identify capabilities, not as proof that every advertised feature is fully verified. Prefer a small, independently testable Brightdesk implementation over importing a Rust-only runtime or adding a large native/model dependency without a clear cross-platform need.
 
-**Suggested next engineering order:** (1) secure offline diagram/chart support, (2) advanced ink selection and manipulation, (3) fuller equation rendering, (4) Markdown interoperability, then (5) local voice/recording and OCR after their package/licence/device gates. This is a proposed order, not a claim that these features have been implemented.
+**Suggested next engineering order:** (1) expand the first limited offline diagram/chart increment toward additional safe diagram types, (2) advanced ink selection and manipulation, (3) fuller equation rendering, (4) Markdown interoperability, then (5) local voice/recording and OCR after their package/licence/device gates. This is a proposed order, not a claim that these features have been fully implemented.
+
+
+## 41. Offline flowchart and chart insertion (14 December 2026)
+
+- [x] Add a dependency-free Notes diagram module, loaded locally before the Notes editor.
+- [x] Add a simple acyclic flowchart syntax with left-to-right and top-to-bottom layouts, text labels and directed connections.
+- [x] Add bar, line and pie chart syntax with bounded labels and non-negative numeric values.
+- [x] Enforce source length, line length, node, edge, point, label, title and numeric bounds; reject malformed input, duplicate chart labels, conflicting node labels and cyclic flowcharts.
+- [x] Render previews with locally generated SVG DOM elements and text nodes; do not parse user labels as HTML, use SVG `innerHTML`, load external resources or execute scripts.
+- [x] Store only the validated text source in the page. Rebuild the SVG preview on page render and remove the runtime preview before saving.
+- [x] Extend the Notes HTML sanitiser to preserve only the recognised diagram source element when its parsed source type matches its stored type.
+- [x] Add Insert-ribbon insertion and an Edit source control; invalid edits leave the saved diagram source unchanged.
+- [x] Add translated insertion, edit and status labels in en-AU, fr-FR, de-DE and es-ES.
+- [x] Document the first-version syntax, limits, exclusions, storage and privacy boundaries in `docs/NOTES_DIAGRAMS.md`; update the README.
+- [ ] Run the diagram parser unit tests, Notes UI integration test and full `npm test` suite on the exact PR head.
+- [ ] Verify save/reopen, edit, delete, clipboard/paste sanitisation, keyboard operation, accessible names, zoom and large-page performance on Windows, macOS and Linux.
+- [ ] Consider full Mermaid syntax and additional diagram families only after the limited first version passes its security, accessibility and platform gates.
+
+**Verification boundary:** parser/unit and UI tests have been added, but have not been executed by the repository test runner. No full-suite pass, native desktop acceptance or release is claimed. No third-party diagram dependency or NoteCraft runtime/code/artwork was added.
