@@ -49,6 +49,8 @@
           <div class="notes-group-heading"><span>NOTEBOOKS</span><button id="notes-add-notebook" type="button" aria-label="Create notebook">＋</button></div>
           <div id="notes-notebook-list" class="notes-navigation-list"></div>
           <button id="notes-import-joplin" class="secondary notes-import-joplin" type="button">Import Joplin notebook</button>
+          <button id="notes-import-markdown" class="secondary notes-import-joplin" type="button" data-i18n="notes.importMarkdown">Import Markdown page</button>
+          <input id="notes-markdown-file" type="file" accept=".md,text/markdown" hidden>
           <button id="notes-cancel-joplin-import" class="secondary notes-import-joplin" type="button" aria-label="Cancel Joplin notebook import" hidden disabled>Cancel import</button>
           <input id="notes-joplin-file" type="file" accept=".jex,application/octet-stream" hidden>
           <div class="notes-sidebar-divider"></div>
@@ -92,6 +94,7 @@
               <button id="notes-rename-section" class="secondary" type="button">Rename section</button>
               <button id="notes-delete-page" class="secondary" type="button">Delete page</button>
                <button id="notes-view-source" class="secondary" type="button" data-i18n="notes.viewSource">View page source</button>
+              <button id="notes-export-markdown" class="secondary" type="button" data-i18n="notes.exportMarkdown">Export Markdown</button>
               <label class="notes-page-background-label" for="notes-page-background" data-i18n="notes.pageBackground">Page background</label>
               <select id="notes-page-background" class="secondary notes-page-background" aria-label="Page background">
                 <option value="#ffffff" data-i18n="notes.backgroundWhite">White</option>
@@ -287,6 +290,7 @@
   <script src="notes-page-source.js"></script>
   <script src="notes-equations.js"></script>
   <script src="notes-equation-editor.js"></script>
+  <script src="notes-markdown.js"></script>
   <script src="notes-canvas.js"></script>
   <script src="notes-shapes.js"></script>
   <script src="notes-diagrams.js"></script>
