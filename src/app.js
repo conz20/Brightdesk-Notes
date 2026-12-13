@@ -205,6 +205,27 @@ function renderNotesMovePageParents(targetSectionId) {
   parentSelect.value = targetSection.id === sourceSection.id ? (page.parentPageId || '') : '';
 }
 
+function renderNotesPageSource() {
+  const notebook = activeNotesNotebook();
+  const section = activeNotesSection();
+  const page = activeNotesPage();
+  const dialog = $('notes-source-dialog');
+  const output = $('notes-source-content');
+  const truncationNotice = $('notes-source-truncated');
+  if (!notebook || !section || !page || !dialog || !output || !truncationNotice) return;
+
+  try {
+    const snapshot = window.BrightdeskNotesPageSource.createNotesPageSourceSnapshot({ notebook, section, page });
+    output.value = window.BrightdeskNotesPageSource.formatNotesPageSource(snapshot);
+    truncationNotice.hidden = !snapshot.content.truncated;
+    if (!dialog.open) dialog.showModal();
+    output.focus();
+    output.select();
+  } catch (error) {
+    setStatus(error.message || 'Could not inspect this page.');
+  }
+}
+
 function renderNotesVersions() {
   const host = $('notes-version-list'), page = activeNotesPage();
   if (!host) return;
@@ -2975,6 +2996,7 @@ $('notes-import-joplin').addEventListener('click', () => $('notes-joplin-file').
 $('notes-cancel-joplin-import').addEventListener('click', cancelNotesJoplinImport);
 $('notes-joplin-file').addEventListener('change', importNotesJoplinArchive);
 $('notes-save-version').addEventListener('click',saveNotesVersion);
+$('notes-view-source').addEventListener('click',renderNotesPageSource);
 $('notes-manage-access').addEventListener('click',()=>{state.notesAccessOpen=!state.notesAccessOpen;renderNotesWorkspace();});
 $('notes-rename-section').addEventListener('click',renameNotesSection);
 $('notes-notebook-color').addEventListener('change',()=>{
