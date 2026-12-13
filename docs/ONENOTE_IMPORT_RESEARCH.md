@@ -73,7 +73,7 @@ Only after bounded extraction has produced a validated local folder should the o
 
 The reviewed Notes branch is a JavaScript/Electron product with Node.js 24.22.2 pinned by `AGENTS.md`. The parser is a Rust library and does not declare a Node-API binding dependency. It cannot be treated as an ordinary JavaScript package.
 
-**Architecture decision:** use a small Rust command-line helper launched by the Electron main process. Keep the renderer unaware of parser paths and binaries. A versioned JSON protocol, no-shell process launch, timeout/cancellation, bounded output and typed response validation form the boundary. The decision is recorded in [ADR 0001](adr/0001-onenote-import-rust-helper.md).
+**Architecture decision:** use a small Rust command-line helper launched by the Electron main process. Keep the renderer unaware of parser paths and binaries. A versioned JSON protocol, no-shell process launch, timeout/cancellation, bounded output and typed response validation form the boundary. The decision is recorded in [ADR 0001](adr/0001-onenote-import-rust-helper.md). The target JSON request, typed result, attachment and warning schema is documented in [OneNote helper protocol v1](ONENOTE_HELPER_PROTOCOL_V1.md).
 
 The current preparatory implementation is `src/notes-onenote-staging.js`. It copies only `.one` and `.onetoc2` files from the user-selected input into a private temporary root, keeps nested section-group paths, rejects symlinks/special files/non-portable names/case-insensitive collisions, checks for source-file changes and enforces 128 MiB per file, 256 MiB total, 10,000 OneNote files, 20,000 directory entries and 32 directory levels. The staging tests cover these checks. The module is not yet connected to a customer-facing import action.
 
