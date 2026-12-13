@@ -17,6 +17,9 @@ const LIMITS = Object.freeze({
   maxTextPerValue: 1_000_000,
   maxTotalText: 4_000_000,
   maxWarnings: 10_000,
+  maxAttachments: 100,
+  maxAttachmentBytes: 10 * 1024 * 1024,
+  maxTotalAttachmentBytes: 20 * 1024 * 1024,
   maxTagsPerPage: 20,
   maxTagLength: 32,
   maxPageTitleLength: 200,
@@ -76,6 +79,101 @@ function normaliseSourceTimestamp(value) {
   if (value === null || value === undefined) return null;
   if (typeof value !== 'string' || !Number.isFinite(Date.parse(value))) return null;
   try { return new Date(value).toISOString(); } catch { return null; }
+}
+
+function attachmentBytes(value, expectedSize) {
+  let bytes;
+  if (typeof Buffer !== 'undefined' && Buffer.isBuffer(value)) {
+    bytes = new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+  } else if (value instanceof ArrayBuffer) {
+    bytes = new Uint8Array(value);
+  } else if (ArrayBuffer.isView(value)) {
+    bytes = new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+  } else {
+    throw new Error('The OneNote helper returned invalid attachment bytes.');
+  }
+  if (bytes.byteLength !== expectedSize) throw new Error('The OneNote attachment bytes do not match their declared size.');
+  return new Uint8Array(bytes);
+}
+
+function hasExpectedImageSignature(bytes, extension) {
+  if (extension === 'png') return bytes.length >= 8 &&
+    bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 &&
+    bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a;
+  if (extension === 'jpg' || extension === 'jpeg') return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (extension === 'gif') {
+    const signature = String.fromCharCode(...bytes.subarray(0, 6));
+    return bytes.length >= 6 && (signature === 'GIF87a' || signature === 'GIF89a');
+  }
+  if (extension === 'webp') return bytes.length >= 12 &&
+    String.fromCharCode(...bytes.subarray(0, 4)) === 'RIFF' &&
+    String.fromCharCode(...bytes.subarray(8, 12)) === 'WEBP';
+  return false;
+}
+
+function safeImportedAttachmentName(displayName, extension, id) {
+  const original = boundedText(String(displayName || ''), 1_024, 'attachment display name')
+    .split(/[\\\\/]/).pop()
+    .replace(/[<>:"|?*]/g, '_')
+    .replace(/[\\u0000-\\u001f\\u007f]/g, '')
+    .trim()
+    .replace(/[ .]+$/g, '');
+  const safeExtension = String(extension || '').toLowerCase();
+  if (!/^[a-z0-9]{1,10}$/.test(safeExtension)) throw new Error('The OneNote attachment extension is invalid.');
+  const suffix = '.' + safeExtension;
+  const withoutSuffix = original.toLowerCase().endsWith(suffix)
+    ? original.slice(0, -suffix.length)
+    : original.replace(/\\.[^.]*$/, '');
+  const stem = withoutSuffix.slice(0, 180).trim().replace(/[ .]+$/g, '') || ('OneNote attachment ' + id.slice(0, 8));
+  return stem + suffix;
+}
+
+function validateImportAttachments(sourceAttachments) {
+  if (!Array.isArray(sourceAttachments) || sourceAttachments.length > LIMITS.maxAttachments) {
+    throw new Error('The OneNote import contains an invalid or oversized attachment collection.');
+  }
+  const seen = new Set();
+  let totalBytes = 0;
+  return sourceAttachments.map(attachment => {
+    if (!isRecord(attachment) ||
+        typeof attachment.id !== 'string' ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(attachment.id) ||
+        seen.has(attachment.id) ||
+        !['image', 'file'].includes(attachment.kind) ||
+        typeof attachment.extension !== 'string' ||
+        !/^[a-z0-9]{1,10}$/.test(attachment.extension) ||
+        !Number.isSafeInteger(attachment.sizeBytes) ||
+        attachment.sizeBytes < 1 ||
+        attachment.sizeBytes > LIMITS.maxAttachmentBytes ||
+        typeof attachment.sha256 !== 'string' ||
+        !/^[a-f0-9]{64}$/i.test(attachment.sha256)) {
+      throw new Error('The OneNote import contains invalid attachment metadata.');
+    }
+    if (attachment.kind === 'image' && !['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(attachment.extension)) {
+      throw new Error('The OneNote import contains an unsupported image attachment extension.');
+    }
+    const bytes = attachmentBytes(attachment.data, attachment.sizeBytes);
+    if (attachment.kind === 'image' && !hasExpectedImageSignature(bytes, attachment.extension)) {
+      throw new Error('The OneNote image attachment does not match its supported image signature.');
+    }
+    totalBytes += bytes.byteLength;
+    if (totalBytes > LIMITS.maxTotalAttachmentBytes) {
+      throw new Error('The OneNote import exceeds the 20 MB total attachment limit.');
+    }
+    const fileName = safeImportedAttachmentName(attachment.displayName || attachment.fileName, attachment.extension, attachment.id);
+    const validated = {
+      id: attachment.id,
+      kind: attachment.kind,
+      fileName,
+      displayName: fileName,
+      extension: attachment.extension,
+      sizeBytes: bytes.byteLength,
+      sha256: attachment.sha256.toLowerCase(),
+      data: bytes
+    };
+    seen.add(validated.id);
+    return validated;
+  });
 }
 
 function renderRichTextParagraph(block, context) {
@@ -178,6 +276,34 @@ function renderPageBlocks(blocks, context) {
       html += renderRichTextParagraph(block, context);
     } else if (block.kind === 'table') {
       html += renderTable(block, context);
+    } else if (block.kind === 'image' || block.kind === 'embeddedFile') {
+      const attachment = context.attachmentsById?.get(block.attachmentId);
+      const expectedKind = block.kind === 'image' ? 'image' : 'file';
+      if (!attachment || attachment.kind !== expectedKind) {
+        throw new Error('A OneNote page references an invalid or missing attachment.');
+      }
+      if (!context.attachmentIds.has(attachment.id)) context.attachmentIds.add(attachment.id);
+      const displayName = escapeHtml(attachment.displayName);
+      if (block.kind === 'image') {
+        const altText = boundedText(block.altText || '', 1_000, 'image alternative text');
+        html += '<p><strong>Image attachment:</strong> ' + displayName +
+          (altText ? ' — ' + escapeHtml(altText) : '') +
+          ' (available in this page’s Attachments list).</p>';
+        makeWarning(context.warnings, {
+          scope: 'page', code: 'image_attachment_imported',
+          message: 'An embedded OneNote image was extracted and attached to this page.',
+          pageId: context.pageId, pageTitle: context.pageTitle
+        });
+      } else {
+        const sourceName = boundedText(block.displayName || attachment.displayName, 255, 'embedded-file display name');
+        html += '<p><strong>Embedded file attachment:</strong> ' + escapeHtml(sourceName) +
+          ' (available in this page’s Attachments list).</p>';
+        makeWarning(context.warnings, {
+          scope: 'page', code: 'embedded_file_imported',
+          message: 'An embedded OneNote file was extracted and attached to this page.',
+          pageId: context.pageId, pageTitle: context.pageTitle
+        });
+      }
     } else if (block.kind === 'unknown') {
       const description = boundedText(block.description || 'Unsupported OneNote content.', 1_000, 'unsupported-content description');
       html += '<p><strong>Not imported:</strong> ' + escapeHtml(description) + '</p>';
@@ -218,13 +344,13 @@ function createOneNoteImportPlan(response, options = {}) {
       !isRecord(response.result) || !Array.isArray(response.warnings)) {
     throw new Error('The OneNote helper response is invalid.');
   }
-  if (!Array.isArray(response.result.attachments) || response.result.attachments.length > 0) {
-    throw new Error('OneNote attachments cannot be imported until trusted attachment extraction is implemented.');
-  }
   if (!['notebook', 'section'].includes(response.result.kind)) {
     throw new Error('The OneNote helper returned an unsupported result type.');
   }
 
+  const attachments = validateImportAttachments(response.result.attachments);
+  const attachmentsById = new Map(attachments.map(attachment => [attachment.id, attachment]));
+  const referencedAttachmentIds = new Set();
   const warnings = [];
   for (const warning of response.warnings) {
     if (!isRecord(warning)) continue;
@@ -269,6 +395,7 @@ function createOneNoteImportPlan(response, options = {}) {
 
   const contentBudget = { totalLength: 0 };
   const conversionCounters = { blocks: 0, tableCells: 0 };
+  const attachmentAssignments = [];
   let firstImportedSelection = null;
   let sectionCount = 0;
   let pageCount = 0;
@@ -316,7 +443,9 @@ function createOneNoteImportPlan(response, options = {}) {
         pageTagSet: new Set(),
         tagLimitWarningIssued: false,
         pageId: sourcePage.id,
-        pageTitle: title
+        pageTitle: title,
+        attachmentsById,
+        attachmentIds: new Set()
       };
       const html = renderPageBlocks(sourcePage.blocks || [], pageContext);
       contentBudget.totalLength += html.length;
@@ -349,10 +478,18 @@ function createOneNoteImportPlan(response, options = {}) {
       const updatedAt = normaliseSourceTimestamp(sourcePage.updatedAt);
       if (createdAt) page.createdAt = createdAt;
       if (updatedAt) page.updatedAt = updatedAt;
+      for (const attachmentId of pageContext.attachmentIds) {
+        referencedAttachmentIds.add(attachmentId);
+        attachmentAssignments.push({ attachmentId, sectionId: section.id, pageId: page.id });
+      }
       stack.push(page);
       if (pages.length && !firstImportedSelection) firstImportedSelection = { sectionId: section.id, pageId: page.id };
       pageCount += 1;
     }
+  }
+
+  if (referencedAttachmentIds.size !== attachments.length) {
+    throw new Error('The OneNote helper returned an attachment that is not referenced by an imported page.');
   }
 
   const initialSelection = firstImportedSelection || {
@@ -371,7 +508,9 @@ function createOneNoteImportPlan(response, options = {}) {
     notebookId: notebook.id,
     sectionId: initialSelection.sectionId,
     pageId: initialSelection.pageId,
-    summary: { notebooks: 1, sections: sectionCount, pages: pageCount, sectionGroups: groupNames.length, warnings: warnings.length },
+    summary: { notebooks: 1, sections: sectionCount, pages: pageCount, sectionGroups: groupNames.length, attachments: attachments.length, warnings: warnings.length },
+    attachments,
+    attachmentAssignments,
     warnings
   };
 }
