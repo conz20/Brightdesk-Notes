@@ -466,7 +466,7 @@ test('parses a bounded state diagram with named states, start/end markers and la
   assert.equal(model.states[2].kind, 'initial');
   assert.equal(model.states[4].kind, 'final');
   assert.deepEqual(model.transitions[1], { from: 'Draft', to: 'Review', label: 'Submit' });
-  assert.deepEqual(model.transitions[3], { from: 'Published', to: '__final', label: '' });
+  assert.deepEqual(model.transitions[4], { from: 'Published', to: '__final', label: '' });
 });
 
 test('rejects undeclared state syntax, duplicate transitions and state diagram limits', () => {
