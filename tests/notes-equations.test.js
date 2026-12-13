@@ -50,8 +50,8 @@ test('formats safe stacked fractions with nested numerator and denominator expre
   assert.match(html, /notes-equation-fraction/);
   assert.match(html, /notes-equation-numerator/);
   assert.match(html, /notes-equation-denominator/);
-  assert.match(html, /<sup>2<\\/sup>/);
-  assert.match(html, /<sub>1<\\/sub>/);
+  assert.match(html, /<sup>2<\/sup>/);
+  assert.match(html, /<sub>1<\/sub>/);
 });
 
 test('formats square roots and common Greek letters and operators', () => {
@@ -70,7 +70,7 @@ test('formats square roots and common Greek letters and operators', () => {
 test('supports nested fractions and roots within superscripts and subscripts', () => {
   const html = Equations.formatLinearEquation('x^{\\frac{a}{b}} + \\sqrt{y_{i+1}}');
   assert.match(html, /<sup><span class="notes-equation-fraction">/);
-  assert.match(html, /<sub>i\+1<\\/sub>/);
+  assert.match(html, /<sub>i\+1<\/sub>/);
   assert.match(html, /notes-equation-radicand/);
 });
 
