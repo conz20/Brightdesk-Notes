@@ -241,7 +241,7 @@ test('wraps long labels without silently dropping whole leading words', () => {
     get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
   }
   const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
-  const svg = createDiagramSvg(documentRef, 'flowchart LR\nA[VeryLongUnbrokenLabelThatNeedsWrapping] --> B[Done]');
+  const svg = createDiagramSvg(documentRef, 'flowchart LR\nA[VeryLongUnbrokenLabelThatNeedsWrappingAndMoreBeyond] --> B[Done]');
   const found = [];
   const visit = node => { found.push(node); node.children.forEach(visit); };
   visit(svg);
