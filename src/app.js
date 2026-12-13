@@ -1533,7 +1533,7 @@ function safeHtml(html, allowCanvasBlocks = false) {
               child.getAttribute('class') === 'notes-diagram-source' &&
               child.getAttribute('data-notes-diagram') === '1' &&
               child.getAttribute('contenteditable') === 'false' &&
-              ['flowchart', 'sequence', 'mindmap', 'bar', 'line', 'pie'].includes(diagramType) &&
+              ['flowchart', 'sequence', 'mindmap', 'class', 'bar', 'line', 'pie'].includes(diagramType) &&
               [...child.childNodes].every(item => item.nodeType === Node.TEXT_NODE)) {
             try {
               isNotesDiagramSource = window.BrightdeskNotesDiagrams.parseDiagramSource(child.textContent || '').type === diagramType;
