@@ -249,7 +249,7 @@
     "notes.pageSourceClose": "Fermer",
     "notes.pageSourceTruncated": "Seuls les 100 000 premiers caractères du contenu sont affichés. La note enregistrée reste inchangée.",
     "notes.insertDiagramChart": "Diagramme ou graphique",
-    "notes.diagramSourcePrompt": "Saisissez un seul diagramme ou graphique. Exemples : flowchart TD avec A[Début] --> B[Terminé] ; sequenceDiagram avec Alice->>API: Requête ; mindmap avec des branches indentées ; stateDiagram-v2 avec [*] --> Draft et Draft --> Review ; classDiagram avec des déclarations de classes ; erDiagram avec des entités et cardinalités ; ou bar:, line: ou pie: suivis de lignes Libellé : nombre.",
+    "notes.diagramSourcePrompt": "Saisissez un seul diagramme ou graphique. Exemples : flowchart TD avec A[Début] --> B[Terminé] ; sequenceDiagram avec Alice->>API: Requête ; mindmap avec des branches indentées ; stateDiagram-v2 avec [*] --> Draft et Draft --> Review ; gantt: Plan de livraison avec section Planning et Research: 2026-12-14, 2026-12-16 ; classDiagram avec des déclarations de classes ; erDiagram avec des entités et cardinalités ; ou bar:, line: ou pie: suivis de lignes Libellé : nombre.",
     "notes.diagramAdded": "Diagramme ajouté à cette page.",
     "notes.editDiagramSource": "Modifier la source",
     "notes.diagramUpdated": "Diagramme mis à jour.",
