@@ -654,9 +654,23 @@ test('Notes loads and inserts safe offline equations with accessible semantics',
   assert.match(app, /addButton\(insert, t\('notes\.insertEquation'\), insertNotesEquation\)/);
   assert.match(app, /child\.getAttribute\('class'\) === 'notes-equation'/);
   assert.match(app, /child\.setAttribute\('contenteditable', 'false'\)/);
-  assert.match(app, /equationChildrenAreSafe/);
+  assert.match(app, /function isSafeNotesEquationChild\(/);
+  assert.match(app, /SAFE_NOTES_EQUATION_SPAN_CLASSES/);
   assert.match(equations, /MAX_EQUATION_LENGTH = 500/);
+  assert.match(equations, /MAX_EQUATION_NESTING = 8/);
   assert.match(equations, /function isValidEquationSource\(/);
+  for (const structure of [
+    'notes-equation-fraction',
+    'notes-equation-numerator',
+    'notes-equation-denominator',
+    'notes-equation-root',
+    'notes-equation-radical',
+    'notes-equation-radicand',
+    'notes-equation-text'
+  ]) {
+    assert.ok(app.includes("'" + structure + "'"), 'sanitiser must allow only safe equation structure: ' + structure);
+    assert.ok(css.includes('.notes-rich-editor .' + structure), 'missing equation style: ' + structure);
+  }
   assert.match(css, /\.notes-rich-editor \.notes-equation/);
 
   const equationKeys = ['notes.insertEquation', 'notes.equationPrompt', 'notes.equationLabel'];
