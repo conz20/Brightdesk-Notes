@@ -38,9 +38,9 @@ test('accepts text that resembles HTML as a label without interpreting it', () =
 });
 
 test('allows implicit node labels but rejects a flowchart with fewer than two nodes', () => {
-  const implicit = parseDiagramSource('flowchart LR\\nA --> B');
+  const implicit = parseDiagramSource('flowchart LR\nA --> B');
   assert.deepEqual(implicit.nodes.map(node => node.label), ['A', 'B']);
-  assert.throws(() => parseDiagramSource('flowchart LR\\nA[Only node]'), /at least two nodes/i);
+  assert.throws(() => parseDiagramSource('flowchart LR\nA[Only node]'), /at least two nodes/i);
 });
 test('rejects duplicate node identifiers with conflicting labels and cyclic edges', () => {
   assert.throws(() => parseDiagramSource('flowchart LR\nA[Start] --> B[Plan]\nA[Other] --> B'), /conflicting label/i);
