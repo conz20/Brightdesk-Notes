@@ -336,10 +336,10 @@ function renderPageBlocks(blocks, context) {
     } else if (block.kind === 'ink') {
       if (!Array.isArray(block.strokes) || block.strokes.length < 1 ||
           block.strokes.length > LIMITS.maxInkStrokesPerPage - context.rawInkStrokes.length) {
-        throw new Error('The OneNote helper returned an invalid or oversized handwriting block.');
+        throw new Error('The OneNote page exceeds the supported ink stroke limit.');
       }
       context.rawInkStrokes.push(...block.strokes);
-      html += '<p><strong>Handwriting:</strong> editable ink strokes were imported. Page placement and some pen effects are approximated.</p>';
+      html += '<p><strong>Handwriting:</strong> editable handwriting strokes were imported. Page placement and some pen effects are approximated.</p>';
     } else if (block.kind === 'image' || block.kind === 'embeddedFile') {
       const attachment = context.attachmentsById?.get(block.attachmentId);
       const expectedKind = block.kind === 'image' ? 'image' : 'file';
