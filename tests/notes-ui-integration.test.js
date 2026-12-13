@@ -656,6 +656,9 @@ test('Notes loads and inserts safe offline equations with accessible semantics',
   assert.match(app, /child\.setAttribute\('contenteditable', 'false'\)/);
   assert.match(app, /function isSafeNotesEquationChild\(/);
   assert.match(app, /SAFE_NOTES_EQUATION_SPAN_CLASSES/);
+  assert.match(app, /function isSafeNotesEquationChild\(/);
+  assert.match(app, /child\.nodeType === Node\.TEXT_NODE/);
+  assert.match(app, /SAFE_NOTES_EQUATION_SPAN_CLASSES\.has\(className\)/);
   assert.match(equations, /MAX_EQUATION_LENGTH = 500/);
   assert.match(equations, /MAX_EQUATION_NESTING = 8/);
   assert.match(equations, /function isValidEquationSource\(/);
