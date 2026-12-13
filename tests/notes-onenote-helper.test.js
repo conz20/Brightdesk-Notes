@@ -544,3 +544,116 @@ test('rejects unknown operating systems and non-absolute helper base paths', () 
   assert.throws(() => resolveOneNoteHelperPath({ isPackaged: true, resourcesPath: '/resources', platform: 'aix' }), /not supported/i);
   assert.throws(() => resolveOneNoteHelperPath({ isPackaged: false, appPath: 'relative/path', platform: 'linux' }), /absolute OneNote helper base path/i);
 });
+
+
+const validImageAttachment = () => {
+  const id = '12345678-1234-4234-8234-123456789012';
+  return {
+    id,
+    relativePath: '__brightdesk_output/' + id + '.png',
+    kind: 'image',
+    fileName: 'onenote-image-1.png',
+    displayName: 'Diagram.png',
+    extension: 'png',
+    sizeBytes: 8
+  };
+};
+
+test('validates typed OneNote image references and bounded attachment metadata', () => {
+  const response = validResponse();
+  const attachment = validImageAttachment();
+  response.result.attachments = [attachment];
+  response.result.entries[0].pages[0].blocks = [{
+    kind: 'image',
+    attachmentId: attachment.id,
+    altText: 'Diagram'
+  }];
+
+  const validated = validateHelperResponse(response, 'section');
+  assert.equal(validated.result.attachments.length, 1);
+  assert.equal(validated.result.attachments[0].relativePath, attachment.relativePath);
+  assert.equal(validated.result.entries[0].pages[0].blocks[0].attachmentId, attachment.id);
+});
+
+test('rejects OneNote attachment paths that escape the private output directory', () => {
+  for (const relativePath of [
+    '../outside.png',
+    '__brightdesk_output/../../outside.png',
+    '/tmp/escape.png',
+    '__brightdesk_output\\\\escape.png',
+    '__brightdesk_output/12345678-1234-4234-8234-123456789012.jpg'
+  ]) {
+    const response = validResponse();
+    const attachment = { ...validImageAttachment(), relativePath };
+    response.result.attachments = [attachment];
+    response.result.entries[0].pages[0].blocks = [{
+      kind: 'image', attachmentId: attachment.id, altText: ''
+    }];
+    assert.throws(() => validateHelperResponse(response, 'section'), /attachment path|attachment metadata/i);
+  }
+});
+
+test('rejects oversized, unsupported and unreferenced OneNote attachment payloads', () => {
+  const oversized = validResponse();
+  oversized.result.attachments = [{ ...validImageAttachment(), sizeBytes: 10 * 1024 * 1024 + 1 }];
+  oversized.result.entries[0].pages[0].blocks = [{ kind: 'image', attachmentId: validImageAttachment().id, altText: '' }];
+  assert.throws(() => validateHelperResponse(oversized, 'section'), /attachment size/i);
+
+  const unsupported = validResponse();
+  unsupported.result.attachments = [{ ...validImageAttachment(), extension: 'exe', fileName: 'payload.exe', relativePath: '__brightdesk_output/12345678-1234-4234-8234-123456789012.exe' }];
+  unsupported.result.entries[0].pages[0].blocks = [{ kind: 'image', attachmentId: validImageAttachment().id, altText: '' }];
+  assert.throws(() => validateHelperResponse(unsupported, 'section'), /image attachment|extension/i);
+
+  const unreferenced = validResponse();
+  unreferenced.result.attachments = [validImageAttachment()];
+  assert.throws(() => validateHelperResponse(unreferenced, 'section'), /not referenced/i);
+});
+
+test('reads helper-extracted image bytes only from the private output folder', async () => {
+  await withStagedSection(async root => {
+    const outputDirectory = path.join(root, '__brightdesk_output');
+    await fs.mkdir(outputDirectory);
+    const attachment = validImageAttachment();
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    await fs.writeFile(path.join(outputDirectory, attachment.id + '.png'), png);
+    const response = validResponse();
+    response.result.attachments = [attachment];
+    response.result.entries[0].pages[0].blocks = [{
+      kind: 'image', attachmentId: attachment.id, altText: 'Diagram'
+    }];
+    const fake = createFakeSpawn({ response });
+    const result = await runOneNoteHelper({
+      helperPath: path.join(root, 'brightdesk-onenote-helper'),
+      operation: 'inspect-section',
+      stagingRoot: root,
+      inputPath: 'Section.one',
+      spawnProcess: fake.spawnProcess
+    });
+    assert.deepEqual(Buffer.from(result.result.attachments[0].data), png);
+    assert.equal(result.result.attachments[0].sha256, require('node:crypto').createHash('sha256').update(png).digest('hex'));
+    assert.equal('relativePath' in result.result.attachments[0], false);
+  });
+});
+
+test('rejects helper attachments missing from staging and attachments with invalid image signatures', async () => {
+  await withStagedSection(async root => {
+    const attachment = validImageAttachment();
+    const response = validResponse();
+    response.result.attachments = [attachment];
+    response.result.entries[0].pages[0].blocks = [{ kind: 'image', attachmentId: attachment.id, altText: '' }];
+    const missing = createFakeSpawn({ response });
+    await assert.rejects(() => runOneNoteHelper({
+      helperPath: path.join(root, 'helper'), operation: 'inspect-section', stagingRoot: root,
+      inputPath: 'Section.one', spawnProcess: missing.spawnProcess
+    }), /attachment file.*not found|attachment output/i);
+
+    const outputDirectory = path.join(root, '__brightdesk_output');
+    await fs.mkdir(outputDirectory);
+    await fs.writeFile(path.join(outputDirectory, attachment.id + '.png'), Buffer.from('not a PNG'));
+    const invalid = createFakeSpawn({ response });
+    await assert.rejects(() => runOneNoteHelper({
+      helperPath: path.join(root, 'helper'), operation: 'inspect-section', stagingRoot: root,
+      inputPath: 'Section.one', spawnProcess: invalid.spawnProcess
+    }), /image signature/i);
+  });
+});
