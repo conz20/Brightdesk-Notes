@@ -57,7 +57,7 @@ The current feature branch includes focused tests for staging, process-client pr
 
 | Suite | Result |
 | --- | ---: |
-| Typed OneNote result conversion | 10/10 |
+| Typed OneNote result conversion | 11/11 |
 | OneNote runtime cleanup | 6/6 |
 | Helper packaging paths | 3/3 |
 | OneNote UI integration | 1/1 |
