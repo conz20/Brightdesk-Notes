@@ -300,6 +300,7 @@
     "notes.markdownExported": "Current page exported as Markdown.",
     "notes.markdownImportFailed": "Markdown import or export failed:",
     "notes.importOneNote": "Import OneNote notebook",
+    "notes.cancelOneNoteImport": "Cancel OneNote import",
     "notes.oneNoteImportPrompt": "Review this local OneNote import before adding a new notebook.",
     "notes.oneNoteImported": "OneNote notebook imported locally.",
     "notes.oneNoteImportCancelled": "OneNote import cancelled. No notebook was added.",
