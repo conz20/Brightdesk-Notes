@@ -502,11 +502,11 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [x] Add the Rust helper crate and pin `onenote_parser = "=2.1.1"` in its Cargo manifest.
 - [x] Implement the initial Rust request parser, local `.one` / `.onetoc2` parser path, section-group tree, page metadata, rich-text run metadata and simple table conversion in source.
 - [x] Retain the upstream MPL-2.0 licence text and create a dedicated third-party notice for the parser dependency.
-- [x] Add a three-platform Rust CI workflow that generates one shared lockfile, checks formatting, runs helper tests and builds a release binary on Ubuntu, Windows and macOS.
+- [x] Add the shared Cargo lockfile-generation job and Rust format/test/Clippy/release-build matrix to the existing installer workflow so it can run for the open PR.
 - [ ] Commit the generated Cargo.lock and confirm the actual workflow and three platform build results.
 - [ ] Add native desktop resource packaging for the compiled Rust helper.
 - [ ] Complete image/embedded-file attachment streaming, ink/vector conversion and strict main-process validation of the full typed result.
 - [ ] Add the Notes import preview/confirm UI, warning report, cancellation and atomic notebook commit/rollback.
 - [ ] Verify real OneNote fixtures, malformed input, symlink/path traversal attempts, resource limits, and desktop acceptance on all three operating systems.
 
-**Verification boundary:** all 14 OneNote staging tests and all 21 Node-side helper-client tests passed on Linux using Node.js 22.16.0 in focused `node --test` runs. These are not the repository-required Node.js 24.22.2 full `npm test` run. Rust code and a three-platform workflow have been added, but no Cargo.lock has been committed and no Rust CI result has yet been returned; parser behavior, Windows/macOS filesystem handling and native packaging are therefore unverified. There is still no bundled helper binary or customer-facing import UI.
+**Verification boundary:** all 14 OneNote staging tests and all 21 Node-side helper-client tests passed on Linux using Node.js 22.16.0 in focused `node --test` runs. These are not the repository-required Node.js 24.22.2 full `npm test` run. Rust code and the three-platform matrix have been added to the existing installer workflow, but no Cargo.lock has been committed and no Rust CI result has yet been returned; parser behavior, Windows/macOS filesystem handling and native packaging are therefore unverified. There is still no bundled helper binary or customer-facing import UI.
