@@ -105,3 +105,55 @@ test('rejects invalid stroke indexes and non-finite selection offsets', () => {
   assert.throws(() => Canvas.translateStrokes(strokes, [4], 0.1, 0.1), /valid stroke indexes/i);
   assert.throws(() => Canvas.translateStrokes(strokes, [0], Infinity, 0), /finite/i);
 });
+
+
+test('scales a selected stroke group proportionally around its shared centre', () => {
+  const strokes = [
+    { points: [[0.3, 0.4], [0.5, 0.6]] },
+    { points: [[0.5, 0.5], [0.7, 0.6]] },
+    { points: [[0.9, 0.9], [1, 1]] }
+  ];
+  const result = Canvas.scaleStrokes(strokes, [0, 1], 1.5);
+  assert.equal(result.factor, 1.5);
+  assert.deepEqual(result.updates, [
+    { index: 0, points: [[0.25, 0.35], [0.55, 0.65]] },
+    { index: 1, points: [[0.55, 0.5], [0.85, 0.65]] }
+  ]);
+  assert.equal(strokes[2].points[0][0], 0.9);
+});
+
+test('limits group scaling so selected strokes remain inside the page', () => {
+  const strokes = [{ points: [[0.8, 0.3], [1, 0.7]] }];
+  const result = Canvas.scaleStrokes(strokes, [0], 2);
+  assert.equal(result.factor, 1);
+  assert.deepEqual(result.updates[0].points, strokes[0].points);
+});
+
+test('rotates selected strokes about their shared centre', () => {
+  const strokes = [
+    { points: [[0.3, 0.4], [0.5, 0.6]] },
+    { points: [[0.5, 0.5], [0.7, 0.6]] }
+  ];
+  const result = Canvas.rotateStrokes(strokes, [0, 1], 90);
+  assert.deepEqual(result.updates, [
+    { index: 0, points: [[0.5, 0.3], [0.3, 0.5]] },
+    { index: 1, points: [[0.4, 0.5], [0.3, 0.7]] }
+  ]);
+});
+
+test('fits rotated groups back inside the page without cropping points', () => {
+  const strokes = [{ points: [[0.2, 0.1], [0.3, 0.9]] }];
+  const result = Canvas.rotateStrokes(strokes, [0], 90);
+  assert.ok(result.fit < 1);
+  for (const point of result.updates[0].points) {
+    assert.ok(point[0] >= 0 && point[0] <= 1);
+    assert.ok(point[1] >= 0 && point[1] <= 1);
+  }
+});
+
+test('rejects invalid scaling and rotation values', () => {
+  const strokes = [{ points: [[0.2, 0.2], [0.3, 0.3]] }];
+  assert.throws(() => Canvas.scaleStrokes(strokes, [0], 0), /scale/i);
+  assert.throws(() => Canvas.rotateStrokes(strokes, [0], 0), /rotation/i);
+  assert.throws(() => Canvas.rotateStrokes(strokes, [0], 361), /rotation/i);
+});
