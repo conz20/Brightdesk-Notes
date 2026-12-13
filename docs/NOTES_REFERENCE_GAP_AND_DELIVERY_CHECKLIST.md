@@ -426,9 +426,11 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [x] Limit lasso input to 512 normalised points and reject invalid coordinates.
 - [x] Highlight selected strokes and preview the complete group movement before saving.
 - [x] Translate selected strokes as one group, clamp the movement to keep all points inside the page and round coordinates to six decimal places.
+- [x] Scale the selected stroke group proportionally around its shared centre, limiting growth when page edges would otherwise be crossed.
+- [x] Rotate the selected stroke group in 15° increments, applying a uniform fit factor where needed to keep every point inside the page.
 - [x] Save moved points through a new Notes service operation with page edit permission checks, unique valid stroke indexes, unchanged point counts and coordinate validation.
 - [x] Validate updates before applying any changes so an invalid member cannot partially move the selection.
-- [x] Add Lasso select and Clear selection controls, page-specific selection state, keyboard-visible focus, arrow-key movement (Shift for larger nudges), Escape to clear selection, pointer-cancel rollback and translated hints/status in en-AU, fr-FR, de-DE and es-ES.
+- [x] Add Lasso select, Clear selection, Larger, Smaller and 15° rotation controls, page-specific selection state, arrow-key movement (Shift for larger nudges), Escape to clear selection, pointer-cancel rollback and translated labels/status in en-AU, fr-FR, de-DE and es-ES.
 - [x] Add pure geometry, service permission/atomicity and UI integration tests.
 - [ ] Run the Notes canvas, Notes service and UI integration tests, then full `npm test`, on the exact PR head.
 - [ ] Verify lasso selection and moving with mouse, touch and stylus on Windows, macOS and Linux; test 500 strokes, dense point clouds, page changes, pointer cancellation and high-DPI displays.
