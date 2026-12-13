@@ -112,19 +112,23 @@ function hasExpectedImageSignature(bytes, extension) {
 }
 
 function safeImportedAttachmentName(displayName, extension, id) {
-  const original = boundedText(String(displayName || ''), 1_024, 'attachment display name')
-    .split(/[\\\\/]/).pop()
-    .replace(/[<>:"|?*]/g, '_')
-    .replace(/[\\u0000-\\u001f\\u007f]/g, '')
-    .trim()
-    .replace(/[ .]+$/g, '');
+  const sourceName = boundedText(displayName || '', 1_024, 'attachment display name');
+  const separator = Math.max(sourceName.lastIndexOf('/'), sourceName.lastIndexOf('\\'));
+  const leaf = sourceName.slice(separator + 1);
+  const cleaned = Array.from(leaf, character => {
+    const code = character.charCodeAt(0);
+    if (code < 32 || code === 127) return '';
+    return /[<>:"|?*]/.test(character) ? '_' : character;
+  }).join('').trim().replace(/[ .]+$/g, '');
+
   const safeExtension = String(extension || '').toLowerCase();
   if (!/^[a-z0-9]{1,10}$/.test(safeExtension)) throw new Error('The OneNote attachment extension is invalid.');
   const suffix = '.' + safeExtension;
-  const withoutSuffix = original.toLowerCase().endsWith(suffix)
-    ? original.slice(0, -suffix.length)
-    : original.replace(/\\.[^.]*$/, '');
-  const stem = withoutSuffix.slice(0, 180).trim().replace(/[ .]+$/g, '') || ('OneNote attachment ' + id.slice(0, 8));
+  const withoutSuffix = cleaned.toLowerCase().endsWith(suffix)
+    ? cleaned.slice(0, cleaned.length - suffix.length)
+    : cleaned;
+  const stem = withoutSuffix.slice(0, 180).trim().replace(/[ .]+$/g, '') ||
+    ('OneNote attachment ' + id.slice(0, 8));
   return stem + suffix;
 }
 
@@ -138,7 +142,7 @@ function validateImportAttachments(sourceAttachments) {
     if (!isRecord(attachment) ||
         typeof attachment.id !== 'string' ||
         !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(attachment.id) ||
-        seen.has(attachment.id) ||
+
         !['image', 'file'].includes(attachment.kind) ||
         typeof attachment.extension !== 'string' ||
         !/^[a-z0-9]{1,10}$/.test(attachment.extension) ||
@@ -152,6 +156,7 @@ function validateImportAttachments(sourceAttachments) {
     if (attachment.kind === 'image' && !['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(attachment.extension)) {
       throw new Error('The OneNote import contains an unsupported image attachment extension.');
     }
+    if (seen.has(attachment.id)) throw new Error('The OneNote import contains a duplicate attachment ID.');
     const bytes = attachmentBytes(attachment.data, attachment.sizeBytes);
     if (attachment.kind === 'image' && !hasExpectedImageSignature(bytes, attachment.extension)) {
       throw new Error('The OneNote image attachment does not match its supported image signature.');
