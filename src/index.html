@@ -49,6 +49,7 @@
           <div class="notes-group-heading"><span>NOTEBOOKS</span><button id="notes-add-notebook" type="button" aria-label="Create notebook">＋</button></div>
           <div id="notes-notebook-list" class="notes-navigation-list"></div>
           <button id="notes-import-joplin" class="secondary notes-import-joplin" type="button">Import Joplin notebook</button>
+          <button id="notes-import-onenote" class="secondary notes-import-joplin" type="button" data-i18n="notes.importOneNote">Import OneNote notebook</button>
           <button id="notes-import-markdown" class="secondary notes-import-joplin" type="button" data-i18n="notes.importMarkdown">Import Markdown page</button>
           <input id="notes-markdown-file" type="file" accept=".md,text/markdown" hidden>
           <button id="notes-cancel-joplin-import" class="secondary notes-import-joplin" type="button" aria-label="Cancel Joplin notebook import" hidden disabled>Cancel import</button>
@@ -285,6 +286,7 @@
   <script src="i18n.js"></script>
   <script src="vendor/brightdesk-common-libs/json-storage.js"></script>
   <script src="notes-service.js"></script>
+  <script src="notes-onenote-import.js"></script>
   <script src="notes-joplin-import.js"></script>
   <script src="notes-page-templates.js"></script>
   <script src="notes-page-source.js"></script>
