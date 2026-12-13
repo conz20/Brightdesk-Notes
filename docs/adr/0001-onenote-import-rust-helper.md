@@ -57,7 +57,7 @@ For a notebook, `operation` is `inspect-notebook` and `inputPath` is the staged 
 
 The helper resolves the relative path beneath its working directory and rejects absolute paths, empty components, `.`, `..`, drive prefixes, alternate separators and paths that escape the staging root. No output path, executable name, shell argument, environment variable or arbitrary parser feature is accepted from the request.
 
-The response envelope contains `protocolVersion`, `status` and either a typed `section`/`notebook` result or a bounded error object. Warnings from the parser's `Report` values must be preserved with notebook, section and page context wherever the API exposes it. The renderer must not receive parser-produced HTML or trust parser-provided file names as paths.
+The response envelope contains `protocolVersion`, `status` and either a typed `section`/`notebook` result or a bounded error object. The request and target result shapes are specified in [OneNote helper protocol v1](../ONENOTE_HELPER_PROTOCOL_V1.md). The Node-side client validates the operation-matched result kind, title and warning envelope; deeper typed data validation is a separate main-process gate. Warnings from the parser's `Report` values must be preserved with notebook, section and page context wherever the API exposes it. The renderer must not receive parser-produced HTML or trust parser-provided file names as paths.
 
 Attachments will be written to a main-process-created output subdirectory using generated identifiers, never upstream filenames. The helper response will carry validated metadata and identifiers only. The main process will verify each output file's containment, size, type signature and SHA-256 before moving its bytes into the existing trusted Notes attachment store.
 
@@ -93,11 +93,12 @@ Before the parser is added:
 1. [x] Review the published parser API, 2.1.1 changelog, path checks, typed model and MPL-2.0 licence.
 2. [x] Choose the isolated Rust helper process boundary.
 3. [x] Add bounded local staging for `.one` and `.onetoc2` inputs, with regression tests.
-4. [x] Add the Node-side helper client: fixed platform path resolution, path-component symlink checks, no-shell launch, operation-matched JSON response checks, bounded title/warning metadata, output limits, timeout and cancellation. Add focused protocol tests.
-5. [ ] Add the Rust helper crate, exact parser dependency and Cargo lockfile; implement the matching version 1 protocol in Rust.
-6. [ ] Add cross-platform helper compilation and desktop resource packaging.
-7. [ ] Map the parser's typed page content into Brightdesk Notes pages and attachments.
-8. [ ] Add preview/confirm, warnings, staged import commit/rollback and cancellation.
-9. [ ] Validate real licensed OneNote fixtures, malformed inputs, resource limits and import fidelity on Windows, macOS and Linux.
+4. [x] Document the version 1 request, result, attachment and warning schema in `docs/ONENOTE_HELPER_PROTOCOL_V1.md`.
+5. [x] Add the Node-side helper client: fixed platform path resolution, path-component symlink checks, no-shell launch, operation-matched JSON response checks, bounded title/warning metadata, output limits, timeout and cancellation. Add focused protocol tests.
+6. [ ] Add the Rust helper crate, exact parser dependency and Cargo lockfile; implement the matching version 1 protocol in Rust.
+7. [ ] Add cross-platform helper compilation and desktop resource packaging.
+8. [ ] Map the parser's typed page content into Brightdesk Notes pages and attachments.
+9. [ ] Add preview/confirm, warnings, staged import commit/rollback and cancellation.
+10. [ ] Validate real licensed OneNote fixtures, malformed inputs, resource limits and import fidelity on Windows, macOS and Linux.
 
 **Current state:** this ADR selects the architecture; it does not claim that OneNote parsing or customer import is available yet. The staging module and Node-side process client are preparatory infrastructure. The staging (14) and helper-client (20) focused test files pass in local Linux Node.js 22.16.0 runs, but the project-required Node.js 24.22.2 suite and Windows/macOS runs remain outstanding. The parser dependency and Rust binary have not been added, no OneNote parser is running in Brightdesk, and no import UI is enabled.
