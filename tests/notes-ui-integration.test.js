@@ -949,6 +949,7 @@ test('Notes inserts, saves, previews and edits validated offline diagrams and ch
   assert.match(sanitizer, /isNotesDiagramSource/);
   assert.match(sanitizer, /'sequence'/);
   assert.match(sanitizer, /'mindmap'/);
+  assert.match(sanitizer, /'mindmap'/);
   assert.match(sanitizer, /parseDiagramSource\(child\.textContent/);
   assert.match(sanitizer, /data-diagram-type/);
 
