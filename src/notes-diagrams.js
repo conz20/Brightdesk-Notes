@@ -397,7 +397,7 @@
 
     const chartHeader = lines[0].trim().match(/^(bar|line|pie)(?:\s*:\s*(.{1,80}))?$/i);
     if (chartHeader) return parseChart(lines, chartHeader);
-    throw new Error('Unsupported diagram type. Start with flowchart LR, flowchart TD, sequenceDiagram, bar:, line: or pie:.');
+    throw new Error('Unsupported diagram type. Start with flowchart LR, flowchart TD, sequenceDiagram, mindmap, classDiagram, erDiagram, bar:, line: or pie:.');
   }
 
   function svgElement(documentRef, name, attributes = {}, parent = null, text = undefined) {
@@ -576,7 +576,8 @@
     const top = 190;
     const width = Math.max(420, 240 + (model.entities.length - 1) * columnGap);
     const maxBoxHeight = Math.max(...model.entities.map(entity => 56 + entity.attributes.length * 22));
-    const height = top + maxBoxHeight / 2 + 70 + model.relationships.length * 22;
+    const routeStartY = top + maxBoxHeight / 2 + 34;
+    const height = routeStartY + model.relationships.length * 22 + 36;
     const positions = new Map();
 
     model.entities.forEach((entity, index) => {
@@ -592,9 +593,9 @@
     model.relationships.forEach((relation, index) => {
       const from = positions.get(relation.from);
       const to = positions.get(relation.to);
-      const routeY = 55 + index * 22;
-      const startY = from.y - from.boxHeight / 2;
-      const endY = to.y - to.boxHeight / 2;
+      const routeY = routeStartY + index * 22;
+      const startY = from.y + from.boxHeight / 2;
+      const endY = to.y + to.boxHeight / 2;
       svgElement(documentRef, 'path', {
         d: 'M ' + from.x + ' ' + startY + ' L ' + from.x + ' ' + routeY +
           ' L ' + to.x + ' ' + routeY + ' L ' + to.x + ' ' + endY,
