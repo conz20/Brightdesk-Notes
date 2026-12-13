@@ -486,3 +486,19 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify native open/save dialogs and the import/export workflow on Windows, macOS and Linux.
 
 **Verification boundary:** all 13 committed Markdown converter test bodies passed in an isolated JavaScript harness. The two targeted Markdown UI integration tests (page import/export and Brightdesk diagram-fence restoration) passed in an isolated source harness; the changed renderer, converter and UI test file parsed successfully. This is not the repository's `node --test`/full `npm test` run or native desktop acceptance.
+
+
+## 46. OneNote local-file staging boundary (14 December 2026)
+
+- [x] Review the published `onenote_parser` 2.1.1 source, changelog, file support, parser reports, path checks, `.onepkg` implementation and MPL-2.0 licence.
+- [x] Decide on an isolated Rust helper process instead of a Node-API/native addon; record the protocol, packaging, licence and security gates in `docs/adr/0001-onenote-import-rust-helper.md`.
+- [x] Add a local staging module for a selected `.one` file or `.onetoc2` notebook folder; copy only regular `.one`/`.onetoc2` files, preserving nested group paths.
+- [x] Reject symlinks, special files, non-portable components, case-insensitive path collisions and files that change while being copied.
+- [x] Enforce initial staging limits: 128 MiB per file, 256 MiB total, 10,000 OneNote files, 20,000 directory entries and 32 directory levels.
+- [x] Add regression tests for staging, nested folders, symlinks, size/count/depth limits, case collisions, non-portable names, empty notebooks and cleanup.
+- [ ] Add the pinned parser crate, Cargo lockfile and reproducible Rust toolchain build on Windows, macOS and Linux.
+- [ ] Add the versioned JSON helper protocol and native desktop resource packaging.
+- [ ] Implement typed `.one` and `.onetoc2` conversion, attachment streaming, preview/confirm, warning reports, cancellation and atomic commit/rollback.
+- [ ] Verify real OneNote fixtures, malformed input, symlink/path traversal attempts, resource limits, and desktop acceptance on all three operating systems.
+
+**Verification boundary:** all 14 OneNote staging test bodies passed on Linux using Node.js 22.16.0. This is not the repository-required Node.js 24.22.2 `npm test` run, and it does not verify the Windows/macOS filesystem paths. No OneNote parser is yet linked or invoked; the customer import flow is not available.
