@@ -201,3 +201,51 @@ test('renders sequence participants and message arrows as safe SVG elements', ()
   assert.ok(found.some(node => node.tagName === 'line' && node.attributes['stroke-dasharray'] === '5 5'));
   assert.equal(found.some(node => node.tagName === 'script'), false);
 });
+
+
+test('provides meaningful accessible descriptions for flowcharts, sequence diagrams and charts', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const description = source => {
+    const svg = createDiagramSvg(documentRef, source);
+    const found = [];
+    const visit = node => { found.push(node); node.children.forEach(visit); };
+    visit(svg);
+    assert.ok(svg.getAttribute('aria-labelledby'));
+    return found.find(node => node.tagName === 'desc')?.textContent || '';
+  };
+
+  assert.match(description('flowchart TD\nA[Capture] --> B[Organise]'), /Capture.*Organise/s);
+  assert.match(description('sequenceDiagram\nAlice->>API: Request data'), /Alice.*API.*Request data/s);
+  assert.match(description('bar: Sales\nJan: 12\nFeb: 18'), /Jan: 12.*Feb: 18/s);
+  assert.match(description('line: Trend\nJan: 2\nFeb: 4'), /Jan: 2.*Feb: 4/s);
+  assert.match(description('pie: Budget\nRent: 60\nFood: 40'), /Rent: 60.*Food: 40/s);
+});
+
+test('wraps long labels without silently dropping whole leading words', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const svg = createDiagramSvg(documentRef, 'flowchart LR\nA[VeryLongUnbrokenLabelThatNeedsWrapping] --> B[Done]');
+  const found = [];
+  const visit = node => { found.push(node); node.children.forEach(visit); };
+  visit(svg);
+  const renderedLabel = found.find(node => node.tagName === 'text')?.textContent || '';
+  assert.ok(renderedLabel.startsWith('VeryLongUnbrokenLabel'));
+  assert.ok(renderedLabel.includes('…'));
+});
