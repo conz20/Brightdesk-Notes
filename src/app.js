@@ -1435,7 +1435,7 @@ async function importNotesOneNote() {
     }
     for (const section of stagedNotebook.sections) {
       for (const page of section.pages) {
-        page.content = safeHtml(page.content || '');
+        page.content = safeHtml(page.content);
         page.format = 'html';
       }
     }
