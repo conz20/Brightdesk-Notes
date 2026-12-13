@@ -17,6 +17,7 @@ let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
 let autoUpdater;
+const activeOneNoteImports = new Map();
 const updatePublishingConfigured = Array.isArray(packageConfig.build?.publish) && packageConfig.build.publish.some(item => item?.provider === 'github' && item?.owner && item.owner !== 'YOUR_GITHUB_ACCOUNT');
 let updateCheckInProgress = false;
 let lastUpdateCheckAt = 0;
@@ -356,25 +357,46 @@ ipcMain.handle('notes:onenote:inspect', async event => {
   if (standaloneAppId && standaloneAppId !== 'notes') {
     throw new Error('OneNote import is only available in Brightdesk Notes.');
   }
+  const senderId = event.sender.id;
+  if (activeOneNoteImports.has(senderId)) throw new Error('A OneNote import is already running in this Notes window.');
+
   const selection = await dialog.showOpenDialog(mainWindow, {
     properties: ['openFile'],
     filters: [{ name: 'Microsoft OneNote', extensions: ['one', 'onetoc2'] }]
   });
   if (selection.canceled || !selection.filePaths[0]) return { canceled: true };
 
-  const selectedPath = selection.filePaths[0];
-  const helperPath = resolveOneNoteHelperPath({
-    isPackaged: app.isPackaged,
-    resourcesPath: process.resourcesPath,
-    appPath: app.getAppPath(),
-    platform: process.platform
-  });
-  const inspected = await inspectOneNoteFile({
-    selectedPath,
-    stagingParent: path.join(app.getPath('temp'), 'brightdesk-onenote-staging'),
-    helperPath
-  });
-  return { canceled: false, fileName: path.basename(selectedPath), ...inspected };
+  const controller = new AbortController();
+  activeOneNoteImports.set(senderId, controller);
+  const onSenderDestroyed = () => controller.abort();
+  event.sender.once('destroyed', onSenderDestroyed);
+  try {
+    const selectedPath = selection.filePaths[0];
+    const helperPath = resolveOneNoteHelperPath({
+      isPackaged: app.isPackaged,
+      resourcesPath: process.resourcesPath,
+      appPath: app.getAppPath(),
+      platform: process.platform
+    });
+    const inspected = await inspectOneNoteFile({
+      selectedPath,
+      stagingParent: path.join(app.getPath('temp'), 'brightdesk-onenote-staging'),
+      helperPath,
+      signal: controller.signal
+    });
+    return { canceled: false, fileName: path.basename(selectedPath), ...inspected };
+  } finally {
+    event.sender.removeListener('destroyed', onSenderDestroyed);
+    if (activeOneNoteImports.get(senderId) === controller) activeOneNoteImports.delete(senderId);
+  }
+});
+
+ipcMain.handle('notes:onenote:cancel', event => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  const controller = activeOneNoteImports.get(event.sender.id);
+  if (!controller) return { cancelled: false };
+  controller.abort();
+  return { cancelled: true };
 });
 
 ipcMain.handle('notes:reminders:sync', async (event, reminders) => {
