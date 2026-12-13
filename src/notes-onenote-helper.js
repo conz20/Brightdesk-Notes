@@ -124,6 +124,9 @@ const HELPER_RESULT_LIMITS = Object.freeze({
   maxTableCells: 100_000,
   maxTextCodeUnitsPerValue: 2_000_000,
   maxTotalTextCodeUnits: 8_000_000,
+  maxInkStrokesPerPage: 500,
+  maxInkPointsPerStroke: 5_000,
+  maxTotalInkPointsPerPage: 100_000,
   maxWarnings: 10_000
 });
 
@@ -289,7 +292,7 @@ function validateOneNoteResult(result, expectedKind) {
     });
   };
 
-  const validateBlock = block => {
+  const validateBlock = (block, inkBudget) => {
     counters.blocks += 1;
     if (counters.blocks > HELPER_RESULT_LIMITS.maxBlocks || !helperRecord(block)) {
       throw new Error('The OneNote helper returned an invalid or oversized block collection.');
@@ -322,6 +325,35 @@ function validateOneNoteResult(result, expectedKind) {
         return row.map(cell => addTextBudget(cell, 'table cell'));
       });
       return { kind: 'table', rows };
+    }
+    if (block.kind === 'ink') {
+      if (!Array.isArray(block.strokes) || block.strokes.length < 1 ||
+          block.strokes.length > HELPER_RESULT_LIMITS.maxInkStrokesPerPage - inkBudget.strokes) {
+        throw new Error('The OneNote helper returned an invalid or oversized ink stroke collection.');
+      }
+      const strokes = block.strokes.map(stroke => {
+        if (!helperRecord(stroke) ||
+            typeof stroke.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(stroke.color) ||
+            !Number.isFinite(stroke.width) || stroke.width < 1 || stroke.width > 20 ||
+            !Array.isArray(stroke.points) || stroke.points.length < 2 ||
+            stroke.points.length > HELPER_RESULT_LIMITS.maxInkPointsPerStroke) {
+          throw new Error('The OneNote helper returned invalid ink stroke metadata.');
+        }
+        if (inkBudget.points + stroke.points.length > HELPER_RESULT_LIMITS.maxTotalInkPointsPerPage) {
+          throw new Error('The OneNote helper returned too many ink points on a page.');
+        }
+        const points = stroke.points.map(point => {
+          if (!Array.isArray(point) || point.length !== 2 ||
+              !point.every(value => Number.isFinite(value) && Math.abs(value) <= 1_000_000_000)) {
+            throw new Error('The OneNote helper returned invalid ink coordinates.');
+          }
+          return [point[0], point[1]];
+        });
+        inkBudget.strokes += 1;
+        inkBudget.points += points.length;
+        return { color: stroke.color.toLowerCase(), width: stroke.width, points };
+      });
+      return { kind: 'ink', strokes };
     }
     if (block.kind === 'image') {
       const attachment = attachmentsById.get(block.attachmentId);
@@ -367,6 +399,7 @@ function validateOneNoteResult(result, expectedKind) {
       throw new Error('The OneNote helper returned an invalid page block collection.');
     }
     const author = page.author === null ? null : helperString(page.author, 'page author', 256, true);
+    const inkBudget = { strokes: 0, points: 0 };
     return {
       id,
       title,
@@ -374,7 +407,7 @@ function validateOneNoteResult(result, expectedKind) {
       createdAt: helperNullableTime(page.createdAt, 'page-created'),
       updatedAt: helperNullableTime(page.updatedAt, 'page-updated'),
       author,
-      blocks: page.blocks.map(validateBlock)
+      blocks: page.blocks.map(block => validateBlock(block, inkBudget))
     };
   };
 
