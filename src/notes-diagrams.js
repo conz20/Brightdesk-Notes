@@ -1,0 +1,431 @@
+'use strict';
+
+(function initialiseNotesDiagrams(root) {
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const MAX_DIAGRAM_SOURCE_CHARS = 4000;
+  const MAX_FLOWCHART_NODES = 20;
+  const MAX_FLOWCHART_EDGES = 40;
+  const MAX_CHART_POINTS = 12;
+  const MAX_CHART_VALUE = 1_000_000_000;
+  const MAX_DIAGRAM_LINE_LENGTH = 120;
+  const PALETTE = Object.freeze([
+    '#287fa5', '#5d6fcf', '#3c9474', '#b47a35', '#a45e8c',
+    '#667085', '#d16a55', '#4c8c9b', '#8b6bc7', '#6a9c58',
+    '#c18a47', '#5476a8'
+  ]);
+  let nextSvgId = 1;
+
+  function requiredSource(source) {
+    if (typeof source !== 'string' || !source.trim()) {
+      throw new Error('Diagram source is required.');
+    }
+    if (source.length > MAX_DIAGRAM_SOURCE_CHARS) {
+      throw new Error(`Diagram source is too long. Use ${MAX_DIAGRAM_SOURCE_CHARS} characters or fewer.`);
+    }
+    if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(source)) {
+      throw new Error('Diagram source contains unsupported control characters.');
+    }
+    return source.replace(/\r\n?/g, '\n').trim();
+  }
+
+  function parseNodeToken(token) {
+    const match = String(token || '').trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11})(?:\[([^\[\]\r\n]{1,80})\])?$/);
+    if (!match) throw new Error('Flowchart node syntax is invalid. Use ID or ID[Label].');
+    const id = match[1];
+    const explicitLabel = match[2] !== undefined;
+    const label = explicitLabel ? match[2].trim() : id;
+    if (!label || label.length > 80) throw new Error('Flowchart node labels must contain 1 to 80 characters.');
+    return { id, label, explicitLabel };
+  }
+
+  function assertAcyclic(nodes, edges) {
+    const outgoing = new Map(nodes.map(node => [node.id, []]));
+    edges.forEach(edge => outgoing.get(edge.from).push(edge.to));
+    const visiting = new Set();
+    const visited = new Set();
+
+    function visit(id) {
+      if (visiting.has(id)) throw new Error('Flowcharts cannot contain cycles in this version.');
+      if (visited.has(id)) return;
+      visiting.add(id);
+      (outgoing.get(id) || []).forEach(visit);
+      visiting.delete(id);
+      visited.add(id);
+    }
+
+    nodes.forEach(node => visit(node.id));
+  }
+
+  function parseFlowchart(lines, header) {
+    const direction = header[1].toUpperCase();
+    const nodes = new Map();
+    const explicitLabels = new Set();
+    const edges = [];
+    const edgeKeys = new Set();
+
+    function registerNode(token) {
+      const parsed = parseNodeToken(token);
+      const existing = nodes.get(parsed.id);
+      if (!existing) {
+        nodes.set(parsed.id, { id: parsed.id, label: parsed.label });
+        if (parsed.explicitLabel) explicitLabels.add(parsed.id);
+      } else if (parsed.explicitLabel) {
+        if (explicitLabels.has(parsed.id) && existing.label !== parsed.label) {
+          throw new Error(`Flowchart node "${parsed.id}" has a conflicting label.`);
+        }
+        existing.label = parsed.label;
+        explicitLabels.add(parsed.id);
+      }
+      if (nodes.size > MAX_FLOWCHART_NODES) {
+        throw new Error(`Flowcharts are limited to ${MAX_FLOWCHART_NODES} nodes.`);
+      }
+      return parsed.id;
+    }
+
+    lines.slice(1).forEach((line, index) => {
+      const value = line.trim();
+      if (!value || value.startsWith('%%')) return;
+      if (value.length > MAX_DIAGRAM_LINE_LENGTH) {
+        throw new Error(`Flowchart line ${index + 2} is too long.`);
+      }
+      const arrows = value.split('-->');
+      if (arrows.length === 1) {
+        registerNode(value);
+        return;
+      }
+      if (arrows.length !== 2) throw new Error('Each flowchart line must contain one simple --> connection.');
+      const from = registerNode(arrows[0]);
+      const to = registerNode(arrows[1]);
+      const key = `${from}\u0000${to}`;
+      if (!edgeKeys.has(key)) {
+        edges.push({ from, to });
+        edgeKeys.add(key);
+      }
+      if (edges.length > MAX_FLOWCHART_EDGES) {
+        throw new Error(`Flowcharts are limited to ${MAX_FLOWCHART_EDGES} connections.`);
+      }
+    });
+
+    if (nodes.size < 2 || edges.length < 1) {
+      throw new Error('A flowchart needs at least two nodes and one connection.');
+    }
+    assertAcyclic([...nodes.values()], edges);
+    return { type: 'flowchart', direction, nodes: [...nodes.values()], edges };
+  }
+
+  function parseChart(lines, header) {
+    const type = header[1].toLowerCase();
+    const title = (header[2] || '').trim();
+    if (title.length > 80 || /[\u0000-\u001f\u007f]/.test(title)) {
+      throw new Error('Chart titles must be 80 characters or fewer and contain no control characters.');
+    }
+
+    const data = [];
+    const labels = new Set();
+    lines.slice(1).forEach((line, index) => {
+      const value = line.trim();
+      if (!value || value.startsWith('#')) return;
+      if (value.length > MAX_DIAGRAM_LINE_LENGTH) {
+        throw new Error(`Chart data line ${index + 2} is too long.`);
+      }
+      let match = value.match(/^"([^"\r\n]{1,50})"\s*:\s*(\d+(?:\.\d{1,3})?)$/);
+      if (!match) match = value.match(/^([^:"\r\n]{1,50})\s*:\s*(\d+(?:\.\d{1,3})?)$/);
+      if (!match) throw new Error('Chart rows must use Label: number or "Label": number.');
+      const label = match[1].trim();
+      const labelKey = label.toLocaleLowerCase();
+      const numberText = match[2];
+      const number = Number(numberText);
+      if (!label || label.length > 50) throw new Error('Chart labels must contain 1 to 50 characters.');
+      if (labels.has(labelKey)) throw new Error(`Chart label "${label}" is duplicated.`);
+      if (!Number.isFinite(number) || number > MAX_CHART_VALUE) {
+        throw new Error(`Chart values must be between zero and ${MAX_CHART_VALUE}.`);
+      }
+      if (type === 'pie' && number <= 0) {
+        throw new Error('Pie chart values must be greater than zero.');
+      }
+      labels.add(labelKey);
+      data.push({ label, value: number });
+      if (data.length > MAX_CHART_POINTS) {
+        throw new Error(`Charts are limited to ${MAX_CHART_POINTS} data points.`);
+      }
+    });
+
+    if (data.length < 2) throw new Error('Charts need at least two data points.');
+    if (type === 'pie' && data.reduce((sum, point) => sum + point.value, 0) <= 0) {
+      throw new Error('Pie chart values must add up to more than zero.');
+    }
+    return { type, title, data };
+  }
+
+  function parseDiagramSource(source) {
+    const normalised = requiredSource(source);
+    const lines = normalised.split('\n');
+    const header = lines[0].trim().match(/^(?:flowchart|graph)\s+(LR|TD)$/i);
+    if (header) return parseFlowchart(lines, header);
+
+    const chartHeader = lines[0].trim().match(/^(bar|line|pie)(?:\s*:\s*(.{1,80}))?$/i);
+    if (chartHeader) return parseChart(lines, chartHeader);
+    throw new Error('Unsupported diagram type. Start with flowchart LR, flowchart TD, bar:, line: or pie:.');
+  }
+
+  function svgElement(documentRef, name, attributes = {}, parent = null, text = undefined) {
+    const node = documentRef.createElementNS(SVG_NS, name);
+    Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, String(value)));
+    if (text !== undefined) node.textContent = String(text);
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  function addSvgTitle(svg, title, description, documentRef) {
+    const id = `brightdesk-notes-diagram-${nextSvgId++}`;
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-labelledby', `${id}-title ${id}-description`);
+    svgElement(documentRef, 'title', { id: `${id}-title` }, svg, title || 'Brightdesk Notes diagram');
+    svgElement(documentRef, 'desc', { id: `${id}-description` }, svg, description);
+  }
+
+  function wrapLabel(value, width = 18) {
+    const words = String(value).split(/\s+/);
+    const lines = [];
+    let current = '';
+    words.forEach(word => {
+      if (!current) current = word;
+      else if ((current + ' ' + word).length <= width) current += ' ' + word;
+      else { lines.push(current); current = word; }
+    });
+    if (current) lines.push(current);
+    return lines.length > 3 ? [...lines.slice(0, 2), lines.slice(2).join(' ').slice(0, width - 1) + '…'] : lines;
+  }
+
+  function renderFlowchart(documentRef, svg, model) {
+    const horizontal = model.direction === 'LR';
+    const spacing = 205;
+    const width = horizontal ? 175 + (model.nodes.length - 1) * spacing : 330;
+    const height = horizontal ? 180 : 105 + (model.nodes.length - 1) * spacing;
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.setAttribute('width', String(width));
+    svg.setAttribute('height', String(height));
+
+    const defs = svgElement(documentRef, 'defs', {}, svg);
+    const marker = svgElement(documentRef, 'marker', {
+      id: `notes-arrow-${nextSvgId++}`, markerWidth: 9, markerHeight: 7,
+      refX: 8, refY: 3.5, orient: 'auto', markerUnits: 'strokeWidth'
+    }, defs);
+    const markerId = marker.getAttribute('id');
+    svgElement(documentRef, 'path', { d: 'M0,0 L9,3.5 L0,7 z', fill: '#667085' }, marker);
+
+    const positions = new Map();
+    model.nodes.forEach((node, index) => {
+      positions.set(node.id, horizontal
+        ? { x: 88 + index * spacing, y: 86 }
+        : { x: 165, y: 58 + index * spacing });
+    });
+
+    model.edges.forEach(edge => {
+      const from = positions.get(edge.from), to = positions.get(edge.to);
+      const start = horizontal
+        ? { x: from.x + (to.x >= from.x ? 64 : -64), y: from.y }
+        : { x: from.x, y: from.y + (to.y >= from.y ? 26 : -26) };
+      const end = horizontal
+        ? { x: to.x - (to.x >= from.x ? 64 : -64), y: to.y }
+        : { x: to.x, y: to.y - (to.y >= from.y ? 26 : -26) };
+      svgElement(documentRef, 'path', {
+        d: `M ${start.x} ${start.y} L ${end.x} ${end.y}`,
+        fill: 'none', stroke: '#667085', 'stroke-width': 2, 'marker-end': `url(#${markerId})`
+      }, svg);
+    });
+
+    model.nodes.forEach((node, index) => {
+      const point = positions.get(node.id);
+      svgElement(documentRef, 'rect', {
+        x: point.x - 64, y: point.y - 27, width: 128, height: 54, rx: 9,
+        fill: '#f4f8fb', stroke: PALETTE[index % PALETTE.length], 'stroke-width': 2
+      }, svg);
+      const lines = wrapLabel(node.label, 17);
+      const text = svgElement(documentRef, 'text', {
+        x: point.x, y: point.y - ((lines.length - 1) * 7), 'text-anchor': 'middle',
+        fill: '#26364d', 'font-size': 12, 'font-family': 'system-ui, sans-serif'
+      }, svg);
+      lines.forEach((line, lineIndex) => {
+        svgElement(documentRef, 'tspan', {
+          x: point.x, dy: lineIndex === 0 ? 0 : 15
+        }, text, line);
+      });
+    });
+    addSvgTitle(svg, 'Flowchart', `${model.nodes.length} nodes and ${model.edges.length} connections, arranged ${horizontal ? 'left to right' : 'top to bottom'}.`, documentRef);
+  }
+
+  function renderCartesianChart(documentRef, svg, model) {
+    const width = 720, height = 380;
+    const left = 62, top = 62, plotWidth = 610, plotHeight = 235;
+    const bottom = top + plotHeight;
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.setAttribute('width', String(width));
+    svg.setAttribute('height', String(height));
+
+    if (model.title) {
+      svgElement(documentRef, 'text', {
+        x: width / 2, y: 30, 'text-anchor': 'middle',
+        fill: '#26364d', 'font-size': 17, 'font-weight': 650,
+        'font-family': 'system-ui, sans-serif'
+      }, svg, model.title);
+    }
+    const maximum = Math.max(1, ...model.data.map(point => point.value));
+    for (let tick = 0; tick <= 4; tick++) {
+      const y = top + (plotHeight * tick / 4);
+      svgElement(documentRef, 'line', {
+        x1: left, y1: y, x2: left + plotWidth, y2: y,
+        stroke: tick === 4 ? '#8492a3' : '#e6ebf0', 'stroke-width': 1
+      }, svg);
+      const value = maximum * (4 - tick) / 4;
+      svgElement(documentRef, 'text', {
+        x: left - 9, y: y + 4, 'text-anchor': 'end',
+        fill: '#667085', 'font-size': 10, 'font-family': 'system-ui, sans-serif'
+      }, svg, Number(value.toFixed(2)).toString());
+    }
+
+    const step = plotWidth / model.data.length;
+    const points = model.data.map((point, index) => ({
+      x: left + step * (index + 0.5),
+      y: bottom - (point.value / maximum) * plotHeight,
+      ...point
+    }));
+
+    if (model.type === 'bar') {
+      const barWidth = Math.min(54, step * 0.58);
+      points.forEach((point, index) => {
+        svgElement(documentRef, 'rect', {
+          x: point.x - barWidth / 2, y: point.y,
+          width: barWidth, height: Math.max(1, bottom - point.y),
+          rx: 4, fill: PALETTE[index % PALETTE.length]
+        }, svg);
+        svgElement(documentRef, 'text', {
+          x: point.x, y: Math.max(top + 12, point.y - 8), 'text-anchor': 'middle',
+          fill: '#405368', 'font-size': 10, 'font-family': 'system-ui, sans-serif'
+        }, svg, String(point.value));
+      });
+    } else {
+      svgElement(documentRef, 'polyline', {
+        points: points.map(point => `${point.x},${point.y}`).join(' '),
+        fill: 'none', stroke: '#287fa5', 'stroke-width': 3,
+        'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+      }, svg);
+      points.forEach(point => {
+        svgElement(documentRef, 'circle', {
+          cx: point.x, cy: point.y, r: 5, fill: '#fff', stroke: '#287fa5', 'stroke-width': 3
+        }, svg);
+        svgElement(documentRef, 'text', {
+          x: point.x, y: Math.max(top + 12, point.y - 10), 'text-anchor': 'middle',
+          fill: '#405368', 'font-size': 10, 'font-family': 'system-ui, sans-serif'
+        }, svg, String(point.value));
+      });
+    }
+
+    points.forEach(point => {
+      svgElement(documentRef, 'text', {
+        x: point.x, y: bottom + 22, 'text-anchor': 'middle',
+        fill: '#536579', 'font-size': 11, 'font-family': 'system-ui, sans-serif'
+      }, svg, point.label.length > 15 ? point.label.slice(0, 14) + '…' : point.label);
+    });
+    addSvgTitle(svg, model.title || (model.type === 'bar' ? 'Bar chart' : 'Line chart'),
+      `${model.type === 'bar' ? 'Bar' : 'Line'} chart with ${model.data.length} data points.`, documentRef);
+  }
+
+  function polarPoint(cx, cy, radius, angle) {
+    return { x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle) };
+  }
+
+  function renderPieChart(documentRef, svg, model) {
+    const width = 720, height = 360, cx = 220, cy = 185, radius = 128;
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.setAttribute('width', String(width));
+    svg.setAttribute('height', String(height));
+    if (model.title) {
+      svgElement(documentRef, 'text', {
+        x: width / 2, y: 30, 'text-anchor': 'middle',
+        fill: '#26364d', 'font-size': 17, 'font-weight': 650,
+        'font-family': 'system-ui, sans-serif'
+      }, svg, model.title);
+    }
+
+    const total = model.data.reduce((sum, point) => sum + point.value, 0);
+    let angle = -Math.PI / 2;
+    model.data.forEach((point, index) => {
+      const nextAngle = angle + (point.value / total) * Math.PI * 2;
+      const start = polarPoint(cx, cy, radius, angle);
+      const end = polarPoint(cx, cy, radius, nextAngle);
+      const largeArc = nextAngle - angle > Math.PI ? 1 : 0;
+      const path = [
+        `M ${cx} ${cy}`, `L ${start.x.toFixed(2)} ${start.y.toFixed(2)}`,
+        `A ${radius} ${radius} 0 ${largeArc} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`, 'Z'
+      ].join(' ');
+      svgElement(documentRef, 'path', {
+        d: path, fill: PALETTE[index % PALETTE.length],
+        stroke: '#fff', 'stroke-width': 2
+      }, svg);
+      const legendY = 90 + index * 25;
+      svgElement(documentRef, 'rect', {
+        x: 420, y: legendY - 11, width: 13, height: 13, rx: 2,
+        fill: PALETTE[index % PALETTE.length]
+      }, svg);
+      const percentage = (point.value / total * 100).toFixed(1);
+      svgElement(documentRef, 'text', {
+        x: 442, y: legendY, fill: '#405368', 'font-size': 12,
+        'font-family': 'system-ui, sans-serif'
+      }, svg, `${point.label} · ${percentage}%`);
+      angle = nextAngle;
+    });
+    addSvgTitle(svg, model.title || 'Pie chart', `Pie chart with ${model.data.length} segments.`, documentRef);
+  }
+
+  function createDiagramSvg(documentRef, source) {
+    if (!documentRef || typeof documentRef.createElementNS !== 'function') {
+      throw new Error('A document is required to render a Brightdesk Notes diagram.');
+    }
+    const model = parseDiagramSource(source);
+    const svg = documentRef.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', 'notes-diagram-svg');
+    if (model.type === 'flowchart') renderFlowchart(documentRef, svg, model);
+    else if (model.type === 'pie') renderPieChart(documentRef, svg, model);
+    else renderCartesianChart(documentRef, svg, model);
+    return svg;
+  }
+
+  function renderStoredDiagrams(editor) {
+    if (!editor || typeof editor.querySelectorAll !== 'function') return 0;
+    const sources = [...editor.querySelectorAll('pre.notes-diagram-source[data-notes-diagram="1"]')];
+    let rendered = 0;
+    sources.forEach(source => {
+      const previous = source.nextElementSibling;
+      if (previous?.getAttribute('data-notes-diagram-render') === '1') previous.remove();
+      const preview = editor.ownerDocument.createElement('div');
+      preview.className = 'notes-diagram-preview';
+      preview.setAttribute('data-notes-diagram-render', '1');
+      preview.setAttribute('contenteditable', 'false');
+      try {
+        const svg = createDiagramSvg(editor.ownerDocument, source.textContent || '');
+        preview.appendChild(svg);
+      } catch (error) {
+        preview.classList.add('notes-diagram-error');
+        preview.setAttribute('role', 'status');
+        preview.textContent = error.message || 'This diagram could not be rendered.';
+      }
+      source.parentNode.insertBefore(preview, source.nextSibling);
+      rendered += 1;
+    });
+    return rendered;
+  }
+
+  const api = Object.freeze({
+    MAX_DIAGRAM_SOURCE_CHARS,
+    MAX_FLOWCHART_NODES,
+    MAX_FLOWCHART_EDGES,
+    MAX_CHART_POINTS,
+    parseDiagramSource,
+    createDiagramSvg,
+    renderStoredDiagrams
+  });
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (root) root.BrightdeskNotesDiagrams = api;
+})(typeof window !== 'undefined' ? window : globalThis);
