@@ -250,6 +250,8 @@
     "notes.pageSourceTruncated": "Seuls les 100 000 premiers caractères du contenu sont affichés. La note enregistrée reste inchangée.",
     "notes.insertDiagramChart": "Diagramme ou graphique",
     "notes.diagramSourcePrompt": "Saisissez un organigramme ou un graphique simple. Utilisez flowchart TD ou LR avec A[Début] --> B[Terminé], ou bar:, line: ou pie: suivis de lignes Libellé : nombre.",
-    "notes.diagramAdded": "Diagramme ajouté à cette page."
+    "notes.diagramAdded": "Diagramme ajouté à cette page.",
+    "notes.editDiagramSource": "Modifier la source",
+    "notes.diagramUpdated": "Diagramme mis à jour."
   }
 }
