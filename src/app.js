@@ -1641,20 +1641,25 @@ const SAFE_NOTES_EQUATION_SPAN_CLASSES = new Set([
   'notes-equation-text'
 ]);
 
-function isSafeNotesEquationChild(node, depth = 0) {
+function isSafeNotesEquationChild(node, depth = 0, budget = { nodes: 0, textCharacters: 0 }) {
   if (depth > 8) return false;
-  if (node.nodeType === Node.TEXT_NODE) return true;
+  if (node.nodeType === Node.TEXT_NODE) {
+    budget.textCharacters += node.textContent.length;
+    return budget.textCharacters <= 500;
+  }
   if (node.nodeType !== Node.ELEMENT_NODE) return false;
+  budget.nodes += 1;
+  if (budget.nodes > 100) return false;
 
   if (node.tagName === 'SUP' || node.tagName === 'SUB') {
     return node.attributes.length === 0 &&
-      [...node.childNodes].every(child => isSafeNotesEquationChild(child, depth + 1));
+      [...node.childNodes].every(child => isSafeNotesEquationChild(child, depth + 1, budget));
   }
   if (node.tagName === 'SPAN') {
     const className = node.getAttribute('class') || '';
     return SAFE_NOTES_EQUATION_SPAN_CLASSES.has(className) &&
       [...node.attributes].every(attribute => attribute.name === 'class') &&
-      [...node.childNodes].every(child => isSafeNotesEquationChild(child, depth + 1));
+      [...node.childNodes].every(child => isSafeNotesEquationChild(child, depth + 1, budget));
   }
   return false;
 }
@@ -1697,7 +1702,8 @@ function safeHtml(html, allowCanvasBlocks = false) {
           [...child.attributes].forEach(attr => { if (!['href', 'rel'].includes(attr.name)) child.removeAttribute(attr.name); });
         } else if (child.tagName === 'SPAN') {
           const equationLabel = child.getAttribute('aria-label') || '';
-          const equationChildrenAreSafe = [...child.childNodes].every(node => isSafeNotesEquationChild(node));
+          const equationBudget = { nodes: 0, textCharacters: 0 };
+          const equationChildrenAreSafe = [...child.childNodes].every(node => isSafeNotesEquationChild(node, 0, equationBudget));
           const isEquation = child.getAttribute('class') === 'notes-equation' &&
             child.getAttribute('role') === 'math' &&
             child.getAttribute('contenteditable') === 'false' &&
