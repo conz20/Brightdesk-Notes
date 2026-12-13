@@ -130,7 +130,7 @@
       if (!match) throw new Error('Invalid sequence message. Use Sender->>Receiver: Message.');
       const from = match[1].trim();
       const to = match[3].trim();
-      const label = match[5].trim();
+      const label = match[4].trim();
       if (!from || !to || !label || label.length > 100) {
         throw new Error('Sequence participants and messages must contain valid plain text.');
       }
