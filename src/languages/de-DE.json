@@ -252,6 +252,15 @@
     "notes.diagramSourcePrompt": "Geben Sie ein Diagramm oder eine Grafik ein. Beispiele: flowchart TD mit A[Start] --> B[Fertig]; sequenceDiagram mit Alice->>API: Anfrage; mindmap mit eingerückten Zweigen; classDiagram mit Klassendeklarationen; erDiagram mit Entitäten und Kardinalitäten; oder bar:, line: oder pie: mit Zeilen Bezeichnung: Zahl.",
     "notes.diagramAdded": "Diagramm wurde dieser Seite hinzugefügt.",
     "notes.editDiagramSource": "Quelle bearbeiten",
-    "notes.diagramUpdated": "Diagramm aktualisiert."
+    "notes.diagramUpdated": "Diagramm aktualisiert.",
+    "notes.lassoCanvasLabel": "Lasso-Auswahlzeichenfläche",
+    "notes.lassoHint": "Zeichnen Sie eine Schleife um die Striche, die Sie auswählen möchten. Wählen Sie erneut aus, um die Striche zu verschieben.",
+    "notes.inkMoveHint": "Ziehen Sie auf der Zeichenfläche, um die ausgewählten Striche gemeinsam zu verschieben.",
+    "notes.lassoSelect": "Lasso-Auswahl",
+    "notes.clearSelection": "Auswahl aufheben",
+    "notes.inkSelected": "{count} Striche ausgewählt. Ziehen Sie auf der Zeichenfläche, um sie zu verschieben.",
+    "notes.noInkSelection": "Es wurden keine Striche ausgewählt.",
+    "notes.lassoLimit": "Das Lasso hat die Punktgrenze erreicht.",
+    "notes.inkMoved": "{count} Striche verschoben."
   }
 }
