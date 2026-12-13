@@ -1013,3 +1013,47 @@ test('Notes export retains validated diagram source but excludes generated SVG p
   assert.match(exportFunction, /html:\s*notesHtml/);
   assert.match(exportFunction, /notebooks:\s*getNotesWorkspace\(\)\.notebooks/);
 });
+
+
+test('Notes supports lasso selection, grouped stroke movement and permission-checked saving', () => {
+  const app = read('src/app.js');
+  const canvas = read('src/notes-canvas.js');
+  const service = read('src/notes-service.js');
+  const languageService = require('../src/language-service');
+
+  assert.match(app, /notesInkSelectionMode: false/);
+  assert.match(app, /notesInkSelectedStrokeIndices: \[\]/);
+  assert.match(app, /function drawInkSelectionLasso\(/);
+  assert.match(app, /function startNotesInk\(/);
+  assert.match(app, /function continueNotesInk\(/);
+  assert.match(app, /function finishNotesInk\(/);
+  assert.match(app, /BrightdeskNotesCanvas\.selectStrokesInPolygon/);
+  assert.match(app, /BrightdeskNotesCanvas\.translateStrokes/);
+  assert.match(app, /BrightdeskNotesService\.updateInkStrokePoints/);
+  assert.match(app, /notes\.lassoSelect/);
+  assert.match(app, /notes\.clearSelection/);
+
+  assert.match(canvas, /function selectStrokesInPolygon\(/);
+  assert.match(canvas, /function translateStrokes\(/);
+  assert.match(service, /function updateInkStrokePoints\(/);
+  assert.match(service, /can\(notebook, actorId, 'edit', \{ type: 'page', id: pageId \}\)/);
+  assert.match(service, /Moved ink coordinates must be between 0 and 1/);
+
+  const keys = [
+    'notes.lassoCanvasLabel',
+    'notes.lassoHint',
+    'notes.inkMoveHint',
+    'notes.lassoSelect',
+    'notes.clearSelection',
+    'notes.inkSelected',
+    'notes.noInkSelection',
+    'notes.lassoLimit',
+    'notes.inkMoved'
+  ];
+  for (const key of keys) assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing lasso translation key: ' + key);
+  for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+    for (const key of keys) assert.equal(typeof pack.translations[key], 'string', locale + ' missing ' + key);
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack must remain valid');
+  }
+});
