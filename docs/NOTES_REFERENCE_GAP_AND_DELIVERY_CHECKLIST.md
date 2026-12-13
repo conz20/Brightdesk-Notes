@@ -485,4 +485,4 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify Markdown import/export with representative Markdown files, links, tables, diagrams, equations, keyboard/screen-reader use and large files.
 - [ ] Verify native open/save dialogs and the import/export workflow on Windows, macOS and Linux.
 
-**Verification boundary:** all 11 committed Markdown converter test bodies passed in an isolated JavaScript harness. The new Markdown UI integration test passed in an isolated source harness and the changed renderer/converter parsed successfully. This is not the repository's `node --test`/full `npm test` run or native desktop acceptance.
+**Verification boundary:** all 13 committed Markdown converter test bodies passed in an isolated JavaScript harness. The two targeted Markdown UI integration tests (page import/export and Brightdesk diagram-fence restoration) passed in an isolated source harness; the changed renderer, converter and UI test file parsed successfully. This is not the repository's `node --test`/full `npm test` run or native desktop acceptance.
