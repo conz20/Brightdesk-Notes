@@ -47,7 +47,7 @@ function safeMarkdownUrl(value) {
 function findClosingDelimiter(source, delimiter, start) {
   let index = start;
   while ((index = source.indexOf(delimiter, index)) >= 0) {
-    if (source[index - 1] !== '\\' && source[index + delimiter.length] !== ' ') return index;
+    if (source[index - 1] !== '\\') return index;
     index += delimiter.length;
   }
   return -1;
@@ -92,7 +92,7 @@ function parseInline(source, depth = 0) {
         const safeUrl = safeMarkdownUrl(rawUrl);
         output += safeUrl
           ? '<a href="' + escapeHtml(safeUrl) + '" rel="noopener noreferrer">' + parseInline(link[1], depth + 1) + '</a>'
-          : escapeHtml(link[1]);
+          : escapeHtml(link[0]);
         index += link[0].length;
         continue;
       }
