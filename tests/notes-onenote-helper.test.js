@@ -11,13 +11,48 @@ const {
   PROTOCOL_VERSION,
   resolveOneNoteHelperPath,
   validateOneNoteHelperRequest,
+  validateHelperResponse,
   runOneNoteHelper
 } = require('../src/notes-onenote-helper');
 
 const validResponse = () => ({
   protocolVersion: PROTOCOL_VERSION,
   status: 'ok',
-  result: { kind: 'section', title: 'My section', pages: [] },
+  result: {
+    kind: 'section',
+    title: 'My section',
+    entries: [{
+      kind: 'section',
+      id: 'section-1',
+      title: 'My section',
+      pages: [{
+        id: 'page-1',
+        title: 'Welcome',
+        level: 0,
+        createdAt: '2026-12-01T10:00:00Z',
+        updatedAt: '2026-12-02T11:00:00Z',
+        author: null,
+        blocks: [{
+          kind: 'paragraph',
+          text: 'Hello',
+          alignment: 'left',
+          runs: [{
+            start: 0,
+            end: 5,
+            bold: false,
+            italic: false,
+            underline: false,
+            strikethrough: false,
+            superscript: false,
+            subscript: false,
+            link: null
+          }],
+          tags: []
+        }]
+      }]
+    }],
+    attachments: []
+  },
   warnings: []
 });
 
@@ -206,6 +241,54 @@ test('rejects malformed JSON output', async () => {
       /invalid JSON/i
     );
   });
+});
+
+test('validates and returns the bounded nested page result', () => {
+  const response = validateHelperResponse(validResponse(), 'section');
+  assert.equal(response.result.entries[0].pages[0].blocks[0].text, 'Hello');
+  assert.equal(response.result.entries[0].pages[0].blocks[0].runs[0].end, 5);
+});
+
+test('rejects invalid rich-text offsets and style metadata', () => {
+  const response = validResponse();
+  response.result.entries[0].pages[0].blocks[0].runs[0].end = 500;
+  assert.throws(() => validateHelperResponse(response, 'section'), /invalid rich-text run/i);
+});
+
+test('rejects unsupported attachment records until extraction is enabled', () => {
+  const response = validResponse();
+  response.result.attachments = [{ id: 'attachment-1' }];
+  assert.throws(() => validateHelperResponse(response, 'section'), /attachments before attachment extraction is enabled/i);
+});
+
+test('rejects oversized table dimensions and invalid cells', () => {
+  const response = validResponse();
+  response.result.entries[0].pages[0].blocks = [{
+    kind: 'table',
+    rows: [Array(1001).fill('x')]
+  }];
+  assert.throws(() => validateHelperResponse(response, 'section'), /invalid table row/i);
+});
+
+test('rejects a section-group tree beyond the supported depth', () => {
+  const response = validResponse();
+  let entry = { kind: 'section', id: 'section-1', title: 'Section', pages: [] };
+  for (let depth = 0; depth < 33; depth += 1) {
+    entry = { kind: 'sectionGroup', id: 'group-' + depth, title: 'Group', entries: [entry] };
+  }
+  response.result.kind = 'notebook';
+  response.result.entries = [entry];
+  assert.throws(() => validateHelperResponse(response, 'notebook'), /invalid section group/i);
+});
+
+test('rejects unsupported page block kinds and malformed timestamps', () => {
+  const unsupported = validResponse();
+  unsupported.result.entries[0].pages[0].blocks = [{ kind: 'html', source: '<script>' }];
+  assert.throws(() => validateHelperResponse(unsupported, 'section'), /unsupported content block type/i);
+
+  const malformedTime = validResponse();
+  malformedTime.result.entries[0].pages[0].createdAt = 'not-a-date';
+  assert.throws(() => validateHelperResponse(malformedTime, 'section'), /page-created timestamp/i);
 });
 
 test('rejects responses with a mismatched protocol version', async () => {
