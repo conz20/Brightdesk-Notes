@@ -82,8 +82,8 @@ test('translates selected strokes together while preserving their relative geome
   ];
   const result = Canvas.translateStrokes(strokes, [0, 1], 0.1, 0.2);
   assert.deepEqual(result.updates, [
-    { index: 0, points: [[0.3, 0.4], [0.5, 0.6000000000000001]] },
-    { index: 1, points: [[0.6, 0.5], [0.7, 0.6000000000000001]] }
+    { index: 0, points: [[0.3, 0.4], [0.5, 0.6]] },
+    { index: 1, points: [[0.6, 0.5], [0.7, 0.6]] }
   ]);
   assert.equal(strokes[0].color, '#287fa5');
   assert.equal(strokes[2].points[0][0], 0.9);
