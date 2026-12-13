@@ -874,3 +874,53 @@ test('Notes adds offline geometric shapes through the existing permission-checke
   }
 });
 
+
+
+test('Notes offers a bounded read-only page source inspector with translated accessible controls', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const css = read('src/styles.css');
+  const languageService = require('../src/language-service');
+  const pageSource = require('../src/notes-page-source');
+
+  assert.match(html, /id="notes-view-source"/);
+  assert.match(html, /<dialog id="notes-source-dialog"/);
+  assert.match(html, /id="notes-source-content"[^>]*readonly/);
+  assert.match(html, /aria-describedby="notes-source-description notes-source-truncated"/);
+  assert.ok(html.indexOf('src="notes-page-source.js"') < html.indexOf('src="app.js"'));
+  assert.match(app, /function renderNotesPageSource\(/);
+  assert.match(app, /BrightdeskNotesPageSource\.createNotesPageSourceSnapshot/);
+  assert.match(app, /BrightdeskNotesPageSource\.formatNotesPageSource/);
+  assert.match(app, /output\.value =/);
+  assert.match(app, /dialog\.showModal\(\)/);
+  assert.match(app, /notes-view-source'\)\.addEventListener\('click',renderNotesPageSource\)/);
+
+  const start = app.indexOf('function renderNotesPageSource()');
+  const end = app.indexOf('function renderNotesVersions()', start);
+  const sourceHandler = app.slice(start, end);
+  assert.doesNotMatch(sourceHandler, /saveActiveNotesPage\(|persist\(/, 'opening the source view must not modify saved notes');
+
+  assert.equal(pageSource.MAX_PAGE_SOURCE_CONTENT_CHARS, 100_000);
+  assert.match(css, /\.notes-source-dialog/);
+  assert.match(css, /#notes-source-content:focus-visible/);
+  assert.match(css, /\.notes-source-truncated\[hidden\]/);
+
+  const keys = [
+    'notes.viewSource',
+    'notes.pageSourceTitle',
+    'notes.pageSourceDescription',
+    'notes.pageSourceContent',
+    'notes.pageSourceClose',
+    'notes.pageSourceTruncated'
+  ];
+  for (const key of keys) {
+    assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing page source translation key: ' + key);
+  }
+  for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+    for (const key of keys) {
+      assert.equal(typeof pack.translations[key], 'string', locale + ' missing ' + key);
+    }
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack must remain valid');
+  }
+});
