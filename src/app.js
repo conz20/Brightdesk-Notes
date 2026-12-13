@@ -1880,9 +1880,12 @@ function renderToolbar() {
       const insert = group('tools');
       addButton(insert, t('notes.insertDiagramChart'), insertNotesDiagram);
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
-      addButton(insert, state.notesInkOpen ? 'Close drawing' : 'Draw', () => { state.notesInkOpen = !state.notesInkOpen; if (!state.notesInkOpen) state.notesInkEraserMode = false; renderNotesInk(); });
+      addButton(insert, state.notesInkOpen ? 'Close drawing' : 'Draw', () => { state.notesInkOpen = !state.notesInkOpen; if (!state.notesInkOpen) { state.notesInkEraserMode = false; state.notesInkSelectionMode = false; state.notesInkSelectedStrokeIndices = []; state.notesInkSelectionPageId = null; } renderNotesInk(); });
       const eraserButton = addButton(insert, t('notes.eraser'), () => {
         state.notesInkOpen = true;
+        state.notesInkSelectionMode = false;
+        state.notesInkSelectedStrokeIndices = [];
+        state.notesInkSelectionPageId = null;
         state.notesInkEraserMode = !state.notesInkEraserMode;
         eraserButton.textContent = t(state.notesInkEraserMode ? 'notes.eraserActive' : 'notes.eraser');
         eraserButton.setAttribute('aria-pressed', String(state.notesInkEraserMode));
@@ -1891,6 +1894,29 @@ function renderToolbar() {
       eraserButton.type = 'button';
       eraserButton.setAttribute('aria-pressed', String(state.notesInkEraserMode));
       eraserButton.title = t('notes.eraser');
+      const lassoButton = addButton(insert, t('notes.lassoSelect'), () => {
+        state.notesInkOpen = true;
+        state.notesInkEraserMode = false;
+        state.notesInkSelectionMode = !state.notesInkSelectionMode;
+        state.notesInkSelectedStrokeIndices = [];
+        state.notesInkSelectionPageId = state.notesInkSelectionMode ? (activeNotesPage()?.id || null) : null;
+        state.notesInkLassoPoints = [];
+        state.notesActiveInkLasso = null;
+        state.notesActiveInkMove = null;
+        lassoButton.setAttribute('aria-pressed', String(state.notesInkSelectionMode));
+        renderNotesInk();
+      });
+      lassoButton.setAttribute('aria-pressed', String(state.notesInkSelectionMode));
+      const clearSelectionButton = addButton(insert, t('notes.clearSelection'), () => {
+        state.notesInkSelectedStrokeIndices = [];
+        state.notesInkSelectionPageId = null;
+        state.notesInkLassoPoints = [];
+        state.notesActiveInkLasso = null;
+        state.notesActiveInkMove = null;
+        renderNotesInk();
+        setStatus(t('notes.noInkSelection'));
+      });
+      clearSelectionButton.disabled = !state.notesInkSelectedStrokeIndices.length;
       addButton(insert, 'Undo ink', () => {
         const notebook = activeNotesNotebook(), page = activeNotesPage();
         if (!notebook || !page) return;
