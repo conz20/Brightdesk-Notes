@@ -1311,7 +1311,7 @@ test('Notes imports OneNote sections and notebooks through a preview-first nativ
 test('Notes saves extracted OneNote images and files into page attachments with rollback cleanup', () => {
   const app = read('src/app.js');
   const importStart = app.indexOf('async function importNotesOneNote()');
-  const importEnd = app.indexOf('function importNotesMarkdownFile(', importStart);
+  const importEnd = app.indexOf('let activeNotesJoplinImportSession', importStart);
   const importer = app.slice(importStart, importEnd);
   assert.match(importer, /plan\.attachments/);
   assert.match(importer, /window\.brightdesk\.importNoteAttachment\(/);
