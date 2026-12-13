@@ -387,7 +387,7 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - **Full mathematics:** NoteCraft offers a much broader TeX/KaTeX-style renderer. Brightdesk now has a bounded local formatter for powers, subscripts, nested fractions, square roots, common Greek letters and operators. It remains a limited single-line expression format, not a full TeX/KaTeX/MathML renderer or visual formula editor. Matrices, aligned environments, display math, equation numbering, custom commands and arbitrary macros remain open gaps.
 - **Advanced ink:** NoteCraft describes lasso selection, moving/resizing/rotating/restyling ink, pressure-aware pens, highlighters, rulers, automatic shapes and ink-to-text/shape. Brightdesk now has bounded lasso selection, grouped movement, proportional resizing and 15-degree rotation in addition to freehand strokes, six geometric shapes and whole-stroke tap erasing. Ink restyling, pressure-aware tools, highlighters, rulers and ink-to-text/shape remain open gaps. Future transformations must go through permission-checked Notes service operations and retain bounded stroke/point limits.
 - **Voice and recording:** NoteCraft describes local dictation plus audio/video recording, but its own gap notes say real recognition and Windows/macOS device acceptance remain unverified. Brightdesk has no equivalent voice pipeline yet. Do not copy a bundled recogniser/model blindly; review executable provenance, model and asset licences, package size, microphone permissions, local-only processing, failure handling and all three desktop targets first.
-- **Page formats:** NoteCraft supports HTML and CommonMark/GFM as first-class page formats. Brightdesk currently stores rich HTML pages and legacy text pages. A Markdown export/import or format option needs a defined round-trip contract before being added; do not silently rewrite existing page content.
+- **Page formats:** NoteCraft supports HTML and CommonMark/GFM as first-class page formats. Brightdesk Notes keeps its existing sanitised HTML notebook storage. Local Markdown `.md` page import/export is now implemented as a file interchange path with a defined, bounded syntax subset; it does not add a live Markdown editor or per-page Markdown storage format. See `docs/NOTES_MARKDOWN_INTEROPERABILITY.md`. Do not silently rewrite existing page content.
 - **OCR:** NoteCraft's ATTRIBUTION.md records separate `ocrs` ONNX detection/recognition model files under CC BY-SA 4.0. Brightdesk has not adopted these model files. Any OCR adoption requires a separate review of model provenance, attribution, licence obligations, local processing, size and platform packaging; do not copy brand artwork or bundled assets as part of a code-port.
 
 **Adoption rule:** use the NoteCraft feature matrix to identify capabilities, not as proof that every advertised feature is fully verified. Prefer a small, independently testable Brightdesk implementation over importing a Rust-only runtime or adding a large native/model dependency without a clear cross-platform need.
@@ -467,3 +467,21 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Keep native installer builds and install/uninstall acceptance as a separate release workflow and platform-specific verification gate.
 
 **Verification boundary:** the workflow has been committed, but no Actions run has yet been returned for the latest PR head. Cross-platform CI is configured, not yet verified as passing.
+
+
+## 45. Local Markdown page import and export (14 December 2026)
+
+- [x] Add a bounded local Markdown-to-HTML converter and HTML-to-Markdown exporter with no runtime package or network dependency.
+- [x] Support headings, paragraphs, emphasis, inline/fenced code, safe links, ordered/unordered/task lists, blockquotes, horizontal rules and simple pipe tables.
+- [x] Treat raw HTML as literal escaped text, remove unsafe link destinations, and convert Markdown images to a visible placeholder instead of fetching remote resources.
+- [x] Add a 2 MB character limit to the converter and a 10 MB file-size limit to the page importer; use strict UTF-8 decoding.
+- [x] Add a preview-confirmed import action that creates a new page in the active section without replacing existing notebook content.
+- [x] Add a current-page Markdown/text export action through the existing native save dialog; retain diagram source as a fenced code block and exclude generated SVG previews.
+- [x] Keep the saved notebook schema and HTML page storage unchanged; no second page-format runtime is introduced.
+- [x] Translate Markdown controls and status messages in en-AU, fr-FR, de-DE and es-ES.
+- [x] Document supported syntax, limitations, security boundaries and the HTML-storage decision in `docs/NOTES_MARKDOWN_INTEROPERABILITY.md`.
+- [ ] Run the Markdown converter, Notes UI integration and full `npm test` suites through the repository's Node test runner on the exact PR head.
+- [ ] Verify Markdown import/export with representative Markdown files, links, tables, diagrams, equations, keyboard/screen-reader use and large files.
+- [ ] Verify native open/save dialogs and the import/export workflow on Windows, macOS and Linux.
+
+**Verification boundary:** all 11 committed Markdown converter test bodies passed in an isolated JavaScript harness. The new Markdown UI integration test passed in an isolated source harness and the changed renderer/converter parsed successfully. This is not the repository's `node --test`/full `npm test` run or native desktop acceptance.
