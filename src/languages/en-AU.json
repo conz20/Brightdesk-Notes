@@ -289,6 +289,9 @@
     "notes.equationSum": "Summation",
     "notes.equationIntegral": "Integral",
     "notes.equationInsert": "Insert equation",
-    "notes.equationCancel": "Cancel"
+    "notes.equationCancel": "Cancel",
+    "notes.equationTimes": "Multiplication",
+    "notes.equationLessEqual": "Less than or equal to",
+    "notes.equationInfinity": "Infinity"
   }
 }
