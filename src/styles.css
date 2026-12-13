@@ -706,7 +706,8 @@
 /* Flowcharts and sequence diagrams retain their authored geometry and scroll when wide. */
 .notes-diagram-svg.notes-diagram-flowchart,
 .notes-diagram-svg.notes-diagram-sequence,
-.notes-diagram-svg.notes-diagram-mindmap {
+.notes-diagram-svg.notes-diagram-mindmap,
+.notes-diagram-svg.notes-diagram-er {
   width: auto;
   max-width: none;
   min-width: 0;
