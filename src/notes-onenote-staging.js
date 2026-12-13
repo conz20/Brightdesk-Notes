@@ -64,6 +64,9 @@ async function copyBoundedFile(sourcePath, destinationPath, expectedStat, limits
   const { handle: source, stat } = await openRegularFile(sourcePath, expectedStat);
   let destination;
   try {
+    if (state.fileCount >= limits.maxFiles) {
+      throw new Error('The selected notebook exceeds the file-count limit.');
+    }
     if (stat.size > limits.maxFileBytes) {
       throw new Error('A OneNote section exceeds the per-file size limit.');
     }
