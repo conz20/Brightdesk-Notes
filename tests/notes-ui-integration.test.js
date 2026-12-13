@@ -992,3 +992,16 @@ test('Notes prints rendered diagram graphics without diagram source or edit cont
   assert.match(printRules, /body\.printing-notes-page \.notes-diagram-svg/);
   assert.match(printRules, /break-inside:\s*avoid/);
 });
+
+
+test('Notes export retains validated diagram source but excludes generated SVG previews', () => {
+  const app = read('src/app.js');
+  const start = app.indexOf('function exportPayload()');
+  const end = app.indexOf('async function exportCurrent()', start);
+  const exportFunction = app.slice(start, end);
+
+  assert.match(exportFunction, /notesEditorCopy\.querySelectorAll\('\[data-notes-diagram-render="1"\]'\)/);
+  assert.match(exportFunction, /safeHtml\(notesEditorCopy\.innerHTML, true\)/);
+  assert.match(exportFunction, /html:\s*notesHtml/);
+  assert.match(exportFunction, /notebooks:\s*getNotesWorkspace\(\)\.notebooks/);
+});
