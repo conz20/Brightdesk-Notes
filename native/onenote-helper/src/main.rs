@@ -763,17 +763,22 @@ fn section_value(
     }))
 }
 
-fn section_entries_value(
-    entries: &[SectionEntry],
-    context: &mut OutputContext,
-    depth: usize,
-) -> Result<Vec<Value>, HelperError> {
-    if depth > MAX_GROUP_DEPTH {
+fn validate_section_group_depth(depth: usize) -> Result<(), HelperError> {
+    if depth >= MAX_GROUP_DEPTH {
         return Err(HelperError::new(
             "section_group_depth_exceeded",
             "The OneNote notebook has too many nested section groups.",
         ));
     }
+    Ok(())
+}
+
+fn section_entries_value(
+    entries: &[SectionEntry],
+    context: &mut OutputContext,
+    depth: usize,
+) -> Result<Vec<Value>, HelperError> {
+    validate_section_group_depth(depth)?;
 
     let mut output = Vec::new();
     for entry in entries {
