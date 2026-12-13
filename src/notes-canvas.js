@@ -158,7 +158,7 @@
     const appliedY = Math.max(-bounds.minY, Math.min(1 - bounds.maxY, deltaY));
     const updates = selected.map(index => ({
       index,
-      points: strokes[index].points.map(point => [point[0] + appliedX, point[1] + appliedY])
+      points: strokes[index].points.map(point => [Number((point[0] + appliedX).toFixed(6)), Number((point[1] + appliedY).toFixed(6))])
     }));
     return { updates, deltaX: appliedX, deltaY: appliedY };
   }
