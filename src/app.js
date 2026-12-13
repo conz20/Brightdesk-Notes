@@ -2052,12 +2052,16 @@ function renderToolbar() {
       });
       const scaleUpButton = addButton(insert, t('notes.inkScaleUp'), () => transformSelectedNotesInk('scale', 1.15));
       scaleUpButton.id = 'notes-ink-scale-up';
+      scaleUpButton.disabled = !state.notesInkSelectedStrokeIndices.length;
       const scaleDownButton = addButton(insert, t('notes.inkScaleDown'), () => transformSelectedNotesInk('scale', 0.87));
       scaleDownButton.id = 'notes-ink-scale-down';
+      scaleDownButton.disabled = !state.notesInkSelectedStrokeIndices.length;
       const rotateLeftButton = addButton(insert, t('notes.inkRotateLeft'), () => transformSelectedNotesInk('rotate', -15));
       rotateLeftButton.id = 'notes-ink-rotate-left';
+      rotateLeftButton.disabled = !state.notesInkSelectedStrokeIndices.length;
       const rotateRightButton = addButton(insert, t('notes.inkRotateRight'), () => transformSelectedNotesInk('rotate', 15));
       rotateRightButton.id = 'notes-ink-rotate-right';
+      rotateRightButton.disabled = !state.notesInkSelectedStrokeIndices.length;
       addButton(insert, 'Undo ink', () => {
         const notebook = activeNotesNotebook(), page = activeNotesPage();
         if (!notebook || !page) return;
