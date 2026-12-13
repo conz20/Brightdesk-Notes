@@ -414,7 +414,7 @@ test('rejects undeclared ER entities, invalid cardinalities and ER limit breache
   assert.throws(() => parseDiagramSource(entities.join('\n')), /limited to 12 entities/i);
   const attributes = ['erDiagram', 'entity Customer', ...Array.from({ length: MAX_ER_ENTITY_ATTRIBUTES + 1 }, (_, i) => `Customer : field${i} string`), 'entity Order'];
   assert.throws(() => parseDiagramSource(attributes.join('\n')), /limited to 8 attributes/i);
-  const relationships = ['erDiagram', 'entity A', 'entity B', ...Array.from({ length: MAX_ER_DIAGRAM_RELATIONSHIPS + 1 }, () => 'A ||--o{ B : relates ' + i)];
+  const relationships = ['erDiagram', 'entity A', 'entity B', ...Array.from({ length: MAX_ER_DIAGRAM_RELATIONSHIPS + 1 }, (_, i) => 'A ||--o{ B : relates ' + i)];
   assert.throws(() => parseDiagramSource(relationships.join('\n')), /limited to 20 relationships/i);
 });
 
