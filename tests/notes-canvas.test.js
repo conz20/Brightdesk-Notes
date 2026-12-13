@@ -44,3 +44,64 @@ test('places new containers with a predictable offset and enforces the page limi
   assert.equal(Canvas.canAddBlock(100), false);
   assert.equal(Canvas.canAddBlock(-1), false);
 });
+
+
+test('lasso selection finds strokes inside and crossing the selection polygon', () => {
+  const strokes = [
+    { points: [[0.3, 0.3], [0.4, 0.4]] },
+    { points: [[0.1, 0.5], [0.9, 0.5]] },
+    { points: [[0.05, 0.05], [0.1, 0.1]] }
+  ];
+  const polygon = [[0.2, 0.2], [0.8, 0.2], [0.8, 0.8], [0.2, 0.8]];
+  assert.deepEqual(Canvas.selectStrokesInPolygon(strokes, polygon), [0, 1]);
+});
+
+test('lasso selection requires a valid bounded polygon', () => {
+  assert.throws(() => Canvas.selectStrokesInPolygon([], [[0, 0], [1, 1]]), /at least three points/i);
+  assert.throws(() => Canvas.selectStrokesInPolygon([], [[0, 0], [1, 0], [1.1, 1]]), /normalised/i);
+  const tooMany = Array.from({ length: Canvas.MAX_LASSO_POINTS + 1 }, (_, index) => [index % 2, (index % 3) / 3]);
+  assert.throws(() => Canvas.selectStrokesInPolygon([], tooMany), /limit/i);
+});
+
+test('calculates a bounding rectangle for selected strokes', () => {
+  const strokes = [
+    { points: [[0.2, 0.3], [0.4, 0.5]] },
+    { points: [[0.6, 0.4], [0.7, 0.8]] }
+  ];
+  assert.deepEqual(Canvas.getStrokeBounds(strokes, [0, 1]), {
+    minX: 0.2, minY: 0.3, maxX: 0.7, maxY: 0.8,
+    x: 0.2, y: 0.3, width: 0.5, height: 0.5
+  });
+});
+
+test('translates selected strokes together while preserving their relative geometry', () => {
+  const strokes = [
+    { color: '#287fa5', width: 2, points: [[0.2, 0.2], [0.4, 0.4]] },
+    { color: '#111111', width: 4, points: [[0.5, 0.3], [0.6, 0.4]] },
+    { color: '#ffffff', width: 1, points: [[0.9, 0.9], [1, 1]] }
+  ];
+  const result = Canvas.translateStrokes(strokes, [0, 1], 0.1, 0.2);
+  assert.deepEqual(result.updates, [
+    { index: 0, points: [[0.3, 0.4], [0.5, 0.6000000000000001]] },
+    { index: 1, points: [[0.6, 0.5], [0.7, 0.6000000000000001]] }
+  ]);
+  assert.equal(strokes[0].color, '#287fa5');
+  assert.equal(strokes[2].points[0][0], 0.9);
+});
+
+test('clamps a multi-stroke move as one group without distorting the selected strokes', () => {
+  const strokes = [
+    { points: [[0.8, 0.2], [0.9, 0.3]] },
+    { points: [[0.95, 0.4], [1, 0.5]] }
+  ];
+  const result = Canvas.translateStrokes(strokes, [0, 1], 0.2, 0);
+  assert.equal(result.deltaX, 0);
+  assert.deepEqual(result.updates[0].points, strokes[0].points);
+  assert.deepEqual(result.updates[1].points, strokes[1].points);
+});
+
+test('rejects invalid stroke indexes and non-finite selection offsets', () => {
+  const strokes = [{ points: [[0.1, 0.1], [0.2, 0.2]] }];
+  assert.throws(() => Canvas.translateStrokes(strokes, [4], 0.1, 0.1), /valid stroke indexes/i);
+  assert.throws(() => Canvas.translateStrokes(strokes, [0], Infinity, 0), /finite/i);
+});
