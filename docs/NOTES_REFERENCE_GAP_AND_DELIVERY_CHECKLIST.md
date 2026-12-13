@@ -477,6 +477,7 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [x] Add a 2 MB character limit to the converter and a 10 MB file-size limit to the page importer; use strict UTF-8 decoding.
 - [x] Add a preview-confirmed import action that creates a new page in the active section without replacing existing notebook content.
 - [x] Add a current-page Markdown/text export action through the existing native save dialog; retain diagram source as a fenced code block and exclude generated SVG previews.
+- [x] Restore valid exported `brightdesk-diagram` fences as editable validated Notes diagram source during Markdown import; leave invalid or unsupported fences as ordinary code.
 - [x] Keep the saved notebook schema and HTML page storage unchanged; no second page-format runtime is introduced.
 - [x] Translate Markdown controls and status messages in en-AU, fr-FR, de-DE and es-ES.
 - [x] Document supported syntax, limitations, security boundaries and the HTML-storage decision in `docs/NOTES_MARKDOWN_INTEROPERABILITY.md`.
