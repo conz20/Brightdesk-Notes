@@ -47,6 +47,7 @@ The parser runs in a separate local process. No OneNote content is uploaded or s
 ## Packaging and platform status
 
 - The helper path resolver supports Windows, macOS and Linux.
+- The inspection Cancel control uses a translation key and accessible-name translation in en-AU, fr-FR, de-DE and es-ES. Cancellation propagates through the main-process IPC bridge, staging scans/copies and the helper process. Cleanup remains in a `finally` path.
 - The OneNote inspection Cancel button is translated in en-AU, fr-FR, de-DE and es-ES and aborts the main-process import operation; temporary staging cleanup is still performed.
 - The Rust workflow builds a native helper for Windows x64 and Linux x64.
 - On macOS, the workflow cross-compiles both `aarch64-apple-darwin` and `x86_64-apple-darwin`, combines them with `lipo`, and uploads one universal helper binary for the universal app installer.
@@ -61,10 +62,10 @@ The current feature branch includes focused tests for staging, process-client pr
 
 | Suite | Result |
 | --- | ---: |
-| Typed OneNote result conversion | 11/11 (previous focused run; tag-limit regression added afterward) |
-| OneNote runtime cleanup | 6/6 (previous focused run; cancellation test added afterward) |
+| Typed OneNote result conversion | 12/12 (isolated source/test harness) |
+| OneNote runtime cleanup and cancellation propagation | 7/7 (isolated source/test harness) |
 | Helper packaging paths | 3/3 |
 | Helper resource verification | 4/4 |
-| OneNote UI integration | 1/1 (previous focused run; cancellation and translated-cancel assertions added afterward) |
+| OneNote UI integration and cancellation wiring | 2 targeted checks passed in isolated source/test harnesses |
 
-These focused harness checks are not a replacement for the repository's required Node.js 24.22.2 npm test run, Rust cargo test, Rust formatting/Clippy, real OneNote fixtures or native desktop acceptance.
+Safe rich-text link checks (including HTTP/HTTPS/mailto allowlisting and dropping unsafe URLs) passed 9/9 in a focused helper harness. The universal helper resource verifier passed 4/4 tests, including macOS arm64+x86_64 slice requirements. The four bundled language packs validate with the translated Cancel label. A staging-cancellation regression test and helper AbortError regression test have been added; they have not yet been run with the repository's native Node test runner. These focused harness checks are not a replacement for the required Node.js 24.22.2 npm test run, Rust cargo test, Rust formatting/Clippy, real OneNote fixtures or native desktop acceptance.
