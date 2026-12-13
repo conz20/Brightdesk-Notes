@@ -977,3 +977,18 @@ test('Notes inserts, saves, previews and edits validated offline diagrams and ch
     assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack must remain valid');
   }
 });
+
+
+test('Notes prints rendered diagram graphics without diagram source or edit controls', () => {
+  const css = read('src/styles.css');
+  const printStart = css.indexOf('@media print {');
+  const printEnd = css.indexOf('\n}', printStart);
+  const printRules = css.slice(printStart, printEnd);
+
+  assert.ok(printStart >= 0);
+  assert.match(printRules, /body\.printing-notes-page \.notes-diagram-source/);
+  assert.match(printRules, /body\.printing-notes-page \.notes-diagram-edit-source/);
+  assert.match(printRules, /body\.printing-notes-page \.notes-diagram-preview/);
+  assert.match(printRules, /body\.printing-notes-page \.notes-diagram-svg/);
+  assert.match(printRules, /break-inside:\s*avoid/);
+});
