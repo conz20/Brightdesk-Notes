@@ -548,7 +548,7 @@ fn collect_outline_items(
                         }
                         Content::EmbeddedFile(file) => {
                             let description = file
-                                .file_name()
+                                .filename()
                                 .map(|name| format!("An embedded file was not extracted: {name}"))
                                 .unwrap_or_else(|| "An embedded file was not extracted.".to_owned());
                             blocks.push(unknown_content_block(
@@ -640,7 +640,7 @@ fn page_value(
             }
             PageContent::EmbeddedFile(file) => {
                 let description = file
-                    .file_name()
+                    .filename()
                     .map(|name| format!("An embedded file was not extracted: {name}"))
                     .unwrap_or_else(|| "An embedded file was not extracted.".to_owned());
                 blocks.push(unknown_content_block(
