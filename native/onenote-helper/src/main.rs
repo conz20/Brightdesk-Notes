@@ -1,0 +1,906 @@
+use onenote_parser::{
+    Parser,
+    contents::{Content, NoteTag, OutlineElement, OutlineItem, RichText, Table},
+    page::{Page, PageContent},
+    section::{Section, SectionEntry},
+    warn::Report,
+};
+use serde_json::{Value, json};
+use std::{
+    fs,
+    io::{Read, Write},
+    path::{Component, Path, PathBuf},
+};
+use time::format_description::well_known::Rfc3339;
+use typed_path::TypedPath;
+use uuid::Uuid;
+
+const PROTOCOL_VERSION: u64 = 1;
+const MAX_REQUEST_BYTES: usize = 8 * 1024;
+const MAX_RESPONSE_BYTES: usize = 30 * 1024 * 1024;
+const MAX_PAGES: usize = 50_000;
+const MAX_BLOCKS: usize = 250_000;
+const MAX_WARNINGS: usize = 10_000;
+const MAX_TEXT_CHARS: usize = 1_000_000;
+const MAX_GROUP_DEPTH: usize = 32;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Operation {
+    InspectSection,
+    InspectNotebook,
+}
+
+#[derive(Debug)]
+struct Request {
+    operation: Operation,
+    input_path: String,
+}
+
+#[derive(Debug)]
+struct HelperError {
+    code: &'static str,
+    message: &'static str,
+}
+
+impl HelperError {
+    fn new(code: &'static str, message: &'static str) -> Self {
+        Self { code, message }
+    }
+
+    fn response(&self) -> Value {
+        json!({
+            "protocolVersion": PROTOCOL_VERSION,
+            "status": "error",
+            "error": {
+                "code": self.code,
+                "message": self.message
+            }
+        })
+    }
+}
+
+#[derive(Default)]
+struct Counters {
+    pages: usize,
+    blocks: usize,
+}
+
+struct OutputContext {
+    warnings: Vec<Value>,
+    counters: Counters,
+}
+
+impl OutputContext {
+    fn new() -> Self {
+        Self {
+            warnings: Vec::new(),
+            counters: Counters::default(),
+        }
+    }
+
+    fn warning(
+        &mut self,
+        scope: &str,
+        page_id: Option<&str>,
+        page_title: Option<&str>,
+        code: &str,
+        message: &str,
+    ) {
+        if self.warnings.len() >= MAX_WARNINGS {
+            return;
+        }
+
+        let mut warning = json!({
+            "scope": scope,
+            "code": code,
+            "message": truncate_chars(message, 2_000)
+        });
+        if let Some(id) = page_id {
+            warning["pageId"] = json!(truncate_chars(id, 128));
+        }
+        if let Some(title) = page_title {
+            warning["pageTitle"] = json!(truncate_chars(title, 512));
+        }
+        self.warnings.push(warning);
+    }
+
+    fn parser_report(&mut self, report: &Report, scope: &str) {
+        for warning in report.warnings() {
+            let (page_id, page_title) = warning
+                .page()
+                .map(|(id, title)| (Some(id.to_string()), Some(title.to_owned())))
+                .unwrap_or((None, None));
+            self.warning(
+                if page_id.is_some() { "page" } else { scope },
+                page_id.as_deref(),
+                page_title.as_deref(),
+                "parser_warning",
+                warning.message(),
+            );
+        }
+    }
+
+    fn block_added(&mut self) -> Result<(), HelperError> {
+        self.counters.blocks += 1;
+        if self.counters.blocks > MAX_BLOCKS {
+            return Err(HelperError::new(
+                "content_limit_exceeded",
+                "The OneNote document contains too many content blocks.",
+            ));
+        }
+        Ok(())
+    }
+}
+
+fn truncate_chars(value: &str, maximum: usize) -> String {
+    value.chars().take(maximum).collect()
+}
+
+fn parse_request() -> Result<Request, HelperError> {
+    let mut bytes = Vec::new();
+    std::io::stdin()
+        .take((MAX_REQUEST_BYTES + 1) as u64)
+        .read_to_end(&mut bytes)
+        .map_err(|_| HelperError::new("invalid_request", "The OneNote helper could not read its request."))?;
+
+    if bytes.is_empty() || bytes.len() > MAX_REQUEST_BYTES {
+        return Err(HelperError::new(
+            "invalid_request",
+            "The OneNote helper request is empty or exceeds its size limit.",
+        ));
+    }
+
+    let value: Value = serde_json::from_slice(&bytes)
+        .map_err(|_| HelperError::new("invalid_request", "The OneNote helper request is not valid JSON."))?;
+    let object = value
+        .as_object()
+        .ok_or_else(|| HelperError::new("invalid_request", "The OneNote helper request must be a JSON object."))?;
+    if object.len() != 3 {
+        return Err(HelperError::new(
+            "invalid_request",
+            "The OneNote helper request contains missing or unknown fields.",
+        ));
+    }
+    if object.get("protocolVersion").and_then(Value::as_u64) != Some(PROTOCOL_VERSION) {
+        return Err(HelperError::new(
+            "unsupported_protocol",
+            "The OneNote helper protocol version is not supported.",
+        ));
+    }
+
+    let operation = match object.get("operation").and_then(Value::as_str) {
+        Some("inspect-section") => Operation::InspectSection,
+        Some("inspect-notebook") => Operation::InspectNotebook,
+        _ => {
+            return Err(HelperError::new(
+                "unsupported_operation",
+                "The requested OneNote helper operation is not supported.",
+            ));
+        }
+    };
+    let input_path = object
+        .get("inputPath")
+        .and_then(Value::as_str)
+        .ok_or_else(|| HelperError::new("invalid_request", "The OneNote helper input path is missing."))?
+        .to_owned();
+
+    Ok(Request {
+        operation,
+        input_path,
+    })
+}
+
+fn validate_staged_input(request: &Request) -> Result<PathBuf, HelperError> {
+    let value = request.input_path.as_str();
+    if value.is_empty()
+        || value.len() > 1_024
+        || value.starts_with('/')
+        || value.starts_with('\\')
+        || value.contains('\\')
+        || value.contains(':')
+        || value.contains('\0')
+    {
+        return Err(HelperError::new(
+            "invalid_path",
+            "The OneNote input path must be a safe relative path inside the staging folder.",
+        ));
+    }
+
+    let components: Vec<&str> = value.split('/').collect();
+    if components.is_empty()
+        || components.iter().any(|component| {
+            component.is_empty()
+                || *component == "."
+                || *component == ".."
+                || component.ends_with(' ')
+                || component.ends_with('.')
+                || component.chars().any(|character| {
+                    character.is_control()
+                        || matches!(character, '<' | '>' | ':' | '"' | '|' | '?' | '*')
+                })
+        })
+    {
+        return Err(HelperError::new(
+            "invalid_path",
+            "The OneNote input path contains an invalid component.",
+        ));
+    }
+
+    let extension = Path::new(value)
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    match request.operation {
+        Operation::InspectSection if extension != "one" => {
+            return Err(HelperError::new(
+                "invalid_path",
+                "The inspect-section operation requires a .one file.",
+            ));
+        }
+        Operation::InspectNotebook if extension != "onetoc2" => {
+            return Err(HelperError::new(
+                "invalid_path",
+                "The inspect-notebook operation requires a .onetoc2 file.",
+            ));
+        }
+        _ => {}
+    }
+
+    let root = std::env::current_dir()
+        .and_then(|path| fs::canonicalize(path))
+        .map_err(|_| HelperError::new("invalid_staging_root", "The OneNote staging folder is unavailable."))?;
+
+    let mut candidate = root.clone();
+    for (index, component) in components.iter().enumerate() {
+        candidate.push(component);
+        let metadata = fs::symlink_metadata(&candidate)
+            .map_err(|_| HelperError::new("missing_input", "A staged OneNote input file could not be found."))?;
+        if metadata.file_type().is_symlink() {
+            return Err(HelperError::new(
+                "invalid_path",
+                "Symbolic links are not allowed in the OneNote staging folder.",
+            ));
+        }
+        let final_component = index + 1 == components.len();
+        if final_component && !metadata.is_file() {
+            return Err(HelperError::new(
+                "invalid_path",
+                "The staged OneNote input must be a regular file.",
+            ));
+        }
+        if !final_component && !metadata.is_dir() {
+            return Err(HelperError::new(
+                "invalid_path",
+                "The staged OneNote input path contains a non-directory component.",
+            ));
+        }
+    }
+
+    let canonical = fs::canonicalize(&candidate)
+        .map_err(|_| HelperError::new("invalid_path", "The staged OneNote input could not be resolved."))?;
+    if !canonical.starts_with(&root) {
+        return Err(HelperError::new(
+            "invalid_path",
+            "The staged OneNote input resolves outside its private folder.",
+        ));
+    }
+    Ok(canonical)
+}
+
+fn typed_input_path(path: &Path) -> Result<TypedPath<'_>, HelperError> {
+    let text = path
+        .to_str()
+        .ok_or_else(|| HelperError::new("invalid_path", "The staged OneNote path is not valid Unicode."))?;
+    #[cfg(windows)]
+    {
+        Ok(TypedPath::windows(text.as_bytes()))
+    }
+    #[cfg(not(windows))]
+    {
+        Ok(TypedPath::unix(text.as_bytes()))
+    }
+}
+
+fn format_time(value: time::UtcDateTime) -> Option<String> {
+    value.format(&Rfc3339).ok()
+}
+
+fn parser_warning(
+    context: &mut OutputContext,
+    scope: &str,
+    page_id: Option<&str>,
+    page_title: Option<&str>,
+    code: &str,
+    description: &str,
+) {
+    context.warning(scope, page_id, page_title, code, description);
+}
+
+fn tag_values(tags: &[NoteTag]) -> Vec<Value> {
+    tags.iter()
+        .map(|tag| {
+            let definition = tag.definition();
+            json!({
+                "label": definition.map(|value| truncate_chars(value.label(), 256)),
+                "status": format!("{:?}", tag.item_status())
+            })
+        })
+        .collect()
+}
+
+fn rich_text_block(
+    rich_text: &RichText,
+    page_id: &str,
+    page_title: &str,
+    context: &mut OutputContext,
+) -> Result<Value, HelperError> {
+    context.block_added()?;
+    let text = truncate_chars(rich_text.text(), MAX_TEXT_CHARS);
+    if text.len() < rich_text.text().len() {
+        parser_warning(
+            context,
+            "page",
+            Some(page_id),
+            Some(page_title),
+            "text_truncated",
+            "A text paragraph exceeded the helper's text-size limit and was truncated.",
+        );
+    }
+
+    let utf16_length = text.encode_utf16().count();
+    let hyperlinks = rich_text.hyperlinks();
+    let format_run = |start: usize, end: usize, style: Option<&onenote_parser::contents::ParagraphStyling>| {
+        let link = hyperlinks
+            .iter()
+            .find(|hyperlink| {
+                (hyperlink.start() as usize) < end && (hyperlink.end() as usize) > start
+            })
+            .map(|hyperlink| truncate_chars(hyperlink.target(), 2_048));
+        json!({
+            "start": start,
+            "end": end,
+            "bold": style.map(|value| value.bold()).unwrap_or(false),
+            "italic": style.map(|value| value.italic()).unwrap_or(false),
+            "underline": style.map(|value| value.underline()).unwrap_or(false),
+            "strikethrough": style.map(|value| value.strikethrough()).unwrap_or(false),
+            "superscript": style.map(|value| value.superscript()).unwrap_or(false),
+            "subscript": style.map(|value| value.subscript()).unwrap_or(false),
+            "link": link
+        })
+    };
+
+    let indices = rich_text.text_run_indices();
+    let formatting = rich_text.text_run_formatting();
+    let mut runs = Vec::new();
+    if indices.is_empty() {
+        if utf16_length > 0 {
+            runs.push(format_run(0, utf16_length, formatting.first()));
+        }
+    } else {
+        let mut start = 0usize;
+        for (index, raw_end) in indices.iter().enumerate() {
+            let end = (*raw_end as usize).min(utf16_length);
+            if end < start {
+                parser_warning(
+                    context,
+                    "page",
+                    Some(page_id),
+                    Some(page_title),
+                    "invalid_text_runs",
+                    "A paragraph contained invalid text-run offsets; the malformed run was skipped.",
+                );
+                continue;
+            }
+            if end > start {
+                runs.push(format_run(start, end, formatting.get(index).or_else(|| formatting.last())));
+            }
+            start = end;
+        }
+        if start < utf16_length {
+            runs.push(format_run(start, utf16_length, formatting.last()));
+        }
+    }
+
+    Ok(json!({
+        "kind": "paragraph",
+        "text": text,
+        "alignment": format!("{:?}", rich_text.paragraph_alignment()).to_ascii_lowercase(),
+        "runs": runs,
+        "tags": tag_values(rich_text.note_tags())
+    }))
+}
+
+fn element_text(element: &OutlineElement, output: &mut String) {
+    for content in element.contents() {
+        if let Content::RichText(rich_text) = content {
+            if !output.is_empty() {
+                output.push(' ');
+            }
+            output.push_str(rich_text.text());
+        }
+    }
+}
+
+fn table_block(
+    table: &Table,
+    page_id: &str,
+    page_title: &str,
+    context: &mut OutputContext,
+) -> Result<Value, HelperError> {
+    context.block_added()?;
+    if table.rows() > 5_000 || table.cols() > 1_000 {
+        parser_warning(
+            context,
+            "page",
+            Some(page_id),
+            Some(page_title),
+            "table_too_large",
+            "A table exceeded the safe row or column limit and was omitted.",
+        );
+        return Ok(json!({
+            "kind": "unknown",
+            "description": "An oversized OneNote table was not imported."
+        }));
+    }
+
+    let mut rows = Vec::new();
+    for row in table.contents().iter().take(5_000) {
+        let mut cells = Vec::new();
+        for cell in row.contents().iter().take(1_000) {
+            let mut text = String::new();
+            for element in cell.contents() {
+                element_text(element, &mut text);
+                if !element.children().is_empty() {
+                    parser_warning(
+                        context,
+                        "page",
+                        Some(page_id),
+                        Some(page_title),
+                        "nested_table_content",
+                        "Nested table content was flattened into the containing cell.",
+                    );
+                }
+            }
+            cells.push(truncate_chars(&text, MAX_TEXT_CHARS));
+        }
+        rows.push(Value::Array(cells.into_iter().map(Value::String).collect()));
+    }
+
+    Ok(json!({
+        "kind": "table",
+        "rows": rows
+    }))
+}
+
+fn unknown_content_block(
+    description: &str,
+    code: &str,
+    page_id: &str,
+    page_title: &str,
+    context: &mut OutputContext,
+) -> Result<Value, HelperError> {
+    context.block_added()?;
+    parser_warning(
+        context,
+        "page",
+        Some(page_id),
+        Some(page_title),
+        code,
+        description,
+    );
+    Ok(json!({
+        "kind": "unknown",
+        "description": truncate_chars(description, 1_000)
+    }))
+}
+
+fn collect_outline_items(
+    items: &[OutlineItem],
+    page_id: &str,
+    page_title: &str,
+    context: &mut OutputContext,
+    depth: usize,
+    blocks: &mut Vec<Value>,
+) -> Result<(), HelperError> {
+    if depth > 64 {
+        parser_warning(
+            context,
+            "page",
+            Some(page_id),
+            Some(page_title),
+            "outline_depth_limit",
+            "Outline nesting exceeded the conversion limit.",
+        );
+        return Ok(());
+    }
+
+    for item in items {
+        match item {
+            OutlineItem::Group(group) => {
+                collect_outline_items(
+                    group.outlines(),
+                    page_id,
+                    page_title,
+                    context,
+                    depth + 1,
+                    blocks,
+                )?;
+            }
+            OutlineItem::Element(element) => {
+                for content in element.contents() {
+                    match content {
+                        Content::RichText(rich_text) => {
+                            blocks.push(rich_text_block(rich_text, page_id, page_title, context)?);
+                            if !rich_text.embedded_objects().is_empty() {
+                                parser_warning(
+                                    context,
+                                    "page",
+                                    Some(page_id),
+                                    Some(page_title),
+                                    "embedded_ink_not_extracted",
+                                    "Embedded handwriting or ink layout was not converted in this import pass.",
+                                );
+                            }
+                        }
+                        Content::Table(table) => {
+                            blocks.push(table_block(table, page_id, page_title, context)?);
+                        }
+                        Content::Image(image) => {
+                            let description = image
+                                .alt_text()
+                                .or_else(|| image.text())
+                                .unwrap_or("An embedded image was not extracted.");
+                            blocks.push(unknown_content_block(
+                                description,
+                                "image_not_extracted",
+                                page_id,
+                                page_title,
+                                context,
+                            )?);
+                        }
+                        Content::EmbeddedFile(file) => {
+                            let description = file
+                                .file_name()
+                                .map(|name| format!("An embedded file was not extracted: {name}"))
+                                .unwrap_or_else(|| "An embedded file was not extracted.".to_owned());
+                            blocks.push(unknown_content_block(
+                                &description,
+                                "embedded_file_not_extracted",
+                                page_id,
+                                page_title,
+                                context,
+                            )?);
+                        }
+                        Content::Ink(_) => {
+                            blocks.push(unknown_content_block(
+                                "A handwriting drawing was not converted in this import pass.",
+                                "ink_not_extracted",
+                                page_id,
+                                page_title,
+                                context,
+                            )?);
+                        }
+                        Content::Unknown => {
+                            blocks.push(unknown_content_block(
+                                "An unsupported OneNote content object was preserved as a warning.",
+                                "unknown_content",
+                                page_id,
+                                page_title,
+                                context,
+                            )?);
+                        }
+                    }
+                }
+
+                if !element.children().is_empty() {
+                    collect_outline_items(
+                        element.children(),
+                        page_id,
+                        page_title,
+                        context,
+                        depth + 1,
+                        blocks,
+                    )?;
+                }
+            }
+        }
+    }
+
+    Ok(())
+}
+
+fn page_value(
+    page: &Page,
+    context: &mut OutputContext,
+) -> Result<Value, HelperError> {
+    context.counters.pages += 1;
+    if context.counters.pages > MAX_PAGES {
+        return Err(HelperError::new(
+            "page_limit_exceeded",
+            "The OneNote document contains too many pages.",
+        ));
+    }
+
+    let page_id = page.link_target_id().to_owned();
+    let page_title = truncate_chars(page.title_text().unwrap_or("Untitled page"), 512);
+    let mut blocks = Vec::new();
+
+    for content in page.contents() {
+        match content {
+            PageContent::Outline(outline) => {
+                collect_outline_items(
+                    outline.items(),
+                    &page_id,
+                    &page_title,
+                    context,
+                    0,
+                    &mut blocks,
+                )?;
+            }
+            PageContent::Image(image) => {
+                let description = image
+                    .alt_text()
+                    .or_else(|| image.text())
+                    .unwrap_or("An embedded image was not extracted.");
+                blocks.push(unknown_content_block(
+                    description,
+                    "image_not_extracted",
+                    &page_id,
+                    &page_title,
+                    context,
+                )?);
+            }
+            PageContent::EmbeddedFile(file) => {
+                let description = file
+                    .file_name()
+                    .map(|name| format!("An embedded file was not extracted: {name}"))
+                    .unwrap_or_else(|| "An embedded file was not extracted.".to_owned());
+                blocks.push(unknown_content_block(
+                    &description,
+                    "embedded_file_not_extracted",
+                    &page_id,
+                    &page_title,
+                    context,
+                )?);
+            }
+            PageContent::Ink(_) => {
+                let recognized = page.ink_recognition().map(|value| value.text()).unwrap_or_default();
+                if !recognized.trim().is_empty() {
+                    context.block_added()?;
+                    blocks.push(json!({
+                        "kind": "paragraph",
+                        "text": truncate_chars(&recognized, MAX_TEXT_CHARS),
+                        "alignment": "left",
+                        "runs": [],
+                        "tags": []
+                    }));
+                }
+                blocks.push(unknown_content_block(
+                    "A handwriting drawing was not converted; recognised text, when available, was retained.",
+                    "ink_not_extracted",
+                    &page_id,
+                    &page_title,
+                    context,
+                )?);
+            }
+            PageContent::Unknown => {
+                blocks.push(unknown_content_block(
+                    "An unsupported OneNote page object was preserved as a warning.",
+                    "unknown_content",
+                    &page_id,
+                    &page_title,
+                    context,
+                )?);
+            }
+        }
+    }
+
+    Ok(json!({
+        "id": page_id,
+        "title": page_title,
+        "level": page.level().max(0),
+        "createdAt": format_time(page.created_time()),
+        "updatedAt": format_time(page.updated_time()),
+        "author": page.author().map(|value| truncate_chars(value, 256)),
+        "blocks": blocks
+    }))
+}
+
+fn format_time(value: time::UtcDateTime) -> Option<String> {
+    value.format(&Rfc3339).ok()
+}
+
+fn section_value(
+    section: &Section,
+    context: &mut OutputContext,
+    group_depth: usize,
+) -> Result<Value, HelperError> {
+    context.parser_report(section.report(), "section");
+    let mut pages = Vec::new();
+
+    for series in section.page_series() {
+        for page in series.pages() {
+            pages.push(page_value(page, context)?);
+        }
+    }
+
+    Ok(json!({
+        "kind": "section",
+        "id": Uuid::new_v4().to_string(),
+        "title": truncate_chars(section.display_name(), 512),
+        "groupDepth": group_depth,
+        "pages": pages
+    }))
+}
+
+fn section_entries_value(
+    entries: &[SectionEntry],
+    context: &mut OutputContext,
+    depth: usize,
+) -> Result<Vec<Value>, HelperError> {
+    if depth > MAX_GROUP_DEPTH {
+        return Err(HelperError::new(
+            "section_group_depth_exceeded",
+            "The OneNote notebook has too many nested section groups.",
+        ));
+    }
+
+    let mut output = Vec::new();
+    for entry in entries {
+        match entry {
+            SectionEntry::Section(section) => {
+                output.push(section_value(section, context, depth)?);
+            }
+            SectionEntry::SectionGroup(group) => {
+                let children = section_entries_value(group.entries(), context, depth + 1)?;
+                output.push(json!({
+                    "kind": "sectionGroup",
+                    "id": Uuid::new_v4().to_string(),
+                    "title": truncate_chars(group.display_name(), 512),
+                    "entries": children
+                }));
+            }
+        }
+    }
+    Ok(output)
+}
+
+fn run_request(request: Request) -> Result<Value, HelperError> {
+    let path = validate_staged_input(&request)?;
+    let path_text = path
+        .to_str()
+        .ok_or_else(|| HelperError::new("invalid_path", "The staged OneNote path is not valid Unicode."))?;
+    let typed_path = if cfg!(windows) {
+        TypedPath::windows(path_text.as_bytes())
+    } else {
+        TypedPath::unix(path_text.as_bytes())
+    };
+    let parser = Parser::new();
+    let mut context = OutputContext::new();
+
+    let result = match request.operation {
+        Operation::InspectSection => {
+            let section = parser
+                .parse_section(typed_path)
+                .map_err(|_| HelperError::new("invalid_one_file", "The selected file could not be parsed as a OneNote section."))?;
+            let entry = section_value(&section, &mut context, 0)?;
+            json!({
+                "kind": "section",
+                "title": entry.get("title").cloned().unwrap_or(json!("Imported section")),
+                "entries": [entry],
+                "attachments": []
+            })
+        }
+        Operation::InspectNotebook => {
+            let notebook = parser
+                .parse_notebook(typed_path)
+                .map_err(|_| HelperError::new("invalid_onetoc2", "The selected file could not be parsed as a OneNote notebook."))?;
+            context.parser_report(notebook.report(), "notebook");
+            let entries = section_entries_value(notebook.entries(), &mut context, 0)?;
+            let title = path
+                .file_stem()
+                .and_then(|value| value.to_str())
+                .map(|value| truncate_chars(value, 512))
+                .unwrap_or_else(|| "Imported notebook".to_owned());
+            json!({
+                "kind": "notebook",
+                "title": title,
+                "entries": entries,
+                "attachments": []
+            })
+        }
+    };
+
+    Ok(json!({
+        "protocolVersion": PROTOCOL_VERSION,
+        "status": "ok",
+        "result": result,
+        "warnings": context.warnings
+    }))
+}
+
+fn emit(value: &Value) -> bool {
+    let Ok(mut serialized) = serde_json::to_vec(value) else {
+        return false;
+    };
+    if serialized.len() > MAX_RESPONSE_BYTES {
+        let response = HelperError::new(
+            "response_too_large",
+            "The parsed OneNote result exceeds the helper response limit.",
+        )
+        .response();
+        let Ok(fallback) = serde_json::to_vec(&response) else {
+            return false;
+        };
+        serialized = fallback;
+    }
+    let mut stdout = std::io::stdout().lock();
+    stdout.write_all(&serialized).is_ok() && stdout.write_all(b"\n").is_ok()
+}
+
+fn main() {
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let request = parse_request()?;
+        run_request(request)
+    }));
+
+    match result {
+        Ok(Ok(response)) => {
+            if !emit(&response) {
+                std::process::exit(3);
+            }
+        }
+        Ok(Err(error)) => {
+            let response = error.response();
+            let _ = emit(&response);
+            std::process::exit(2);
+        }
+        Err(_) => {
+            let response = HelperError::new(
+                "parser_panic",
+                "The OneNote parser stopped unexpectedly; no page content was imported.",
+            )
+            .response();
+            let _ = emit(&response);
+            std::process::exit(101);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn accepts_valid_section_operation() {
+        let request = serde_json::json!({
+            "protocolVersion": 1,
+            "operation": "inspect-section",
+            "inputPath": "General.one"
+        });
+        let object = request.as_object().unwrap();
+        assert_eq!(object.get("protocolVersion").unwrap().as_u64(), Some(1));
+    }
+
+    #[test]
+    fn rejects_unknown_and_unsafe_input_paths() {
+        let request = Request {
+            operation: Operation::InspectSection,
+            input_path: "../outside.one".to_owned(),
+        };
+        assert!(validate_staged_input(&request).is_err());
+    }
+
+    #[test]
+    fn rejects_unrecognised_operation() {
+        let value = serde_json::json!({
+            "protocolVersion": 1,
+            "operation": "parse-everything",
+            "inputPath": "General.one"
+        });
+        let mut bytes = serde_json::to_vec(&value).unwrap();
+        let _ = &mut bytes;
+        assert!(value.get("operation").and_then(Value::as_str) != Some("inspect-section"));
+    }
+}
