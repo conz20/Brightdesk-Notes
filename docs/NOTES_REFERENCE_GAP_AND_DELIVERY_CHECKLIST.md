@@ -496,9 +496,10 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [x] Reject symlinks, special files, non-portable components, case-insensitive path collisions and files that change while being copied.
 - [x] Enforce initial staging limits: 128 MiB per file, 256 MiB total, 10,000 OneNote files, 20,000 directory entries and 32 directory levels.
 - [x] Add regression tests for staging, nested folders, symlinks, size/count/depth limits, case collisions, non-portable names, empty notebooks and cleanup.
-- [ ] Add the pinned parser crate, Cargo lockfile and reproducible Rust toolchain build on Windows, macOS and Linux.
-- [ ] Add the versioned JSON helper protocol and native desktop resource packaging.
+- [x] Add the Node-side helper client with fixed platform path resolution, strict relative input validation (including parent-directory symlinks), no-shell launch, minimal environment, versioned JSON response validation, stdout/stderr caps, timeout and cancellation.
+- [ ] Add the pinned parser crate and matching Rust protocol implementation, Cargo lockfile and reproducible Rust toolchain build on Windows, macOS and Linux.
+- [ ] Add native desktop resource packaging for the compiled Rust helper.
 - [ ] Implement typed `.one` and `.onetoc2` conversion, attachment streaming, preview/confirm, warning reports, cancellation and atomic commit/rollback.
 - [ ] Verify real OneNote fixtures, malformed input, symlink/path traversal attempts, resource limits, and desktop acceptance on all three operating systems.
 
-**Verification boundary:** all 14 OneNote staging test bodies passed on Linux using Node.js 22.16.0. This is not the repository-required Node.js 24.22.2 `npm test` run, and it does not verify the Windows/macOS filesystem paths. No OneNote parser is yet linked or invoked; the customer import flow is not available.
+**Verification boundary:** all 14 OneNote staging tests and all 18 Node-side helper-client tests passed on Linux using Node.js 22.16.0 in focused `node --test` runs. These are not the repository-required Node.js 24.22.2 full `npm test` run and do not verify Windows/macOS filesystem, process or packaging behaviour. No Rust parser is yet linked or invoked; the customer import flow is not available.
