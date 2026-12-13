@@ -1,6 +1,6 @@
 use onenote_parser::{
     Parser,
-    contents::{Content, NoteTag, OutlineElement, OutlineItem, RichText, Table},
+    contents::{Content, EmbeddedFile, Image, NoteTag, OutlineElement, OutlineItem, Picture, RichText, Table},
     page::{Page, PageContent},
     section::{Section, SectionEntry},
     warn::Report,
@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 use std::{
     fs,
     io::{Read, Write},
+    fs::OpenOptions,
     path::{Path, PathBuf},
 };
 use time::format_description::well_known::Rfc3339;
@@ -27,6 +28,11 @@ const MAX_TABLE_CELLS: usize = 100_000;
 const MAX_RUNS_PER_PARAGRAPH: usize = 10_000;
 const MAX_TOTAL_RUNS: usize = 100_000;
 const MAX_GROUP_DEPTH: usize = 32;
+const MAX_ATTACHMENTS: usize = 100;
+const MAX_ATTACHMENT_BYTES: u64 = 10 * 1024 * 1024;
+const MAX_TOTAL_ATTACHMENT_BYTES: u64 = 20 * 1024 * 1024;
+const MAX_IMAGE_EXTENSION_LENGTH: usize = 5;
+const RASTER_IMAGE_EXTENSIONS: &[&str] = &["png", "jpg", "jpeg", "gif", "webp"];
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Operation {
@@ -75,13 +81,21 @@ struct Counters {
 struct OutputContext {
     warnings: Vec<Value>,
     counters: Counters,
+    staging_root: PathBuf,
+    output_directory: Option<PathBuf>,
+    attachments: Vec<Value>,
+    attachment_bytes: u64,
 }
 
 impl OutputContext {
-    fn new() -> Self {
+    fn new(staging_root: PathBuf) -> Self {
         Self {
             warnings: Vec::new(),
             counters: Counters::default(),
+            staging_root,
+            output_directory: None,
+            attachments: Vec::new(),
+            attachment_bytes: 0,
         }
     }
 
@@ -109,6 +123,254 @@ impl OutputContext {
             warning["pageTitle"] = json!(truncate_chars(title, 512));
         }
         self.warnings.push(warning);
+    }
+
+    fn ensure_output_directory(&mut self) -> Result<PathBuf, HelperError> {
+        if let Some(directory) = self.output_directory.as_ref() {
+            return Ok(directory.clone());
+        }
+        let directory = self.staging_root.join("__brightdesk_output");
+        fs::create_dir(&directory).map_err(|_| {
+            HelperError::new(
+                "attachment_output_error",
+                "The OneNote helper could not create its private attachment output folder.",
+            )
+        })?;
+        self.output_directory = Some(directory.clone());
+        Ok(directory)
+    }
+
+    fn add_attachment<R: Read>(
+        &mut self,
+        kind: &str,
+        source_name: &str,
+        extension: &str,
+        declared_size: u64,
+        mut reader: R,
+        page_id: &str,
+        page_title: &str,
+    ) -> Result<Option<Value>, HelperError> {
+        if self.attachments.len() >= MAX_ATTACHMENTS {
+            self.warning(
+                "attachment",
+                Some(page_id),
+                Some(page_title),
+                "attachment_count_limit",
+                "The OneNote attachment count limit was reached; additional files were not extracted.",
+            );
+            return Ok(None);
+        }
+        if declared_size == 0 || declared_size > MAX_ATTACHMENT_BYTES {
+            self.warning(
+                "attachment",
+                Some(page_id),
+                Some(page_title),
+                "attachment_size_limit",
+                "A OneNote attachment was empty or exceeded the 10 MiB per-file extraction limit.",
+            );
+            return Ok(None);
+        }
+        if self.attachment_bytes.saturating_add(declared_size) > MAX_TOTAL_ATTACHMENT_BYTES {
+            self.warning(
+                "attachment",
+                Some(page_id),
+                Some(page_title),
+                "attachment_total_size_limit",
+                "The OneNote attachments exceeded the 20 MiB total extraction limit.",
+            );
+            return Ok(None);
+        }
+        if extension.is_empty()
+            || extension.len() > 10
+            || !extension.bytes().all(|byte| byte.is_ascii_alphanumeric())
+        {
+            self.warning(
+                "attachment",
+                Some(page_id),
+                Some(page_title),
+                "attachment_extension_invalid",
+                "A OneNote attachment had an unsupported filename extension and was not extracted.",
+            );
+            return Ok(None);
+        }
+        if kind == "image" && !RASTER_IMAGE_EXTENSIONS.contains(&extension) {
+            self.warning(
+                "attachment",
+                Some(page_id),
+                Some(page_title),
+                "image_format_unsupported",
+                "A OneNote image used a format that Brightdesk Notes cannot preview yet.",
+            );
+            return Ok(None);
+        }
+
+        let id = Uuid::new_v4().to_string();
+        let output_name = format!("{}.{}", id, extension);
+        let output_directory = self.ensure_output_directory()?;
+        let output_path = output_directory.join(&output_name);
+        let mut destination = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&output_path)
+            .map_err(|_| {
+                HelperError::new(
+                    "attachment_output_error",
+                    "The OneNote helper could not create a private attachment file.",
+                )
+            })?;
+
+        let mut bytes_written = 0_u64;
+        let mut buffer = [0_u8; 64 * 1024];
+        loop {
+            let count = reader.read(&mut buffer).map_err(|_| {
+                HelperError::new(
+                    "attachment_read_error",
+                    "The OneNote parser could not read an embedded attachment.",
+                )
+            })?;
+            if count == 0 {
+                break;
+            }
+            let next_size = bytes_written.saturating_add(count as u64);
+            if next_size > declared_size || next_size > MAX_ATTACHMENT_BYTES {
+                drop(destination);
+                let _ = fs::remove_file(&output_path);
+                self.warning(
+                    "attachment",
+                    Some(page_id),
+                    Some(page_title),
+                    "attachment_size_mismatch",
+                    "An embedded OneNote attachment exceeded its declared size and was skipped.",
+                );
+                return Ok(None);
+            }
+            destination.write_all(&buffer[..count]).map_err(|_| {
+                HelperError::new(
+                    "attachment_write_error",
+                    "The OneNote helper could not write an extracted attachment.",
+                )
+            })?;
+            bytes_written = next_size;
+        }
+        destination.flush().map_err(|_| {
+            HelperError::new(
+                "attachment_write_error",
+                "The OneNote helper could not finish writing an extracted attachment.",
+            )
+        })?;
+        drop(destination);
+
+        if bytes_written != declared_size {
+            let _ = fs::remove_file(&output_path);
+            self.warning(
+                "attachment",
+                Some(page_id),
+                Some(page_title),
+                "attachment_size_mismatch",
+                "An embedded OneNote attachment was incomplete and was skipped.",
+            );
+            return Ok(None);
+        }
+
+        self.attachment_bytes = self.attachment_bytes.saturating_add(bytes_written);
+        let display_name = safe_display_name(source_name, kind);
+        let file_name = format!("brightdesk-{}-{}.{}", kind, id, extension);
+        let relative_path = format!("__brightdesk_output/{}", output_name);
+        let attachment = json!({
+            "id": id,
+            "kind": kind,
+            "extension": extension,
+            "fileName": file_name,
+            "displayName": display_name,
+            "sizeBytes": bytes_written,
+            "relativePath": relative_path
+        });
+        self.attachments.push(attachment.clone());
+        Ok(Some(attachment))
+    }
+
+    fn extract_image(
+        &mut self,
+        image: &Image,
+        page_id: &str,
+        page_title: &str,
+    ) -> Result<Option<Value>, HelperError> {
+        let display_name = image
+            .image_filename()
+            .or_else(|| image.alt_text())
+            .or_else(|| image.text())
+            .unwrap_or("OneNote image");
+
+        if format!("{:?}", image.data_status()) == "Available" {
+            if let (Some(extension), Some(size), Some(reader)) = (
+                safe_extension(image.extension()),
+                image.size(),
+                image.read(),
+            ) {
+                if RASTER_IMAGE_EXTENSIONS.contains(&extension.as_str()) {
+                    if let Some(attachment) = self.add_attachment(
+                        "image", display_name, &extension, size, reader, page_id, page_title,
+                    )? {
+                        return Ok(Some(attachment));
+                    }
+                }
+            }
+        }
+
+        if let Some(picture) = image.web_picture() {
+            if format!("{:?}", picture.data_status()) == "Available" {
+                if let Some(extension) = safe_extension(picture.extension()) {
+                    if RASTER_IMAGE_EXTENSIONS.contains(&extension.as_str()) {
+                        let size = picture.size();
+                        let reader = picture.read();
+                        if let Some(attachment) = self.add_attachment(
+                            "image", display_name, &extension, size, reader, page_id, page_title,
+                        )? {
+                            return Ok(Some(attachment));
+                        }
+                    }
+                }
+            }
+        }
+
+        self.warning(
+            "page",
+            Some(page_id),
+            Some(page_title),
+            "image_not_extracted",
+            "A OneNote image was unavailable or used an unsupported format; its descriptive text was retained.",
+        );
+        Ok(None)
+    }
+
+    fn extract_embedded_file(
+        &mut self,
+        file: &EmbeddedFile,
+        page_id: &str,
+        page_title: &str,
+    ) -> Result<Option<Value>, HelperError> {
+        if format!("{:?}", file.data_status()) != "Available" {
+            self.warning(
+                "page",
+                Some(page_id),
+                Some(page_title),
+                "embedded_file_unavailable",
+                "An embedded OneNote file was missing or invalid and could not be extracted.",
+            );
+            return Ok(None);
+        }
+
+        let display_name = file.filename();
+        let extension = extension_from_name(display_name).unwrap_or_else(|| "bin".to_owned());
+        self.add_attachment(
+            "file",
+            display_name,
+            &extension,
+            file.size(),
+            file.read(),
+            page_id,
+            page_title,
+        )
     }
 
     fn parser_report(&mut self, report: &Report, scope: &str) {
@@ -154,6 +416,43 @@ impl OutputContext {
             );
         }
         text
+    }
+}
+
+fn safe_extension(value: Option<&str>) -> Option<String> {
+    let value = value?.trim_start_matches('.').to_ascii_lowercase();
+    if value.is_empty() || value.len() > 10 ||
+        !value.bytes().all(|byte| byte.is_ascii_alphanumeric()) {
+        return None;
+    }
+    Some(value)
+}
+
+fn extension_from_name(value: &str) -> Option<String> {
+    let name = value.rsplit(['/', '\\\\']).next()?;
+    let (_, extension) = name.rsplit_once('.')?;
+    safe_extension(Some(extension))
+}
+
+fn safe_display_name(value: &str, kind: &str) -> String {
+    let leaf = value.rsplit(['/', '\\\\']).next().unwrap_or("");
+    let cleaned: String = leaf
+        .chars()
+        .filter(|character| !character.is_control())
+        .map(|character| {
+            if ['<', '>', ':', '"', '|', '?', '*'].contains(&character) {
+                '_'
+            } else {
+                character
+            }
+        })
+        .take(200)
+        .collect();
+    let cleaned = cleaned.trim().trim_end_matches(['.', ' ']);
+    if cleaned.is_empty() {
+        format!("OneNote {} attachment", kind)
+    } else {
+        cleaned.to_owned()
     }
 }
 
@@ -580,30 +879,48 @@ fn collect_outline_items(
                             blocks.push(table_block(table, page_id, page_title, context)?);
                         }
                         Content::Image(image) => {
-                            let description = image
-                                .alt_text()
-                                .or_else(|| image.text())
-                                .unwrap_or("An embedded image was not extracted.");
-                            blocks.push(unknown_content_block(
-                                description,
-                                "image_not_extracted",
-                                page_id,
-                                page_title,
-                                context,
-                            )?);
+                            if let Some(attachment) = context.extract_image(image, page_id, page_title)? {
+                                context.block_added()?;
+                                blocks.push(json!({
+                                    "kind": "image",
+                                    "attachmentId": attachment["id"],
+                                    "altText": image.alt_text().or_else(|| image.text()).unwrap_or("")
+                                }));
+                            } else {
+                                let description = image
+                                    .alt_text()
+                                    .or_else(|| image.text())
+                                    .unwrap_or("An embedded image was not extracted.");
+                                blocks.push(unknown_content_block(
+                                    description,
+                                    "image_not_extracted",
+                                    page_id,
+                                    page_title,
+                                    context,
+                                )?);
+                            }
                         }
                         Content::EmbeddedFile(file) => {
-                            let description = format!(
-                                "An embedded file was not extracted: {}",
-                                truncate_chars(file.filename(), 300)
-                            );
-                            blocks.push(unknown_content_block(
-                                &description,
-                                "embedded_file_not_extracted",
-                                page_id,
-                                page_title,
-                                context,
-                            )?);
+                            if let Some(attachment) = context.extract_embedded_file(file, page_id, page_title)? {
+                                context.block_added()?;
+                                blocks.push(json!({
+                                    "kind": "embeddedFile",
+                                    "attachmentId": attachment["id"],
+                                    "displayName": safe_display_name(file.filename(), "file")
+                                }));
+                            } else {
+                                let description = format!(
+                                    "An embedded file was not extracted: {}",
+                                    safe_display_name(file.filename(), "file")
+                                );
+                                blocks.push(unknown_content_block(
+                                    &description,
+                                    "embedded_file_not_extracted",
+                                    page_id,
+                                    page_title,
+                                    context,
+                                )?);
+                            }
                         }
                         Content::Ink(_) => {
                             blocks.push(unknown_content_block(
@@ -672,30 +989,48 @@ fn page_value(
                 )?;
             }
             PageContent::Image(image) => {
-                let description = image
-                    .alt_text()
-                    .or_else(|| image.text())
-                    .unwrap_or("An embedded image was not extracted.");
-                blocks.push(unknown_content_block(
-                    description,
-                    "image_not_extracted",
-                    &page_id,
-                    &page_title,
-                    context,
-                )?);
+                if let Some(attachment) = context.extract_image(image, &page_id, &page_title)? {
+                    context.block_added()?;
+                    blocks.push(json!({
+                        "kind": "image",
+                        "attachmentId": attachment["id"],
+                        "altText": image.alt_text().or_else(|| image.text()).unwrap_or("")
+                    }));
+                } else {
+                    let description = image
+                        .alt_text()
+                        .or_else(|| image.text())
+                        .unwrap_or("An embedded image was not extracted.");
+                    blocks.push(unknown_content_block(
+                        description,
+                        "image_not_extracted",
+                        &page_id,
+                        &page_title,
+                        context,
+                    )?);
+                }
             }
             PageContent::EmbeddedFile(file) => {
-                let description = format!(
-                    "An embedded file was not extracted: {}",
-                    truncate_chars(file.filename(), 300)
-                );
-                blocks.push(unknown_content_block(
-                    &description,
-                    "embedded_file_not_extracted",
-                    &page_id,
-                    &page_title,
-                    context,
-                )?);
+                if let Some(attachment) = context.extract_embedded_file(file, &page_id, &page_title)? {
+                    context.block_added()?;
+                    blocks.push(json!({
+                        "kind": "embeddedFile",
+                        "attachmentId": attachment["id"],
+                        "displayName": safe_display_name(file.filename(), "file")
+                    }));
+                } else {
+                    let description = format!(
+                        "An embedded file was not extracted: {}",
+                        safe_display_name(file.filename(), "file")
+                    );
+                    blocks.push(unknown_content_block(
+                        &description,
+                        "embedded_file_not_extracted",
+                        &page_id,
+                        &page_title,
+                        context,
+                    )?);
+                }
             }
             PageContent::Ink(_) => {
                 let recognized = page.ink_recognition().map(|value| value.text()).unwrap_or_default();
@@ -811,7 +1146,10 @@ fn run_request(request: Request) -> Result<Value, HelperError> {
         TypedPath::unix(path_text.as_bytes())
     };
     let parser = Parser::new();
-    let mut context = OutputContext::new();
+    let staging_root = std::env::current_dir()
+        .and_then(|directory| fs::canonicalize(directory))
+        .map_err(|_| HelperError::new("invalid_staging_root", "The OneNote staging folder is unavailable."))?;
+    let mut context = OutputContext::new(staging_root);
 
     let result = match request.operation {
         Operation::InspectSection => {
@@ -823,7 +1161,7 @@ fn run_request(request: Request) -> Result<Value, HelperError> {
                 "kind": "section",
                 "title": entry.get("title").cloned().unwrap_or(json!("Imported section")),
                 "entries": [entry],
-                "attachments": []
+                "attachments": context.attachments.clone()
             })
         }
         Operation::InspectNotebook => {
