@@ -279,6 +279,8 @@ test('rejects mind maps with missing roots, indentation jumps, tabs, or excessiv
   assert.throws(() => parseDiagramSource('mindmap\nRoot\n\tChild'), /tabs/i);
   const nodes = ['Root', ...Array.from({ length: MAX_MINDMAP_NODES }, (_, index) => `  Child ${index}`)];
   assert.throws(() => parseDiagramSource(['mindmap', ...nodes].join('\n')), /node limit/i);
+  const deepTree = ['mindmap', 'Root', ...Array.from({ length: MAX_MINDMAP_DEPTH + 1 }, (_, index) => `${'  '.repeat(index + 1)}Level ${index + 1}`)];
+  assert.throws(() => parseDiagramSource(deepTree.join('\n')), /limited to depth/i);
   assert.ok(MAX_MINDMAP_DEPTH <= 5);
 });
 
