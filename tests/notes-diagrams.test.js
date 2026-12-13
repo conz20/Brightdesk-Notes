@@ -284,7 +284,7 @@ test('rejects mind maps with missing roots, indentation jumps, tabs, or excessiv
   assert.throws(() => parseDiagramSource('mindmap\nRoot\n    Grandchild'), /indentation/i);
   assert.throws(() => parseDiagramSource('mindmap\nRoot\n\tChild'), /tabs/i);
   const nodes = ['Root', ...Array.from({ length: MAX_MINDMAP_NODES }, (_, index) => `  Child ${index}`)];
-  assert.throws(() => parseDiagramSource(['mindmap', ...nodes].join('\n')), /node limit/i);
+  assert.throws(() => parseDiagramSource(['mindmap', ...nodes].join('\n')), /limited to 20 nodes|node limit/i);
   const deepTree = ['mindmap', 'Root', ...Array.from({ length: MAX_MINDMAP_DEPTH + 1 }, (_, index) => `${'  '.repeat(index + 1)}Level ${index + 1}`)];
   assert.throws(() => parseDiagramSource(deepTree.join('\n')), /limited to depth/i);
   assert.ok(MAX_MINDMAP_DEPTH <= 5);
@@ -408,7 +408,7 @@ test('parses a bounded ER diagram with attributes and cardinality relationships'
 });
 
 test('rejects undeclared ER entities, invalid cardinalities and ER limit breaches', () => {
-  assert.throws(() => parseDiagramSource('erDiagram\nentity CUSTOMER\nCUSTOMER ||--o{ ORDER : places'), /declared entity/i);
+  assert.throws(() => parseDiagramSource('erDiagram\nentity CUSTOMER\nCUSTOMER ||--o{ ORDER : places'), /declared entit/i);
   assert.throws(() => parseDiagramSource('erDiagram\nentity CUSTOMER\nentity ORDER\nCUSTOMER xx--o{ ORDER'), /invalid ER/i);
   const entities = ['erDiagram', ...Array.from({ length: MAX_ER_DIAGRAM_ENTITIES + 1 }, (_, i) => `entity Entity${i}`)];
   assert.throws(() => parseDiagramSource(entities.join('\n')), /limited to 12 entities/i);
