@@ -52,3 +52,12 @@ Each equation has `role="math"` and an accessible label containing its original 
 ## Verification
 
 Unit tests cover superscripts, subscripts, nested fractions, roots, Greek/operator symbols, escaped HTML-looking text, unsupported commands, empty arguments, unclosed groups and nesting limits. Notes UI integration coverage checks the sanitiser allow-list and local styles. Run the committed tests and the full repository test suite on the exact PR head before treating the feature as verified. Native Windows, macOS and Linux acceptance remains required.
+
+
+## Visual equation composer
+
+Choose **Insert → Insert equation** to open the visual composer. Its notation field accepts the same bounded local syntax documented above. The toolbar can insert fraction and square-root templates, grouped powers and subscripts, and common symbols such as alpha, pi, summation, integral, multiplication, less-than-or-equal-to and infinity. Template buttons place the text cursor inside the first empty group so the expression can be completed immediately.
+
+The preview is formatted on the device as the notation is edited. Unsupported commands and incomplete groups are reported before insertion; the Insert equation button remains disabled until the current expression is valid. Inserting an equation restores the saved Notes editor selection and stores the accessible equation markup in the local page content. The visual controls and messages are translated in the bundled English (Australia), French, German and Spanish packs.
+
+This is a visual entry aid for the supported Notes equation syntax, not a general TeX editor, a MathML engine, a matrix/calculus layout system or a symbolic algebra calculator. No network request, remote renderer or extra package is used.
