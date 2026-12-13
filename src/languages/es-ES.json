@@ -262,6 +262,12 @@
     "notes.noInkSelection": "No se ha seleccionado ningún trazo.",
     "notes.lassoLimit": "El lazo ha alcanzado el límite de puntos.",
     "notes.inkMoved": "Se han movido {count} trazos.",
-    "notes.inkMoveCancelled": "Se ha cancelado la acción de dibujo. Los trazos guardados no se han modificado."
+    "notes.inkMoveCancelled": "Se ha cancelado la acción de dibujo. Los trazos guardados no se han modificado.",
+    "notes.inkScaleUp": "Agrandar",
+    "notes.inkScaleDown": "Reducir",
+    "notes.inkRotateLeft": "Girar 15° a la izquierda",
+    "notes.inkRotateRight": "Girar 15° a la derecha",
+    "notes.inkTransformed": "Se han transformado {count} trazos.",
+    "notes.inkTransformNoChange": "La selección no se puede cambiar más dentro de la página."
   }
 }
