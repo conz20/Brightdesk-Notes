@@ -18,6 +18,8 @@ const {
   MAX_ER_DIAGRAM_RELATIONSHIPS,
   MAX_STATE_DIAGRAM_STATES,
   MAX_STATE_DIAGRAM_TRANSITIONS,
+  MAX_GANTT_TASKS,
+  MAX_GANTT_SECTIONS,
   MAX_CHART_POINTS,
   parseDiagramSource
 } = require('../src/notes-diagrams');
@@ -503,4 +505,72 @@ test('renders state nodes, initial/final markers and transitions as accessible S
   assert.ok(found.some(node => node.tagName === 'text' && node.textContent === 'Draft notes'));
   assert.ok(found.some(node => node.tagName === 'text' && node.textContent === 'Submit'));
   assert.ok(found.some(node => node.tagName === 'desc' && /initial.*Draft.*Submit.*final/s.test(node.textContent)));
+});
+
+
+test('parses an offline Gantt timeline with sections and validated ISO dates', () => {
+  const model = parseDiagramSource([
+    'gantt: Delivery plan',
+    'section Planning',
+    'Research: 2026-12-14, 2026-12-16',
+    'Design: 2026-12-17, 2026-12-20',
+    'section Build',
+    'Implementation: 2026-12-21, 2026-12-28'
+  ].join('\n'));
+
+  assert.equal(model.type, 'gantt');
+  assert.equal(model.title, 'Delivery plan');
+  assert.deepEqual(model.sections, ['Planning', 'Build']);
+  assert.deepEqual(model.tasks[0], {
+    name: 'Research',
+    section: 'Planning',
+    startDate: '2026-12-14',
+    endDate: '2026-12-16',
+    startMs: Date.parse('2026-12-14T00:00:00.000Z'),
+    endMs: Date.parse('2026-12-16T00:00:00.000Z')
+  });
+});
+
+test('rejects invalid Gantt dates, reversed ranges and excessive durations', () => {
+  assert.throws(() => parseDiagramSource('gantt: Plan\nA: 2026-02-30, 2026-03-02\nB: 2026-03-03, 2026-03-04'), /valid calendar date/i);
+  assert.throws(() => parseDiagramSource('gantt: Plan\nA: 2026-03-04, 2026-03-02\nB: 2026-03-05, 2026-03-06'), /end date/i);
+  assert.throws(() => parseDiagramSource('gantt: Plan\nA: 2026-01-01, 2027-01-03\nB: 2027-01-04, 2027-01-05'), /366 days/i);
+});
+
+test('rejects Gantt task, section and duplicate-name limits', () => {
+  const tasks = ['gantt: Tasks', 'section Work', ...Array.from({ length: MAX_GANTT_TASKS + 1 }, (_, i) => `Task ${i}: 2026-01-01, 2026-01-02`)];
+  assert.throws(() => parseDiagramSource(tasks.join('\n')), /limited to 12 tasks/i);
+
+  const sections = ['gantt: Sections'];
+  for (let i = 0; i < MAX_GANTT_SECTIONS + 1; i += 1) {
+    sections.push(`section Area ${i}`, `Task ${i}: 2026-01-01, 2026-01-02`);
+  }
+  assert.throws(() => parseDiagramSource(sections.join('\n')), /limited to 6 sections/i);
+  assert.throws(() => parseDiagramSource('gantt: Duplicate\nsection Work\nTask: 2026-01-01, 2026-01-02\nTask: 2026-01-02, 2026-01-03'), /duplicate task/i);
+});
+
+test('renders offline Gantt bars, section labels and accessible date summaries', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const svg = createDiagramSvg(documentRef, [
+    'gantt: Delivery',
+    'section Planning',
+    'Research: 2026-12-14, 2026-12-16',
+    'Build: 2026-12-17, 2026-12-21'
+  ].join('\n'));
+  const found = [];
+  const visit = node => { found.push(node); node.children.forEach(visit); };
+  visit(svg);
+  assert.equal(svg.getAttribute('class'), 'notes-diagram-svg notes-diagram-gantt');
+  assert.ok(found.some(node => node.tagName === 'rect'));
+  assert.ok(found.some(node => node.tagName === 'text' && node.textContent === 'Planning'));
+  assert.ok(found.some(node => node.tagName === 'desc' && /Research.*2026-12-14.*Build.*2026-12-21/s.test(node.textContent)));
 });
