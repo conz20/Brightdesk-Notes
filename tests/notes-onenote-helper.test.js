@@ -657,3 +657,65 @@ test('rejects helper attachments missing from staging and attachments with inval
     }), /image signature/i);
   });
 });
+
+
+test('validates bounded OneNote ink strokes and preserves their editable paths', () => {
+  const response = validResponse();
+  response.result.entries[0].pages[0].blocks = [{
+    kind: 'ink',
+    strokes: [
+      { color: '#123456', width: 2.5, points: [[10, 20], [30, 40]] },
+      { color: '#ABCDEF', width: 4, points: [[50, 60], [70, 80], [90, 100]] }
+    ]
+  }];
+  const result = validateHelperResponse(response, 'section');
+  assert.equal(result.result.entries[0].pages[0].blocks[0].strokes.length, 2);
+  assert.equal(result.result.entries[0].pages[0].blocks[0].strokes[0].color, '#123456');
+  assert.equal(result.result.entries[0].pages[0].blocks[0].strokes[1].color, '#abcdef');
+  assert.deepEqual(result.result.entries[0].pages[0].blocks[0].strokes[1].points, [[50, 60], [70, 80], [90, 100]]);
+});
+
+test('rejects malformed OneNote ink coordinates and unsupported stroke metadata', () => {
+  const malformedCoordinates = validResponse();
+  malformedCoordinates.result.entries[0].pages[0].blocks = [{
+    kind: 'ink', strokes: [{ color: '#123456', width: 2, points: [[0, 0], [Infinity, 1]] }]
+  }];
+  assert.throws(() => validateHelperResponse(malformedCoordinates, 'section'), /invalid ink coordinates/i);
+
+  const invalidColor = validResponse();
+  invalidColor.result.entries[0].pages[0].blocks = [{
+    kind: 'ink', strokes: [{ color: 'red', width: 2, points: [[0, 0], [1, 1]] }]
+  }];
+  assert.throws(() => validateHelperResponse(invalidColor, 'section'), /invalid ink stroke metadata/i);
+});
+
+test('enforces per-page OneNote ink stroke, point and total point budgets', () => {
+  const tooManyStrokes = validResponse();
+  tooManyStrokes.result.entries[0].pages[0].blocks = [{
+    kind: 'ink',
+    strokes: Array.from({ length: 501 }, () => ({
+      color: '#123456', width: 2, points: [[0, 0], [1, 1]]
+    }))
+  }];
+  assert.throws(() => validateHelperResponse(tooManyStrokes, 'section'), /ink stroke collection/i);
+
+  const tooManyPointsPerStroke = validResponse();
+  tooManyPointsPerStroke.result.entries[0].pages[0].blocks = [{
+    kind: 'ink',
+    strokes: [{
+      color: '#123456', width: 2,
+      points: Array.from({ length: 5001 }, () => [0.5, 0.5])
+    }]
+  }];
+  assert.throws(() => validateHelperResponse(tooManyPointsPerStroke, 'section'), /invalid ink stroke metadata/i);
+
+  const tooManyTotalPoints = validResponse();
+  tooManyTotalPoints.result.entries[0].pages[0].blocks = [{
+    kind: 'ink',
+    strokes: Array.from({ length: 21 }, () => ({
+      color: '#123456', width: 2,
+      points: Array.from({ length: 5000 }, () => [0.5, 0.5])
+    }))
+  }];
+  assert.throws(() => validateHelperResponse(tooManyTotalPoints, 'section'), /too many ink points/i);
+});
