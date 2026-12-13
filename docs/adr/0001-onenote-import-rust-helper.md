@@ -80,9 +80,9 @@ A WASM build is possible in the upstream project, but the initial import needs n
 
 The helper will be built from source for Windows x64, universal macOS (or separately verified architecture targets) and Linux x64. The binary must be included outside Electron ASAR under a private application resource directory and resolved by the main process using a fixed platform mapping. The renderer cannot select the executable path.
 
-Before the parser is added:
-- add the Rust toolchain and Cargo lockfile to reproducible Windows/macOS/Linux CI;
-- compile and run helper protocol tests on all three operating systems;
+Before the helper is distributed:
+- generate and commit the Cargo.lock from the shared lockfile job;
+- compile and run helper protocol tests plus Clippy on all three operating systems;
 - verify the helper binary is included in each desktop installer and is executable with least privilege;
 - verify process timeout, cancellation, stdout/stderr limits and cleanup on all supported systems;
 - retain the MPL-2.0 licence and notices, and make corresponding MPL-covered source available to recipients as required by the licence;
@@ -103,4 +103,4 @@ Before the parser is added:
 11. [ ] Complete image/embedded-file attachment extraction, ink/vector conversion, result-schema validation, preview/confirm and atomic import commit/rollback.
 12. [ ] Validate real licensed OneNote fixtures, malformed inputs, resource limits and import fidelity on Windows, macOS and Linux.
 
-**Current state:** the staging module, Node-side process client, Rust helper manifest and initial parser/converter source are in the branch. The helper code targets local `.one` and `.onetoc2` files, returns notebook/section hierarchy, page titles/levels/timestamps, rich-text runs and simple tables, and reports images/files/ink it does not yet extract. The 14 staging and 21 helper-client tests passed in focused Linux Node.js 22.16.0 runs. The Rust crate has not yet been compiled: Cargo.lock is not committed, and no native CI run has been returned. No helper binary is bundled and no customer-facing OneNote import UI is enabled.
+**Current state:** the staging module, Node-side process client, Rust helper manifest/source, pinned parser dependency and parser-specific MPL-2.0 notice are in the branch. The helper source targets local `.one` and `.onetoc2` files and maps notebook/section hierarchy, page titles/levels/timestamps, text/rich-text runs and simple text tables; images/files/ink currently produce warnings/placeholders. The 14 staging and 21 helper-client tests passed in focused Linux Node.js 22.16.0 runs. The Rust code has not yet been compiled: Cargo.lock has not been generated/committed, and no native CI run has been returned. The existing installer workflow now contains the shared lockfile and three-platform Rust build/test matrix, but results are outstanding. No helper binary is bundled and no customer-facing OneNote import UI is enabled.
