@@ -64,13 +64,13 @@ The current feature branch includes focused tests for staging, process-client pr
 
 | Suite | Result |
 | --- | ---: |
-| Typed OneNote result conversion, including image/file attachment planning | 13/13 (isolated source/test harness) |
+| Typed OneNote result conversion, including image/file attachments and editable ink strokes | 15/15 (isolated source/test harness) |
 | OneNote runtime cleanup and cancellation propagation | 7/7 (isolated source/test harness) |
 | Helper packaging paths | 3/3 |
 | Helper resource verification | 4/4 |
-| OneNote UI integration and cancellation wiring | 2 earlier targeted checks; new attachment persistence/rollback source regression passed in an isolated harness |
+| OneNote UI integration, attachments and editable ink | 3 targeted source-regression checks passed in an isolated harness |
 
-Safe rich-text link and text-content checks (HTTP/HTTPS/mailto allowlisting, dropping unsafe URLs, preserving tabs/line breaks and neutralising other control bytes) passed 10/10 in a focused helper harness. The universal helper resource verifier passed 4/4 tests, including macOS arm64+x86_64 slice requirements. The four bundled language packs validate with the translated Cancel label. A staging-cancellation regression test and helper AbortError regression test have been added; they have not yet been run with the repository's native Node test runner. These focused harness checks are not a replacement for the required Node.js 24.22.2 npm test run, Rust cargo test, Rust formatting/Clippy, real OneNote fixtures or native desktop acceptance.
+Safe rich-text link and text-content checks (HTTP/HTTPS/mailto allowlisting, dropping unsafe URLs, preserving tabs/line breaks and neutralising other control bytes) passed 10/10 in a focused helper harness. The universal helper resource verifier passed 4/4 tests, including macOS arm64+x86_64 slice requirements. The four bundled language packs validate with the translated Cancel label. The latest focused OneNote import pass also validated 6 helper metadata/attachment/ink boundary tests and 3 targeted UI regressions (preview-first bridge, attachment persistence/rollback and editable ink canvas). A staging-cancellation regression test and helper AbortError regression test have been added; they have not yet been run with the repository's native Node test runner. These focused harness checks are not a replacement for the required Node.js 24.22.2 npm test run, Rust cargo test, Rust formatting/Clippy, real OneNote fixtures or native desktop acceptance.
 
 
 ### Attachment extraction follow-up
@@ -89,3 +89,10 @@ The Rust helper emits bounded ink blocks containing per-stroke colour, width and
 The conversion is intentionally labelled approximate. The parser documents ink offsets from the OneNote page origin in half-inch increments and exposes stroke paths/width/colour, but it does not provide a complete rendered page-width/layout model or all pen effects. Consequently, import preserves the strokes' relative shape and grouping, not pixel-identical page placement or every source pen rendering effect.
 
 **Verification boundary:** the OneNote conversion test file now includes handwriting success, malformed-coordinate and stroke/point-limit cases; the Node helper validator has matching ink-boundary tests; and the UI integration file verifies that imported strokes are assigned to the page and rendered by the existing Notes ink canvas. Focused harness execution is recorded below as soon as rerun. Rust compilation, native fixture runs, Cargo.lock and Windows/macOS/Linux acceptance remain outstanding.
+
+
+### Editable ink follow-up
+
+The helper now converts both page-level and outline-contained OneNote ink. It traverses nested ink containers, uses each parser-provided page-origin offset once, converts delta-coded paths to absolute coordinates, and emits bounded stroke records. The main-process result validator independently checks RGB colours, widths, point pairs, finite coordinates and per-page limits before the typed converter normalises the combined strokes into the Notes drawing area. The imported strokes are assigned to page.inkStrokes and the existing Notes workspace renderer redraws them on its handwriting canvas. Page-level warnings explain that exact OneNote page positioning, transparency and some pen effects are approximate.
+
+The current isolated harness ran 15/15 OneNote converter tests, six selected helper-boundary tests (image/file metadata and path/size checks plus ink validation), and three targeted UI source-regression tests. The complete helper test file (42 cases), attachment-store test file, full UI file (63 cases), repository npm test, Cargo tests/format/Clippy and native desktop acceptance remain outstanding.
