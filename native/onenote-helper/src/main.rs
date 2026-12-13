@@ -1,6 +1,6 @@
 use onenote_parser::{
     Parser,
-    contents::{Content, EmbeddedFile, Image, NoteTag, OutlineElement, OutlineItem, RichText, Table},
+    contents::{Content, EmbeddedFile, Image, Ink, NoteTag, OutlineElement, OutlineItem, RichText, Table},
     page::{Page, PageContent},
     section::{Section, SectionEntry},
     warn::Report,
@@ -30,6 +30,11 @@ const MAX_GROUP_DEPTH: usize = 32;
 const MAX_ATTACHMENTS: usize = 100;
 const MAX_ATTACHMENT_BYTES: u64 = 10 * 1024 * 1024;
 const MAX_TOTAL_ATTACHMENT_BYTES: u64 = 20 * 1024 * 1024;
+const MAX_INK_STROKES_PER_PAGE: usize = 500;
+const MAX_INK_POINTS_PER_STROKE: usize = 5_000;
+const MAX_TOTAL_INK_POINTS_PER_PAGE: usize = 100_000;
+const INK_UNITS_PER_HALF_INCH: f32 = 1_270.0;
+const INK_UNITS_TO_PIXELS_AT_96_DPI: f32 = 0.0378;
 const RASTER_IMAGE_EXTENSIONS: &[&str] = &["png", "jpg", "jpeg", "gif", "webp"];
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -74,6 +79,12 @@ struct Counters {
     text_chars: usize,
     table_cells: usize,
     text_runs: usize,
+}
+
+#[derive(Default)]
+struct InkBudget {
+    strokes: usize,
+    points: usize,
 }
 
 struct OutputContext {
@@ -833,11 +844,134 @@ fn unknown_content_block(
     }))
 }
 
+fn collect_ink_strokes(
+    ink: &Ink,
+    parent_offset_x: f32,
+    parent_offset_y: f32,
+    depth: usize,
+    budget: &mut InkBudget,
+    context: &mut OutputContext,
+    page_id: &str,
+    page_title: &str,
+    output: &mut Vec<Value>,
+) -> Result<(), HelperError> {
+    if depth > 16 {
+        context.warning(
+            "page",
+            Some(page_id),
+            Some(page_title),
+            "ink_depth_limit",
+            "Nested OneNote handwriting exceeded the conversion depth limit.",
+        );
+        return Ok(());
+    }
+
+    let offset_x = parent_offset_x +
+        ink.offset_horizontal().unwrap_or(0.0) * INK_UNITS_PER_HALF_INCH;
+    let offset_y = parent_offset_y +
+        ink.offset_vertical().unwrap_or(0.0) * INK_UNITS_PER_HALF_INCH;
+    if !offset_x.is_finite() || !offset_y.is_finite() ||
+        offset_x.abs() > 1_000_000_000.0 || offset_y.abs() > 1_000_000_000.0 {
+        context.warning(
+            "page",
+            Some(page_id),
+            Some(page_title),
+            "ink_offset_invalid",
+            "A OneNote handwriting group had invalid placement data and was skipped.",
+        );
+        return Ok(());
+    }
+
+    for stroke in ink.ink_strokes() {
+        let point_count = stroke.path().len();
+        if point_count < 2 || point_count > MAX_INK_POINTS_PER_STROKE {
+            context.warning(
+                "page",
+                Some(page_id),
+                Some(page_title),
+                "ink_stroke_point_limit",
+                "A OneNote handwriting stroke was skipped because its point count was outside the supported range.",
+            );
+            continue;
+        }
+        if budget.strokes >= MAX_INK_STROKES_PER_PAGE ||
+            budget.points.saturating_add(point_count) > MAX_TOTAL_INK_POINTS_PER_PAGE {
+            context.warning(
+                "page",
+                Some(page_id),
+                Some(page_title),
+                "ink_page_limit",
+                "The page reached the supported handwriting stroke or point limit; remaining strokes were skipped.",
+            );
+            return Ok(());
+        }
+
+        let mut points = Vec::with_capacity(point_count);
+        let mut valid = true;
+        for point in stroke.absolute_path() {
+            let x = point.x() + offset_x;
+            let y = point.y() + offset_y;
+            if !x.is_finite() || !y.is_finite() ||
+                x.abs() > 1_000_000_000.0 || y.abs() > 1_000_000_000.0 {
+                valid = false;
+                break;
+            }
+            points.push(json!([x, y]));
+        }
+        if !valid || points.len() != point_count {
+            context.warning(
+                "page",
+                Some(page_id),
+                Some(page_title),
+                "ink_coordinates_invalid",
+                "A OneNote handwriting stroke with invalid coordinates was skipped.",
+            );
+            continue;
+        }
+
+        let packed_color = stroke.color().unwrap_or(0xff000000);
+        let red = (packed_color >> 16) & 0xff;
+        let green = (packed_color >> 8) & 0xff;
+        let blue = packed_color & 0xff;
+        let color = format!("#{red:02x}{green:02x}{blue:02x}");
+        let raw_width = stroke.width() * INK_UNITS_TO_PIXELS_AT_96_DPI;
+        let width = if raw_width.is_finite() && raw_width > 0.0 {
+            raw_width.clamp(1.0, 20.0)
+        } else {
+            2.0
+        };
+
+        output.push(json!({
+            "color": color,
+            "width": width,
+            "points": points
+        }));
+        budget.strokes += 1;
+        budget.points += point_count;
+    }
+
+    for child in ink.child_groups() {
+        collect_ink_strokes(
+            child,
+            offset_x,
+            offset_y,
+            depth + 1,
+            budget,
+            context,
+            page_id,
+            page_title,
+            output,
+        )?;
+    }
+    Ok(())
+}
+
 fn collect_outline_items(
     items: &[OutlineItem],
     page_id: &str,
     page_title: &str,
     context: &mut OutputContext,
+    ink_budget: &mut InkBudget,
     depth: usize,
     blocks: &mut Vec<Value>,
 ) -> Result<(), HelperError> {
@@ -861,6 +995,7 @@ fn collect_outline_items(
                     page_id,
                     page_title,
                     context,
+                    ink_budget,
                     depth + 1,
                     blocks,
                 )?;
@@ -928,14 +1063,24 @@ fn collect_outline_items(
                                 )?);
                             }
                         }
-                        Content::Ink(_) => {
-                            blocks.push(unknown_content_block(
-                                "A handwriting drawing was not converted in this import pass.",
-                                "ink_not_extracted",
-                                page_id,
-                                page_title,
-                                context,
-                            )?);
+                        Content::Ink(ink) => {
+                            let mut strokes = Vec::new();
+                            collect_ink_strokes(
+                                ink, 0.0, 0.0, 0, ink_budget, context,
+                                page_id, page_title, &mut strokes,
+                            )?;
+                            if !strokes.is_empty() {
+                                context.block_added()?;
+                                blocks.push(json!({ "kind": "ink", "strokes": strokes }));
+                            } else {
+                                blocks.push(unknown_content_block(
+                                    "A OneNote handwriting object contained no supported editable strokes.",
+                                    "ink_not_extracted",
+                                    page_id,
+                                    page_title,
+                                    context,
+                                )?);
+                            }
                         }
                         Content::Unknown => {
                             blocks.push(unknown_content_block(
@@ -955,6 +1100,7 @@ fn collect_outline_items(
                         page_id,
                         page_title,
                         context,
+                        ink_budget,
                         depth + 1,
                         blocks,
                     )?;
@@ -981,6 +1127,7 @@ fn page_value(
     let page_id = page.link_target_id().to_owned();
     let page_title = truncate_chars(page.title_text().unwrap_or("Untitled page"), 512);
     let mut blocks = Vec::new();
+    let mut ink_budget = InkBudget::default();
 
     for content in page.contents() {
         match content {
@@ -990,6 +1137,7 @@ fn page_value(
                     &page_id,
                     &page_title,
                     context,
+                    &mut ink_budget,
                     0,
                     &mut blocks,
                 )?;
@@ -1038,7 +1186,7 @@ fn page_value(
                     )?);
                 }
             }
-            PageContent::Ink(_) => {
+            PageContent::Ink(ink) => {
                 let recognized = page.ink_recognition().map(|value| value.text()).unwrap_or_default();
                 if !recognized.trim().is_empty() {
                     context.block_added()?;
@@ -1051,13 +1199,23 @@ fn page_value(
                         "tags": []
                     }));
                 }
-                blocks.push(unknown_content_block(
-                    "A handwriting drawing was not converted; recognised text, when available, was retained.",
-                    "ink_not_extracted",
-                    &page_id,
-                    &page_title,
-                    context,
-                )?);
+                let mut strokes = Vec::new();
+                collect_ink_strokes(
+                    ink, 0.0, 0.0, 0, &mut ink_budget, context,
+                    &page_id, &page_title, &mut strokes,
+                )?;
+                if !strokes.is_empty() {
+                    context.block_added()?;
+                    blocks.push(json!({ "kind": "ink", "strokes": strokes }));
+                } else {
+                    blocks.push(unknown_content_block(
+                        "A handwriting drawing was not converted; recognised text, when available, was retained.",
+                        "ink_not_extracted",
+                        &page_id,
+                        &page_title,
+                        context,
+                    )?);
+                }
             }
             PageContent::Unknown => {
                 blocks.push(unknown_content_block(
