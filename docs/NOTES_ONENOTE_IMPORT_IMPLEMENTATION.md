@@ -26,7 +26,8 @@ The first import path accepts a local OneNote .one section file or a .onetoc2 no
 - Safe HTTP, HTTPS and mailto hyperlinks; links are not opened automatically.
 - Simple text tables in reading order.
 - Visible page tags within Brightdesk Notes limits.
-- Parser warnings and unsupported-content warnings.
+- Parser warnings and unsupported-content warnings; the confirmation preview includes the affected page title when the warning carries one.
+- Paragraph tabs and line breaks are retained. Other C0 control bytes in source text are replaced with spaces before the typed result reaches the renderer.
 
 All HTML is constructed from typed data using escaped text and a fixed tag/style allow-list. The helper does not generate HTML.
 
@@ -47,7 +48,7 @@ The parser runs in a separate local process. No OneNote content is uploaded or s
 ## Packaging and platform status
 
 - The helper path resolver supports Windows, macOS and Linux.
-- The inspection Cancel control is translated in en-AU, fr-FR, de-DE and es-ES, including its accessible name. Cancellation propagates through the main-process IPC bridge, staging scans/copies and the helper process. The staging directory is cleaned in a `finally` path.
+- The inspection Cancel control, accessible name, live cancellation status and cancel-failure message are translated in en-AU, fr-FR, de-DE and es-ES. Cancellation propagates through the main-process IPC bridge, staging scans/copies and the helper process. The staging directory is cleaned in a `finally` path.
 - The Rust workflow builds a native helper for Windows x64 and Linux x64.
 - On macOS, the workflow cross-compiles both `aarch64-apple-darwin` and `x86_64-apple-darwin`, combines them with `lipo`, and uploads one universal helper binary for the universal app installer.
 - The installer job depends on the Rust helper matrix and downloads the matching platform binary.
@@ -67,4 +68,4 @@ The current feature branch includes focused tests for staging, process-client pr
 | Helper resource verification | 4/4 |
 | OneNote UI integration and cancellation wiring | 2 targeted checks passed in isolated source/test harnesses |
 
-Safe rich-text link checks (including HTTP/HTTPS/mailto allowlisting and dropping unsafe URLs) passed 9/9 in a focused helper harness. The universal helper resource verifier passed 4/4 tests, including macOS arm64+x86_64 slice requirements. The four bundled language packs validate with the translated Cancel label. A staging-cancellation regression test and helper AbortError regression test have been added; they have not yet been run with the repository's native Node test runner. These focused harness checks are not a replacement for the required Node.js 24.22.2 npm test run, Rust cargo test, Rust formatting/Clippy, real OneNote fixtures or native desktop acceptance.
+Safe rich-text link and text-content checks (HTTP/HTTPS/mailto allowlisting, dropping unsafe URLs, preserving tabs/line breaks and neutralising other control bytes) passed 10/10 in a focused helper harness. The universal helper resource verifier passed 4/4 tests, including macOS arm64+x86_64 slice requirements. The four bundled language packs validate with the translated Cancel label. A staging-cancellation regression test and helper AbortError regression test have been added; they have not yet been run with the repository's native Node test runner. These focused harness checks are not a replacement for the required Node.js 24.22.2 npm test run, Rust cargo test, Rust formatting/Clippy, real OneNote fixtures or native desktop acceptance.
