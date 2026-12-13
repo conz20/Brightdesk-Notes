@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const {
   MAX_DIAGRAM_SOURCE_CHARS,
   MAX_FLOWCHART_NODES,
+  MAX_FLOWCHART_EDGES,
   MAX_CHART_POINTS,
   parseDiagramSource
 } = require('../src/notes-diagrams');
@@ -76,6 +77,7 @@ test('rejects invalid chart values, duplicate labels and fewer than two points',
 test('enforces source, node and chart-point bounds', () => {
   assert.ok(MAX_DIAGRAM_SOURCE_CHARS <= 4000);
   assert.ok(MAX_FLOWCHART_NODES <= 20);
+  assert.ok(MAX_FLOWCHART_EDGES <= 40);
   assert.ok(MAX_CHART_POINTS <= 12);
   assert.throws(() => parseDiagramSource('x'.repeat(MAX_DIAGRAM_SOURCE_CHARS + 1)), /too long/i);
 
@@ -138,4 +140,16 @@ test('renders bar, line and pie chart models as SVG geometry', () => {
   assert.ok(tags('bar: Sales\nJan: 8\nFeb: 12').includes('rect'));
   assert.ok(tags('line: Trend\nJan: 8\nFeb: 12').includes('polyline'));
   assert.ok(tags('pie: Share\nA: 8\nB: 12').includes('path'));
+});
+
+
+test('enforces the flowchart connection limit independently of the node limit', () => {
+  const nodes = Array.from({ length: 10 }, (_, index) => `N${index}[Node ${index}]`);
+  const edges = [];
+  for (let from = 0; from < nodes.length; from += 1) {
+    for (let to = from + 1; to < nodes.length; to += 1) {
+      edges.push(`${nodes[from]} --> ${nodes[to]}`);
+    }
+  }
+  assert.throws(() => parseDiagramSource(['flowchart LR', ...edges].join('\n')), /limited to 40 connections/i);
 });
