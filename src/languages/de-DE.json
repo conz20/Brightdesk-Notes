@@ -255,12 +255,13 @@
     "notes.diagramUpdated": "Diagramm aktualisiert.",
     "notes.lassoCanvasLabel": "Lasso-Auswahlzeichenfläche",
     "notes.lassoHint": "Zeichnen Sie eine Schleife um die Striche, die Sie auswählen möchten. Wählen Sie erneut aus, um die Striche zu verschieben.",
-    "notes.inkMoveHint": "Ziehen Sie auf der Zeichenfläche, um die ausgewählten Striche gemeinsam zu verschieben.",
+    "notes.inkMoveHint": "Ziehen Sie, um ausgewählte Striche zu verschieben, oder verwenden Sie die Pfeiltasten. Halten Sie Umschalt für größere Schritte gedrückt; drücken Sie Esc, um die Auswahl aufzuheben.",
     "notes.lassoSelect": "Lasso-Auswahl",
     "notes.clearSelection": "Auswahl aufheben",
     "notes.inkSelected": "{count} Striche ausgewählt. Ziehen Sie auf der Zeichenfläche, um sie zu verschieben.",
     "notes.noInkSelection": "Es wurden keine Striche ausgewählt.",
     "notes.lassoLimit": "Das Lasso hat die Punktgrenze erreicht.",
-    "notes.inkMoved": "{count} Striche verschoben."
+    "notes.inkMoved": "{count} Striche verschoben.",
+    "notes.inkMoveCancelled": "Die Zeichenaktion wurde abgebrochen. Ihre gespeicherten Striche wurden nicht geändert."
   }
 }
