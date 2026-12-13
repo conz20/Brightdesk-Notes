@@ -544,13 +544,13 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [x] Convert image and embedded-file blocks to safe page labels and page-to-attachment assignments; keep binary payloads out of page HTML.
 - [x] Copy extracted bytes through the existing trusted Notes attachment store, with a second imported-image signature check and links on the owning page.
 - [x] Roll back attachment files already stored if a later attachment save or notebook validation fails; preserve the original Notes workspace.
-- [x] Add 13 OneNote conversion test bodies, helper metadata/path/size tests, attachment-store image signature coverage and a targeted UI persistence/rollback regression.
+- [x] Add 15 OneNote conversion test bodies, helper metadata/path/size/ink tests, attachment-store image signature coverage and targeted UI attachment/ink regressions.
 - [ ] Run the OneNote helper and attachment-store test suites with the repository's Node.js 24.22.2 test runner on the exact PR head.
 - [ ] Commit Cargo.lock and pass Rust formatting, cargo test, Clippy and Windows/Linux/macOS universal helper builds.
 - [ ] Verify with licensed .one/.onetoc2 fixtures containing images/files, malicious filenames, missing/corrupt payloads, size-limit cases, cancellation and rollback.
 - [ ] Verify editable ink conversion against real OneNote handwriting fixtures and complete native Windows/macOS/Linux import acceptance.
 
-**Verification boundary:** the 13 OneNote converter test bodies passed in an isolated JavaScript harness and the new UI persistence/rollback source regression passed. The full Node test runner, Rust compiler/test/Clippy matrix, Cargo.lock commit, real OneNote image/file fixture import and native desktop acceptance remain outstanding. Do not describe the feature as released or fully verified.
+**Verification boundary:** all 15 OneNote converter test bodies passed in an isolated JavaScript harness; six selected helper-boundary checks and three targeted OneNote UI source-regression checks also passed. The full Node test runner, Rust compiler/test/Clippy matrix, Cargo.lock commit, real OneNote image/file/ink fixture import and native desktop acceptance remain outstanding. Do not describe the feature as released or fully verified.
 
 ## 49. OneNote editable handwriting import (14 December 2026)
 
@@ -566,4 +566,4 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify with real OneNote handwriting fixtures, nested ink groups, multiple pages, pen colours/widths, malformed strokes and maximum-size pages.
 - [ ] Complete Cargo lockfile, Rust format/test/Clippy, universal Windows/macOS/Linux helper builds and native handwriting acceptance.
 
-**Verification boundary:** isolated source harness results are recorded after the latest change; they do not replace the repository's full test runner or native Rust builds. Exact OneNote page placement and some pen effects remain approximate; do not claim pixel-perfect OneNote fidelity or released import support.
+**Verification boundary:** all 15 OneNote converter test bodies, six selected helper-boundary checks and three targeted UI source-regression checks passed in isolated JavaScript harnesses. This is not the repository's full Node.js 24.22.2 test run or a Rust build. Exact OneNote page placement, transparency and some pen effects remain approximate; real-fixture, Cargo and native platform acceptance remain outstanding. Do not claim pixel-perfect OneNote fidelity or released import support.
