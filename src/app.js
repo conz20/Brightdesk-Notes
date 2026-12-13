@@ -882,6 +882,7 @@ function renderNotesWorkspace() {
   renderNotesReminderStatus(page);
   $('notes-editor').innerHTML = page.format === 'html' ? safeHtml(page.content, true) : (page.content ? `<p>${escapeHtml(page.content).replace(/\n/g, '<br>')}</p>` : '');
   activateNotesCanvasBlocks($('notes-editor'));
+  window.BrightdeskNotesDiagrams.renderStoredDiagrams($('notes-editor'));
   $('notes-editor').style.backgroundColor = page.backgroundColor || '#ffffff';
   $('notes-editor').dataset.backgroundPattern = page.backgroundPattern || 'none';
   $('notes-page-background').value = page.backgroundColor || '#ffffff';
@@ -1526,6 +1527,18 @@ function safeHtml(html, allowCanvasBlocks = false) {
           const isCanvasBlock = allowCanvasBlocks && node === parsed.body && child.tagName === 'DIV' &&
             child.getAttribute('data-notes-canvas-block') === '1' &&
             canvasBlockCount < window.BrightdeskNotesCanvas.MAX_CANVAS_BLOCKS;
+          const diagramType = child.getAttribute('data-diagram-type') || '';
+          let isNotesDiagramSource = false;
+          if (allowCanvasBlocks && child.tagName === 'PRE' &&
+              child.getAttribute('class') === 'notes-diagram-source' &&
+              child.getAttribute('data-notes-diagram') === '1' &&
+              child.getAttribute('contenteditable') === 'false' &&
+              ['flowchart', 'bar', 'line', 'pie'].includes(diagramType) &&
+              [...child.childNodes].every(item => item.nodeType === Node.TEXT_NODE)) {
+            try {
+              isNotesDiagramSource = window.BrightdeskNotesDiagrams.parseDiagramSource(child.textContent || '').type === diagramType;
+            } catch {}
+          }
           const blockTags = new Set(['P', 'DIV', 'H1', 'H2', 'H3', 'LI', 'BLOCKQUOTE', 'TD', 'TH']);
           const blockStyle = blockTags.has(child.tagName) && !isCanvasBlock ? safeNotesBlockStyle(child) : '';
           if (isCanvasBlock) {
@@ -1540,6 +1553,12 @@ function safeHtml(html, allowCanvasBlocks = false) {
             child.setAttribute('class', 'notes-canvas-block');
             child.setAttribute('data-notes-canvas-block', '1');
             Object.entries(rect).forEach(([key, value]) => child.setAttribute('data-' + key, String(value)));
+          } else if (isNotesDiagramSource) {
+            [...child.attributes].forEach(attr => child.removeAttribute(attr.name));
+            child.setAttribute('class', 'notes-diagram-source');
+            child.setAttribute('data-notes-diagram', '1');
+            child.setAttribute('data-diagram-type', diagramType);
+            child.setAttribute('contenteditable', 'false');
           } else {
             [...child.attributes].forEach(attr => {
               const isSpan = isCell && (attr.name === 'colspan' || attr.name === 'rowspan') && /^[1-9]\\d{0,2}$/.test(attr.value) && Number(attr.value) <= 100;
@@ -1690,6 +1709,7 @@ function renderToolbar() {
       addButton(note, label('clearNote'), () => { if (confirm('Clear this page?')) { const notesEditor = $('notes-editor'); notesEditor.innerHTML = ''; notesEditor.classList.remove('notes-canvas-layout'); notesEditor.dataset.canvasLayout = 'false'; const page = activeNotesPage(); if (page) { page.content = ''; page.format = 'html'; } activeDoc().text = ''; persist(); } });
     } else if (tab === 'insert') {
       const insert = group('tools');
+      addButton(insert, t('notes.insertDiagramChart'), insertNotesDiagram);
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
       addButton(insert, state.notesInkOpen ? 'Close drawing' : 'Draw', () => { state.notesInkOpen = !state.notesInkOpen; if (!state.notesInkOpen) state.notesInkEraserMode = false; renderNotesInk(); });
       const eraserButton = addButton(insert, t('notes.eraser'), () => {
@@ -1818,6 +1838,33 @@ function insertNotesEquation() {
     rememberNotesSelection();
   } catch (error) {
     setStatus(error.message);
+  }
+}
+function insertNotesDiagram() {
+  const example = [
+    'flowchart TD',
+    'A[Start] --> B[Review]',
+    'B --> C[Done]',
+    '',
+    'bar: Monthly sales',
+    'January: 12',
+    'February: 18',
+    'March: 15'
+  ].join('\\n');
+  const entered = prompt(t('notes.diagramSourcePrompt'), example);
+  if (entered === null) return;
+
+  try {
+    const model = window.BrightdeskNotesDiagrams.parseDiagramSource(entered);
+    const sourceHtml = `<pre class="notes-diagram-source" data-notes-diagram="1" data-diagram-type="${model.type}" contenteditable="false">${escapeHtml(entered)}</pre><p><br></p>`;
+    const editor = $('notes-editor');
+    focusNotesCanvasSelection(editor);
+    document.execCommand('insertHTML', false, sourceHtml);
+    saveActiveNotesPage();
+    window.BrightdeskNotesDiagrams.renderStoredDiagrams(editor);
+    setStatus(t('notes.diagramAdded'));
+  } catch (error) {
+    setStatus(error.message || 'Could not add this diagram.');
   }
 }
 function printNotesPage() {
@@ -2044,10 +2091,12 @@ function returnNotesCanvasToFlow() {
 function saveActiveNotesPage() {
   const editor = $('notes-editor'), page = activeNotesPage();
   if (!page) return;
-  page.content = safeHtml(editor.innerHTML, true);
+  const storedCopy = editor.cloneNode(true);
+  storedCopy.querySelectorAll('[data-notes-diagram-render="1"]').forEach(preview => preview.remove());
+  page.content = safeHtml(storedCopy.innerHTML, true);
   page.format = 'html';
   page.updatedAt = new Date().toISOString();
-  const textCopy = editor.cloneNode(true);
+  const textCopy = storedCopy.cloneNode(true);
   textCopy.querySelectorAll('[data-notes-canvas-ui="1"]').forEach(control => control.remove());
   activeDoc().text = textCopy.innerText || textCopy.textContent || '';
   persist();
