@@ -969,13 +969,17 @@ mod tests {
     #[test]
     fn enforces_per_item_and_total_text_budgets() {
         let mut context = OutputContext::new();
-        let first = context.bounded_text(&"a".repeat(MAX_TEXT_CHARS + 1), "page-1", "First");
-        assert_eq!(first.chars().count(), MAX_TEXT_CHARS);
+        for index in 0..4 {
+            let source = "a".repeat(MAX_TEXT_CHARS + 1);
+            let page_id = format!("page-{index}");
+            let text = context.bounded_text(&source, &page_id, "Budget test");
+            assert_eq!(text.chars().count(), MAX_TEXT_CHARS);
+        }
 
-        let second = context.bounded_text("remaining text", "page-2", "Second");
-        assert!(second.is_empty());
+        let remaining = context.bounded_text("remaining text", "page-5", "Budget test");
+        assert!(remaining.is_empty());
         assert_eq!(context.counters.text_chars, MAX_TOTAL_TEXT_CHARS);
-        assert_eq!(context.warnings.len(), 2);
+        assert_eq!(context.warnings.len(), 5);
     }
 
     #[test]
