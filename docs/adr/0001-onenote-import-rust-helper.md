@@ -93,11 +93,11 @@ Before the parser is added:
 1. [x] Review the published parser API, 2.1.1 changelog, path checks, typed model and MPL-2.0 licence.
 2. [x] Choose the isolated Rust helper process boundary.
 3. [x] Add bounded local staging for `.one` and `.onetoc2` inputs, with regression tests.
-4. [ ] Add the Rust helper crate, exact parser dependency and Cargo lockfile.
-5. [ ] Implement and test the version 1 JSON protocol.
+4. [x] Add the Node-side helper client: fixed platform path resolution, relative-path request validation, no-shell launch, versioned JSON response checks, output limits, timeout and cancellation.
+5. [ ] Add the Rust helper crate, exact parser dependency and Cargo lockfile; implement the matching version 1 protocol in Rust.
 6. [ ] Add cross-platform helper compilation and desktop resource packaging.
 7. [ ] Map the parser's typed page content into Brightdesk Notes pages and attachments.
 8. [ ] Add preview/confirm, warnings, staged import commit/rollback and cancellation.
 9. [ ] Validate real licensed OneNote fixtures, malformed inputs, resource limits and import fidelity on Windows, macOS and Linux.
 
-**Current state:** this ADR selects the architecture; it does not claim that OneNote parsing or customer import is available yet. The staging module is preparatory infrastructure. The parser dependency has not been added, no OneNote parser is running in Brightdesk, and no import UI is enabled.
+**Current state:** this ADR selects the architecture; it does not claim that OneNote parsing or customer import is available yet. The staging module and Node-side process client are preparatory infrastructure. Their isolated regression tests pass on the local Node.js 22.16.0 environment, but the project-required Node.js 24.22.2 suite and Windows/macOS runs remain outstanding. The parser dependency and Rust binary have not been added, no OneNote parser is running in Brightdesk, and no import UI is enabled.
