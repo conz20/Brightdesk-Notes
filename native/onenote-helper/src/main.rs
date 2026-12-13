@@ -31,7 +31,6 @@ const MAX_GROUP_DEPTH: usize = 32;
 const MAX_ATTACHMENTS: usize = 100;
 const MAX_ATTACHMENT_BYTES: u64 = 10 * 1024 * 1024;
 const MAX_TOTAL_ATTACHMENT_BYTES: u64 = 20 * 1024 * 1024;
-const MAX_IMAGE_EXTENSION_LENGTH: usize = 5;
 const RASTER_IMAGE_EXTENSIONS: &[&str] = &["png", "jpg", "jpeg", "gif", "webp"];
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -1179,7 +1178,7 @@ fn run_request(request: Request) -> Result<Value, HelperError> {
                 "kind": "notebook",
                 "title": title,
                 "entries": entries,
-                "attachments": []
+                "attachments": context.attachments.clone()
             })
         }
     };
@@ -1343,7 +1342,7 @@ mod tests {
 
     #[test]
     fn enforces_per_item_and_total_text_budgets() {
-        let mut context = OutputContext::new();
+        let mut context = OutputContext::new(std::env::temp_dir());
         for index in 0..4 {
             let source = "a".repeat(MAX_TEXT_CHARS + 1);
             let page_id = format!("page-{index}");
