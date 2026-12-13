@@ -91,6 +91,7 @@
               <button id="notes-move-section" class="secondary" type="button">Move section</button>
               <button id="notes-rename-section" class="secondary" type="button">Rename section</button>
               <button id="notes-delete-page" class="secondary" type="button">Delete page</button>
+               <button id="notes-view-source" class="secondary" type="button" data-i18n="notes.viewSource">View page source</button>
               <label class="notes-page-background-label" for="notes-page-background" data-i18n="notes.pageBackground">Page background</label>
               <select id="notes-page-background" class="secondary notes-page-background" aria-label="Page background">
                 <option value="#ffffff" data-i18n="notes.backgroundWhite">White</option>
@@ -154,6 +155,18 @@
           </div>
                     <canvas id="notes-ink-canvas" class="notes-ink-canvas" hidden aria-label="Drawing area. Draw using a mouse, touchscreen or stylus." tabindex="0"></canvas>
           <small id="notes-ink-hint" class="notes-ink-hint" hidden>Draw with your mouse, finger or stylus. Strokes are saved with this page.</small>
+          <dialog id="notes-source-dialog" class="notes-source-dialog" aria-labelledby="notes-source-title" aria-describedby="notes-source-description">
+            <form method="dialog" class="notes-source-dialog-content">
+              <div class="notes-source-heading">
+                <h2 id="notes-source-title" data-i18n="notes.pageSourceTitle">Page source</h2>
+                <button class="secondary" type="submit" value="close" data-i18n="notes.pageSourceClose">Close</button>
+              </div>
+              <p id="notes-source-description" data-i18n="notes.pageSourceDescription">Read-only view of the saved page data. Nothing is changed.</p>
+              <label for="notes-source-content" data-i18n="notes.pageSourceContent">Saved page data (JSON)</label>
+              <textarea id="notes-source-content" rows="20" readonly spellcheck="false" wrap="off" aria-describedby="notes-source-description notes-source-truncated"></textarea>
+              <p id="notes-source-truncated" class="notes-source-truncated" role="status" aria-live="polite" data-i18n="notes.pageSourceTruncated" hidden>Only the first 100,000 characters of page content are shown. The saved note remains unchanged.</p>
+            </form>
+          </dialog>
           <div class="notes-hint" data-i18n="common.notesHint">Your notes save automatically on this device.</div>
         </section>
       </div>
@@ -241,6 +254,7 @@
   <script src="notes-service.js"></script>
   <script src="notes-joplin-import.js"></script>
   <script src="notes-page-templates.js"></script>
+  <script src="notes-page-source.js"></script>
   <script src="notes-equations.js"></script>
   <script src="notes-canvas.js"></script>
   <script src="notes-shapes.js"></script>
