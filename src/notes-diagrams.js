@@ -17,6 +17,9 @@
   const MAX_ER_DIAGRAM_RELATIONSHIPS = 20;
   const MAX_STATE_DIAGRAM_STATES = 15;
   const MAX_STATE_DIAGRAM_TRANSITIONS = 25;
+  const MAX_GANTT_TASKS = 12;
+  const MAX_GANTT_SECTIONS = 6;
+  const MAX_GANTT_DURATION_DAYS = 366;
   const MAX_CHART_POINTS = 12;
   const MAX_CHART_VALUE = 1_000_000_000;
   const MAX_DIAGRAM_LINE_LENGTH = 120;
@@ -417,6 +420,89 @@
     return { type: 'mindmap', root: rootNode, nodeCount, maxDepth };
   }
 
+  function parseGanttDiagram(lines, header) {
+    const title = (header[1] || '').trim();
+    if (title.length > 80 || /[\u0000-\u001f\u007f]/.test(title)) {
+      throw new Error('Gantt titles must be 80 characters or fewer and contain no control characters.');
+    }
+
+    const sections = [];
+    const sectionKeys = new Set();
+    const tasks = [];
+    const taskKeys = new Set();
+    let currentSection = null;
+
+    function addSection(name) {
+      const label = name.trim();
+      if (!label || label.length > 50 || /[\u0000-\u001f\u007f]/.test(label)) {
+        throw new Error('Gantt section names must contain 1 to 50 safe characters.');
+      }
+      const key = label.toLocaleLowerCase();
+      if (sectionKeys.has(key)) throw new Error('Gantt section "' + label + '" is duplicated.');
+      sections.push(label);
+      sectionKeys.add(key);
+      if (sections.length > MAX_GANTT_SECTIONS) {
+        throw new Error('Gantt diagrams are limited to ' + MAX_GANTT_SECTIONS + ' sections.');
+      }
+      currentSection = label;
+    }
+
+    function parseDate(value, role) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        throw new Error('Gantt ' + role + ' must be a valid calendar date in YYYY-MM-DD format.');
+      }
+      const date = new Date(value + 'T00:00:00.000Z');
+      if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) {
+        throw new Error('Gantt ' + role + ' must be a valid calendar date.');
+      }
+      return date.getTime();
+    }
+
+    lines.slice(1).forEach((line, index) => {
+      const value = line.trim();
+      if (!value || value.startsWith('#') || value.startsWith('%%')) return;
+      if (value.length > MAX_DIAGRAM_LINE_LENGTH) {
+        throw new Error('Gantt line ' + (index + 2) + ' is too long.');
+      }
+      const section = value.match(/^section\s+(.{1,50})$/i);
+      if (section) {
+        addSection(section[1]);
+        return;
+      }
+      const task = value.match(/^([^:,]{1,50})\s*:\s*(\d{4}-\d{2}-\d{2})\s*,\s*(\d{4}-\d{2}-\d{2})$/);
+      if (!task) {
+        throw new Error('Gantt tasks must use Task name: YYYY-MM-DD, YYYY-MM-DD.');
+      }
+      const name = task[1].trim();
+      if (!name || name.length > 50 || /[\u0000-\u001f\u007f]/.test(name)) {
+        throw new Error('Gantt task names must contain 1 to 50 safe characters.');
+      }
+      const key = name.toLocaleLowerCase();
+      if (taskKeys.has(key)) throw new Error('Gantt task "' + name + '" is duplicated.');
+      taskKeys.add(key);
+      const startDate = task[2];
+      const endDate = task[3];
+      const startMs = parseDate(startDate, 'start date');
+      const endMs = parseDate(endDate, 'end date');
+      if (endMs < startMs) throw new Error('Gantt task end date must not be before its start date.');
+      const durationDays = (endMs - startMs) / 86400000;
+      if (durationDays > MAX_GANTT_DURATION_DAYS) {
+        throw new Error('Gantt task durations must not exceed ' + MAX_GANTT_DURATION_DAYS + ' days.');
+      }
+      if (!currentSection) {
+        if (!sectionKeys.has('tasks')) addSection('Tasks');
+        else currentSection = sections.find(item => item.toLocaleLowerCase() === 'tasks');
+      }
+      tasks.push({ name, section: currentSection, startDate, endDate, startMs, endMs });
+      if (tasks.length > MAX_GANTT_TASKS) {
+        throw new Error('Gantt diagrams are limited to ' + MAX_GANTT_TASKS + ' tasks.');
+      }
+    });
+
+    if (!tasks.length) throw new Error('A Gantt diagram needs at least one dated task.');
+    return { type: 'gantt', title, sections, tasks };
+  }
+
   function parseChart(lines, header) {
     const type = header[1].toLowerCase();
     const title = (header[2] || '').trim();
@@ -471,6 +557,8 @@
     if (lines[0].trim().toLowerCase() === 'classdiagram') return parseClassDiagram(lines);
     if (lines[0].trim().toLowerCase() === 'erdiagram') return parseErDiagram(lines);
     if (/^statediagram(?:-v2)?$/i.test(lines[0].trim())) return parseStateDiagram(lines);
+    const ganttHeader = lines[0].trim().match(/^gantt\s*:\s*(.*)$/i);
+    if (ganttHeader) return parseGanttDiagram(lines, ganttHeader);
 
     const chartHeader = lines[0].trim().match(/^(bar|line|pie)(?:\s*:\s*(.{1,80}))?$/i);
     if (chartHeader) return parseChart(lines, chartHeader);
@@ -645,6 +733,98 @@
     ).join('; ');
     addSvgTitle(svg, 'Sequence diagram',
       `Participants: ${model.participants.join(', ')}. Messages: ${messageSummary}.`, documentRef);
+  }
+
+  function renderGanttDiagram(documentRef, svg, model) {
+    const width = 900;
+    const left = 190;
+    const right = 34;
+    const plotWidth = width - left - right;
+    const top = 72;
+    const rowHeight = 34;
+    const sectionHeight = 26;
+    const minimumDate = Math.min(...model.tasks.map(task => task.startMs));
+    const maximumDate = Math.max(...model.tasks.map(task => task.endMs));
+    const totalDays = Math.max(1, (maximumDate - minimumDate) / 86400000 + 1);
+    const scale = plotWidth / totalDays;
+    let row = 0;
+    const rowPositions = [];
+    model.sections.forEach(section => {
+      const sectionTasks = model.tasks.filter(task => task.section === section);
+      if (!sectionTasks.length) return;
+      rowPositions.push({ kind: 'section', section, y: top + row * rowHeight });
+      row += 1;
+      sectionTasks.forEach(task => {
+        rowPositions.push({ kind: 'task', task, y: top + row * rowHeight });
+        row += 1;
+      });
+      row += 0.25;
+    });
+    const height = top + row * rowHeight + 42;
+    svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+    svg.setAttribute('width', String(width));
+    svg.setAttribute('height', String(height));
+
+    if (model.title) {
+      svgElement(documentRef, 'text', {
+        x: width / 2, y: 30, 'text-anchor': 'middle',
+        fill: '#26364d', 'font-size': 17, 'font-weight': 650,
+        'font-family': 'system-ui, sans-serif'
+      }, svg, model.title);
+    }
+
+    const tickCount = Math.min(6, Math.max(2, Math.ceil(totalDays / 7)));
+    for (let tick = 0; tick <= tickCount; tick += 1) {
+      const dayOffset = totalDays * tick / tickCount;
+      const x = left + dayOffset * scale;
+      svgElement(documentRef, 'line', {
+        x1: x, y1: top - 17, x2: x, y2: height - 28,
+        stroke: '#e5eaf0', 'stroke-width': 1
+      }, svg);
+      const date = new Date(minimumDate + Math.min(totalDays - 1, Math.round(dayOffset)) * 86400000);
+      svgElement(documentRef, 'text', {
+        x, y: top - 25, 'text-anchor': 'middle',
+        fill: '#667085', 'font-size': 10, 'font-family': 'system-ui, sans-serif'
+      }, svg, date.toISOString().slice(5, 10));
+    }
+
+    rowPositions.forEach((entry, index) => {
+      if (entry.kind === 'section') {
+        svgElement(documentRef, 'rect', {
+          x: 8, y: entry.y - 14, width: width - 16, height: sectionHeight,
+          rx: 4, fill: '#edf2f7'
+        }, svg);
+        svgElement(documentRef, 'text', {
+          x: 18, y: entry.y + 3, fill: '#26364d',
+          'font-size': 12, 'font-weight': 700, 'font-family': 'system-ui, sans-serif'
+        }, svg, entry.section);
+        return;
+      }
+      const task = entry.task;
+      const startOffset = (task.startMs - minimumDate) / 86400000;
+      const duration = (task.endMs - task.startMs) / 86400000 + 1;
+      const x = left + startOffset * scale;
+      const barWidth = Math.max(5, duration * scale);
+      svgElement(documentRef, 'text', {
+        x: 18, y: entry.y + 4, fill: '#405368',
+        'font-size': 11, 'font-family': 'system-ui, sans-serif'
+      }, svg, task.name);
+      svgElement(documentRef, 'rect', {
+        x, y: entry.y - 9, width: Math.min(plotWidth - startOffset * scale, barWidth),
+        height: 18, rx: 4, fill: PALETTE[index % PALETTE.length]
+      }, svg);
+      svgElement(documentRef, 'text', {
+        x: Math.min(width - right, x + Math.max(4, barWidth) + 6),
+        y: entry.y + 4, fill: '#536579', 'font-size': 9,
+        'font-family': 'system-ui, sans-serif'
+      }, svg, task.startDate + ' – ' + task.endDate);
+    });
+
+    const summary = model.tasks.map(task =>
+      task.name + ' in ' + task.section + ' from ' + task.startDate + ' to ' + task.endDate
+    ).join('; ');
+    addSvgTitle(svg, model.title || 'Gantt timeline',
+      'Gantt schedule: ' + summary + '.', documentRef);
   }
 
   function renderStateDiagram(documentRef, svg, model) {
@@ -1212,6 +1392,7 @@
     else if (model.type === 'class') renderClassDiagram(documentRef, svg, model);
     else if (model.type === 'er') renderErDiagram(documentRef, svg, model);
     else if (model.type === 'state') renderStateDiagram(documentRef, svg, model);
+    else if (model.type === 'gantt') renderGanttDiagram(documentRef, svg, model);
     else if (model.type === 'pie') renderPieChart(documentRef, svg, model);
     else renderCartesianChart(documentRef, svg, model);
     return svg;
@@ -1270,6 +1451,9 @@
     MAX_ER_DIAGRAM_RELATIONSHIPS,
     MAX_STATE_DIAGRAM_STATES,
     MAX_STATE_DIAGRAM_TRANSITIONS,
+    MAX_GANTT_TASKS,
+    MAX_GANTT_SECTIONS,
+    MAX_GANTT_DURATION_DAYS,
     MAX_CHART_POINTS,
     parseDiagramSource,
     createDiagramSvg,
