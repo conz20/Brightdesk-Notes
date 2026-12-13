@@ -249,7 +249,7 @@
     "notes.pageSourceClose": "Schließen",
     "notes.pageSourceTruncated": "Es werden nur die ersten 100.000 Zeichen des Seiteninhalts angezeigt. Die gespeicherte Notiz bleibt unverändert.",
     "notes.insertDiagramChart": "Diagramm oder Grafik",
-    "notes.diagramSourcePrompt": "Geben Sie ein Diagramm oder eine Grafik ein. Beispiele: flowchart TD mit A[Start] --> B[Fertig]; sequenceDiagram mit Alice->>API: Anfrage; mindmap mit eingerückten Zweigen; classDiagram mit Klassendeklarationen; erDiagram mit Entitäten und Kardinalitäten; oder bar:, line: oder pie: mit Zeilen Bezeichnung: Zahl.",
+    "notes.diagramSourcePrompt": "Geben Sie ein Diagramm oder eine Grafik ein. Beispiele: flowchart TD mit A[Start] --> B[Fertig]; sequenceDiagram mit Alice->>API: Anfrage; mindmap mit eingerückten Zweigen; stateDiagram-v2 mit [*] --> Draft und Draft --> Review; classDiagram mit Klassendeklarationen; erDiagram mit Entitäten und Kardinalitäten; oder bar:, line: oder pie: mit Zeilen Bezeichnung: Zahl.",
     "notes.diagramAdded": "Diagramm wurde dieser Seite hinzugefügt.",
     "notes.editDiagramSource": "Quelle bearbeiten",
     "notes.diagramUpdated": "Diagramm aktualisiert.",
