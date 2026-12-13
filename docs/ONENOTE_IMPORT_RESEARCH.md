@@ -128,7 +128,7 @@ Read MPL-2.0 sections 2 and 3, especially source-form distribution, executable-f
 - [x] Confirm the current Notes repository has no Rust build/helper or native helper packaging path.
 - [x] Approve the Rust helper-process architecture instead of Node-API; record its JSON protocol and packaging requirements in ADR 0001.
 - [x] Add bounded local staging for selected `.one` files and `.onetoc2` notebook folders, preserving nested section-group paths.
-- [x] Add a Node-side helper client with fixed executable path resolution, strict staged-relative request validation, no-shell launch, minimal environment, JSON protocol validation, output caps, timeout and cancellation.
+- [x] Add a Node-side helper client with fixed executable path resolution, path-component symlink checks, no-shell launch, minimal environment, operation-matched typed result validation, bounded title/warning metadata, output caps, timeout and cancellation.
 - [ ] Add the pinned parser crate, Cargo lockfile and reproducible Rust toolchain build after CI can verify Windows, macOS and Linux.
 - [ ] Implement the matching Rust helper protocol and parse bounded `.one` section files.
 - [ ] Parse bounded `.onetoc2` notebook folders and preserve section-group hierarchy.
@@ -136,4 +136,4 @@ Read MPL-2.0 sections 2 and 3, especially source-form distribution, executable-f
 - [ ] Defer .onepkg until bounded CAB extraction is independently implemented and tested.
 - [ ] Complete native Windows, macOS and Linux acceptance.
 
-**Current decision:** the parser is reviewed and the Rust helper architecture is selected. Safe local file staging and a Node-side process client are implemented with focused regression coverage, but the parser dependency, Rust helper binary, content conversion and customer-facing OneNote import are not implemented yet. No OneNote file is parsed by Brightdesk at this stage. Import remains unavailable until the unchecked build, security, conversion and native-platform gates pass.
+**Current decision:** the parser is reviewed and the Rust helper architecture is selected. Safe local file staging and a Node-side process client are implemented with focused regression coverage (14 staging tests and 20 helper-client tests pass in isolated Linux runs on Node.js 22.16.0), but the parser dependency, Rust helper binary, content conversion and customer-facing OneNote import are not implemented yet. No OneNote file is parsed by Brightdesk at this stage. Import remains unavailable until the unchecked build, security, conversion and native-platform gates pass.
