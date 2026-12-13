@@ -261,7 +261,8 @@ function runOneNoteHelper(options) {
           if (!responseText || /[\r\n]/.test(responseText)) {
             throw new Error('The OneNote helper must return exactly one JSON response line.');
           }
-          const response = validateHelperResponse(JSON.parse(responseText));
+          const expectedKind = request.operation === 'inspect-section' ? 'section' : 'notebook';
+          const response = validateHelperResponse(JSON.parse(responseText), expectedKind);
           finish(null, response);
         } catch (error) {
           if (error.code) finish(error);
