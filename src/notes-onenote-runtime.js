@@ -20,7 +20,7 @@ async function inspectOneNoteFile(options = {}) {
 
   const prepare = options.prepareInput || prepareOneNoteInput;
   const execute = options.runHelper || runOneNoteHelper;
-  const prepared = await prepare(selectedPath, stagingParent, options.limits);
+  const prepared = await prepare(selectedPath, stagingParent, { ...(options.limits || {}), signal: options.signal });
   let operationError = null;
 
   try {
