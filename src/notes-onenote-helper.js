@@ -202,7 +202,7 @@ function validateOneNoteResult(result, expectedKind) {
       throw new Error('The OneNote helper returned invalid attachment metadata or path.');
     }
     if (!Number.isSafeInteger(attachment.sizeBytes) || attachment.sizeBytes < 1 || attachment.sizeBytes > MAX_ONE_NOTE_ATTACHMENT_BYTES) {
-      throw new Error('The OneNote attachment exceeds the per-file size limit.');
+      throw new Error('The OneNote attachment size exceeds the per-file limit.');
     }
     if (attachment.kind === 'image' && !ONE_NOTE_IMAGE_EXTENSIONS.has(attachment.extension)) {
       throw new Error('The OneNote helper returned an unsupported image attachment extension.');
