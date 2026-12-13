@@ -237,3 +237,26 @@ test('rejects binary, oversized, invalid UTF-8 and changed text preview attachme
     await fs.rm(directory, { recursive: true, force: true });
   }
 });
+
+
+test('rejects imported raster-image bytes that do not match their claimed extension', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-import-image-signature-'));
+  try {
+    const store = createNotesAttachmentStore({ baseDirectory: path.join(directory, 'stored') });
+    await assert.rejects(
+      store.importBytes('diagram.png', Buffer.from('not a PNG')),
+      /does not match its supported image signature/i
+    );
+    await assert.rejects(
+      store.importBytes('animation.gif', Buffer.from('not a GIF')),
+      /does not match its supported image signature/i
+    );
+    const validPng = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    const imported = await store.importBytes('diagram.png', validPng);
+    assert.equal(imported.fileName, 'diagram.png');
+    assert.equal(imported.sizeBytes, validPng.length);
+    assert.equal(Buffer.from(await store.exportBase64(imported), 'base64').compare(validPng), 0);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
