@@ -1150,6 +1150,9 @@ test('Notes provides an accessible visual equation composer with safe live previ
     'notes.equationPi',
     'notes.equationSum',
     'notes.equationIntegral',
+    'notes.equationTimes',
+    'notes.equationLessEqual',
+    'notes.equationInfinity',
     'notes.equationInsert',
     'notes.equationCancel'
   ];
