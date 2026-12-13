@@ -2963,7 +2963,16 @@ function exportPayload(){
   if(state.app==='pages')return {kind:'pages',title,html:editor.innerHTML,blocks:collectDocxBlocks()};
   if(state.app==='sheets')return {kind:'sheets',title,rows:doc.cells||[]};
   if(state.app==='slides')return {kind:'slides',title,slides:doc.slides||[]};
-  return {kind:'notes',title,text:$('notes-editor').innerText||$('notes-editor').textContent||'',html:safeHtml($('notes-editor').innerHTML),notebooks:getNotesWorkspace().notebooks};
+  const notesEditorCopy = $('notes-editor').cloneNode(true);
+  notesEditorCopy.querySelectorAll('[data-notes-diagram-render="1"]').forEach(preview => preview.remove());
+  const notesHtml = safeHtml(notesEditorCopy.innerHTML, true);
+  return {
+    kind: 'notes',
+    title,
+    text: notesEditorCopy.innerText || notesEditorCopy.textContent || '',
+    html: notesHtml,
+    notebooks: getNotesWorkspace().notebooks
+  };
 }
 async function exportCurrent(){try{const result=await window.brightdesk.exportFile(exportPayload());if(result?.canceled)return;setStatus('Exported successfully');}catch(error){alert(`Export failed: ${error.message}`);}}
 async function exportPdf(){try{const result=await window.brightdesk.exportPdf({title:$('doc-title').value});if(!result?.canceled)setStatus('PDF exported');}catch(error){alert(`PDF export failed: ${error.message}`);}}
