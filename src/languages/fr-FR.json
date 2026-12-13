@@ -283,6 +283,9 @@
     "notes.equationSum": "Somme",
     "notes.equationIntegral": "Intégrale",
     "notes.equationInsert": "Insérer l’équation",
-    "notes.equationCancel": "Annuler"
+    "notes.equationCancel": "Annuler",
+    "notes.equationTimes": "Multiplication",
+    "notes.equationLessEqual": "Inférieur ou égal à",
+    "notes.equationInfinity": "Infini"
   }
 }
