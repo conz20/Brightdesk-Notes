@@ -261,12 +261,13 @@
     "notes.diagramUpdated": "Diagram updated.",
     "notes.lassoCanvasLabel": "Lasso selection drawing area",
     "notes.lassoHint": "Draw a loop around the ink strokes you want to select. Select again to move the selected strokes.",
-    "notes.inkMoveHint": "Drag anywhere on the drawing area to move the selected strokes together.",
+    "notes.inkMoveHint": "Drag to move selected strokes, or use the arrow keys. Hold Shift for a larger move; press Escape to clear the selection.",
     "notes.lassoSelect": "Lasso select",
     "notes.clearSelection": "Clear selection",
     "notes.inkSelected": "Selected {count} ink strokes. Drag on the drawing area to move them.",
     "notes.noInkSelection": "No ink strokes were selected.",
     "notes.lassoLimit": "The lasso reached its point limit.",
-    "notes.inkMoved": "Moved {count} ink strokes."
+    "notes.inkMoved": "Moved {count} ink strokes.",
+    "notes.inkMoveCancelled": "The drawing action was cancelled. Your saved ink was not changed."
   }
 }
