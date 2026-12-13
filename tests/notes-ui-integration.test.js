@@ -1324,3 +1324,22 @@ test('Notes saves extracted OneNote images and files into page attachments with 
   assert.match(importer, /validateNotesDocument\(stagedWorkspace\)/);
   assert.match(importer, /catch \(error\)[\s\S]*removeNoteAttachment/);
 });
+
+
+test('Notes imports OneNote handwriting into the existing editable ink-stroke model', () => {
+  const app = read('src/app.js');
+  const importer = read('src/notes-onenote-import.js');
+  const service = read('src/notes-service.js');
+
+  assert.match(importer, /function normaliseOneNoteInkStrokes\(/);
+  assert.match(importer, /kind === 'ink'/);
+  assert.match(importer, /page\.inkStrokes = importedInkStrokes/);
+  assert.match(importer, /ink_position_approximated/);
+  assert.match(importer, /maxInkStrokesPerPage/);
+  assert.match(importer, /maxTotalInkPointsPerPage/);
+  assert.match(service, /page\.inkStrokes\.length > 500/);
+  assert.match(service, /page exceeds the 100,000 ink-point limit/);
+  assert.match(app, /function renderNotesInk\(/);
+  assert.match(app, /\(page\.inkStrokes \|\| \[\]\)\.forEach/);
+  assert.match(app, /renderNotesInk\(\);/);
+});
