@@ -176,9 +176,9 @@ test('parses a bounded sequence diagram with explicit message direction', () => 
 test('rejects malformed sequence messages and excessive participant or message counts', () => {
   assert.throws(() => parseDiagramSource('sequenceDiagram\nAlice Bob: no arrow'), /invalid sequence message/i);
   const participants = Array.from({ length: MAX_SEQUENCE_PARTICIPANTS + 1 }, (_, i) => `Person${i}->>Target: Message ${i}`);
-  assert.throws(() => parseDiagramSource(['sequenceDiagram', ...participants].join('\n')), /participant limit/i);
+  assert.throws(() => parseDiagramSource(['sequenceDiagram', ...participants].join('\n')), /limited to 8 participants|participant limit/i);
   const messages = Array.from({ length: MAX_SEQUENCE_MESSAGES + 1 }, (_, i) => `Alice->>Bob: Message ${i}`);
-  assert.throws(() => parseDiagramSource(['sequenceDiagram', ...messages].join('\n')), /message limit/i);
+  assert.throws(() => parseDiagramSource(['sequenceDiagram', ...messages].join('\n')), /limited to 24 messages|message limit/i);
 });
 
 test('renders sequence participants and message arrows as safe SVG elements', () => {
