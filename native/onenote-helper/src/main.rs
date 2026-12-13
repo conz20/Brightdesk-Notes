@@ -818,23 +818,25 @@ fn run_request(request: Request) -> Result<Value, HelperError> {
     }))
 }
 
-fn emit(value: &Value) -> bool {
-    let Ok(mut serialized) = serde_json::to_vec(value) else {
-        return false;
-    };
+fn emit(value: &Value) -> Result<(), HelperError> {
+    let serialized = serde_json::to_vec(value)
+        .map_err(|_| HelperError::new("serialization_error", "The OneNote helper could not serialize its result."))?;
     if serialized.len() > MAX_RESPONSE_BYTES {
-        let response = HelperError::new(
+        return Err(HelperError::new(
             "response_too_large",
             "The parsed OneNote result exceeds the helper response limit.",
-        )
-        .response();
-        let Ok(fallback) = serde_json::to_vec(&response) else {
-            return false;
-        };
-        serialized = fallback;
+        ));
     }
     let mut stdout = std::io::stdout().lock();
-    stdout.write_all(&serialized).is_ok() && stdout.write_all(b"\n").is_ok()
+    stdout.write_all(&serialized)
+        .and_then(|_| stdout.write_all(b"\\n"))
+        .map_err(|_| HelperError::new("stdout_error", "The OneNote helper could not write its result."))
+}
+
+fn emit_error(error: &HelperError, exit_code: i32) -> ! {
+    let response = error.response();
+    let _ = emit(&response);
+    std::process::exit(exit_code);
 }
 
 fn main() {
@@ -845,24 +847,18 @@ fn main() {
 
     match result {
         Ok(Ok(response)) => {
-            if !emit(&response) {
-                std::process::exit(3);
+            if let Err(error) = emit(&response) {
+                emit_error(&error, 2);
             }
         }
-        Ok(Err(error)) => {
-            let response = error.response();
-            let _ = emit(&response);
-            std::process::exit(2);
-        }
-        Err(_) => {
-            let response = HelperError::new(
+        Ok(Err(error)) => emit_error(&error, 2),
+        Err(_) => emit_error(
+            &HelperError::new(
                 "parser_panic",
                 "The OneNote parser stopped unexpectedly; no page content was imported.",
-            )
-            .response();
-            let _ = emit(&response);
-            std::process::exit(101);
-        }
+            ),
+            101,
+        ),
     }
 }
 
