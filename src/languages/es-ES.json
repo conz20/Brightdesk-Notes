@@ -249,7 +249,7 @@
     "notes.pageSourceClose": "Cerrar",
     "notes.pageSourceTruncated": "Solo se muestran los primeros 100.000 caracteres del contenido. La nota guardada no se modifica.",
     "notes.insertDiagramChart": "Diagrama o gráfico",
-    "notes.diagramSourcePrompt": "Introduce un diagrama o gráfico. Ejemplos: flowchart TD con A[Inicio] --> B[Fin]; sequenceDiagram con Alice->>API: Solicitud; mindmap con ramas indentadas; classDiagram con declaraciones de clases; erDiagram con entidades y cardinalidades; o bar:, line: o pie: seguidos de líneas Etiqueta: número.",
+    "notes.diagramSourcePrompt": "Introduce un diagrama o gráfico. Ejemplos: flowchart TD con A[Inicio] --> B[Fin]; sequenceDiagram con Alice->>API: Solicitud; mindmap con ramas indentadas; stateDiagram-v2 con [*] --> Draft y Draft --> Review; classDiagram con declaraciones de clases; erDiagram con entidades y cardinalidades; o bar:, line: o pie: seguidos de líneas Etiqueta: número.",
     "notes.diagramAdded": "Se ha añadido el diagrama a esta página.",
     "notes.editDiagramSource": "Editar código fuente",
     "notes.diagramUpdated": "Diagrama actualizado.",
