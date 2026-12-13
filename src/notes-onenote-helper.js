@@ -105,7 +105,7 @@ function helperEnvironment(source = process.env) {
   return env;
 }
 
-function validateHelperResponse(output) {
+function validateHelperResponse(output, expectedKind) {
   if (!output || typeof output !== 'object' || Array.isArray(output)) {
     throw new Error('The OneNote helper returned an invalid response envelope.');
   }
@@ -124,6 +124,15 @@ function validateHelperResponse(output) {
   }
   if (output.status !== 'ok' || !output.result || typeof output.result !== 'object' || Array.isArray(output.result)) {
     throw new Error('The OneNote helper returned an invalid result.');
+  }
+  if (!['section', 'notebook'].includes(output.result.kind) ||
+      (expectedKind && output.result.kind !== expectedKind)) {
+    throw new Error('The OneNote helper returned a result type that does not match the request.');
+  }
+  if (typeof output.result.title !== 'string' || !output.result.title.trim() ||
+      output.result.title.length > 512 ||
+      Array.from(output.result.title).some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)) {
+    throw new Error('The OneNote helper returned an invalid title.');
   }
   if (output.warnings !== undefined) {
     if (!Array.isArray(output.warnings) || output.warnings.length > 10_000) {
