@@ -490,7 +490,7 @@ test('supports caller cancellation', async () => {
     }
     assert.ok(fake.capture.executable, 'helper process should start before cancellation');
     controller.abort();
-    await assert.rejects(promise, /cancelled/i);
+    await assert.rejects(promise, error => error.name === 'AbortError' && /cancelled/i.test(error.message));
     assert.equal(fake.capture.killed, true);
   });
 });
