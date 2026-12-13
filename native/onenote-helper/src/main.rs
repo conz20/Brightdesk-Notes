@@ -222,7 +222,7 @@ fn validate_relative_input_path(value: &str, operation: Operation) -> Result<(),
         || value.starts_with('\\')
         || value.contains('\\')
         || value.contains(':')
-        || value.contains('\\0')
+        || value.contains('\0')
     {
         return Err(HelperError::new(
             "invalid_path",
