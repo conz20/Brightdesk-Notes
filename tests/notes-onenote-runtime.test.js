@@ -97,6 +97,39 @@ test('rejects invalid staged paths and invalid helper response envelopes and sti
   assert.equal(cleaned, true);
 });
 
+test('passes caller cancellation through staging and the helper and still cleans staged files', async () => {
+  const controller = new AbortController();
+  let stagedSignal = null;
+  let helperSignal = null;
+  let cleaned = false;
+  const abortError = new Error('OneNote import helper was cancelled.');
+  abortError.name = 'AbortError';
+  await assert.rejects(() => inspectOneNoteFile({
+    selectedPath: path.join(path.sep, 'imports', 'General.one'),
+    stagingParent: path.join(path.sep, 'tmp'),
+    helperPath: path.join(path.sep, 'app', 'helper'),
+    signal: controller.signal,
+    prepareInput: async (_selected, _parent, options) => {
+      stagedSignal = options.signal;
+      return {
+        format: 'section',
+        rootPath: path.join(path.sep, 'tmp', 'stage'),
+        relativeInputPath: 'General.one',
+        fileCount: 1,
+        totalBytes: 10,
+        cleanup: async () => { cleaned = true; }
+      };
+    },
+    runHelper: async request => {
+      helperSignal = request.signal;
+      throw abortError;
+    }
+  }), error => error.name === 'AbortError');
+  assert.equal(stagedSignal, controller.signal);
+  assert.equal(helperSignal, controller.signal);
+  assert.equal(cleaned, true);
+});
+
 test('requires absolute source, staging and executable paths before doing work', async () => {
   let staged = false;
   await assert.rejects(() => inspectOneNoteFile({
