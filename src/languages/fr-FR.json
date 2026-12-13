@@ -292,6 +292,11 @@
     "notes.markdownImportPrompt": "Importer ce fichier Markdown comme nouvelle page dans la section active ? Un court aperçu apparaît ci-dessous.",
     "notes.markdownImported": "Page Markdown importée. Vos pages existantes ont été conservées.",
     "notes.markdownExported": "La page actuelle a été exportée en Markdown.",
-    "notes.markdownImportFailed": "Échec de l’importation ou de l’exportation Markdown :"
+    "notes.markdownImportFailed": "Échec de l’importation ou de l’exportation Markdown :",
+    "notes.importOneNote": "Importer un bloc-notes OneNote",
+    "notes.oneNoteImportPrompt": "Vérifiez cet import OneNote local avant d’ajouter un nouveau bloc-notes.",
+    "notes.oneNoteImported": "Bloc-notes OneNote importé localement.",
+    "notes.oneNoteImportCancelled": "Import OneNote annulé. Aucun bloc-notes n’a été ajouté.",
+    "notes.oneNoteImportFailed": "Échec de l’importation OneNote :"
   }
 }
