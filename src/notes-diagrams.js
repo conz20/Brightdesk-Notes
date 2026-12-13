@@ -196,9 +196,7 @@
 
     function registerPseudo(kind) {
       const id = kind === 'initial' ? '__start' : '__final';
-      if (!states.has(id)) {
-        states.set(id, { id, label: '[*]', kind, declared: true });
-      }
+      if (!states.has(id)) states.set(id, { id, label: '[*]', kind, declared: true });
       return id;
     }
 
@@ -209,19 +207,19 @@
         throw new Error('State diagram line ' + (index + 2) + ' is too long.');
       }
 
-      const named = value.match(/^state\\s+"([^"\\r\\n]{1,60})"\\s+as\\s+([A-Za-z][A-Za-z0-9_]{0,11})$/);
+      const named = value.match(/^state\s+"([^"\r\n]{1,60})"\s+as\s+([A-Za-z][A-Za-z0-9_]{0,11})$/);
       if (named) {
         registerState(named[2], named[1].trim(), true);
         return;
       }
 
-      const simple = value.match(/^state\\s+([A-Za-z][A-Za-z0-9_]{0,11})$/);
+      const simple = value.match(/^state\s+([A-Za-z][A-Za-z0-9_]{0,11})$/);
       if (simple) {
         registerState(simple[1], simple[1], true);
         return;
       }
 
-      const relation = value.match(/^(\\[\\*\\]|[A-Za-z][A-Za-z0-9_]{0,11})\\s*-->\\s*(\\[\\*\\]|[A-Za-z][A-Za-z0-9_]{0,11})(?:\\s*:\\s*(.{1,80}))?$/);
+      const relation = value.match(/^(\[\*\]|[A-Za-z][A-Za-z0-9_]{0,11})\s*-->\s*(\[\*\]|[A-Za-z][A-Za-z0-9_]{0,11})(?:\s*:\s*(.{1,80}))?$/);
       if (!relation) {
         throw new Error('Invalid state transition. Use A --> B : label or [*] --> A.');
       }
@@ -229,7 +227,7 @@
       const to = relation[2] === '[*]' ? registerPseudo('final') : registerState(relation[2]);
       if (from === to) throw new Error('A state transition must connect two different states.');
       const label = (relation[3] || '').trim();
-      const key = [from, to, label].join('\\u0000');
+      const key = [from, to, label].join('\u0000');
       if (transitionKeys.has(key)) throw new Error('State transition is duplicated.');
       transitionKeys.add(key);
       transitions.push({ from, to, label });
