@@ -66,8 +66,18 @@ function readScriptTerm(source, start) {
   if (source[index] === '\\') {
     const command = source.slice(index + 1).match(/^[A-Za-z]+/);
     if (!command) throw new Error('The equation contains an invalid command.');
-    const end = index + 1 + command[0].length;
-    return { value: source.slice(index, end), end };
+    const name = command[0];
+    const commandEnd = index + 1 + name.length;
+    if (name === 'frac') {
+      const numerator = readArgument(source, commandEnd);
+      const denominator = readArgument(source, numerator.end);
+      return { value: source.slice(index, denominator.end), end: denominator.end };
+    }
+    if (name === 'sqrt' || name === 'text' || name === 'mathrm') {
+      const argument = readArgument(source, commandEnd);
+      return { value: source.slice(index, argument.end), end: argument.end };
+    }
+    return { value: source.slice(index, commandEnd), end: commandEnd };
   }
 
   const word = source.slice(index).match(/^[A-Za-z0-9]+/);
