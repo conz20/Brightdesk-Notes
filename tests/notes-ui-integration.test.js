@@ -1230,3 +1230,54 @@ test('Notes restores validated Brightdesk diagram fences when importing Markdown
   assert.match(app, /restoreNotesMarkdownDiagrams\(markdownHtml\)/);
   assert.match(app, /renderStoredDiagrams/);
 });
+
+
+test('Notes imports OneNote sections and notebooks through a preview-first native helper bridge', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const main = read('src/main.js');
+  const preload = read('src/preload.js');
+  const helper = read('src/notes-onenote-helper.js');
+  const runtime = read('src/notes-onenote-runtime.js');
+  const importer = read('src/notes-onenote-import.js');
+  const languageService = require('../src/language-service');
+
+  assert.ok(html.includes('id="notes-import-onenote"'));
+  assert.match(html, /notes-onenote-import\.js/);
+  assert.ok(html.indexOf('notes-service.js') < html.indexOf('notes-onenote-import.js'));
+  assert.ok(html.indexOf('notes-onenote-import.js') < html.indexOf('app.js'));
+
+  assert.match(preload, /inspectOneNote: \(\) => ipcRenderer\.invoke\('notes:onenote:inspect'\)/);
+  assert.match(main, /ipcMain\.handle\('notes:onenote:inspect'/);
+  assert.match(main, /senderIsMain\(event\)/);
+  assert.match(main, /extensions: \['one', 'onetoc2'\]/);
+  assert.match(main, /resolveOneNoteHelperPath/);
+  assert.match(main, /inspectOneNoteFile/);
+  assert.match(main, /app\.getPath\('temp'\)/);
+  assert.match(main, /standaloneAppId !== 'notes'/);
+  assert.match(helper, /shell: false/);
+  assert.match(runtime, /finally/);
+  assert.match(runtime, /prepared\?\.cleanup/);
+
+  assert.match(app, /async function importNotesOneNote\(/);
+  assert.match(app, /window\.brightdesk\.inspectOneNote\(\)/);
+  assert.match(app, /BrightdeskNotesOneNoteImport\.createOneNoteImportPlan/);
+  assert.match(app, /confirm\(/);
+  assert.match(app, /BrightdeskNotesService\.validateNotesDocument/);
+  assert.match(app, /state\.docs\.notes = stagedWorkspace/);
+  assert.match(app, /safeHtml\(page\.content\)/);
+
+  const keys = [
+    'notes.importOneNote',
+    'notes.oneNoteImportPrompt',
+    'notes.oneNoteImported',
+    'notes.oneNoteImportCancelled',
+    'notes.oneNoteImportFailed'
+  ];
+  for (const key of keys) assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing OneNote translation key: ' + key);
+  for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+    for (const key of keys) assert.equal(typeof pack.translations[key], 'string', locale + ' missing ' + key);
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack must remain valid');
+  }
+});
