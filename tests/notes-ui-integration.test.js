@@ -1295,6 +1295,8 @@ test('Notes imports OneNote sections and notebooks through a preview-first nativ
     'notes.oneNoteImportPrompt',
     'notes.oneNoteImported',
     'notes.oneNoteImportCancelled',
+    'notes.oneNoteImportCancelling',
+    'notes.oneNoteCancelFailed',
     'notes.oneNoteImportFailed'
   ];
   for (const key of keys) assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing OneNote translation key: ' + key);
