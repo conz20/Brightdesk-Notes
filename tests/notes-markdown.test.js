@@ -99,3 +99,10 @@ test('exports links only when the URL scheme is safe', () => {
 test('rejects HTML-to-Markdown input above the documented source limit', () => {
   assert.throws(() => htmlToMarkdown('<p>' + 'x'.repeat(MAX_MARKDOWN_CHARACTERS + 1) + '</p>'), /size limit/i);
 });
+
+test('preserves underscores inside identifiers instead of treating them as emphasis', () => {
+  const html = markdownToHtml('Names such as foo_bar_baz and account_id stay intact.');
+  assert.match(html, /foo_bar_baz/);
+  assert.match(html, /account_id/);
+  assert.doesNotMatch(html, /<em>/);
+});
