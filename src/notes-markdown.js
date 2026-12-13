@@ -105,6 +105,12 @@ function parseInline(source, depth = 0) {
       if (end <= index + delimiter.length) continue;
       const inner = source.slice(index + delimiter.length, end);
       if (!inner.trim()) continue;
+      if (delimiter.includes('_')) {
+        const before = source[index - 1] || '';
+        const after = source[end + delimiter.length] || '';
+        if (/[A-Za-z0-9]/.test(before) || /[A-Za-z0-9]/.test(after)) continue;
+      }
+      if (/\\s/.test(source[index + delimiter.length]) || /\\s/.test(source[end - 1])) continue;
       output += '<' + tag + '>' + parseInline(inner, depth + 1) + '</' + tag + '>';
       index = end + delimiter.length;
       matched = true;
