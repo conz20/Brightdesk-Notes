@@ -402,6 +402,17 @@
       preview.className = 'notes-diagram-preview';
       preview.setAttribute('data-notes-diagram-render', '1');
       preview.setAttribute('contenteditable', 'false');
+      const editButton = editor.ownerDocument.createElement('button');
+      editButton.type = 'button';
+      editButton.className = 'notes-diagram-edit-source';
+      editButton.textContent = 'Edit source';
+      editButton.addEventListener('click', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (typeof root?.BrightdeskNotesEditDiagramSource === 'function') {
+          root.BrightdeskNotesEditDiagramSource(source);
+        }
+      });
       try {
         const svg = createDiagramSvg(editor.ownerDocument, source.textContent || '');
         preview.appendChild(svg);
@@ -410,6 +421,7 @@
         preview.setAttribute('role', 'status');
         preview.textContent = error.message || 'This diagram could not be rendered.';
       }
+      preview.appendChild(editButton);
       source.parentNode.insertBefore(preview, source.nextSibling);
       rendered += 1;
     });
