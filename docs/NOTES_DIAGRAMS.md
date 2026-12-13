@@ -18,6 +18,22 @@ B --> C[Review]
 
 Node IDs must start with a letter and contain no more than 12 letters, digits or underscores. Labels are plain text, not HTML. This first version supports simple acyclic flowcharts, not every Mermaid shape, edge, conditional label, subgraph or layout instruction.
 
+### Class diagram
+
+Use `classDiagram`, declare each class with `class Name`, and add optional member lines as `Name : member`. A relationship line connects two declared classes.
+
+```text
+classDiagram
+class Note
+Note : +string title
+Note : +save()
+class Attachment
+Attachment : +string fileName
+Note --> Attachment : owns
+```
+
+Relationships use `-->` for an association, `..>` for a dashed dependency, and `--` for a plain link. Class names, members and relationship labels are plain text; this first version does not parse UML types, visibility rules or generics.
+
 ### Mind map
 
 Use `mindmap` followed by one root label and indented child labels. Indent children by exactly two spaces for each level.
@@ -80,11 +96,11 @@ Labels may be unquoted when they do not contain a colon. Use quotes for labels t
 ## Limits in this first version
 
 - Source text is limited to 4,000 characters.
-- Flowcharts allow up to 20 nodes and 40 connections. Cycles are rejected. Sequence diagrams allow up to 8 participants and 24 messages, with participant names limited to 31 characters and message labels limited to 100 characters. Mind maps allow up to 20 nodes and five child levels below the root, with labels limited to 60 characters.
+- Flowcharts allow up to 20 nodes and 40 connections. Cycles are rejected. Sequence diagrams allow up to 8 participants and 24 messages, with participant names limited to 31 characters and message labels limited to 100 characters. Mind maps allow up to 20 nodes and five child levels below the root, with labels limited to 60 characters. Class diagrams allow up to 10 classes, 8 members per class and 20 relationships.
 - Bar, line and pie charts need 2–12 data points.
 - Chart labels are limited to 50 characters; titles are limited to 80 characters.
 - Numeric values must be non-negative, have no more than three decimal places, and must not exceed 1,000,000,000. Pie values must be greater than zero.
-- This is not full Mermaid syntax. Conditional edges, subgraphs, class/state/ER diagrams, Gantt charts, and imported Mermaid blocks are not supported in this increment.
+- This is not full Mermaid syntax. Conditional edges, subgraphs, state/ER diagrams, Gantt charts, and imported Mermaid blocks are not supported in this increment.
 
 ## Storage, safety and privacy
 
