@@ -775,3 +775,57 @@
     page-break-inside: avoid;
   }
 }
+
+
+/* Accessible, local-only Notes equation composer. */
+.notes-equation-dialog {
+  width: min(760px, calc(100vw - 28px));
+  max-width: 760px;
+  max-height: min(88vh, 820px);
+  padding: 0;
+  border: 1px solid var(--border-color, #cbd5df);
+  border-radius: 14px;
+  color: var(--text-color, #17202b);
+  background: var(--surface, #fff);
+  box-shadow: 0 20px 70px rgba(18, 28, 45, .28);
+}
+.notes-equation-dialog::backdrop { background: rgba(15, 23, 42, .48); }
+.notes-equation-dialog-content { display: grid; gap: 12px; padding: 22px; overflow: auto; }
+.notes-equation-dialog-content h2 { margin: 0; font-size: 1.2rem; }
+.notes-equation-dialog-content > p { margin: 0; color: var(--muted-text, #5b6472); line-height: 1.5; }
+.notes-equation-dialog-content > label { font-weight: 600; }
+.notes-equation-dialog-content textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 84px;
+  resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color, #cbd5df);
+  border-radius: 8px;
+  color: inherit;
+  background: var(--input-background, #fff);
+  font: 14px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.notes-equation-tools { display: flex; flex-wrap: wrap; gap: 7px; }
+.notes-equation-tool { min-width: 56px; min-height: 36px; }
+.notes-equation-preview-panel { display: grid; gap: 7px; }
+.notes-equation-preview-label { font-weight: 600; }
+.notes-equation-preview {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  overflow-x: auto;
+  padding: 12px;
+  border: 1px solid var(--border-color, #cbd5df);
+  border-radius: 8px;
+  background: var(--subtle-surface, #f8fafc);
+}
+.notes-equation-preview:empty::before { content: ' '; }
+.notes-equation-error { margin: 0; color: var(--danger-color, #b42318); }
+.notes-equation-dialog [hidden] { display: none !important; }
+.notes-equation-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.notes-equation-actions button { min-height: 38px; }
+@media (max-width: 560px) {
+  .notes-equation-dialog-content { padding: 16px; }
+  .notes-equation-actions { display: grid; grid-template-columns: 1fr 1fr; }
+}
