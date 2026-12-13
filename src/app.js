@@ -784,6 +784,70 @@ function continueNotesInk(event) {
   context.lineTo(next[0] * rect.width, next[1] * rect.height); context.stroke();
 }
 
+function moveSelectedNotesInkByPixels(deltaX, deltaY) {
+  const notebook = activeNotesNotebook();
+  const page = activeNotesPage();
+  const canvas = $('notes-ink-canvas');
+  if (!notebook || !page || !canvas || state.notesInkSelectionPageId !== page.id ||
+      !state.notesInkSelectedStrokeIndices.length) return false;
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return false;
+  try {
+    const moved = window.BrightdeskNotesCanvas.translateStrokes(
+      page.inkStrokes || [],
+      state.notesInkSelectedStrokeIndices,
+      deltaX / rect.width,
+      deltaY / rect.height
+    );
+    const changed = window.BrightdeskNotesService.updateInkStrokePoints(
+      notebook, page.id, moved.updates, 'local-owner'
+    );
+    if (changed) {
+      persist();
+      renderNotesInk();
+      setStatus(t('notes.inkMoved').replace('{count}', String(changed)));
+    }
+    return Boolean(changed);
+  } catch (error) {
+    setStatus(error.message || 'Could not move the selected ink.');
+    return false;
+  }
+}
+
+function handleNotesInkKeydown(event) {
+  if (!state.notesInkOpen || !state.notesInkSelectionMode ||
+      !state.notesInkSelectedStrokeIndices.length) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    state.notesInkSelectedStrokeIndices = [];
+    state.notesInkSelectionPageId = null;
+    renderNotesInk();
+    setStatus(t('notes.noInkSelection'));
+    return;
+  }
+  const step = event.shiftKey ? 20 : 4;
+  const offsets = {
+    ArrowLeft: [-step, 0],
+    ArrowRight: [step, 0],
+    ArrowUp: [0, -step],
+    ArrowDown: [0, step]
+  };
+  const offset = offsets[event.key];
+  if (!offset) return;
+  event.preventDefault();
+  moveSelectedNotesInkByPixels(offset[0], offset[1]);
+}
+
+function cancelNotesInkPointer() {
+  if (!state.notesActiveInkLasso && !state.notesActiveInkMove && !state.notesActiveInkStroke) return;
+  state.notesActiveInkLasso = null;
+  state.notesActiveInkMove = null;
+  state.notesActiveInkStroke = null;
+  state.notesInkLassoPoints = [];
+  renderNotesInk();
+  setStatus(t('notes.inkMoveCancelled'));
+}
+
 function finishNotesInk() {
   if (state.notesActiveInkLasso) {
     const active = state.notesActiveInkLasso;
@@ -3341,7 +3405,8 @@ $('notes-ink-width').addEventListener('input', event => {
 $('notes-ink-canvas').addEventListener('pointerdown',startNotesInk);
 $('notes-ink-canvas').addEventListener('pointermove',continueNotesInk);
 $('notes-ink-canvas').addEventListener('pointerup',finishNotesInk);
-$('notes-ink-canvas').addEventListener('pointercancel',finishNotesInk);
+$('notes-ink-canvas').addEventListener('pointercancel',cancelNotesInkPointer);
+$('notes-ink-canvas').addEventListener('keydown',handleNotesInkKeydown);
 $('todo-create-form').addEventListener('submit', createTodoTask);
 $('todo-search').addEventListener('input', event => { state.todoQuery = event.target.value; renderTodoWorkspace(); });
 document.querySelectorAll('[data-todo-view]').forEach(button => button.addEventListener('click', () => { state.todoView = button.dataset.todoView; renderTodoWorkspace(); }));
