@@ -1363,3 +1363,13 @@ test('Notes displays imported OneNote handwriting through its existing editable 
   assert.match(app, /renderNotesInk\(\);/);
   assert.match(app, /Handwriting will be converted into editable strokes/);
 });
+
+
+test('Notes reports OneNote inline math when parser tokens lack safe formula positions', () => {
+  const helper = read('native/onenote-helper/src/main.rs');
+  const guide = read('docs/NOTES_ONENOTE_IMPORT_IMPLEMENTATION.md');
+  assert.match(helper, /math_inline_objects\(\)\.len\(\)/);
+  assert.match(helper, /inline_math_not_reconstructed/);
+  assert.match(helper, /parser did not expose a complete formula string and reliable text positions/);
+  assert.match(guide, /does not invent a formula by concatenating out-of-position tokens/);
+});
