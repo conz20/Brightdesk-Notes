@@ -240,7 +240,7 @@
     "notes.shapeLine": "Line",
     "notes.shapeArrow": "Arrow",
     "notes.shapeAdded": "Shape added to the drawing area.",
-    "notes.equationPrompt": "Enter a formula. Use ^ for powers and _ for subscripts; use braces to group them (for example, x^{n+1}).",
+    "notes.equationPrompt": "Enter a formula. Use ^ for powers and _ for subscripts; use braces to group them. You can also use \\\\frac{a}{b} for fractions, \\\\sqrt{x} for square roots, and commands such as \\\\alpha, \\\\theta, \\\\times, \\\\leq and \\\\infty. Unsupported commands are rejected.",
     "notes.equationLabel": "Equation: ",
     "notes.printPage": "Print page",
     "notes.spellCheckOn": "Spell check is on.",
