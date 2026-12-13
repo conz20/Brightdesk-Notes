@@ -358,3 +358,20 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify installation, launch, local notebook storage, attachments, printing, updates and clean uninstall on each supported operating system.
 - [ ] Verify architecture-specific release artifacts and document any genuine OS limitation without silently reducing feature parity on another platform.
 - [ ] Keep the Notes core and notebook format portable across the three desktop operating systems; isolate OS-specific behaviour behind the existing Electron/main-process boundary where appropriate.
+
+
+## 39. Read-only page source inspection (13 December 2026)
+
+- [x] Add a **View page source** action to the active Notes page.
+- [x] Show a structured JSON snapshot of the saved page record, notebook/section location, page metadata, tags, reminder and appearance settings, drawing-stroke count, attachment metadata/checksums, and version summaries.
+- [x] Keep the inspector read-only: opening it does not call the page save, persist, import or update paths.
+- [x] Display source as a read-only text area; saved HTML is shown as text and is never rendered or executed by the inspector.
+- [x] Cap the displayed page-content preview at 100,000 characters and show a visible notice when it is shortened; do not change or truncate the saved page.
+- [x] Exclude attachment byte payloads, local filesystem paths, access-rule person identities and older revision content from the source snapshot.
+- [x] Add a standalone page-source helper and unit tests for snapshot content, privacy exclusions, truncation, invalid input and JSON formatting.
+- [x] Add an accessible dialog, narrow-window styling and translated labels in en-AU, fr-FR, de-DE and es-ES.
+- [x] Update the Notes README and this checklist.
+- [ ] Run the committed page-source unit/UI tests and full `npm test` suite on the exact PR head.
+- [ ] Verify keyboard copy/selection, screen-reader labels, long content, dialog close/focus behaviour and read-only operation in native Windows, macOS and Linux builds.
+
+**Verification boundary:** the five new page-source helper tests passed in an isolated Node.js run (5/5). This does not establish that the committed test file or full repository suite has run. Native desktop acceptance remains outstanding.
