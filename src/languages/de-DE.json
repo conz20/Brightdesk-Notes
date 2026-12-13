@@ -298,6 +298,8 @@
     "notes.oneNoteImportPrompt": "Überprüfen Sie diesen lokalen OneNote-Import, bevor ein neues Notizbuch hinzugefügt wird.",
     "notes.oneNoteImported": "OneNote-Notizbuch lokal importiert.",
     "notes.oneNoteImportCancelled": "OneNote-Import abgebrochen. Es wurde kein Notizbuch hinzugefügt.",
+    "notes.oneNoteImportCancelling": "OneNote-Import wird abgebrochen. Temporäre Dateien werden bereinigt…",
+    "notes.oneNoteCancelFailed": "OneNote-Abbruch konnte nicht angefordert werden:",
     "notes.oneNoteImportFailed": "OneNote-Import fehlgeschlagen:"
   }
 }
