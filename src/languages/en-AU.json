@@ -304,6 +304,8 @@
     "notes.oneNoteImportPrompt": "Review this local OneNote import before adding a new notebook.",
     "notes.oneNoteImported": "OneNote notebook imported locally.",
     "notes.oneNoteImportCancelled": "OneNote import cancelled. No notebook was added.",
+    "notes.oneNoteImportCancelling": "Cancelling OneNote import. Temporary files will be cleaned up…",
+    "notes.oneNoteCancelFailed": "Could not request OneNote cancellation:",
     "notes.oneNoteImportFailed": "OneNote import failed:"
   }
 }
