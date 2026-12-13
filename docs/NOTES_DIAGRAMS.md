@@ -18,6 +18,23 @@ B --> C[Review]
 
 Node IDs must start with a letter and contain no more than 12 letters, digits or underscores. Labels are plain text, not HTML. This first version supports simple acyclic flowcharts, not every Mermaid shape, edge, conditional label, subgraph or layout instruction.
 
+### Mind map
+
+Use `mindmap` followed by one root label and indented child labels. Indent children by exactly two spaces for each level.
+
+```text
+mindmap
+Brightdesk Notes
+  Capture
+    Quick ideas
+  Organise
+    Notebooks
+    Sections
+  Review
+```
+
+The renderer infers the parent/child relationships from indentation. Labels are plain text and are not interpreted as HTML.
+
 ### Sequence diagram
 
 Use `sequenceDiagram` followed by one message per line. The supported arrows are `->>` (solid arrow), `-->>` (dashed arrow), `->` (solid line) and `-->` (dashed line).
