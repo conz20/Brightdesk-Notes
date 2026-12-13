@@ -12,6 +12,9 @@
   const MAX_CLASS_DIAGRAM_CLASSES = 10;
   const MAX_CLASS_MEMBERS = 8;
   const MAX_CLASS_DIAGRAM_RELATIONSHIPS = 20;
+  const MAX_ER_DIAGRAM_ENTITIES = 12;
+  const MAX_ER_ENTITY_ATTRIBUTES = 8;
+  const MAX_ER_DIAGRAM_RELATIONSHIPS = 20;
   const MAX_CHART_POINTS = 12;
   const MAX_CHART_VALUE = 1_000_000_000;
   const MAX_DIAGRAM_LINE_LENGTH = 120;
@@ -162,6 +165,77 @@
 
     if (!messages.length) throw new Error('A sequence diagram needs at least one message.');
     return { type: 'sequence', participants, messages };
+  }
+
+  function parseErDiagram(lines) {
+    const entities = new Map();
+    const relationships = [];
+    const relationshipKeys = new Set();
+    const cardinalities = new Set(['||', 'o|', '|{', 'o{']);
+
+    lines.slice(1).forEach((line, index) => {
+      const value = line.trim();
+      if (!value || value.startsWith('%%')) return;
+      if (value.length > MAX_DIAGRAM_LINE_LENGTH) {
+        throw new Error('ER diagram line ' + (index + 2) + ' is too long.');
+      }
+
+      const declaration = value.match(/^entity\s+([A-Za-z][A-Za-z0-9_]{0,23})$/);
+      if (declaration) {
+        const id = declaration[1];
+        if (entities.has(id)) throw new Error('ER entity "' + id + '" is declared more than once.');
+        entities.set(id, { id, attributes: [] });
+        if (entities.size > MAX_ER_DIAGRAM_ENTITIES) {
+          throw new Error('ER diagrams are limited to ' + MAX_ER_DIAGRAM_ENTITIES + ' entities.');
+        }
+        return;
+      }
+
+      const relation = value.match(/^([A-Za-z][A-Za-z0-9_]{0,23})\s+(\|\||o\||\|\{|o\{)--(\|\||o\||\|\{|o\{)\s+([A-Za-z][A-Za-z0-9_]{0,23})(?:\s*:\s*(.{1,60}))?$/);
+      if (relation) {
+        const from = relation[1];
+        const fromCardinality = relation[2];
+        const toCardinality = relation[3];
+        const to = relation[4];
+        const label = (relation[5] || '').trim();
+        if (!cardinalities.has(fromCardinality) || !cardinalities.has(toCardinality)) {
+          throw new Error('ER diagram relationship cardinalities are invalid.');
+        }
+        if (!entities.has(from) || !entities.has(to)) {
+          throw new Error('ER diagram relationships must connect declared entities.');
+        }
+        if (from === to) throw new Error('ER diagram relationships must connect two different entities.');
+        const key = [from, fromCardinality, toCardinality, to, label].join('\u0000');
+        if (relationshipKeys.has(key)) throw new Error('ER diagram relationship is duplicated.');
+        relationshipKeys.add(key);
+        relationships.push({ from, to, fromCardinality, toCardinality, label });
+        if (relationships.length > MAX_ER_DIAGRAM_RELATIONSHIPS) {
+          throw new Error('ER diagrams are limited to ' + MAX_ER_DIAGRAM_RELATIONSHIPS + ' relationships.');
+        }
+        return;
+      }
+
+      const attribute = value.match(/^([A-Za-z][A-Za-z0-9_]{0,23})\s*:\s*(.{1,60})$/);
+      if (attribute) {
+        const entity = entities.get(attribute[1]);
+        if (!entity) throw new Error('ER attributes must belong to a declared entity.');
+        const label = attribute[2].trim();
+        if (!label || label.length > 60) throw new Error('ER attributes must contain 1 to 60 characters.');
+        if (entity.attributes.some(item => item.toLocaleLowerCase() === label.toLocaleLowerCase())) {
+          throw new Error('ER entity attributes must be unique.');
+        }
+        entity.attributes.push(label);
+        if (entity.attributes.length > MAX_ER_ENTITY_ATTRIBUTES) {
+          throw new Error('ER diagrams are limited to ' + MAX_ER_ENTITY_ATTRIBUTES + ' attributes per entity.');
+        }
+        return;
+      }
+
+      throw new Error('Invalid ER diagram line. Use entity Name, Name : attribute type, or A ||--o{ B : relationship.');
+    });
+
+    if (entities.size < 2) throw new Error('An ER diagram needs at least two declared entities.');
+    return { type: 'er', entities: [...entities.values()], relationships };
   }
 
   function parseClassDiagram(lines) {
@@ -319,6 +393,7 @@
     if (lines[0].trim().toLowerCase() === 'sequencediagram') return parseSequenceDiagram(lines);
     if (lines[0].trim().toLowerCase() === 'mindmap') return parseMindmap(lines);
     if (lines[0].trim().toLowerCase() === 'classdiagram') return parseClassDiagram(lines);
+    if (lines[0].trim().toLowerCase() === 'erdiagram') return parseErDiagram(lines);
 
     const chartHeader = lines[0].trim().match(/^(bar|line|pie)(?:\s*:\s*(.{1,80}))?$/i);
     if (chartHeader) return parseChart(lines, chartHeader);
@@ -493,6 +568,116 @@
     ).join('; ');
     addSvgTitle(svg, 'Sequence diagram',
       `Participants: ${model.participants.join(', ')}. Messages: ${messageSummary}.`, documentRef);
+  }
+
+  function renderErDiagram(documentRef, svg, model) {
+    const boxWidth = 210;
+    const columnGap = 270;
+    const top = 190;
+    const width = Math.max(420, 240 + (model.entities.length - 1) * columnGap);
+    const maxBoxHeight = Math.max(...model.entities.map(entity => 56 + entity.attributes.length * 22));
+    const height = top + maxBoxHeight / 2 + 70 + model.relationships.length * 22;
+    const positions = new Map();
+
+    model.entities.forEach((entity, index) => {
+      const boxHeight = 54 + entity.attributes.length * 22;
+      positions.set(entity.id, {
+        x: 120 + index * columnGap,
+        y: top,
+        boxHeight,
+        entity
+      });
+    });
+
+    model.relationships.forEach((relation, index) => {
+      const from = positions.get(relation.from);
+      const to = positions.get(relation.to);
+      const routeY = 55 + index * 22;
+      const startY = from.y - from.boxHeight / 2;
+      const endY = to.y - to.boxHeight / 2;
+      svgElement(documentRef, 'path', {
+        d: 'M ' + from.x + ' ' + startY + ' L ' + from.x + ' ' + routeY +
+          ' L ' + to.x + ' ' + routeY + ' L ' + to.x + ' ' + endY,
+        fill: 'none', stroke: '#667085', 'stroke-width': 1.8
+      }, svg);
+      svgElement(documentRef, 'text', {
+        x: from.x + (to.x - from.x) * 0.22,
+        y: routeY - 7,
+        'text-anchor': 'middle',
+        fill: '#405368', 'font-size': 11, 'font-weight': 600,
+        'font-family': 'system-ui, sans-serif'
+      }, svg, relation.fromCardinality);
+      svgElement(documentRef, 'text', {
+        x: to.x - (to.x - from.x) * 0.22,
+        y: routeY - 7,
+        'text-anchor': 'middle',
+        fill: '#405368', 'font-size': 11, 'font-weight': 600,
+        'font-family': 'system-ui, sans-serif'
+      }, svg, relation.toCardinality);
+      if (relation.label) {
+        svgElement(documentRef, 'text', {
+          x: (from.x + to.x) / 2,
+          y: routeY - 7,
+          'text-anchor': 'middle',
+          fill: '#536579', 'font-size': 10,
+          'font-family': 'system-ui, sans-serif'
+        }, svg, relation.label);
+      }
+    });
+
+    model.entities.forEach((entity, index) => {
+      const point = positions.get(entity.id);
+      const boxTop = point.y - point.boxHeight / 2;
+      svgElement(documentRef, 'rect', {
+        x: point.x - boxWidth / 2,
+        y: boxTop,
+        width: boxWidth,
+        height: point.boxHeight,
+        rx: 8,
+        fill: '#f7f9fc',
+        stroke: PALETTE[index % PALETTE.length],
+        'stroke-width': 2
+      }, svg);
+      svgElement(documentRef, 'text', {
+        x: point.x,
+        y: boxTop + 23,
+        'text-anchor': 'middle',
+        fill: '#26364d',
+        'font-size': 13,
+        'font-weight': 700,
+        'font-family': 'system-ui, sans-serif'
+      }, svg, entity.id);
+      if (entity.attributes.length) {
+        svgElement(documentRef, 'line', {
+          x1: point.x - boxWidth / 2,
+          y1: boxTop + 34,
+          x2: point.x + boxWidth / 2,
+          y2: boxTop + 34,
+          stroke: '#dce4ec',
+          'stroke-width': 1
+        }, svg);
+      }
+      entity.attributes.forEach((attribute, attributeIndex) => {
+        svgElement(documentRef, 'text', {
+          x: point.x - boxWidth / 2 + 10,
+          y: boxTop + 53 + attributeIndex * 22,
+          fill: '#405368',
+          'font-size': 11,
+          'font-family': 'ui-monospace, SFMono-Regular, Consolas, monospace'
+        }, svg, attribute.length > 26 ? attribute.slice(0, 25) + '…' : attribute);
+      });
+    });
+
+    const entitySummary = model.entities.map(entity =>
+      entity.id + (entity.attributes.length ? ' with ' + entity.attributes.join(', ') : '')
+    ).join('; ');
+    const relationSummary = model.relationships.map(relation =>
+      relation.from + ' ' + relation.fromCardinality + ' to ' +
+      relation.toCardinality + ' ' + relation.to +
+      (relation.label ? ': ' + relation.label : '')
+    ).join('; ');
+    addSvgTitle(svg, 'Entity relationship diagram',
+      'Entities: ' + entitySummary + '. Relationships: ' + (relationSummary || 'none specified') + '.', documentRef);
   }
 
   function renderClassDiagram(documentRef, svg, model) {
@@ -816,6 +1001,7 @@
     else if (model.type === 'sequence') renderSequenceDiagram(documentRef, svg, model);
     else if (model.type === 'mindmap') renderMindmap(documentRef, svg, model);
     else if (model.type === 'class') renderClassDiagram(documentRef, svg, model);
+    else if (model.type === 'er') renderErDiagram(documentRef, svg, model);
     else if (model.type === 'pie') renderPieChart(documentRef, svg, model);
     else renderCartesianChart(documentRef, svg, model);
     return svg;
@@ -869,6 +1055,9 @@
     MAX_CLASS_DIAGRAM_CLASSES,
     MAX_CLASS_MEMBERS,
     MAX_CLASS_DIAGRAM_RELATIONSHIPS,
+    MAX_ER_DIAGRAM_ENTITIES,
+    MAX_ER_ENTITY_ATTRIBUTES,
+    MAX_ER_DIAGRAM_RELATIONSHIPS,
     MAX_CHART_POINTS,
     parseDiagramSource,
     createDiagramSvg,
