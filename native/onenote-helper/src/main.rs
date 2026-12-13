@@ -164,7 +164,10 @@ fn parse_request() -> Result<Request, HelperError> {
         .take((MAX_REQUEST_BYTES + 1) as u64)
         .read_to_end(&mut bytes)
         .map_err(|_| HelperError::new("invalid_request", "The OneNote helper could not read its request."))?;
+    parse_request_bytes(&bytes)
+}
 
+fn parse_request_bytes(bytes: &[u8]) -> Result<Request, HelperError> {
     if bytes.is_empty() || bytes.len() > MAX_REQUEST_BYTES {
         return Err(HelperError::new(
             "invalid_request",
@@ -212,15 +215,14 @@ fn parse_request() -> Result<Request, HelperError> {
     })
 }
 
-fn validate_staged_input(request: &Request) -> Result<PathBuf, HelperError> {
-    let value = request.input_path.as_str();
+fn validate_relative_input_path(value: &str, operation: Operation) -> Result<(), HelperError> {
     if value.is_empty()
         || value.len() > 1_024
         || value.starts_with('/')
         || value.starts_with('\\')
         || value.contains('\\')
         || value.contains(':')
-        || value.contains('\0')
+        || value.contains('\\0')
     {
         return Err(HelperError::new(
             "invalid_path",
@@ -253,21 +255,22 @@ fn validate_staged_input(request: &Request) -> Result<PathBuf, HelperError> {
         .and_then(|extension| extension.to_str())
         .unwrap_or("")
         .to_ascii_lowercase();
-    match request.operation {
-        Operation::InspectSection if extension != "one" => {
-            return Err(HelperError::new(
-                "invalid_path",
-                "The inspect-section operation requires a .one file.",
-            ));
-        }
-        Operation::InspectNotebook if extension != "onetoc2" => {
-            return Err(HelperError::new(
-                "invalid_path",
-                "The inspect-notebook operation requires a .onetoc2 file.",
-            ));
-        }
-        _ => {}
+    match operation {
+        Operation::InspectSection if extension != "one" => Err(HelperError::new(
+            "invalid_path",
+            "The inspect-section operation requires a .one file.",
+        )),
+        Operation::InspectNotebook if extension != "onetoc2" => Err(HelperError::new(
+            "invalid_path",
+            "The inspect-notebook operation requires a .onetoc2 file.",
+        )),
+        _ => Ok(()),
     }
+}
+
+fn validate_staged_input(request: &Request) -> Result<PathBuf, HelperError> {
+    validate_relative_input_path(&request.input_path, request.operation)?;
+    let components: Vec<&str> = request.input_path.split('/').collect();
 
     let root = std::env::current_dir()
         .and_then(|path| fs::canonicalize(path))
@@ -867,34 +870,67 @@ mod tests {
     use super::*;
 
     #[test]
-    fn accepts_valid_section_operation() {
-        let request = serde_json::json!({
-            "protocolVersion": 1,
-            "operation": "inspect-section",
-            "inputPath": "General.one"
-        });
-        let object = request.as_object().unwrap();
-        assert_eq!(object.get("protocolVersion").unwrap().as_u64(), Some(1));
+    fn accepts_a_valid_section_request() {
+        let bytes = br#"{"protocolVersion":1,"operation":"inspect-section","inputPath":"General.one"}"#;
+        let request = parse_request_bytes(bytes).expect("valid request should parse");
+        assert_eq!(request.operation, Operation::InspectSection);
+        assert_eq!(request.input_path, "General.one");
     }
 
     #[test]
-    fn rejects_unknown_and_unsafe_input_paths() {
-        let request = Request {
-            operation: Operation::InspectSection,
-            input_path: "../outside.one".to_owned(),
-        };
-        assert!(validate_staged_input(&request).is_err());
+    fn accepts_a_valid_notebook_request() {
+        let bytes = br#"{"protocolVersion":1,"operation":"inspect-notebook","inputPath":"Research/Notebook.onetoc2"}"#;
+        let request = parse_request_bytes(bytes).expect("valid request should parse");
+        assert_eq!(request.operation, Operation::InspectNotebook);
+        assert_eq!(request.input_path, "Research/Notebook.onetoc2");
     }
 
     #[test]
-    fn rejects_unrecognised_operation() {
-        let value = serde_json::json!({
-            "protocolVersion": 1,
-            "operation": "parse-everything",
-            "inputPath": "General.one"
-        });
-        let mut bytes = serde_json::to_vec(&value).unwrap();
-        let _ = &mut bytes;
-        assert!(value.get("operation").and_then(Value::as_str) != Some("inspect-section"));
+    fn rejects_an_unsupported_protocol_version() {
+        let bytes = br#"{"protocolVersion":2,"operation":"inspect-section","inputPath":"General.one"}"#;
+        assert_eq!(parse_request_bytes(bytes).unwrap_err().code, "unsupported_protocol");
+    }
+
+    #[test]
+    fn rejects_unknown_request_fields() {
+        let bytes = br#"{"protocolVersion":1,"operation":"inspect-section","inputPath":"General.one","shell":true}"#;
+        assert_eq!(parse_request_bytes(bytes).unwrap_err().code, "invalid_request");
+    }
+
+    #[test]
+    fn rejects_an_unsupported_operation() {
+        let bytes = br#"{"protocolVersion":1,"operation":"parse-everything","inputPath":"General.one"}"#;
+        assert_eq!(parse_request_bytes(bytes).unwrap_err().code, "unsupported_operation");
+    }
+
+    #[test]
+    fn rejects_request_bytes_over_the_limit() {
+        let bytes = vec![b' '; MAX_REQUEST_BYTES + 1];
+        assert_eq!(parse_request_bytes(&bytes).unwrap_err().code, "invalid_request");
+    }
+
+    #[test]
+    fn rejects_absolute_and_traversal_paths() {
+        for path in ["/tmp/General.one", "../outside.one", "folder/../../outside.one", "C:/outside.one", "folder\\General.one", "folder//General.one"] {
+            assert!(validate_relative_input_path(path, Operation::InspectSection).is_err(), "{path}");
+        }
+    }
+
+    #[test]
+    fn rejects_operation_and_extension_mismatches() {
+        assert!(validate_relative_input_path("General.one", Operation::InspectNotebook).is_err());
+        assert!(validate_relative_input_path("Notebook.onetoc2", Operation::InspectSection).is_err());
+    }
+
+    #[test]
+    fn accepts_nested_portable_notebook_paths() {
+        assert!(validate_relative_input_path("Research/Notebook.onetoc2", Operation::InspectNotebook).is_ok());
+    }
+
+    #[test]
+    fn rejects_portability_conflicts_in_path_components() {
+        for path in ["folder/bad:name.one", "folder/trailing .one", "folder/trailing./section.one"] {
+            assert!(validate_relative_input_path(path, Operation::InspectSection).is_err(), "{path}");
+        }
     }
 }
