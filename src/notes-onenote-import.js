@@ -258,7 +258,7 @@ function createOneNoteImportPlan(response, options = {}) {
 
   const contentBudget = { totalLength: 0 };
   const conversionCounters = { blocks: 0, tableCells: 0 };
-  let firstPageId = null;
+  let firstImportedSelection = null;
   let sectionCount = 0;
   let pageCount = 0;
   for (let sectionIndex = 0; sectionIndex < entries.length; sectionIndex += 1) {
@@ -331,15 +331,18 @@ function createOneNoteImportPlan(response, options = {}) {
       if (createdAt) page.createdAt = createdAt;
       if (updatedAt) page.updatedAt = updatedAt;
       stack.push(page);
-      if (!firstPageId) firstPageId = page.id;
+      if (pages.length && !firstImportedSelection) firstImportedSelection = { sectionId: section.id, pageId: page.id };
       pageCount += 1;
     }
   }
 
-  const activeSection = notebook.sections[0];
+  const initialSelection = firstImportedSelection || {
+    sectionId: notebook.sections[0].id,
+    pageId: notebook.sections[0].pages[0].id
+  };
   workspace.activeNotebookId = notebook.id;
-  workspace.activeSectionId = activeSection.id;
-  workspace.activePageId = firstPageId;
+  workspace.activeSectionId = initialSelection.sectionId;
+  workspace.activePageId = initialSelection.pageId;
   workspace.title = notebook.title;
   workspace.text = '';
   NotesService.validateNotesDocument(workspace);
@@ -347,8 +350,8 @@ function createOneNoteImportPlan(response, options = {}) {
   return {
     workspace,
     notebookId: notebook.id,
-    sectionId: activeSection.id,
-    pageId: firstPageId,
+    sectionId: initialSelection.sectionId,
+    pageId: initialSelection.pageId,
     summary: { notebooks: 1, sections: sectionCount, pages: pageCount, sectionGroups: groupNames.length, warnings: warnings.length },
     warnings
   };
