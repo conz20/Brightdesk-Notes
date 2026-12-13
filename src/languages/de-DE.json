@@ -286,6 +286,12 @@
     "notes.equationCancel": "Abbrechen",
     "notes.equationTimes": "Multiplikation",
     "notes.equationLessEqual": "Kleiner oder gleich",
-    "notes.equationInfinity": "Unendlich"
+    "notes.equationInfinity": "Unendlich",
+    "notes.importMarkdown": "Markdown-Seite importieren",
+    "notes.exportMarkdown": "Als Markdown exportieren",
+    "notes.markdownImportPrompt": "Diese Markdown-Datei als neue Seite im aktiven Abschnitt importieren? Unten wird eine kurze Vorschau angezeigt.",
+    "notes.markdownImported": "Markdown-Seite importiert. Vorhandene Seiten blieben erhalten.",
+    "notes.markdownExported": "Aktuelle Seite als Markdown exportiert.",
+    "notes.markdownImportFailed": "Markdown-Import oder -Export fehlgeschlagen:"
   }
 }
