@@ -384,7 +384,7 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 **Remaining differences confirmed by the NoteCraft README feature matrix:**
 
 - **Diagrams and charts:** NoteCraft renders Mermaid flowcharts, sequence/class/state/ER/Gantt/mind-map diagrams and pie/bar/line charts. Brightdesk Notes now has an independent offline subset: simple acyclic flowcharts, sequence diagrams, mind maps, simple class diagrams, ER diagrams, and bar/line/pie charts (section 41). It is not full Mermaid compatibility; state/Gantt diagrams, subgraphs, condition labels and imported Mermaid blocks remain open gaps. The current implementation uses a small Brightdesk grammar and local SVG DOM rendering without a third-party runtime. Any future expansion still needs licence, dependency, CSP/sandbox, sanitisation and offline review.
-- **Full mathematics:** NoteCraft offers a much broader TeX/KaTeX-style renderer. Brightdesk currently has a bounded linear inserter with powers and subscripts, not a full formula editor. Evaluate a local, licensed renderer and safe editing/accessibility model as a separate feature.
+- **Full mathematics:** NoteCraft offers a much broader TeX/KaTeX-style renderer. Brightdesk now has a bounded local formatter for powers, subscripts, nested fractions, square roots, common Greek letters and operators. It remains a limited single-line expression format, not a full TeX/KaTeX/MathML renderer or visual formula editor. Matrices, aligned environments, display math, equation numbering, custom commands and arbitrary macros remain open gaps.
 - **Advanced ink:** NoteCraft describes lasso selection, moving/resizing/rotating/restyling ink, pressure-aware pens, highlighters, rulers, automatic shapes and ink-to-text/shape. Brightdesk now has bounded lasso selection and grouped stroke movement in addition to freehand strokes, six geometric shapes and whole-stroke tap erasing. Resizing/rotating/restyling, pressure-aware tools, highlighters, rulers and ink-to-text/shape remain open gaps. Future transformations must go through permission-checked Notes service operations and retain bounded stroke/point limits.
 - **Voice and recording:** NoteCraft describes local dictation plus audio/video recording, but its own gap notes say real recognition and Windows/macOS device acceptance remain unverified. Brightdesk has no equivalent voice pipeline yet. Do not copy a bundled recogniser/model blindly; review executable provenance, model and asset licences, package size, microphone permissions, local-only processing, failure handling and all three desktop targets first.
 - **Page formats:** NoteCraft supports HTML and CommonMark/GFM as first-class page formats. Brightdesk currently stores rich HTML pages and legacy text pages. A Markdown export/import or format option needs a defined round-trip contract before being added; do not silently rewrite existing page content.
@@ -434,3 +434,19 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify lasso selection and moving with mouse, touch and stylus on Windows, macOS and Linux; test 500 strokes, dense point clouds, page changes, pointer cancellation and high-DPI displays.
 
 **Verification boundary:** lasso geometry was checked with an isolated Node.js exercise (inside/crossing selection, group translation and boundary clamping). Repository unit/UI tests have been added but have not been run by the repository test runner; native desktop acceptance remains outstanding.
+
+
+## 43. Bounded offline equation formatter (14 December 2026)
+
+- [x] Extend the local equation parser with nested braced groups, stacked fractions, square roots and nested powers/subscripts.
+- [x] Add a fixed TeX-style command allow-list for common Greek letters, operators, set/logic symbols, infinity, sums, products and integrals; reject unknown commands.
+- [x] Keep equation source bounded to 500 characters, script groups to 160 characters and nesting to eight levels.
+- [x] Escape literal text and emit only fixed safe equation HTML structures.
+- [x] Tighten the Notes HTML sanitiser to retain only allow-listed nested fraction/root/text spans and plain sup/sub elements under a valid accessible equation wrapper.
+- [x] Add local fraction/root/text styles and update equation prompt translations in en-AU, fr-FR, de-DE and es-ES.
+- [x] Add `docs/NOTES_EQUATIONS.md`, README coverage, unit tests and UI sanitizer integration checks.
+- [ ] Run equation unit/UI tests and full `npm test` on the exact PR head.
+- [ ] Verify formula editing, copy/paste, screen-reader output, print/export appearance and round-trip save/reopen on Windows, macOS and Linux.
+- [ ] Evaluate a full TeX/MathML visual editor only after dependency, licence, accessibility, offline and native-platform gates are clear.
+
+**Verification boundary:** the exact fetched equation module was exercised with representative examples for powers, subscripts, fractions, roots, nested expressions, Greek/operator symbols, escaped HTML-looking text and rejected commands. The committed Node test suite and native desktop acceptance have not yet run.
