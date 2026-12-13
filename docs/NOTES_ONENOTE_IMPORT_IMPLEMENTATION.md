@@ -1,0 +1,65 @@
+# Brightdesk Notes OneNote import — implementation status
+
+## Supported source formats
+
+The first import path accepts a local OneNote .one section file or a .onetoc2 notebook table-of-contents file selected from its notebook folder. .onepkg is deliberately deferred; it requires a separate bounded CAB extraction layer and adversarial archive testing.
+
+## Current import flow
+
+1. The Notes UI invokes a native file picker in the Electron main process.
+2. The user selects a .one file or .onetoc2 file.
+3. The main process stages a private copy of the selected input. For .onetoc2, only regular .one and .onetoc2 files under the selected notebook directory are copied.
+4. Staging rejects symbolic links, special files, unsafe/non-portable paths, case-insensitive path collisions, source changes during copy and files exceeding configured byte/file/depth budgets.
+5. The main process launches the platform-specific Rust helper with shell=false, no user-controlled command arguments, a minimal environment, a bounded timeout and stdout/stderr limits.
+6. The helper parses the file locally and returns a versioned JSON result. The staging directory is cleaned in a finally path after the helper call.
+7. The renderer builds a new Notes notebook in memory, previews counts and warnings, then asks the user to confirm.
+8. After confirmation, the new notebook is appended to a clone of the current Notes workspace. The combined workspace is validated before persistence. Existing notebooks are preserved.
+
+## Converted in the first pass
+
+- Notebook title and flat section-group display paths.
+- Section order and page order.
+- Page hierarchy levels converted to Brightdesk page/subpage relationships, with impossible jumps clamped safely and reported.
+- Page titles, valid creation/update timestamps and paragraph content.
+- Rich-text bold, italic, underline, strikethrough, superscript and subscript runs.
+- Safe HTTP, HTTPS and mailto hyperlinks; links are not opened automatically.
+- Simple text tables in reading order.
+- Visible page tags within Brightdesk Notes limits.
+- Parser warnings and unsupported-content warnings.
+
+All HTML is constructed from typed data using escaped text and a fixed tag/style allow-list. The helper does not generate HTML.
+
+## Not yet converted
+
+- Embedded image bytes and embedded file bytes are not extracted to the trusted Notes attachment store yet. The affected block stays visible as a warning/placeholder.
+- Vector handwriting/ink is not recreated as editable Notes strokes yet. Recognized text may be retained when available; the non-converted drawing is reported.
+- Embedded documents/objects and unsupported OneNote structures remain visible warning blocks.
+- Source authors and OneNote-specific properties without a corresponding Brightdesk Notes field are not claimed as preserved.
+- .onepkg import is not supported.
+
+## Limits and security boundaries
+
+The staging module currently enforces 128 MiB per source file, 256 MiB total copied bytes, 10,000 OneNote files, 20,000 directory entries and 32 directory levels. The Rust helper applies parser-side page, block, text, run, table, warning, recursion and response caps. The Node helper independently checks its protocol response, staged relative path, process timeout/cancellation and stream sizes.
+
+The parser runs in a separate local process. No OneNote content is uploaded or sent to a remote service. The original OneNote files are read and copied into a temporary staging area; they are not modified.
+
+## Packaging and platform status
+
+- The helper path resolver supports Windows, macOS and Linux.
+- The Rust workflow builds a release helper on each OS and uploads platform-specific artifacts.
+- The installer job now depends on the Rust helper matrix and downloads the matching binary.
+- The standalone Brightdesk Notes electron-builder config packages that binary under resources/onenote-helper/.
+- The Rust source has not yet produced a verified build in this work session. Cargo.lock has not been committed, no current three-platform Actions result has been confirmed, and no installed app has yet been accepted on Windows/macOS/Linux.
+
+## Focused test coverage
+
+The current feature branch includes focused tests for staging, process-client protocol/cancellation, the new runtime's cleanup behavior, typed-result conversion, helper resource path mapping, and preview-first UI integration. The current isolated harness results for the new work are:
+
+| Suite | Result |
+| --- | ---: |
+| Typed OneNote result conversion | 10/10 |
+| OneNote runtime cleanup | 6/6 |
+| Helper packaging paths | 3/3 |
+| OneNote UI integration | 1/1 |
+
+These focused harness checks are not a replacement for the repository's required Node.js 24.22.2 npm test run, Rust cargo test, Rust formatting/Clippy, real OneNote fixtures or native desktop acceptance.
