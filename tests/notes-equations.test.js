@@ -18,7 +18,7 @@ test('escapes formula text and accessible labels before returning HTML', () => {
   const html = Equations.formatLinearEquation('<img src=x onerror=alert(1)>');
 
   assert.ok(!html.includes('<img'));
-  assert.ok(!html.includes('onerror='));
+  assert.ok(!/<[^>]+\\sonerror=/.test(html), 'literal input must not create an HTML event-handler attribute');
   assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.match(html, /aria-label="Equation: &lt;img src=x onerror=alert\(1\)&gt;"/);
 });
