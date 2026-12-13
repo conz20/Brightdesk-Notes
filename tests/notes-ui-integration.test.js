@@ -948,6 +948,7 @@ test('Notes inserts, saves, previews and edits validated offline diagrams and ch
   const sanitizer = app.slice(sanitizerStart, sanitizerEnd);
   assert.match(sanitizer, /isNotesDiagramSource/);
   assert.match(sanitizer, /'sequence'/);
+  assert.match(sanitizer, /'mindmap'/);
   assert.match(sanitizer, /parseDiagramSource\(child\.textContent/);
   assert.match(sanitizer, /data-diagram-type/);
 
@@ -964,6 +965,7 @@ test('Notes inserts, saves, previews and edits validated offline diagrams and ch
   assert.match(css, /\.notes-diagram-source/);
   assert.match(css, /\.notes-diagram-svg\.notes-diagram-flowchart/);
   assert.match(css, /\.notes-diagram-svg\.notes-diagram-sequence/);
+  assert.match(css, /\.notes-diagram-svg\.notes-diagram-mindmap/);
 
   const keys = [
     'notes.insertDiagramChart',
