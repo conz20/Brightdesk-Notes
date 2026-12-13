@@ -378,7 +378,7 @@ fn rich_text_block(
     let indices = rich_text.text_run_indices();
     let formatting = rich_text.text_run_formatting();
     let mut runs = Vec::new();
-    let required_runs = indices.len().max(usize::from(indices.is_empty() && utf16_length > 0));
+    let required_runs = indices.len().max(if indices.is_empty() && utf16_length > 0 { 1 } else { 0 });
     let remaining_runs = MAX_TOTAL_RUNS.saturating_sub(context.counters.text_runs);
     if required_runs > MAX_RUNS_PER_PARAGRAPH || required_runs > remaining_runs {
         parser_warning(
@@ -428,13 +428,23 @@ fn rich_text_block(
     }))
 }
 
-fn element_text(element: &OutlineElement, output: &mut String) {
+fn element_text(element: &OutlineElement, output: &mut String, remaining_chars: &mut usize) {
     for content in element.contents() {
+        if *remaining_chars == 0 {
+            break;
+        }
         if let Content::RichText(rich_text) = content {
-            if !output.is_empty() {
+            if !output.is_empty() && *remaining_chars > 0 {
                 output.push(' ');
+                *remaining_chars -= 1;
             }
-            output.push_str(rich_text.text());
+            if *remaining_chars == 0 {
+                break;
+            }
+            let chunk = truncate_chars(rich_text.text(), *remaining_chars);
+            let written = chunk.chars().count();
+            output.push_str(&chunk);
+            *remaining_chars = remaining_chars.saturating_sub(written);
         }
     }
 }
@@ -471,8 +481,9 @@ fn table_block(
         for cell in row.contents().iter().take(1_000) {
             context.counters.table_cells += 1;
             let mut text = String::new();
+            let mut remaining_chars = MAX_TEXT_CHARS;
             for element in cell.contents() {
-                element_text(element, &mut text);
+                element_text(element, &mut text, &mut remaining_chars);
                 if !element.children().is_empty() {
                     parser_warning(
                         context,
