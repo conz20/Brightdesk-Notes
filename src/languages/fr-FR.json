@@ -255,12 +255,13 @@
     "notes.diagramUpdated": "Diagramme mis à jour.",
     "notes.lassoCanvasLabel": "Zone de sélection au lasso",
     "notes.lassoHint": "Tracez une boucle autour des traits à sélectionner. Sélectionnez à nouveau pour déplacer les traits sélectionnés.",
-    "notes.inkMoveHint": "Faites glisser dans la zone de dessin pour déplacer ensemble les traits sélectionnés.",
+    "notes.inkMoveHint": "Faites glisser pour déplacer les traits sélectionnés ou utilisez les flèches. Maintenez Maj pour un déplacement plus important ; appuyez sur Échap pour effacer la sélection.",
     "notes.lassoSelect": "Sélection au lasso",
     "notes.clearSelection": "Effacer la sélection",
     "notes.inkSelected": "{count} traits sélectionnés. Faites glisser dans la zone de dessin pour les déplacer.",
     "notes.noInkSelection": "Aucun trait n’a été sélectionné.",
     "notes.lassoLimit": "Le lasso a atteint sa limite de points.",
-    "notes.inkMoved": "{count} traits déplacés."
+    "notes.inkMoved": "{count} traits déplacés.",
+    "notes.inkMoveCancelled": "L’action de dessin a été annulée. Vos traits enregistrés n’ont pas été modifiés."
   }
 }
