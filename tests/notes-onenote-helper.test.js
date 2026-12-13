@@ -249,6 +249,45 @@ test('validates and returns the bounded nested page result', () => {
   assert.equal(response.result.entries[0].pages[0].blocks[0].runs[0].end, 5);
 });
 
+test('preserves valid HTTP, HTTPS and mailto links in rich-text runs', () => {
+  for (const link of [
+    'https://example.com/notes',
+    'http://example.com/notes',
+    'mailto:notes@example.com'
+  ]) {
+    const response = validResponse();
+    response.result.entries[0].pages[0].blocks[0].runs[0].link = link;
+    assert.equal(
+      validateHelperResponse(response, 'section').result.entries[0].pages[0].blocks[0].runs[0].link,
+      link
+    );
+  }
+});
+
+test('removes unsafe schemes and credential-bearing links from rich-text runs', () => {
+  for (const link of [
+    'javascript:alert(1)',
+    'data:text/html,<script>alert(1)</script>',
+    'https://user:password@example.com/private'
+  ]) {
+    const response = validResponse();
+    response.result.entries[0].pages[0].blocks[0].runs[0].link = link;
+    assert.equal(
+      validateHelperResponse(response, 'section').result.entries[0].pages[0].blocks[0].runs[0].link,
+      null
+    );
+  }
+});
+
+test('removes control-character links from rich-text runs', () => {
+  const response = validResponse();
+  response.result.entries[0].pages[0].blocks[0].runs[0].link = 'https://example.com/\nunsafe';
+  assert.equal(
+    validateHelperResponse(response, 'section').result.entries[0].pages[0].blocks[0].runs[0].link,
+    null
+  );
+});
+
 test('rejects invalid rich-text offsets and style metadata', () => {
   const response = validResponse();
   response.result.entries[0].pages[0].blocks[0].runs[0].end = 500;
