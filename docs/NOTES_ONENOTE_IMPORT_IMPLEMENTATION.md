@@ -46,9 +46,11 @@ The parser runs in a separate local process. No OneNote content is uploaded or s
 ## Packaging and platform status
 
 - The helper path resolver supports Windows, macOS and Linux.
-- The Rust workflow builds a release helper on each OS and uploads platform-specific artifacts.
-- The installer job now depends on the Rust helper matrix and downloads the matching binary.
-- The standalone Brightdesk Notes electron-builder config packages that binary under resources/onenote-helper/.
+- The Rust workflow builds a native helper for Windows x64 and Linux x64.
+- On macOS, the workflow cross-compiles both `aarch64-apple-darwin` and `x86_64-apple-darwin`, combines them with `lipo`, and uploads one universal helper binary for the universal app installer.
+- The installer job depends on the Rust helper matrix and downloads the matching platform binary.
+- The standalone Brightdesk Notes electron-builder config packages the helper outside ASAR under `resources/onenote-helper/`.
+- A pre-package verifier checks that the helper exists, is executable on macOS/Linux, and contains both macOS architecture slices before the installer is built.
 - The Rust source has not yet produced a verified build in this work session. Cargo.lock has not been committed, no current three-platform Actions result has been confirmed, and no installed app has yet been accepted on Windows/macOS/Linux.
 
 ## Focused test coverage
@@ -57,9 +59,10 @@ The current feature branch includes focused tests for staging, process-client pr
 
 | Suite | Result |
 | --- | ---: |
-| Typed OneNote result conversion | 11/11 |
+| Typed OneNote result conversion | 11/11 (previous focused run; tag-limit regression added afterward) |
 | OneNote runtime cleanup | 6/6 |
 | Helper packaging paths | 3/3 |
+| Helper resource verification | 4/4 |
 | OneNote UI integration | 1/1 |
 
 These focused harness checks are not a replacement for the repository's required Node.js 24.22.2 npm test run, Rust cargo test, Rust formatting/Clippy, real OneNote fixtures or native desktop acceptance.
