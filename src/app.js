@@ -1281,6 +1281,75 @@ function setImportedPageContent(page, importedPage) {
   page.updatedAt = new Date().toISOString();
 }
 
+async function importNotesMarkdownFile(event) {
+  const input = event?.target || $('notes-markdown-file');
+  const file = input.files?.[0];
+  if (!file) return;
+
+  try {
+    if (!/\.md$/i.test(file.name || '')) throw new Error('Choose a Markdown .md file.');
+    if (file.size > 10 * 1024 * 1024) throw new Error('The Markdown file exceeds the 10 MB import limit.');
+    if (!window.BrightdeskNotesMarkdown?.markdownToHtml) throw new Error('The local Markdown importer is not available.');
+
+    const bytes = await file.arrayBuffer();
+    const source = new TextDecoder('utf-8', { fatal: true }).decode(bytes).replace(/^\uFEFF/, '');
+    const markdownHtml = window.BrightdeskNotesMarkdown.markdownToHtml(source);
+    const importedHtml = safeHtml(markdownHtml);
+    const preview = source.split(/\r?\n/).filter(line => line.trim()).slice(0, 10).join('\n').slice(0, 900);
+    const approved = confirm(
+      t('notes.markdownImportPrompt') + '\n\n' +
+      file.name + '\n\n' +
+      (preview || '(Empty Markdown file)') + '\n\n' +
+      'This preview does not change your notebook.'
+    );
+    if (!approved) return;
+
+    const notebook = activeNotesNotebook();
+    const section = activeNotesSection();
+    if (!notebook || !section) throw new Error('Open a notebook section before importing Markdown.');
+    if (!window.BrightdeskNotesService.can(notebook, 'local-owner', 'edit', { type: 'section', id: section.id })) {
+      throw new Error('You do not have permission to add pages to this section.');
+    }
+
+    saveActiveNotesPage();
+    const title = (file.name || '').replace(/\.md$/i, '').trim().slice(0, 180) || 'Imported Markdown';
+    const page = window.BrightdeskNotesService.createPage(notebook, section.id, {
+      title,
+      content: importedHtml,
+      format: 'html'
+    });
+    const workspace = getNotesWorkspace();
+    workspace.activeSectionId = section.id;
+    workspace.activePageId = page.id;
+    state.notesSectionGroupId = section.groupId || null;
+    persist();
+    renderNotesWorkspace();
+    setStatus(t('notes.markdownImported'));
+  } catch (error) {
+    setStatus(t('notes.markdownImportFailed') + ' ' + (error.message || ''));
+  } finally {
+    if (input) input.value = '';
+  }
+}
+
+async function exportNotesMarkdownFile() {
+  const page = activeNotesPage();
+  if (!page) return;
+  try {
+    if (!window.BrightdeskNotesMarkdown?.htmlToMarkdown) throw new Error('The local Markdown exporter is not available.');
+    saveActiveNotesPage();
+    const currentPage = activeNotesPage();
+    const markdown = window.BrightdeskNotesMarkdown.htmlToMarkdown(currentPage.content || '', {
+      equationLabelPrefix: t('notes.equationLabel')
+    });
+    const title = currentPage.title || 'Brightdesk Notes page';
+    const result = await window.brightdesk.exportFile({ kind: 'notes', title, text: markdown });
+    if (!result?.canceled) setStatus(t('notes.markdownExported'));
+  } catch (error) {
+    setStatus(t('notes.markdownImportFailed') + ' ' + (error.message || ''));
+  }
+}
+
 let activeNotesJoplinImportSession = null;
 
 function cancelNotesJoplinImport() {
@@ -3503,6 +3572,9 @@ $('notes-move-page-up').addEventListener('click',()=>reorderNotesPage(-1));
 $('notes-move-page-down').addEventListener('click',()=>reorderNotesPage(1));
 $('notes-attach-file').addEventListener('click',attachNotesFile);
 $('notes-import-joplin').addEventListener('click', () => $('notes-joplin-file').click());
+$('notes-import-markdown').addEventListener('click', () => $('notes-markdown-file').click());
+$('notes-markdown-file').addEventListener('change', importNotesMarkdownFile);
+$('notes-export-markdown').addEventListener('click', exportNotesMarkdownFile);
 $('notes-cancel-joplin-import').addEventListener('click', cancelNotesJoplinImport);
 $('notes-joplin-file').addEventListener('change', importNotesJoplinArchive);
 $('notes-save-version').addEventListener('click',saveNotesVersion);
