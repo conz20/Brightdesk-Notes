@@ -169,7 +169,7 @@ test('rejects attachment payloads until the trusted extraction path is implement
 
 test('rejects invalid helper envelopes and empty notebook results', () => {
   assert.throws(() => createOneNoteImportPlan(null, deterministicOptions()), /helper response/i);
-  assert.throws(() => createOneNoteImportPlan({ protocolVersion: 1, status: 'ok', result: { kind: 'notebook', title: 'Empty', entries: [], attachments: [] }, warnings: [] }, deterministicOptions()), /no importable sections/i);
+  assert.throws(() => createOneNoteImportPlan({ protocolVersion: 1, status: 'ok', result: { kind: 'notebook', title: 'Empty', entries: [], attachments: [] }, warnings: [] }, deterministicOptions()), /did not contain any importable sections/i);
 });
 
 test('rejects oversized import plans before constructing a notebook', () => {
