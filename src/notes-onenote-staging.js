@@ -112,11 +112,12 @@ async function prepareOneNoteInput(selectedPath, stagingParent, options = {}) {
     throw new TypeError('A private staging directory is required.');
   }
   const limits = getLimits(options);
-  const canonicalSelected = await fs.realpath(selectedPath);
-  const selectedStat = await fs.lstat(canonicalSelected);
-  if (selectedStat.isSymbolicLink() || !selectedStat.isFile()) {
+  const originalSelectedStat = await fs.lstat(nativePath(selectedPath));
+  if (originalSelectedStat.isSymbolicLink() || !originalSelectedStat.isFile()) {
     throw new Error('The selected OneNote input must be a regular file; symbolic links are not allowed.');
   }
+  const canonicalSelected = await fs.realpath(nativePath(selectedPath));
+  const selectedStat = await fs.stat(canonicalSelected);
 
   const extension = path.extname(canonicalSelected).toLowerCase();
   if (!['.one', '.onetoc2'].includes(extension)) {
@@ -128,7 +129,7 @@ async function prepareOneNoteInput(selectedPath, stagingParent, options = {}) {
 
   await fs.mkdir(stagingParent, { recursive: true, mode: 0o700 });
   const stagingRoot = await fs.mkdtemp(path.join(stagingParent, 'brightdesk-onenote-'));
-  const state = { totalBytes: 0, fileCount: 0, entryCount: 0 };
+  const state = { totalBytes: 0, fileCount: 0, sectionCount: 0, entryCount: 0 };
   let cleaned = false;
   const cleanup = async () => {
     if (cleaned) return;
@@ -148,6 +149,7 @@ async function prepareOneNoteInput(selectedPath, stagingParent, options = {}) {
         limits,
         state
       );
+      state.sectionCount = 1;
     } else {
       const sourceRoot = await fs.realpath(path.dirname(canonicalSelected));
       const rootStat = await fs.lstat(sourceRoot);
@@ -194,6 +196,7 @@ async function prepareOneNoteInput(selectedPath, stagingParent, options = {}) {
           const fileExtension = path.extname(name).toLowerCase();
           if (!['.one', '.onetoc2'].includes(fileExtension)) continue;
           await copyBoundedFile(sourceEntryPath, destinationEntryPath, entryStat, limits, state);
+          if (fileExtension === '.one') state.sectionCount += 1;
         }
       }
 
@@ -205,7 +208,7 @@ async function prepareOneNoteInput(selectedPath, stagingParent, options = {}) {
       } catch {
         throw new Error('The selected .onetoc2 file could not be staged.');
       }
-      if (!state.fileCount || !state.fileCount || state.fileCount < 2) {
+      if (state.sectionCount < 1) {
         throw new Error('The selected notebook does not contain any .one section files.');
       }
     }
