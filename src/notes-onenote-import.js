@@ -207,7 +207,7 @@ function createOneNoteImportPlan(response, options = {}) {
       !isRecord(response.result) || !Array.isArray(response.warnings)) {
     throw new Error('The OneNote helper response is invalid.');
   }
-  if (Array.isArray(response.result.attachments) && response.result.attachments.length > 0) {
+  if (!Array.isArray(response.result.attachments) || response.result.attachments.length > 0) {
     throw new Error('OneNote attachments cannot be imported until trusted attachment extraction is implemented.');
   }
   if (!['notebook', 'section'].includes(response.result.kind)) {
@@ -257,6 +257,7 @@ function createOneNoteImportPlan(response, options = {}) {
   }
 
   const contentBudget = { totalLength: 0 };
+  const conversionCounters = { blocks: 0, tableCells: 0 };
   let firstPageId = null;
   let sectionCount = 0;
   let pageCount = 0;
@@ -294,7 +295,7 @@ function createOneNoteImportPlan(response, options = {}) {
       const title = sourceTitle.slice(0, LIMITS.maxPageTitleLength);
       if (title !== sourceTitle) makeWarning(warnings, { scope: 'page', code: 'title_truncated', message: 'A page title was shortened to fit Brightdesk Notes limits.', pageId: sourcePage.id, pageTitle: sourceTitle.slice(0, 200) });
 
-      const pageContext = { warnings, counters: createOneNoteImportPlan.counters || { blocks: 0, tableCells: 0 }, pageTags: [], pageId: sourcePage.id, pageTitle: title };
+      const pageContext = { warnings, counters: conversionCounters, pageTags: [], pageId: sourcePage.id, pageTitle: title };
       const html = renderPageBlocks(sourcePage.blocks || [], pageContext);
       contentBudget.totalLength += html.length;
       if (contentBudget.totalLength > LIMITS.maxTotalContent) throw new Error('The OneNote import exceeds the total HTML content limit.');
