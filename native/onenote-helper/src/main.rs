@@ -7,9 +7,8 @@ use onenote_parser::{
 };
 use serde_json::{Value, json};
 use std::{
-    fs,
+    fs::{self, OpenOptions},
     io::{Read, Write},
-    fs::OpenOptions,
     path::{Path, PathBuf},
 };
 use time::format_description::well_known::Rfc3339;
@@ -230,7 +229,7 @@ impl OutputContext {
             if count == 0 {
                 break;
             }
-            let next_size = bytes_written.saturating_add(count as u64);
+            let next_size = bytes_written.saturating_add(write_count);
             if next_size > declared_size || next_size > MAX_ATTACHMENT_BYTES {
                 drop(destination);
                 let _ = fs::remove_file(&output_path);
@@ -243,7 +242,15 @@ impl OutputContext {
                 );
                 return Ok(None);
             }
-            destination.write_all(&buffer[..count]).map_err(|_| {
+            let write_count = u64::try_from(count).map_err(|_| HelperError::new(
+                "attachment_size_limit",
+                "The OneNote attachment exceeded the supported size limit.",
+            ))?;
+            let chunk = buffer.get(..count).ok_or_else(|| HelperError::new(
+                "attachment_read_error",
+                "The OneNote parser returned an invalid attachment read length.",
+            ))?;
+            destination.write_all(chunk).map_err(|_| {
                 HelperError::new(
                     "attachment_write_error",
                     "The OneNote helper could not write an extracted attachment.",
@@ -1330,6 +1337,22 @@ mod tests {
             validate_section_group_depth(MAX_GROUP_DEPTH).unwrap_err().code,
             "section_group_depth_exceeded"
         );
+    }
+
+    #[test]
+    fn sanitises_one_note_attachment_display_names_without_using_them_as_paths() {
+        assert_eq!(safe_display_name("../../Research/diagram.png", "image"), "diagram.png");
+        assert_eq!(safe_display_name("C:\\notes\\results.pdf", "file"), "results.pdf");
+        assert_eq!(safe_display_name("..\\\\", "file"), "OneNote file attachment");
+    }
+
+    #[test]
+    fn accepts_only_bounded_portable_attachment_extensions() {
+        assert_eq!(safe_extension(Some(".PNG")), Some("png".to_owned()));
+        assert_eq!(extension_from_name("../../image.jpeg"), Some("jpeg".to_owned()));
+        assert_eq!(extension_from_name("C:\\notes\\report.pdf"), Some("pdf".to_owned()));
+        assert_eq!(safe_extension(Some("../png")), None);
+        assert_eq!(safe_extension(Some("verylongextension")), None);
     }
 
     #[test]
