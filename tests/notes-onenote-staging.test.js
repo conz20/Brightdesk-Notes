@@ -203,6 +203,21 @@ test('rejects empty notebooks with no .one section files', async () => {
   });
 });
 
+test('stops OneNote staging immediately when the caller has cancelled', async () => {
+  await withTempDirectory(async parent => {
+    const source = path.join(parent, 'Section.one');
+    const stagingParent = path.join(parent, 'temporary');
+    await fs.writeFile(source, 'section');
+    const controller = new AbortController();
+    controller.abort();
+    await assert.rejects(
+      prepareOneNoteInput(source, stagingParent, { signal: controller.signal }),
+      error => error.name === 'AbortError' && /cancelled/i.test(error.message)
+    );
+    await assert.rejects(fs.access(stagingParent));
+  });
+});
+
 test('cleanup is safe to call more than once', async () => {
   await withTempDirectory(async parent => {
     const source = path.join(parent, 'Section.one');
