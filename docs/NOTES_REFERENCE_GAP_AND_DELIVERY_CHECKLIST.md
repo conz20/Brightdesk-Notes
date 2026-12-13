@@ -417,7 +417,7 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify save/reopen, edit, delete, clipboard/paste sanitisation, keyboard operation, accessible names, zoom and large-page performance on Windows, macOS and Linux.
 - [ ] Consider full Mermaid syntax and additional diagram families only after the limited first version passes its security, accessibility and platform gates.
 
-**Verification boundary:** parser/unit and UI tests have been added, but have not been executed by the repository test runner. No full-suite pass, native desktop acceptance or release is claimed. No third-party diagram dependency or NoteCraft runtime/code/artwork was added.
+**Verification boundary:** the 28 diagram parser/renderer test bodies passed in an isolated JavaScript harness against the fetched source. This is not the repository's `node --test` run; Notes UI integration, full `npm test`, native desktop acceptance and release remain unverified. No third-party diagram dependency or NoteCraft runtime/code/artwork was added.
 
 
 ## 42. Lasso selection and grouped ink movement (14 December 2026)
@@ -433,7 +433,7 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Run the Notes canvas, Notes service and UI integration tests, then full `npm test`, on the exact PR head.
 - [ ] Verify lasso selection and moving with mouse, touch and stylus on Windows, macOS and Linux; test 500 strokes, dense point clouds, page changes, pointer cancellation and high-DPI displays.
 
-**Verification boundary:** lasso geometry was checked with an isolated Node.js exercise (inside/crossing selection, group translation and boundary clamping). Repository unit/UI tests have been added but have not been run by the repository test runner; native desktop acceptance remains outstanding.
+**Verification boundary:** the 11 canvas geometry test bodies passed in an isolated JavaScript harness against the fetched source. This is not the repository's `node --test` run. Notes service/UI tests and native desktop acceptance remain outstanding.
 
 
 ## 43. Bounded offline equation formatter (14 December 2026)
@@ -449,4 +449,4 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify formula editing, copy/paste, screen-reader output, print/export appearance and round-trip save/reopen on Windows, macOS and Linux.
 - [ ] Evaluate a full TeX/MathML visual editor only after dependency, licence, accessibility, offline and native-platform gates are clear.
 
-**Verification boundary:** the exact fetched equation module was exercised with representative examples for powers, subscripts, fractions, roots, nested expressions, Greek/operator symbols, escaped HTML-looking text and rejected commands. The committed Node test suite and native desktop acceptance have not yet run.
+**Verification boundary:** 9 equation, 28 diagram and 11 canvas unit test bodies (48 total) were executed against the fetched repository sources in an isolated JavaScript harness and all passed. This is not the repository's `node --test` or full `npm test` run. UI integration tests, Notes service tests and native Windows/macOS/Linux acceptance remain outstanding.
