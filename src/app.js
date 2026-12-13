@@ -1880,13 +1880,14 @@ function renderToolbar() {
       const insert = group('tools');
       addButton(insert, t('notes.insertDiagramChart'), insertNotesDiagram);
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
-      addButton(insert, state.notesInkOpen ? 'Close drawing' : 'Draw', () => { state.notesInkOpen = !state.notesInkOpen; if (!state.notesInkOpen) { state.notesInkEraserMode = false; state.notesInkSelectionMode = false; state.notesInkSelectedStrokeIndices = []; state.notesInkSelectionPageId = null; } renderNotesInk(); });
+      addButton(insert, state.notesInkOpen ? 'Close drawing' : 'Draw', () => { state.notesInkOpen = !state.notesInkOpen; if (!state.notesInkOpen) { state.notesInkEraserMode = false; state.notesInkSelectionMode = false; state.notesInkSelectedStrokeIndices = []; state.notesInkSelectionPageId = null; lassoButton?.setAttribute('aria-pressed', 'false'); } renderNotesInk(); });
       const eraserButton = addButton(insert, t('notes.eraser'), () => {
         state.notesInkOpen = true;
         state.notesInkSelectionMode = false;
         state.notesInkSelectedStrokeIndices = [];
         state.notesInkSelectionPageId = null;
         state.notesInkEraserMode = !state.notesInkEraserMode;
+        lassoButton?.setAttribute('aria-pressed', 'false');
         eraserButton.textContent = t(state.notesInkEraserMode ? 'notes.eraserActive' : 'notes.eraser');
         eraserButton.setAttribute('aria-pressed', String(state.notesInkEraserMode));
         renderNotesInk();
@@ -1916,7 +1917,6 @@ function renderToolbar() {
         renderNotesInk();
         setStatus(t('notes.noInkSelection'));
       });
-      clearSelectionButton.disabled = !state.notesInkSelectedStrokeIndices.length;
       addButton(insert, 'Undo ink', () => {
         const notebook = activeNotesNotebook(), page = activeNotesPage();
         if (!notebook || !page) return;
