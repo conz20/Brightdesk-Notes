@@ -252,6 +252,15 @@
     "notes.diagramSourcePrompt": "Introduce un diagrama o gráfico. Ejemplos: flowchart TD con A[Inicio] --> B[Fin]; sequenceDiagram con Alice->>API: Solicitud; mindmap con ramas indentadas; classDiagram con declaraciones de clases; erDiagram con entidades y cardinalidades; o bar:, line: o pie: seguidos de líneas Etiqueta: número.",
     "notes.diagramAdded": "Se ha añadido el diagrama a esta página.",
     "notes.editDiagramSource": "Editar código fuente",
-    "notes.diagramUpdated": "Diagrama actualizado."
+    "notes.diagramUpdated": "Diagrama actualizado.",
+    "notes.lassoCanvasLabel": "Área de selección con lazo",
+    "notes.lassoHint": "Dibuja un lazo alrededor de los trazos que quieras seleccionar. Vuelve a seleccionar para mover los trazos.",
+    "notes.inkMoveHint": "Arrastra en el área de dibujo para mover juntos los trazos seleccionados.",
+    "notes.lassoSelect": "Seleccionar con lazo",
+    "notes.clearSelection": "Borrar selección",
+    "notes.inkSelected": "Se han seleccionado {count} trazos. Arrastra en el área de dibujo para moverlos.",
+    "notes.noInkSelection": "No se ha seleccionado ningún trazo.",
+    "notes.lassoLimit": "El lazo ha alcanzado el límite de puntos.",
+    "notes.inkMoved": "Se han movido {count} trazos."
   }
 }
