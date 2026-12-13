@@ -179,6 +179,7 @@ async function prepareOneNoteInput(selectedPath, stagingParent, options = {}) {
           throw new Error('The selected notebook exceeds the directory-depth limit.');
         }
         const entries = await fs.readdir(nativePath(sourceDirectory), { withFileTypes: true });
+        throwIfAborted(options.signal);
         entries.sort((left, right) => left.name.localeCompare(right.name, 'en'));
         for (const entry of entries) {
           throwIfAborted(options.signal);
