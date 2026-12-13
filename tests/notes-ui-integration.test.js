@@ -645,10 +645,13 @@ test('Notes loads and inserts safe offline equations with accessible semantics',
   const css = read('src/styles.css');
   const languageService = require('../src/language-service');
   const formatterIndex = html.indexOf('<script src="notes-equations.js"></script>');
+  const editorIndex = html.indexOf('<script src="notes-equation-editor.js"></script>');
   const rendererIndex = html.indexOf('<script src="app.js"></script>');
 
   assert.ok(formatterIndex >= 0, 'the local equation formatter must be loaded');
-  assert.ok(rendererIndex > formatterIndex, 'the equation formatter must load before the Notes renderer');
+  assert.ok(editorIndex > formatterIndex, 'the local equation editor helper must load after the equation formatter');
+  assert.ok(rendererIndex > editorIndex, 'the equation editor helper must load before the Notes renderer');
+  assert.match(app, /BrightdeskNotesEquationEditor\.insertToken/);
   assert.match(app, /function insertNotesEquation\(/);
   assert.match(app, /BrightdeskNotesEquations\.formatLinearEquation/);
   assert.match(app, /addButton\(insert, t\('notes\.insertEquation'\), insertNotesEquation\)/);
