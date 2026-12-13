@@ -1289,6 +1289,7 @@ test('Notes imports OneNote sections and notebooks through a preview-first nativ
 
   const keys = [
     'notes.importOneNote',
+    'notes.cancelOneNoteImport',
     'notes.oneNoteImportPrompt',
     'notes.oneNoteImported',
     'notes.oneNoteImportCancelled',
