@@ -145,7 +145,7 @@ function parseEquationFragment(source, nesting = 0) {
     }
 
     if (character === '{' || character === '}') {
-      throw new Error('Use braces only after ^, _, \\frac, \\sqrt, \\text or \\mathrm.');
+      throw new Error('Equation braces are only valid after ^, _, \\frac, \\sqrt, \\text or \\mathrm.');
     }
     html += escapeHtml(character);
     index += 1;
