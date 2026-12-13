@@ -7,6 +7,8 @@
   const MAX_FLOWCHART_EDGES = 40;
   const MAX_SEQUENCE_PARTICIPANTS = 8;
   const MAX_SEQUENCE_MESSAGES = 24;
+  const MAX_MINDMAP_NODES = 20;
+  const MAX_MINDMAP_DEPTH = 5;
   const MAX_CHART_POINTS = 12;
   const MAX_CHART_VALUE = 1_000_000_000;
   const MAX_DIAGRAM_LINE_LENGTH = 120;
@@ -159,6 +161,51 @@
     return { type: 'sequence', participants, messages };
   }
 
+  function parseMindmap(lines) {
+    let rootNode = null;
+    let previousDepth = 0;
+    let nodeCount = 0;
+    let maxDepth = 0;
+    const stack = [];
+
+    lines.slice(1).forEach((line, index) => {
+      if (!line.trim()) return;
+      if (line.includes('\t')) throw new Error('Mind maps must use spaces for indentation, not tabs.');
+      const indentation = (line.match(/^ */) || [''])[0].length;
+      if (indentation % 2 !== 0) throw new Error('Mind map indentation must use two spaces per level.');
+      const depth = indentation / 2;
+      const label = line.slice(indentation).trim();
+      if (!label || label.length > 60) throw new Error('Mind map labels must contain 1 to 60 characters.');
+      if (!rootNode && depth !== 0) throw new Error('A mind map needs a root node at the first level.');
+      if (rootNode && depth === 0) throw new Error('A mind map can contain only one root node.');
+      if (rootNode && depth > previousDepth + 1) throw new Error('Mind map indentation cannot skip a parent level.');
+      if (depth > MAX_MINDMAP_DEPTH) throw new Error(`Mind maps are limited to depth ${MAX_MINDMAP_DEPTH}.`);
+
+      const node = { label, children: [] };
+      nodeCount += 1;
+      if (nodeCount > MAX_MINDMAP_NODES) {
+        throw new Error(`Mind maps are limited to ${MAX_MINDMAP_NODES} nodes.`);
+      }
+      maxDepth = Math.max(maxDepth, depth);
+      if (depth === 0) {
+        rootNode = node;
+        stack.length = 0;
+        stack[0] = node;
+      } else {
+        const parent = stack[depth - 1];
+        if (!parent) throw new Error('Mind map indentation does not have a parent node.');
+        parent.children.push(node);
+        stack.length = depth;
+        stack[depth] = node;
+      }
+      previousDepth = depth;
+    });
+
+    if (!rootNode) throw new Error('A mind map needs a root node.');
+    if (nodeCount < 2) throw new Error('A mind map needs at least two nodes.');
+    return { type: 'mindmap', root: rootNode, nodeCount, maxDepth };
+  }
+
   function parseChart(lines, header) {
     const type = header[1].toLowerCase();
     const title = (header[2] || '').trim();
@@ -209,6 +256,7 @@
     const header = lines[0].trim().match(/^(?:flowchart|graph)\s+(LR|TD)$/i);
     if (header) return parseFlowchart(lines, header);
     if (lines[0].trim().toLowerCase() === 'sequencediagram') return parseSequenceDiagram(lines);
+    if (lines[0].trim().toLowerCase() === 'mindmap') return parseMindmap(lines);
 
     const chartHeader = lines[0].trim().match(/^(bar|line|pie)(?:\s*:\s*(.{1,80}))?$/i);
     if (chartHeader) return parseChart(lines, chartHeader);
@@ -385,6 +433,99 @@
       `Participants: ${model.participants.join(', ')}. Messages: ${messageSummary}.`, documentRef);
   }
 
+  function flattenMindmap(node, output = []) {
+    output.push(node.label);
+    node.children.forEach(child => flattenMindmap(child, output));
+    return output;
+  }
+
+  function mindmapBranchPaths(node, parentPath = [], output = []) {
+    const current = [...parentPath, node.label];
+    if (!node.children.length) output.push(current.join(' → '));
+    else node.children.forEach(child => mindmapBranchPaths(child, current, output));
+    return output;
+  }
+
+  function renderMindmap(documentRef, svg, model) {
+    const verticalStep = 72;
+    const horizontalStep = 180;
+    const positions = new Map();
+    let leafIndex = 0;
+
+    function leafCount(node) {
+      return node.children.length
+        ? node.children.reduce((sum, child) => sum + leafCount(child), 0)
+        : 1;
+    }
+
+    function assign(node, depth) {
+      const children = node.children.map(child => assign(child, depth + 1));
+      let y;
+      if (!children.length) {
+        y = 44 + leafIndex * verticalStep;
+        leafIndex += 1;
+      } else {
+        y = children.reduce((sum, child) => sum + child.y, 0) / children.length;
+      }
+      const point = { x: 88 + depth * horizontalStep, y, depth };
+      positions.set(node, point);
+      return point;
+    }
+
+    const leaves = leafCount(model.root);
+    assign(model.root, 0);
+    const width = 220 + model.maxDepth * horizontalStep;
+    const height = Math.max(170, 88 + leaves * verticalStep);
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.setAttribute('width', String(width));
+    svg.setAttribute('height', String(height));
+
+    function drawConnections(node) {
+      const from = positions.get(node);
+      node.children.forEach(child => {
+        const to = positions.get(child);
+        const startX = from.x + 62;
+        const endX = to.x - 62;
+        const middleX = (startX + endX) / 2;
+        svgElement(documentRef, 'path', {
+          d: `M ${startX} ${from.y} C ${middleX} ${from.y}, ${middleX} ${to.y}, ${endX} ${to.y}`,
+          fill: 'none', stroke: '#a7b4c2', 'stroke-width': 2
+        }, svg);
+        drawConnections(child);
+      });
+    }
+    drawConnections(model.root);
+
+    function drawNodes(node, index = 0) {
+      const point = positions.get(node);
+      const isRoot = point.depth === 0;
+      svgElement(documentRef, 'rect', {
+        x: point.x - 62, y: point.y - 23, width: 124, height: 46, rx: 10,
+        fill: isRoot ? '#eaf3f8' : '#f7f9fc',
+        stroke: PALETTE[(point.depth + index) % PALETTE.length],
+        'stroke-width': isRoot ? 2.5 : 1.7
+      }, svg);
+      const lines = wrapLabel(node.label, 16);
+      const text = svgElement(documentRef, 'text', {
+        x: point.x, y: point.y - ((lines.length - 1) * 6),
+        'text-anchor': 'middle', fill: '#26364d',
+        'font-size': isRoot ? 12 : 11,
+        'font-weight': isRoot ? 700 : 500,
+        'font-family': 'system-ui, sans-serif'
+      }, svg);
+      lines.slice(0, 3).forEach((line, lineIndex) => {
+        svgElement(documentRef, 'tspan', {
+          x: point.x, dy: lineIndex === 0 ? 0 : 13
+        }, text, line);
+      });
+      node.children.forEach((child, childIndex) => drawNodes(child, index + childIndex + 1));
+    }
+    drawNodes(model.root);
+    const paths = mindmapBranchPaths(model.root);
+    addSvgTitle(svg, 'Mind map',
+      `Root: ${model.root.label}. Branches: ${paths.join('; ')}.`, documentRef);
+  }
+
   function renderCartesianChart(documentRef, svg, model) {
     const width = 720, height = 380;
     const left = 62, top = 62, plotWidth = 610, plotHeight = 235;
@@ -521,6 +662,7 @@
     svg.setAttribute('class', `notes-diagram-svg notes-diagram-${model.type}`);
     if (model.type === 'flowchart') renderFlowchart(documentRef, svg, model);
     else if (model.type === 'sequence') renderSequenceDiagram(documentRef, svg, model);
+    else if (model.type === 'mindmap') renderMindmap(documentRef, svg, model);
     else if (model.type === 'pie') renderPieChart(documentRef, svg, model);
     else renderCartesianChart(documentRef, svg, model);
     return svg;
@@ -569,6 +711,8 @@
     MAX_FLOWCHART_EDGES,
     MAX_SEQUENCE_PARTICIPANTS,
     MAX_SEQUENCE_MESSAGES,
+    MAX_MINDMAP_NODES,
+    MAX_MINDMAP_DEPTH,
     MAX_CHART_POINTS,
     parseDiagramSource,
     createDiagramSvg,
