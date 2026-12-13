@@ -435,7 +435,7 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Run the Notes canvas, Notes service and UI integration tests, then full `npm test`, on the exact PR head.
 - [ ] Verify lasso selection and moving with mouse, touch and stylus on Windows, macOS and Linux; test 500 strokes, dense point clouds, page changes, pointer cancellation and high-DPI displays.
 
-**Verification boundary:** the 11 canvas geometry test bodies passed in an isolated JavaScript harness against the fetched source. This is not the repository's `node --test` run. Notes service/UI tests and native desktop acceptance remain outstanding.
+**Verification boundary:** all 16 canvas geometry/transform test bodies and all 65 Notes service test bodies passed in isolated JavaScript harnesses against the fetched source. This is not the repository's `node --test` run. UI integration tests and native desktop acceptance remain outstanding.
 
 
 ## 43. Bounded offline equation formatter (14 December 2026)
@@ -452,3 +452,16 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Evaluate a full TeX/MathML visual editor only after dependency, licence, accessibility, offline and native-platform gates are clear.
 
 **Verification boundary:** 9 equation, 28 diagram, 16 canvas and 65 Notes service test bodies (118 total) were executed against the fetched repository sources in isolated JavaScript harnesses and all passed. The harness uses compatible assertion and browser-context shims; it is not the repository's `node --test` or full `npm test` run. UI integration tests and native Windows/macOS/Linux acceptance remain outstanding.
+
+
+## 44. Automatic cross-platform test matrix (14 December 2026)
+
+- [x] Add `.github/workflows/cross-platform-tests.yml` for pull requests and pushes to `main` that change executable source, tests, scripts, dependencies or workflow configuration.
+- [x] Run the repository-required Node.js `24.22.2` runtime on `ubuntu-latest`, `windows-latest` and `macos-latest`.
+- [x] Verify the exact Node runtime, dependency lock and third-party licence inventory before running `npm test`.
+- [x] Pin the GitHub Actions checkout and setup-node actions to the same reviewed commit SHAs used by the existing installer workflow.
+- [x] Keep this workflow test-only: it does not create installers, publish releases, upload source artifacts or change product release settings.
+- [ ] Confirm all three matrix jobs complete successfully for the latest PR head; a workflow file or syntax check is not proof of a passing hosted run.
+- [ ] Keep native installer builds and install/uninstall acceptance as a separate release workflow and platform-specific verification gate.
+
+**Verification boundary:** the workflow has been committed, but no Actions run has yet been returned for the latest PR head. Cross-platform CI is configured, not yet verified as passing.
