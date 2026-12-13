@@ -2205,11 +2205,13 @@ function updateNotesEquationPreview() {
 
 function insertNotesEquationToken(token) {
   const source = $('notes-equation-source');
-  const editor = window.BrightdeskNotesEquationEditor;
-  if (!source || !editor || typeof editor.insertToken !== 'function') return;
+  const equationEditor = window.BrightdeskNotesEquationEditor;
+  if (!source || !equationEditor || typeof equationEditor.insertToken !== 'function') return;
 
   try {
-    const result = editor.insertToken(source.value, source.selectionStart, source.selectionEnd, token);
+    const result = window.BrightdeskNotesEquationEditor.insertToken(
+      source.value, source.selectionStart, source.selectionEnd, token
+    );
     source.value = result.value;
     source.setSelectionRange(result.cursor, result.cursor);
     source.focus();
