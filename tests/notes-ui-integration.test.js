@@ -1188,7 +1188,8 @@ test('Notes imports and exports Markdown pages locally without replacing noteboo
   assert.match(app, /BrightdeskNotesMarkdown\.htmlToMarkdown/);
   assert.match(app, /new TextDecoder\('utf-8', \{ fatal: true \}\)/);
   assert.match(app, /BrightdeskNotesService\.createPage/);
-  assert.match(app, /const importedHtml = safeHtml\(markdownHtml\)/);
+  assert.match(app, /const restoredHtml = restoreNotesMarkdownDiagrams\(markdownHtml\)/);
+  assert.match(app, /const importedHtml = safeHtml\(restoredHtml\)/);
   assert.match(app, /confirm\(/);
   assert.match(app, /window\.brightdesk\.exportFile\(\{ kind: 'notes', title, text: markdown \}\)/);
   assert.match(app, /notes-markdown-file/);
