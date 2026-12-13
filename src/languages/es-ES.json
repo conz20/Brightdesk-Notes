@@ -268,6 +268,21 @@
     "notes.inkRotateLeft": "Girar 15° a la izquierda",
     "notes.inkRotateRight": "Girar 15° a la derecha",
     "notes.inkTransformed": "Se han transformado {count} trazos.",
-    "notes.inkTransformNoChange": "La selección no se puede cambiar más dentro de la página."
+    "notes.inkTransformNoChange": "La selección no se puede cambiar más dentro de la página.",
+    "notes.equationComposerTitle": "Editor visual de ecuaciones",
+    "notes.equationComposerHelp": "Crea una fórmula con los botones de estructura y símbolos. La vista previa se genera en este dispositivo.",
+    "notes.equationSourceLabel": "Notación de la ecuación",
+    "notes.equationToolsLabel": "Herramientas de ecuaciones",
+    "notes.equationPreviewLabel": "Vista previa",
+    "notes.equationFraction": "Fracción",
+    "notes.equationRoot": "Raíz cuadrada",
+    "notes.equationPower": "Superíndice",
+    "notes.equationSubscript": "Subíndice",
+    "notes.equationAlpha": "Alfa",
+    "notes.equationPi": "Pi",
+    "notes.equationSum": "Sumatorio",
+    "notes.equationIntegral": "Integral",
+    "notes.equationInsert": "Insertar ecuación",
+    "notes.equationCancel": "Cancelar"
   }
 }
