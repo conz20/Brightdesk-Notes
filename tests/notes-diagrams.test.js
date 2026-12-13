@@ -81,7 +81,7 @@ test('enforces source, node and chart-point bounds', () => {
 
   const nodes = Array.from({ length: MAX_FLOWCHART_NODES + 1 }, (_, index) => `N${index}[Node ${index}]`);
   const edges = nodes.slice(1).map((node, index) => `${nodes[index].match(/^([A-Za-z0-9_]+)/)[1]} --> ${node.match(/^([A-Za-z0-9_]+)/)[1]}`);
-  assert.throws(() => parseDiagramSource(['flowchart LR', ...nodes, ...edges].join('\n')), /node limit/i);
+  assert.throws(() => parseDiagramSource(['flowchart LR', ...nodes, ...edges].join('\n')), /limited to|node limit/i);
 
   const points = Array.from({ length: MAX_CHART_POINTS + 1 }, (_, index) => `Item ${index}: ${index + 1}`);
   assert.throws(() => parseDiagramSource(['bar: Too many', ...points].join('\n')), /limited to|point limit/i);
