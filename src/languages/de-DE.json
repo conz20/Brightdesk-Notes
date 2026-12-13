@@ -247,6 +247,9 @@
     "notes.pageSourceDescription": "Schreibgeschützte Ansicht der gespeicherten Seitendaten. Ihre Notiz wird nicht geändert.",
     "notes.pageSourceContent": "Gespeicherte Seitendaten (JSON)",
     "notes.pageSourceClose": "Schließen",
-    "notes.pageSourceTruncated": "Es werden nur die ersten 100.000 Zeichen des Seiteninhalts angezeigt. Die gespeicherte Notiz bleibt unverändert."
+    "notes.pageSourceTruncated": "Es werden nur die ersten 100.000 Zeichen des Seiteninhalts angezeigt. Die gespeicherte Notiz bleibt unverändert.",
+    "notes.insertDiagramChart": "Diagramm oder Grafik",
+    "notes.diagramSourcePrompt": "Geben Sie ein einfaches Flussdiagramm oder Diagramm ein. Verwenden Sie flowchart TD oder LR mit A[Start] --> B[Fertig] oder bar:, line: oder pie: gefolgt von Zeilen mit Bezeichnung: Zahl.",
+    "notes.diagramAdded": "Diagramm wurde dieser Seite hinzugefügt."
   }
 }
