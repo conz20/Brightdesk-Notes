@@ -1,0 +1,292 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
+const { EventEmitter } = require('node:events');
+const { PassThrough } = require('node:stream');
+const {
+  PROTOCOL_VERSION,
+  validateOneNoteHelperRequest,
+  runOneNoteHelper
+} = require('../src/notes-onenote-helper');
+
+const validResponse = () => ({
+  protocolVersion: PROTOCOL_VERSION,
+  status: 'ok',
+  result: { kind: 'section', title: 'My section', pages: [] },
+  warnings: []
+});
+
+async function withStagedSection(callback) {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-helper-test-'));
+  const file = path.join(root, 'Section.one');
+  await fs.writeFile(file, 'one-data');
+  try { await callback(root, file); }
+  finally { await fs.rm(root, { recursive: true, force: true }); }
+}
+
+function createFakeSpawn(options = {}) {
+  const capture = { executable: null, args: null, spawnOptions: null, request: null, killed: false };
+  const spawnProcess = (executable, args, spawnOptions) => {
+    capture.executable = executable;
+    capture.args = args;
+    capture.spawnOptions = spawnOptions;
+    const child = new EventEmitter();
+    child.stdout = new PassThrough();
+    child.stderr = new PassThrough();
+    child.stdin = new PassThrough();
+    child.kill = signal => {
+      capture.killed = true;
+      queueMicrotask(() => child.emit('close', null, signal || 'SIGKILL'));
+      return true;
+    };
+    child.stdin.on('data', chunk => { capture.request = (capture.request || '') + chunk.toString('utf8'); });
+    child.stdin.on('finish', () => {
+      const finish = () => {
+        if (options.stdout !== undefined) child.stdout.end(options.stdout);
+        else child.stdout.end(JSON.stringify(typeof options.response === 'function'
+          ? options.response(JSON.parse(capture.request))
+          : (options.response || validResponse())));
+        if (options.stderr !== undefined) child.stderr.end(options.stderr);
+        else child.stderr.end('');
+        child.emit('close', options.code === undefined ? 0 : options.code, options.signal || null);
+      };
+      if (options.neverFinish) return;
+      if (options.delayMs) setTimeout(finish, options.delayMs);
+      else queueMicrotask(finish);
+    });
+    return child;
+  };
+  return { spawnProcess, capture };
+}
+
+test('validates a .one section request and a relative path below the staged root', async () => {
+  await withStagedSection(async (root, file) => {
+    const request = await validateOneNoteHelperRequest({
+      operation: 'inspect-section',
+      stagingRoot: root,
+      inputPath: 'Section.one'
+    });
+    assert.equal(request.protocolVersion, 1);
+    assert.equal(request.operation, 'inspect-section');
+    assert.equal(request.inputPath, 'Section.one');
+    assert.equal(path.resolve(root, request.inputPath), file);
+  });
+});
+
+test('validates a .onetoc2 notebook request', async () => {
+  await withStagedSection(async root => {
+    await fs.writeFile(path.join(root, 'Notebook.onetoc2'), 'toc');
+    const request = await validateOneNoteHelperRequest({
+      operation: 'inspect-notebook',
+      stagingRoot: root,
+      inputPath: 'Notebook.onetoc2'
+    });
+    assert.equal(request.operation, 'inspect-notebook');
+    assert.equal(request.inputPath, 'Notebook.onetoc2');
+  });
+});
+
+test('rejects absolute paths, traversal, alternate separators and path fragments', async () => {
+  await withStagedSection(async root => {
+    const invalid = [
+      '/etc/passwd',
+      '../outside.one',
+      'nested/../../outside.one',
+      'C:/outside.one',
+      'nested\\Section.one',
+      './Section.one',
+      'nested//Section.one'
+    ];
+    for (const inputPath of invalid) {
+      await assert.rejects(
+        validateOneNoteHelperRequest({ operation: 'inspect-section', stagingRoot: root, inputPath }),
+        /relative path|path component|inside the staging root/i,
+        inputPath
+      );
+    }
+  });
+});
+
+test('rejects operation and extension mismatches', async () => {
+  await withStagedSection(async root => {
+    await assert.rejects(
+      validateOneNoteHelperRequest({ operation: 'inspect-notebook', stagingRoot: root, inputPath: 'Section.one' }),
+      /must point to a \.onetoc2 file/i
+    );
+    await assert.rejects(
+      validateOneNoteHelperRequest({ operation: 'parse-everything', stagingRoot: root, inputPath: 'Section.one' }),
+      /unsupported OneNote helper operation/i
+    );
+  });
+});
+
+test('rejects symbolic links even when they resolve inside the staging root', { skip: process.platform === 'win32' }, async () => {
+  await withStagedSection(async root => {
+    await fs.symlink(path.join(root, 'Section.one'), path.join(root, 'Link.one'));
+    await assert.rejects(
+      validateOneNoteHelperRequest({ operation: 'inspect-section', stagingRoot: root, inputPath: 'Link.one' }),
+      /symbolic links are not allowed/i
+    );
+  });
+});
+
+test('launches the helper without a shell and sends only a versioned relative-path request', async () => {
+  await withStagedSection(async root => {
+    const fake = createFakeSpawn({ response: request => ({ ...validResponse(), requestEcho: request }) });
+    const result = await runOneNoteHelper({
+      helperPath: path.join(root, 'brightdesk-onenote-helper'),
+      operation: 'inspect-section',
+      stagingRoot: root,
+      inputPath: 'Section.one',
+      spawnProcess: fake.spawnProcess
+    });
+    assert.equal(fake.capture.executable, path.join(root, 'brightdesk-onenote-helper'));
+    assert.deepEqual(fake.capture.args, []);
+    assert.equal(fake.capture.spawnOptions.shell, false);
+    assert.equal(fake.capture.spawnOptions.cwd, root);
+    assert.equal(fake.capture.spawnOptions.windowsHide, true);
+    assert.equal(fake.capture.request.includes(root), false);
+    assert.deepEqual(result.result, { kind: 'section', title: 'My section', pages: [] });
+  });
+});
+
+test('rejects non-absolute helper executable paths', async () => {
+  await withStagedSection(async root => {
+    await assert.rejects(
+      runOneNoteHelper({
+        helperPath: 'brightdesk-onenote-helper',
+        operation: 'inspect-section',
+        stagingRoot: root,
+        inputPath: 'Section.one',
+        spawnProcess: createFakeSpawn().spawnProcess
+      }),
+      /absolute helper path/i
+    );
+  });
+});
+
+test('rejects malformed JSON output', async () => {
+  await withStagedSection(async root => {
+    const fake = createFakeSpawn({ stdout: 'not json' });
+    await assert.rejects(
+      runOneNoteHelper({
+        helperPath: path.join(root, 'helper'),
+        operation: 'inspect-section',
+        stagingRoot: root,
+        inputPath: 'Section.one',
+        spawnProcess: fake.spawnProcess
+      }),
+      /invalid JSON/i
+    );
+  });
+});
+
+test('rejects responses with a mismatched protocol version', async () => {
+  await withStagedSection(async root => {
+    const fake = createFakeSpawn({ response: { ...validResponse(), protocolVersion: 99 } });
+    await assert.rejects(
+      runOneNoteHelper({
+        helperPath: path.join(root, 'helper'),
+        operation: 'inspect-section',
+        stagingRoot: root,
+        inputPath: 'Section.one',
+        spawnProcess: fake.spawnProcess
+      }),
+      /protocol version/i
+    );
+  });
+});
+
+test('surfaces bounded helper error responses', async () => {
+  await withStagedSection(async root => {
+    const fake = createFakeSpawn({ response: {
+      protocolVersion: 1,
+      status: 'error',
+      error: { code: 'invalid_one_file', message: 'This file is not a valid OneNote section.' }
+    } });
+    await assert.rejects(
+      runOneNoteHelper({
+        helperPath: path.join(root, 'helper'),
+        operation: 'inspect-section',
+        stagingRoot: root,
+        inputPath: 'Section.one',
+        spawnProcess: fake.spawnProcess
+      }),
+      error => error.code === 'invalid_one_file' && /not a valid OneNote/.test(error.message)
+    );
+  });
+});
+
+test('rejects non-zero helper exit codes even when stdout contains a response', async () => {
+  await withStagedSection(async root => {
+    const fake = createFakeSpawn({ code: 2 });
+    await assert.rejects(
+      runOneNoteHelper({
+        helperPath: path.join(root, 'helper'),
+        operation: 'inspect-section',
+        stagingRoot: root,
+        inputPath: 'Section.one',
+        spawnProcess: fake.spawnProcess
+      }),
+      /exited with code 2/i
+    );
+  });
+});
+
+test('enforces the stdout byte limit and terminates the helper', async () => {
+  await withStagedSection(async root => {
+    const fake = createFakeSpawn({ stdout: 'x'.repeat(5000), neverFinish: true });
+    await assert.rejects(
+      runOneNoteHelper({
+        helperPath: path.join(root, 'helper'),
+        operation: 'inspect-section',
+        stagingRoot: root,
+        inputPath: 'Section.one',
+        maxStdoutBytes: 100,
+        spawnProcess: fake.spawnProcess
+      }),
+      /stdout size limit/i
+    );
+    assert.equal(fake.capture.killed, true);
+  });
+});
+
+test('enforces the helper timeout', async () => {
+  await withStagedSection(async root => {
+    const fake = createFakeSpawn({ neverFinish: true });
+    await assert.rejects(
+      runOneNoteHelper({
+        helperPath: path.join(root, 'helper'),
+        operation: 'inspect-section',
+        stagingRoot: root,
+        inputPath: 'Section.one',
+        timeoutMs: 20,
+        spawnProcess: fake.spawnProcess
+      }),
+      /timed out/i
+    );
+    assert.equal(fake.capture.killed, true);
+  });
+});
+
+test('supports caller cancellation', async () => {
+  await withStagedSection(async root => {
+    const controller = new AbortController();
+    const fake = createFakeSpawn({ neverFinish: true });
+    const promise = runOneNoteHelper({
+      helperPath: path.join(root, 'helper'),
+      operation: 'inspect-section',
+      stagingRoot: root,
+      inputPath: 'Section.one',
+      signal: controller.signal,
+      spawnProcess: fake.spawnProcess
+    });
+    controller.abort();
+    await assert.rejects(promise, /cancelled/i);
+    assert.equal(fake.capture.killed, true);
+  });
+});
