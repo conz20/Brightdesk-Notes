@@ -41,7 +41,7 @@ All HTML is constructed from typed data using escaped text and a fixed tag/style
 
 ## Limits and security boundaries
 
-The staging module currently enforces 128 MiB per source file, 256 MiB total copied bytes, 10,000 OneNote files, 20,000 directory entries and 32 directory levels. The Rust helper applies parser-side page, block, text, run, table, warning, recursion and response caps. The Node helper independently checks its protocol response, staged relative path, process timeout/cancellation and stream sizes.
+The staging module currently enforces 128 MiB per source file, 256 MiB total copied bytes, 10,000 OneNote files, 20,000 directory entries and 32 directory levels. The Rust helper applies parser-side page, block, text, run, table, warning, recursion and response caps. The section-group depth is capped at 32 levels in both the Rust serializer and Node response validator. The Node helper independently checks its protocol response, staged relative path, process timeout/cancellation and stream sizes.
 
 The parser runs in a separate local process. No OneNote content is uploaded or sent to a remote service. The original OneNote files are read and copied into a temporary staging area; they are not modified.
 
