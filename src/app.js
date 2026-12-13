@@ -2166,11 +2166,6 @@ function changeEditorZoom(delta) { state.editorZoom = Math.max(70, Math.min(160,
 function applyEditorZoom() { editor.style.fontSize = `${14 * state.editorZoom / 100}px`; setStatus(`Document zoom ${state.editorZoom}%`); }
 function changeSheetZoom(delta) { state.sheetZoom = Math.max(70, Math.min(160, state.sheetZoom + delta)); applySheetZoom(); }
 function applySheetZoom() { sheetWrap.style.zoom = `${state.sheetZoom}%`; setStatus(`Sheet zoom ${state.sheetZoom}%`); }
-const SAFE_NOTES_EQUATION_TOKENS = new Set([
-  '\\frac{}{}', '\\sqrt{}', '^{}', '_{}',
-  '\\alpha', '\\pi', '\\sum', '\\int', '\\times', '\\leq', '\\infty'
-]);
-
 function addNotesEquationToPage(source) {
   const html = window.BrightdeskNotesEquations.formatLinearEquation(source, t('notes.equationLabel'));
   const dialog = $('notes-equation-dialog');
@@ -2209,20 +2204,28 @@ function updateNotesEquationPreview() {
 }
 
 function insertNotesEquationToken(token) {
-  if (!SAFE_NOTES_EQUATION_TOKENS.has(token)) return;
   const source = $('notes-equation-source');
-  if (!source) return;
+  const editor = window.BrightdeskNotesEquationEditor;
+  if (!source || !editor || typeof editor.insertToken !== 'function') return;
 
-  const start = Number.isInteger(source.selectionStart) ? source.selectionStart : source.value.length;
-  const end = Number.isInteger(source.selectionEnd) ? source.selectionEnd : start;
-  source.setRangeText(token, start, end, 'end');
-  const placeholder = token.indexOf('{}');
-  const cursor = placeholder >= 0 ? start + placeholder + 1 : start + token.length;
-  source.setSelectionRange(cursor, cursor);
-  source.focus();
-  updateNotesEquationPreview();
+  try {
+    const result = editor.insertToken(source.value, source.selectionStart, source.selectionEnd, token);
+    source.value = result.value;
+    source.setSelectionRange(result.cursor, result.cursor);
+    source.focus();
+    updateNotesEquationPreview();
+  } catch (error) {
+    const message = $('notes-equation-error');
+    const preview = $('notes-equation-preview');
+    const insert = $('notes-equation-insert');
+    if (message) {
+      message.textContent = error.message || t('notes.equationPrompt');
+      message.hidden = false;
+    }
+    if (preview) preview.replaceChildren();
+    if (insert) insert.disabled = true;
+  }
 }
-
 function bindNotesEquationDialog(dialog) {
   if (dialog.dataset.bound === 'true') return;
   const source = $('notes-equation-source');
