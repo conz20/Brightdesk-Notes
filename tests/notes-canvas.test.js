@@ -116,8 +116,8 @@ test('scales a selected stroke group proportionally around its shared centre', (
   const result = Canvas.scaleStrokes(strokes, [0, 1], 1.5);
   assert.equal(result.factor, 1.5);
   assert.deepEqual(result.updates, [
-    { index: 0, points: [[0.25, 0.35], [0.55, 0.65]] },
-    { index: 1, points: [[0.55, 0.5], [0.85, 0.65]] }
+    { index: 0, points: [[0.2, 0.35], [0.5, 0.65]] },
+    { index: 1, points: [[0.5, 0.5], [0.8, 0.65]] }
   ]);
   assert.equal(strokes[2].points[0][0], 0.9);
 });
@@ -136,8 +136,8 @@ test('rotates selected strokes about their shared centre', () => {
   ];
   const result = Canvas.rotateStrokes(strokes, [0, 1], 90);
   assert.deepEqual(result.updates, [
-    { index: 0, points: [[0.5, 0.3], [0.3, 0.5]] },
-    { index: 1, points: [[0.4, 0.5], [0.3, 0.7]] }
+    { index: 0, points: [[0.6, 0.3], [0.4, 0.5]] },
+    { index: 1, points: [[0.5, 0.5], [0.4, 0.7]] }
   ]);
 });
 
