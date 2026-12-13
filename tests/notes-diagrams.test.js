@@ -16,6 +16,8 @@ const {
   MAX_ER_DIAGRAM_ENTITIES,
   MAX_ER_ENTITY_ATTRIBUTES,
   MAX_ER_DIAGRAM_RELATIONSHIPS,
+  MAX_STATE_DIAGRAM_STATES,
+  MAX_STATE_DIAGRAM_TRANSITIONS,
   MAX_CHART_POINTS,
   parseDiagramSource
 } = require('../src/notes-diagrams');
@@ -444,4 +446,61 @@ test('renders ER entity boxes and cardinality labels as accessible SVG', () => {
   assert.ok(found.some(node => node.tagName === 'text' && node.textContent === 'CUSTOMER'));
   assert.ok(found.some(node => node.tagName === 'text' && node.textContent === 'o{'));
   assert.ok(found.some(node => node.tagName === 'desc' && /CUSTOMER.*ORDER.*places/s.test(node.textContent)));
+});
+
+
+test('parses a bounded state diagram with named states, start/end markers and labelled transitions', () => {
+  const model = parseDiagramSource([
+    'stateDiagram-v2',
+    'state "Draft notes" as Draft',
+    'state "In review" as Review',
+    '[*] --> Draft',
+    'Draft --> Review : Submit',
+    'Review --> Draft : Request changes',
+    'Review --> Published : Approve',
+    'Published --> [*]'
+  ].join('\n'));
+
+  assert.equal(model.type, 'state');
+  assert.deepEqual(model.states.map(state => state.label), ['Draft notes', 'In review', '[*]', 'Published', '[*]']);
+  assert.equal(model.states[2].kind, 'initial');
+  assert.equal(model.states[4].kind, 'final');
+  assert.deepEqual(model.transitions[1], { from: 'Draft', to: 'Review', label: 'Submit' });
+  assert.deepEqual(model.transitions[3], { from: 'Published', to: '__final', label: '' });
+});
+
+test('rejects undeclared state syntax, duplicate transitions and state diagram limits', () => {
+  assert.throws(() => parseDiagramSource('stateDiagram-v2\nDraft => Review'), /invalid state transition/i);
+  assert.throws(() => parseDiagramSource('stateDiagram-v2\nA --> B\nA --> B'), /duplicate transition/i);
+  const states = ['stateDiagram-v2', ...Array.from({ length: MAX_STATE_DIAGRAM_STATES + 1 }, (_, i) => `state "State ${i}" as S${i}`)];
+  assert.throws(() => parseDiagramSource(states.join('\n')), /limited to 15 states/i);
+  const transitions = ['stateDiagram-v2', 'state A', 'state B', ...Array.from({ length: MAX_STATE_DIAGRAM_TRANSITIONS + 1 }, (_, i) => `A --> B : action${i}`)];
+  assert.throws(() => parseDiagramSource(transitions.join('\n')), /limited to 25 transitions/i);
+});
+
+test('renders state nodes, initial/final markers and transitions as accessible SVG text', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const svg = createDiagramSvg(documentRef, [
+    'stateDiagram-v2',
+    'state "Draft notes" as Draft',
+    '[*] --> Draft',
+    'Draft --> Review : Submit',
+    'Review --> [*]'
+  ].join('\n'));
+  const found = [];
+  const visit = node => { found.push(node); node.children.forEach(visit); };
+  visit(svg);
+  assert.equal(svg.getAttribute('class'), 'notes-diagram-svg notes-diagram-state');
+  assert.ok(found.some(node => node.tagName === 'text' && node.textContent === 'Draft notes'));
+  assert.ok(found.some(node => node.tagName === 'text' && node.textContent === 'Submit'));
+  assert.ok(found.some(node => node.tagName === 'desc' && /initial.*Draft.*Submit.*final/s.test(node.textContent)));
 });
