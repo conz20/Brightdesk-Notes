@@ -224,6 +224,38 @@ test('rejects responses with a mismatched protocol version', async () => {
   });
 });
 
+test('rejects a result kind that does not match the selected operation', async () => {
+  await withStagedSection(async root => {
+    const fake = createFakeSpawn({ response: { ...validResponse(), result: { ...validResponse().result, kind: 'notebook' } } });
+    await assert.rejects(
+      runOneNoteHelper({
+        helperPath: path.join(root, 'helper'),
+        operation: 'inspect-section',
+        stagingRoot: root,
+        inputPath: 'Section.one',
+        spawnProcess: fake.spawnProcess
+      }),
+      /result type that does not match/i
+    );
+  });
+});
+
+test('rejects invalid warning metadata from the helper', async () => {
+  await withStagedSection(async root => {
+    const fake = createFakeSpawn({ response: { ...validResponse(), warnings: [{ message: 'ok' }, { message: 5 }] } });
+    await assert.rejects(
+      runOneNoteHelper({
+        helperPath: path.join(root, 'helper'),
+        operation: 'inspect-section',
+        stagingRoot: root,
+        inputPath: 'Section.one',
+        spawnProcess: fake.spawnProcess
+      }),
+      /invalid warning/i
+    );
+  });
+});
+
 test('surfaces bounded helper error responses', async () => {
   await withStagedSection(async root => {
     const fake = createFakeSpawn({ response: {
