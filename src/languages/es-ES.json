@@ -298,6 +298,8 @@
     "notes.oneNoteImportPrompt": "Revisa esta importación local de OneNote antes de añadir un nuevo bloc de notas.",
     "notes.oneNoteImported": "Bloc de notas de OneNote importado localmente.",
     "notes.oneNoteImportCancelled": "Importación de OneNote cancelada. No se añadió ningún bloc de notas.",
+    "notes.oneNoteImportCancelling": "Cancelando la importación de OneNote. Se limpiarán los archivos temporales…",
+    "notes.oneNoteCancelFailed": "No se pudo solicitar la cancelación de OneNote:",
     "notes.oneNoteImportFailed": "Error al importar OneNote:"
   }
 }
