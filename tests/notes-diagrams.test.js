@@ -365,3 +365,18 @@ test('renders class boxes, members and relationships as accessible SVG text and 
   assert.ok(found.some(node => node.tagName === 'path'));
   assert.ok(found.some(node => node.tagName === 'desc' && /Note.*Attachment.*owns/s.test(node.textContent)));
 });
+
+
+test('distinguishes association, dependency and plain-link class relationships', () => {
+  const model = parseDiagramSource([
+    'classDiagram',
+    'class Note',
+    'class FileStore',
+    'class CloudService',
+    'Note --> FileStore : stores',
+    'Note ..> CloudService : optional dependency',
+    'FileStore -- CloudService'
+  ].join('\n'));
+  assert.deepEqual(model.relationships.map(item => item.kind), ['association', 'dependency', 'link']);
+  assert.equal(model.relationships[1].label, 'optional dependency');
+});
