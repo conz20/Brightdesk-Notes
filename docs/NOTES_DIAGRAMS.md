@@ -34,6 +34,23 @@ CUSTOMER ||--o{ ORDER : places
 
 Supported cardinality markers are `||` (one), `o|` (zero or one), `|{` (one or more), and `o{` (zero or more). Relationships use the fixed `--` connector; entity declarations must appear before their attributes and relationships. This first version does not support Mermaid key/index annotations, weak entities, identifying relationships or custom layout directives.
 
+### State diagram
+
+Use `stateDiagram-v2` (or `stateDiagram`) followed by one transition per line. The initial and final markers use `[*]`. States can be inferred from transitions or declared with `state ID` and an optional quoted label.
+
+```text
+stateDiagram-v2
+state "Draft notes" as Draft
+state "In review" as Review
+[*] --> Draft
+Draft --> Review : Submit
+Review --> Draft : Request changes
+Review --> Published : Approve
+Published --> [*]
+```
+
+Transitions use `-->` and may have a plain-text label after a colon. This first version supports simple state boxes and transitions only; it does not support nested states, forks/joins, concurrent regions, notes, composite states or the complete Mermaid state syntax.
+
 ### Class diagram
 
 Use `classDiagram`, declare each class with `class Name`, and add optional member lines as `Name : member`. A relationship line connects two declared classes.
@@ -112,11 +129,11 @@ Labels may be unquoted when they do not contain a colon. Use quotes for labels t
 ## Limits in this first version
 
 - Source text is limited to 4,000 characters.
-- Flowcharts allow up to 20 nodes and 40 connections. Cycles are rejected. Sequence diagrams allow up to 8 participants and 24 messages, with participant names limited to 31 characters and message labels limited to 100 characters. Mind maps allow up to 20 nodes and five child levels below the root, with labels limited to 60 characters. Class diagrams allow up to 10 classes, 8 members per class and 20 relationships. ER diagrams allow up to 12 entities, 8 attributes per entity and 20 relationships.
+- Flowcharts allow up to 20 nodes and 40 connections. Cycles are rejected. Sequence diagrams allow up to 8 participants and 24 messages, with participant names limited to 31 characters and message labels limited to 100 characters. Mind maps allow up to 20 nodes and five child levels below the root, with labels limited to 60 characters. Class diagrams allow up to 10 classes, 8 members per class and 20 relationships. ER diagrams allow up to 12 entities, 8 attributes per entity and 20 relationships. State diagrams allow up to 15 states and 25 transitions; state IDs are limited to 12 characters and labels to 60 characters.
 - Bar, line and pie charts need 2–12 data points.
 - Chart labels are limited to 50 characters; titles are limited to 80 characters.
 - Numeric values must be non-negative, have no more than three decimal places, and must not exceed 1,000,000,000. Pie values must be greater than zero.
-- This is not full Mermaid syntax. Conditional edges, subgraphs, state diagrams, Gantt charts, and imported Mermaid blocks are not supported in this increment.
+- This is not full Mermaid syntax. Conditional edges, subgraphs, Gantt charts, and imported Mermaid blocks are not supported in this increment.
 
 ## Storage, safety and privacy
 
