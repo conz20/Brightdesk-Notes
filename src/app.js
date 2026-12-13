@@ -1413,7 +1413,14 @@ async function importNotesOneNote() {
     const importedNotebook = plan.workspace.notebooks[0];
     if (!importedNotebook) throw new Error('The OneNote parser did not return an importable notebook.');
     const warningPreview = plan.warnings.slice(0, 6)
-      .map(warning => '• ' + warning.message)
+      .map(warning => {
+        const location = warning.pageTitle
+          ? 'Page "' + warning.pageTitle + '": '
+          : warning.scope && warning.scope !== 'notebook'
+            ? warning.scope + ': '
+            : '';
+        return '• ' + location + warning.message;
+      })
       .join('\n');
     const omittedWarnings = plan.warnings.length > 6
       ? '\n…' + (plan.warnings.length - 6) + ' more warning(s).'
