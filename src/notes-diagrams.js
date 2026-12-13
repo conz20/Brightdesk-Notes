@@ -9,6 +9,9 @@
   const MAX_SEQUENCE_MESSAGES = 24;
   const MAX_MINDMAP_NODES = 20;
   const MAX_MINDMAP_DEPTH = 5;
+  const MAX_CLASS_DIAGRAM_CLASSES = 10;
+  const MAX_CLASS_MEMBERS = 8;
+  const MAX_CLASS_DIAGRAM_RELATIONSHIPS = 20;
   const MAX_CHART_POINTS = 12;
   const MAX_CHART_VALUE = 1_000_000_000;
   const MAX_DIAGRAM_LINE_LENGTH = 120;
@@ -161,6 +164,64 @@
     return { type: 'sequence', participants, messages };
   }
 
+  function parseClassDiagram(lines) {
+    const classes = new Map();
+    const relationships = [];
+
+    lines.slice(1).forEach((line, index) => {
+      const value = line.trim();
+      if (!value || value.startsWith('%%')) return;
+      if (value.length > MAX_DIAGRAM_LINE_LENGTH) {
+        throw new Error(`Class diagram line ${index + 2} is too long.`);
+      }
+
+      const declaration = value.match(/^class\\s+([A-Za-z][A-Za-z0-9_]{0,23})$/);
+      if (declaration) {
+        const id = declaration[1];
+        if (classes.has(id)) throw new Error(`Class "${id}" is declared more than once.`);
+        classes.set(id, { id, members: [] });
+        if (classes.size > MAX_CLASS_DIAGRAM_CLASSES) {
+          throw new Error(`Class diagrams are limited to ${MAX_CLASS_DIAGRAM_CLASSES} classes.`);
+        }
+        return;
+      }
+
+      const member = value.match(/^([A-Za-z][A-Za-z0-9_]{0,23})\\s*:\\s*(.{1,80})$/);
+      if (member) {
+        const id = member[1];
+        const klass = classes.get(id);
+        if (!klass) throw new Error(`Class "${id}" must be declared before its members.`);
+        const label = member[2].trim();
+        if (!label || label.length > 80) throw new Error('Class members must contain 1 to 80 characters.');
+        klass.members.push(label);
+        if (klass.members.length > MAX_CLASS_MEMBERS) {
+          throw new Error(`Class diagrams are limited to ${MAX_CLASS_MEMBERS} members per class.`);
+        }
+        return;
+      }
+
+      const relation = value.match(/^([A-Za-z][A-Za-z0-9_]{0,23})\\s*(-->|\\.\\.>|--)\\s*([A-Za-z][A-Za-z0-9_]{0,23})(?:\\s*:\\s*(.{1,60}))?$/);
+      if (relation) {
+        const from = relation[1], to = relation[3];
+        if (!classes.has(from) || !classes.has(to)) {
+          throw new Error('Class diagram relationships must connect declared classes.');
+        }
+        const kind = relation[2] === '..>' ? 'dependency' : relation[2] === '--' ? 'link' : 'association';
+        const label = (relation[4] || '').trim();
+        relationships.push({ from, to, kind, label });
+        if (relationships.length > MAX_CLASS_DIAGRAM_RELATIONSHIPS) {
+          throw new Error(`Class diagrams are limited to ${MAX_CLASS_DIAGRAM_RELATIONSHIPS} relationships.`);
+        }
+        return;
+      }
+
+      throw new Error('Invalid class diagram line. Use class Name, Name : member, or A --> B : relationship.');
+    });
+
+    if (classes.size < 2) throw new Error('A class diagram needs at least two declared classes.');
+    return { type: 'class', classes: [...classes.values()], relationships };
+  }
+
   function parseMindmap(lines) {
     let rootNode = null;
     let previousDepth = 0;
@@ -257,6 +318,7 @@
     if (header) return parseFlowchart(lines, header);
     if (lines[0].trim().toLowerCase() === 'sequencediagram') return parseSequenceDiagram(lines);
     if (lines[0].trim().toLowerCase() === 'mindmap') return parseMindmap(lines);
+    if (lines[0].trim().toLowerCase() === 'classdiagram') return parseClassDiagram(lines);
 
     const chartHeader = lines[0].trim().match(/^(bar|line|pie)(?:\s*:\s*(.{1,80}))?$/i);
     if (chartHeader) return parseChart(lines, chartHeader);
@@ -431,6 +493,100 @@
     ).join('; ');
     addSvgTitle(svg, 'Sequence diagram',
       `Participants: ${model.participants.join(', ')}. Messages: ${messageSummary}.`, documentRef);
+  }
+
+  function renderClassDiagram(documentRef, svg, model) {
+    const boxWidth = 220;
+    const rowStep = 250;
+    const positions = new Map();
+    const rows = Math.ceil(model.classes.length / 2);
+    const width = 700;
+    const height = Math.max(250, 95 + rows * rowStep);
+
+    model.classes.forEach((klass, index) => {
+      const column = index % 2;
+      const row = Math.floor(index / 2);
+      const x = column === 0 ? 170 : 530;
+      const y = 78 + row * rowStep;
+      const boxHeight = 56 + klass.members.length * 22;
+      positions.set(klass.id, { x, y, boxHeight, klass });
+    });
+
+    const defs = svgElement(documentRef, 'defs', {}, svg);
+    const marker = svgElement(documentRef, 'marker', {
+      id: `notes-class-arrow-${nextSvgId++}`,
+      markerWidth: 9, markerHeight: 7, refX: 8, refY: 3.5,
+      orient: 'auto', markerUnits: 'strokeWidth'
+    }, defs);
+    const markerId = marker.getAttribute('id');
+    svgElement(documentRef, 'path', { d: 'M0,0 L9,3.5 L0,7 z', fill: '#667085' }, marker);
+
+    model.relationships.forEach(relation => {
+      const from = positions.get(relation.from), to = positions.get(relation.to);
+      let start, end;
+      if (Math.abs(to.x - from.x) >= Math.abs(to.y - from.y)) {
+        const direction = to.x >= from.x ? 1 : -1;
+        start = { x: from.x + direction * (boxWidth / 2), y: from.y };
+        end = { x: to.x - direction * (boxWidth / 2), y: to.y };
+      } else {
+        const direction = to.y >= from.y ? 1 : -1;
+        start = { x: from.x, y: from.y + direction * (from.boxHeight / 2) };
+        end = { x: to.x, y: to.y - direction * (to.boxHeight / 2) };
+      }
+      const attributes = {
+        d: `M ${start.x} ${start.y} L ${end.x} ${end.y}`,
+        fill: 'none', stroke: '#667085', 'stroke-width': 2
+      };
+      if (relation.kind === 'dependency') attributes['stroke-dasharray'] = '6 4';
+      if (relation.kind !== 'link') attributes['marker-end'] = `url(#${markerId})`;
+      svgElement(documentRef, 'path', attributes, svg);
+      if (relation.label) {
+        svgElement(documentRef, 'text', {
+          x: (start.x + end.x) / 2,
+          y: (start.y + end.y) / 2 - 8,
+          'text-anchor': 'middle',
+          fill: '#536579', 'font-size': 10, 'font-family': 'system-ui, sans-serif'
+        }, svg, relation.label);
+      }
+    });
+
+    model.classes.forEach((klass, index) => {
+      const point = positions.get(klass.id);
+      const top = point.y - point.boxHeight / 2;
+      svgElement(documentRef, 'rect', {
+        x: point.x - boxWidth / 2, y: top, width: boxWidth, height: point.boxHeight,
+        rx: 8, fill: '#f7f9fc', stroke: PALETTE[index % PALETTE.length], 'stroke-width': 2
+      }, svg);
+      svgElement(documentRef, 'text', {
+        x: point.x, y: top + 22, 'text-anchor': 'middle',
+        fill: '#26364d', 'font-size': 13, 'font-weight': 700,
+        'font-family': 'system-ui, sans-serif'
+      }, svg, klass.id);
+      if (klass.members.length) {
+        svgElement(documentRef, 'line', {
+          x1: point.x - boxWidth / 2, y1: top + 34,
+          x2: point.x + boxWidth / 2, y2: top + 34,
+          stroke: '#dce4ec', 'stroke-width': 1
+        }, svg);
+      }
+      klass.members.forEach((member, memberIndex) => {
+        svgElement(documentRef, 'text', {
+          x: point.x - boxWidth / 2 + 12,
+          y: top + 54 + memberIndex * 22,
+          fill: '#405368', 'font-size': 11,
+          'font-family': 'ui-monospace, SFMono-Regular, Consolas, monospace'
+        }, svg, member.length > 28 ? member.slice(0, 27) + '…' : member);
+      });
+    });
+
+    const classSummary = model.classes.map(klass =>
+      `${klass.id}${klass.members.length ? ` with ${klass.members.join(', ')}` : ''}`
+    ).join('; ');
+    const relationSummary = model.relationships.map(relation =>
+      `${relation.from} ${relation.kind} ${relation.to}${relation.label ? `: ${relation.label}` : ''}`
+    ).join('; ');
+    addSvgTitle(svg, 'Class diagram',
+      `Classes: ${classSummary}. Relationships: ${relationSummary || 'none specified'}.`, documentRef);
   }
 
   function mindmapBranchPaths(node, parentPath = [], output = []) {
@@ -657,6 +813,7 @@
     if (model.type === 'flowchart') renderFlowchart(documentRef, svg, model);
     else if (model.type === 'sequence') renderSequenceDiagram(documentRef, svg, model);
     else if (model.type === 'mindmap') renderMindmap(documentRef, svg, model);
+    else if (model.type === 'class') renderClassDiagram(documentRef, svg, model);
     else if (model.type === 'pie') renderPieChart(documentRef, svg, model);
     else renderCartesianChart(documentRef, svg, model);
     return svg;
@@ -707,6 +864,9 @@
     MAX_SEQUENCE_MESSAGES,
     MAX_MINDMAP_NODES,
     MAX_MINDMAP_DEPTH,
+    MAX_CLASS_DIAGRAM_CLASSES,
+    MAX_CLASS_MEMBERS,
+    MAX_CLASS_DIAGRAM_RELATIONSHIPS,
     MAX_CHART_POINTS,
     parseDiagramSource,
     createDiagramSvg,
