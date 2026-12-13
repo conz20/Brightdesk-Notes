@@ -95,10 +95,12 @@ Before the parser is added:
 3. [x] Add bounded local staging for `.one` and `.onetoc2` inputs, with regression tests.
 4. [x] Document the version 1 request, result, attachment and warning schema in `docs/ONENOTE_HELPER_PROTOCOL_V1.md`.
 5. [x] Add the Node-side helper client: fixed platform path resolution, path-component symlink checks, no-shell launch, operation-matched JSON response checks, bounded title/warning metadata, output limits, timeout and cancellation. Add focused protocol tests.
-6. [ ] Add the Rust helper crate, exact parser dependency and Cargo lockfile; implement the matching version 1 protocol in Rust.
-7. [ ] Add cross-platform helper compilation and desktop resource packaging.
-8. [ ] Map the parser's typed page content into Brightdesk Notes pages and attachments.
-9. [ ] Add preview/confirm, warnings, staged import commit/rollback and cancellation.
-10. [ ] Validate real licensed OneNote fixtures, malformed inputs, resource limits and import fidelity on Windows, macOS and Linux.
+6. [x] Add the Rust helper crate and exact `onenote_parser = "=2.1.1"` dependency; implement the version 1 request parser, `.one`/`.onetoc2` parser path and first typed page/text/table conversion in source.
+7. [x] Add a three-platform Rust CI workflow that generates a shared Cargo lockfile and runs formatting, tests and release builds on Ubuntu, Windows and macOS.
+8. [x] Retain the upstream MPL-2.0 licence and a parser-specific third-party notice.
+9. [ ] Obtain and commit the generated Cargo.lock; run and review the actual three-platform CI results.
+10. [ ] Add native desktop resource packaging and wire the helper into the Electron main-process boundary.
+11. [ ] Complete image/embedded-file attachment extraction, ink/vector conversion, result-schema validation, preview/confirm and atomic import commit/rollback.
+12. [ ] Validate real licensed OneNote fixtures, malformed inputs, resource limits and import fidelity on Windows, macOS and Linux.
 
-**Current state:** this ADR selects the architecture; it does not claim that OneNote parsing or customer import is available yet. The staging module and Node-side process client are preparatory infrastructure. The staging (14) and helper-client (20) focused test files pass in local Linux Node.js 22.16.0 runs, but the project-required Node.js 24.22.2 suite and Windows/macOS runs remain outstanding. The parser dependency and Rust binary have not been added, no OneNote parser is running in Brightdesk, and no import UI is enabled.
+**Current state:** the staging module, Node-side process client, Rust helper manifest and initial parser/converter source are in the branch. The helper code targets local `.one` and `.onetoc2` files, returns notebook/section hierarchy, page titles/levels/timestamps, rich-text runs and simple tables, and reports images/files/ink it does not yet extract. The 14 staging and 21 helper-client tests passed in focused Linux Node.js 22.16.0 runs. The Rust crate has not yet been compiled: Cargo.lock is not committed, and no native CI run has been returned. No helper binary is bundled and no customer-facing OneNote import UI is enabled.
