@@ -139,6 +139,24 @@ test('rejects symbolic links even when they resolve inside the staging root', { 
   });
 });
 
+test('rejects a symbolic-link parent directory within the staging root', { skip: process.platform === 'win32' }, async () => {
+  await withStagedSection(async root => {
+    const realDirectory = path.join(root, 'Real');
+    const linkDirectory = path.join(root, 'Linked');
+    await fs.mkdir(realDirectory);
+    await fs.writeFile(path.join(realDirectory, 'Section.one'), 'section');
+    await fs.symlink(realDirectory, linkDirectory);
+    await assert.rejects(
+      validateOneNoteHelperRequest({
+        operation: 'inspect-section',
+        stagingRoot: root,
+        inputPath: 'Linked/Section.one'
+      }),
+      /symbolic links are not allowed/i
+    );
+  });
+});
+
 test('launches the helper without a shell and sends only a versioned relative-path request', async () => {
   await withStagedSection(async root => {
     const fake = createFakeSpawn({ response: request => ({ ...validResponse(), requestEcho: request }) });
