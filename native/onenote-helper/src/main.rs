@@ -889,7 +889,7 @@ fn collect_outline_items(
                                 context.block_added()?;
                                 blocks.push(json!({
                                     "kind": "image",
-                                    "attachmentId": attachment["id"],
+                                    "attachmentId": attachment.get("id").cloned().unwrap_or(Value::Null),
                                     "altText": image.alt_text().or_else(|| image.text()).unwrap_or("")
                                 }));
                             } else {
@@ -911,7 +911,7 @@ fn collect_outline_items(
                                 context.block_added()?;
                                 blocks.push(json!({
                                     "kind": "embeddedFile",
-                                    "attachmentId": attachment["id"],
+                                    "attachmentId": attachment.get("id").cloned().unwrap_or(Value::Null),
                                     "displayName": safe_display_name(file.filename(), "file")
                                 }));
                             } else {
