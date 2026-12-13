@@ -1379,11 +1379,11 @@ async function cancelNotesOneNoteImport() {
   if (!activeNotesOneNoteImport) return;
   const cancelButton = $('notes-cancel-onenote');
   cancelButton.disabled = true;
-  setStatus('Cancelling OneNote import. Temporary files will be cleaned up…');
+  setStatus(t('notes.oneNoteImportCancelling'));
   try {
     await window.brightdesk.cancelOneNoteImport?.();
   } catch (error) {
-    setStatus('OneNote cancellation could not be requested: ' + (error.message || 'Unknown error.'));
+    setStatus(t('notes.oneNoteCancelFailed') + ' ' + (error.message || 'Unknown error.'));
   }
 }
 
