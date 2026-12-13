@@ -258,6 +258,15 @@
     "notes.diagramSourcePrompt": "Enter one diagram or chart. Examples: flowchart TD with A[Start] --> B[Done]; sequenceDiagram with Alice->>API: Request; mindmap with indented branches; classDiagram with class declarations; erDiagram with entity declarations and cardinalities; or bar:, line: or pie: followed by Label: number rows.",
     "notes.diagramAdded": "Diagram added to this page.",
     "notes.editDiagramSource": "Edit source",
-    "notes.diagramUpdated": "Diagram updated."
+    "notes.diagramUpdated": "Diagram updated.",
+    "notes.lassoCanvasLabel": "Lasso selection drawing area",
+    "notes.lassoHint": "Draw a loop around the ink strokes you want to select. Select again to move the selected strokes.",
+    "notes.inkMoveHint": "Drag anywhere on the drawing area to move the selected strokes together.",
+    "notes.lassoSelect": "Lasso select",
+    "notes.clearSelection": "Clear selection",
+    "notes.inkSelected": "Selected {count} ink strokes. Drag on the drawing area to move them.",
+    "notes.noInkSelection": "No ink strokes were selected.",
+    "notes.lassoLimit": "The lasso reached its point limit.",
+    "notes.inkMoved": "Moved {count} ink strokes."
   }
 }
