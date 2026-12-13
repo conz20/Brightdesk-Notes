@@ -15,6 +15,8 @@
   const MAX_ER_DIAGRAM_ENTITIES = 12;
   const MAX_ER_ENTITY_ATTRIBUTES = 8;
   const MAX_ER_DIAGRAM_RELATIONSHIPS = 20;
+  const MAX_STATE_DIAGRAM_STATES = 15;
+  const MAX_STATE_DIAGRAM_TRANSITIONS = 25;
   const MAX_CHART_POINTS = 12;
   const MAX_CHART_VALUE = 1_000_000_000;
   const MAX_DIAGRAM_LINE_LENGTH = 120;
@@ -165,6 +167,82 @@
 
     if (!messages.length) throw new Error('A sequence diagram needs at least one message.');
     return { type: 'sequence', participants, messages };
+  }
+
+  function parseStateDiagram(lines) {
+    const states = new Map();
+    const transitions = [];
+    const transitionKeys = new Set();
+
+    function registerState(id, label = id, declared = false) {
+      const existing = states.get(id);
+      if (existing) {
+        if (declared && existing.declared) {
+          throw new Error('State "' + id + '" is declared more than once.');
+        }
+        if (declared) {
+          existing.label = label;
+          existing.declared = true;
+        }
+        return id;
+      }
+      states.set(id, { id, label, kind: 'normal', declared });
+      const count = [...states.values()].filter(state => state.kind === 'normal').length;
+      if (count > MAX_STATE_DIAGRAM_STATES) {
+        throw new Error('State diagrams are limited to ' + MAX_STATE_DIAGRAM_STATES + ' states.');
+      }
+      return id;
+    }
+
+    function registerPseudo(kind) {
+      const id = kind === 'initial' ? '__start' : '__final';
+      if (!states.has(id)) {
+        states.set(id, { id, label: '[*]', kind, declared: true });
+      }
+      return id;
+    }
+
+    lines.slice(1).forEach((line, index) => {
+      const value = line.trim();
+      if (!value || value.startsWith('%%')) return;
+      if (value.length > MAX_DIAGRAM_LINE_LENGTH) {
+        throw new Error('State diagram line ' + (index + 2) + ' is too long.');
+      }
+
+      const named = value.match(/^state\\s+"([^"\\r\\n]{1,60})"\\s+as\\s+([A-Za-z][A-Za-z0-9_]{0,11})$/);
+      if (named) {
+        registerState(named[2], named[1].trim(), true);
+        return;
+      }
+
+      const simple = value.match(/^state\\s+([A-Za-z][A-Za-z0-9_]{0,11})$/);
+      if (simple) {
+        registerState(simple[1], simple[1], true);
+        return;
+      }
+
+      const relation = value.match(/^(\\[\\*\\]|[A-Za-z][A-Za-z0-9_]{0,11})\\s*-->\\s*(\\[\\*\\]|[A-Za-z][A-Za-z0-9_]{0,11})(?:\\s*:\\s*(.{1,80}))?$/);
+      if (!relation) {
+        throw new Error('Invalid state transition. Use A --> B : label or [*] --> A.');
+      }
+      const from = relation[1] === '[*]' ? registerPseudo('initial') : registerState(relation[1]);
+      const to = relation[2] === '[*]' ? registerPseudo('final') : registerState(relation[2]);
+      if (from === to) throw new Error('A state transition must connect two different states.');
+      const label = (relation[3] || '').trim();
+      const key = [from, to, label].join('\\u0000');
+      if (transitionKeys.has(key)) throw new Error('State transition is duplicated.');
+      transitionKeys.add(key);
+      transitions.push({ from, to, label });
+      if (transitions.length > MAX_STATE_DIAGRAM_TRANSITIONS) {
+        throw new Error('State diagrams are limited to ' + MAX_STATE_DIAGRAM_TRANSITIONS + ' transitions.');
+      }
+    });
+
+    const normalStates = [...states.values()].filter(state => state.kind === 'normal');
+    if (!normalStates.length || !transitions.length) {
+      throw new Error('A state diagram needs at least one state and one transition.');
+    }
+    return { type: 'state', states: [...states.values()], transitions };
   }
 
   function parseErDiagram(lines) {
@@ -394,6 +472,7 @@
     if (lines[0].trim().toLowerCase() === 'mindmap') return parseMindmap(lines);
     if (lines[0].trim().toLowerCase() === 'classdiagram') return parseClassDiagram(lines);
     if (lines[0].trim().toLowerCase() === 'erdiagram') return parseErDiagram(lines);
+    if (/^statediagram(?:-v2)?$/i.test(lines[0].trim())) return parseStateDiagram(lines);
 
     const chartHeader = lines[0].trim().match(/^(bar|line|pie)(?:\s*:\s*(.{1,80}))?$/i);
     if (chartHeader) return parseChart(lines, chartHeader);
@@ -568,6 +647,137 @@
     ).join('; ');
     addSvgTitle(svg, 'Sequence diagram',
       `Participants: ${model.participants.join(', ')}. Messages: ${messageSummary}.`, documentRef);
+  }
+
+  function renderStateDiagram(documentRef, svg, model) {
+    const normalStates = model.states.filter(state => state.kind === 'normal');
+    const columns = 3;
+    const rows = Math.ceil(normalStates.length / columns);
+    const width = 960;
+    const height = Math.max(300, 190 + Math.max(1, rows) * 165);
+    const boxWidth = 176;
+    const boxHeight = 62;
+    const positions = new Map();
+
+    normalStates.forEach((state, index) => {
+      const column = index % columns;
+      const row = Math.floor(index / columns);
+      positions.set(state.id, { x: 200 + column * 250, y: 125 + row * 165, state });
+    });
+    const firstY = positions.get(normalStates[0].id).y;
+    const finalY = positions.get(normalStates[normalStates.length - 1].id).y;
+    model.states.filter(state => state.kind === 'initial').forEach(state => {
+      positions.set(state.id, { x: 58, y: firstY, state });
+    });
+    model.states.filter(state => state.kind === 'final').forEach(state => {
+      positions.set(state.id, { x: width - 58, y: finalY, state });
+    });
+
+    svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+    svg.setAttribute('width', String(width));
+    svg.setAttribute('height', String(height));
+    const defs = svgElement(documentRef, 'defs', {}, svg);
+    const marker = svgElement(documentRef, 'marker', {
+      id: 'notes-state-arrow-' + nextSvgId++,
+      markerWidth: 9, markerHeight: 7, refX: 8, refY: 3.5,
+      orient: 'auto', markerUnits: 'strokeWidth'
+    }, defs);
+    const markerId = marker.getAttribute('id');
+    svgElement(documentRef, 'path', { d: 'M0,0 L9,3.5 L0,7 z', fill: '#667085' }, marker);
+
+    model.transitions.forEach((transition, index) => {
+      const from = positions.get(transition.from);
+      const to = positions.get(transition.to);
+      if (!from || !to) return;
+      let path;
+      let labelX;
+      let labelY;
+      if (transition.from === transition.to) {
+        path = 'M ' + (from.x + 48) + ' ' + (from.y - 22) +
+          ' C ' + (from.x + 142) + ' ' + (from.y - 112) + ', ' +
+          (from.x + 142) + ' ' + (from.y + 112) + ', ' +
+          (from.x + 48) + ' ' + (from.y + 22);
+        labelX = from.x + 96;
+        labelY = from.y - 54;
+      } else {
+        const dx = to.x - from.x;
+        const dy = to.y - from.y;
+        let startPoint, endPoint;
+        if (from.state.kind === 'initial') {
+          startPoint = { x: from.x + 9, y: from.y };
+        } else if (Math.abs(dx) >= Math.abs(dy)) {
+          startPoint = { x: from.x + Math.sign(dx) * (boxWidth / 2), y: from.y };
+        } else {
+          startPoint = { x: from.x, y: from.y + Math.sign(dy) * (boxHeight / 2) };
+        }
+        if (to.state.kind === 'final') {
+          endPoint = { x: to.x - 10, y: to.y };
+        } else if (Math.abs(dx) >= Math.abs(dy)) {
+          endPoint = { x: to.x - Math.sign(dx) * (boxWidth / 2), y: to.y };
+        } else {
+          endPoint = { x: to.x, y: to.y - Math.sign(dy) * (boxHeight / 2) };
+        }
+        path = 'M ' + startPoint.x + ' ' + startPoint.y + ' L ' + endPoint.x + ' ' + endPoint.y;
+        labelX = (startPoint.x + endPoint.x) / 2;
+        labelY = (startPoint.y + endPoint.y) / 2 - 8;
+      }
+      svgElement(documentRef, 'path', {
+        d: path, fill: 'none', stroke: '#667085', 'stroke-width': 2,
+        'marker-end': 'url(#' + markerId + ')'
+      }, svg);
+      if (transition.label) {
+        svgElement(documentRef, 'text', {
+          x: labelX, y: labelY, 'text-anchor': 'middle',
+          fill: '#405368', 'font-size': 11, 'font-family': 'system-ui, sans-serif'
+        }, svg, transition.label);
+      }
+    });
+
+    model.states.forEach((state, index) => {
+      const point = positions.get(state.id);
+      if (!point) return;
+      if (state.kind === 'initial') {
+        svgElement(documentRef, 'circle', {
+          cx: point.x, cy: point.y, r: 8, fill: '#26364d'
+        }, svg);
+        return;
+      }
+      if (state.kind === 'final') {
+        svgElement(documentRef, 'circle', {
+          cx: point.x, cy: point.y, r: 11, fill: 'none', stroke: '#26364d', 'stroke-width': 2
+        }, svg);
+        svgElement(documentRef, 'circle', {
+          cx: point.x, cy: point.y, r: 6, fill: '#26364d'
+        }, svg);
+        return;
+      }
+      svgElement(documentRef, 'rect', {
+        x: point.x - boxWidth / 2, y: point.y - boxHeight / 2,
+        width: boxWidth, height: boxHeight, rx: 18,
+        fill: '#f4f8fb', stroke: PALETTE[index % PALETTE.length], 'stroke-width': 2
+      }, svg);
+      const lines = wrapLabel(state.label, 22);
+      const text = svgElement(documentRef, 'text', {
+        x: point.x, y: point.y - ((lines.length - 1) * 7),
+        'text-anchor': 'middle', fill: '#26364d',
+        'font-size': 12, 'font-weight': 600, 'font-family': 'system-ui, sans-serif'
+      }, svg);
+      lines.slice(0, 3).forEach((line, lineIndex) => {
+        svgElement(documentRef, 'tspan', {
+          x: point.x, dy: lineIndex === 0 ? 0 : 15
+        }, text, line);
+      });
+    });
+
+    const stateSummary = normalStates.map(state => state.label).join(', ');
+    const transitionSummary = model.transitions.map(transition =>
+      (transition.from === '__start' ? 'initial' : positions.get(transition.from)?.state.label || transition.from) +
+      ' to ' +
+      (transition.to === '__final' ? 'final' : positions.get(transition.to)?.state.label || transition.to) +
+      (transition.label ? ': ' + transition.label : '')
+    ).join('; ');
+    addSvgTitle(svg, 'State transition diagram',
+      'States: ' + stateSummary + '. Transitions: ' + transitionSummary + '.', documentRef);
   }
 
   function renderErDiagram(documentRef, svg, model) {
@@ -1003,6 +1213,7 @@
     else if (model.type === 'mindmap') renderMindmap(documentRef, svg, model);
     else if (model.type === 'class') renderClassDiagram(documentRef, svg, model);
     else if (model.type === 'er') renderErDiagram(documentRef, svg, model);
+    else if (model.type === 'state') renderStateDiagram(documentRef, svg, model);
     else if (model.type === 'pie') renderPieChart(documentRef, svg, model);
     else renderCartesianChart(documentRef, svg, model);
     return svg;
@@ -1059,6 +1270,8 @@
     MAX_ER_DIAGRAM_ENTITIES,
     MAX_ER_ENTITY_ATTRIBUTES,
     MAX_ER_DIAGRAM_RELATIONSHIPS,
+    MAX_STATE_DIAGRAM_STATES,
+    MAX_STATE_DIAGRAM_TRANSITIONS,
     MAX_CHART_POINTS,
     parseDiagramSource,
     createDiagramSvg,
