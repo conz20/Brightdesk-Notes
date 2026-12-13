@@ -197,6 +197,7 @@ test('renders sequence participants and message arrows as safe SVG elements', ()
   const visit = node => { found.push(node); node.children.forEach(visit); };
   visit(svg);
   assert.equal(svg.getAttribute('role'), 'img');
+  assert.equal(svg.getAttribute('class'), 'notes-diagram-svg notes-diagram-sequence');
   assert.ok(found.some(node => node.tagName === 'text' && node.textContent === '<script>read</script>'));
   assert.ok(found.some(node => node.tagName === 'line' && node.attributes['stroke-dasharray'] === '5 5'));
   assert.equal(found.some(node => node.tagName === 'script'), false);
