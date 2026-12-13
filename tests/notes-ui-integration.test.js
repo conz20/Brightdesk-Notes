@@ -1306,3 +1306,21 @@ test('Notes imports OneNote sections and notebooks through a preview-first nativ
     assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack must remain valid');
   }
 });
+
+
+test('Notes saves extracted OneNote images and files into page attachments with rollback cleanup', () => {
+  const app = read('src/app.js');
+  const importStart = app.indexOf('async function importNotesOneNote()');
+  const importEnd = app.indexOf('function importNotesMarkdownFile(', importStart);
+  const importer = app.slice(importStart, importEnd);
+  assert.match(importer, /plan\.attachments/);
+  assert.match(importer, /window\.brightdesk\.importNoteAttachment\(/);
+  assert.match(importer, /plan\.attachmentAssignments/);
+  assert.match(importer, /BrightdeskNotesService\.getPage/);
+  assert.match(importer, /page\.attachments\.push\(/);
+  assert.match(importer, /importedAttachmentMetadata/);
+  assert.match(importer, /window\.brightdesk\.removeNoteAttachment\(/);
+  assert.match(importer, /safeHtml\(page\.content\)/);
+  assert.match(importer, /validateNotesDocument\(stagedWorkspace\)/);
+  assert.match(importer, /catch \(error\)[\s\S]*removeNoteAttachment/);
+});
