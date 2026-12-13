@@ -103,7 +103,6 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     await fs.copyFile(source, target, fs.constants.COPYFILE_EXCL);
     await fs.chmod(target, 0o600);
     const buffer = await fs.readFile(target);
-    const extension = safeExtension(fileName);
     return {
       id,
       fileName,
@@ -210,6 +209,10 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     else if (ArrayBuffer.isView(inputBytes)) buffer = Buffer.from(inputBytes.buffer, inputBytes.byteOffset, inputBytes.byteLength);
     else throw new Error('The imported attachment data is invalid.');
     if (buffer.length > maxAttachmentBytes) throw new Error('The attachment exceeds the 10 MB attachment limit.');
+    const extension = safeExtension(fileName);
+    if (IMAGE_PREVIEW_MIME_TYPES[extension] && !hasValidImageSignature(buffer, extension)) {
+      throw new Error('The imported image does not match its supported image signature.');
+    }
     const id = crypto.randomUUID();
     const target = attachmentPath({ id, fileName });
     await ensureRoot();
