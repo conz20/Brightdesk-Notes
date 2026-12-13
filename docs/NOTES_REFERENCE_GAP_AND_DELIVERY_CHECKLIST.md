@@ -499,9 +499,14 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [x] Add the Node-side helper client with fixed platform path resolution, strict relative input validation (including parent-directory symlinks), no-shell launch, minimal environment, operation-matched result validation, bounded title/warning metadata, stdout/stderr caps, timeout and cancellation.
 - [x] Document the target request/result, typed page blocks, attachment manifest, warning records and resource controls in `docs/ONENOTE_HELPER_PROTOCOL_V1.md`.
 - [x] Test mismatched result types, malformed warning metadata, traversal/symlink paths, non-zero process exits, timeouts, cancellation and packaged/development binary path selection.
-- [ ] Add the pinned parser crate and matching Rust protocol implementation, Cargo lockfile and reproducible Rust toolchain build on Windows, macOS and Linux.
+- [x] Add the Rust helper crate and pin `onenote_parser = "=2.1.1"` in its Cargo manifest.
+- [x] Implement the initial Rust request parser, local `.one` / `.onetoc2` parser path, section-group tree, page metadata, rich-text run metadata and simple table conversion in source.
+- [x] Retain the upstream MPL-2.0 licence text and create a dedicated third-party notice for the parser dependency.
+- [x] Add a three-platform Rust CI workflow that generates one shared lockfile, checks formatting, runs helper tests and builds a release binary on Ubuntu, Windows and macOS.
+- [ ] Commit the generated Cargo.lock and confirm the actual workflow and three platform build results.
 - [ ] Add native desktop resource packaging for the compiled Rust helper.
-- [ ] Implement typed `.one` and `.onetoc2` conversion, attachment streaming, preview/confirm, warning reports, cancellation and atomic commit/rollback.
+- [ ] Complete image/embedded-file attachment streaming, ink/vector conversion and strict main-process validation of the full typed result.
+- [ ] Add the Notes import preview/confirm UI, warning report, cancellation and atomic notebook commit/rollback.
 - [ ] Verify real OneNote fixtures, malformed input, symlink/path traversal attempts, resource limits, and desktop acceptance on all three operating systems.
 
-**Verification boundary:** all 14 OneNote staging tests and all 21 Node-side helper-client tests passed on Linux using Node.js 22.16.0 in focused `node --test` runs. These are not the repository-required Node.js 24.22.2 full `npm test` run and do not verify Windows/macOS filesystem, process or packaging behaviour. No Rust parser is yet linked or invoked; the customer import flow is not available.
+**Verification boundary:** all 14 OneNote staging tests and all 21 Node-side helper-client tests passed on Linux using Node.js 22.16.0 in focused `node --test` runs. These are not the repository-required Node.js 24.22.2 full `npm test` run. Rust code and a three-platform workflow have been added, but no Cargo.lock has been committed and no Rust CI result has yet been returned; parser behavior, Windows/macOS filesystem handling and native packaging are therefore unverified. There is still no bundled helper binary or customer-facing import UI.
