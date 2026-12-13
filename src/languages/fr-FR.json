@@ -262,6 +262,12 @@
     "notes.noInkSelection": "Aucun trait n’a été sélectionné.",
     "notes.lassoLimit": "Le lasso a atteint sa limite de points.",
     "notes.inkMoved": "{count} traits déplacés.",
-    "notes.inkMoveCancelled": "L’action de dessin a été annulée. Vos traits enregistrés n’ont pas été modifiés."
+    "notes.inkMoveCancelled": "L’action de dessin a été annulée. Vos traits enregistrés n’ont pas été modifiés.",
+    "notes.inkScaleUp": "Agrandir",
+    "notes.inkScaleDown": "Réduire",
+    "notes.inkRotateLeft": "Pivoter à gauche de 15°",
+    "notes.inkRotateRight": "Pivoter à droite de 15°",
+    "notes.inkTransformed": "{count} traits transformés.",
+    "notes.inkTransformNoChange": "La sélection ne peut pas être davantage modifiée dans les limites de la page."
   }
 }
