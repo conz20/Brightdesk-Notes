@@ -399,8 +399,9 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 
 - [x] Add a dependency-free Notes diagram module, loaded locally before the Notes editor.
 - [x] Add a simple acyclic flowchart syntax with left-to-right and top-to-bottom layouts, text labels and directed connections.
+- [x] Add sequence diagrams with inferred participants, solid/dashed lines and arrow/no-arrow message directions.
 - [x] Add bar, line and pie chart syntax with bounded labels and non-negative numeric values.
-- [x] Enforce source length, line length, node, edge, point, label, title and numeric bounds; reject malformed input, duplicate chart labels, conflicting node labels and cyclic flowcharts.
+- [x] Enforce source length, line length, node, edge, participant, message, point, label, title and numeric bounds; reject malformed input, duplicate chart labels, conflicting node labels and cyclic flowcharts.
 - [x] Render previews with locally generated SVG DOM elements and text nodes; do not parse user labels as HTML, use SVG `innerHTML`, load external resources or execute scripts.
 - [x] Store only the validated text source in the page. Rebuild the SVG preview on page render and remove the runtime preview before saving.
 - [x] Extend the Notes HTML sanitiser to preserve only the recognised diagram source element when its parsed source type matches its stored type.
