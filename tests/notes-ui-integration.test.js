@@ -1232,6 +1232,24 @@ test('Notes restores validated Brightdesk diagram fences when importing Markdown
 });
 
 
+test('Notes exposes cancellation for an active OneNote inspection and cleans temporary staging', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const main = read('src/main.js');
+  const preload = read('src/preload.js');
+  const staging = read('src/notes-onenote-staging.js');
+  const helper = read('src/notes-onenote-helper.js');
+  assert.match(html, /id="notes-cancel-onenote"/);
+  assert.match(app, /function cancelNotesOneNoteImport\(/);
+  assert.match(app, /window\.brightdesk\.cancelOneNoteImport\?\.\(\)/);
+  assert.match(main, /ipcMain\.handle\('notes:onenote:cancel'/);
+  assert.match(main, /controller\.abort\(\)/);
+  assert.match(main, /signal: controller\.signal/);
+  assert.match(preload, /cancelOneNoteImport: \(\) => ipcRenderer\.invoke\('notes:onenote:cancel'\)/);
+  assert.match(staging, /throwIfAborted\(options\.signal\)/);
+  assert.match(helper, /error\.name = 'AbortError'/);
+});
+
 test('Notes imports OneNote sections and notebooks through a preview-first native helper bridge', () => {
   const html = read('src/index.html');
   const app = read('src/app.js');
