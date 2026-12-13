@@ -255,12 +255,13 @@
     "notes.diagramUpdated": "Diagrama actualizado.",
     "notes.lassoCanvasLabel": "Área de selección con lazo",
     "notes.lassoHint": "Dibuja un lazo alrededor de los trazos que quieras seleccionar. Vuelve a seleccionar para mover los trazos.",
-    "notes.inkMoveHint": "Arrastra en el área de dibujo para mover juntos los trazos seleccionados.",
+    "notes.inkMoveHint": "Arrastra para mover los trazos seleccionados o usa las flechas. Mantén Mayús para un desplazamiento mayor; pulsa Esc para borrar la selección.",
     "notes.lassoSelect": "Seleccionar con lazo",
     "notes.clearSelection": "Borrar selección",
     "notes.inkSelected": "Se han seleccionado {count} trazos. Arrastra en el área de dibujo para moverlos.",
     "notes.noInkSelection": "No se ha seleccionado ningún trazo.",
     "notes.lassoLimit": "El lazo ha alcanzado el límite de puntos.",
-    "notes.inkMoved": "Se han movido {count} trazos."
+    "notes.inkMoved": "Se han movido {count} trazos.",
+    "notes.inkMoveCancelled": "Se ha cancelado la acción de dibujo. Los trazos guardados no se han modificado."
   }
 }
