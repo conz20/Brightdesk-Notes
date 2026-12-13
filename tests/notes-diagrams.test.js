@@ -8,6 +8,8 @@ const {
   MAX_FLOWCHART_EDGES,
   MAX_SEQUENCE_PARTICIPANTS,
   MAX_SEQUENCE_MESSAGES,
+  MAX_MINDMAP_NODES,
+  MAX_MINDMAP_DEPTH,
   MAX_CHART_POINTS,
   parseDiagramSource
 } = require('../src/notes-diagrams');
@@ -249,4 +251,53 @@ test('wraps long labels without silently dropping whole leading words', () => {
   const renderedLabel = found.find(node => node.tagName === 'text')?.textContent || '';
   assert.ok(renderedLabel.startsWith('VeryLongUnbrokenLabel'));
   assert.ok(renderedLabel.includes('…'));
+});
+
+
+test('parses an indented mind map into a bounded parent/child tree', () => {
+  const model = parseDiagramSource([
+    'mindmap',
+    'Brightdesk Notes',
+    '  Capture',
+    '    Quick ideas',
+    '  Organise',
+    '    Notebooks',
+    '    Sections',
+    '  Review'
+  ].join('\n'));
+  assert.equal(model.type, 'mindmap');
+  assert.equal(model.root.label, 'Brightdesk Notes');
+  assert.deepEqual(model.root.children.map(child => child.label), ['Capture', 'Organise', 'Review']);
+  assert.deepEqual(model.root.children[1].children.map(child => child.label), ['Notebooks', 'Sections']);
+  assert.equal(model.nodeCount, 7);
+  assert.equal(model.maxDepth, 2);
+});
+
+test('rejects mind maps with missing roots, indentation jumps, tabs, or excessive limits', () => {
+  assert.throws(() => parseDiagramSource('mindmap\n  Child'), /root node/i);
+  assert.throws(() => parseDiagramSource('mindmap\nRoot\n    Grandchild'), /indentation/i);
+  assert.throws(() => parseDiagramSource('mindmap\nRoot\n\tChild'), /tabs/i);
+  const nodes = ['Root', ...Array.from({ length: MAX_MINDMAP_NODES }, (_, index) => `  Child ${index}`)];
+  assert.throws(() => parseDiagramSource(['mindmap', ...nodes].join('\n')), /node limit/i);
+  assert.ok(MAX_MINDMAP_DEPTH <= 5);
+});
+
+test('renders mind map nodes as SVG and describes the complete hierarchy', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const svg = createDiagramSvg(documentRef, 'mindmap\nNotes\n  Plan\n    Notebook');
+  const all = [];
+  const visit = node => { all.push(node); node.children.forEach(visit); };
+  visit(svg);
+  assert.equal(svg.getAttribute('class'), 'notes-diagram-svg notes-diagram-mindmap');
+  assert.ok(all.some(node => node.tagName === 'text' && node.textContent === 'Plan'));
+  assert.ok(all.some(node => node.tagName === 'desc' && /Notes.*Plan.*Notebook/s.test(node.textContent)));
 });
