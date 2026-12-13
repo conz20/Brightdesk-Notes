@@ -200,7 +200,7 @@
         return;
       }
 
-      const relation = value.match(/^([A-Za-z][A-Za-z0-9_]{0,23})\s*(-->|\\.\\.>|--)\s*([A-Za-z][A-Za-z0-9_]{0,23})(?:\s*:\s*(.{1,60}))?$/);
+      const relation = value.match(/^([A-Za-z][A-Za-z0-9_]{0,23})\s*(-->|\.\.>|--)\s*([A-Za-z][A-Za-z0-9_]{0,23})(?:\s*:\s*(.{1,60}))?$/);
       if (relation) {
         const from = relation[1], to = relation[3];
         if (!classes.has(from) || !classes.has(to)) {
