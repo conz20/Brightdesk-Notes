@@ -671,6 +671,17 @@ fn rich_text_block(
 
     let utf16_length = text.encode_utf16().count();
     let hyperlinks = rich_text.hyperlinks();
+    let math_object_count = rich_text.math_inline_objects().len();
+    if math_object_count > 0 {
+        parser_warning(
+            context,
+            "page",
+            Some(page_id),
+            Some(page_title),
+            "inline_math_not_reconstructed",
+            "OneNote inline math tokens were detected, but the parser did not expose a complete formula string and reliable text positions. Paragraph text was retained; reconstruct the equation manually in Brightdesk Notes if needed.",
+        );
+    }
     let format_run = |start: usize, end: usize, style: Option<&onenote_parser::contents::ParagraphStyling>| {
         let link = hyperlinks
             .iter()
