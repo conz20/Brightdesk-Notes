@@ -22,6 +22,8 @@ const MAX_PAGES: usize = 50_000;
 const MAX_BLOCKS: usize = 250_000;
 const MAX_WARNINGS: usize = 10_000;
 const MAX_TEXT_CHARS: usize = 1_000_000;
+const MAX_TOTAL_TEXT_CHARS: usize = 4_000_000;
+const MAX_TABLE_CELLS: usize = 100_000;
 const MAX_GROUP_DEPTH: usize = 32;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -63,6 +65,8 @@ impl HelperError {
 struct Counters {
     pages: usize,
     blocks: usize,
+    text_chars: usize,
+    table_cells: usize,
 }
 
 struct OutputContext {
@@ -129,6 +133,24 @@ impl OutputContext {
             ));
         }
         Ok(())
+    }
+
+    fn bounded_text(&mut self, value: &str, page_id: &str, page_title: &str) -> String {
+        let remaining = MAX_TOTAL_TEXT_CHARS.saturating_sub(self.counters.text_chars);
+        let limit = MAX_TEXT_CHARS.min(remaining);
+        let text = truncate_chars(value, limit);
+        let actual = text.chars().count();
+        self.counters.text_chars += actual;
+        if actual < value.chars().count() {
+            self.warning(
+                "page",
+                Some(page_id),
+                Some(page_title),
+                "text_truncated",
+                "OneNote text exceeded the helper's per-item or total text limit and was truncated.",
+            );
+        }
+        text
     }
 }
 
@@ -323,17 +345,7 @@ fn rich_text_block(
     context: &mut OutputContext,
 ) -> Result<Value, HelperError> {
     context.block_added()?;
-    let text = truncate_chars(rich_text.text(), MAX_TEXT_CHARS);
-    if text.len() < rich_text.text().len() {
-        parser_warning(
-            context,
-            "page",
-            Some(page_id),
-            Some(page_title),
-            "text_truncated",
-            "A text paragraph exceeded the helper's text-size limit and was truncated.",
-        );
-    }
+    let text = context.bounded_text(rich_text.text(), page_id, page_title);
 
     let utf16_length = text.encode_utf16().count();
     let hyperlinks = rich_text.hyperlinks();
@@ -416,14 +428,18 @@ fn table_block(
     context: &mut OutputContext,
 ) -> Result<Value, HelperError> {
     context.block_added()?;
-    if table.rows() > 5_000 || table.cols() > 1_000 {
+    let declared_cells = (table.rows() as usize).saturating_mul(table.cols() as usize);
+    if table.rows() > 5_000
+        || table.cols() > 1_000
+        || declared_cells > MAX_TABLE_CELLS.saturating_sub(context.counters.table_cells)
+    {
         parser_warning(
             context,
             "page",
             Some(page_id),
             Some(page_title),
             "table_too_large",
-            "A table exceeded the safe row or column limit and was omitted.",
+            "A table exceeded the safe row, column or total-cell limit and was omitted.",
         );
         return Ok(json!({
             "kind": "unknown",
@@ -435,6 +451,7 @@ fn table_block(
     for row in table.contents().iter().take(5_000) {
         let mut cells = Vec::new();
         for cell in row.contents().iter().take(1_000) {
+            context.counters.table_cells += 1;
             let mut text = String::new();
             for element in cell.contents() {
                 element_text(element, &mut text);
@@ -449,7 +466,7 @@ fn table_block(
                     );
                 }
             }
-            cells.push(truncate_chars(&text, MAX_TEXT_CHARS));
+            cells.push(context.bounded_text(&text, page_id, page_title));
         }
         rows.push(Value::Array(cells.into_iter().map(Value::String).collect()));
     }
@@ -548,9 +565,7 @@ fn collect_outline_items(
                         }
                         Content::EmbeddedFile(file) => {
                             let description = file
-                                .filename()
-                                .map(|name| format!("An embedded file was not extracted: {name}"))
-                                .unwrap_or_else(|| "An embedded file was not extracted.".to_owned());
+                                format!("An embedded file was not extracted: {}", truncate_chars(file.filename(), 300));
                             blocks.push(unknown_content_block(
                                 &description,
                                 "embedded_file_not_extracted",
@@ -640,9 +655,7 @@ fn page_value(
             }
             PageContent::EmbeddedFile(file) => {
                 let description = file
-                    .filename()
-                    .map(|name| format!("An embedded file was not extracted: {name}"))
-                    .unwrap_or_else(|| "An embedded file was not extracted.".to_owned());
+                    format!("An embedded file was not extracted: {}", truncate_chars(file.filename(), 300));
                 blocks.push(unknown_content_block(
                     &description,
                     "embedded_file_not_extracted",
@@ -655,9 +668,10 @@ fn page_value(
                 let recognized = page.ink_recognition().map(|value| value.text()).unwrap_or_default();
                 if !recognized.trim().is_empty() {
                     context.block_added()?;
+                    let recognized = context.bounded_text(&recognized, &page_id, &page_title);
                     blocks.push(json!({
                         "kind": "paragraph",
-                        "text": truncate_chars(&recognized, MAX_TEXT_CHARS),
+                        "text": recognized,
                         "alignment": "left",
                         "runs": [],
                         "tags": []
