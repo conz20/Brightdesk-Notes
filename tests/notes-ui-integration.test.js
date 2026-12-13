@@ -1343,3 +1343,23 @@ test('Notes imports OneNote handwriting into the existing editable ink-stroke mo
   assert.match(app, /\(page\.inkStrokes \|\| \[\]\)\.forEach/);
   assert.match(app, /renderNotesInk\(\);/);
 });
+
+
+test('Notes displays imported OneNote handwriting through its existing editable ink canvas', () => {
+  const app = read('src/app.js');
+  const importer = read('src/notes-onenote-import.js');
+  const service = read('src/notes-service.js');
+
+  assert.match(importer, /function normaliseOneNoteInkStrokes\(/);
+  assert.match(importer, /block\.kind === 'ink'/);
+  assert.match(importer, /page\.inkStrokes = importedInkStrokes/);
+  assert.match(importer, /ink_position_approximated/);
+  assert.match(importer, /maxInkStrokesPerPage/);
+  assert.match(importer, /maxTotalInkPointsPerPage/);
+  assert.match(service, /page\.inkStrokes\.length > 500/);
+  assert.match(service, /page exceeds the 100,000 ink-point limit/);
+  assert.match(app, /function renderNotesInk\(/);
+  assert.match(app, /\(page\.inkStrokes \|\| \[\]\)\.forEach/);
+  assert.match(app, /renderNotesInk\(\);/);
+  assert.match(app, /Handwriting will be converted into editable strokes/);
+});
