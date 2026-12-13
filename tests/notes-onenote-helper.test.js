@@ -9,6 +9,7 @@ const { EventEmitter } = require('node:events');
 const { PassThrough } = require('node:stream');
 const {
   PROTOCOL_VERSION,
+  resolveOneNoteHelperPath,
   validateOneNoteHelperRequest,
   runOneNoteHelper
 } = require('../src/notes-onenote-helper');
@@ -315,4 +316,26 @@ test('enforces the stderr diagnostic limit and terminates the helper', async () 
     );
     assert.equal(fake.capture.killed, true);
   });
+});
+
+test('resolves packaged and development helper paths for all desktop platforms', () => {
+  for (const platform of ['win32', 'darwin', 'linux']) {
+    const packaged = resolveOneNoteHelperPath({
+      isPackaged: true,
+      resourcesPath: '/opt/brightdesk/resources',
+      platform
+    });
+    const development = resolveOneNoteHelperPath({
+      isPackaged: false,
+      appPath: '/work/Brightdesk-Notes',
+      platform
+    });
+    assert.equal(path.basename(packaged), platform === 'win32' ? 'brightdesk-onenote-helper.exe' : 'brightdesk-onenote-helper');
+    assert.equal(development.includes(path.join('target', 'release')), true);
+  }
+});
+
+test('rejects unknown operating systems and non-absolute helper base paths', () => {
+  assert.throws(() => resolveOneNoteHelperPath({ isPackaged: true, resourcesPath: '/resources', platform: 'aix' }), /not supported/i);
+  assert.throws(() => resolveOneNoteHelperPath({ isPackaged: false, appPath: 'relative/path', platform: 'linux' }), /absolute OneNote helper base path/i);
 });
