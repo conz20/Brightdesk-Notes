@@ -521,7 +521,7 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [x] Clean the temporary staged copy in a finally path after success or failure.
 - [x] Convert the helper's typed result into a separate Brightdesk Notes notebook, retaining section-group and page hierarchy, safe rich text, simple tables, page tags and valid timestamps.
 - [x] Escape all imported text and construct only allow-listed Notes HTML; allow safe HTTP/HTTPS/mailto links and never auto-open them.
-- [x] Keep unsupported ink and other unsupported objects visible as import warnings/placeholders rather than injecting parser HTML or silently dropping them.
+- [x] Convert supported OneNote ink paths to editable Notes strokes with bounds, relative-position normalisation and explicit warnings for approximate page placement/pen effects; leave invalid or unsupported objects as visible warnings rather than injecting parser HTML or silently dropping them.
 - [x] Preview notebook, section, group, page and warning counts before confirmation; add the imported notebook only after user approval and validate the combined Notes workspace before persistence.
 - [x] Add UI translation keys for en-AU, fr-FR, de-DE and es-ES.
 - [x] Add per-platform helper artifact download to installer jobs and package the executable as an extra resource only in the standalone Notes app.
@@ -548,6 +548,22 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Run the OneNote helper and attachment-store test suites with the repository's Node.js 24.22.2 test runner on the exact PR head.
 - [ ] Commit Cargo.lock and pass Rust formatting, cargo test, Clippy and Windows/Linux/macOS universal helper builds.
 - [ ] Verify with licensed .one/.onetoc2 fixtures containing images/files, malicious filenames, missing/corrupt payloads, size-limit cases, cancellation and rollback.
-- [ ] Complete editable vector ink conversion and native Windows/macOS/Linux import acceptance.
+- [ ] Verify editable ink conversion against real OneNote handwriting fixtures and complete native Windows/macOS/Linux import acceptance.
 
 **Verification boundary:** the 13 OneNote converter test bodies passed in an isolated JavaScript harness and the new UI persistence/rollback source regression passed. The full Node test runner, Rust compiler/test/Clippy matrix, Cargo.lock commit, real OneNote image/file fixture import and native desktop acceptance remain outstanding. Do not describe the feature as released or fully verified.
+
+## 49. OneNote editable handwriting import (14 December 2026)
+
+- [x] Extract ink paths from page-level and outline-level OneNote ink containers, including nested child groups.
+- [x] Convert delta-coded stroke paths to absolute point pairs and preserve their page-origin group offsets without double-applying nested offsets.
+- [x] Enforce 500 strokes, 5,000 points per stroke and 100,000 total points per page in the Rust helper and Node response validator.
+- [x] Reject malformed colours, widths, point arrays, non-finite coordinates and coordinates outside the defined safe magnitude.
+- [x] Preserve supported RGB colour, bounded width and relative stroke geometry; normalise the combined page bounds into the existing Notes ink canvas while preserving aspect ratio.
+- [x] Assign imported strokes to page.inkStrokes so the existing Notes canvas, selection, grouped move, resize, rotation and erase functions can use them.
+- [x] Retain parser-recognised handwriting text where available and show a page-level warning that exact OneNote placement and some pen effects are approximate.
+- [x] Add converter tests for editable path preservation, malformed coordinates and stroke-limit rejection; add helper-boundary tests for stroke metadata and page point budgets; add a Notes UI regression for the existing ink canvas render path.
+- [ ] Run the updated OneNote converter/helper/UI suites with the repository's Node.js 24.22.2 test runner on the exact PR head.
+- [ ] Verify with real OneNote handwriting fixtures, nested ink groups, multiple pages, pen colours/widths, malformed strokes and maximum-size pages.
+- [ ] Complete Cargo lockfile, Rust format/test/Clippy, universal Windows/macOS/Linux helper builds and native handwriting acceptance.
+
+**Verification boundary:** isolated source harness results are recorded after the latest change; they do not replace the repository's full test runner or native Rust builds. Exact OneNote page placement and some pen effects remain approximate; do not claim pixel-perfect OneNote fidelity or released import support.
