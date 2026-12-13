@@ -167,7 +167,7 @@
       }
     }
     if (!pointCount) return null;
-    return { minX, minY, maxX, maxY, x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+    return { minX, minY, maxX, maxY, x: minX, y: minY, width: Number((maxX - minX).toFixed(6)), height: Number((maxY - minY).toFixed(6)) };
   }
 
   function translateStrokes(strokes, indexes, deltaX, deltaY) {
