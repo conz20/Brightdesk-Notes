@@ -234,6 +234,36 @@
       <div class="manager-bottom"><p id="language-status" role="status"></p><button class="secondary" id="back-to-apps" data-i18n="language.backToApps">Back to products</button></div>
     </section>
     <div class="update-message" id="update-message" role="status" hidden></div>
+    <dialog id="notes-equation-dialog" class="notes-equation-dialog" aria-labelledby="notes-equation-dialog-title" aria-describedby="notes-equation-dialog-help">
+      <section class="notes-equation-dialog-content">
+        <h2 id="notes-equation-dialog-title" data-i18n="notes.equationComposerTitle">Visual equation composer</h2>
+        <p id="notes-equation-dialog-help" data-i18n="notes.equationComposerHelp">Build a formula with the structure and symbol buttons. The preview is generated on this device.</p>
+        <label for="notes-equation-source" data-i18n="notes.equationSourceLabel">Equation notation</label>
+        <textarea id="notes-equation-source" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="notes-equation-dialog-help notes-equation-error"></textarea>
+        <div class="notes-equation-tools" role="toolbar" data-i18n-aria-label="notes.equationToolsLabel" aria-label="Equation tools">
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="\\frac{}{}" data-i18n="notes.equationFraction">Fraction</button>
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="\\sqrt{}" data-i18n="notes.equationRoot">Square root</button>
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="^{}" data-i18n="notes.equationPower">Superscript</button>
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="_{}" data-i18n="notes.equationSubscript">Subscript</button>
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="\\alpha" data-i18n="notes.equationAlpha">Alpha</button>
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="\\pi" data-i18n="notes.equationPi">Pi</button>
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="\\sum" data-i18n="notes.equationSum">Summation</button>
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="\\int" data-i18n="notes.equationIntegral">Integral</button>
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="\\times" aria-label="Times">×</button>
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="\\leq" aria-label="Less than or equal to">≤</button>
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="\\infty" aria-label="Infinity">∞</button>
+        </div>
+        <div class="notes-equation-preview-panel">
+          <span class="notes-equation-preview-label" data-i18n="notes.equationPreviewLabel">Preview</span>
+          <div id="notes-equation-preview" class="notes-equation-preview" role="region" aria-live="polite" aria-atomic="true"></div>
+          <p id="notes-equation-error" class="notes-equation-error" role="alert" hidden></p>
+        </div>
+        <div class="notes-equation-actions">
+          <button type="button" id="notes-equation-cancel" class="secondary" data-i18n="notes.equationCancel">Cancel</button>
+          <button type="button" id="notes-equation-insert" data-i18n="notes.equationInsert" disabled>Insert equation</button>
+        </div>
+      </section>
+    </dialog>
     <footer><span id="footer-version">Brightdesk 0.1.0</span> · Independent software · Not affiliated with Microsoft</footer>
   </main>
   <script src="formula.js"></script>
