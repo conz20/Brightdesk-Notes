@@ -501,13 +501,15 @@
     const positions = new Map();
     const rows = Math.ceil(model.classes.length / 2);
     const width = 700;
-    const height = Math.max(250, 95 + rows * rowStep);
+    const maxBoxHeight = Math.max(...model.classes.map(klass => 56 + klass.members.length * 22));
+    const topMargin = Math.ceil(maxBoxHeight / 2) + 35;
+    const height = Math.max(250, topMargin + (rows - 1) * rowStep + Math.ceil(maxBoxHeight / 2) + 35);
 
     model.classes.forEach((klass, index) => {
       const column = index % 2;
       const row = Math.floor(index / 2);
       const x = column === 0 ? 170 : 530;
-      const y = 78 + row * rowStep;
+      const y = topMargin + row * rowStep;
       const boxHeight = 56 + klass.members.length * 22;
       positions.set(klass.id, { x, y, boxHeight, klass });
     });
