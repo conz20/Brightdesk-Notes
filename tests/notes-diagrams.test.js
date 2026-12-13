@@ -1,0 +1,94 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const {
+  MAX_DIAGRAM_SOURCE_CHARS,
+  MAX_FLOWCHART_NODES,
+  MAX_CHART_POINTS,
+  parseDiagramSource
+} = require('../src/notes-diagrams');
+
+test('parses a small Mermaid-compatible flowchart in left-to-right order', () => {
+  const model = parseDiagramSource([
+    'flowchart LR',
+    'A[Capture] --> B[Organise]',
+    'B --> C[Review]'
+  ].join('\n'));
+
+  assert.equal(model.type, 'flowchart');
+  assert.equal(model.direction, 'LR');
+  assert.deepEqual(model.nodes, [
+    { id: 'A', label: 'Capture' },
+    { id: 'B', label: 'Organise' },
+    { id: 'C', label: 'Review' }
+  ]);
+  assert.deepEqual(model.edges, [{ from: 'A', to: 'B' }, { from: 'B', to: 'C' }]);
+});
+
+test('uses an existing node label when a connected node is referenced again', () => {
+  const model = parseDiagramSource('flowchart TD\nA[Start] --> B[Plan]\nA --> C[Finish]');
+  assert.deepEqual(model.nodes.map(node => node.label), ['Start', 'Plan', 'Finish']);
+  assert.equal(model.edges.length, 2);
+});
+
+test('accepts text that resembles HTML as a label without interpreting it', () => {
+  const model = parseDiagramSource('flowchart LR\nA[<script>alert(1)</script>] --> B[Done]');
+  assert.equal(model.nodes[0].label, '<script>alert(1)</script>');
+});
+
+test('rejects missing flowchart nodes and unknown references', () => {
+  assert.throws(() => parseDiagramSource('flowchart LR\nA --> B'), /at least two nodes/i);
+  assert.throws(() => parseDiagramSource('flowchart TD\nA[Start] --> B[End]\nC --> D'), /node limit|undefined|not defined/i);
+});
+
+test('rejects duplicate node identifiers with conflicting labels and cyclic edges', () => {
+  assert.throws(() => parseDiagramSource('flowchart LR\nA[Start] --> B[Plan]\nA[Other] --> B'), /conflicting label/i);
+  assert.throws(() => parseDiagramSource('flowchart LR\nA[One] --> B[Two]\nB --> A'), /cycle/i);
+});
+
+test('rejects unsupported flowchart syntax rather than silently dropping it', () => {
+  assert.throws(() => parseDiagramSource('flowchart TD\nA -->|Yes| B'), /unsupported|invalid/i);
+  assert.throws(() => parseDiagramSource('flowchart LR\nA([Start]) --> B[End]'), /invalid|unsupported/i);
+});
+
+test('parses bounded bar, line and pie chart data', () => {
+  const bar = parseDiagramSource('bar: Quarterly sales\nQ1: 12\nQ2: 18.5\nQ3: 22');
+  const line = parseDiagramSource('line: Temperatures\nMonday: 18\nTuesday: 21\nWednesday: 19');
+  const pie = parseDiagramSource('pie: Budget\n"Rent": 60\n"Food": 25\n"Other": 15');
+
+  assert.equal(bar.type, 'bar');
+  assert.equal(bar.title, 'Quarterly sales');
+  assert.deepEqual(bar.data.map(point => point.value), [12, 18.5, 22]);
+  assert.equal(line.type, 'line');
+  assert.equal(line.data.length, 3);
+  assert.equal(pie.type, 'pie');
+  assert.equal(pie.data.reduce((sum, point) => sum + point.value, 0), 100);
+});
+
+test('rejects invalid chart values, duplicate labels and fewer than two points', () => {
+  assert.throws(() => parseDiagramSource('bar: Sales\nJan: -2\nFeb: 4'), /non-negative|invalid/i);
+  assert.throws(() => parseDiagramSource('line: Trend\nJan: 5'), /at least two/i);
+  assert.throws(() => parseDiagramSource('pie: Share\nA: 4\nA: 6'), /duplicate/i);
+  assert.throws(() => parseDiagramSource('pie: Share\nA: 0\nB: 3'), /greater than zero/i);
+});
+
+test('enforces source, node and chart-point bounds', () => {
+  assert.ok(MAX_DIAGRAM_SOURCE_CHARS <= 4000);
+  assert.ok(MAX_FLOWCHART_NODES <= 20);
+  assert.ok(MAX_CHART_POINTS <= 12);
+  assert.throws(() => parseDiagramSource('x'.repeat(MAX_DIAGRAM_SOURCE_CHARS + 1)), /too long/i);
+
+  const nodes = Array.from({ length: MAX_FLOWCHART_NODES + 1 }, (_, index) => `N${index}[Node ${index}]`);
+  const edges = nodes.slice(1).map((node, index) => `${nodes[index].match(/^([A-Za-z0-9_]+)/)[1]} --> ${node.match(/^([A-Za-z0-9_]+)/)[1]}`);
+  assert.throws(() => parseDiagramSource(['flowchart LR', ...nodes, ...edges].join('\n')), /node limit/i);
+
+  const points = Array.from({ length: MAX_CHART_POINTS + 1 }, (_, index) => `Item ${index}: ${index + 1}`);
+  assert.throws(() => parseDiagramSource(['bar: Too many', ...points].join('\n')), /point limit/i);
+});
+
+test('rejects malformed or unsupported source headers', () => {
+  assert.throws(() => parseDiagramSource('piechart\nA: 1\nB: 2'), /unsupported diagram type/i);
+  assert.throws(() => parseDiagramSource(''), /source is required/i);
+  assert.throws(() => parseDiagramSource(null), /source is required/i);
+});
