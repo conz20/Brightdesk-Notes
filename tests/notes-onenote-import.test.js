@@ -176,3 +176,15 @@ test('rejects oversized import plans before constructing a notebook', () => {
   const sections = Array.from({ length: 501 }, (_, index) => section('s' + index, 'Section ' + index, [page('p' + index, 'Page', 0, [])]));
   assert.throws(() => createOneNoteImportPlan(helperResponse(sections), deterministicOptions()), /500 sections/i);
 });
+
+test('opens a later non-empty section when the first source section is empty', () => {
+  const response = helperResponse([
+    section('section-empty', 'Empty section', []),
+    section('section-content', 'Actual content', [page('page-real', 'First real page', 0, [paragraph('Hello')])])
+  ]);
+  const result = createOneNoteImportPlan(response, deterministicOptions());
+  const notebook = result.workspace.notebooks[0];
+  assert.equal(result.workspace.activeSectionId, notebook.sections[1].id);
+  assert.equal(result.workspace.activePageId, notebook.sections[1].pages[0].id);
+  assert.match(notebook.sections[0].pages[0].content, /No readable pages/);
+});
