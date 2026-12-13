@@ -496,7 +496,8 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [x] Reject symlinks, special files, non-portable components, case-insensitive path collisions and files that change while being copied.
 - [x] Enforce initial staging limits: 128 MiB per file, 256 MiB total, 10,000 OneNote files, 20,000 directory entries and 32 directory levels.
 - [x] Add regression tests for staging, nested folders, symlinks, size/count/depth limits, case collisions, non-portable names, empty notebooks and cleanup.
-- [x] Add the Node-side helper client with fixed platform path resolution, strict relative input validation (including parent-directory symlinks), no-shell launch, minimal environment, versioned JSON response validation, stdout/stderr caps, timeout and cancellation.
+- [x] Add the Node-side helper client with fixed platform path resolution, strict relative input validation (including parent-directory symlinks), no-shell launch, minimal environment, operation-matched result validation, bounded title/warning metadata, stdout/stderr caps, timeout and cancellation.
+- [x] Test mismatched result types, malformed warning metadata, traversal/symlink paths, non-zero process exits, timeouts, cancellation and packaged/development binary path selection.
 - [ ] Add the pinned parser crate and matching Rust protocol implementation, Cargo lockfile and reproducible Rust toolchain build on Windows, macOS and Linux.
 - [ ] Add native desktop resource packaging for the compiled Rust helper.
 - [ ] Implement typed `.one` and `.onetoc2` conversion, attachment streaming, preview/confirm, warning reports, cancellation and atomic commit/rollback.
