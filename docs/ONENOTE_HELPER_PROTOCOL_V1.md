@@ -173,4 +173,4 @@ Error messages are bounded and must not include absolute user filesystem paths o
 6. [ ] Validate all response data again in the Electron main process before creating Brightdesk notebook records.
 7. [ ] Add fixture-based parser and converter tests, malformed-input tests, and Windows/macOS/Linux packaging and acceptance.
 
-**Current state:** only steps 1 and 2 are implemented. The JSON shapes for parser results and attachments are a target contract, not an implemented parser output. No user-facing OneNote import is enabled.
+**Current state:** steps 1–5 have initial source implementations, but they are not yet compiler-verified. The current Rust result includes notebook/section groups, page titles/levels/timestamps, paragraph text/rich-text runs and simple tables. Images, embedded files and ink are currently represented by warnings/placeholders; the `attachments` array remains empty. Cargo.lock, Rust CI results, Electron main-process data validation, packaging and the user-facing import flow remain pending. No OneNote import is available to customers.
