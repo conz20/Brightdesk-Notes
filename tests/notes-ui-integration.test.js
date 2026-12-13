@@ -1101,3 +1101,64 @@ test('Notes supports lasso selection, grouped stroke movement and permission-che
     assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack must remain valid');
   }
 });
+
+
+test('Notes provides an accessible visual equation composer with safe live preview', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const css = read('src/styles.css');
+  const languageService = require('../src/language-service');
+
+  assert.match(html, /<dialog[^>]*id="notes-equation-dialog"/);
+  for (const id of [
+    'notes-equation-source',
+    'notes-equation-preview',
+    'notes-equation-error',
+    'notes-equation-cancel',
+    'notes-equation-insert'
+  ]) {
+    assert.ok(html.includes('id="' + id + '"'), 'missing equation composer element: ' + id);
+  }
+  assert.ok((html.match(/data-equation-token=/g) || []).length >= 8, 'equation structure and symbol tools must be available');
+  assert.match(html, /aria-live="polite"/);
+  assert.match(html, /role="alert"/);
+
+  assert.match(app, /function openNotesEquationEditor\(/);
+  assert.match(app, /function updateNotesEquationPreview\(/);
+  assert.match(app, /function insertNotesEquationToken\(/);
+  assert.match(app, /function commitNotesEquation\(/);
+  assert.match(app, /dialog\.showModal\(\)/);
+  assert.match(app, /BrightdeskNotesEquations\.formatLinearEquation/);
+  assert.match(app, /preview\.innerHTML = html/);
+  assert.match(app, /function insertNotesEquation\(/);
+
+  assert.match(css, /\.notes-equation-dialog/);
+  assert.match(css, /\.notes-equation-preview/);
+  assert.match(css, /\.notes-equation-tools/);
+
+  const keys = [
+    'notes.equationComposerTitle',
+    'notes.equationComposerHelp',
+    'notes.equationSourceLabel',
+    'notes.equationToolsLabel',
+    'notes.equationPreviewLabel',
+    'notes.equationFraction',
+    'notes.equationRoot',
+    'notes.equationPower',
+    'notes.equationSubscript',
+    'notes.equationAlpha',
+    'notes.equationPi',
+    'notes.equationSum',
+    'notes.equationIntegral',
+    'notes.equationInsert',
+    'notes.equationCancel'
+  ];
+  for (const key of keys) {
+    assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing equation composer translation key: ' + key);
+  }
+  for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+    for (const key of keys) assert.equal(typeof pack.translations[key], 'string', locale + ' missing ' + key);
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack must remain valid');
+  }
+});
