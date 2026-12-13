@@ -281,7 +281,10 @@ function createOneNoteImportPlan(response, options = {}) {
       createdAt: null,
       updatedAt: null,
       author: null,
-      blocks: []
+      blocks: [{
+        kind: 'unknown',
+        description: 'No readable pages were available in this OneNote section.'
+      }]
     }];
     if (!pages.length) {
       makeWarning(warnings, { scope: 'section', code: 'empty_section', message: 'This OneNote section contains no readable pages; a placeholder page was created.' });
