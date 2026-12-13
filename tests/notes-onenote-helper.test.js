@@ -168,7 +168,7 @@ test('rejects non-absolute helper executable paths', async () => {
         inputPath: 'Section.one',
         spawnProcess: createFakeSpawn().spawnProcess
       }),
-      /absolute helper path/i
+      /absolute OneNote helper path/i
     );
   });
 });
