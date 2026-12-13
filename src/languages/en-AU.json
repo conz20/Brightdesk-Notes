@@ -274,6 +274,21 @@
     "notes.inkRotateLeft": "Rotate left 15°",
     "notes.inkRotateRight": "Rotate right 15°",
     "notes.inkTransformed": "Transformed {count} ink strokes.",
-    "notes.inkTransformNoChange": "The selection cannot be changed further within the page."
+    "notes.inkTransformNoChange": "The selection cannot be changed further within the page.",
+    "notes.equationComposerTitle": "Visual equation composer",
+    "notes.equationComposerHelp": "Build a formula with the structure and symbol buttons. The preview is generated on this device.",
+    "notes.equationSourceLabel": "Equation notation",
+    "notes.equationToolsLabel": "Equation tools",
+    "notes.equationPreviewLabel": "Preview",
+    "notes.equationFraction": "Fraction",
+    "notes.equationRoot": "Square root",
+    "notes.equationPower": "Superscript",
+    "notes.equationSubscript": "Subscript",
+    "notes.equationAlpha": "Alpha",
+    "notes.equationPi": "Pi",
+    "notes.equationSum": "Summation",
+    "notes.equationIntegral": "Integral",
+    "notes.equationInsert": "Insert equation",
+    "notes.equationCancel": "Cancel"
   }
 }
