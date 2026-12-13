@@ -588,6 +588,57 @@ test('selected ink erasing rejects invalid indexes and does not change the drawi
   assert.equal(page.inkStrokes.length, 1);
 });
 
+
+test('updates selected ink stroke points atomically for page editors', () => {
+  const document = workspace();
+  const notebook = document.notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  const first = Notes.addInkStroke(notebook, page.id, { color: '#287fa5', width: 2, points: [[0.1, 0.1], [0.2, 0.2]] }, 'owner-1');
+  const second = Notes.addInkStroke(notebook, page.id, { color: '#111111', width: 4, points: [[0.4, 0.4], [0.5, 0.5]] }, 'owner-1');
+
+  const changed = Notes.updateInkStrokePoints(notebook, page.id, [
+    { index: 0, points: [[0.2, 0.2], [0.3, 0.3]] },
+    { index: 1, points: [[0.5, 0.5], [0.6, 0.6]] }
+  ], 'owner-1');
+
+  assert.equal(changed, 2);
+  assert.deepEqual(page.inkStrokes[0].points, [[0.2, 0.2], [0.3, 0.3]]);
+  assert.deepEqual(page.inkStrokes[1].points, [[0.5, 0.5], [0.6, 0.6]]);
+  assert.equal(page.inkStrokes[0].color, first.color);
+  assert.equal(page.inkStrokes[1].width, second.width);
+  assert.doesNotThrow(() => Notes.validateNotesDocument(document));
+});
+
+test('rejects invalid multi-stroke updates without partially changing ink', () => {
+  const document = workspace();
+  const notebook = document.notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  Notes.addInkStroke(notebook, page.id, { color: '#287fa5', width: 2, points: [[0.1, 0.1], [0.2, 0.2]] }, 'owner-1');
+  const original = structuredClone(page.inkStrokes);
+
+  assert.throws(() => Notes.updateInkStrokePoints(notebook, page.id, [
+    { index: 0, points: [[0.3, 0.3], [0.4, 0.4]] },
+    { index: 4, points: [[0.5, 0.5], [0.6, 0.6]] }
+  ], 'owner-1'), /invalid stroke index/i);
+  assert.throws(() => Notes.updateInkStrokePoints(notebook, page.id, [
+    { index: 0, points: [[0.3, 0.3], [1.1, 0.4]] }
+  ], 'owner-1'), /coordinates/i);
+  assert.deepEqual(page.inkStrokes, original);
+});
+
+test('viewers cannot move selected ink strokes', () => {
+  const document = workspace();
+  const notebook = document.notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  Notes.addInkStroke(notebook, page.id, { color: '#287fa5', width: 2, points: [[0.1, 0.1], [0.2, 0.2]] }, 'owner-1');
+  Notes.setPermission(notebook, { principalId: 'move-viewer', role: 'viewer' }, 'owner-1');
+
+  assert.throws(() => Notes.updateInkStrokePoints(notebook, page.id, [
+    { index: 0, points: [[0.2, 0.2], [0.3, 0.3]] }
+  ], 'move-viewer'), /permission/i);
+  assert.deepEqual(page.inkStrokes[0].points, [[0.1, 0.1], [0.2, 0.2]]);
+});
+
 test('viewers cannot erase a selected ink stroke', () => {
   const notebook = workspace().notebooks[0];
   const page = notebook.sections[0].pages[0];
