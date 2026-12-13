@@ -24,6 +24,8 @@ const MAX_WARNINGS: usize = 10_000;
 const MAX_TEXT_CHARS: usize = 1_000_000;
 const MAX_TOTAL_TEXT_CHARS: usize = 4_000_000;
 const MAX_TABLE_CELLS: usize = 100_000;
+const MAX_RUNS_PER_PARAGRAPH: usize = 10_000;
+const MAX_TOTAL_RUNS: usize = 100_000;
 const MAX_GROUP_DEPTH: usize = 32;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -67,6 +69,7 @@ struct Counters {
     blocks: usize,
     text_chars: usize,
     table_cells: usize,
+    text_runs: usize,
 }
 
 struct OutputContext {
@@ -375,7 +378,18 @@ fn rich_text_block(
     let indices = rich_text.text_run_indices();
     let formatting = rich_text.text_run_formatting();
     let mut runs = Vec::new();
-    if indices.is_empty() {
+    let required_runs = indices.len().max(usize::from(indices.is_empty() && utf16_length > 0));
+    let remaining_runs = MAX_TOTAL_RUNS.saturating_sub(context.counters.text_runs);
+    if required_runs > MAX_RUNS_PER_PARAGRAPH || required_runs > remaining_runs {
+        parser_warning(
+            context,
+            "page",
+            Some(page_id),
+            Some(page_title),
+            "text_run_limit",
+            "Inline formatting was omitted because the paragraph or import exceeded its text-run limit.",
+        );
+    } else if indices.is_empty() {
         if utf16_length > 0 {
             runs.push(format_run(0, utf16_length, formatting.first()));
         }
@@ -403,6 +417,7 @@ fn rich_text_block(
             runs.push(format_run(start, utf16_length, formatting.last()));
         }
     }
+    context.counters.text_runs += runs.len();
 
     Ok(json!({
         "kind": "paragraph",
