@@ -214,8 +214,17 @@
     const centreX = (bounds.minX + bounds.maxX) / 2;
     const centreY = (bounds.minY + bounds.maxY) / 2;
     const transformed = points.map(point => transform(point, centreX, centreY));
-    const nextBounds = getPointsBounds(transformed);
-    if (!nextBounds) throw new Error('The transformed drawing is invalid.');
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const point of transformed) {
+      if (!Array.isArray(point) || point.length !== 2 || !point.every(Number.isFinite)) {
+        throw new Error('The transformed drawing is invalid.');
+      }
+      minX = Math.min(minX, point[0]);
+      minY = Math.min(minY, point[1]);
+      maxX = Math.max(maxX, point[0]);
+      maxY = Math.max(maxY, point[1]);
+    }
+    const nextBounds = { minX, minY, maxX, maxY };
     return { selected, transformed, bounds, centreX, centreY, nextBounds };
   }
 
