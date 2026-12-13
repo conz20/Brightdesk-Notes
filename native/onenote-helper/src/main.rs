@@ -846,8 +846,6 @@ fn unknown_content_block(
 
 fn collect_ink_strokes(
     ink: &Ink,
-    parent_offset_x: f32,
-    parent_offset_y: f32,
     depth: usize,
     budget: &mut InkBudget,
     context: &mut OutputContext,
@@ -866,10 +864,10 @@ fn collect_ink_strokes(
         return Ok(());
     }
 
-    let offset_x = parent_offset_x +
-        ink.offset_horizontal().unwrap_or(0.0) * INK_UNITS_PER_HALF_INCH;
-    let offset_y = parent_offset_y +
-        ink.offset_vertical().unwrap_or(0.0) * INK_UNITS_PER_HALF_INCH;
+    // Each Ink object's offsets are measured from the OneNote page origin,
+    // so nested child offsets are not accumulated with their parent's offsets.
+    let offset_x = ink.offset_horizontal().unwrap_or(0.0) * INK_UNITS_PER_HALF_INCH;
+    let offset_y = ink.offset_vertical().unwrap_or(0.0) * INK_UNITS_PER_HALF_INCH;
     if !offset_x.is_finite() || !offset_y.is_finite() ||
         offset_x.abs() > 1_000_000_000.0 || offset_y.abs() > 1_000_000_000.0 {
         context.warning(
@@ -953,8 +951,6 @@ fn collect_ink_strokes(
     for child in ink.child_groups() {
         collect_ink_strokes(
             child,
-            offset_x,
-            offset_y,
             depth + 1,
             budget,
             context,
@@ -1201,7 +1197,7 @@ fn page_value(
                 }
                 let mut strokes = Vec::new();
                 collect_ink_strokes(
-                    ink, 0.0, 0.0, 0, &mut ink_budget, context,
+                    ink, 0, &mut ink_budget, context,
                     &page_id, &page_title, &mut strokes,
                 )?;
                 if !strokes.is_empty() {
