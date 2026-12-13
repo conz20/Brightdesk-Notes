@@ -4,12 +4,18 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { TextDecoder } = require('node:util');
+const crypto = require('node:crypto');
 
 const PROTOCOL_VERSION = 1;
 const DEFAULT_TIMEOUT_MS = 120_000;
 const MAX_TIMEOUT_MS = 600_000;
 const DEFAULT_MAX_STDOUT_BYTES = 32 * 1024 * 1024;
 const DEFAULT_MAX_STDERR_BYTES = 64 * 1024;
+const MAX_ONE_NOTE_ATTACHMENTS = 100;
+const MAX_ONE_NOTE_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+const MAX_ONE_NOTE_ATTACHMENT_TOTAL_BYTES = 20 * 1024 * 1024;
+const SAFE_ONE_NOTE_ATTACHMENT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const ONE_NOTE_IMAGE_EXTENSIONS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp']);
 
 function resolveOneNoteHelperPath({ isPackaged, resourcesPath, appPath, platform = process.platform } = {}) {
   const executableName = platform === 'win32'
@@ -177,6 +183,48 @@ function validateOneNoteResult(result, expectedKind) {
   }
 
   const counters = { sections: 0, groups: 0, pages: 0, blocks: 0, runs: 0, tableCells: 0, textCodeUnits: 0 };
+  const attachmentsById = new Map();
+  const referencedAttachmentIds = new Set();
+  if (!Array.isArray(result.attachments) || result.attachments.length > MAX_ONE_NOTE_ATTACHMENTS) {
+    throw new Error('The OneNote helper returned an invalid or oversized attachment collection.');
+  }
+  let totalAttachmentBytes = 0;
+  const attachments = result.attachments.map(attachment => {
+    if (!helperRecord(attachment) ||
+        typeof attachment.id !== 'string' || !SAFE_ONE_NOTE_ATTACHMENT_ID.test(attachment.id) ||
+        attachmentsById.has(attachment.id) ||
+        !['image', 'file'].includes(attachment.kind) ||
+        typeof attachment.extension !== 'string' || !/^[a-z0-9]{1,10}$/.test(attachment.extension) ||
+        typeof attachment.fileName !== 'string' || attachment.fileName.length < 1 || attachment.fileName.length > 255 ||
+        attachment.fileName.includes('/') || attachment.fileName.includes('\\\\') || hasHelperControlCharacter(attachment.fileName) ||
+        typeof attachment.displayName !== 'string' || attachment.displayName.length > 255 || hasHelperControlCharacter(attachment.displayName) ||
+        !Number.isSafeInteger(attachment.sizeBytes) || attachment.sizeBytes < 1 || attachment.sizeBytes > MAX_ONE_NOTE_ATTACHMENT_BYTES ||
+        attachment.relativePath !== '__brightdesk_output/' + attachment.id + '.' + attachment.extension) {
+      throw new Error('The OneNote helper returned invalid attachment metadata or path.');
+    }
+    if (attachment.kind === 'image' && !ONE_NOTE_IMAGE_EXTENSIONS.has(attachment.extension)) {
+      throw new Error('The OneNote helper returned an unsupported image attachment extension.');
+    }
+    const fileExtension = path.extname(attachment.fileName).slice(1).toLowerCase();
+    if (fileExtension !== attachment.extension) {
+      throw new Error('The OneNote attachment filename and extension do not match.');
+    }
+    totalAttachmentBytes += attachment.sizeBytes;
+    if (totalAttachmentBytes > MAX_ONE_NOTE_ATTACHMENT_TOTAL_BYTES) {
+      throw new Error('The OneNote helper returned attachments above the total size limit.');
+    }
+    const validated = {
+      id: attachment.id,
+      kind: attachment.kind,
+      extension: attachment.extension,
+      fileName: attachment.fileName,
+      displayName: attachment.displayName,
+      sizeBytes: attachment.sizeBytes,
+      relativePath: attachment.relativePath
+    };
+    attachmentsById.set(validated.id, validated);
+    return validated;
+  });
 
   const addTextBudget = (value, label) => {
     if (typeof value !== 'string' || value.length > HELPER_RESULT_LIMITS.maxTextCodeUnitsPerValue) {
@@ -273,6 +321,30 @@ function validateOneNoteResult(result, expectedKind) {
       });
       return { kind: 'table', rows };
     }
+    if (block.kind === 'image') {
+      const attachment = attachmentsById.get(block.attachmentId);
+      if (!attachment || attachment.kind !== 'image') {
+        throw new Error('The OneNote image block references an invalid attachment.');
+      }
+      referencedAttachmentIds.add(attachment.id);
+      return {
+        kind: 'image',
+        attachmentId: attachment.id,
+        altText: helperString(block.altText || '', 'image alternative text', 1_000, true)
+      };
+    }
+    if (block.kind === 'embeddedFile') {
+      const attachment = attachmentsById.get(block.attachmentId);
+      if (!attachment || attachment.kind !== 'file') {
+        throw new Error('The OneNote embedded-file block references an invalid attachment.');
+      }
+      referencedAttachmentIds.add(attachment.id);
+      return {
+        kind: 'embeddedFile',
+        attachmentId: attachment.id,
+        displayName: helperString(block.displayName, 'embedded-file display name', 255)
+      };
+    }
     if (block.kind === 'unknown') {
       return { kind: 'unknown', description: helperString(block.description, 'unsupported-content description', 1_000, true) };
     }
@@ -333,11 +405,12 @@ function validateOneNoteResult(result, expectedKind) {
     throw new Error('The OneNote section result must contain exactly one section entry.');
   }
   const entries = result.entries.map(entry => validateEntry(entry, 0));
-  if (!Array.isArray(result.attachments) || result.attachments.length !== 0) {
-    throw new Error('The OneNote helper returned attachments before attachment extraction is enabled.');
+  if (referencedAttachmentIds.size !== attachments.length ||
+      attachments.some(attachment => !referencedAttachmentIds.has(attachment.id))) {
+    throw new Error('The OneNote helper returned an attachment that is not referenced by imported content.');
   }
 
-  return { kind: result.kind, title, entries, attachments: [] };
+  return { kind: result.kind, title, entries, attachments };
 }
 
 function validateHelperWarnings(warnings) {
@@ -391,6 +464,77 @@ function validateHelperResponse(output, expectedKind) {
     warnings: validateHelperWarnings(output.warnings)
   };
 }
+function isWithinRoot(rootPath, candidatePath) {
+  const relative = path.relative(rootPath, candidatePath);
+  return relative !== '' && relative !== '..' &&
+    !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative);
+}
+
+function hasValidImageSignature(buffer, extension) {
+  if (!Buffer.isBuffer(buffer)) return false;
+  if (extension === 'png') {
+    return buffer.length >= 8 && buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+  }
+  if (extension === 'jpg' || extension === 'jpeg') return buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  if (extension === 'gif') {
+    const signature = buffer.subarray(0, 6).toString('ascii');
+    return buffer.length >= 6 && (signature === 'GIF87a' || signature === 'GIF89a');
+  }
+  if (extension === 'webp') {
+    return buffer.length >= 12 && buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      buffer.subarray(8, 12).toString('ascii') === 'WEBP';
+  }
+  return false;
+}
+
+async function readStagedOneNoteAttachments(stagingRoot, attachments) {
+  if (!Array.isArray(attachments) || !attachments.length) return [];
+  const root = await fs.realpath(stagingRoot);
+  const outputDirectory = path.join(root, '__brightdesk_output');
+  const directoryStat = await fs.lstat(outputDirectory).catch(() => null);
+  if (!directoryStat || directoryStat.isSymbolicLink() || !directoryStat.isDirectory()) {
+    throw new Error('The OneNote attachment output directory is missing or unsafe.');
+  }
+  const outputRealPath = await fs.realpath(outputDirectory);
+  if (!isWithinRoot(root, outputRealPath)) {
+    throw new Error('The OneNote attachment output directory resolves outside staging.');
+  }
+
+  const output = [];
+  for (const attachment of attachments) {
+    const expectedRelative = '__brightdesk_output/' + attachment.id + '.' + attachment.extension;
+    if (attachment.relativePath !== expectedRelative) {
+      throw new Error('The OneNote helper returned an invalid attachment output path.');
+    }
+    const candidate = path.resolve(root, ...expectedRelative.split('/'));
+    if (!isWithinRoot(outputRealPath, candidate)) {
+      throw new Error('The OneNote attachment path resolves outside its output directory.');
+    }
+    const stat = await fs.lstat(candidate).catch(() => null);
+    if (!stat || stat.isSymbolicLink() || !stat.isFile()) {
+      throw new Error('A OneNote attachment file was not found as a regular staged file.');
+    }
+    if (stat.size !== attachment.sizeBytes || stat.size > MAX_ONE_NOTE_ATTACHMENT_BYTES) {
+      throw new Error('A OneNote attachment file does not match its declared size limit.');
+    }
+    const realFilePath = await fs.realpath(candidate);
+    if (!isWithinRoot(outputRealPath, realFilePath)) {
+      throw new Error('A OneNote attachment file resolves outside the private output directory.');
+    }
+    const data = await fs.readFile(realFilePath);
+    if (data.length !== attachment.sizeBytes) {
+      throw new Error('A OneNote attachment changed while it was being read.');
+    }
+    if (attachment.kind === 'image' && !hasValidImageSignature(data, attachment.extension)) {
+      throw new Error('A OneNote image attachment does not match its declared image signature.');
+    }
+    const sha256 = crypto.createHash('sha256').update(data).digest('hex');
+    const { relativePath, ...metadata } = attachment;
+    output.push({ ...metadata, data, sha256 });
+  }
+  return output;
+}
+
 function runOneNoteHelper(options) {
   const helperPath = options?.helperPath;
   if (typeof helperPath !== 'string' || !path.isAbsolute(helperPath)) {
@@ -510,7 +654,12 @@ function runOneNoteHelper(options) {
               (diagnostic ? ': ' + diagnostic : '.')
             );
           }
-          finish(null, response);
+          readStagedOneNoteAttachments(cwd, response.result.attachments).then(attachments => {
+            finish(null, {
+              ...response,
+              result: { ...response.result, attachments }
+            });
+          }).catch(error => finish(new Error('The OneNote helper returned invalid attachment output: ' + error.message)));
         } catch (error) {
           if (error.code) finish(error);
           else if (code !== 0) {
@@ -542,5 +691,6 @@ module.exports = {
   DEFAULT_MAX_STDERR_BYTES,
   validateOneNoteHelperRequest,
   validateHelperResponse,
+  readStagedOneNoteAttachments,
   runOneNoteHelper
 };
