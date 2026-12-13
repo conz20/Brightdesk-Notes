@@ -419,7 +419,7 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify save/reopen, edit, delete, clipboard/paste sanitisation, keyboard operation, accessible names, zoom and large-page performance on Windows, macOS and Linux.
 - [ ] Consider full Mermaid syntax and additional diagram families only after the limited first version passes its security, accessibility and platform gates.
 
-**Verification boundary:** all 35 diagram parser/renderer test bodies (including state diagrams and bounded Gantt timelines, limits and SVG rendering) passed in an isolated JavaScript harness against the fetched source. This is not the repository's `node --test` run; Notes UI integration, full `npm test`, native desktop acceptance and release remain unverified. No third-party diagram dependency or NoteCraft runtime/code/artwork was added.
+**Verification boundary:** all 35 diagram parser/renderer test bodies passed in an isolated JavaScript harness. The targeted Notes UI diagram insertion/save/edit, print and export test bodies also passed (3 tests). The full 55-test UI file and repository `node --test`/`npm test` run remain outstanding; native desktop acceptance and release are not claimed. No third-party diagram dependency or NoteCraft runtime/code/artwork was added.
 
 
 ## 42. Lasso selection and grouped ink movement (14 December 2026)
