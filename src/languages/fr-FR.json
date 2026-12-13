@@ -268,6 +268,21 @@
     "notes.inkRotateLeft": "Pivoter à gauche de 15°",
     "notes.inkRotateRight": "Pivoter à droite de 15°",
     "notes.inkTransformed": "{count} traits transformés.",
-    "notes.inkTransformNoChange": "La sélection ne peut pas être davantage modifiée dans les limites de la page."
+    "notes.inkTransformNoChange": "La sélection ne peut pas être davantage modifiée dans les limites de la page.",
+    "notes.equationComposerTitle": "Compositeur visuel d’équations",
+    "notes.equationComposerHelp": "Créez une formule avec les boutons de structure et de symboles. L’aperçu est généré sur cet appareil.",
+    "notes.equationSourceLabel": "Notation de l’équation",
+    "notes.equationToolsLabel": "Outils d’équation",
+    "notes.equationPreviewLabel": "Aperçu",
+    "notes.equationFraction": "Fraction",
+    "notes.equationRoot": "Racine carrée",
+    "notes.equationPower": "Exposant",
+    "notes.equationSubscript": "Indice",
+    "notes.equationAlpha": "Alpha",
+    "notes.equationPi": "Pi",
+    "notes.equationSum": "Somme",
+    "notes.equationIntegral": "Intégrale",
+    "notes.equationInsert": "Insérer l’équation",
+    "notes.equationCancel": "Annuler"
   }
 }
