@@ -741,7 +741,6 @@ fn page_value(
 fn section_value(
     section: &Section,
     context: &mut OutputContext,
-    group_depth: usize,
 ) -> Result<Value, HelperError> {
     context.parser_report(section.report(), "section");
     let mut pages = Vec::new();
@@ -756,7 +755,6 @@ fn section_value(
         "kind": "section",
         "id": Uuid::new_v4().to_string(),
         "title": truncate_chars(section.display_name(), 512),
-        "groupDepth": group_depth,
         "pages": pages
     }))
 }
@@ -777,7 +775,7 @@ fn section_entries_value(
     for entry in entries {
         match entry {
             SectionEntry::Section(section) => {
-                output.push(section_value(section, context, depth)?);
+                output.push(section_value(section, context)?);
             }
             SectionEntry::SectionGroup(group) => {
                 let children = section_entries_value(group.entries(), context, depth + 1)?;
@@ -811,7 +809,7 @@ fn run_request(request: Request) -> Result<Value, HelperError> {
             let section = parser
                 .parse_section(typed_path)
                 .map_err(|_| HelperError::new("invalid_one_file", "The selected file could not be parsed as a OneNote section."))?;
-            let entry = section_value(&section, &mut context, 0)?;
+            let entry = section_value(&section, &mut context)?;
             json!({
                 "kind": "section",
                 "title": entry.get("title").cloned().unwrap_or(json!("Imported section")),
