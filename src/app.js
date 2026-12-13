@@ -1397,6 +1397,7 @@ async function importNotesOneNote() {
   cancelButton.disabled = false;
   let originalWorkspace = null;
   let workspaceCommitted = false;
+  const importedAttachmentMetadata = [];
 
   try {
     if (!window.brightdesk?.inspectOneNote || !window.BrightdeskNotesOneNoteImport?.createOneNoteImportPlan) {
@@ -1428,18 +1429,20 @@ async function importNotesOneNote() {
     const warningSummary = plan.warnings.length
       ? '\n\nImport warnings (' + plan.warnings.length + '):\n' + warningPreview + omittedWarnings
       : '';
+    const attachmentBytes = plan.attachments.reduce((sum, item) => sum + item.sizeBytes, 0);
     const importDetails =
       'File: ' + inspected.fileName + '\n' +
       'Notebook: ' + importedNotebook.title + '\n' +
       'Sections: ' + plan.summary.sections + '\n' +
       'Section groups: ' + plan.summary.sectionGroups + '\n' +
       'Pages: ' + plan.summary.pages + '\n' +
+      'Attachments: ' + plan.summary.attachments + ' (' + (attachmentBytes / (1024 * 1024)).toFixed(1) + ' MB)\n' +
       'Staged files: ' + inspected.fileCount + '\n' +
       'Staged size: ' + (inspected.totalBytes / (1024 * 1024)).toFixed(1) + ' MB';
 
     const approved = confirm(
       t('notes.oneNoteImportPrompt') + '\n\n' + importDetails + warningSummary +
-      '\n\nThe selected OneNote source will not be modified. The new notebook will be stored locally on this device. Unsupported images, embedded files and handwriting may be represented by visible warnings. Nothing will be uploaded or shared online.\n\nImport this notebook?'
+      '\n\nThe selected OneNote source will not be modified. Supported images and embedded files will be copied into the local Notes attachment store and linked to their pages. Unsupported handwriting and other OneNote objects will be listed as warnings. Nothing will be uploaded or shared online.\n\nImport this notebook?'
     );
     if (!approved) {
       setStatus(t('notes.oneNoteImportCancelled'));
@@ -1464,6 +1467,28 @@ async function importNotesOneNote() {
         page.format = 'html';
       }
     }
+
+    // The helper has already validated and hashed every staged payload. Import each
+    // byte sequence into the trusted local store, then link it only to its owning page.
+    cancelButton.disabled = true;
+    for (let index = 0; index < plan.attachments.length; index += 1) {
+      const attachment = plan.attachments[index];
+      setStatus('Saving OneNote attachment ' + (index + 1) + ' of ' + plan.attachments.length + ' locally…');
+      const metadata = await window.brightdesk.importNoteAttachment(attachment.fileName, attachment.data);
+      importedAttachmentMetadata.push(metadata);
+    }
+    const storedBySourceId = new Map(plan.attachments.map((item, index) => [
+      item.id, importedAttachmentMetadata[index]
+    ]));
+    for (const assignment of plan.attachmentAssignments) {
+      const section = stagedNotebook.sections.find(item => item.id === assignment.sectionId);
+      const page = section && window.BrightdeskNotesService.getPage(stagedNotebook, assignment.pageId);
+      const metadata = storedBySourceId.get(assignment.attachmentId);
+      if (!page || !metadata) throw new Error('A OneNote attachment could not be linked to its imported page.');
+      if (!Array.isArray(page.attachments)) page.attachments = [];
+      if (!page.attachments.some(item => item.id === metadata.id)) page.attachments.push(metadata);
+    }
+
     stagedWorkspace.notebooks.push(stagedNotebook);
     stagedWorkspace.activeNotebookId = stagedNotebook.id;
     stagedWorkspace.activeSectionId = plan.sectionId;
@@ -1482,6 +1507,14 @@ async function importNotesOneNote() {
       : '';
     setStatus(t('notes.oneNoteImported') + warningSuffix);
   } catch (error) {
+    if (importedAttachmentMetadata.length) {
+      const cleanupResults = await Promise.allSettled(
+        importedAttachmentMetadata.map(metadata => window.brightdesk.removeNoteAttachment(metadata))
+      );
+      if (cleanupResults.some(result => result.status === 'rejected')) {
+        console.warn('OneNote import rollback could not remove every staged attachment.');
+      }
+    }
     if (workspaceCommitted && originalWorkspace) {
       state.docs.notes = originalWorkspace;
       try { persist(); } catch {}
