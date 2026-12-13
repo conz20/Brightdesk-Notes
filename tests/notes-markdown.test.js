@@ -106,3 +106,10 @@ test('preserves underscores inside identifiers instead of treating them as empha
   assert.match(html, /account_id/);
   assert.doesNotMatch(html, /<em>/);
 });
+
+test('marks exported Brightdesk diagram fences for validated restoration on import', () => {
+  const html = markdownToHtml('\\`\\`\\`brightdesk-diagram\\nflowchart TD\\nA[Start] --> B[Done]\\n\\`\\`\\`');
+  assert.match(html, /class="language-brightdesk-diagram"/);
+  assert.match(html, /flowchart TD/);
+  assert.match(html, /A\[Start\] --&gt; B\[Done\]/);
+});
