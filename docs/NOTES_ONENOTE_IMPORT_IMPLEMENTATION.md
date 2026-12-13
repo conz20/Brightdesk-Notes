@@ -47,8 +47,7 @@ The parser runs in a separate local process. No OneNote content is uploaded or s
 ## Packaging and platform status
 
 - The helper path resolver supports Windows, macOS and Linux.
-- The inspection Cancel control uses a translation key and accessible-name translation in en-AU, fr-FR, de-DE and es-ES. Cancellation propagates through the main-process IPC bridge, staging scans/copies and the helper process. Cleanup remains in a `finally` path.
-- The OneNote inspection Cancel button is translated in en-AU, fr-FR, de-DE and es-ES and aborts the main-process import operation; temporary staging cleanup is still performed.
+- The inspection Cancel control is translated in en-AU, fr-FR, de-DE and es-ES, including its accessible name. Cancellation propagates through the main-process IPC bridge, staging scans/copies and the helper process. The staging directory is cleaned in a `finally` path.
 - The Rust workflow builds a native helper for Windows x64 and Linux x64.
 - On macOS, the workflow cross-compiles both `aarch64-apple-darwin` and `x86_64-apple-darwin`, combines them with `lipo`, and uploads one universal helper binary for the universal app installer.
 - The installer job depends on the Rust helper matrix and downloads the matching platform binary.
