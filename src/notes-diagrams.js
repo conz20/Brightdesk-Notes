@@ -433,12 +433,6 @@
       `Participants: ${model.participants.join(', ')}. Messages: ${messageSummary}.`, documentRef);
   }
 
-  function flattenMindmap(node, output = []) {
-    output.push(node.label);
-    node.children.forEach(child => flattenMindmap(child, output));
-    return output;
-  }
-
   function mindmapBranchPaths(node, parentPath = [], output = []) {
     const current = [...parentPath, node.label];
     if (!node.children.length) output.push(current.join(' → '));
