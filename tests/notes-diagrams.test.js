@@ -13,6 +13,9 @@ const {
   MAX_CLASS_DIAGRAM_CLASSES,
   MAX_CLASS_MEMBERS,
   MAX_CLASS_DIAGRAM_RELATIONSHIPS,
+  MAX_ER_DIAGRAM_ENTITIES,
+  MAX_ER_ENTITY_ATTRIBUTES,
+  MAX_ER_DIAGRAM_RELATIONSHIPS,
   MAX_CHART_POINTS,
   parseDiagramSource
 } = require('../src/notes-diagrams');
@@ -379,4 +382,66 @@ test('distinguishes association, dependency and plain-link class relationships',
   ].join('\n'));
   assert.deepEqual(model.relationships.map(item => item.kind), ['association', 'dependency', 'link']);
   assert.equal(model.relationships[1].label, 'optional dependency');
+});
+
+
+test('parses a bounded ER diagram with attributes and cardinality relationships', () => {
+  const model = parseDiagramSource([
+    'erDiagram',
+    'entity CUSTOMER',
+    'CUSTOMER : customerId int',
+    'CUSTOMER : name string',
+    'entity ORDER',
+    'ORDER : orderId int',
+    'CUSTOMER ||--o{ ORDER : places'
+  ].join('\n'));
+
+  assert.equal(model.type, 'er');
+  assert.deepEqual(model.entities, [
+    { id: 'CUSTOMER', attributes: ['customerId int', 'name string'] },
+    { id: 'ORDER', attributes: ['orderId int'] }
+  ]);
+  assert.deepEqual(model.relationships, [{
+    from: 'CUSTOMER', to: 'ORDER',
+    fromCardinality: '||', toCardinality: 'o{', label: 'places'
+  }]);
+});
+
+test('rejects undeclared ER entities, invalid cardinalities and ER limit breaches', () => {
+  assert.throws(() => parseDiagramSource('erDiagram\nentity CUSTOMER\nCUSTOMER ||--o{ ORDER : places'), /declared entity/i);
+  assert.throws(() => parseDiagramSource('erDiagram\nentity CUSTOMER\nentity ORDER\nCUSTOMER xx--o{ ORDER'), /invalid ER/i);
+  const entities = ['erDiagram', ...Array.from({ length: MAX_ER_DIAGRAM_ENTITIES + 1 }, (_, i) => `entity Entity${i}`)];
+  assert.throws(() => parseDiagramSource(entities.join('\n')), /limited to 12 entities/i);
+  const attributes = ['erDiagram', 'entity Customer', ...Array.from({ length: MAX_ER_ENTITY_ATTRIBUTES + 1 }, (_, i) => `Customer : field${i} string`), 'entity Order'];
+  assert.throws(() => parseDiagramSource(attributes.join('\n')), /limited to 8 attributes/i);
+  const relationships = ['erDiagram', 'entity A', 'entity B', ...Array.from({ length: MAX_ER_DIAGRAM_RELATIONSHIPS + 1 }, () => 'A ||--o{ B : relates')];
+  assert.throws(() => parseDiagramSource(relationships.join('\n')), /limited to 20 relationships/i);
+});
+
+test('renders ER entity boxes and cardinality labels as accessible SVG', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const svg = createDiagramSvg(documentRef, [
+    'erDiagram',
+    'entity CUSTOMER',
+    'CUSTOMER : name string',
+    'entity ORDER',
+    'ORDER : orderId int',
+    'CUSTOMER ||--o{ ORDER : places'
+  ].join('\n'));
+  const found = [];
+  const visit = node => { found.push(node); node.children.forEach(visit); };
+  visit(svg);
+  assert.equal(svg.getAttribute('class'), 'notes-diagram-svg notes-diagram-er');
+  assert.ok(found.some(node => node.tagName === 'text' && node.textContent === 'CUSTOMER'));
+  assert.ok(found.some(node => node.tagName === 'text' && node.textContent === 'o{'));
+  assert.ok(found.some(node => node.tagName === 'desc' && /CUSTOMER.*ORDER.*places/s.test(node.textContent)));
 });
