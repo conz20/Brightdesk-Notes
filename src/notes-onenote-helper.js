@@ -196,7 +196,7 @@ function validateOneNoteResult(result, expectedKind) {
         !['image', 'file'].includes(attachment.kind) ||
         typeof attachment.extension !== 'string' || !/^[a-z0-9]{1,10}$/.test(attachment.extension) ||
         typeof attachment.fileName !== 'string' || attachment.fileName.length < 1 || attachment.fileName.length > 255 ||
-        attachment.fileName.includes('/') || attachment.fileName.includes('\\\\') || hasHelperControlCharacter(attachment.fileName) ||
+        /[\\\\/]/.test(attachment.fileName) || hasHelperControlCharacter(attachment.fileName) ||
         typeof attachment.displayName !== 'string' || attachment.displayName.length > 255 || hasHelperControlCharacter(attachment.displayName) ||
         !Number.isSafeInteger(attachment.sizeBytes) || attachment.sizeBytes < 1 || attachment.sizeBytes > MAX_ONE_NOTE_ATTACHMENT_BYTES ||
         attachment.relativePath !== '__brightdesk_output/' + attachment.id + '.' + attachment.extension) {
