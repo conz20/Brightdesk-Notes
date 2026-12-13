@@ -708,7 +708,8 @@
 .notes-diagram-svg.notes-diagram-sequence,
 .notes-diagram-svg.notes-diagram-mindmap,
 .notes-diagram-svg.notes-diagram-er,
-.notes-diagram-svg.notes-diagram-state {
+.notes-diagram-svg.notes-diagram-state,
+.notes-diagram-svg.notes-diagram-gantt {
   width: auto;
   max-width: none;
   min-width: 0;
