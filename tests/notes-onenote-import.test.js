@@ -208,6 +208,21 @@ test('imports verified image and embedded-file payload references into page atta
   assert.equal(result.attachments.length, 2);
   assert.deepEqual(result.attachments.map(item => item.kind), ['image', 'file']);
   assert.equal(result.attachments[0].fileName, 'Research Diagram.png');
+
+  const reserved = helperResponse([
+    section('section-reserved', 'General', [page('p-reserved', 'Reserved name', 0, [
+      { kind: 'embeddedFile', attachmentId: '32345678-1234-4234-8234-123456789012', displayName: 'CON.pdf' }
+    ])])
+  ]);
+  const reservedBytes = Buffer.from('reserved');
+  reserved.result.attachments = [{
+    id: '32345678-1234-4234-8234-123456789012',
+    kind: 'file', extension: 'pdf', fileName: 'onenote-file-02.pdf',
+    displayName: 'CON.pdf', sizeBytes: reservedBytes.length,
+    data: reservedBytes, sha256: crypto.createHash('sha256').update(reservedBytes).digest('hex')
+  }];
+  const reservedPlan = createOneNoteImportPlan(reserved, deterministicOptions());
+  assert.equal(reservedPlan.attachments[0].fileName, '_CON.pdf');
   assert.equal(result.attachments[0].sha256, image.sha256);
   assert.deepEqual(Buffer.from(result.attachments[0].data), imageBytes);
   assert.deepEqual(Buffer.from(result.attachments[1].data), fileBytes);
