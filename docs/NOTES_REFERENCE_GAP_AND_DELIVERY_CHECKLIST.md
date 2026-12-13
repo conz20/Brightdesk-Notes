@@ -375,3 +375,21 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify keyboard copy/selection, screen-reader labels, long content, dialog close/focus behaviour and read-only operation in native Windows, macOS and Linux builds.
 
 **Verification boundary:** the five new page-source helper tests passed in an isolated Node.js run (5/5). This does not establish that the committed test file or full repository suite has run. Native desktop acceptance remains outstanding.
+
+
+## 40. Remaining NoteCraft comparison gaps and adoption decisions (13 December 2026)
+
+**Already covered or separately implemented in Brightdesk Notes:** notebook/section/page organisation, nested subpages, rich-text basics, page tags, search, attachments, version checkpoints, drawing and basic shapes, safe rich-format paste, Joplin import, local proofing controls, page templates, paper patterns, basic equations, native printing, page source inspection and optional-free offline mode. These are Brightdesk implementations; no NoteCraft code or artwork was copied for the page-source inspector.
+
+**Remaining differences confirmed by the NoteCraft README feature matrix:**
+
+- **Diagrams and charts:** NoteCraft renders Mermaid flowcharts, sequence/class/state/ER/Gantt/mind-map diagrams and pie/bar/line charts. Brightdesk Notes does not currently provide an equivalent renderer. Consider a locally packaged renderer only after reviewing its licence, dependency tree, CSP/sandbox strategy, SVG sanitisation and offline behaviour.
+- **Full mathematics:** NoteCraft offers a much broader TeX/KaTeX-style renderer. Brightdesk currently has a bounded linear inserter with powers and subscripts, not a full formula editor. Evaluate a local, licensed renderer and safe editing/accessibility model as a separate feature.
+- **Advanced ink:** NoteCraft describes lasso selection, moving/resizing/rotating/restyling ink, pressure-aware pens, highlighters, rulers, automatic shapes and ink-to-text/shape. Brightdesk currently has freehand strokes, six geometric shapes and whole-stroke tap erasing. Any selection/transformation work must go through permission-checked Notes service operations and retain bounded stroke/point limits.
+- **Voice and recording:** NoteCraft describes local dictation plus audio/video recording, but its own gap notes say real recognition and Windows/macOS device acceptance remain unverified. Brightdesk has no equivalent voice pipeline yet. Do not copy a bundled recogniser/model blindly; review executable provenance, model and asset licences, package size, microphone permissions, local-only processing, failure handling and all three desktop targets first.
+- **Page formats:** NoteCraft supports HTML and CommonMark/GFM as first-class page formats. Brightdesk currently stores rich HTML pages and legacy text pages. A Markdown export/import or format option needs a defined round-trip contract before being added; do not silently rewrite existing page content.
+- **OCR:** NoteCraft's ATTRIBUTION.md records separate `ocrs` ONNX detection/recognition model files under CC BY-SA 4.0. Brightdesk has not adopted these model files. Any OCR adoption requires a separate review of model provenance, attribution, licence obligations, local processing, size and platform packaging; do not copy brand artwork or bundled assets as part of a code-port.
+
+**Adoption rule:** use the NoteCraft feature matrix to identify capabilities, not as proof that every advertised feature is fully verified. Prefer a small, independently testable Brightdesk implementation over importing a Rust-only runtime or adding a large native/model dependency without a clear cross-platform need.
+
+**Suggested next engineering order:** (1) secure offline diagram/chart support, (2) advanced ink selection and manipulation, (3) fuller equation rendering, (4) Markdown interoperability, then (5) local voice/recording and OCR after their package/licence/device gates. This is a proposed order, not a claim that these features have been implemented.
