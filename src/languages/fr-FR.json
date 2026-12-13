@@ -234,7 +234,7 @@
     "notes.shapeLine": "Ligne",
     "notes.shapeArrow": "Flèche",
     "notes.shapeAdded": "Forme ajoutée à la zone de dessin.",
-    "notes.equationPrompt": "Saisissez une formule. Utilisez ^ pour les exposants et _ pour les indices ; utilisez des accolades pour les groupes (par exemple, x^{n+1}).",
+    "notes.equationPrompt": "Saisissez une formule. Utilisez ^ pour les exposants et _ pour les indices, avec des accolades pour les regrouper. Vous pouvez aussi utiliser \\\\frac{a}{b} pour les fractions, \\\\sqrt{x} pour les racines carrées et des commandes comme \\\\alpha, \\\\theta, \\\\times, \\\\leq et \\\\infty. Les commandes non prises en charge sont refusées.",
     "notes.equationLabel": "Équation : ",
     "notes.printPage": "Imprimer la page",
     "notes.spellCheckOn": "La vérification orthographique est activée.",
