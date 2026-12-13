@@ -391,7 +391,7 @@
     return svg;
   }
 
-  function renderStoredDiagrams(editor) {
+  function renderStoredDiagrams(editor, editLabel = 'Edit source') {
     if (!editor || typeof editor.querySelectorAll !== 'function') return 0;
     const sources = [...editor.querySelectorAll('pre.notes-diagram-source[data-notes-diagram="1"]')];
     let rendered = 0;
@@ -405,7 +405,7 @@
       const editButton = editor.ownerDocument.createElement('button');
       editButton.type = 'button';
       editButton.className = 'notes-diagram-edit-source';
-      editButton.textContent = 'Edit source';
+      editButton.textContent = String(editLabel || 'Edit source');
       editButton.addEventListener('click', event => {
         event.preventDefault();
         event.stopPropagation();
