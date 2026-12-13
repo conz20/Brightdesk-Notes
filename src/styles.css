@@ -401,8 +401,31 @@
   }
 
   body.printing-notes-page .notes-canvas-controls,
-  body.printing-notes-page .notes-canvas-resize {
+  body.printing-notes-page .notes-canvas-resize,
+  body.printing-notes-page .notes-diagram-source,
+  body.printing-notes-page .notes-diagram-edit-source {
     display: none !important;
+  }
+
+  body.printing-notes-page .notes-diagram-preview {
+    display: block;
+    margin: 12px 0;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body.printing-notes-page .notes-diagram-svg {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: auto;
+    overflow: visible;
   }
 }
 
