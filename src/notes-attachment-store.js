@@ -217,7 +217,6 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     const target = attachmentPath({ id, fileName });
     await ensureRoot();
     await fs.writeFile(target, buffer, { flag: 'wx', mode: 0o600 });
-    const extension = safeExtension(fileName);
     return {
       id,
       fileName,
