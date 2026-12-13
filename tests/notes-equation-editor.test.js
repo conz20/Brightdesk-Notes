@@ -5,15 +5,15 @@ const assert = require('node:assert/strict');
 const { TOKENS, insertToken, MAX_EQUATION_SOURCE_LENGTH } = require('../src/notes-equation-editor');
 
 test('inserts a fraction template and places the cursor inside its numerator', () => {
-  const result = insertToken('x + y', 3, 3, TOKENS.fraction);
+  const result = insertToken('x + y', 4, 4, TOKENS.fraction);
   assert.equal(result.value, 'x + \\frac{}{}y');
-  assert.equal(result.cursor, 9);
+  assert.equal(result.cursor, 10);
 });
 
 test('inserts a root template and places the cursor inside the radicand', () => {
   const result = insertToken('=', 1, 1, TOKENS.root);
   assert.equal(result.value, '=\\sqrt{}');
-  assert.equal(result.cursor, 8);
+  assert.equal(result.cursor, 7);
 });
 
 test('inserts powers and subscripts with the cursor inside the empty group', () => {
