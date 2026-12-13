@@ -957,4 +957,32 @@ mod tests {
             assert!(validate_relative_input_path(path, Operation::InspectSection).is_err(), "{path}");
         }
     }
+
+    #[test]
+    fn preserves_a_bounded_versioned_error_envelope() {
+        let response = HelperError::new("invalid_path", "The input path is invalid.").response();
+        assert_eq!(response["protocolVersion"], PROTOCOL_VERSION);
+        assert_eq!(response["status"], "error");
+        assert_eq!(response["error"]["code"], "invalid_path");
+    }
+
+    #[test]
+    fn enforces_per_item_and_total_text_budgets() {
+        let mut context = OutputContext::new();
+        let first = context.bounded_text(&"a".repeat(MAX_TEXT_CHARS + 1), "page-1", "First");
+        assert_eq!(first.chars().count(), MAX_TEXT_CHARS);
+
+        let second = context.bounded_text("remaining text", "page-2", "Second");
+        assert!(second.is_empty());
+        assert_eq!(context.counters.text_chars, MAX_TOTAL_TEXT_CHARS);
+        assert_eq!(context.warnings.len(), 2);
+    }
+
+    #[test]
+    fn rejects_nul_bytes_and_windows_reserved_path_characters() {
+        assert!(validate_relative_input_path("bad\\0name.one", Operation::InspectSection).is_err());
+        assert!(validate_relative_input_path("bad<name.one", Operation::InspectSection).is_err());
+        assert!(validate_relative_input_path("folder/name .one", Operation::InspectSection).is_err());
+    }
+
 }
