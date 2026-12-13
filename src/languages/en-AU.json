@@ -247,6 +247,12 @@
     "notes.spellCheckOff": "Spell check is off.",
     "notes.checkWithDictionary": "Check with dictionary",
     "notes.previewText": "Preview text",
-    "notes.previewTextTruncated": "Preview shortened to 20,000 characters. Open the attachment to read the full file."
+    "notes.previewTextTruncated": "Preview shortened to 20,000 characters. Open the attachment to read the full file.",
+    "notes.viewSource": "View page source",
+    "notes.pageSourceTitle": "Page source",
+    "notes.pageSourceDescription": "Read-only view of the saved page data. This does not change your note.",
+    "notes.pageSourceContent": "Saved page data (JSON)",
+    "notes.pageSourceClose": "Close",
+    "notes.pageSourceTruncated": "Only the first 100,000 characters of page content are shown. The saved note remains unchanged."
   }
 }
