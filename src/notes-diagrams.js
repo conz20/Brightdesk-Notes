@@ -5,6 +5,7 @@
   const MAX_DIAGRAM_SOURCE_CHARS = 4000;
   const MAX_FLOWCHART_NODES = 20;
   const MAX_FLOWCHART_EDGES = 40;
+  const MAX_FLOWCHART_EDGE_LABEL = 60;
   const MAX_SEQUENCE_PARTICIPANTS = 8;
   const MAX_SEQUENCE_MESSAGES = 24;
   const MAX_MINDMAP_NODES = 20;
@@ -76,7 +77,7 @@
     const nodes = new Map();
     const explicitLabels = new Set();
     const edges = [];
-    const edgeKeys = new Set();
+    const edgeByKey = new Map();
 
     function registerNode(token) {
       const parsed = parseNodeToken(token);
@@ -109,15 +110,33 @@
         return;
       }
       if (arrows.length !== 2) throw new Error('Each flowchart line must contain one simple --> connection.');
+
       const from = registerNode(arrows[0]);
-      const to = registerNode(arrows[1]);
-      const key = `${from}\u0000${to}`;
-      if (!edgeKeys.has(key)) {
-        edges.push({ from, to });
-        edgeKeys.add(key);
+      const target = arrows[1].trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11}(?:\[[^\[\]\r\n]{1,80}\])?)(?:\s+:\s+(.+))?$/);
+      if (!target) {
+        throw new Error('Each flowchart connection must end with a valid node ID or ID[Label], optionally followed by : connection label.');
+      }
+      const to = registerNode(target[1]);
+      const edgeLabel = target[2] === undefined ? '' : target[2].trim();
+      if (target[2] !== undefined && (!edgeLabel || edgeLabel.length > MAX_FLOWCHART_EDGE_LABEL || /[\u0000-\u001f\u007f]/.test(edgeLabel))) {
+        throw new Error('Flowchart connection labels must contain 1 to ' + MAX_FLOWCHART_EDGE_LABEL + ' safe characters.');
+      }
+
+      const key = from + '\u0000' + to;
+      const existingEdge = edgeByKey.get(key);
+      if (existingEdge) {
+        if (edgeLabel && existingEdge.label && existingEdge.label !== edgeLabel) {
+          throw new Error('A flowchart connection cannot have conflicting labels.');
+        }
+        if (edgeLabel) existingEdge.label = edgeLabel;
+      } else {
+        const edge = { from, to };
+        if (edgeLabel) edge.label = edgeLabel;
+        edges.push(edge);
+        edgeByKey.set(key, edge);
       }
       if (edges.length > MAX_FLOWCHART_EDGES) {
-        throw new Error(`Flowcharts are limited to ${MAX_FLOWCHART_EDGES} connections.`);
+        throw new Error('Flowcharts are limited to ' + MAX_FLOWCHART_EDGES + ' connections.');
       }
     });
 
@@ -636,6 +655,24 @@
         d: `M ${start.x} ${start.y} L ${end.x} ${end.y}`,
         fill: 'none', stroke: '#667085', 'stroke-width': 2, 'marker-end': `url(#${markerId})`
       }, svg);
+
+      if (edge.label) {
+        const labelLines = wrapLabel(edge.label, 12);
+        const labelX = horizontal ? (start.x + end.x) / 2 : from.x + 9;
+        const labelY = horizontal
+          ? start.y - 8 - ((labelLines.length - 1) * 6)
+          : ((start.y + end.y) / 2) - ((labelLines.length - 1) * 6);
+        const labelText = svgElement(documentRef, 'text', {
+          x: labelX, y: labelY, 'text-anchor': horizontal ? 'middle' : 'start',
+          fill: '#344054', 'font-size': 10, 'font-family': 'system-ui, sans-serif',
+          stroke: '#ffffff', 'stroke-width': 4, 'stroke-linejoin': 'round', 'paint-order': 'stroke'
+        }, svg);
+        labelLines.forEach((line, lineIndex) => {
+          svgElement(documentRef, 'tspan', {
+            x: labelX, dy: lineIndex === 0 ? 0 : 12
+          }, labelText, line);
+        });
+      }
     });
 
     model.nodes.forEach((node, index) => {
@@ -656,7 +693,7 @@
       });
     });
     const nodeSummary = model.nodes.map(node => `${node.id}: ${node.label}`).join('; ');
-    const edgeSummary = model.edges.map(edge => `${edge.from} to ${edge.to}`).join('; ');
+    const edgeSummary = model.edges.map(edge => `${edge.from} to ${edge.to}${edge.label ? ': ' + edge.label : ''}`).join('; ');
     addSvgTitle(svg, 'Flowchart',
       `${horizontal ? 'Left to right' : 'Top to bottom'}; nodes: ${nodeSummary}; connections: ${edgeSummary}.`, documentRef);
   }
