@@ -168,6 +168,9 @@
     const removedIds = new Set(tree.entries.map(entry => entry.page.id));
     section.pages = section.pages.filter(page => !removedIds.has(page.id));
     resequence(section.pages);
+    if (section.pages.length === 0) {
+      NotesService.createPage(notebook, section.id, { title: 'New page' }, { now: options.now, createId: options.createId });
+    }
     const timestamp = options.now();
     section.updatedAt = timestamp;
     notebook.updatedAt = timestamp;
@@ -203,6 +206,10 @@
     addRecoveryItem(workspace, item);
     notebook.sections.splice(sectionIndex, 1);
     resequence(notebook.sections);
+    if (notebook.sections.length === 0) {
+      const replacement = NotesService.createSection(notebook, { title: 'General' }, { now: options.now, createId: options.createId });
+      NotesService.createPage(notebook, replacement.id, { title: 'New page' }, { now: options.now, createId: options.createId });
+    }
     const timestamp = options.now();
     notebook.updatedAt = timestamp;
 
@@ -231,6 +238,16 @@
     addRecoveryItem(workspace, item);
     workspace.notebooks.splice(notebookIndex, 1);
     resequence(workspace.notebooks);
+    if (workspace.notebooks.length === 0) {
+      const replacement = NotesService.createNotesWorkspace({
+        ownerId: actor,
+        notebookTitle: 'New notebook',
+        pageTitle: 'New page',
+        now: options.now,
+        createId: options.createId
+      });
+      workspace.notebooks.push(replacement.notebooks[0]);
+    }
     if (workspace.activeNotebookId === notebookId) {
       const replacement = workspace.notebooks[0] || null;
       workspace.activeNotebookId = replacement?.id || null;
@@ -354,8 +371,6 @@
         throw new Error('The original parent page is no longer available; the page cannot be restored without losing its hierarchy.');
       }
     }
-    assertMayEdit(notebook, item.deletedBy, 'page', root.id);
-
     const entries = pages.map((page, index) => ({
       page,
       index: Number.isInteger(item.origin.pageIndexes?.[index]) ? item.origin.pageIndexes[index] : item.origin.rootIndex + index
