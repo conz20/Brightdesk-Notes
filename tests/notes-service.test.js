@@ -744,3 +744,93 @@ test('viewers cannot change a page paper pattern', () => {
   assert.throws(() => Notes.setPageBackgroundPattern(notebook, page.id, 'dots-medium', 'pattern-viewer'), /permission/i);
   assert.equal(page.backgroundPattern, 'none');
 });
+
+
+test('reorders notebooks while preserving the active selection and valid notebook data', () => {
+  const document = workspace();
+  const first = document.notebooks[0];
+  const second = Notes.createNotesWorkspace({ ownerId: 'owner-1', notebookTitle: 'Second', now: fixedNow, createId: ids() }).notebooks[0];
+  const third = Notes.createNotesWorkspace({ ownerId: 'owner-1', notebookTitle: 'Third', now: fixedNow, createId: ids() }).notebooks[0];
+  document.notebooks.push(second, third);
+  document.activeNotebookId = second.id;
+
+  const result = Notes.reorderNotebook(document, third.id, 0, 'owner-1', { now: fixedNow });
+
+  assert.equal(result.moved, true);
+  assert.deepEqual(document.notebooks.map(item => item.id), [third.id, first.id, second.id]);
+  assert.equal(document.activeNotebookId, second.id);
+  assert.equal(third.updatedAt, fixedNow());
+  assert.doesNotThrow(() => Notes.validateNotesDocument(document));
+});
+
+test('notebook ordering rejects inaccessible notebooks without partially changing the order', () => {
+  const document = workspace();
+  const first = document.notebooks[0];
+  const restricted = Notes.createNotesWorkspace({ ownerId: 'another-owner', notebookTitle: 'Restricted', now: fixedNow, createId: ids() }).notebooks[0];
+  const third = Notes.createNotesWorkspace({ ownerId: 'owner-1', notebookTitle: 'Third', now: fixedNow, createId: ids() }).notebooks[0];
+  document.notebooks.push(restricted, third);
+  const original = document.notebooks.slice();
+
+  assert.throws(() => Notes.reorderNotebook(document, third.id, 0, 'owner-1', { now: fixedNow }), /permission/i);
+  assert.deepEqual(document.notebooks, original);
+});
+
+test('notebook ordering rejects invalid indexes and leaves the workspace unchanged', () => {
+  const document = workspace();
+  const second = Notes.createNotesWorkspace({ ownerId: 'owner-1', notebookTitle: 'Second', now: fixedNow, createId: ids() }).notebooks[0];
+  document.notebooks.push(second);
+  const original = document.notebooks.slice();
+
+  assert.throws(() => Notes.reorderNotebook(document, second.id, -1, 'owner-1'), /valid notebook position/i);
+  assert.throws(() => Notes.reorderNotebook(document, second.id, 2, 'owner-1'), /valid notebook position/i);
+  assert.deepEqual(document.notebooks, original);
+});
+
+test('reorders sections and normalises section order without losing section contents', () => {
+  const document = workspace();
+  const notebook = document.notebooks[0];
+  const first = notebook.sections[0];
+  const second = Notes.createSection(notebook, { title: 'Second' }, { now: fixedNow, createId: ids() });
+  const third = Notes.createSection(notebook, { title: 'Third' }, { now: fixedNow, createId: ids() });
+  const firstPageId = first.pages[0].id;
+  const secondPage = Notes.createPage(notebook, second.id, { title: 'Second page' }, { now: fixedNow, createId: ids() });
+  const thirdPage = Notes.createPage(notebook, third.id, { title: 'Third page' }, { now: fixedNow, createId: ids() });
+
+  const result = Notes.reorderSection(notebook, third.id, 0, 'owner-1', { now: fixedNow });
+
+  assert.equal(result.moved, true);
+  assert.deepEqual(notebook.sections.map(item => item.id), [third.id, first.id, second.id]);
+  assert.deepEqual(notebook.sections.map(item => item.order), [0, 1, 2]);
+  assert.equal(Notes.getPage(notebook, firstPageId).title, 'Quick note');
+  assert.equal(Notes.getPage(notebook, secondPage.id).title, 'Second page');
+  assert.equal(Notes.getPage(notebook, thirdPage.id).title, 'Third page');
+  assert.equal(notebook.updatedAt, fixedNow());
+  assert.doesNotThrow(() => Notes.validateNotesDocument(document));
+});
+
+test('section ordering cannot cross a section the actor may only view', () => {
+  const notebook = workspace().notebooks[0];
+  const first = notebook.sections[0];
+  const second = Notes.createSection(notebook, { title: 'Restricted section' }, { now: fixedNow, createId: ids() });
+  const third = Notes.createSection(notebook, { title: 'Third section' }, { now: fixedNow, createId: ids() });
+  Notes.setPermission(notebook, {
+    principalId: 'owner-1', role: 'viewer', resourceType: 'section', resourceId: second.id
+  }, 'owner-1');
+  const original = notebook.sections.slice();
+
+  assert.throws(() => Notes.reorderSection(notebook, third.id, 0, 'owner-1', { now: fixedNow }), /permission/i);
+  assert.deepEqual(notebook.sections, original);
+  assert.equal(notebook.sections[0].id, first.id);
+});
+
+test('section ordering rejects invalid indexes and returns a no-op at the current position', () => {
+  const notebook = workspace().notebooks[0];
+  const first = notebook.sections[0];
+  const second = Notes.createSection(notebook, { title: 'Second' }, { now: fixedNow, createId: ids() });
+
+  const unchanged = Notes.reorderSection(notebook, first.id, 0, 'owner-1', { now: fixedNow });
+  assert.equal(unchanged.moved, false);
+  assert.throws(() => Notes.reorderSection(notebook, second.id, -1, 'owner-1'), /valid section position/i);
+  assert.throws(() => Notes.reorderSection(notebook, second.id, 2, 'owner-1'), /valid section position/i);
+  assert.deepEqual(notebook.sections.map(item => item.id), [first.id, second.id]);
+});

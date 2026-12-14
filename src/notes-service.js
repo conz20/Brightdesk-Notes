@@ -309,6 +309,36 @@ function getPage(notebook, pageId) {
   return findPageLocation(notebook, pageId)?.page || null;
 }
 
+
+function reorderNotebook(workspace, notebookId, targetIndex, actorId, options = {}) {
+  if (!workspace || !Array.isArray(workspace.notebooks)) {
+    throw new Error('The Notes notebook collection is invalid.');
+  }
+  const notebooks = workspace.notebooks;
+  const currentIndex = notebooks.findIndex(item => item.id === notebookId);
+  if (currentIndex < 0) throw new Error('The notebook to reorder could not be found.');
+  if (!Number.isInteger(targetIndex) || targetIndex < 0 || targetIndex >= notebooks.length) {
+    throw new Error('Choose a valid notebook position.');
+  }
+  if (currentIndex === targetIndex) {
+    return { moved: false, notebook: notebooks[currentIndex], index: currentIndex, targetIndex };
+  }
+
+  const first = Math.min(currentIndex, targetIndex);
+  const last = Math.max(currentIndex, targetIndex);
+  for (let index = first; index <= last; index += 1) {
+    if (!can(notebooks[index], actorId, 'edit', { type: 'notebook' })) {
+      throw new Error('You do not have permission to reorder across every notebook in this range.');
+    }
+  }
+
+  const timestamp = readOptions(options).now();
+  const [notebook] = notebooks.splice(currentIndex, 1);
+  notebooks.splice(targetIndex, 0, notebook);
+  notebook.updatedAt = timestamp;
+  return { moved: true, notebook, index: targetIndex, previousIndex: currentIndex, targetIndex };
+}
+
 function createSectionGroup(notebook, input = {}, options = {}) {
   if (!notebook || !Array.isArray(notebook.sections)) throw new Error('The target notebook is invalid.');
   if (!Array.isArray(notebook.sectionGroups)) notebook.sectionGroups = [];
@@ -394,6 +424,49 @@ function moveSectionToGroup(notebook, sectionId, groupId, actorId) {
   section.updatedAt = timestamp;
   notebook.updatedAt = timestamp;
   return section;
+}
+
+
+function reorderSection(notebook, sectionId, targetIndex, actorId, options = {}) {
+  if (!notebook || !Array.isArray(notebook.sections)) {
+    throw new Error('The target notebook is invalid.');
+  }
+  const sections = notebook.sections;
+  const ordered = sections
+    .map((section, index) => ({ section, index }))
+    .sort((left, right) => {
+      const leftOrder = Number.isSafeInteger(left.section.order) ? left.section.order : left.index;
+      const rightOrder = Number.isSafeInteger(right.section.order) ? right.section.order : right.index;
+      return leftOrder - rightOrder || left.index - right.index;
+    })
+    .map(entry => entry.section);
+  const currentIndex = ordered.findIndex(item => item.id === sectionId);
+  if (currentIndex < 0) throw new Error('The section to reorder could not be found.');
+  if (!Number.isInteger(targetIndex) || targetIndex < 0 || targetIndex >= ordered.length) {
+    throw new Error('Choose a valid section position.');
+  }
+  if (currentIndex === targetIndex) {
+    return { moved: false, section: ordered[currentIndex], index: currentIndex, targetIndex };
+  }
+
+  const first = Math.min(currentIndex, targetIndex);
+  const last = Math.max(currentIndex, targetIndex);
+  for (let index = first; index <= last; index += 1) {
+    if (!can(notebook, actorId, 'edit', { type: 'section', id: ordered[index].id })) {
+      throw new Error('You do not have permission to reorder across every section in this range.');
+    }
+  }
+
+  const [section] = ordered.splice(currentIndex, 1);
+  ordered.splice(targetIndex, 0, section);
+  const timestamp = readOptions(options).now();
+  sections.splice(0, sections.length, ...ordered);
+  sections.forEach((item, index) => {
+    item.order = index;
+    if (index >= first && index <= last) item.updatedAt = timestamp;
+  });
+  notebook.updatedAt = timestamp;
+  return { moved: true, section, index: targetIndex, previousIndex: currentIndex, targetIndex };
 }
 
 function createPage(notebook, sectionId, input = {}, options = {}) {
@@ -958,11 +1031,13 @@ const NotesServiceApi = {
   createNotesWorkspace,
   migrateNotesDocument,
   validateNotesDocument,
+  reorderNotebook,
   createSectionGroup,
   renameSectionGroup,
   removeSectionGroup,
   createSection,
   moveSectionToGroup,
+  reorderSection,
   createPage,
   movePage,
   movePageSibling,

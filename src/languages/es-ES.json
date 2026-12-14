@@ -309,6 +309,10 @@
     "notes.oneNoteReportAdditionalDescription": "No se muestran aquí {count} advertencia(s) adicional(es). Consulta el resumen de importación para ver el total.",
     "notes.oneNoteReportPageLabel": "Página",
     "notes.oneNoteReportSourcePageIdLabel": "ID de página de origen",
-    "notes.oneNoteReportCodeLabel": "Código"
+    "notes.oneNoteReportCodeLabel": "Código",
+    "notes.moveNotebookUp": "Mover el bloc de notas hacia arriba",
+    "notes.moveNotebookDown": "Mover el bloc de notas hacia abajo",
+    "notes.moveSectionUp": "Mover la sección hacia arriba",
+    "notes.moveSectionDown": "Mover la sección hacia abajo"
   }
 }
