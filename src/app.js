@@ -1200,7 +1200,7 @@ function renderNotesWorkspace() {
     option.textContent = item.title;
     sectionDestination.append(option);
   });
-  $('notes-move-section-to-notebook').disabled = !workspace.notebooks.some(item => item.id !== notebook.id);
+  $('notes-move-section-to-notebook').disabled = notebook.sections.length <= 1 || !workspace.notebooks.some(item => item.id !== notebook.id);
   groupList.replaceChildren();
   const allSections = document.createElement('button'); allSections.type = 'button';
   allSections.className = `notes-nav-item${state.notesSectionGroupId === null ? ' active' : ''}`;
