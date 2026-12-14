@@ -1,0 +1,69 @@
+{
+  "designSystem": {
+    "repository": "conz20/Brightdesk-Design-System",
+    "commit": "30f18f9c5b080a94f956203cc8a5f5f39227cd66",
+    "files": [
+      {
+        "sourcePath": "components/font-picker.js",
+        "vendorPath": "src/vendor/brightdesk-design-system/font-picker.js",
+        "gitBlobSha": "cde7a66e32bc7822d33797440a42bc168a6b36b7"
+      },
+      {
+        "sourcePath": "css/font-picker.css",
+        "vendorPath": "src/vendor/brightdesk-design-system/font-picker.css",
+        "gitBlobSha": "5d71f51341729feca77629199f2356c3281f89f0"
+      }
+    ],
+    "browserBuild": "src/vendor/brightdesk-design-system/font-picker.browser.js"
+  },
+  "typePreview": {
+    "repository": "conz20/Brightdesk-Type-Preview",
+    "commit": "b7cdf9f457ce67cf0cc9c234399f7a3ed1fbc5f8",
+    "files": [
+      {
+        "sourcePath": "src/font-catalogue.mjs",
+        "vendorPath": "src/vendor/brightdesk-type-preview/font-catalogue.mjs",
+        "gitBlobSha": "f0c6d7ac42e07df7ae20bc291cd1d82ddb1dcf88"
+      },
+      {
+        "sourcePath": "src/system-fonts.mjs",
+        "vendorPath": "src/vendor/brightdesk-type-preview/system-fonts.mjs",
+        "gitBlobSha": "a6f8e7decbfa473fd4ec87f29a9061822a9efcf8"
+      }
+    ],
+    "browserBuild": "src/vendor/brightdesk-type-preview/type-preview.browser.js"
+  },
+  "fonts": {
+    "repository": "conz20/Brightdesk-Fonts",
+    "commit": "b5c7e6af04005bfac64013d7bb2c4db968dd886b",
+    "files": [
+      {
+        "sourcePath": "catalogue/fonts.json",
+        "vendorPath": "src/vendor/brightdesk-fonts/fonts.json",
+        "gitBlobSha": "b1a445e356bd4e390a4a990b65c8acfbfc95106d"
+      },
+      {
+        "sourcePath": "catalogue/font-details.json",
+        "vendorPath": "src/vendor/brightdesk-fonts/font-details.json",
+        "gitBlobSha": "2d1b42ee7fc2cbbf065361b257bef92d31939335"
+      }
+    ],
+    "browserBuild": "src/vendor/brightdesk-fonts/catalogue-data.js",
+    "locallyBundledPackageIds": [
+      "inter",
+      "roboto",
+      "opensans",
+      "ibmplexsans",
+      "playfairdisplay",
+      "archivo",
+      "geist-mono",
+      "carter-one"
+    ]
+  },
+  "generated": {
+    "format": "classic-script-IIFE",
+    "runtimeNetwork": false,
+    "fontDownloads": false,
+    "aptos": "OS-installed reference only; not bundled or available in shared picker."
+  }
+}
