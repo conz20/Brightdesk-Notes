@@ -644,7 +644,7 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Execute the committed diagram tests and full `npm test` suite with the pinned Node.js 24.22.2 runtime on the exact PR head.
 - [ ] Verify labelled flowcharts at different zoom levels, keyboard/screen-reader access, printed pages and save/reopen on native Windows, macOS and Linux builds.
 
-**Verification boundary:** parser and renderer source changes plus regression cases are committed on a stacked review branch. A focused isolated JavaScript check is still required; the committed Node.js tests, full repository test suite and native desktop acceptance have not been run for this increment.
+**Verification boundary:** the current diagram test file contains 42 test bodies and all passed in an isolated JavaScript harness that executes the fetched source and tests with minimal Node test/assertion shims. This is not the repository's pinned Node.js test runner or full `npm test`; native desktop acceptance remains outstanding.
 
 
 ## 55. Diamond decision nodes in offline flowcharts (14 December 2026)
@@ -661,4 +661,4 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Run the diagram test file and full `npm test` suite with the pinned Node.js 24.22.2 runtime on the exact PR head.
 - [ ] Verify diamond labels, connector placement, zoom, printing, keyboard/screen-reader output and save/reopen in native Windows, macOS and Linux builds.
 
-**Verification boundary:** implementation and focused regression tests are committed on a stacked review branch. The 42 diagram test bodies have not yet been re-run after the implementation; the repository's actual test runner, full test suite and native desktop acceptance are still outstanding.
+**Verification boundary:** all 42 test bodies in the current diagram test file passed in an isolated JavaScript harness after the decision-node implementation. This does not replace the repository's pinned Node.js 24.22.2 `node --test`/`npm test` run. The full repository test suite and native Windows, macOS and Linux acceptance remain outstanding.
