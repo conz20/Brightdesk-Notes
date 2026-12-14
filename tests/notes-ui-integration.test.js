@@ -11,24 +11,29 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('notebook service and Notes renderer are valid JavaScript', () => {
   assert.doesNotThrow(() => new vm.Script(read('src/notes-service.js'), { filename: 'notes-service.js' }));
+  assert.doesNotThrow(() => new vm.Script(read('src/notes-recovery.js'), { filename: 'notes-recovery.js' }));
+  assert.doesNotThrow(() => new vm.Script(read('src/main.js'), { filename: 'main.js' }));
   assert.doesNotThrow(() => new vm.Script(read('src/app.js'), { filename: 'app.js' }));
 });
 
 test('notebook service loads in both the browser renderer and Node tests', () => {
   const html = read('src/index.html');
   const serviceIndex = html.indexOf('<script src="notes-service.js"></script>');
+  const recoveryIndex = html.indexOf('<script src="notes-recovery.js"></script>');
   const rendererIndex = html.indexOf('<script src="app.js"></script>');
   assert.ok(serviceIndex >= 0, 'the local notebook service script must be included');
-  assert.ok(rendererIndex > serviceIndex, 'the service must load before the renderer');
+  assert.ok(recoveryIndex > serviceIndex, 'the recovery service must load after the notebook service');
+  assert.ok(rendererIndex > recoveryIndex, 'both services must load before the renderer');
   const source = read('src/notes-service.js');
   assert.match(source, /typeof module !== 'undefined' && module\.exports/);
   assert.match(source, /typeof window !== 'undefined'\) window\.BrightdeskNotesService/);
+  assert.match(read('src/notes-recovery.js'), /(?:root|window)\.BrightdeskNotesRecovery/);
 });
 
 test('Notes workspace exposes notebook, section, page and access controls', () => {
   const html = read('src/index.html');
   for (const id of [
-    'notes-add-notebook', 'notes-add-section', 'notes-add-page', 'notes-add-subpage',
+    'notes-add-notebook', 'notes-add-section', 'notes-add-page', 'notes-add-subpage', 'notes-toggle-recovery', 'notes-recovery-list',
     'notes-notebook-list', 'notes-section-list', 'notes-page-list', 'notes-page-title',
     'notes-manage-access', 'notes-permission-form', 'notes-permission-list'
   ]) {
@@ -76,9 +81,39 @@ test('Notes exposes section rename and safe page deletion controls', () => {
   assert.match(app, /function renameNotesSection\(/);
   assert.match(app, /BrightdeskNotesService\.renameSection/);
   assert.match(app, /function deleteNotesPage\(/);
-  assert.match(app, /BrightdeskNotesService\.removePage/);
+  assert.match(app, /BrightdeskNotesRecovery\.trashPage/);
+  assert.doesNotMatch(app, /removeNoteAttachment\(attachment\)[\s\S]{0,200}function deleteNotesPage/);
 });
 
+
+
+test('Notes recovery bin restores deleted notebook content and only deletes attachment files on permanent deletion', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const recovery = read('src/notes-recovery.js');
+  assert.match(html, /id="notes-toggle-recovery"/);
+  assert.match(html, /id="notes-recovery-list"/);
+  assert.match(app, /function renderNotesRecoveryBin\(/);
+  assert.match(app, /function restoreNotesRecoveryItem\(/);
+  assert.match(app, /function permanentlyDeleteNotesRecoveryItem\(/);
+  assert.match(app, /BrightdeskNotesRecovery\.restore/);
+  assert.match(app, /BrightdeskNotesRecovery\.permanentlyDelete/);
+  assert.match(recovery, /function trashPage\(/);
+  assert.match(recovery, /function trashSection\(/);
+  assert.match(recovery, /function trashNotebook\(/);
+  assert.match(recovery, /function restorePage\(/);
+  assert.match(recovery, /function restoreSection\(/);
+  assert.match(recovery, /function restoreNotebook\(/);
+  assert.match(recovery, /function getAttachments\(/);
+});
+
+test('Notes notebook and section navigation offer recoverable delete actions', () => {
+  const app = read('src/app.js');
+  assert.match(app, /function trashNotesNotebook\(/);
+  assert.match(app, /function trashNotesSection\(/);
+  assert.match(app, /BrightdeskNotesRecovery\.trashNotebook/);
+  assert.match(app, /BrightdeskNotesRecovery\.trashSection/);
+});
 
 test('Notes can move a page with its nested subpages between sections', () => {
   const html = read('src/index.html');
@@ -277,14 +312,49 @@ test('Notes stores page attachments locally and includes their bytes in project 
   assert.match(attachmentStore, /function importBase64\(/);
 });
 
-test('deleting a Notes page removes its local attachment files before deleting the page', () => {
+test('Recently deleted stages attachment cleanup and persists the recovery-bin change before commit', () => {
   const app = read('src/app.js');
+  const main = read('src/main.js');
+  const preload = read('src/preload.js');
+  const attachmentStore = read('src/notes-attachment-store.js');
   const start = app.indexOf('async function deleteNotesPage()');
-  const end = app.indexOf('function submitNotesPermission(event)', start);
+  const end = app.indexOf('function restoreNotesRecoveryItem(itemId)', start);
   const deletion = app.slice(start, end);
-  assert.match(deletion, /for \(const attachment of \[\.\.\.\(page\.attachments \|\| \[\]\)\]\)/);
-  assert.match(deletion, /await window\.brightdesk\.removeNoteAttachment\(attachment\)/);
-  assert.ok(deletion.indexOf('removeNoteAttachment') < deletion.indexOf('BrightdeskNotesService.removePage'));
+  assert.match(deletion, /BrightdeskNotesRecovery\.trashPage/);
+  assert.doesNotMatch(deletion, /removeNoteAttachment/);
+
+  const permanentStart = app.indexOf('async function permanentlyDeleteNotesRecoveryItem(itemId)');
+  const permanentEnd = app.indexOf('function submitNotesPermission(event)', permanentStart);
+  const permanent = app.slice(permanentStart, permanentEnd);
+  assert.match(permanent, /BrightdeskNotesRecovery\.getAttachments/);
+  assert.match(permanent, /stageNotesAttachmentRemoval/);
+  assert.match(permanent, /restoreStagedNotesAttachmentRemoval/);
+  assert.match(permanent, /commitStagedNotesAttachmentRemoval/);
+  assert.match(permanent, /if \(!persist\(\)\)/);
+  assert.ok(permanent.indexOf('stageNotesAttachmentRemoval') < permanent.indexOf('BrightdeskNotesRecovery.permanentlyDelete'));
+  assert.ok(permanent.indexOf('persist()') < permanent.indexOf('commitStagedNotesAttachmentRemoval'));
+  assert.match(main, /stageRemoveFiles\(attachments\)/);
+  assert.match(main, /restoreStagedFiles\(transactionId\)/);
+  assert.match(main, /commitStagedRemoval\(transactionId\)/);
+  assert.match(preload, /stageNotesAttachmentRemoval/);
+  assert.match(preload, /restoreStagedNotesAttachmentRemoval/);
+  assert.match(preload, /commitStagedNotesAttachmentRemoval/);
+  assert.match(attachmentStore, /function recoverPendingRemovals\(/);
+  assert.match(attachmentStore, /function stageRemoveFiles\(/);
+  assert.match(attachmentStore, /function restoreStagedFiles\(/);
+  assert.match(attachmentStore, /function commitStagedRemoval\(/);
+  assert.match(attachmentStore, /COMMITTED/);
+});
+
+test('Brightdesk project backups include live and Recently deleted attachment files', () => {
+  const main = read('src/main.js');
+  assert.match(main, /function forEachProjectNoteAttachment\(project, callback\)/);
+  assert.match(main, /notes\.recoveryBin/);
+  assert.match(main, /item\??\.type === 'page'/);
+  assert.match(main, /item\??\.type === 'section'/);
+  assert.match(main, /item\??\.type === 'notebook'/);
+  assert.match(main, /function addAttachmentDataToProject\(/);
+  assert.match(main, /function restoreProjectAttachmentData\(/);
 });
 
 test('Notes blocks executable, script and shortcut attachment types from direct opening', () => {
@@ -1407,6 +1477,59 @@ test('Notes keeps OneNote cancellation active during attachment storage and roll
   assert.doesNotMatch(attachmentLoop, /cancelButton\.disabled = true/);
   assert.match(importFunction, /Promise\.allSettled\([\s\S]*removeNoteAttachment/);
   assert.match(importFunction, /throwIfNotesOneNoteImportCancelled\(\)[\s\S]*validateNotesDocument[\s\S]*state\.docs\.notes = stagedWorkspace/);
+});
+
+
+test('Recently deleted controls, prompts and announcements use Brightdesk translations', () => {
+  const app = read('src/app.js');
+  const html = read('src/index.html');
+  const language = read('src/language-service.js');
+  const ui = app.slice(app.indexOf('function renderNotesRecoveryBin()'), app.indexOf('function submitNotesPermission(event)'));
+
+  assert.match(app, /const tf = \(key, values = \{\}\)/);
+  assert.match(html, /data-i18n="notes\.recoveryBinLabel"/);
+  assert.match(html, /data-i18n-aria-label="notes\.recoveryBinItemsLabel"/);
+  for (const key of [
+    'notes.recoveryBinCount',
+    'notes.recoveryBinEmpty',
+    'notes.recoveryNotebook',
+    'notes.recoverySection',
+    'notes.recoveryPage',
+    'notes.restore',
+    'notes.deletePermanently',
+    'notes.moveNotebookConfirm',
+    'notes.moveSectionConfirm',
+    'notes.movePageConfirm',
+    'notes.movePageWithChildrenConfirm',
+    'notes.permanentDeleteConfirm',
+    'notes.recoveryStageFailure',
+    'notes.recoverySaveFailure',
+    'notes.recoveryCommitFailure'
+  ]) {
+    assert.ok(language.includes(`'${key}'`), `language contract is missing ${key}`);
+    assert.ok(ui.includes(key) || app.includes(key), `Notes UI does not use ${key}`);
+  }
+});
+
+
+test('Recently deleted moves and restores roll back when local workspace persistence fails', () => {
+  const app = read('src/app.js');
+  for (const name of ['trashNotesNotebook', 'trashNotesSection', 'deleteNotesPage', 'restoreNotesRecoveryItem']) {
+    const start = app.indexOf(`function ${name}(`);
+    const alternateStart = name === 'deleteNotesPage' ? app.indexOf('async function deleteNotesPage()') : start;
+    const actualStart = alternateStart >= 0 ? alternateStart : start;
+    assert.ok(actualStart >= 0, `missing ${name}`);
+    const next = app.indexOf('function ', actualStart + 10);
+    const body = app.slice(actualStart, next < 0 ? undefined : next);
+    assert.match(body, /const previousWorkspace = clone\(workspace\)/);
+    assert.match(body, /if \(!persist\(\)\)/);
+    assert.match(body, /state\.docs\.notes = previousWorkspace/);
+    assert.match(body, /notes\.recoveryWorkspaceSaveFailed/);
+    if (name === 'trashNotesNotebook' || name === 'trashNotesSection') {
+      assert.match(body, /const previousSectionGroupId = state\.notesSectionGroupId/);
+      assert.match(body, /state\.notesSectionGroupId = previousSectionGroupId/);
+    }
+  }
 });
 
 test('Notes exposes notebook and cross-notebook section ordering controls with confirmation', () => {

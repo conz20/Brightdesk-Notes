@@ -829,3 +829,18 @@
   .notes-equation-dialog-content { padding: 16px; }
   .notes-equation-actions { display: grid; grid-template-columns: 1fr 1fr; }
 }
+
+
+/* Notes Recently deleted */
+.notes-nav-row{display:grid;grid-template-columns:minmax(0,1fr) 26px;align-items:center;gap:2px;min-width:0}
+.notes-nav-row .notes-nav-item{min-width:0}
+.notes-nav-delete{width:25px;height:25px;border:0;border-radius:6px;background:transparent;color:#8a5962;font-size:17px;line-height:1;cursor:pointer}
+.notes-nav-delete:hover{background:#f8e9eb;color:#8b2638}
+.notes-recovery-toggle{width:100%;margin:7px 0;text-align:left}
+.notes-recovery-list{display:grid;gap:7px;max-height:270px;overflow:auto;padding:3px 1px 8px}
+.notes-recovery-item{display:grid;gap:5px;padding:8px;border:1px solid #e1e7ee;border-radius:8px;background:#fff}
+.notes-recovery-item strong{font-size:11px;color:#343d4b;overflow-wrap:anywhere}
+.notes-recovery-item small,.notes-recovery-empty{font-size:10px;line-height:1.4;color:#7b8492}
+.notes-recovery-actions{display:flex;flex-wrap:wrap;gap:5px}
+.notes-recovery-actions button{min-height:26px;padding:4px 8px;font-size:10px}
+.notes-recovery-actions .notes-recovery-permanent{color:#8b2638;border-color:#ead3d7}

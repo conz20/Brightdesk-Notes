@@ -86,8 +86,55 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     return target;
   }
 
+  let rootInitialisation = null;
+
   async function ensureRoot() {
-    await fs.mkdir(root, { recursive: true, mode: 0o700 });
+    if (!rootInitialisation) {
+      rootInitialisation = (async () => {
+        await fs.mkdir(root, { recursive: true, mode: 0o700 });
+        await recoverPendingRemovals();
+      })();
+    }
+    await rootInitialisation;
+  }
+
+  function stagedRemovalDirectory(transactionId) {
+    if (typeof transactionId !== 'string' || !SAFE_ID.test(transactionId)) {
+      throw new Error('The attachment removal transaction is invalid.');
+    }
+    return path.join(root, `.pending-delete-${transactionId}`);
+  }
+
+  async function recoverPendingRemovals() {
+    const entries = await fs.readdir(root, { withFileTypes: true });
+    for (const entry of entries) {
+      if (!entry.isDirectory() || !/^\.pending-delete-[0-9a-f-]{36}$/i.test(entry.name)) continue;
+      const directory = path.join(root, entry.name);
+      const transactionEntries = await fs.readdir(directory, { withFileTypes: true });
+      if (transactionEntries.some(item => item.isFile() && item.name === 'COMMITTED')) {
+        await fs.rm(directory, { recursive: true, force: true });
+        continue;
+      }
+
+      // An interrupted, uncommitted removal must be rolled back before Notes reads
+      // attachment files. File names are the exact original storage names.
+      for (const staged of transactionEntries) {
+        if (!staged.isFile() || staged.name === 'COMMITTED' ||
+            !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?:\.[a-z0-9]{1,10})?$/i.test(staged.name)) {
+          throw new Error('An interrupted Notes attachment removal contains an unexpected file; recovery was stopped to protect the stored data.');
+        }
+        const source = path.join(directory, staged.name);
+        const destination = path.join(root, staged.name);
+        try {
+          await fs.access(destination);
+          throw new Error('A Notes attachment recovery file already exists; recovery was stopped to avoid overwriting it.');
+        } catch (error) {
+          if (error.code !== 'ENOENT') throw error;
+        }
+        await fs.rename(source, destination);
+      }
+      await fs.rm(directory, { recursive: true, force: true });
+    }
   }
 
   async function addFile(sourcePath) {
@@ -97,6 +144,7 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     if (!stat.isFile()) throw new Error('The selected attachment is not a regular file.');
     if (stat.size > maxAttachmentBytes) throw new Error('The attachment exceeds the 10 MB attachment limit.');
     const fileName = safeFileName(path.basename(source));
+    const extension = safeExtension(fileName);
     const id = crypto.randomUUID();
     const target = attachmentPath({ id, fileName });
     await ensureRoot();
@@ -115,6 +163,7 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
 
   async function resolvePath(metadata) {
     const target = attachmentPath(metadata);
+    await ensureRoot();
     await fs.access(target);
     return target;
   }
@@ -261,6 +310,7 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
 
   async function removeFile(metadata) {
     const target = attachmentPath(metadata);
+    await ensureRoot();
     try { await fs.unlink(target); return true; }
     catch (error) {
       if (error.code === 'ENOENT') return false;
@@ -268,7 +318,122 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     }
   }
 
-  return Object.freeze({ addFile, resolvePath, exportBase64, readImagePreview, readTextForSearch, readTextPreview, importBase64, importBytes, removeFile });
+  async function stageRemoveFiles(metadataList) {
+    if (!Array.isArray(metadataList) || metadataList.length > 20000) {
+      throw new Error('The attachment removal list is invalid or exceeds the 20,000-file safety limit.');
+    }
+    const targets = metadataList.map(attachmentPath);
+    if (new Set(targets).size !== targets.length) {
+      throw new Error('The attachment removal list contains duplicate files.');
+    }
+    await ensureRoot();
+    const transactionId = crypto.randomUUID();
+    const directory = stagedRemovalDirectory(transactionId);
+    await fs.mkdir(directory, { mode: 0o700 });
+    const moved = [];
+    try {
+      for (const target of targets) {
+        const stagedPath = path.join(directory, path.basename(target));
+        try {
+          await fs.rename(target, stagedPath);
+          moved.push({ target, stagedPath });
+        } catch (error) {
+          if (error.code === 'ENOENT') continue;
+          throw error;
+        }
+      }
+      return transactionId;
+    } catch (error) {
+      const rollbackErrors = [];
+      for (const entry of moved.reverse()) {
+        try {
+          await fs.rename(entry.stagedPath, entry.target);
+        } catch (rollbackError) {
+          rollbackErrors.push(rollbackError);
+        }
+      }
+      if (!rollbackErrors.length) {
+        await fs.rm(directory, { recursive: true, force: true }).catch(() => {});
+      }
+      if (rollbackErrors.length) {
+        throw new Error(`Attachment removal failed and ${rollbackErrors.length} file(s) remain in a protected recovery folder. Keep the Recently deleted item; reopening Notes will retry recovery. Original error: ${error.message}`);
+      }
+      throw error;
+    }
+  }
+
+  async function restoreStagedFiles(transactionId) {
+    await ensureRoot();
+    const directory = stagedRemovalDirectory(transactionId);
+    let entries;
+    try { entries = await fs.readdir(directory, { withFileTypes: true }); }
+    catch (error) {
+      if (error.code === 'ENOENT') return { restored: 0 };
+      throw error;
+    }
+    if (entries.some(entry => entry.isFile() && entry.name === 'COMMITTED')) {
+      throw new Error('This attachment removal has already been committed and cannot be rolled back.');
+    }
+
+    const restored = [];
+    try {
+      for (const entry of entries) {
+        if (!entry.isFile()) throw new Error('The attachment recovery folder contains an unexpected entry.');
+        const source = path.join(directory, entry.name);
+        const destination = path.join(root, entry.name);
+        try {
+          await fs.access(destination);
+          throw new Error('An attachment with the same storage name already exists; rollback stopped to avoid overwriting it.');
+        } catch (error) {
+          if (error.code !== 'ENOENT') throw error;
+        }
+        await fs.rename(source, destination);
+        restored.push({ source: destination, staged: source });
+      }
+    } catch (error) {
+      const rollbackErrors = [];
+      for (const entry of restored.reverse()) {
+        try { await fs.rename(entry.source, entry.staged); }
+        catch (rollbackError) { rollbackErrors.push(rollbackError); }
+      }
+      if (rollbackErrors.length) {
+        throw new Error(`Attachment rollback was incomplete (${rollbackErrors.length} file(s) could not be restaged). Original error: ${error.message}`);
+      }
+      throw error;
+    }
+
+    await fs.rm(directory, { recursive: true, force: true });
+    return { restored: restored.length };
+  }
+
+  async function commitStagedRemoval(transactionId) {
+    await ensureRoot();
+    const directory = stagedRemovalDirectory(transactionId);
+    try { await fs.access(directory); }
+    catch (error) {
+      if (error.code === 'ENOENT') return { committed: true, cleanupPending: false };
+      throw error;
+    }
+
+    // The marker makes interrupted cleanup safe: startup rolls back uncommitted
+    // folders and only removes a folder that was committed after Notes saved.
+    const marker = path.join(directory, 'COMMITTED');
+    try { await fs.writeFile(marker, 'permanent deletion committed\\n', { flag: 'wx', mode: 0o600 }); }
+    catch (error) {
+      if (error.code !== 'EEXIST') throw error;
+    }
+    try {
+      await fs.rm(directory, { recursive: true, force: true });
+      return { committed: true, cleanupPending: false };
+    } catch {
+      return { committed: true, cleanupPending: true };
+    }
+  }
+
+  return Object.freeze({
+    addFile, resolvePath, exportBase64, readImagePreview, readTextForSearch, readTextPreview,
+    importBase64, importBytes, removeFile, stageRemoveFiles, restoreStagedFiles, commitStagedRemoval
+  });
 }
 
 module.exports = { createNotesAttachmentStore, DEFAULT_MAX_ATTACHMENT_BYTES, MAX_TEXT_PREVIEW_CHARS };

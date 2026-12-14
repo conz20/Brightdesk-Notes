@@ -48,6 +48,8 @@
         <aside class="notes-sidebar" aria-label="Notebook navigation">
           <div class="notes-group-heading"><span>NOTEBOOKS</span><button id="notes-add-notebook" type="button" aria-label="Create notebook">＋</button></div>
           <div id="notes-notebook-list" class="notes-navigation-list"></div>
+          <button id="notes-toggle-recovery" class="secondary notes-recovery-toggle" type="button" aria-expanded="false" data-i18n="notes.recoveryBinLabel">Recently deleted</button>
+          <div id="notes-recovery-list" class="notes-recovery-list" role="region" aria-label="Recently deleted items" data-i18n-aria-label="notes.recoveryBinItemsLabel" hidden></div>
           <div class="notes-group-actions"><button id="notes-move-notebook-up" class="secondary" type="button" disabled>Move notebook up</button><button id="notes-move-notebook-down" class="secondary" type="button" disabled>Move notebook down</button></div>
           <button id="notes-import-joplin" class="secondary notes-import-joplin" type="button">Import Joplin notebook</button>
           <button id="notes-import-onenote" class="secondary notes-import-joplin" type="button" data-i18n="notes.importOneNote">Import OneNote notebook</button>
@@ -290,6 +292,7 @@
   <script src="i18n.js"></script>
   <script src="vendor/brightdesk-common-libs/json-storage.js"></script>
   <script src="notes-service.js"></script>
+  <script src="notes-recovery.js"></script>
   <script src="notes-onenote-import.js"></script>
   <script src="notes-joplin-import.js"></script>
   <script src="notes-page-templates.js"></script>
