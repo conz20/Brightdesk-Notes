@@ -6,6 +6,7 @@ const path = require('node:path');
 const {
   FONT_FAMILIES,
   SYSTEM_ONLY_FAMILIES,
+  setInstalledSystemFontFamilies,
   getAvailableFontFamilies,
   normalizeFontFamily,
   fontFamilyLabel,
@@ -35,6 +36,28 @@ test('lists Aptos only when the operating system reports an exact installed fami
   assert.deepEqual(getAvailableFontFamilies(['aptos display', 'Unknown Font', '/System/Library/Fonts']), bundled);
   assert.equal(getAvailableFontFamilies(['Aptos', 'Aptos Serif']).includes('Aptos'), true);
   assert.equal(getAvailableFontFamilies(['Aptos', 'Aptos Serif']).includes('Aptos Mono'), false);
+});
+
+test('accepts additional font families only after local OS discovery', () => {
+  assert.deepEqual(setInstalledSystemFontFamilies(['Segoe UI', 'Noto Sans']), ['Segoe UI', 'Noto Sans']);
+  assert.equal(normalizeFontFamily('Segoe UI'), 'Segoe UI');
+  assert.equal(normalizeFontFamily('Noto Sans'), 'Noto Sans');
+  assert.equal(fontFamilyLabel('Segoe UI'), 'Segoe UI (system font)');
+  assert.equal(fontFamilyStack('Segoe UI'), '"Segoe UI", "Inter", system-ui, sans-serif');
+  assert.equal(normalizeFontFamily('Uninstalled System Font'), null);
+  assert.throws(() => setInstalledSystemFontFamilies(['Broken; color:red']), /invalid/i);
+  assert.deepEqual(setInstalledSystemFontFamilies([]), []);
+  assert.equal(normalizeFontFamily('Segoe UI'), null);
+});
+
+test('safely quotes discovered font family names for CSS', () => {
+  setInstalledSystemFontFamilies(['Demo "Local" Font']);
+  assert.equal(
+    fontFamilyStack('Demo "Local" Font'),
+    String.raw`"Demo \"Local\" Font", "Inter", system-ui, sans-serif`
+  );
+  assert.throws(() => setInstalledSystemFontFamilies(['bad\nfont']), /invalid/i);
+  setInstalledSystemFontFamilies([]);
 });
 
 test('rejects arbitrary or unsafe CSS font-family input', () => {
@@ -82,6 +105,20 @@ test('restores the theme default when the note font is cleared', () => {
   const updated = setNoteFontFamily({ title: 'Draft', text: 'Text', fontFamily: 'Carter One' }, '');
   assert.equal(updated.fontFamily, null);
   assert.equal(getNoteFontFamily(updated), null);
+});
+
+test('saves a locally installed system family without changing note content', () => {
+  setInstalledSystemFontFamilies(['Noto Sans']);
+  const source = { title: 'Meeting notes', text: 'Actions and decisions.', pinned: true };
+  const updated = setNoteFontFamily(source, 'Noto Sans');
+  assert.equal(updated.fontFamily, 'Noto Sans');
+  assert.equal(updated.title, source.title);
+  assert.equal(updated.text, source.text);
+  assert.equal(updated.pinned, true);
+  assert.equal(source.fontFamily, undefined);
+  setInstalledSystemFontFamilies([]);
+  assert.equal(getNoteFontFamily(updated), null);
+  assert.equal(updated.fontFamily, 'Noto Sans');
 });
 
 test('normalizes untrusted imported note font settings before displaying them', () => {
