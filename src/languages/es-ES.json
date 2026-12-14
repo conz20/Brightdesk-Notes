@@ -339,6 +339,7 @@
     "notes.recoveryCommitFailure": "No se pudo confirmar la eliminación permanente. {status} {error}{rollbackMessage}",
     "notes.recoveryReturned": "El elemento se ha devuelto a Eliminados recientemente.",
     "notes.recoveryReturnedSessionOnly": "El elemento está restaurado en esta sesión, pero el almacenamiento local no ha podido confirmar la reversión.",
-    "notes.recoveryActionFailed": "No se pudo completar la acción de Eliminados recientemente. {error}"
+    "notes.recoveryActionFailed": "No se pudo completar la acción de Eliminados recientemente. {error}",
+    "notes.recoveryWorkspaceSaveFailed": "Notes no pudo guardar este cambio. Se ha restaurado el contenido original."
   }
 }
