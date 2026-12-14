@@ -47,23 +47,116 @@ jobs:
       - run: npm test
       - run: npm run release:preflight
       - run: npm audit --audit-level=high
+  rust-lockfile:
+    name: Generate the pinned OneNote helper Cargo lockfile
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install pinned Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup component add rustfmt --toolchain 1.100.1
+      - name: Generate Cargo.lock
+        run: rustup run 1.100.1 cargo generate-lockfile --manifest-path native/onenote-helper/Cargo.toml
+      - name: Upload Cargo.lock for all platform jobs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: brightdesk-onenote-helper-cargo-lock
+          path: native/onenote-helper/Cargo.lock
+          if-no-files-found: error
+          retention-days: 7
+
+  rust-helper:
+    name: Build and test OneNote helper on ${{ matrix.os }}
+    needs: rust-lockfile
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - windows-latest
+          - macos-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Download the shared Cargo.lock
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: brightdesk-onenote-helper-cargo-lock
+          path: native/onenote-helper
+      - name: Install pinned Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup component add rustfmt clippy --toolchain 1.100.1
+      - name: Check Rust formatting
+        run: rustup run 1.100.1 cargo fmt --manifest-path native/onenote-helper/Cargo.toml -- --check
+      - name: Check the locked Cargo dependency graph
+        run: rustup run 1.100.1 cargo metadata --manifest-path native/onenote-helper/Cargo.toml --locked --format-version 1 --no-deps
+      - name: Run native helper unit tests
+        run: rustup run 1.100.1 cargo test --manifest-path native/onenote-helper/Cargo.toml --locked
+      - name: Run Rust Clippy
+        run: rustup run 1.100.1 cargo clippy --manifest-path native/onenote-helper/Cargo.toml --all-targets --locked -- -D warnings
+      - name: Add both macOS Rust targets
+        if: matrix.os == 'macos-latest'
+        run: |
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin --toolchain 1.100.1
+      - name: Build and combine universal macOS helper
+        if: matrix.os == 'macos-latest'
+        shell: bash
+        run: |
+          rustup run 1.100.1 cargo build --manifest-path native/onenote-helper/Cargo.toml --release --locked --target aarch64-apple-darwin
+          rustup run 1.100.1 cargo build --manifest-path native/onenote-helper/Cargo.toml --release --locked --target x86_64-apple-darwin
+          mkdir -p native/onenote-helper/target/release
+          lipo -create \
+            native/onenote-helper/target/aarch64-apple-darwin/release/brightdesk-onenote-helper \
+            native/onenote-helper/target/x86_64-apple-darwin/release/brightdesk-onenote-helper \
+            -output native/onenote-helper/target/release/brightdesk-onenote-helper
+          chmod 755 native/onenote-helper/target/release/brightdesk-onenote-helper
+          lipo -archs native/onenote-helper/target/release/brightdesk-onenote-helper
+      - name: Build Windows and Linux release helper
+        if: matrix.os != 'macos-latest'
+        run: rustup run 1.100.1 cargo build --manifest-path native/onenote-helper/Cargo.toml --release --locked
+      - name: Upload platform helper binary
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: brightdesk-onenote-helper-${{ matrix.os }}
+          path: |
+            native/onenote-helper/target/release/brightdesk-onenote-helper
+            native/onenote-helper/target/release/brightdesk-onenote-helper.exe
+          if-no-files-found: error
+          retention-days: 7
+
   build:
     name: Build ${{ matrix.platform }} desktop installer
     if: github.event_name == 'workflow_dispatch' && inputs.build_installers == true
-    needs: test
+    needs: [test, rust-helper]
     strategy:
       fail-fast: false
       matrix:
         include:
           - platform: win
             runner: windows-latest
+            helper_artifact: brightdesk-onenote-helper-windows-latest
           - platform: mac
             runner: macos-latest
+            helper_artifact: brightdesk-onenote-helper-macos-latest
           - platform: linux
             runner: ubuntu-latest
+            helper_artifact: brightdesk-onenote-helper-ubuntu-latest
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Download the matching native OneNote helper
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ${{ matrix.helper_artifact }}
+          path: native/onenote-helper/target/release
+      - name: Verify the packaged OneNote helper resource
+        run: node scripts/verify-onenote-helper-resource.js
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 24.22.2
