@@ -1001,50 +1001,19 @@ function renderNotesSearchResults(query) {
 async function performNotesSearch(needle, requestId) {
   const workspace = getNotesWorkspace();
   const resultsByPage = new Map();
-  const attachmentCandidates = [];
   let unreadableAttachments = 0;
-  let notSearchedAttachments = 0;
 
-  const addResult = (notebook, section, page, attachmentName = null) => {
-    let result = resultsByPage.get(page.id);
-    if (!result) {
-      result = { notebook, section, page, attachmentNames: [], attachmentMatches: [], pageSnippet: '' };
-      resultsByPage.set(page.id, result);
-    }
-    if (attachmentName && !result.attachmentNames.includes(attachmentName)) {
-      result.attachmentNames.push(attachmentName);
-    }
-    return result;
-  };
-
-  workspace.notebooks.forEach(notebook => {
-    (notebook.sections || []).forEach(section => {
-      (section.pages || []).forEach(page => {
-        const plainContent = String(page.content || '').replace(/<[^>]*>/g, ' ');
-        const haystack = `${notebook.title} ${section.title} ${page.title} ${(page.tags || []).join(' ')} ${plainContent}`.toLocaleLowerCase();
-        if (haystack.includes(needle)) {
-          addResult(notebook, section, page);
-          const snippet = createNotesSearchSnippet(plainContent, needle);
-          if (snippet) resultsByPage.get(page.id).pageSnippet = snippet;
-          return;
-        }
-        (page.attachments || []).forEach(attachment => {
-          if (!/\.(?:txt|md|csv|json)$/i.test(String(attachment.fileName || ''))) return;
-          if (!Number.isSafeInteger(attachment.sizeBytes) || attachment.sizeBytes < 0 ||
-              attachment.sizeBytes > MAX_SEARCHABLE_ATTACHMENT_BYTES) {
-            notSearchedAttachments += 1;
-            return;
-          }
-          if (attachmentCandidates.length >= MAX_SEARCH_ATTACHMENT_CANDIDATES) {
-            notSearchedAttachments += 1;
-            return;
-          }
-          attachmentCandidates.push({ notebook, section, page, attachment });
-        });
-      });
-    });
+  const scan = window.BrightdeskNotesSearch.collectNotesSearchCandidates(workspace, needle, {
+    maxCandidates: MAX_SEARCH_ATTACHMENT_CANDIDATES,
+    maxFileBytes: MAX_SEARCHABLE_ATTACHMENT_BYTES
   });
-
+  scan.pageMatches.forEach(({ notebook, section, page, plainContent }) => {
+    addResult(notebook, section, page);
+    const snippet = createNotesSearchSnippet(plainContent, needle);
+    if (snippet) resultsByPage.get(page.id).pageSnippet = snippet;
+  });
+  const attachmentCandidates = scan.attachmentCandidates;
+  let notSearchedAttachments = scan.notSearchedAttachments;
   attachmentCandidates.sort((a, b) => a.attachment.sizeBytes - b.attachment.sizeBytes);
   const selectedAttachments = [];
   let selectedBytes = 0;

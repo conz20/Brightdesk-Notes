@@ -798,3 +798,20 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 **Focused verification:** the two geometry regressions failed against the prior renderer because node shapes were discarded before endpoint calculations. After implementation, the current 66 diagram test bodies passed in an isolated JavaScript harness executing the fetched source and tests with minimal Node test/assertion shims. This is not the repository's pinned Node.js 24.22.2 runner or full `npm test`.
 
 **Verification boundary:** native desktop rendering, printer and accessibility acceptance remains outstanding. Do not describe this connector correction as released or fully verified.
+
+## 64. Complete local search across matching pages and their attachments (14 December 2026)
+
+- [x] Extract the local search-candidate scan into a focused, testable helper.
+- [x] Keep notebook, section, page-title, tag and page-content matching as page-level results.
+- [x] Collect eligible TXT, Markdown, CSV and JSON attachments independently of page-level matches.
+- [x] Allow a page result and one or more attachment-content matches to appear together under the same page result.
+- [x] Preserve the existing trusted local attachment reader, SHA-256 verification, 1 MiB per-file bound, 5,000-candidate bound, 1,000-item read bound and 20 MiB combined read budget.
+- [x] Continue to exclude unsupported binary/active-content attachment types from text search.
+- [x] Report text attachments excluded by size or candidate limits without altering notebook content.
+- [x] Load the helper locally before the Notes renderer; add no network request or external dependency.
+- [x] Add unit coverage for simultaneous page and attachment matches, attachment-only matches, extension filtering and search bounds.
+- [x] Update the root README in the same change.
+- [ ] Run the Notes search helper and full `npm test` suite with the pinned Node.js 24.22.2 runtime on the exact PR head.
+- [ ] Verify search-result navigation, snippets, multiple attachments, screen-reader announcements and large-workspace responsiveness in native Windows, macOS and Linux builds.
+
+**Verification boundary:** the existing renderer previously returned from the page scan callback immediately after a page-level hit, which skipped every attachment on that page. The new helper's regression coverage explicitly checks that page and attachment matches are both collected. Focused isolated test verification and the full repository Node.js runner must be reported separately. Native desktop acceptance remains outstanding.
