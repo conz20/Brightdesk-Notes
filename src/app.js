@@ -145,9 +145,7 @@ function addNoteFontFamilySelect(container) {
   noteTypography.FONT_FAMILIES.forEach(family => {
     const option = document.createElement('option');
     option.value = family;
-    option.textContent = ['Aptos', 'Aptos Display', 'Aptos Mono', 'Aptos Narrow', 'Aptos Serif'].includes(family)
-      ? family + ' (local system only)'
-      : family;
+    option.textContent = noteTypography.fontFamilyLabel(family);
     select.append(option);
   });
 
