@@ -610,3 +610,16 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify the same behaviour with real OneNote attachment fixtures on Windows, macOS and Linux.
 
 **Verification boundary:** both source-level UI regression tests for helper-inspection cancellation and attachment-storage cancellation passed in an isolated harness. This is not the repository's native `npm test` run or native OS/file-store integration acceptance.
+
+## 53. Interactive local checklists (14 December 2026)
+
+- [x] Add a Checklist command to the Notes Home ribbon.
+- [x] Use native checkbox inputs so tasks work with mouse, touch and keyboard activation.
+- [x] Save each checkbox's checked state in the existing page HTML; restore it when the page is reopened.
+- [x] Restrict the HTML sanitizer so only checkbox inputs inside a marked Notes checklist are retained; other form controls remain removed.
+- [x] Keep checklist labels and checkbox accessible names in the four bundled language packs.
+- [x] Keep checklist content in the local Notes page model; add no cloud service, account, network dependency or second storage schema.
+- [ ] Execute the new checklist UI regression tests and full repository test suite with the pinned Node.js 24.22.2 runtime.
+- [ ] Verify creation, editing, completion, reopening, clipboard paste, keyboard navigation and screen-reader names in native Windows, macOS and Linux builds.
+
+**Verification boundary:** the feature source, markup, sanitizer and translation contracts are recorded in the review branch. Full Node.js test execution and native desktop acceptance are still required; do not describe this checklist enhancement as released or fully verified.
