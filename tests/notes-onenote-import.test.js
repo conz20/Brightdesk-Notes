@@ -91,6 +91,9 @@ test('keeps literal path separators in group names distinct from nested group pa
 
   assert.equal(notebook.sectionGroups.length, 2);
   assert.notEqual(literalSection.groupId, nestedSection.groupId);
+  const literalGroup = notebook.sectionGroups.find(group => group.id === literalSection.groupId);
+  const nestedGroup = notebook.sectionGroups.find(group => group.id === nestedSection.groupId);
+  assert.notEqual(literalGroup.title, nestedGroup.title);
   assert.ok(notebook.sectionGroups.some(group => group.id === literalSection.groupId));
   assert.ok(notebook.sectionGroups.some(group => group.id === nestedSection.groupId));
 });
