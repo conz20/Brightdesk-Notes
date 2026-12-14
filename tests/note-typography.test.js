@@ -6,6 +6,7 @@ const path = require('node:path');
 const {
   FONT_FAMILIES,
   normalizeFontFamily,
+  fontFamilyLabel,
   fontFamilyStack,
   setNoteFontFamily,
   getNoteFontFamily
@@ -36,6 +37,14 @@ test('rejects arbitrary or unsafe CSS font-family input', () => {
   ]) {
     assert.equal(normalizeFontFamily(value), null);
   }
+});
+
+test('labels all Aptos families as local-system-only choices', () => {
+  for (const family of ['Aptos', 'Aptos Display', 'Aptos Mono', 'Aptos Narrow', 'Aptos Serif']) {
+    assert.equal(fontFamilyLabel(family), family + ' (local system only)');
+  }
+  assert.equal(fontFamilyLabel('Inter'), 'Inter');
+  assert.equal(fontFamilyLabel('Unknown Font'), '');
 });
 
 test('returns a local font stack with Inter fallback', () => {
