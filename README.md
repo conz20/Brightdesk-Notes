@@ -149,3 +149,8 @@ ExcelJS's nested `unzipper` dependency is pinned to the patched `0.12.5` release
 The Microsoft Fluent UI Web Components source snapshot is committed on this repository's `main` branch under `src/vendor/microsoft/fluentui-web-components/` for engineering review. It is not yet loaded by the Brightdesk Notes runtime. Before use, the complete FAST dependency set must be bundled locally, Brightdesk styling and accessibility reviewed, and product tests passed. See [the Microsoft source import map](docs/MICROSOFT_SOURCE_IMPORT_MAP.md).
 
 Brightdesk is an independent product; these source imports do not imply Microsoft affiliation.
+
+
+## Offline font families
+
+Brightdesk Notes includes eight font families for offline typography: Inter, Roboto, Open Sans, IBM Plex Sans, Playfair Display, Carter One, Archivo and Geist Mono. Original font files and full OFL 1.1 notices are stored under `src/assets/fonts/` and `src/licenses/fonts/`. Shared `src/fonts.css` exposes local family variables and utility classes. Aptos is a local-system reference only; Brightdesk does not redistribute or bundle Aptos font files.
