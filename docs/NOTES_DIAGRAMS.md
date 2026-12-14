@@ -17,7 +17,7 @@ B --> C[Publish] : Yes
 B --> D[Revise] : No
 ```
 
-Node IDs must start with a letter and contain no more than 12 letters, digits or underscores. Use `ID[Label]` for the ordinary rounded box shape, `ID[/Input/output label/]` for a slanted input/output parallelogram, `ID[[Document label]]` for a document with a wavy lower edge, `ID{Decision label}` for a diamond decision shape, and `ID((Start/end label))` for an elliptical start/end terminator. A node's shape is explicit when one of these labelled forms is used; referencing the same node later without a shape leaves its original shape unchanged, while conflicting explicit shapes are rejected. Node and connection labels are plain text, not HTML.
+Node IDs must start with a letter and contain no more than 12 letters, digits or underscores. Use `ID[Label]` for the ordinary rounded box shape, `ID[/Input/output label/]` for a slanted input/output parallelogram, `ID[[Document label]]` for a document with a wavy lower edge, `ID[(Database label)]` for a database/storage cylinder, `ID{Decision label}` for a diamond decision shape, and `ID((Start/end label))` for an elliptical start/end terminator. A node's shape is explicit when one of these labelled forms is used; referencing the same node later without a shape leaves its original shape unchanged, while conflicting explicit shapes are rejected. Node and connection labels are plain text, not HTML.
 ### Gantt timeline
 
 Use `gantt: Title`, optional `section Name` headings, and dated task rows. Each task uses an inclusive calendar range in ISO date format.

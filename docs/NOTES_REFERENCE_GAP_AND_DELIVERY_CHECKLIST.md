@@ -712,3 +712,20 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify document geometry, connector placement, zoom, printing, keyboard/screen-reader output and save/reopen in native Windows, macOS and Linux builds.
 
 **Verification boundary:** all 51 test bodies in the current diagram test file passed in an isolated JavaScript harness that executes the fetched source and test bodies with minimal Node test/assertion shims. This is not the repository's pinned Node.js 24.22.2 `node --test`/full `npm test` run. Native Windows, macOS and Linux acceptance remains outstanding.
+
+
+## 59. Database/storage cylinders in offline flowcharts (14 December 2026)
+
+- [x] Add `ID[(Database label)]` syntax for a database or storage cylinder.
+- [x] Preserve existing implicit nodes, rounded boxes, input/output parallelograms, document nodes, decision diamonds, start/end ellipses and labelled connections.
+- [x] Preserve explicit database shape when the node is later referenced without a shape declaration.
+- [x] Reject conflicting explicit database, document, box, input/output, decision and terminator shapes.
+- [x] Support database nodes as both connection sources and destinations.
+- [x] Render the database using local SVG paths with a curved top and bottom.
+- [x] Keep node labels in safe SVG text nodes and include database semantics in the accessible SVG description.
+- [x] Adjust vertical connector endpoints to the cylinder height.
+- [x] Update the root README and diagram syntax guide.
+- [ ] Run the diagram test file and full `npm test` suite with pinned Node.js 24.22.2 on the exact PR head.
+- [ ] Verify cylinder geometry, connector placement, zoom, printing, keyboard/screen-reader output and save/reopen in native Windows, macOS and Linux builds.
+
+**Verification boundary:** all 54 test bodies in the current diagram test file passed in an isolated JavaScript harness that executes the fetched source and test bodies with minimal Node test/assertion shims. This is not the repository's pinned Node.js 24.22.2 `node --test`/full `npm test` run. Native Windows, macOS and Linux acceptance remains outstanding.
