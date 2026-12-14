@@ -1388,3 +1388,23 @@ test('Notes preview identifies the persistent OneNote import report page', () =>
     assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack must remain valid');
   }
 });
+
+test('Notes keeps OneNote cancellation active during attachment storage and rolls back before commit', () => {
+  const app = read('src/app.js');
+  const start = app.indexOf('async function importNotesOneNote()');
+  const end = app.indexOf('let activeNotesJoplinImportSession', start);
+  const importFunction = app.slice(start, end);
+  const loopStart = importFunction.indexOf('for (let index = 0; index < plan.attachments.length; index += 1)');
+  const loopEnd = importFunction.indexOf('const storedBySourceId', loopStart);
+  const attachmentLoop = importFunction.slice(loopStart, loopEnd);
+
+  assert.match(app, /let activeNotesOneNoteCancellationRequested = false/);
+  assert.match(app, /function throwIfNotesOneNoteImportCancelled\(/);
+  assert.match(app, /activeNotesOneNoteCancellationRequested = true/);
+  assert.ok(loopStart >= 0 && loopEnd > loopStart, 'the attachment storage loop must remain identifiable');
+  assert.match(attachmentLoop, /throwIfNotesOneNoteImportCancelled\(\)/);
+  assert.match(attachmentLoop, /await window\.brightdesk\.importNoteAttachment/);
+  assert.doesNotMatch(attachmentLoop, /cancelButton\.disabled = true/);
+  assert.match(importFunction, /Promise\.allSettled\([\s\S]*removeNoteAttachment/);
+  assert.match(importFunction, /throwIfNotesOneNoteImportCancelled\(\)[\s\S]*validateNotesDocument[\s\S]*state\.docs\.notes = stagedWorkspace/);
+});
