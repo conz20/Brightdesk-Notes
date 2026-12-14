@@ -202,6 +202,8 @@
     "notes.reminderCleared": "Recordatorio borrado.",
     "notes.reminderUnavailable": "Este dispositivo no admite notificaciones de escritorio.",
     "notes.pageTemplate": "Plantilla de página nueva",
+    "notes.filterByTag": "Filtrar esta sección por etiqueta",
+    "notes.allPageTags": "Todas las etiquetas",
     "notes.templateBlank": "En blanco",
     "notes.templateMeeting": "Notas de reunión",
     "notes.templateProject": "Plan del proyecto",

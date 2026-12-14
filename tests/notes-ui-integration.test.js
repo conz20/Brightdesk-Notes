@@ -1689,3 +1689,35 @@ test('Notes provides local pinned-page quick access across notebooks', () => {
     }
   }
 });
+
+
+test('Notes filters the active section page tree by tag while preserving matching subpage ancestry', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const helper = read('src/notes-tag-filter.js');
+  const languageService = require('../src/language-service');
+  const languages = ['en-AU', 'fr-FR', 'de-DE', 'es-ES'];
+
+  const helperIndex = html.indexOf('<script src="notes-tag-filter.js"></script>');
+  const rendererIndex = html.indexOf('<script src="app.js"></script>');
+  assert.match(html, /id="notes-tag-filter"/);
+  assert.match(html, /data-i18n="notes\.filterByTag"/);
+  assert.ok(helperIndex >= 0);
+  assert.ok(rendererIndex > helperIndex);
+  assert.match(helper, /function collectPageTags\(/);
+  assert.match(helper, /function collectVisiblePageIds\(/);
+  assert.match(app, /BrightdeskNotesTagFilter\.collectPageTags\(section\.pages\)/);
+  assert.match(app, /BrightdeskNotesTagFilter\.collectVisiblePageIds\(section\.pages, tagFilter\.value\)/);
+  assert.match(app, /visiblePageIds\.has\(item\.id\)/);
+  assert.match(app, /notes-tag-filter'\)\.addEventListener\('change'/);
+
+  const keys = ['notes.filterByTag', 'notes.allPageTags'];
+  for (const key of keys) assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing translation contract key: ' + key);
+  for (const code of languages) {
+    const pack = JSON.parse(read('src/languages/' + code + '.json'));
+    for (const key of keys) {
+      assert.equal(typeof pack.translations[key], 'string', code + ' missing ' + key);
+    }
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), code + ' language pack must remain valid');
+  }
+});

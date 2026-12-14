@@ -202,6 +202,8 @@
     "notes.reminderCleared": "Rappel effacé.",
     "notes.reminderUnavailable": "Les notifications de bureau ne sont pas prises en charge sur cet appareil.",
     "notes.pageTemplate": "Modèle de nouvelle page",
+    "notes.filterByTag": "Filtrer cette section par étiquette",
+    "notes.allPageTags": "Toutes les étiquettes",
     "notes.templateBlank": "Vierge",
     "notes.templateMeeting": "Notes de réunion",
     "notes.templateProject": "Plan de projet",

@@ -202,6 +202,8 @@
     "notes.reminderCleared": "Erinnerung gelöscht.",
     "notes.reminderUnavailable": "Desktop-Benachrichtigungen werden auf diesem Gerät nicht unterstützt.",
     "notes.pageTemplate": "Vorlage für neue Seite",
+    "notes.filterByTag": "Diesen Abschnitt nach Tags filtern",
+    "notes.allPageTags": "Alle Tags",
     "notes.templateBlank": "Leer",
     "notes.templateMeeting": "Besprechungsnotizen",
     "notes.templateProject": "Projektplan",

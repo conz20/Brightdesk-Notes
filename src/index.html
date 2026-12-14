@@ -72,6 +72,10 @@
             <option value="project" data-i18n="notes.templateProject">Project plan</option>
             <option value="study" data-i18n="notes.templateStudy">Study notes</option>
           </select>
+          <label class="notes-tag-filter-label" for="notes-tag-filter" data-i18n="notes.filterByTag">Filter this section by tag</label>
+          <select id="notes-tag-filter" class="notes-tag-filter" aria-label="Filter this section by tag">
+            <option value="" data-i18n="notes.allPageTags">All tags</option>
+          </select>
           <section id="notes-pinned-pages" class="notes-pinned-pages" hidden aria-labelledby="notes-pinned-pages-heading">
             <div class="notes-group-heading"><span id="notes-pinned-pages-heading" data-i18n="notes.pinnedPages">Pinned pages</span></div>
             <div id="notes-pinned-page-list" class="notes-navigation-list"></div>
@@ -306,6 +310,7 @@
   <script src="notes-shapes.js"></script>
   <script src="notes-diagrams.js"></script>
   <script src="notes-search.js"></script>
+  <script src="notes-tag-filter.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
