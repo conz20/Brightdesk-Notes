@@ -65,6 +65,18 @@ test('standalone build compiles the native collector before invoking Electron Bu
   assert.match(script, /Build the \$\{platform\} native system-font helper on its matching/);
 });
 
+test('the ten-app build compiles one native helper and reuses it for every installer', () => {
+  const batch = fs.readFileSync(path.join(root, 'scripts', 'build-apps.js'), 'utf8');
+  const helperBuild = batch.indexOf('build-system-font-discovery.js');
+  const appLoop = batch.indexOf('for (const appId of apps)');
+  assert.ok(helperBuild >= 0 && helperBuild < appLoop);
+  assert.ok(batch.includes("'--helper-prebuilt'"));
+  const single = fs.readFileSync(path.join(root, 'scripts', 'build-app.js'), 'utf8');
+  assert.ok(single.includes("process.argv[4] !== '--helper-prebuilt'"));
+  assert.ok(single.includes('The prebuilt system-font helper is missing'));
+  assert.ok(single.includes('verify-system-font-helper-packaging.js'));
+});
+
 test('every direct installer entry point builds the local helper before packaging', () => {
   for (const script of ['dist', 'dist:win', 'dist:mac', 'dist:linux', 'release']) {
     assert.match(packageConfig.scripts[script], /build-system-font-discovery\.js/);
