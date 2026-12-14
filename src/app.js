@@ -43,6 +43,10 @@ const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wr
 const pageLayout = window.BrightdeskPageLayout;
 const commonJsonStorage = window.BrightdeskCommonLibs;
 if (!commonJsonStorage) throw new Error('Brightdesk common storage helper was not loaded.');
+const noteTypography = window.BrightdeskNoteTypography;
+if (!noteTypography) throw new Error('Brightdesk Note typography helper was not loaded.');
+const notesFontPicker = window.BrightdeskNotesFontPicker;
+if (!notesFontPicker) throw new Error('Brightdesk Notes shared font picker was not loaded.');
 
 function clone(value) { return commonJsonStorage.cloneJsonValue(value); }
 function activeDoc() { return state.docs[state.app]; }
@@ -126,6 +130,162 @@ function renderRibbonTabs() {
     button.addEventListener('click', () => { state.ribbonTab = tabKey; renderToolbar(); }); tabs.append(button);
   });
 }
+function getNotesFontPickerInitialValue() {
+  const style = noteTypography.getNoteTypography(activeDoc());
+  const families = notesFontPicker.collection.families;
+  const family = families.find(item => item.familyName === style.fontFamily)
+    || families.find(item => item.familyName === 'Inter')
+    || families[0];
+  const wantsItalic = style.fontStyle !== 'normal';
+  const face = family.faces.find(item => wantsItalic && /italic/i.test(item.faceName))
+    || family.faces.find(item => !wantsItalic && !/italic/i.test(item.faceName))
+    || family.faces[0];
+  const axes = {};
+  const weightAxis = face.axes.find(axis => axis.tag === 'wght');
+  const weight = weightAxis
+    ? Math.min(weightAxis.max, Math.max(weightAxis.min, style.fontWeight))
+    : style.fontWeight;
+  for (const axis of face.axes) {
+    if (axis.tag === 'wght') axes.wght = weight;
+    else {
+      const stored = style.fontAxes?.[axis.tag];
+      axes[axis.tag] = Number.isFinite(stored) && stored >= axis.min && stored <= axis.max
+        ? stored : axis.default;
+    }
+  }
+  return {
+    familyName: family.familyName,
+    faceName: face.faceName,
+    fontSizePt: style.fontSizePt,
+    weight,
+    style: style.fontStyle,
+    axes,
+    text: 'A quick preview of your note text.'
+  };
+}
+
+function applyNotesTypography(value) {
+  const family = notesFontPicker.collection.families.find(item => item.familyName === value?.familyName);
+  const face = family?.faces.find(item => item.faceName === value?.faceName);
+  if (!family || !face || family.availability === 'download-required') {
+    setStatus('Choose one of the eight locally bundled font families and an available face.');
+    return false;
+  }
+  const fontSizePt = Number(value.fontSizePt);
+  const fontWeight = Number(value.weight);
+  const fontStyle = value.style;
+  if (!Number.isInteger(fontSizePt) || fontSizePt < 8 || fontSizePt > 96
+    || !Number.isFinite(fontWeight) || fontWeight < 1 || fontWeight > 1000
+    || !['normal', 'italic', 'oblique'].includes(fontStyle)) {
+    setStatus('The note font settings are outside the supported range.');
+    return false;
+  }
+  const fontAxes = {};
+  const axes = value.axes && typeof value.axes === 'object' && !Array.isArray(value.axes) ? value.axes : {};
+  for (const [tag, rawAxis] of Object.entries(axes)) {
+    const axis = face.axes.find(item => item.tag === tag);
+    const axisValue = Number(rawAxis);
+    if (!axis || !Number.isFinite(axisValue) || axisValue < axis.min || axisValue > axis.max) {
+      setStatus('A selected variable-font axis is not supported by this face.');
+      return false;
+    }
+    if (tag === 'wght') {
+      if (Math.abs(axisValue - fontWeight) > 0.001) {
+        setStatus('The variable font weight and selected weight must match.');
+        return false;
+      }
+    } else {
+      fontAxes[tag] = axisValue;
+    }
+  }
+  const updated = noteTypography.setNoteTypography(activeDoc(), {
+    fontFamily: family.familyName,
+    fontSizePt,
+    fontWeight,
+    fontStyle,
+    fontAxes
+  });
+  Object.assign(activeDoc(), updated);
+  noteTypography.applyNoteTypography($('notes-editor'), activeDoc().typography);
+  persist();
+  setStatus('Note typography saved on this device.');
+  return true;
+}
+
+function applyNotesSystemFont(fontFamily) {
+  if (!fontFamily || !['Aptos', 'Aptos Display', 'Aptos Mono', 'Aptos Narrow', 'Aptos Serif'].includes(fontFamily)) return false;
+  const updated = noteTypography.setNoteTypography(activeDoc(), {
+    ...noteTypography.getNoteTypography(activeDoc()),
+    fontFamily
+  });
+  Object.assign(activeDoc(), updated);
+  noteTypography.applyNoteTypography($('notes-editor'), activeDoc().typography);
+  persist();
+  setStatus(fontFamily + ' selected as an OS-installed font reference. It is not bundled by Brightdesk.');
+  return true;
+}
+
+function addNotesTypographyControls(container) {
+  const panel = document.createElement('details');
+  panel.className = 'notes-shared-font-picker';
+  const summary = document.createElement('summary');
+  summary.textContent = 'Text appearance';
+  const body = document.createElement('div');
+  body.className = 'notes-shared-font-picker__body';
+
+  const systemLabel = document.createElement('label');
+  systemLabel.textContent = 'System font (only if already installed)';
+  systemLabel.htmlFor = 'notes-system-font';
+  const systemSelect = document.createElement('select');
+  systemSelect.id = 'notes-system-font';
+  systemSelect.className = 'notes-shared-font-picker__system';
+  for (const [value, label] of [
+    ['', 'Use shared bundled font picker'],
+    ['Aptos', 'Aptos — local system only'],
+    ['Aptos Display', 'Aptos Display — local system only'],
+    ['Aptos Mono', 'Aptos Mono — local system only'],
+    ['Aptos Narrow', 'Aptos Narrow — local system only'],
+    ['Aptos Serif', 'Aptos Serif — local system only']
+  ]) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    systemSelect.append(option);
+  }
+  const currentStyle = noteTypography.getNoteTypography(activeDoc());
+  systemSelect.value = ['Aptos', 'Aptos Display', 'Aptos Mono', 'Aptos Narrow', 'Aptos Serif'].includes(currentStyle.fontFamily)
+    ? currentStyle.fontFamily : '';
+  systemSelect.addEventListener('change', () => {
+    if (systemSelect.value) applyNotesSystemFont(systemSelect.value);
+  });
+
+  const note = document.createElement('p');
+  note.className = 'notes-shared-font-picker__note';
+  note.textContent = 'The shared picker contains the eight font families already bundled with Notes. Aptos choices above only use a font already installed on your computer. The note stays plain text; typography is saved separately in your Brightdesk project.';
+
+  const pickerHost = document.createElement('div');
+  const picker = notesFontPicker.create({ document, initialValue: getNotesFontPickerInitialValue() });
+  pickerHost.append(picker.element);
+  const applyButton = document.createElement('button');
+  applyButton.type = 'button';
+  applyButton.className = 'primary notes-shared-font-picker__apply';
+  applyButton.textContent = 'Apply to this note';
+  const status = document.createElement('p');
+  status.className = 'notes-shared-font-picker__status';
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  status.textContent = 'Choose a bundled font, then apply it to the whole note.';
+  applyButton.addEventListener('click', () => {
+    status.textContent = applyNotesTypography(picker.getValue())
+      ? 'The selected typography is saved with this note.'
+      : 'No changes were applied. Check the selected font and face.';
+  });
+  body.append(systemLabel, systemSelect, note, pickerHost, applyButton, status);
+  panel.append(summary, body);
+  container.append(panel);
+  return panel;
+}
+
 function renderToolbar() {
   const toolbar = $('toolbar'); toolbar.innerHTML = ''; renderRibbonTabs();
   const label = (key) => t(`common.${key}`);
@@ -216,6 +376,7 @@ function renderToolbar() {
     if (tab === 'home') {
       const note = group('note'); addButton(note, label('exportNote'), exportCurrent);
       addButton(note, label('clearNote'), () => { if (confirm('Clear this note?')) { $('notes-editor').value = ''; activeDoc().text = ''; persist(); } });
+      addNotesTypographyControls(note);
     } else if (tab === 'insert') {
       const insert = group('tools');
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
@@ -848,6 +1009,7 @@ function render() {
     editor.innerHTML = state.app === 'pages' ? safeHtml(doc.html) : '';
     if (state.app === 'pages') applyPageLayout(); else editor.removeAttribute('style');
     $('notes-editor').value = state.app === 'notes' ? (doc.text || '') : '';
+    if (state.app === 'notes') noteTypography.applyNoteTypography($('notes-editor'), noteTypography.getNoteTypography(doc));
     updateDocumentLanguage();
     if (state.app === 'sheets') renderSheet(); if (state.app === 'slides') renderSlides();
     if (isTodo) renderTodoWorkspace();
