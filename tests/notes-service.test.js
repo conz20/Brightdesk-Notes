@@ -853,3 +853,20 @@ test('cross-notebook section moves require an owner of both notebooks and a vali
   assert.equal(source.sections.some(section => section.id === moving.id), true);
   assert.equal(target.sections.some(section => section.id === moving.id), false);
 });
+
+test('rejects a cross-notebook section move when a source member role would change', () => {
+  const data = workspace();
+  const source = data.notebooks[0];
+  const target = Notes.createNotesWorkspace({ ownerId: 'owner-1', now: fixedNow, createId: ids() }).notebooks[0];
+  data.notebooks.push(target);
+  const moving = Notes.createSection(source, { title: 'Role-sensitive section' }, { now: fixedNow, createId: ids() });
+  Notes.setPermission(source, { principalId: 'source-editor', role: 'editor' }, 'owner-1');
+  Notes.setPermission(target, { principalId: 'source-editor', role: 'viewer' }, 'owner-1');
+
+  assert.throws(
+    () => Notes.moveSectionToNotebook(data, source.id, moving.id, target.id, 'owner-1'),
+    /would change.*editor.*viewer/i
+  );
+  assert.equal(source.sections.some(section => section.id === moving.id), true);
+  assert.equal(target.sections.some(section => section.id === moving.id), false);
+});
