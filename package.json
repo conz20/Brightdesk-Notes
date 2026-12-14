@@ -15,11 +15,11 @@
     "check:node": "node scripts/check-node24.js",
     "start": "electron .",
     "test": "node --test",
-    "dist": "npm run verify:licenses && electron-builder --publish never",
-    "dist:win": "npm run verify:licenses && electron-builder --win nsis --x64 --publish never",
-    "dist:mac": "npm run verify:licenses && electron-builder --mac dmg pkg zip --universal --publish never",
-    "dist:linux": "npm run verify:licenses && electron-builder --linux AppImage deb --x64 --publish never",
-    "release": "npm run verify:licenses && electron-builder --publish never",
+    "dist": "npm run verify:licenses && node scripts/build-system-font-discovery.js && electron-builder --publish never && node scripts/verify-system-font-helper-packaging.js",
+    "dist:win": "npm run verify:licenses && node scripts/build-system-font-discovery.js && electron-builder --win nsis --x64 --publish never && node scripts/verify-system-font-helper-packaging.js win release 1",
+    "dist:mac": "npm run verify:licenses && node scripts/build-system-font-discovery.js && electron-builder --mac dmg pkg zip --universal --publish never && node scripts/verify-system-font-helper-packaging.js mac release 1",
+    "dist:linux": "npm run verify:licenses && node scripts/build-system-font-discovery.js && electron-builder --linux AppImage deb --x64 --publish never && node scripts/verify-system-font-helper-packaging.js linux release 1",
+    "release": "npm run verify:licenses && node scripts/build-system-font-discovery.js && electron-builder --publish never && node scripts/verify-system-font-helper-packaging.js",
     "verify:licenses": "node scripts/verify-licenses.js",
     "postinstall": "npm run verify:licenses",
     "dist:apps:win": "node scripts/build-apps.js win",
@@ -80,7 +80,10 @@
     "dist:product:mac": "node scripts/build-app.js notes mac",
     "verify:product:mac": "node scripts/verify-standalone-apps.js mac release/apps notes",
     "dist:product:linux": "node scripts/build-app.js notes linux",
-    "verify:product:linux": "node scripts/verify-standalone-apps.js linux release/apps notes"
+    "verify:product:linux": "node scripts/verify-standalone-apps.js linux release/apps notes",
+    "build:native-fonts": "node scripts/build-system-font-discovery.js",
+    "build:font-picker-browser": "node scripts/build-font-picker-browser.js",
+    "check:font-picker-browser": "node scripts/build-font-picker-browser.js --check"
   },
   "dependencies": {
     "docx": "9.16.2",
@@ -110,6 +113,7 @@
     "asar": true,
     "files": [
       "src/**/*",
+      "vendor/brightdesk-type-preview/src/**/*",
       "package.json",
       "LICENSE",
       "THIRD_PARTY_NOTICES.md",
@@ -151,7 +155,13 @@
       ],
       "category": "Office",
       "artifactName": "brightdesk-${version}-${arch}.${ext}",
-      "syncDesktopName": true
+      "syncDesktopName": true,
+      "deb": {
+        "depends": [
+          "default",
+          "libfontconfig1"
+        ]
+      }
     },
     "appImage": {
       "artifactName": "Brightdesk-${version}-${arch}.${ext}"
@@ -161,7 +171,16 @@
       "welcome": "installer/mac-welcome.txt",
       "conclusion": "installer/mac-conclusion.txt",
       "installLocation": "/Applications"
-    }
+    },
+    "extraResources": [
+      {
+        "from": "native/system-font-discovery",
+        "to": "native/system-font-discovery",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ]
   },
   "desktopName": "org.brightdesk.suite.desktop",
   "brightdeskAppId": "notes"

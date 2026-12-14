@@ -1,0 +1,197 @@
+/* Shared Brightdesk typography controls. Load after tokens.css. */
+.bd-font-picker {
+  display: grid;
+  gap: var(--bd-ui-space-3, 12px);
+  min-width: 0;
+  color: var(--bd-ui-text, #40516a);
+  font: inherit;
+}
+
+.bd-font-picker__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--bd-ui-space-3, 12px);
+}
+
+.bd-font-picker__field,
+.bd-font-picker__specimen-field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: var(--bd-ui-muted, #718097);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bd-font-picker__field--search {
+  flex: 1 1 190px;
+}
+
+.bd-font-picker__field--collection {
+  flex: 1 1 190px;
+}
+
+.bd-font-picker__field--family {
+  flex: 1 1 240px;
+}
+
+.bd-font-picker__field input:not([type="checkbox"]),
+.bd-font-picker__field select,
+.bd-font-picker__specimen-field input {
+  box-sizing: border-box;
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--bd-ui-line-strong, #d3dce8);
+  border-radius: var(--bd-ui-radius-sm, 7px);
+  background: var(--bd-ui-surface, #fff);
+  color: var(--bd-ui-ink, #1c2940);
+  font: inherit;
+  font-size: 14px;
+}
+
+.bd-font-picker__field--search input,
+.bd-font-picker__field--collection select,
+.bd-font-picker__field--family select,
+.bd-font-picker__specimen-field input {
+  width: 100%;
+}
+
+.bd-font-picker__field input[type="number"] {
+  width: 88px;
+}
+
+
+.bd-font-picker__field--face {
+  flex: 1 1 190px;
+}
+
+.bd-font-picker__field--face select {
+  width: 100%;
+}
+
+.bd-font-picker__axes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--bd-ui-space-3, 12px);
+}
+
+.bd-font-picker__axes[hidden] {
+  display: none;
+}
+
+.bd-font-picker__axis-field {
+  display: grid;
+  flex: 1 1 180px;
+  gap: 6px;
+  min-width: 150px;
+  color: var(--bd-ui-muted, #718097);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.bd-font-picker__axis {
+  width: 100%;
+  accent-color: var(--bd-ui-accent, #315fce);
+}
+
+.bd-font-picker__axis:focus-visible {
+  outline: 2px solid var(--bd-ui-focus, #315fce);
+  outline-offset: 3px;
+}
+
+.bd-font-picker__field--checkbox {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  color: var(--bd-ui-text, #40516a);
+  font-size: 13px;
+}
+
+.bd-font-picker__field--checkbox input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--bd-ui-accent, #315fce);
+}
+
+.bd-font-picker__field :is(input, select):focus-visible,
+.bd-font-picker__specimen-field input:focus-visible {
+  outline: 2px solid var(--bd-ui-focus, #315fce);
+  outline-offset: 2px;
+}
+
+.bd-font-picker__field :is(input, select):disabled,
+.bd-font-picker__specimen-field input:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+
+.bd-font-picker__connection {
+  margin: 0;
+  color: var(--bd-ui-muted, #718097);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.bd-font-picker__availability {
+  margin: 0;
+  color: var(--bd-ui-muted, #718097);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.bd-font-picker__download {
+  justify-self: start;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 1px solid var(--bd-ui-accent, #315fce);
+  border-radius: var(--bd-ui-radius-sm, 7px);
+  background: var(--bd-ui-accent, #315fce);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bd-font-picker__download:focus-visible {
+  outline: 2px solid var(--bd-ui-focus, #315fce);
+  outline-offset: 3px;
+}
+
+.bd-font-picker__download:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+
+.bd-font-picker__download[hidden],
+.bd-font-picker__availability[hidden] {
+  display: none;
+}
+
+.bd-font-picker__preview {
+  box-sizing: border-box;
+  min-height: 76px;
+  margin: 0;
+  padding: var(--bd-ui-space-4, 16px);
+  overflow-wrap: anywhere;
+  border: 1px solid var(--bd-ui-line, #e1e7ef);
+  border-radius: var(--bd-ui-radius, 12px);
+  background: var(--bd-ui-surface, #fff);
+  color: var(--bd-ui-ink, #1c2940);
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .bd-font-picker__controls {
+    align-items: stretch;
+  }
+
+  .bd-font-picker__field--family {
+    flex-basis: 100%;
+  }
+}

@@ -52,8 +52,24 @@ These are configured build targets, not confirmation that a package has passed i
 
 - Capture and edit quick notes and ideas.
 - Keep note text saved locally as you work.
+- Choose an approved bundled or locally installed font family for each note using the existing family menu or the searchable **Browse fonts** panel. The shared browser combines the eight offline Brightdesk families with fonts detected by the local operating system; applying a choice saves only the family preference for that note and does not change its text.
+- Markdown and plain-text exports remain unformatted and contain the note text only.
 - Export a note as Markdown or plain text.
 - Use the shared Brightdesk display-language and spelling tools where supported.
+
+The note editor's font-family choice is a local display preference. It does not embed or redistribute font files, and it is not included in Markdown or plain-text exports.
+
+### Local system-font discovery
+
+The Notes host has a sender-validated Electron bridge for local operating-system font discovery. The pinned Brightdesk Type Preview contract validates OS-reported family and face metadata; platform collectors use Windows DirectWrite, macOS Core Text or Linux Fontconfig. Discovery runs locally, does not access the network, and never installs fonts or reads customer document text.
+
+The shared **Browse fonts** panel uses the same searchable local catalogue in online and offline modes. It combines the eight bundled Brightdesk font families with families and faces reported by the local operating system. Search, filtering, catalogue details and real local previews remain available offline. Applying a choice changes only the note's saved font-family preference; the advanced picker controls for face, size and weight are hidden because Notes currently stores only the family choice.
+
+Aptos, Aptos Display, Aptos Mono, Aptos Narrow and Aptos Serif appear as searchable publisher-only entries when absent from the local system. They become selectable only when native discovery reports an exact installed family and real face metadata. An absent Aptos entry has no local face or false preview. A user can select **Open official source** to visit Microsoft's fixed official Download Center page; the renderer sends only the opaque `microsoft-aptos` source ID to the trusted main process. Brightdesk does not fetch, proxy, cache, package, install, embed or redistribute Aptos. If a platform helper has not been built or packaged, Notes retains the normal Inter fallback and must not claim that Aptos is installed.
+
+Signed Brightdesk font-package downloads and online catalogue refresh are not connected to Notes yet. Those actions remain disabled until the approved signed Resource Delivery path is implemented. The product's general updater is not treated as a font service.
+
+The standalone installer build compiles and stages the matching native helper before Electron Builder packages it, then checks that the helper is present and executable in the packaged app; the macOS check also requires both universal CPU slices. Linux Debian packages declare the Fontconfig runtime dependency. The shared Linux, Windows and macOS collectors have passed their live build/adapter acceptance matrix in the public Brightdesk Suite workflow [#49212752982](https://github.com/conz20/Brightdesk-suite/actions/runs/49212752982); this validates the vendored collector sources, not a Notes-specific installer. Notes still requires its own successful full test suite and packaged-installer acceptance before this product integration can be marked complete. The dedicated GitHub Actions workflow builds and tests each collector on its matching hosted operating system. Actual runtime and installer verification remains pending until those jobs execute successfully on allocated runners.
 
 **Known boundaries:** The current Notes workflow is a quick-note editor. Do not describe notebook hierarchies, sections, linked pages, attachments or collaborative notebooks as finished features.
 ## Desktop installers
@@ -152,3 +168,8 @@ ExcelJS's nested `unzipper` dependency is pinned to the patched `0.12.5` release
 The Microsoft Fluent UI Web Components source snapshot is committed on this repository's `main` branch under `src/vendor/microsoft/fluentui-web-components/` for engineering review. It is not yet loaded by the Brightdesk Notes runtime. Before use, the complete FAST dependency set must be bundled locally, Brightdesk styling and accessibility reviewed, and product tests passed. See [the Microsoft source import map](docs/MICROSOFT_SOURCE_IMPORT_MAP.md).
 
 Brightdesk is an independent product; these source imports do not imply Microsoft affiliation.
+
+
+## Offline font families
+
+Brightdesk Notes includes eight font families for offline typography: Inter, Roboto, Open Sans, IBM Plex Sans, Playfair Display, Carter One, Archivo and Geist Mono. Original font files and full OFL 1.1 notices are stored under `src/assets/fonts/` and `src/licenses/fonts/`. Shared `src/fonts.css` exposes local family variables and utility classes. The shared Notes font browser uses a pinned local Brightdesk Design System picker, Brightdesk Fonts catalogue and Type Preview adapter; its browser build can be regenerated with `npm run build:font-picker-browser` and checked with `npm run check:font-picker-browser`. Aptos is never bundled by Brightdesk; the five Aptos family names are local-system compatibility entries or user-initiated Microsoft publisher references only.

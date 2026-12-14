@@ -37,11 +37,30 @@ const state = {
   slideTheme: 'lavender', focusMode: false, editorZoom: 100, sheetZoom: 100,
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
   displayLanguage: 'en-AU', proofingLanguage: 'en-AU',
-  installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || ''
+  installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || '',
+  systemFonts: { status: 'checking', available: false, families: new Set() }
 };
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
 const pageLayout = window.BrightdeskPageLayout;
 const commonJsonStorage = window.BrightdeskCommonLibs;
+const noteTypography = window.BrightdeskNoteTypography;
+if (!noteTypography) throw new Error('Brightdesk note typography helper was not loaded.');
+const notesFontPicker = window.BrightdeskNotesFontPicker;
+if (!notesFontPicker) throw new Error('Brightdesk Notes shared font browser was not loaded.');
+let notesSystemFontCollection = null;
+let activeNotesFontPicker = null;
+
+function notesFontConnectionMode() {
+  return window.navigator && window.navigator.onLine === false ? 'offline' : 'online';
+}
+
+function refreshNotesFontConnectionMode() {
+  if (activeNotesFontPicker) activeNotesFontPicker.setConnectionMode(notesFontConnectionMode());
+}
+
+window.addEventListener('online', refreshNotesFontConnectionMode);
+window.addEventListener('offline', refreshNotesFontConnectionMode);
+
 if (!commonJsonStorage) throw new Error('Brightdesk common storage helper was not loaded.');
 
 function clone(value) { return commonJsonStorage.cloneJsonValue(value); }
@@ -126,7 +145,247 @@ function renderRibbonTabs() {
     button.addEventListener('click', () => { state.ribbonTab = tabKey; renderToolbar(); }); tabs.append(button);
   });
 }
+function noteFontDiscoveryMessage() {
+  if (state.systemFonts.status === 'checking') return 'Checking locally installed system fonts…';
+  if (!state.systemFonts.available) return 'Installed system fonts could not be confirmed; Aptos remains a publisher-only entry in Browse fonts.';
+  const detected = [...state.systemFonts.families];
+  return detected.length
+    ? 'Detected locally: ' + detected.join(', ')
+    : 'No Aptos family detected on this device.';
+}
+
+function addNoteFontFamilySelect(container) {
+  const note = activeDoc();
+  const wrapper = document.createElement('label');
+  wrapper.className = 'note-font-setting';
+  wrapper.textContent = 'Font family';
+  const select = document.createElement('select');
+  select.className = 'note-font-family-select';
+  select.setAttribute('aria-label', 'Note font family');
+
+  const themeDefault = document.createElement('option');
+  themeDefault.value = '';
+  themeDefault.textContent = 'Theme default (Inter)';
+  select.append(themeDefault);
+
+  const availableFamilies = noteTypography.getAvailableFontFamilies([...state.systemFonts.families]);
+  const selectedFamily = noteTypography.getNoteFontFamily(note);
+  if (
+    selectedFamily &&
+    noteTypography.SYSTEM_ONLY_FAMILIES.includes(selectedFamily) &&
+    !availableFamilies.includes(selectedFamily)
+  ) {
+    availableFamilies.push(selectedFamily);
+  }
+
+  availableFamilies.forEach(family => {
+    const option = document.createElement('option');
+    const unavailableSavedChoice =
+      noteTypography.SYSTEM_ONLY_FAMILIES.includes(family) &&
+      !state.systemFonts.families.has(family);
+    option.value = family;
+    option.textContent = unavailableSavedChoice
+      ? noteTypography.fontFamilyLabel(family) + ' (not detected; fallback active)'
+      : noteTypography.fontFamilyLabel(family);
+    option.disabled = unavailableSavedChoice;
+    select.append(option);
+  });
+
+  select.value = selectedFamily || '';
+  select.addEventListener('change', () => {
+    const currentNote = activeDoc();
+    currentNote.fontFamily = noteTypography.setNoteFontFamily(currentNote, select.value).fontFamily;
+    $('notes-editor').style.fontFamily = noteTypography.fontFamilyStack(currentNote.fontFamily);
+    persist();
+    setStatus(select.value ? select.value + ' selected for this note' : 'Theme font restored for this note');
+  });
+  wrapper.append(select);
+  container.append(wrapper);
+
+  const status = document.createElement('span');
+  status.className = 'note-font-status';
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  status.textContent = noteFontDiscoveryMessage();
+  container.append(status);
+  return select;
+}
+
+function noteFontPickerInitialValue() {
+  const note = activeDoc();
+  const requestedFamily = typeof note?.fontFamily === 'string'
+    ? note.fontFamily
+    : (noteTypography.getNoteFontFamily(note) || 'Inter');
+  const families = notesFontPicker.collection.families;
+  const requested = families.find(item => item.familyName === requestedFamily);
+
+  // Keep an unavailable, saved Aptos preference selected as a publisher-only
+  // entry. The shared picker will offer its official-source handoff, but no
+  // false installed face or preview.
+  if (requested && requested.availability === 'publisher-source-required') {
+    return {
+      familyName: requested.familyName,
+      text: 'Install this family from its official publisher to preview it.'
+    };
+  }
+
+  const family = requested && Array.isArray(requested.faces) && requested.faces.length > 0
+    ? requested
+    : (families.find(item => item.familyName === 'Inter' && item.faces.length > 0)
+      || families.find(item => Array.isArray(item.faces) && item.faces.length > 0));
+
+  const face = family.faces.find(item => item.style === 'normal') || family.faces[0];
+  const axes = {};
+  for (const axis of face.axes || []) axes[axis.tag] = axis.default;
+
+  return {
+    familyName: family.familyName,
+    faceName: face.faceName,
+    fontSizePt: 14,
+    weight: face.weight || 400,
+    style: face.style || 'normal',
+    axes,
+    text: 'A quick preview of your note font.'
+  };
+}
+
+function addNotesFontBrowser(container) {
+  const panel = document.createElement('details');
+  panel.className = 'notes-shared-font-browser';
+  const summary = document.createElement('summary');
+  summary.textContent = 'Browse fonts';
+  const body = document.createElement('div');
+  body.className = 'notes-shared-font-browser__body';
+  const note = document.createElement('p');
+  note.className = 'notes-shared-font-browser__note';
+  note.textContent = 'Search the Brightdesk font catalogue and fonts installed on this computer. Browsing and local previews work offline. Aptos appears as a real font only when the operating system confirms it is installed; otherwise, open Microsoft’s official page. Brightdesk does not host Aptos files. Applying a choice changes only this note’s font-family preference.';
+  const pickerHost = document.createElement('div');
+  let picker;
+
+  const renderPicker = () => {
+    picker = notesFontPicker.create({
+      document,
+      initialValue: noteFontPickerInitialValue(),
+      connectionMode: notesFontConnectionMode(),
+      onOpenSource: request => {
+        if (!window.brightdesk || typeof window.brightdesk.openOfficialFontSource !== 'function') {
+          throw new Error('The official publisher source is not available in this Brightdesk build.');
+        }
+        return window.brightdesk.openOfficialFontSource(request.publisherSourceId);
+      }
+    });
+    activeNotesFontPicker = picker;
+    pickerHost.replaceChildren(picker.element);
+  };
+  renderPicker();
+
+  const apply = document.createElement('button');
+  apply.type = 'button';
+  apply.className = 'primary notes-shared-font-browser__apply';
+  apply.textContent = 'Apply font to this note';
+  const status = document.createElement('p');
+  status.className = 'notes-shared-font-browser__status';
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  status.textContent = 'Choose a family, then apply it to this note.';
+
+  const savedFamilyName = typeof activeDoc()?.fontFamily === 'string' ? activeDoc().fontFamily : null;
+  const savedFamilyIsUnavailable = Boolean(
+    savedFamilyName && !notesFontPicker.collection.families.some(item => item.familyName === savedFamilyName)
+  );
+  const familySelect = picker.element.querySelector('[data-control="family"]');
+  if (savedFamilyIsUnavailable) {
+    apply.disabled = true;
+    status.textContent = 'The saved system font is not currently installed. Choose a replacement family before applying.';
+  }
+  familySelect?.addEventListener('change', () => {
+    apply.disabled = false;
+    status.textContent = 'Choose Apply font to this note to save the selected family.';
+  });
+
+  apply.addEventListener('click', () => {
+    const value = picker?.getValue();
+    const family = value && notesFontPicker.collection.families.find(item => item.familyName === value.familyName);
+    if (family && family.availability === 'publisher-source-required') {
+      status.textContent = 'This Aptos family is not installed. Open Microsoft’s official source, install it outside Brightdesk, then reopen Notes.';
+      setStatus(status.textContent);
+      return;
+    }
+    if (!family || !Array.isArray(family.faces) || family.faces.length === 0
+      || noteTypography.normalizeFontFamily(family.familyName) !== family.familyName) {
+      status.textContent = 'Choose a bundled or locally installed font family.';
+      setStatus(status.textContent);
+      return;
+    }
+
+    const currentNote = activeDoc();
+    currentNote.fontFamily = noteTypography.setNoteFontFamily(currentNote, family.familyName).fontFamily;
+    $('notes-editor').style.fontFamily = noteTypography.fontFamilyStack(currentNote.fontFamily);
+    persist();
+    status.textContent = family.familyName + ' is now saved for this note.';
+    setStatus(status.textContent);
+  });
+
+  body.append(note, pickerHost, apply, status);
+  panel.append(summary, body);
+  container.append(panel);
+  return panel;
+}
+
+async function refreshSystemFontAvailability() {
+  try {
+    if (typeof window.brightdesk?.discoverSystemFonts !== 'function') {
+      throw new Error('The local system-font discovery bridge is unavailable.');
+    }
+    const result = await window.brightdesk.discoverSystemFonts();
+    const expectedPlatform = {
+      win32: 'windows',
+      darwin: 'macos',
+      linux: 'linux'
+    }[window.brightdesk.platform];
+    if (
+      result?.available !== true ||
+      result?.status !== 'available' ||
+      result?.source !== 'system' ||
+      result?.platform !== expectedPlatform ||
+      !Array.isArray(result?.families)
+    ) {
+      notesSystemFontCollection = null;
+      noteTypography.setInstalledSystemFontFamilies([]);
+      notesFontPicker.setSystemFonts(null);
+      state.systemFonts = {
+        status: result?.status || 'unavailable',
+        available: false,
+        families: new Set()
+      };
+    } else {
+      const reportedNames = new Set(
+        result.families
+          .map(family => family && typeof family.familyName === 'string' ? family.familyName : null)
+          .filter(Boolean)
+      );
+      notesSystemFontCollection = result;
+      noteTypography.setInstalledSystemFontFamilies([...reportedNames]);
+      notesFontPicker.setSystemFonts(result);
+      state.systemFonts = {
+        status: 'available',
+        available: true,
+        families: new Set(noteTypography.SYSTEM_ONLY_FAMILIES.filter(name => reportedNames.has(name)))
+      };
+    }
+  } catch (error) {
+    notesSystemFontCollection = null;
+    noteTypography.setInstalledSystemFontFamilies([]);
+    notesFontPicker.setSystemFonts(null);
+    state.systemFonts = { status: 'unavailable', available: false, families: new Set() };
+    console.warn('Brightdesk could not confirm locally installed system fonts.', error);
+  }
+
+  if (state.app === 'notes' && state.view === 'workspace') renderToolbar();
+}
+
 function renderToolbar() {
+  activeNotesFontPicker = null;
   const toolbar = $('toolbar'); toolbar.innerHTML = ''; renderRibbonTabs();
   const label = (key) => t(`common.${key}`);
   const group = (key) => ribbonGroup(toolbar, label(key));
@@ -216,6 +475,9 @@ function renderToolbar() {
     if (tab === 'home') {
       const note = group('note'); addButton(note, label('exportNote'), exportCurrent);
       addButton(note, label('clearNote'), () => { if (confirm('Clear this note?')) { $('notes-editor').value = ''; activeDoc().text = ''; persist(); } });
+      const textTools = group('text');
+      addNoteFontFamilySelect(textTools);
+      addNotesFontBrowser(textTools);
     } else if (tab === 'insert') {
       const insert = group('tools');
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
@@ -847,7 +1109,9 @@ function render() {
     editor.hidden = !['pages'].includes(state.app); sheetWrap.hidden = state.app !== 'sheets'; slideWrap.hidden = state.app !== 'slides'; notesWrap.hidden = !['notes'].includes(state.app);
     editor.innerHTML = state.app === 'pages' ? safeHtml(doc.html) : '';
     if (state.app === 'pages') applyPageLayout(); else editor.removeAttribute('style');
-    $('notes-editor').value = state.app === 'notes' ? (doc.text || '') : '';
+    const notesEditor = $('notes-editor');
+    notesEditor.value = state.app === 'notes' ? (doc.text || '') : '';
+    notesEditor.style.fontFamily = state.app === 'notes' ? noteTypography.fontFamilyStack(doc.fontFamily) : '';
     updateDocumentLanguage();
     if (state.app === 'sheets') renderSheet(); if (state.app === 'slides') renderSlides();
     if (isTodo) renderTodoWorkspace();
@@ -1006,4 +1270,5 @@ loadLocal();$('platform').textContent=`Brightdesk desktop · ${window.brightdesk
   try { await refreshLanguageData(); } catch(error) { console.error('Language packs could not be loaded.',error); }
   try { await refreshDictionaries(); } catch(error) { console.error('Spelling dictionaries could not be loaded.',error); }
   render();
+  void refreshSystemFontAvailability();
 })();

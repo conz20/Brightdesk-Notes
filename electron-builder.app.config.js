@@ -40,7 +40,8 @@ module.exports = {
   productName: 'Brightdesk ' + appName,
   extraMetadata: { brightdeskAppId: appId, productName: 'Brightdesk ' + appName, desktopName: `org.brightdesk.${appId}.desktop` },
   asar: true,
-  files: ['src/**/*', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt'],
+  files: ['src/**/*', 'vendor/brightdesk-type-preview/src/**/*', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt'],
+  extraResources: [{ from: 'native/system-font-discovery', to: 'native/system-font-discovery', filter: ['**/*'] }],
   directories: { output: path.join('release', 'apps', appId) },
   publish: [],
   win: {
@@ -66,6 +67,7 @@ module.exports = {
     installLocation: '/Applications'
   },
   linux: {
+    deb: { depends: ['default', 'libfontconfig1'] },
     syncDesktopName: true,
     target: ['AppImage', 'deb'],
     category: 'Office',
