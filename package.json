@@ -15,11 +15,11 @@
     "check:node": "node scripts/check-node24.js",
     "start": "electron .",
     "test": "node --test",
-    "dist": "npm run verify:licenses && electron-builder --publish never",
-    "dist:win": "npm run verify:licenses && electron-builder --win nsis --x64 --publish never",
-    "dist:mac": "npm run verify:licenses && electron-builder --mac dmg pkg zip --universal --publish never",
-    "dist:linux": "npm run verify:licenses && electron-builder --linux AppImage deb --x64 --publish never",
-    "release": "npm run verify:licenses && electron-builder --publish never",
+    "dist": "npm run verify:licenses && node scripts/build-system-font-discovery.js && electron-builder --publish never",
+    "dist:win": "npm run verify:licenses && node scripts/build-system-font-discovery.js && electron-builder --win nsis --x64 --publish never",
+    "dist:mac": "npm run verify:licenses && node scripts/build-system-font-discovery.js && electron-builder --mac dmg pkg zip --universal --publish never",
+    "dist:linux": "npm run verify:licenses && node scripts/build-system-font-discovery.js && electron-builder --linux AppImage deb --x64 --publish never",
+    "release": "npm run verify:licenses && node scripts/build-system-font-discovery.js && electron-builder --publish never",
     "verify:licenses": "node scripts/verify-licenses.js",
     "postinstall": "npm run verify:licenses",
     "dist:apps:win": "node scripts/build-apps.js win",
@@ -80,7 +80,8 @@
     "dist:product:mac": "node scripts/build-app.js notes mac",
     "verify:product:mac": "node scripts/verify-standalone-apps.js mac release/apps notes",
     "dist:product:linux": "node scripts/build-app.js notes linux",
-    "verify:product:linux": "node scripts/verify-standalone-apps.js linux release/apps notes"
+    "verify:product:linux": "node scripts/verify-standalone-apps.js linux release/apps notes",
+    "build:native-fonts": "node scripts/build-system-font-discovery.js"
   },
   "dependencies": {
     "docx": "9.16.2",
