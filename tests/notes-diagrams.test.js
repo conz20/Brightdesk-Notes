@@ -1146,5 +1146,5 @@ test('renders preparation nodes as accessible hexagonal SVG polygons with safe t
   assert.ok(found.some(node => node.tagName === 'text' && node.textContent.replace(/\s/g, '') === '<script>Prepareworkspace</script>'));
   assert.equal(found.some(node => ['script', 'foreignObject', 'image'].includes(node.tagName)), false);
   const description = found.find(node => node.tagName === 'desc')?.textContent || '';
-  assert.match(description, /preparation hexagon.*Prepare workspace.*start\\/end terminator.*Done/s);
+  assert.match(description, /preparation hexagon.*Prepare workspace.*start\/end terminator.*Done/s);
 });
