@@ -157,3 +157,22 @@ test('rejects invalid scaling and rotation values', () => {
   assert.throws(() => Canvas.rotateStrokes(strokes, [0], 0), /rotation/i);
   assert.throws(() => Canvas.rotateStrokes(strokes, [0], 361), /rotation/i);
 });
+
+test('restyles selected strokes without changing their geometry or unselected strokes', () => {
+  const strokes = [
+    { color: '#287fa5', width: 2, points: [[0.1, 0.2], [0.3, 0.4]] },
+    { color: '#111111', width: 4, points: [[0.6, 0.7], [0.8, 0.9]] }
+  ];
+  const result = Canvas.restyleStrokes(strokes, [0], '#ff8800', 6);
+  assert.deepEqual(result.updates, [{ index: 0, color: '#ff8800', width: 6 }]);
+  assert.deepEqual(strokes[0].points, [[0.1, 0.2], [0.3, 0.4]]);
+  assert.deepEqual(result.updates.map(update => update.index), [0]);
+});
+
+test('rejects invalid ink restyling selections, colours and widths', () => {
+  const strokes = [{ color: '#287fa5', width: 2, points: [[0.1, 0.2], [0.3, 0.4]] }];
+  assert.throws(() => Canvas.restyleStrokes(strokes, [], '#ff8800', 4), /selection/i);
+  assert.throws(() => Canvas.restyleStrokes(strokes, [1], '#ff8800', 4), /stroke indexes/i);
+  assert.throws(() => Canvas.restyleStrokes(strokes, [0], 'orange', 4), /colour/i);
+  assert.throws(() => Canvas.restyleStrokes(strokes, [0], '#ff8800', 21), /width/i);
+});
