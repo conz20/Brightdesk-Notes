@@ -59,6 +59,8 @@ These are configured build targets, not confirmation that a package has passed i
 
 The current `main` branch baseline provides quick-note capture/editing, local saving and Markdown/plain-text export. The open development branch for the notebook expansion adds a first local notebook workspace and a versioned notebook data model.
 
+**Integration architecture:** [Brightdesk Notes three-way integration blueprint](docs/NOTES_THREE_WAY_INTEGRATION_BLUEPRINT.md) — Brightdesk Notes remains the master application; NoteCraft is a selected feature/source reference; Microsoft OneNote is the local-file compatibility target. This is an architecture document, not a claim that the external applications are live runtime dependencies.
+
 **Implemented in the review branch, pending verification and review:**
 - Notebook, section-group, section and page navigation.
 - Create notebooks, section groups and sections, create pages and nested subpages, and move sections between groups.
