@@ -8,7 +8,7 @@ Open a Notes page, choose **Insert → Diagram or chart**, and enter one of the 
 
 ### Flowchart
 
-Use `flowchart LR` for left-to-right layout or `flowchart TD` for top-to-bottom layout. Each connection is one line. A node can have an optional label in square brackets. Add an optional plain-text connection label after the destination node using ` : `; this is useful for simple Yes/No branches.
+Use `flowchart LR` for left-to-right layout or `flowchart TD` for top-to-bottom layout. Each connection is one line. Use `-->` for a solid arrow or `-.->` for a dashed arrow. A node can have an optional label in square brackets. Add an optional plain-text connection label after the destination node using ` : `; this is useful for simple Yes/No branches.
 
 ```text
 flowchart TD

@@ -776,3 +776,16 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify geometry, connector placement, zoom, printing, keyboard/screen-reader output and save/reopen in native Windows, macOS and Linux builds.
 
 **Verification boundary:** three new cases failed against the prior parser in an isolated harness before implementation. Re-run all diagram test bodies after implementation; this harness is not the repository's pinned Node.js 24.22.2 `node --test`/full `npm test` run. Native platform acceptance remains outstanding.
+
+
+## 63. Dashed connectors in offline flowcharts (14 December 2026)
+
+- [x] Add the `-.->` dashed-arrow connector while retaining existing `-->` solid arrows.
+- [x] Preserve dashed connector metadata in the parsed diagram model.
+- [x] Render dashed SVG connectors with the existing arrow marker and solid connectors without a dash pattern.
+- [x] Reject repeated edges that declare conflicting solid/dashed connector styles.
+- [x] Preserve existing optional connection labels and update the diagram guide.
+- [ ] Run the diagram test file and full `npm test` suite with pinned Node.js 24.22.2 on the exact PR head.
+- [ ] Verify connector appearance, labels, zoom, printing, keyboard/screen-reader output and save/reopen in native Windows, macOS and Linux builds.
+
+**Verification boundary:** three new regression tests failed against the prior implementation. After implementation, rerun all diagram test bodies in the isolated harness; this is not the repository's pinned Node.js test runner or full `npm test`. Native acceptance remains outstanding.

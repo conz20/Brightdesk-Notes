@@ -132,12 +132,13 @@
       if (value.length > MAX_DIAGRAM_LINE_LENGTH) {
         throw new Error(`Flowchart line ${index + 2} is too long.`);
       }
-      const arrows = value.split('-->');
+      const connector = value.includes('-.->') ? '-.->' : '-->';
+      const arrows = value.split(connector);
       if (arrows.length === 1) {
         registerNode(value);
         return;
       }
-      if (arrows.length !== 2) throw new Error('Each flowchart line must contain one simple --> connection.');
+      if (arrows.length !== 2) throw new Error('Each flowchart line must contain one simple --> or -.-> connection.');
 
       const from = registerNode(arrows[0]);
       const target = arrows[1].trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11}(?:\[\|[^|\[\]\r\n]{1,80}\|\]|\[\([^\(\)\r\n]{1,80}\)\]|\[\[[^\[\]\r\n]{1,80}\]\]|[\/][^\[\]\r\n]{1,80}[\/]|\[[^\[\]\r\n]{1,80}\]|\{[^{}\r\n]{1,80}\}|\(\([^()\r\n]{1,80}\)\))?)(?:\s+:\s+(.+))?$/) || arrows[1].trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11}\[\/[^\[\]\r\n]{1,80}\\\])(?:\s+:\s+(.+))?$/);
@@ -156,9 +157,11 @@
         if (edgeLabel && existingEdge.label && existingEdge.label !== edgeLabel) {
           throw new Error('A flowchart connection cannot have conflicting labels.');
         }
+        if (Boolean(existingEdge.dashed) !== (connector === '-.->')) throw new Error('A flowchart connection cannot have conflicting connector styles.');
         if (edgeLabel) existingEdge.label = edgeLabel;
       } else {
         const edge = { from, to };
+        if (connector === '-.->') edge.dashed = true;
         if (edgeLabel) edge.label = edgeLabel;
         edges.push(edge);
         edgeByKey.set(key, edge);
@@ -687,7 +690,8 @@
         : { x: to.x, y: to.y - directionY * toRadiusY };
       svgElement(documentRef, 'path', {
         d: `M ${start.x} ${start.y} L ${end.x} ${end.y}`,
-        fill: 'none', stroke: '#667085', 'stroke-width': 2, 'marker-end': `url(#${markerId})`
+        fill: 'none', stroke: '#667085', 'stroke-width': 2, 'marker-end': `url(#${markerId})`,
+        ...(edge.dashed ? { 'stroke-dasharray': '6 4' } : {})
       }, svg);
 
       if (edge.label) {
