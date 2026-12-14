@@ -20,7 +20,7 @@ test('GridCraft connection stays in Electron main and the preload exposes only n
   assert.match(main, /ipcMain\.handle\('notes:gridcraft:create-comment'/);
   assert.match(main, /senderIsMain\(event\)/);
   assert.match(main, /standaloneAppId !== 'notes'/);
-  assert.match(main, /dialog\.showMessageBox/);
+  assert.match(main, /async function confirmGridCraftWrite\(/);\n  assert.match(main, /const existing = current\?\.comment/);\n  assert.match(main, /Replace existing/);\n  assert.match(main, /dialog\.showMessageBox/);
   assert.match(preload, /connectGridCraft: \(\) => ipcRenderer\.invoke\('notes:gridcraft:connect'\)/);
   assert.match(preload, /getGridCraftCell: \(payload\) => ipcRenderer\.invoke\('notes:gridcraft:get-cell', payload\)/);
   assert.match(preload, /createGridCraftCellNote: \(payload\) => ipcRenderer\.invoke\('notes:gridcraft:create-note', payload\)/);
