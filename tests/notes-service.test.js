@@ -827,8 +827,16 @@ test('rejects cross-notebook section moves that would lose direct permissions or
 
   assert.throws(() => Notes.moveSectionToNotebook(data, source.id, moving.id, target.id, 'owner-1'), /grant notebook access/i);
   assert.equal(source.sections.some(section => section.id === moving.id), true);
-  assert.throws(() => Notes.moveSectionToNotebook(data, source.id, source.sections[0].id, target.id, 'owner-1'), /at least one section/i);
   assert.equal(source.sections.length, 2);
+
+  const singleData = workspace();
+  const singleSource = singleData.notebooks[0];
+  const secondTarget = Notes.createNotesWorkspace({ ownerId: 'owner-1', now: fixedNow, createId: ids() }).notebooks[0];
+  singleData.notebooks.push(secondTarget);
+  assert.throws(() => Notes.moveSectionToNotebook(
+    singleData, singleSource.id, singleSource.sections[0].id, secondTarget.id, 'owner-1'
+  ), /at least one section/i);
+  assert.equal(singleSource.sections.length, 1);
 });
 
 test('cross-notebook section moves require an owner of both notebooks and a valid target group', () => {
