@@ -1532,30 +1532,32 @@ test('Recently deleted moves and restores roll back when local workspace persist
   }
 });
 
+
 test('Notes inserts interactive checklist items and persists their checked state in page HTML', () => {
   const app = read('src/app.js');
   const editor = app.slice(app.indexOf('function safeHtml('), app.indexOf('function letter('));
-  assert.match(app, /function insertNotesChecklist\\(/);
-  assert.match(app, /function ensureNotesChecklistMarkers\\(/);
-  assert.match(app, /addButton\\(paragraph, t\\('notes\\.checklist'\\), insertNotesChecklist\\)/);
-  assert.match(editor, /notes-checklist-toggle/);
-  assert.match(editor, /notes-checklist-completed/);
-  assert.match(app, /addEventListener\\('change',[\\s\\S]*?notes-checklist-toggle/);
-  assert.match(app, /setAttribute\\('checked'/);
-  assert.match(app, /ensureNotesChecklistMarkers\\(editor\\)/);
+  assert.ok(app.includes('function insertNotesChecklist()'));
+  assert.ok(app.includes('function ensureNotesChecklistMarkers('));
+  assert.ok(app.includes("addButton(paragraph, t('notes.checklist'), insertNotesChecklist)"));
+  assert.ok(editor.includes('notes-checklist-toggle'));
+  assert.ok(editor.includes('notes-checklist-completed'));
+  assert.ok(app.includes("addEventListener('change', event =>"));
+  assert.ok(app.includes("setAttribute('checked'"));
+  assert.ok(app.includes('ensureNotesChecklistMarkers(editor)'));
 });
 
 test('Notes sanitizer retains only native checkbox controls inside marked checklist items', () => {
   const app = read('src/app.js');
   const sanitizer = app.slice(app.indexOf('function safeHtml('), app.indexOf('function letter('));
   const styles = read('src/styles.css');
-  assert.match(sanitizer, /notes-checklist-toggle/);
-  assert.match(sanitizer, /notes-checklist/);
-  assert.match(sanitizer, /child\\.tagName === 'INPUT'[\\s\\S]*?child\\.type === 'checkbox'/);
-  assert.match(sanitizer, /removedContents\\.has\\(child\\.tagName\\)/);
-  assert.match(styles, /notes-rich-editor ul\\.notes-checklist/);
-  assert.match(styles, /notes-checklist-completed/);
-  assert.match(styles, /notes-checklist-toggle:focus-visible/);
+  assert.ok(sanitizer.includes('notes-checklist-toggle'));
+  assert.ok(sanitizer.includes("child.tagName === 'INPUT'"));
+  assert.ok(sanitizer.includes("child.getAttribute('type') === 'checkbox'"));
+  assert.ok(sanitizer.includes("child.parentElement.parentElement.getAttribute('class') === 'notes-checklist'"));
+  assert.ok(sanitizer.includes("if (removedContents.has(child.tagName))"));
+  assert.ok(styles.includes('.notes-rich-editor ul.notes-checklist'));
+  assert.ok(styles.includes('notes-checklist-completed'));
+  assert.ok(styles.includes('notes-checklist-toggle:focus-visible'));
 });
 
 test('Notes checklist labels and accessible checkbox names are required in all built-in languages', () => {
