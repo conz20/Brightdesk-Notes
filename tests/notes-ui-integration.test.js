@@ -1408,3 +1408,34 @@ test('Notes keeps OneNote cancellation active during attachment storage and roll
   assert.match(importFunction, /Promise\.allSettled\([\s\S]*removeNoteAttachment/);
   assert.match(importFunction, /throwIfNotesOneNoteImportCancelled\(\)[\s\S]*validateNotesDocument[\s\S]*state\.docs\.notes = stagedWorkspace/);
 });
+
+
+test('Notes exposes accessible notebook and section ordering controls in all bundled languages', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const service = read('src/notes-service.js');
+  const languageService = require('../src/language-service');
+  const keys = ['notes.moveNotebookUp', 'notes.moveNotebookDown', 'notes.moveSectionUp', 'notes.moveSectionDown'];
+
+  for (const id of [
+    'notes-move-notebook-up', 'notes-move-notebook-down',
+    'notes-move-section-up', 'notes-move-section-down'
+  ]) assert.match(html, new RegExp('id="' + id + '"'));
+
+  for (const key of keys) assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), key + ' must be required');
+  assert.match(app, /function renderNotesOrderControls\(/);
+  assert.match(app, /function reorderNotesNotebook\(/);
+  assert.match(app, /function reorderNotesSection\(/);
+  assert.match(app, /BrightdeskNotesService\.reorderNotebook/);
+  assert.match(app, /BrightdeskNotesService\.reorderSection/);
+  assert.match(app, /notes-move-notebook-up[^\n]*addEventListener/);
+  assert.match(app, /notes-move-section-down[^\n]*addEventListener/);
+  assert.match(service, /function reorderNotebook\(/);
+  assert.match(service, /function reorderSection\(/);
+
+  for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+    for (const key of keys) assert.equal(typeof pack.translations[key], 'string', locale + ' is missing ' + key);
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack must remain valid');
+  }
+});
