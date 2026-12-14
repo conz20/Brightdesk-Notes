@@ -762,3 +762,21 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify D-shape geometry, left/right connectors, vertical connectors, zoom, printing, keyboard/screen-reader output and save/reopen in native Windows, macOS and Linux builds.
 
 **Verification boundary:** all 60 test bodies in the current diagram test file passed in an isolated JavaScript harness that executes the fetched source and test bodies with minimal Node test/assertion shims. This is not the repository's pinned Node.js 24.22.2 `node --test`/full `npm test` run. Native Windows, macOS and Linux acceptance remains outstanding.
+
+## 62. Hexagonal preparation nodes in offline flowcharts (14 December 2026)
+
+- [x] Add `ID{{Preparation label}}` syntax for a standard hexagonal preparation step.
+- [x] Preserve the existing decision-brace syntax, delay-node prefix, and all prior flowchart node forms.
+- [x] Retain explicit preparation shapes when nodes are referenced later without another shape declaration.
+- [x] Reject conflicting explicit preparation, box, decision and other node shapes.
+- [x] Support preparation nodes as both connection sources and destinations.
+- [x] Render the preparation node as a local SVG polygon with the label written as safe SVG text.
+- [x] Keep the horizontal and vertical connector attachment points aligned with the hexagon bounds.
+- [x] Include preparation semantics in the SVG accessible description.
+- [x] Update the diagram guide and root README in the same change.
+- [ ] Run the diagram test file and full `npm test` suite with the pinned Node.js 24.22.2 runtime on the exact PR head.
+- [ ] Verify hexagon geometry, connectors, labels, zoom, printing, keyboard/screen-reader output and save/reopen in native Windows, macOS and Linux builds.
+
+**Focused verification:** the three preparation-node regression tests were added first and failed against the prior parser/renderer. After implementation, all 63 test bodies passed in an isolated JavaScript harness executing the fetched source and tests with minimal Node test/assertion shims. This is not the repository's pinned Node.js 24.22.2 runner or full `npm test`.
+
+**Verification boundary:** native Windows, macOS and Linux acceptance, including visual rendering and connector placement, remains outstanding. Do not describe this as released or fully verified.
