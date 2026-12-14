@@ -60,9 +60,6 @@
           <div class="notes-group-heading"><span>SECTION GROUPS</span><button id="notes-add-section-group" type="button" aria-label="Create section group">＋</button></div>
           <div id="notes-section-group-list" class="notes-navigation-list"></div>
           <div class="notes-group-actions"><button id="notes-rename-section-group" class="secondary" type="button" disabled>Rename group</button><button id="notes-delete-section-group" class="secondary" type="button" disabled>Remove group</button></div>
-          <div class="notes-group-heading"><span>SECTIONS</span><button id="notes-add-section" type="button" aria-label="Create section">＋</button></div>
-          <div id="notes-section-list" class="notes-navigation-list"></div>
-          <div class="notes-group-actions"><button id="notes-move-section-up" class="secondary" type="button" disabled>Move section up</button><button id="notes-move-section-down" class="secondary" type="button" disabled>Move section down</button></div>
           <div class="notes-group-actions"><label class="notes-template-label" for="notes-move-section-notebook">Move section to notebook</label><select id="notes-move-section-notebook" class="notes-template-picker" aria-label="Destination notebook"><option value="">Choose destination notebook</option></select><button id="notes-move-section-to-notebook" class="secondary" type="button" disabled>Move section</button></div>
           <div class="notes-sidebar-divider"></div>
           <div class="notes-group-heading"><span>PAGES</span><button id="notes-add-page" type="button" aria-label="Create page">＋</button></div>
@@ -80,6 +77,14 @@
           </div>
         </aside>
         <section class="notes-editor-panel" aria-label="Notebook page editor">
+        <div class="notes-section-strip">
+          <nav id="notes-section-list" class="notes-section-tabs" aria-label="Notebook sections"></nav>
+          <div class="notes-section-strip-actions">
+            <button id="notes-add-section" type="button" aria-label="Create section" title="Create section">＋</button>
+            <button id="notes-move-section-up" class="secondary" type="button" disabled aria-label="Move section up" title="Move section up">↑</button>
+            <button id="notes-move-section-down" class="secondary" type="button" disabled aria-label="Move section down" title="Move section down">↓</button>
+          </div>
+        </div>
           <header class="notes-page-header">
             <div class="notes-page-heading-fields">
               <input id="notes-page-title" class="notes-page-title" type="text" aria-label="Page title" value="Quick note">
