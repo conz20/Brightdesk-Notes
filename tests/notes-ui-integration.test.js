@@ -1478,3 +1478,35 @@ test('Notes keeps OneNote cancellation active during attachment storage and roll
   assert.match(importFunction, /Promise\.allSettled\([\s\S]*removeNoteAttachment/);
   assert.match(importFunction, /throwIfNotesOneNoteImportCancelled\(\)[\s\S]*validateNotesDocument[\s\S]*state\.docs\.notes = stagedWorkspace/);
 });
+
+
+test('Recently deleted controls, prompts and announcements use Brightdesk translations', () => {
+  const app = read('src/app.js');
+  const html = read('src/index.html');
+  const language = read('src/language-service.js');
+  const ui = app.slice(app.indexOf('function renderNotesRecoveryBin()'), app.indexOf('function submitNotesPermission(event)'));
+
+  assert.match(app, /const tf = \(key, values = \{\}\)/);
+  assert.match(html, /data-i18n="notes\.recoveryBinLabel"/);
+  assert.match(html, /data-i18n-aria-label="notes\.recoveryBinItemsLabel"/);
+  for (const key of [
+    'notes.recoveryBinCount',
+    'notes.recoveryBinEmpty',
+    'notes.recoveryNotebook',
+    'notes.recoverySection',
+    'notes.recoveryPage',
+    'notes.restore',
+    'notes.deletePermanently',
+    'notes.moveNotebookConfirm',
+    'notes.moveSectionConfirm',
+    'notes.movePageConfirm',
+    'notes.movePageWithChildrenConfirm',
+    'notes.permanentDeleteConfirm',
+    'notes.recoveryStageFailure',
+    'notes.recoverySaveFailure',
+    'notes.recoveryCommitFailure'
+  ]) {
+    assert.ok(language.includes(`'${key}'`), `language contract is missing ${key}`);
+    assert.ok(ui.includes(key) || app.includes(key), `Notes UI does not use ${key}`);
+  }
+});
