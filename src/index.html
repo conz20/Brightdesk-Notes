@@ -52,6 +52,28 @@
           <button id="notes-import-joplin" class="secondary notes-import-joplin" type="button">Import Joplin notebook</button>
           <button id="notes-import-onenote" class="secondary notes-import-joplin" type="button" data-i18n="notes.importOneNote">Import OneNote notebook</button>
           <button id="notes-cancel-onenote" class="secondary notes-import-joplin" type="button" data-i18n="notes.cancelOneNoteImport" data-i18n-aria-label="notes.cancelOneNoteImport" hidden disabled>Cancel OneNote import</button>
+          <details class="notes-gridcraft-panel">
+            <summary data-i18n="notes.gridcraftHeading">GridCraft workbook connection</summary>
+            <p class="notes-gridcraft-description" data-i18n="notes.gridcraftDescription">Connect to GridCraft running on this device. Its authenticated local connection must be enabled in GridCraft first.</p>
+            <button id="notes-connect-gridcraft" class="secondary" type="button" data-i18n="notes.gridcraftConnect">Connect to GridCraft</button>
+            <p id="notes-gridcraft-status" class="notes-gridcraft-status" role="status" aria-live="polite" data-i18n="notes.gridcraftNotConnected">Not connected.</p>
+            <label class="notes-template-label" for="notes-gridcraft-workbook" data-i18n="notes.gridcraftWorkbook">Open workbook</label>
+            <select id="notes-gridcraft-workbook" class="notes-template-picker" disabled>
+              <option value="" data-i18n="notes.gridcraftChooseWorkbook">Choose an open workbook</option>
+            </select>
+            <label class="notes-template-label" for="notes-gridcraft-sheet" data-i18n="notes.gridcraftSheet">Worksheet (optional)</label>
+            <input id="notes-gridcraft-sheet" class="notes-search" type="text" maxlength="31" autocomplete="off" aria-label="Worksheet name">
+            <label class="notes-template-label" for="notes-gridcraft-cell" data-i18n="notes.gridcraftCell">Cell reference</label>
+            <input id="notes-gridcraft-cell" class="notes-search" type="text" maxlength="10" value="A1" autocomplete="off" aria-label="Cell reference">
+            <button id="notes-gridcraft-read-cell" class="secondary" type="button" data-i18n="notes.gridcraftReadCell" disabled>Read cell and note</button>
+            <pre id="notes-gridcraft-cell-result" class="notes-gridcraft-cell-result" role="status" aria-live="polite" hidden></pre>
+            <label class="notes-template-label" for="notes-gridcraft-note-text" data-i18n="notes.gridcraftNewText">New note or comment</label>
+            <textarea id="notes-gridcraft-note-text" class="notes-gridcraft-text" rows="3" maxlength="10000" disabled></textarea>
+            <div class="notes-group-actions">
+              <button id="notes-gridcraft-create-note" class="secondary" type="button" data-i18n="notes.gridcraftAddNote" disabled>Add cell note</button>
+              <button id="notes-gridcraft-create-comment" class="secondary" type="button" data-i18n="notes.gridcraftAddComment" disabled>Add threaded comment</button>
+            </div>
+          </details>
           <button id="notes-import-markdown" class="secondary notes-import-joplin" type="button" data-i18n="notes.importFile">Import file</button>
           <input id="notes-markdown-file" type="file" accept=".md,.markdown,.txt,.html,.htm,text/markdown,text/plain,text/html" hidden>
           <button id="notes-cancel-joplin-import" class="secondary notes-import-joplin" type="button" aria-label="Cancel Joplin notebook import" hidden disabled>Cancel import</button>
