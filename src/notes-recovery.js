@@ -80,6 +80,7 @@
     const ids = [];
     if (content?.id) ids.push(content.id);
     if (includeGroup && content?.group?.id) ids.push(content.group.id);
+    for (const section of content?.sections || []) if (section?.id) ids.push(section.id);
     const pages = content?.pages || content?.sections?.flatMap(section => section.pages || []) || [];
     for (const page of pages) {
       if (page?.id) ids.push(page.id);
