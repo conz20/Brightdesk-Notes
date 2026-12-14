@@ -1410,7 +1410,19 @@ async function importNotesOneNote() {
       return;
     }
 
-    const plan = window.BrightdeskNotesOneNoteImport.createOneNoteImportPlan(inspected.response);
+    const plan = window.BrightdeskNotesOneNoteImport.createOneNoteImportPlan(inspected.response, {
+      reportLabels: {
+        title: t('notes.oneNoteReportTitle'),
+        intro: t('notes.oneNoteReportIntro'),
+        totalWarnings: t('notes.oneNoteReportTotalWarnings'),
+        detailsListed: t('notes.oneNoteReportDetailsListed'),
+        additionalTitle: t('notes.oneNoteReportAdditionalTitle'),
+        additionalDescription: t('notes.oneNoteReportAdditionalDescription'),
+        pageLabel: t('notes.oneNoteReportPageLabel'),
+        sourcePageIdLabel: t('notes.oneNoteReportSourcePageIdLabel'),
+        codeLabel: t('notes.oneNoteReportCodeLabel')
+      }
+    });
     const importedNotebook = plan.workspace.notebooks[0];
     if (!importedNotebook) throw new Error('The OneNote parser did not return an importable notebook.');
     const warningPreview = plan.warnings.slice(0, 6)
