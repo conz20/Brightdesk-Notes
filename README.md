@@ -49,8 +49,12 @@ These are configured build targets, not confirmation that a package has passed i
 
 - Capture and edit quick notes and ideas.
 - Keep note text saved locally as you work.
+- Choose an approved bundled font family or a locally installed Aptos family for each note; the choice is saved with the note on this device.
+- Markdown and plain-text exports remain unformatted and contain the note text only.
 - Export a note as Markdown or plain text.
 - Use the shared Brightdesk display-language and spelling tools where supported.
+
+The note editor's font-family choice is a local display preference. It does not embed or redistribute font files, and it is not included in Markdown or plain-text exports.
 
 **Known boundaries:** The current Notes workflow is a quick-note editor. Do not describe notebook hierarchies, sections, linked pages, attachments or collaborative notebooks as finished features.
 ## Desktop installers

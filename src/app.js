@@ -42,6 +42,8 @@ const state = {
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
 const pageLayout = window.BrightdeskPageLayout;
 const commonJsonStorage = window.BrightdeskCommonLibs;
+const noteTypography = window.BrightdeskNoteTypography;
+if (!noteTypography) throw new Error('Brightdesk note typography helper was not loaded.');
 if (!commonJsonStorage) throw new Error('Brightdesk common storage helper was not loaded.');
 
 function clone(value) { return commonJsonStorage.cloneJsonValue(value); }
@@ -126,6 +128,42 @@ function renderRibbonTabs() {
     button.addEventListener('click', () => { state.ribbonTab = tabKey; renderToolbar(); }); tabs.append(button);
   });
 }
+function addNoteFontFamilySelect(container) {
+  const note = activeDoc();
+  const wrapper = document.createElement('label');
+  wrapper.className = 'note-font-setting';
+  wrapper.textContent = 'Font family';
+  const select = document.createElement('select');
+  select.className = 'note-font-family-select';
+  select.setAttribute('aria-label', 'Note font family');
+
+  const themeDefault = document.createElement('option');
+  themeDefault.value = '';
+  themeDefault.textContent = 'Theme default (Inter)';
+  select.append(themeDefault);
+
+  noteTypography.FONT_FAMILIES.forEach(family => {
+    const option = document.createElement('option');
+    option.value = family;
+    option.textContent = ['Aptos', 'Aptos Display', 'Aptos Mono', 'Aptos Narrow', 'Aptos Serif'].includes(family)
+      ? family + ' (local system only)'
+      : family;
+    select.append(option);
+  });
+
+  select.value = noteTypography.getNoteFontFamily(note) || '';
+  select.addEventListener('change', () => {
+    const currentNote = activeDoc();
+    currentNote.fontFamily = noteTypography.setNoteFontFamily(currentNote, select.value).fontFamily;
+    $('notes-editor').style.fontFamily = noteTypography.fontFamilyStack(currentNote.fontFamily);
+    persist();
+    setStatus(select.value ? select.value + ' selected for this note' : 'Theme font restored for this note');
+  });
+  wrapper.append(select);
+  container.append(wrapper);
+  return select;
+}
+
 function renderToolbar() {
   const toolbar = $('toolbar'); toolbar.innerHTML = ''; renderRibbonTabs();
   const label = (key) => t(`common.${key}`);
@@ -216,6 +254,7 @@ function renderToolbar() {
     if (tab === 'home') {
       const note = group('note'); addButton(note, label('exportNote'), exportCurrent);
       addButton(note, label('clearNote'), () => { if (confirm('Clear this note?')) { $('notes-editor').value = ''; activeDoc().text = ''; persist(); } });
+      addNoteFontFamilySelect(group('text'));
     } else if (tab === 'insert') {
       const insert = group('tools');
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
@@ -847,7 +886,9 @@ function render() {
     editor.hidden = !['pages'].includes(state.app); sheetWrap.hidden = state.app !== 'sheets'; slideWrap.hidden = state.app !== 'slides'; notesWrap.hidden = !['notes'].includes(state.app);
     editor.innerHTML = state.app === 'pages' ? safeHtml(doc.html) : '';
     if (state.app === 'pages') applyPageLayout(); else editor.removeAttribute('style');
-    $('notes-editor').value = state.app === 'notes' ? (doc.text || '') : '';
+    const notesEditor = $('notes-editor');
+    notesEditor.value = state.app === 'notes' ? (doc.text || '') : '';
+    notesEditor.style.fontFamily = state.app === 'notes' ? noteTypography.fontFamilyStack(doc.fontFamily) : '';
     updateDocumentLanguage();
     if (state.app === 'sheets') renderSheet(); if (state.app === 'slides') renderSlides();
     if (isTodo) renderTodoWorkspace();
