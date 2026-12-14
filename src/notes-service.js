@@ -52,6 +52,7 @@ function createPageRecord(input, order, options) {
     parentPageId: input.parentPageId || null,
     tags: Array.isArray(input.tags) ? input.tags : [],
     reminderAt: input.reminderAt || null,
+    pinnedAt: null,
     backgroundColor: input.backgroundColor || PAGE_BACKGROUNDS[0],
     backgroundPattern: normalisePageBackgroundPattern(input.backgroundPattern),
     inkStrokes: Array.isArray(input.inkStrokes) ? input.inkStrokes : [],
@@ -205,6 +206,12 @@ function validateNotesDocument(document) {
         }
         if (page.backgroundPattern !== undefined && !PAGE_BACKGROUND_PATTERNS.includes(String(page.backgroundPattern))) {
           throw new Error('The page contains an unsupported page background pattern.');
+        }
+        if (page.pinnedAt !== undefined && page.pinnedAt !== null) {
+          if (typeof page.pinnedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(page.pinnedAt) ||
+              !Number.isFinite(Date.parse(page.pinnedAt)) || new Date(page.pinnedAt).toISOString() !== page.pinnedAt) {
+            throw new Error('The page pinned date and time are invalid.');
+          }
         }
         if (page.reminderAt !== undefined && page.reminderAt !== null) {
           if (typeof page.reminderAt !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(page.reminderAt) ||
@@ -854,6 +861,28 @@ function setPageReminder(notebook, pageId, reminderAt, actorId, options = {}) {
   return reminderAt;
 }
 
+
+function setPagePinned(notebook, pageId, pinned, actorId, options = {}) {
+  if (typeof pinned !== 'boolean') throw new Error('Page pin state must be true or false.');
+  const location = findPageLocation(notebook, pageId);
+  if (!location) throw new Error('The target page could not be found.');
+  if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
+    throw new Error('You do not have permission to pin this page.');
+  }
+  const timestamp = pinned ? readOptions(options).now() : null;
+  if (timestamp !== null && (typeof timestamp !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(timestamp) ||
+      !Number.isFinite(Date.parse(timestamp)) || new Date(timestamp).toISOString() !== timestamp)) {
+    throw new Error('The page pinned date and time are invalid.');
+  }
+  location.page.pinnedAt = timestamp;
+  const updatedAt = timestamp || readOptions(options).now();
+  location.page.updatedAt = updatedAt;
+  location.section.updatedAt = updatedAt;
+  notebook.updatedAt = updatedAt;
+  return timestamp;
+}
+
 function setPageTags(notebook, pageId, tags, actorId) {
   if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
     throw new Error('You do not have permission to change page tags.');
@@ -1071,6 +1100,7 @@ const NotesServiceApi = {
   removeInkStrokeAt,
   clearInkStrokes,
   setPageTags,
+  setPagePinned,
   setPageReminder,
   setPageBackground,
   setPageBackgroundPattern,
