@@ -364,3 +364,68 @@ test('rejects oversized and malformed OneNote ink payloads before page creation'
   ]);
   assert.throws(() => createOneNoteImportPlan(invalidPoint, deterministicOptions()), /invalid ink coordinates/i);
 });
+test('persists a bounded import report page with escaped page-specific warnings', () => {
+  const response = helperResponse([
+    section('section-report', 'General', [
+      page('page-report', 'Existing page', 0, [paragraph('Keep this page.')])
+    ])
+  ], [{
+    scope: 'page',
+    code: 'unsupported_content',
+    pageId: 'page-report',
+    pageTitle: '<Original & title>',
+    message: 'An unsupported <object> was kept as a visible placeholder.'
+  }]);
+
+  const result = createOneNoteImportPlan(response, deterministicOptions());
+  const notebook = result.workspace.notebooks[0];
+  const pages = notebook.sections[0].pages;
+  const report = pages.find(item => item.title === 'OneNote import report');
+
+  assert.ok(report, 'the import report must be a persistent Notes page');
+  assert.equal(result.summary.reportPages, 1);
+  assert.equal(result.workspace.activePageId, pages.find(item => item.title === 'Existing page').id);
+  assert.match(report.content, /OneNote import report/);
+  assert.match(report.content, /unsupported_content/);
+  assert.match(report.content, /&lt;Original &amp; title&gt;/);
+  assert.match(report.content, /&lt;object&gt;/);
+  assert.doesNotMatch(report.content, /<object/i);
+});
+
+test('does not add an empty import report when there are no OneNote warnings', () => {
+  const response = helperResponse([
+    section('section-clean', 'General', [
+      page('page-clean', 'Clean page', 0, [paragraph('No warnings.')])
+    ])
+  ]);
+
+  const result = createOneNoteImportPlan(response, deterministicOptions());
+  const pages = result.workspace.notebooks[0].sections[0].pages;
+
+  assert.equal(result.summary.reportPages, 0);
+  assert.equal(pages.length, 1);
+  assert.equal(pages[0].title, 'Clean page');
+});
+
+test('bounds persistent import reports and states when warning details are omitted', () => {
+  const warnings = Array.from({ length: 205 }, (_, index) => ({
+    scope: 'page',
+    code: 'source_warning_' + index,
+    pageId: 'page-many',
+    pageTitle: 'Page with warnings',
+    message: 'Warning detail ' + index
+  }));
+  const response = helperResponse([
+    section('section-many', 'General', [
+      page('page-many', 'Page with warnings', 0, [paragraph('Review the import report.')])
+    ])
+  ], warnings);
+
+  const result = createOneNoteImportPlan(response, deterministicOptions());
+  const report = result.workspace.notebooks[0].sections[0].pages.find(item => item.title === 'OneNote import report');
+
+  assert.ok(report);
+  assert.match(report.content, /205 warning/);
+  assert.match(report.content, /5 additional warning/);
+  assert.doesNotMatch(report.content, /source_warning_204/);
+});
