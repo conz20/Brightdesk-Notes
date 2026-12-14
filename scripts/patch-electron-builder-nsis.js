@@ -8,7 +8,7 @@ const PATCH_MARKER = 'BRIGHTDESK_NSIS_UNINSTALLER_READER_PATCH';
 /**
  * Backport electron-builder's platform-independent UninstallerReader path.
  *
- * electron-builder 26.18.0 already ships UninstallerReader, but only uses it
+ * electron-builder 26.18.1 already ships UninstallerReader, but only uses it
  * on macOS Catalina. On Linux it launches the just-built assisted installer
  * through Wine to create a temporary uninstaller. In a headless amd64 Docker
  * container on Apple Silicon that GUI process never completes.
@@ -144,8 +144,8 @@ function applyPatch() {
     throw new Error('app-builder-lib was not found after npm ci');
   }
   const pkg = JSON.parse(fs.readFileSync(packageFile, 'utf8'));
-  if (pkg.version !== '26.18.0') {
-    throw new Error(`Expected app-builder-lib 26.18.0, found ${pkg.version}`);
+  if (pkg.version !== '26.18.1') {
+    throw new Error(`Expected app-builder-lib 26.18.1, found ${pkg.version}`);
   }
   if (!fs.existsSync(targetFile)) {
     throw new Error(`Expected compiled NSIS target was not found: ${targetFile}`);
@@ -155,7 +155,7 @@ function applyPatch() {
   const patched = patchNsisTargetSource(original);
   if (patched !== original) {
     fs.writeFileSync(targetFile, patched, 'utf8');
-    console.log('Applied Brightdesk NSIS UninstallerReader backport to app-builder-lib 26.18.0.');
+    console.log('Applied Brightdesk NSIS UninstallerReader backport to app-builder-lib 26.18.1.');
   } else {
     console.log('Brightdesk NSIS UninstallerReader backport is already applied.');
   }
