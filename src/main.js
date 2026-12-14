@@ -8,6 +8,7 @@ const { openOfficeFile, exportOfficeFile, cleanFileName, ensureExtension } = req
 const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require('./language-service');
 const { DictionaryService } = require('./dictionary-service');
 const { getUpdaterPreferences } = require('./update-policy');
+const { createSystemFontDiscovery } = require('./system-font-discovery');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -40,6 +41,17 @@ function createWindow() {
   mainWindow.on('focus', () => { if (autoUpdater) checkForUpdates({ quiet: true }); });
 }
 function senderIsMain(event) { return mainWindow && event.sender === mainWindow.webContents; }
+
+const systemFontDiscovery = createSystemFontDiscovery({
+  platform: process.platform,
+  resourcesRoot: app.isPackaged ? process.resourcesPath : path.resolve(__dirname, '..'),
+  onError: error => console.warn('Brightdesk Notes local system-font discovery failed.', error)
+});
+
+ipcMain.handle('system-fonts:discover', async event => {
+  if (!senderIsMain(event)) throw new Error('Unauthorized system font discovery request.');
+  return systemFontDiscovery.discover();
+});
 
 function termsFilePath() { return path.join(app.getAppPath(), 'TERMS_AND_CONDITIONS.txt'); }
 async function readTerms() { return fs.readFile(termsFilePath(), 'utf8'); }
