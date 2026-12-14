@@ -431,3 +431,39 @@ test('bounds persistent import reports and states when warning details are omitt
   assert.match(report.content, /55 additional warning/);
   assert.doesNotMatch(report.content, /source_warning_204/);
 });
+
+test('localises the persistent OneNote import report with the selected Notes language', () => {
+  const labels = {
+    title: 'Rapport d’importation OneNote',
+    intro: 'Cette page répertorie les problèmes de l’importation.',
+    totalWarnings: 'Total des avertissements',
+    detailsListed: 'détail(s) sont répertoriés.',
+    additionalTitle: 'Autres avertissements omis',
+    additionalDescription: '{count} avertissement(s) supplémentaire(s) ont été omis.',
+    pageLabel: 'Page',
+    sourcePageIdLabel: 'ID de page source',
+    codeLabel: 'Code'
+  };
+  const response = helperResponse([
+    section('section-localised', 'General', [
+      page('page-localised', 'Page source', 0, [paragraph('Content')])
+    ])
+  ], [{
+    scope: 'page', code: 'missing_object', pageId: 'page-localised',
+    pageTitle: 'Page source', message: 'An object could not be reconstructed.'
+  }]);
+
+  const result = createOneNoteImportPlan(response, {
+    ...deterministicOptions(),
+    reportLabels: labels
+  });
+  const report = result.workspace.notebooks[0].sections[0].pages.find(item => item.title === labels.title);
+
+  assert.ok(report);
+  assert.match(report.content, /Rapport d’importation OneNote/);
+  assert.match(report.content, /Cette page répertorie les problèmes de l’importation/);
+  assert.match(report.content, /Total des avertissements/);
+  assert.match(report.content, /Page: Page source/);
+  assert.match(report.content, /ID de page source: page-localised/);
+  assert.match(report.content, /Code: missing_object/);
+});
