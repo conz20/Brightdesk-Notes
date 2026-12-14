@@ -12,10 +12,14 @@ The system-font metadata contract, trusted helper adapters and font-catalogue co
 | Vendored file | Upstream Git blob SHA-1 |
 |---|---|
 | `src/system-fonts.mjs` | `a6f8e7decbfa473fd4ec87f29a9061822a9efcf8` |
-| `src/native-system-fonts.mjs` | `205f190045956e16c328813ee96565a89ca7f153` |
+| `src/native-system-fonts.mjs` (documented Windows timeout adjustment) | `b6dcfb57ac5da022164cdd4eb1619320f678f30f` |
 | `src/font-catalogue.mjs` | `f0c6d7ac42e07df7ae20bc291cd1d82ddb1dcf88` |
 
 The local `src/index.mjs` is a deliberately narrow Suite entry point. It exports only the system-font and catalogue APIs required by the Suite; it does not include Type Preview rendering APIs.
+
+### Documented local adapter adjustment
+
+`src/native-system-fonts.mjs` is based on the pinned upstream file but uses a platform-specific bounded execution timeout: **45 seconds on Windows** and **15 seconds on macOS/Linux**. This matches the already-tested Windows DirectWrite adjustment in [Brightdesk Pages PR #308](https://github.com/conz20/Brightdesk-Pages/pull/308), where hosted-runner DirectWrite enumeration exceeded the original 15-second window. The command remains shell-free, has no arguments, uses a minimal environment, and keeps the existing 16 MiB output cap and trusted-resource path checks. The resulting vendored file's Git blob SHA-1 is recorded above; do not silently revert or widen these limits.
 
 ## Native collector source
 
