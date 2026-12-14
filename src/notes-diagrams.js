@@ -157,7 +157,7 @@
         if (edgeLabel && existingEdge.label && existingEdge.label !== edgeLabel) {
           throw new Error('A flowchart connection cannot have conflicting labels.');
         }
-        if (existingEdge.dashed !== (connector === '-.->')) throw new Error('A flowchart connection cannot have conflicting connector styles.');
+        if (Boolean(existingEdge.dashed) !== (connector === '-.->')) throw new Error('A flowchart connection cannot have conflicting connector styles.');
         if (edgeLabel) existingEdge.label = edgeLabel;
       } else {
         const edge = { from, to };
