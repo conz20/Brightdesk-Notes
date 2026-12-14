@@ -31,7 +31,7 @@ test('trashes a complete nested page tree without losing its content or attachme
   const grandchild = Notes.createPage(notebook, section.id, { title: 'Grandchild', parentPageId: child.id }, { now: fixedNow, createId: ids() });
   root.attachments = [{ id: 'file-root', fileName: 'diagram.png', sha256: 'abc' }];
   child.versions = [{ id: 'version-child', content: '<p>Earlier</p>' }];
-  grandchild.inkStrokes = [{ id: 'stroke-1', points: [[0.1, 0.2]], colour: '#123456', width: 2 }];
+  grandchild.inkStrokes = [{ id: 'stroke-1', points: [[0.1, 0.2]], color: '#123456', width: 2 }];
 
   const item = Recovery.trashPage(document, notebook.id, section.id, root.id, 'owner-1', { now: fixedNow, createId: ids() });
 
