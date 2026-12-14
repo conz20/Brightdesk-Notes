@@ -27,7 +27,7 @@ test('notebook service loads in both the browser renderer and Node tests', () =>
   const source = read('src/notes-service.js');
   assert.match(source, /typeof module !== 'undefined' && module\.exports/);
   assert.match(source, /typeof window !== 'undefined'\) window\.BrightdeskNotesService/);
-  assert.match(read('src/notes-recovery.js'), /window\.BrightdeskNotesRecovery/);
+  assert.match(read('src/notes-recovery.js'), /(?:root|window)\.BrightdeskNotesRecovery/);
 });
 
 test('Notes workspace exposes notebook, section, page and access controls', () => {
@@ -332,9 +332,9 @@ test('Brightdesk project backups include live and Recently deleted attachment fi
   const main = read('src/main.js');
   assert.match(main, /function forEachProjectNoteAttachment\(project, callback\)/);
   assert.match(main, /notes\.recoveryBin/);
-  assert.match(main, /item\.type === 'page'/);
-  assert.match(main, /item\.type === 'section'/);
-  assert.match(main, /item\.type === 'notebook'/);
+  assert.match(main, /item\??\.type === 'page'/);
+  assert.match(main, /item\??\.type === 'section'/);
+  assert.match(main, /item\??\.type === 'notebook'/);
   assert.match(main, /function addAttachmentDataToProject\(/);
   assert.match(main, /function restoreProjectAttachmentData\(/);
 });
