@@ -309,6 +309,10 @@
     "notes.oneNoteReportAdditionalDescription": "{count} avertissement(s) supplémentaire(s) n’ont pas été affichés ici. Consultez le résumé de l’importation pour connaître le nombre total.",
     "notes.oneNoteReportPageLabel": "Page",
     "notes.oneNoteReportSourcePageIdLabel": "ID de page source",
-    "notes.oneNoteReportCodeLabel": "Code"
+    "notes.oneNoteReportCodeLabel": "Code",
+    "notes.importFile": "Importer un fichier",
+    "notes.fileImportPrompt": "Importer ce fichier comme nouvelle page dans la section active ? Un court aperçu apparaît ci-dessous.",
+    "notes.fileImported": "{name} a été importé comme nouvelle page. Vos pages existantes ont été conservées.",
+    "notes.fileImportFailed": "Échec de l’importation du fichier :"
   }
 }
