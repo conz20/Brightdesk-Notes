@@ -1137,7 +1137,7 @@ function renderNotesPinnedPages() {
   entries.slice(0, 50).forEach(({ notebook, section, page }) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = \`notes-nav-item notes-pinned-page-item\${page.id === workspace.activePageId && notebook.id === workspace.activeNotebookId ? ' active' : ''}\`;
+    button.className = `notes-nav-item notes-pinned-page-item${page.id === workspace.activePageId && notebook.id === workspace.activeNotebookId ? ' active' : ''}`;
     button.textContent = page.title;
     button.title = tf('notes.pinnedPageLocation', { title: page.title, notebook: notebook.title, section: section.title });
     button.setAttribute('aria-label', button.title);
@@ -1156,7 +1156,7 @@ function renderNotesPinnedPages() {
   if (entries.length > 50) {
     const note = document.createElement('small');
     note.className = 'notes-pinned-page-overflow';
-    note.textContent = \`Showing the 50 most recently pinned pages out of \${entries.length}.\`;
+    note.textContent = `Showing the 50 most recently pinned pages out of ${entries.length}.`;
     host.append(note);
   }
 }
