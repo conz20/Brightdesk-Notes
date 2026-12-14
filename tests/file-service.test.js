@@ -183,3 +183,34 @@ test('Brightdesk Notes project validation accepts bounded typography and rejects
   assert.throws(() => validateProject(invalid({ fontAxes: { wght: 400 } })), /invalid note typography/i);
   assert.throws(() => validateProject(invalid({ fontAxes: { opsz: 1001 } })), /invalid note typography/i);
 });
+
+
+test('Brightdesk Notes project round trip retains typography separately from plain note text', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-typography-'));
+  const filePath = path.join(directory, 'styled-note.bdesk');
+  const typography = {
+    fontFamily: 'IBM Plex Sans',
+    fontSizePt: 16,
+    fontWeight: 650,
+    fontStyle: 'italic',
+    fontAxes: { opsz: 16, wdth: 92 }
+  };
+  const project = {
+    title: 'Meeting notes',
+    docs: {
+      notes: {
+        title: 'Meeting notes',
+        text: 'Bring the agenda and budget notes.',
+        typography
+      }
+    }
+  };
+  try {
+    await exportOfficeFile({ project }, filePath);
+    const reopened = await openOfficeFile(filePath);
+    assert.equal(reopened.docs.notes.text, project.docs.notes.text);
+    assert.deepEqual(reopened.docs.notes.typography, typography);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
