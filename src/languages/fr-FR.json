@@ -339,6 +339,7 @@
     "notes.recoveryCommitFailure": "La suppression définitive n’a pas pu être validée. {status} {error}{rollbackMessage}",
     "notes.recoveryReturned": "L’élément a été replacé dans les éléments supprimés.",
     "notes.recoveryReturnedSessionOnly": "L’élément est restauré pour cette session, mais le stockage local n’a pas pu confirmer l’annulation.",
-    "notes.recoveryActionFailed": "L’action sur les éléments supprimés n’a pas pu aboutir. {error}"
+    "notes.recoveryActionFailed": "L’action sur les éléments supprimés n’a pas pu aboutir. {error}",
+    "notes.recoveryWorkspaceSaveFailed": "Notes n’a pas pu enregistrer cette modification. Votre contenu d’origine a été restauré."
   }
 }
