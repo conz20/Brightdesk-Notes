@@ -2,6 +2,7 @@
 'use strict';
 
 const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
 const path = require('node:path');
 
 const appId = process.argv[2];
@@ -25,14 +26,33 @@ if (process.platform !== expectedHost) {
   process.exit(2);
 }
 
-const helperBuild = spawnSync(process.execPath, [path.join(__dirname, 'build-system-font-discovery.js')], {
-  cwd: root,
-  stdio: 'inherit',
-  shell: false,
-  env: process.env
-});
-if (helperBuild.error) throw helperBuild.error;
-if (helperBuild.status !== 0) process.exit(helperBuild.status ?? 1);
+if (process.argv[4] !== '--helper-prebuilt') {
+  const helperBuild = spawnSync(process.execPath, [path.join(__dirname, 'build-system-font-discovery.js')], {
+    cwd: root,
+    stdio: 'inherit',
+    shell: false,
+    env: process.env
+  });
+  if (helperBuild.error) throw helperBuild.error;
+  if (helperBuild.status !== 0) process.exit(helperBuild.status ?? 1);
+} else {
+  const helperNames = {
+    win: 'brightdesk-directwrite-discovery.exe',
+    mac: 'brightdesk-font-discovery',
+    linux: 'brightdesk-fontconfig-discovery'
+  };
+  const helperPath = path.join(root, 'native', 'system-font-discovery', helperNames[platform]);
+  let helperInfo;
+  try {
+    helperInfo = fs.statSync(helperPath);
+  } catch {
+    throw new Error('The prebuilt system-font helper is missing. Build the platform helper before batching standalone installers.');
+  }
+  if (!helperInfo.isFile() || helperInfo.size === 0) {
+    throw new Error('The prebuilt system-font helper is not a non-empty regular file.');
+  }
+  if (platform !== 'win') fs.accessSync(helperPath, fs.constants.X_OK);
+}
 
 const npmExec = process.platform === 'win32' ? 'npx.cmd' : 'npx';
 const result = spawnSync(npmExec, ['electron-builder', ...targets[platform], '--publish', 'never', '--config', path.resolve(__dirname, '..', 'electron-builder.app.config.js')], {
