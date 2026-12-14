@@ -419,24 +419,40 @@ ipcMain.handle('notes:gridcraft:get-cell', async (event, payload) => {
   return getNotesGridCraftBridge(event).getCell(payload);
 });
 
+async function confirmGridCraftWrite(bridge, payload, kind) {
+  // GridCraft edits or replaces an existing cell note/comment when the same cell is targeted.
+  // Read first so the native confirmation can clearly warn before any existing entry is changed.
+  const current = await bridge.getCell(payload);
+  const existing = current?.comment || null;
+  const target = kind === 'comment' ? 'threaded comment' : 'classic cell note';
+  const existingKind = existing ? (existing.threaded ? 'threaded comment' : 'classic cell note') : null;
+  const preview = String(payload.text || '').slice(0, 400);
+  const detail = 'Cell: ' + String(current?.cell || payload.cell || '') +
+    '\nSheet: ' + String(payload.sheet || '(active sheet)') +
+    (existing ? '\n\nThis cell already has a ' + existingKind + ' by ' + (existing.author || 'unknown author') +
+      '. It will be replaced by the new ' + target + '.\nExisting text: ' + String(existing.text || '').slice(0, 300) : '') +
+    '\n\nNew text:\n' + preview;
+  const approval = await dialog.showMessageBox(mainWindow, {
+    type: 'question',
+    title: existing ? 'Replace the existing GridCraft entry?' : 'Add an entry to GridCraft?',
+    message: existing
+      ? 'This cell already contains a note or comment. Replace it with a ' + target + '?'
+      : 'Add a ' + target + ' to the selected GridCraft workbook cell?',
+    detail,
+    buttons: ['Cancel', existing ? 'Replace existing' : (kind === 'comment' ? 'Add comment' : 'Add note')],
+    defaultId: 0,
+    cancelId: 0,
+    noLink: true
+  });
+  return approval.response === 1;
+}
+
 ipcMain.handle('notes:gridcraft:create-note', async (event, payload) => {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
     throw new TypeError('A GridCraft cell note is required.');
   }
   const bridge = getNotesGridCraftBridge(event);
-  const preview = String(payload.text || '').slice(0, 400);
-  const approval = await dialog.showMessageBox(mainWindow, {
-    type: 'question',
-    title: 'Add a note to GridCraft?',
-    message: 'Add a Brightdesk Notes entry to the selected GridCraft workbook cell?',
-    detail: 'Cell: ' + String(payload.cell || '') + '\nSheet: ' + String(payload.sheet || '(active sheet)') +
-      '\n\n' + preview,
-    buttons: ['Cancel', 'Add note'],
-    defaultId: 0,
-    cancelId: 0,
-    noLink: true
-  });
-  if (approval.response !== 1) return { cancelled: true };
+  if (!await confirmGridCraftWrite(bridge, payload, 'note')) return { cancelled: true };
   await bridge.createCellNote(payload);
   return { cancelled: false, saved: true };
 });
@@ -446,19 +462,7 @@ ipcMain.handle('notes:gridcraft:create-comment', async (event, payload) => {
     throw new TypeError('A GridCraft cell comment is required.');
   }
   const bridge = getNotesGridCraftBridge(event);
-  const preview = String(payload.text || '').slice(0, 400);
-  const approval = await dialog.showMessageBox(mainWindow, {
-    type: 'question',
-    title: 'Add a comment to GridCraft?',
-    message: 'Add a threaded comment to the selected GridCraft workbook cell?',
-    detail: 'Cell: ' + String(payload.cell || '') + '\nSheet: ' + String(payload.sheet || '(active sheet)') +
-      '\n\n' + preview,
-    buttons: ['Cancel', 'Add comment'],
-    defaultId: 0,
-    cancelId: 0,
-    noLink: true
-  });
-  if (approval.response !== 1) return { cancelled: true };
+  if (!await confirmGridCraftWrite(bridge, payload, 'comment')) return { cancelled: true };
   await bridge.createCellComment(payload);
   return { cancelled: false, saved: true };
 });
