@@ -5,6 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {
   FONT_FAMILIES,
+  SYSTEM_ONLY_FAMILIES,
+  getAvailableFontFamilies,
   normalizeFontFamily,
   fontFamilyLabel,
   fontFamilyStack,
@@ -24,6 +26,15 @@ test('allows the eight bundled families and the five local-system Aptos names', 
     assert.equal(normalizeFontFamily(family), family);
     assert.ok(FONT_FAMILIES.includes(family));
   }
+});
+
+test('lists Aptos only when the operating system reports an exact installed family name', () => {
+  const bundled = FONT_FAMILIES.filter(family => !SYSTEM_ONLY_FAMILIES.includes(family));
+  assert.deepEqual(getAvailableFontFamilies([]), bundled);
+  assert.deepEqual(getAvailableFontFamilies(['Aptos Display']), [...bundled, 'Aptos Display']);
+  assert.deepEqual(getAvailableFontFamilies(['aptos display', 'Unknown Font', '/System/Library/Fonts']), bundled);
+  assert.equal(getAvailableFontFamilies(['Aptos', 'Aptos Serif']).includes('Aptos'), true);
+  assert.equal(getAvailableFontFamilies(['Aptos', 'Aptos Serif']).includes('Aptos Mono'), false);
 });
 
 test('rejects arbitrary or unsafe CSS font-family input', () => {
@@ -86,6 +97,12 @@ test('Notes loads the typography helper and applies the saved family to the note
   assert.ok(app.includes('function addNoteFontFamilySelect('));
   assert.ok(app.includes('noteTypography.setNoteFontFamily('));
   assert.ok(app.includes('noteTypography.fontFamilyStack('));
+  assert.ok(app.includes('window.brightdesk.discoverSystemFonts()'));
+  assert.ok(app.includes('noteTypography.getAvailableFontFamilies('));
+  assert.ok(app.includes('noteTypography.SYSTEM_ONLY_FAMILIES'));
+  assert.ok(app.includes('not detected; fallback active'));
+  assert.ok(app.includes('void refreshSystemFontAvailability()'));
+  assert.match(read('src/styles.css'), /\\.note-font-status/);
   assert.ok(app.includes("notesEditor.style.fontFamily"));
   assert.match(read('src/styles.css'), /\.note-font-setting/);
   assert.match(read('src/styles.css'), /\.note-font-family-select/);
