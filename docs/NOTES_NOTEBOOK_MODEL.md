@@ -50,6 +50,8 @@ The local service is `src/notes-service.js` and exposes:
 - `renameSectionGroup` (renames a group without changing its sections)
 - `removeSectionGroup` (removes only the group and keeps its sections/pages in All sections)
 - `createSection`
+- `reorderNotebook` (moves a notebook to a new workspace position after checking edit access for every notebook crossed; active notebook selection remains ID-based)
+- `reorderSection` (moves a section within the same notebook, normalises section order, and checks edit access for every section crossed)
 - `createPage`
 - `renameSection`
 - `movePage` (moves a page together with its nested subpages between sections, optionally reparenting it)
@@ -62,6 +64,9 @@ The local service is `src/notes-service.js` and exposes:
 - `removePermission`
 
 The service is deliberately storage-agnostic: the caller persists the returned object using the existing local Brightdesk JSON storage helper.
+
+Notebook and section ordering is local to the existing workspace. Moving a section between different notebooks is deliberately not exposed by this API: cross-notebook transfers need an explicit policy for the source and destination permission trees before they can be implemented safely.
+
 
 ## Notes workspace features in the review branch
 
