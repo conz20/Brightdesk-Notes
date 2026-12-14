@@ -8,7 +8,7 @@ The first import path accepts a local OneNote .one section file or a .onetoc2 no
 
 1. The Notes UI invokes a native file picker in the Electron main process.
 2. The user selects a .one file or .onetoc2 file.
-3. A translated Cancel control becomes available while inspection runs. It sends a sender-checked cancellation request to the main process; the child helper is terminated and staging checks the abort signal while scanning/copying.
+3. A translated Cancel control remains available through inspection and local attachment storage. During inspection it sends a sender-checked cancellation request to the main process; the child helper is terminated and staging checks the abort signal while scanning/copying. During attachment storage it sets a renderer-side cancellation flag; an in-flight attachment write completes, the importer observes cancellation, and already-stored attachments are removed before the notebook is committed.
 4. The main process stages a private copy of the selected input. For .onetoc2, only regular .one and .onetoc2 files under the selected notebook directory are copied.
 5. Staging rejects symbolic links, special files, unsafe/non-portable paths, case-insensitive path collisions, source changes during copy and files exceeding configured byte/file/depth budgets.
 6. The main process launches the platform-specific Rust helper with shell=false, no user-controlled command arguments, a minimal environment, a bounded timeout and stdout/stderr limits.
@@ -52,7 +52,7 @@ The parser runs in a separate local process. No OneNote content is uploaded or s
 ## Packaging and platform status
 
 - The helper path resolver supports Windows, macOS and Linux.
-- The inspection Cancel control, accessible name, live cancellation status and cancel-failure message are translated in en-AU, fr-FR, de-DE and es-ES. Cancellation propagates through the main-process IPC bridge, staging scans/copies and the helper process. The staging directory is cleaned in a `finally` path.
+- The Cancel control, accessible name, live cancellation status and cancel-failure message are translated in en-AU, fr-FR, de-DE and es-ES. Inspection cancellation propagates through the main-process IPC bridge, staging scans/copies and the helper process. Attachment-storage cancellation is checked before and after every trusted-store write; the active write is allowed to finish, then all stored attachments from the import are rolled back before notebook commit. The staging directory is cleaned in a `finally` path.
 - The Rust workflow builds a native helper for Windows x64 and Linux x64.
 - On macOS, the workflow cross-compiles both `aarch64-apple-darwin` and `x86_64-apple-darwin`, combines them with `lipo`, and uploads one universal helper binary for the universal app installer.
 - The installer job depends on the Rust helper matrix and downloads the matching platform binary.
@@ -97,7 +97,7 @@ The conversion is intentionally labelled approximate. The parser documents ink o
 
 The helper now converts both page-level and outline-contained OneNote ink. It traverses nested ink containers, uses each parser-provided page-origin offset once, converts delta-coded paths to absolute coordinates, and emits bounded stroke records. The main-process result validator independently checks RGB colours, widths, point pairs, finite coordinates and per-page limits before the typed converter normalises the combined strokes into the Notes drawing area. The imported strokes are assigned to page.inkStrokes and the existing Notes workspace renderer redraws them on its handwriting canvas. Page-level warnings explain that exact OneNote page positioning, transparency and some pen effects are approximate.
 
-The current isolated harness ran 20/20 OneNote converter tests, six selected helper-boundary tests (image/file metadata and path/size checks plus ink validation), and three targeted UI source-regression tests. The complete helper test file (42 cases), attachment-store test file, full UI file (65 cases), repository npm test, Cargo tests/format/Clippy and native desktop acceptance remain outstanding.
+The current isolated harness ran 20/20 OneNote converter tests, six selected helper-boundary tests (image/file metadata and path/size checks plus ink validation), and three targeted UI source-regression tests. The complete helper test file (42 cases), attachment-store test file, full UI file (66 cases), repository npm test, Cargo tests/format/Clippy and native desktop acceptance remain outstanding.
 
 
 ### Inline OneNote math limitation
@@ -112,3 +112,10 @@ The conversion plan adds a separate page titled OneNote import report (translate
 Each displayed warning includes its scope, page title and opaque source page ID when available, warning code and message. All fields are escaped as text. The report contains no parser-generated HTML, raw paths or binary payloads. It displays at most 150 warning records; if more warnings exist, a final entry states the number omitted. The report page has a 2 MiB content cap. The pre-import confirmation lists whether the report page will be included, omitted due to the 20,000-page ceiling, or not needed for a clean import.
 
 **Focused verification:** all 20 OneNote typed-conversion test bodies passed in an isolated JavaScript harness, including page-specific warnings, escaped content, 150-entry report truncation, no-report clean imports and translated report content. The targeted UI regression verifies the import preview and all nine report strings in the four bundled language packs. These checks are not the repository's native npm test run. Rust compilation, Cargo.lock, real OneNote fixture acceptance and native platform/installer verification remain outstanding.
+
+
+### Cancellation during attachment storage
+
+Cancellation is no longer limited to the helper inspection phase. The Notes renderer keeps the Cancel control enabled while it imports verified attachment payloads into the trusted local store. A cancellation sets a local flag and is checked before and immediately after each awaited attachment write. The current single-file write is not interrupted; after it returns, its metadata is recorded for cleanup and the cancellation check raises an AbortError. The existing catch/rollback path removes every attachment already written and does not append the staged notebook to the user's Notes workspace. The original notebook data remains unchanged.
+
+**Focused verification:** the two source-level UI regression checks for inspection cancellation and cancellation during attachment storage both passed in an isolated harness. The full Notes UI test file currently contains 66 tests; the repository's native Node.js 24.22.2 test runner, real delayed-file-write/cancellation integration, attachment-store failure injection, Rust matrix and native desktop acceptance remain outstanding.
