@@ -1086,7 +1086,7 @@ test('parses manual-operation nodes without changing input/output parallelograms
     'Start((Begin)) --> Manual[/Review request\\]',
     'Manual --> Input[/Enter details/] ',
     'Input --> Done((Finish))'
-  ].join('\\n'));
+  ].join('\n'));
   assert.deepEqual(model.nodes.map(node => node.shape || 'box'), [
     'terminator', 'manual', 'io', 'terminator'
   ]);
@@ -1099,13 +1099,13 @@ test('preserves manual-operation shape and rejects conflicting explicit shapes',
     'flowchart LR',
     'Manual[/Approve change\\] --> Next[Continue]',
     'Manual --> Finish((Done))'
-  ].join('\\n'));
+  ].join('\n'));
   assert.equal(model.nodes[0].shape, 'manual');
   assert.throws(() => parseDiagramSource([
     'flowchart LR',
     'Manual[/Approve change\\] --> Next',
     'Manual[Approve change] --> Finish'
-  ].join('\\n')), /conflicting.*shape/i);
+  ].join('\n')), /conflicting.*shape/i);
 });
 
 test('renders manual-operation nodes as accessible trapezoids with safe text', () => {
@@ -1119,7 +1119,7 @@ test('renders manual-operation nodes as accessible trapezoids with safe text', (
     get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
   }
   const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
-  const svg = createDiagramSvg(documentRef, 'flowchart LR\\nManual[/<script>Review request</script>\\] --> Done[Complete]');
+  const svg = createDiagramSvg(documentRef, 'flowchart LR\nManual[/<script>Review request</script>\\] --> Done[Complete]');
   const found = [];
   const visit = node => { found.push(node); node.children.forEach(visit); };
   visit(svg);
