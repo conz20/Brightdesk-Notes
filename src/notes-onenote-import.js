@@ -631,8 +631,11 @@ function createOneNoteImportPlan(response, options = {}) {
     if (pageCount < 20_000) {
       const reportSection = notebook.sections.find(item => item.id === initialSelection.sectionId);
       if (!reportSection) throw new Error('The OneNote import report could not find its destination section.');
+      const reportPageTitle = typeof options.reportLabels?.title === 'string' && options.reportLabels.title.trim()
+        ? boundedText(options.reportLabels.title, 200, 'import report title', false)
+        : 'OneNote import report';
       reportPage = NotesService.createPage(notebook, reportSection.id, {
-        title: 'OneNote import report',
+        title: reportPageTitle,
         content: buildOneNoteImportReportHtml(warnings, options.reportLabels),
         format: 'html',
         tags: ['Import report']
