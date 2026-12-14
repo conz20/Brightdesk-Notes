@@ -12,9 +12,17 @@ if (!['win', 'mac', 'linux'].includes(platform)) {
   process.exit(2);
 }
 
+const helperBuild = spawnSync(process.execPath, [path.join(__dirname, 'build-system-font-discovery.js')], {
+  cwd: path.resolve(__dirname, '..'),
+  stdio: 'inherit',
+  env: process.env
+});
+if (helperBuild.error) throw helperBuild.error;
+if (helperBuild.status !== 0) process.exit(helperBuild.status ?? 1);
+
 for (const appId of apps) {
   console.log(`\n=== Building Brightdesk ${appId} (${platform}) ===`);
-  const result = spawnSync(process.execPath, [path.join(__dirname, 'build-app.js'), appId, platform], {
+  const result = spawnSync(process.execPath, [path.join(__dirname, 'build-app.js'), appId, platform, '--helper-prebuilt'], {
     cwd: path.resolve(__dirname, '..'),
     stdio: 'inherit',
     env: process.env
