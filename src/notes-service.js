@@ -332,9 +332,10 @@ function reorderNotebook(workspace, notebookId, targetIndex, actorId, options = 
     }
   }
 
+  const timestamp = readOptions(options).now();
   const [notebook] = notebooks.splice(currentIndex, 1);
   notebooks.splice(targetIndex, 0, notebook);
-  notebook.updatedAt = readOptions(options).now();
+  notebook.updatedAt = timestamp;
   return { moved: true, notebook, index: targetIndex, previousIndex: currentIndex, targetIndex };
 }
 
