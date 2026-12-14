@@ -45,19 +45,19 @@
   }
 
   function parseNodeToken(token) {
-    const match = String(token || '').trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11})(?:\[([^\[\]\r\n]{1,80})\]|\{([^{}\r\n]{1,80})\})?$/);
-    if (!match) throw new Error('Flowchart node syntax is invalid. Use ID, ID[Label] or ID{Decision label}.');
+    const match = String(token || '').trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11})(?:\[([^\[\]\r\n]{1,80})\]|\{([^{}\r\n]{1,80})\}|\(\(([^()\r\n]{1,80})\)\))?$/);
+    if (!match) throw new Error('Flowchart node syntax is invalid. Use ID, ID[Label], ID{Decision label} or ID((Start/end label)).');
     const id = match[1];
-    const explicitLabel = match[2] !== undefined || match[3] !== undefined;
+    const explicitLabel = match[2] !== undefined || match[3] !== undefined || match[4] !== undefined;
     const explicitShape = explicitLabel;
-    const label = (match[2] ?? match[3] ?? id).trim();
+    const label = (match[2] ?? match[3] ?? match[4] ?? id).trim();
     if (!label || label.length > 80) throw new Error('Flowchart node labels must contain 1 to 80 characters.');
     return {
       id,
       label,
       explicitLabel,
       explicitShape,
-      shape: match[3] !== undefined ? 'decision' : 'box'
+      shape: match[3] !== undefined ? 'decision' : match[4] !== undefined ? 'terminator' : 'box'
     };
   }
 
@@ -92,7 +92,7 @@
       const existing = nodes.get(parsed.id);
       if (!existing) {
         const node = { id: parsed.id, label: parsed.label };
-        if (parsed.shape === 'decision') node.shape = 'decision';
+        if (parsed.shape !== 'box') node.shape = parsed.shape;
         nodes.set(parsed.id, node);
         if (parsed.explicitLabel) explicitLabels.add(parsed.id);
         if (parsed.explicitShape) explicitShapes.set(parsed.id, parsed.shape);
@@ -109,7 +109,7 @@
           if (previousShape && previousShape !== parsed.shape) {
             throw new Error(`Flowchart node "${parsed.id}" has a conflicting shape.`);
           }
-          if (parsed.shape === 'decision') existing.shape = 'decision';
+          if (parsed.shape !== 'box') existing.shape = parsed.shape;
           else delete existing.shape;
           explicitShapes.set(parsed.id, parsed.shape);
         }
@@ -134,9 +134,9 @@
       if (arrows.length !== 2) throw new Error('Each flowchart line must contain one simple --> connection.');
 
       const from = registerNode(arrows[0]);
-      const target = arrows[1].trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11}(?:\[[^\[\]\r\n]{1,80}\]|\{[^{}\r\n]{1,80}\})?)(?:\s+:\s+(.+))?$/);
+      const target = arrows[1].trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11}(?:\[[^\[\]\r\n]{1,80}\]|\{[^{}\r\n]{1,80}\}|\(\([^()\r\n]{1,80}\)\))?)(?:\s+:\s+(.+))?$/);
       if (!target) {
-        throw new Error('Invalid flowchart connection. Use a valid node ID or ID[Label], optionally followed by : connection label.');
+        throw new Error('Invalid flowchart connection. Use a valid node ID, ID[Label], ID{Decision} or ID((Start/end)), optionally followed by : connection label.');
       }
       const to = registerNode(target[1]);
       const edgeLabel = target[2] === undefined ? '' : target[2].trim();
@@ -669,10 +669,10 @@
       const from = positions.get(edge.from), to = positions.get(edge.to);
       const directionX = to.x >= from.x ? 1 : -1;
       const directionY = to.y >= from.y ? 1 : -1;
-      const fromRadiusX = from.shape === 'decision' ? 78 : 64;
-      const toRadiusX = to.shape === 'decision' ? 78 : 64;
-      const fromRadiusY = from.shape === 'decision' ? 35 : 27;
-      const toRadiusY = to.shape === 'decision' ? 35 : 27;
+      const fromRadiusX = from.shape === 'decision' ? 78 : from.shape === 'terminator' ? 70 : 64;
+      const toRadiusX = to.shape === 'decision' ? 78 : to.shape === 'terminator' ? 70 : 64;
+      const fromRadiusY = from.shape === 'decision' ? 35 : from.shape === 'terminator' ? 28 : 27;
+      const toRadiusY = to.shape === 'decision' ? 35 : to.shape === 'terminator' ? 28 : 27;
       const start = horizontal
         ? { x: from.x + directionX * fromRadiusX, y: from.y }
         : { x: from.x, y: from.y + directionY * fromRadiusY };
@@ -710,6 +710,11 @@
           points: `${point.x},${point.y - 35} ${point.x + 78},${point.y} ${point.x},${point.y + 35} ${point.x - 78},${point.y}`,
           fill: '#f4f8fb', stroke: PALETTE[index % PALETTE.length], 'stroke-width': 2
         }, svg);
+      } else if (node.shape === 'terminator') {
+        svgElement(documentRef, 'ellipse', {
+          cx: point.x, cy: point.y, rx: 70, ry: 28,
+          fill: '#f4f8fb', stroke: PALETTE[index % PALETTE.length], 'stroke-width': 2
+        }, svg);
       } else {
         svgElement(documentRef, 'rect', {
           x: point.x - 64, y: point.y - 27, width: 128, height: 54, rx: 9,
@@ -727,7 +732,7 @@
         }, text, line);
       });
     });
-    const nodeSummary = model.nodes.map(node => `${node.id}${node.shape === 'decision' ? ' (decision diamond)' : ''}: ${node.label}`).join('; ');
+    const nodeSummary = model.nodes.map(node => `${node.id}${node.shape === 'decision' ? ' (decision diamond)' : node.shape === 'terminator' ? ' (start/end terminator)' : ''}: ${node.label}`).join('; ');
     const edgeSummary = model.edges.map(edge => `${edge.from} to ${edge.to}${edge.label ? ': ' + edge.label : ''}`).join('; ');
     addSvgTitle(svg, 'Flowchart',
       `${horizontal ? 'Left to right' : 'Top to bottom'}; nodes: ${nodeSummary}; connections: ${edgeSummary}.`, documentRef);
