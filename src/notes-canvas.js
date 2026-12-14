@@ -285,6 +285,26 @@
     return { updates, fit };
   }
 
+
+  function restyleStrokes(strokes, indexes, color, width) {
+    if (!Array.isArray(strokes) || !Array.isArray(indexes) || !indexes.length) {
+      throw new Error('A drawing selection is required to restyle ink.');
+    }
+    if (typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color)) {
+      throw new Error('Ink colour must be a six-digit HEX colour.');
+    }
+    if (!Number.isFinite(width) || width < 1 || width > 20) {
+      throw new Error('Ink width must be between 1 and 20.');
+    }
+    const selected = [...new Set(indexes)];
+    if (selected.some(index => !Number.isInteger(index) || index < 0 || index >= strokes.length)) {
+      throw new Error('Restyle selection contains invalid stroke indexes.');
+    }
+    return {
+      updates: selected.map(index => ({ index, color: color.toLowerCase(), width }))
+    };
+  }
+
   const api = Object.freeze({
     MAX_CANVAS_BLOCKS,
     DEFAULT_CANVAS_RECT,
@@ -298,7 +318,8 @@
     getStrokeBounds,
     translateStrokes,
     scaleStrokes,
-    rotateStrokes
+    rotateStrokes,
+    restyleStrokes
   });
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
