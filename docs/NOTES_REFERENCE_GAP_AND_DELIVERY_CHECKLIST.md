@@ -762,3 +762,17 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify D-shape geometry, left/right connectors, vertical connectors, zoom, printing, keyboard/screen-reader output and save/reopen in native Windows, macOS and Linux builds.
 
 **Verification boundary:** all 60 test bodies in the current diagram test file passed in an isolated JavaScript harness that executes the fetched source and test bodies with minimal Node test/assertion shims. This is not the repository's pinned Node.js 24.22.2 `node --test`/full `npm test` run. Native Windows, macOS and Linux acceptance remains outstanding.
+
+
+## 62. Manual-operation trapezoids in offline flowcharts (14 December 2026)
+
+- [x] Add `ID[/Manual operation\\]` syntax for a manual-operation trapezoid.
+- [x] Preserve existing input/output parallelograms and all earlier flowchart shapes.
+- [x] Preserve explicit manual-operation shape on later unshaped references and reject conflicting explicit shapes.
+- [x] Support manual-operation nodes as both connection sources and destinations.
+- [x] Render a local SVG trapezoid with safe text nodes and an accessible manual-operation description.
+- [x] Update the root README and diagram syntax guide.
+- [ ] Run the diagram test file and full `npm test` suite with pinned Node.js 24.22.2 on the exact PR head.
+- [ ] Verify geometry, connector placement, zoom, printing, keyboard/screen-reader output and save/reopen in native Windows, macOS and Linux builds.
+
+**Verification boundary:** three new cases failed against the prior parser in an isolated harness before implementation. Re-run all diagram test bodies after implementation; this harness is not the repository's pinned Node.js 24.22.2 `node --test`/full `npm test` run. Native platform acceptance remains outstanding.
