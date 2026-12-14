@@ -596,3 +596,17 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Complete Rust build/Clippy matrix, Cargo.lock commit and Windows/macOS/Linux installer/desktop acceptance.
 
 **Verification boundary:** all 20 committed OneNote typed-conversion test bodies passed in an isolated JavaScript harness. The targeted UI regression for report preview and the four language-pack contracts passed in an isolated source harness; app, converter and UI test files parsed successfully. This is not the repository's native node --test/npm test run, a Rust build or real OneNote fixture/installer acceptance.
+
+
+## 52. OneNote cancellation during attachment storage (14 December 2026)
+
+- [x] Keep the translated OneNote Cancel control active after helper inspection while extracted attachments are copied into the trusted local store.
+- [x] Track renderer-side cancellation after the staging/helper phase has completed, when the main-process inspection controller no longer exists.
+- [x] Check cancellation before and immediately after every awaited attachment write. An in-flight file write completes, then cancellation is observed.
+- [x] Record the just-written attachment before checking cancellation so rollback includes the most recently completed write.
+- [x] Reuse the existing rollback path to remove every attachment already stored for the import; do not commit the staged notebook after cancellation.
+- [x] Add a UI integration regression test that checks cancellation remains active during the attachment loop and cleanup occurs before workspace commit.
+- [ ] Run cancellation and rollback scenarios with delayed native attachment writes and injected store failures through the repository's Node.js 24.22.2 test runner.
+- [ ] Verify the same behaviour with real OneNote attachment fixtures on Windows, macOS and Linux.
+
+**Verification boundary:** both source-level UI regression tests for helper-inspection cancellation and attachment-storage cancellation passed in an isolated harness. This is not the repository's native `npm test` run or native OS/file-store integration acceptance.
