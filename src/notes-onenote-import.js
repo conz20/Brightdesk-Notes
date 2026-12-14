@@ -415,8 +415,16 @@ function createOneNoteImportPlan(response, options = {}) {
 
   const entries = flattenEntries(response.result.entries);
   if (!entries.length) throw new Error('The OneNote file did not contain any importable sections.');
-  const groupNames = [...new Set(entries.filter(item => item.groupPath.length).map(item => item.groupPath.join(' / ')))];
-  if (groupNames.length > LIMITS.maxGroups) throw new Error('OneNote import is limited to 500 section groups.');
+  const groupPaths = [];
+  const seenGroupPathKeys = new Set();
+  for (const item of entries) {
+    if (!item.groupPath.length) continue;
+    const groupPathKey = JSON.stringify(item.groupPath);
+    if (seenGroupPathKeys.has(groupPathKey)) continue;
+    seenGroupPathKeys.add(groupPathKey);
+    groupPaths.push(item.groupPath);
+  }
+  if (groupPaths.length > LIMITS.maxGroups) throw new Error('OneNote import is limited to 500 section groups.');
 
   const totalSourcePages = entries.reduce((sum, item) => {
     if (!Array.isArray(item.source.pages)) throw new Error('A OneNote section has an invalid page collection.');
@@ -440,13 +448,15 @@ function createOneNoteImportPlan(response, options = {}) {
   const workspace = NotesService.createNotesWorkspace(config);
   const notebook = workspace.notebooks[0];
   const groupIds = new Map();
-  for (const groupName of groupNames) {
+  for (const groupPath of groupPaths) {
+    const groupPathKey = JSON.stringify(groupPath);
+    const groupName = groupPath.join(' / ');
     const groupTitle = groupName.slice(0, LIMITS.maxGroupTitleLength);
     if (groupTitle !== groupName) {
       makeWarning(warnings, { scope: 'notebook', code: 'group_title_truncated', message: 'A nested section-group name was shortened to fit Brightdesk Notes limits.' });
     }
     const group = NotesService.createSectionGroup(notebook, { title: groupTitle }, options);
-    groupIds.set(groupName, group.id);
+    groupIds.set(groupPathKey, group.id);
   }
 
   const contentBudget = { totalLength: 0 };
@@ -459,7 +469,7 @@ function createOneNoteImportPlan(response, options = {}) {
     const item = entries[sectionIndex];
     const section = sectionIndex === 0
       ? notebook.sections[0]
-      : NotesService.createSection(notebook, { title: item.title.slice(0, LIMITS.maxSectionTitleLength), groupId: groupIds.get(item.groupPath.join(' / ')) || null }, options);
+      : NotesService.createSection(notebook, { title: item.title.slice(0, LIMITS.maxSectionTitleLength), groupId: groupIds.get(JSON.stringify(item.groupPath)) || null }, options);
     section.title = item.title.slice(0, LIMITS.maxSectionTitleLength);
     section.groupId = groupIds.get(item.groupPath.join(' / ')) || null;
     if (section.title !== item.title) {
@@ -576,7 +586,7 @@ function createOneNoteImportPlan(response, options = {}) {
     notebookId: notebook.id,
     sectionId: initialSelection.sectionId,
     pageId: initialSelection.pageId,
-    summary: { notebooks: 1, sections: sectionCount, pages: pageCount, sectionGroups: groupNames.length, attachments: attachments.length, warnings: warnings.length },
+    summary: { notebooks: 1, sections: sectionCount, pages: pageCount, sectionGroups: groupPaths.length, attachments: attachments.length, warnings: warnings.length },
     attachments,
     attachmentAssignments,
     warnings
