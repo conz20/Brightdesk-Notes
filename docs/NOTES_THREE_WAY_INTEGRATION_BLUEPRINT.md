@@ -14,6 +14,38 @@ Neither external application becomes a Brightdesk runtime dependency. Neither ca
 
 This is a hub-and-spoke design, not three applications stitched together.
 
+## Microsoft-familiar experience — explicit product design requirement
+
+**Brightdesk Notes must feel immediately familiar to people who use Microsoft OneNote.** This is a first-class product and UX requirement for the Brightdesk Notes interface, not merely a visual inspiration note. Match the useful interaction patterns, information architecture and level of polish closely while retaining Brightdesk's own identity, original assets and implementation.
+
+The intended desktop experience is:
+
+- A familiar **top ribbon** with clearly grouped commands and contextual tools, organised into tabs such as Home, Insert, Draw, View and Help where the feature exists.
+- A **left notebook navigation area** with expandable notebooks, section groups and sections, plus a clear page list and nested-page hierarchy.
+- **Section tabs** that make moving between sections quick and predictable.
+- A spacious **page-editing canvas** that feels natural for free-form note taking, typing, drawing and arranging supported content.
+- Familiar menus, right-click/context menus, keyboard shortcuts, selection behaviour, undo/redo and contextual formatting controls.
+- Consistent typography, spacing, icon sizing, focus states, tooltips, accessibility and responsive window behaviour across Windows, macOS and Linux.
+- Familiar workflows for creating notebooks, adding sections/pages, moving content, inserting files and images, drawing, searching and organising notes.
+
+The target is **Microsoft-like in usability and visual organisation, but unmistakably Brightdesk in branding**. Use Brightdesk names, logo, colour system, icons, fonts and original assets. Do not copy Microsoft's proprietary source code, artwork, logos or protected assets, and do not imply that Brightdesk is a Microsoft product.
+
+This experience must be built on the single canonical Brightdesk notebook model described below. The ribbon, navigation and page canvas are presentation layers over Brightdesk-owned data and services; they must not introduce a separate storage model or make Microsoft services a runtime dependency. Preserve offline-first operation and the existing no-account/no-subscription/no-telemetry product constraints.
+
+### UX acceptance checks
+
+Before calling the experience complete, verify that a OneNote user can comfortably:
+
+1. Identify the current notebook, section and page from the navigation layout.
+2. Create, rename, reorder and move notebooks, sections and pages using predictable controls.
+3. Find common formatting, insertion and drawing commands in familiar ribbon groups.
+4. Work on a spacious page canvas with keyboard, mouse, touch and supported stylus input.
+5. Use context menus, shortcuts, undo/redo, search and navigation without confusing or destructive surprises.
+6. Complete core workflows offline and retain their work after closing and reopening the app.
+7. Use the same coherent Brightdesk Notes experience on supported desktop platforms.
+
+These are design and acceptance requirements; they are not a claim that every listed control or workflow is already implemented or has passed platform testing.
+
 ## The connection design
 
 ~~~~mermaid
