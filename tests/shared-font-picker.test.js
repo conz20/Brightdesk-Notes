@@ -73,6 +73,32 @@ test('Notes vendors exact shared picker, Type Preview and Brightdesk Fonts sourc
   assert.equal(provenance.fonts.commit, PINS.fonts.commit);
   assert.equal(provenance.fonts.publisherSourceRegistry.gitBlobSha, PINS.fonts.publisherRegistry.blob);
   assert.equal(provenance.designSystem.browserGenerator, 'scripts/build-font-picker-browser.js');
+  assert.equal(typeof provenance.designSystem.browserBuildGitBlobSha, 'string');
+  assert.equal(provenance.typePreview.browserBuildGitBlobSha, 'b888aaa113cebf2f559c85fb860ab3802dd75942');
+  assert.equal(provenance.fonts.catalogueDataGitBlobSha, 'd928e99c8b1765231cd06d64851a4df627427ebe');
+});
+
+test('Notes browser scripts and catalogue metadata make no runtime network requests', () => {
+  const runtimeBundles = [
+    'src/vendor/brightdesk-design-system/font-picker.browser.js',
+    'src/vendor/brightdesk-type-preview/type-preview.browser.js'
+  ];
+  for (const file of runtimeBundles) {
+    const source = read(file);
+    assert.ok(!source.split('\n').some(line => line.startsWith('import ')));
+    assert.ok(!source.split('\n').some(line => line.startsWith('export ')));
+    assert.ok(!source.includes('http://') && !source.includes('https://'));
+    for (const forbidden of ['fetch(', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'sendBeacon', 'importScripts(']) {
+      assert.ok(!source.includes(forbidden), file + ' must stay local');
+    }
+  }
+  const catalogue = read('src/vendor/brightdesk-fonts/catalogue-data.js');
+  assert.ok(!catalogue.includes('fetch(') && !catalogue.includes('XMLHttpRequest'));
+  const wrapper = read('src/notes-font-picker.js');
+  assert.ok(!wrapper.includes('https://') && !wrapper.includes('onDownload') && !wrapper.includes('onRefresh'));
+  const app = read('src/app.js');
+  assert.ok(app.includes('notesFontPicker.setSystemFonts(null)'));
+  assert.ok(app.includes('noteTypography.setInstalledSystemFontFamilies([])'));
 });
 
 test('Notes browser picker bundle is reproducible from the pinned Design System source', () => {
