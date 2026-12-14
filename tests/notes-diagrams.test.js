@@ -1145,11 +1145,11 @@ test('parses dashed flowchart connectors without changing solid connectors', () 
   ]);
 });
 
-test('preserves connector style when an edge is repeated and rejects conflicting styles', () => {
+test('preserves repeated dashed connector styles and rejects conflicting styles', () => {
   const model = parseDiagramSource([
     'flowchart LR',
     'A -.-> B',
-    'A --> B'
+    'A -.-> B'
   ].join('\n'));
   assert.equal(model.edges[0].dashed, true);
   assert.throws(() => parseDiagramSource([
