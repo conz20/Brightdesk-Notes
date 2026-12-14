@@ -71,6 +71,7 @@
       for (const page of section?.pages || []) {
         if (page?.id) identifiers.add(page.id);
         for (const version of page?.versions || []) if (version?.id) identifiers.add(version.id);
+        for (const attachment of page?.attachments || []) if (attachment?.id) identifiers.add(attachment.id);
       }
     }
     return identifiers;
@@ -85,6 +86,7 @@
     for (const page of pages) {
       if (page?.id) ids.push(page.id);
       for (const version of page?.versions || []) if (version?.id) ids.push(version.id);
+      for (const attachment of page?.attachments || []) if (attachment?.id) ids.push(attachment.id);
     }
     for (const id of ids) {
       if (existingIds.has(id)) throw new Error('Restoration would create a duplicate notebook ID. Resolve the conflict before restoring.');
