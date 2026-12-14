@@ -114,7 +114,7 @@
       const from = registerNode(arrows[0]);
       const target = arrows[1].trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11}(?:\[[^\[\]\r\n]{1,80}\])?)(?:\s+:\s+(.+))?$/);
       if (!target) {
-        throw new Error('Each flowchart connection must end with a valid node ID or ID[Label], optionally followed by : connection label.');
+        throw new Error('Invalid flowchart connection. Use a valid node ID or ID[Label], optionally followed by : connection label.');
       }
       const to = registerNode(target[1]);
       const edgeLabel = target[2] === undefined ? '' : target[2].trim();
