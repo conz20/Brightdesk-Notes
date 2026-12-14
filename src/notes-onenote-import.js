@@ -450,7 +450,7 @@ function createOneNoteImportPlan(response, options = {}) {
   const groupIds = new Map();
   for (const groupPath of groupPaths) {
     const groupPathKey = JSON.stringify(groupPath);
-    const groupName = groupPath.join(' / ');
+    const groupName = groupPath.map(segment => segment.replaceAll('\\', '\\\\').replaceAll('/', '\\/')).join(' / ');
     const groupTitle = groupName.slice(0, LIMITS.maxGroupTitleLength);
     if (groupTitle !== groupName) {
       makeWarning(warnings, { scope: 'notebook', code: 'group_title_truncated', message: 'A nested section-group name was shortened to fit Brightdesk Notes limits.' });
