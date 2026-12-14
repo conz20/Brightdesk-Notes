@@ -28,6 +28,15 @@
     'Aptos Narrow',
     'Aptos Serif'
   ]);
+  const SYSTEM_ONLY_FAMILY_NAMES = Object.freeze([...SYSTEM_ONLY_FAMILIES]);
+
+  function getAvailableFontFamilies(installedSystemFamilies = []) {
+    const installed = new Set(
+      (Array.isArray(installedSystemFamilies) ? installedSystemFamilies : [])
+        .filter(family => typeof family === 'string' && SYSTEM_ONLY_FAMILIES.has(family))
+    );
+    return FONT_FAMILIES.filter(family => !SYSTEM_ONLY_FAMILIES.has(family) || installed.has(family));
+  }
 
   function normalizeFontFamily(value) {
     return typeof value === 'string' && ALLOWED_FAMILIES.has(value) ? value : null;
@@ -60,6 +69,8 @@
 
   return Object.freeze({
     FONT_FAMILIES,
+    SYSTEM_ONLY_FAMILIES: SYSTEM_ONLY_FAMILY_NAMES,
+    getAvailableFontFamilies,
     normalizeFontFamily,
     fontFamilyLabel,
     fontFamilyStack,
