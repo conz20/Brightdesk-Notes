@@ -2,6 +2,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { TextDecoder } = require('node:util');
 const appCatalog = require('./app-catalog');
+const noteTypography = require('./note-typography');
 
 const MAX_PROJECT_BYTES = 50 * 1024 * 1024;
 const MAX_DOCUMENT_TEXT_BYTES = 10 * 1024 * 1024;
@@ -80,6 +81,33 @@ function validateProject(project) {
     }
     if (appId === 'notes' && doc.text !== undefined && (typeof doc.text !== 'string' || Buffer.byteLength(doc.text, 'utf8') > MAX_DOCUMENT_TEXT_BYTES)) {
       throw new Error('The Brightdesk Notes content is invalid or exceeds the 10 MB limit.');
+    }
+    if (appId === 'notes' && doc.typography !== undefined) {
+      const value = doc.typography;
+      const allowed = new Set(['fontFamily', 'fontSizePt', 'fontWeight', 'fontStyle', 'fontAxes']);
+      if (!isPlainObject(value) || Object.keys(value).some(key => !allowed.has(key))) {
+        throw new Error('The Brightdesk Notes project contains invalid note typography.');
+      }
+      if (value.fontFamily !== undefined && !noteTypography.FONT_FAMILIES.includes(value.fontFamily)) {
+        throw new Error('The Brightdesk Notes project contains invalid note typography.');
+      }
+      if (value.fontSizePt !== undefined &&
+          (!Number.isInteger(value.fontSizePt) || value.fontSizePt < 8 || value.fontSizePt > 96)) {
+        throw new Error('The Brightdesk Notes project contains invalid note typography.');
+      }
+      if (value.fontWeight !== undefined &&
+          (typeof value.fontWeight !== 'number' || !Number.isFinite(value.fontWeight) || value.fontWeight < 1 || value.fontWeight > 1000)) {
+        throw new Error('The Brightdesk Notes project contains invalid note typography.');
+      }
+      if (value.fontStyle !== undefined && !['normal', 'italic', 'oblique'].includes(value.fontStyle)) {
+        throw new Error('The Brightdesk Notes project contains invalid note typography.');
+      }
+      if (value.fontAxes !== undefined &&
+          (!isPlainObject(value.fontAxes) || Object.keys(value.fontAxes).length > 5 ||
+           Object.keys(value.fontAxes).some(tag => !/^(opsz|wdth|slnt|ital|GRAD)$/.test(tag)) ||
+           Object.values(value.fontAxes).some(axis => typeof axis !== 'number' || !Number.isFinite(axis) || Math.abs(axis) > 1000))) {
+        throw new Error('The Brightdesk Notes project contains invalid note typography.');
+      }
     }
     if (appId === 'sheets' && doc.cells !== undefined) {
       if (!Array.isArray(doc.cells)) throw new Error('The Brightdesk Sheets workbook has an invalid cell grid.');
