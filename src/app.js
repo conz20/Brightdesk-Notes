@@ -1178,6 +1178,7 @@ function toggleNotesPagePin() {
 function renderNotesWorkspace() {
   const workspace = getNotesWorkspace(), notebook = activeNotesNotebook(), section = activeNotesSection(), page = activeNotesPage();
   const notebookList = $('notes-notebook-list'), groupList = $('notes-section-group-list'), sectionList = $('notes-section-list'), pageList = $('notes-page-list');
+  const tagFilter = $('notes-tag-filter');
   if (!notebook || !section || !page) return;
   $('doc-title').value = notebook.title;
   $('notes-page-title').value = page.title;
@@ -1209,6 +1210,25 @@ function renderNotesWorkspace() {
   renderNotesPageReorderControls();
   $('notes-notebook-color').value = notebook.color || '';
   $('notes-section-color').value = section.color || '';
+  const previousTagFilter = tagFilter.value;
+  const sectionTags = window.BrightdeskNotesTagFilter.collectPageTags(section.pages);
+  tagFilter.replaceChildren();
+  const allTagsOption = document.createElement('option');
+  allTagsOption.value = '';
+  allTagsOption.textContent = t('notes.allPageTags');
+  tagFilter.append(allTagsOption);
+  sectionTags.forEach(tag => {
+    const option = document.createElement('option');
+    option.value = tag;
+    option.textContent = tag;
+    tagFilter.append(option);
+  });
+  tagFilter.value = sectionTags.some(tag => tag.toLocaleLowerCase() === previousTagFilter.toLocaleLowerCase())
+    ? previousTagFilter
+    : '';
+  tagFilter.disabled = Boolean(state.notesSearchQuery);
+  const visiblePageIds = window.BrightdeskNotesTagFilter.collectVisiblePageIds(section.pages, tagFilter.value);
+
   notebookList.replaceChildren(); sectionList.replaceChildren(); pageList.replaceChildren();
   renderNotesPinnedPages();
   workspace.notebooks.forEach(item => {
@@ -1277,7 +1297,7 @@ function renderNotesWorkspace() {
     row.append(button, remove); sectionList.append(row);
   });
   const addPageTree = (parentId, depth) => {
-    section.pages.filter(item => (item.parentPageId || null) === parentId).sort((a,b) => a.order - b.order).forEach(item => {
+    section.pages.filter(item => (item.parentPageId || null) === parentId && visiblePageIds.has(item.id)).sort((a,b) => a.order - b.order).forEach(item => {
       const button = document.createElement('button'); button.type = 'button';
       button.className = `notes-nav-item notes-page-nav-item${item.id === page.id ? ' active' : ''}`;
       button.style.paddingLeft = `${10 + depth * 16}px`; button.textContent = item.title;
@@ -4208,6 +4228,7 @@ $('notes-move-section').addEventListener('click',()=>{
 });
 $('notes-delete-page').addEventListener('click',deleteNotesPage);
 $('notes-permission-form').addEventListener('submit',submitNotesPermission);
+$('notes-tag-filter').addEventListener('change',()=>{if(!state.notesSearchQuery)renderNotesWorkspace();});
 $('notes-search').addEventListener('input',event=>{state.notesSearchQuery=event.target.value;renderNotesWorkspace();});
 $('notes-ink-color').addEventListener('change', event => {
   const colour = String(event.target.value || '').toLowerCase();
