@@ -101,7 +101,7 @@ Before the helper is distributed:
 9. [ ] Obtain and commit the generated Cargo.lock; run and review the Windows, universal macOS and Linux CI results.
 10. [x] Add standalone Notes helper resource configuration, platform-matched Rust artifact downloads, and the Electron main-process native inspect bridge.
 11. [x] Add preview/confirm and atomic creation of a separate Notes notebook from typed text, rich-text and table results; add main-process cleanup of temporary staged source files.
-12. [x] Add a translated OneNote Cancel control and propagate abort signals through the main-process IPC handler, bounded staging and helper child process; preserve cleanup on cancellation.
+12. [x] Add a translated OneNote Cancel control through inspection and local attachment storage. Propagate abort signals through main-process IPC, bounded staging and the helper child process; check renderer cancellation before/after each local attachment write and roll back all stored attachments before notebook commit.
 13. [x] Complete supported image/embedded-file extraction and bounded editable ink conversion; unsupported structures remain visible warnings/placeholders.
 14. [x] Persist recoverable warnings in an escaped, translated OneNote import report page with source page references, warning codes, a 150-detail display cap and an explicit omitted count.
 15. [ ] Validate real licensed OneNote fixtures, malformed inputs, resource limits and import fidelity on Windows, macOS and Linux.
