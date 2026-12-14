@@ -11,6 +11,7 @@ A Notes document keeps the existing Brightdesk local document envelope and adds:
 - `schemaVersion`: current notebook schema version (currently `1`).
 - `notebooks`: an ordered collection of notebooks.
 - `activeNotebookId`, `activeSectionId`, `activePageId`: current navigation selection.
+- `recoveryBin`: up to 1,000 local recovery records for pages, sections and notebooks moved out of the active collection.
 
 Each notebook contains its own `id`, `title`, creation/update timestamps, `permissions` and `sections`.
 
@@ -57,7 +58,7 @@ The local service is `src/notes-service.js` and exposes:
 - `renameSection`
 - `movePage` (moves a page together with its nested subpages between sections, optionally reparenting it)
 - `movePageSibling` (moves a page up or down among pages with the same parent)
-- `removePage` (refuses to delete a page while child pages remain)
+- `removePage` (legacy low-level removal helper; the Notes UI uses the separate recovery service instead)
 - `getPage`
 - `getEffectiveRole`
 - `can`
@@ -66,15 +67,17 @@ The local service is `src/notes-service.js` and exposes:
 
 The service is deliberately storage-agnostic: the caller persists the returned object using the existing local Brightdesk JSON storage helper.
 
+The separate `src/notes-recovery.js` service exposes `trashPage`, `trashSection`, `trashNotebook`, `list`, `restore`, `getAttachments` and `permanentlyDelete`. It mutates the same workspace object and leaves persistence to the existing Notes renderer/local JSON storage path.
+
 ## Notes workspace features in the review branch
 
-The Notes UI includes notebook-wide local search over notebook names, section names, page titles, tags and page contents; selecting a result opens the matching notebook, section and page. The editor includes basic rich-text formatting (bold, italic, underline, headings, lists, quote, undo/redo) and 2×2 table insertion. Sections can be renamed and organised into groups. Pages can be moved between sections together with their nested subpages, and can optionally be nested below a page in the destination section. Moving checks edit access across the entire page tree, prevents cycles and nesting deeper than 32 levels, and refuses to leave the source section empty. Pages can be deleted, but a parent page with children must not be deleted until those child pages are removed or moved.
+The Notes UI includes notebook-wide local search over notebook names, section names, page titles, tags and page contents; selecting a result opens the matching notebook, section and page. The editor includes basic rich-text formatting (bold, italic, underline, headings, lists, quote, undo/redo) and 2×2 table insertion. Sections can be renamed and organised into groups. Pages can be moved between sections together with their nested subpages, and can optionally be nested below a page in the destination section. Moving checks edit access across the entire page tree, prevents cycles and nesting deeper than 32 levels, and refuses to leave the source section empty. The navigation exposes recoverable delete actions for pages, sections and notebooks.
 
 These controls are still under review and are not considered a released or verified feature until the repository's required checks complete.
 
 ## Validation at import boundaries
 
-`validateNotesDocument` is called by Notes migration and by Brightdesk project-file validation. It rejects unsupported schema versions, duplicate IDs, invalid or missing owners, unknown permission roles, malformed page content/formats/tags, broken parent references, page cycles and hierarchies deeper than 32 levels. Limits include 200 notebooks, 500 sections per notebook, 20,000 pages total, 10 MB content per page and 20 tags per page. Imported content remains subject to the renderer's HTML allow-list before it is placed into the editor.
+`validateNotesDocument` is called by Notes migration and by Brightdesk project-file validation. It rejects unsupported schema versions, malformed or duplicate recovery records, unsupported item types, invalid timestamps, invalid recovery collection sizes and invalid archived notebook/section/page content (including versions, attachments, permissions and nested page relationships), in addition to duplicate IDs, invalid or missing owners, unknown permission roles, malformed page content/formats/tags, broken parent references, page cycles and hierarchies deeper than 32 levels. Limits include 200 notebooks, 500 sections per notebook, 20,000 pages total, 10 MB content per page, 20 tags per page and 1,000 recovery records. Imported content remains subject to the renderer's HTML allow-list before it is placed into the editor.
 
 The access panel can add, change and remove direct Editor/Viewer rules at notebook, section and page levels. The display distinguishes a direct rule from its effective inherited permission when a more restrictive parent rule applies.
 
@@ -92,6 +95,17 @@ Internal page links and backlinks are implemented in the review branch; they rem
 
 Notebooks may contain named section groups in addition to the ordered section list. Sections use an optional `groupId`; a missing or null group means the section remains in All sections. A group cannot be referenced unless it exists in that notebook. The workspace supports creating, renaming and removing groups, filtering the section list by group, adding a new section to the selected group, and moving a section between a group and All sections. Removing a group never deletes its sections or pages; member sections become ungrouped and remain visible under All sections. Group rename/removal requires notebook edit access. Existing notebooks without a `sectionGroups` array remain valid and are treated as having no groups.
 
+## Recently deleted and recovery
+
+The local recovery service is `src/notes-recovery.js`. It moves content into the existing Notes workspace's `recoveryBin` array; it does not create a second database or file store. The item retains the original content object, IDs, order, nested-page parent links, versions, tags, ink, permission metadata, and original notebook/section location. Restoring a page tree or section reuses the original IDs and original position where that location still exists. A deleted subpage cannot be restored until its original parent page is restored. If a deleted section's original group was removed in the meantime, its saved group metadata is used to recreate that group during restoration.
+
+A page deletion moves its complete descendant tree as one item, including attachments from every subpage. Section and notebook deletion move the complete contents. The active workspace always keeps a valid page, section and notebook shell when the last item at that level is moved to Recently deleted. These empty replacement shells are ordinary editable local content and can themselves be moved to Recently deleted.
+
+The Notes UI snapshots the current workspace before moving a notebook, section or page to Recently deleted, and before restoring an item. If the local workspace save fails, it reinstates the snapshot, restores the previous section-group selection when applicable, rerenders the previous navigation/content, reports the save failure and does not resynchronise reminders. The corresponding save-failure message is translated in all bundled language packs.
+
+Attachment files remain in the private Notes attachment store while their metadata is held in Recently deleted. The recovery list supports Restore and Delete permanently. Permanent deletion first moves all listed attachment files into a protected staging folder on the same local volume, then saves the removal of the recovery record, and only then writes a commit marker and purges the staged files. If staging or the local workspace save fails, the files and recovery record are restored. If the application closes during staging, the next attachment-store initialisation restores uncommitted files; if cleanup is interrupted after the commit marker, the next initialisation removes the committed staging folder. Missing attachment files are treated as already cleaned up. The recovery collection is limited to 1,000 records and has no automatic expiry or background purge. Restoring content refuses collisions with existing notebook, group, section, page, revision and attachment IDs rather than silently replacing or merging records.
+
+The recovery data and its attachment bytes are included in `.bdesk` project backup/restore. Project import restores attachment files for live and recovery-bin items together and rolls back newly created files if a later restore operation fails. All operations are local-only; Recently deleted does not add sign-in, cloud sync, online identity or a remote dependency.
 ## Page ordering
 
 Pages can be moved up or down within their current sibling group using accessible controls. A page keeps its existing parent and all its descendants when it changes position. Reordering checks edit permission for the selected page, adjacent page and section; it changes order values only and does not rewrite page content or attachment files. The controls disable at the first and last positions.
@@ -120,13 +134,13 @@ Each page may contain `inkStrokes`, an array of strokes. Each stroke stores a si
 
 The Notes main process stores page attachments in a private folder under the Brightdesk Notes user-data directory. The renderer receives metadata only; it does not receive arbitrary file-system paths. Attachment IDs are random version-4 UUIDs, filenames are restricted to safe basenames, files are limited to 10 MB each, and page references are limited to 20 attachments. Metadata records MIME type, byte size and SHA-256 digest.
 
-The main process exposes only specific add/open/remove operations. Opening an attachment revalidates its ID and path. Executable and script-like extensions are blocked from direct opening; the file may remain stored as an attachment. Project backup adds the file bytes as base64 to the exported `.bdesk` JSON. Project import validates metadata, size and backup encoding, verifies the SHA-256 digest, writes a new local copy and replaces its ID. Restoring attachments rolls back files created earlier in the same import if a later attachment fails.
+The main process exposes only specific add/open/remove operations. Opening an attachment revalidates its ID and path. Executable and script-like extensions are blocked from direct opening; the file may remain stored as an attachment. Project backup adds the file bytes as base64 to the exported `.bdesk` JSON for attachments on active pages and in Recently deleted records (including deleted page trees, sections and notebooks). Project import restores both sets of files, validates metadata, size and backup encoding, verifies the SHA-256 digest, writes a new local copy and replaces its ID. Restoring attachments rolls back files created earlier in the same import if a later attachment fails.
 
 A Brightdesk project can contain up to 25 MB of raw Notes attachments in total; the complete project remains subject to the existing 50 MB project-file limit. This is an offline local-file feature: it does not upload attachments to a server.
 
 ## Internal page links
 
-A page may contain an internal `brightdesk-notes:<page-uuid>` link. The HTML sanitizer permits only the exact UUID form for this private scheme. When clicked, Notes looks up the target page in the local notebook collection and switches to its notebook, section and page. Internal links never open a browser or invoke the external URL handler. If the target page has been deleted, Notes reports that it can no longer be found. Page-link insertion currently resolves a unique exact page title; duplicate page titles must be renamed before insertion.
+A page may contain an internal `brightdesk-notes:<page-uuid>` link. The HTML sanitizer permits only the exact UUID form for this private scheme. When clicked, Notes looks up the target page in the local notebook collection and switches to its notebook, section and page. Internal links never open a browser or invoke the external URL handler. If the target page has been moved to Recently deleted or permanently deleted, Notes reports that it can no longer be found. Page-link insertion currently resolves a unique exact page title; duplicate page titles must be renamed before insertion.
 
 ## Page version history
 

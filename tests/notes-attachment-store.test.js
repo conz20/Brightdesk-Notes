@@ -260,3 +260,117 @@ test('rejects imported raster-image bytes that do not match their claimed extens
     await fs.rm(directory, { recursive: true, force: true });
   }
 });
+
+
+test('stages and restores a multi-file attachment removal', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-attachment-stage-'));
+  try {
+    const store = createNotesAttachmentStore({ baseDirectory: path.join(directory, 'stored') });
+    const first = await store.importBytes('first.bin', Buffer.from([1, 2, 3]));
+    const second = await store.importBytes('second.bin', Buffer.from([4, 5, 6]));
+    const transactionId = await store.stageRemoveFiles([first, second]);
+
+    assert.match(transactionId, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+    await assert.rejects(store.resolvePath(first), /ENOENT/);
+    await assert.rejects(store.resolvePath(second), /ENOENT/);
+
+    const restored = await store.restoreStagedFiles(transactionId);
+    assert.equal(restored.restored, 2);
+    assert.equal(Buffer.from(await store.exportBase64(first), 'base64').compare(Buffer.from([1, 2, 3])), 0);
+    assert.equal(Buffer.from(await store.exportBase64(second), 'base64').compare(Buffer.from([4, 5, 6])), 0);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('commits a staged attachment removal only after the caller saves its record change', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-attachment-commit-'));
+  try {
+    const store = createNotesAttachmentStore({ baseDirectory: path.join(directory, 'stored') });
+    const first = await store.importBytes('first.bin', Buffer.from([7, 8, 9]));
+    const second = await store.importBytes('second.bin', Buffer.from([10, 11, 12]));
+    const transactionId = await store.stageRemoveFiles([first, second]);
+    const result = await store.commitStagedRemoval(transactionId);
+
+    assert.deepEqual(result, { committed: true, cleanupPending: false });
+    await assert.rejects(store.resolvePath(first), /ENOENT/);
+    await assert.rejects(store.resolvePath(second), /ENOENT/);
+    assert.deepEqual(await store.commitStagedRemoval(transactionId), { committed: true, cleanupPending: false });
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('restores uncommitted staged attachments when a new store instance opens', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-attachment-restart-'));
+  try {
+    const root = path.join(directory, 'stored');
+    const firstStore = createNotesAttachmentStore({ baseDirectory: root });
+    const attachment = await firstStore.importBytes('survives.bin', Buffer.from([21, 22, 23]));
+    await firstStore.stageRemoveFiles([attachment]);
+
+    const reopenedStore = createNotesAttachmentStore({ baseDirectory: root });
+    assert.equal(Buffer.from(await reopenedStore.exportBase64(attachment), 'base64').compare(Buffer.from([21, 22, 23])), 0);
+    const names = await fs.readdir(root);
+    assert.equal(names.some(name => name.startsWith('.pending-delete-')), false);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('removes committed staged files on the next store open after interrupted cleanup', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-attachment-committed-restart-'));
+  try {
+    const root = path.join(directory, 'stored');
+    const firstStore = createNotesAttachmentStore({ baseDirectory: root });
+    const attachment = await firstStore.importBytes('removed.bin', Buffer.from([31, 32, 33]));
+    const transactionId = await firstStore.stageRemoveFiles([attachment]);
+    const transactionDirectory = path.join(root, `.pending-delete-${transactionId}`);
+    await fs.writeFile(path.join(transactionDirectory, 'COMMITTED'), 'permanent deletion committed\\n', { mode: 0o600 });
+
+    const reopenedStore = createNotesAttachmentStore({ baseDirectory: root });
+    await assert.rejects(reopenedStore.resolvePath(attachment), /ENOENT/);
+    const names = await fs.readdir(root);
+    assert.equal(names.some(name => name.startsWith('.pending-delete-')), false);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
+
+
+test('rolls back earlier file moves when a later attachment cannot be staged', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-attachment-stage-failure-'));
+  const root = path.join(directory, 'stored');
+  try {
+    const store = createNotesAttachmentStore({ baseDirectory: root });
+    const first = await store.importBytes('first.bin', Buffer.from([41, 42, 43]));
+    const second = await store.importBytes('second.bin', Buffer.from([44, 45, 46]));
+    const originalRename = fs.rename;
+    let stagedMoves = 0;
+
+    fs.rename = async (source, destination) => {
+      if (destination.includes(`${path.sep}.pending-delete-`)) {
+        stagedMoves += 1;
+        if (stagedMoves === 2) {
+          const error = new Error('simulated storage failure');
+          error.code = 'EIO';
+          throw error;
+        }
+      }
+      return originalRename(source, destination);
+    };
+    try {
+      await assert.rejects(store.stageRemoveFiles([first, second]), /simulated storage failure/);
+    } finally {
+      fs.rename = originalRename;
+    }
+
+    assert.equal(stagedMoves, 2);
+    assert.equal(Buffer.from(await store.exportBase64(first), 'base64').compare(Buffer.from([41, 42, 43])), 0);
+    assert.equal(Buffer.from(await store.exportBase64(second), 'base64').compare(Buffer.from([44, 45, 46])), 0);
+    const names = await fs.readdir(root);
+    assert.equal(names.some(name => name.startsWith('.pending-delete-')), false);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});

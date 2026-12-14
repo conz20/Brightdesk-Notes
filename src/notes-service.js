@@ -94,7 +94,8 @@ function createNotesWorkspace({ ownerId, notebookTitle = 'My notebook', sectionT
     activeNotebookId: notebookId,
     activeSectionId: sectionId,
     activePageId: page.id,
-    notebooks: [notebook]
+    notebooks: [notebook],
+    recoveryBin: []
   };
 }
 
@@ -108,6 +109,33 @@ function validateNotesDocument(document) {
     return document;
   }
   if (document.schemaVersion !== SCHEMA_VERSION) throw new Error('Unsupported Notes schema version.');
+  if (document.recoveryBin === undefined) document.recoveryBin = [];
+  if (!Array.isArray(document.recoveryBin) || document.recoveryBin.length > 1000) throw new Error('The Recently deleted collection is invalid or exceeds 1,000 items.');
+  const recoveryIds = new Set();
+  for (const item of document.recoveryBin) {
+    if (!item || typeof item !== 'object' || Array.isArray(item) ||
+        typeof item.id !== 'string' || !item.id.trim() || item.id.length > 128 || recoveryIds.has(item.id) ||
+        !['page', 'section', 'notebook'].includes(item.type) ||
+        typeof item.deletedAt !== 'string' || !Number.isFinite(Date.parse(item.deletedAt)) ||
+        typeof item.deletedBy !== 'string' || !item.deletedBy.trim() ||
+        !item.origin || typeof item.origin !== 'object' || Array.isArray(item.origin) ||
+        !item.data || typeof item.data !== 'object' || Array.isArray(item.data)) {
+      throw new Error('The Recently deleted collection contains an invalid recovery record.');
+    }
+    const validRecoveryData = item.type === 'page'
+      ? typeof item.data.rootPageId === 'string' && Array.isArray(item.data.pages) &&
+        item.data.pages.length > 0 && item.data.pages.some(page => page?.id === item.data.rootPageId) &&
+        typeof item.origin.notebookId === 'string' && typeof item.origin.sectionId === 'string'
+      : item.type === 'section'
+        ? item.data.section && typeof item.data.section.id === 'string' &&
+          Array.isArray(item.data.section.pages) && item.data.section.pages.length > 0 &&
+          typeof item.origin.notebookId === 'string' && typeof item.origin.sectionId === 'string'
+        : item.data.notebook && typeof item.data.notebook.id === 'string' &&
+          Array.isArray(item.data.notebook.sections) && item.data.notebook.sections.length > 0 &&
+          typeof item.origin.notebookId === 'string';
+    if (!validRecoveryData) throw new Error('The Recently deleted collection contains incomplete item data.');
+    recoveryIds.add(item.id);
+  }
   if (document.notebooks.length < 1 || document.notebooks.length > 200) throw new Error('The notebook collection has an invalid size.');
 
   const identifiers = new Set();
@@ -272,6 +300,75 @@ function validateNotesDocument(document) {
       if (!rootCount) throw new Error('Each section must contain a top-level page.');
     }
   }
+
+  function addArchivedPageIdentifiers(page) {
+    addIdentifier(page.id, 'recovery page');
+    for (const version of page.versions || []) addIdentifier(version.id, 'recovery page version');
+    for (const attachment of page.attachments || []) {
+      if (attachmentIds.has(attachment.id)) throw new Error('The notebook contains a duplicate attachment ID.');
+      attachmentIds.add(attachment.id);
+    }
+  }
+  function validateArchivedNotebook(notebook) {
+    validateNotesDocument({
+      schemaVersion: SCHEMA_VERSION,
+      notebooks: [notebook],
+      recoveryBin: []
+    });
+  }
+
+  for (const item of document.recoveryBin) {
+    addIdentifier(item.id, 'recovery item');
+    let archivedNotebook;
+    if (item.type === 'notebook') {
+      archivedNotebook = JSON.parse(JSON.stringify(item.data.notebook));
+      addIdentifier(archivedNotebook.id, 'recovery notebook');
+      for (const group of archivedNotebook.sectionGroups || []) addIdentifier(group.id, 'recovery section group');
+      for (const section of archivedNotebook.sections || []) {
+        addIdentifier(section.id, 'recovery section');
+        for (const page of section.pages || []) addArchivedPageIdentifiers(page);
+      }
+    } else if (item.type === 'section') {
+      const archivedSection = JSON.parse(JSON.stringify(item.data.section));
+      if (archivedSection.groupId && (!item.origin.sectionGroup || item.origin.sectionGroup.id !== archivedSection.groupId)) {
+        throw new Error('The Recently deleted section is missing its original section-group metadata.');
+      }
+      addIdentifier(archivedSection.id, 'recovery section');
+      for (const page of archivedSection.pages || []) addArchivedPageIdentifiers(page);
+      archivedNotebook = {
+        id: 'recovery-validation-notebook',
+        title: 'Recently deleted validation',
+        permissions: [{ principalId: item.deletedBy, role: 'owner' }],
+        sectionGroups: archivedSection.groupId ? [JSON.parse(JSON.stringify(item.origin.sectionGroup))] : [],
+        sections: [archivedSection]
+      };
+    } else {
+      const pages = JSON.parse(JSON.stringify(item.data.pages));
+      const root = pages.find(page => page.id === item.data.rootPageId);
+      if (!root) throw new Error('The Recently deleted page root is missing.');
+      if (item.origin.rootParentPageId !== null && item.origin.rootParentPageId !== undefined &&
+          (typeof item.origin.rootParentPageId !== 'string' || !item.origin.rootParentPageId.trim())) {
+        throw new Error('The Recently deleted page has an invalid original parent reference.');
+      }
+      root.parentPageId = null;
+      for (const page of pages) addArchivedPageIdentifiers(page);
+      archivedNotebook = {
+        id: 'recovery-validation-notebook',
+        title: 'Recently deleted validation',
+        permissions: [{ principalId: item.deletedBy, role: 'owner' }],
+        sectionGroups: [],
+        sections: [{
+          id: 'recovery-validation-section',
+          title: 'Recently deleted pages',
+          order: 0,
+          permissions: [],
+          pages
+        }]
+      };
+    }
+    validateArchivedNotebook(archivedNotebook);
+  }
+
   return document;
 }
 
