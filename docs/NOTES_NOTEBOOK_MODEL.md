@@ -50,6 +50,9 @@ The local service is `src/notes-service.js` and exposes:
 - `renameSectionGroup` (renames a group without changing its sections)
 - `removeSectionGroup` (removes only the group and keeps its sections/pages in All sections)
 - `createSection`
+- `moveNotebook` (moves a notebook up or down without changing its ID or contents)
+- `moveSectionSibling` (moves a section up or down while preserving its pages and group assignment)
+- `moveSectionToNotebook` (moves a complete section between notebooks with owner and permission checks)
 - `createPage`
 - `renameSection`
 - `movePage` (moves a page together with its nested subpages between sections, optionally reparenting it)
@@ -88,6 +91,16 @@ Notebooks may contain named section groups in addition to the ordered section li
 ## Page ordering
 
 Pages can be moved up or down within their current sibling group using accessible controls. A page keeps its existing parent and all its descendants when it changes position. Reordering checks edit permission for the selected page, adjacent page and section; it changes order values only and does not rewrite page content or attachment files. The controls disable at the first and last positions.
+
+## Notebook and section ordering
+
+Notebook order is stored by the ordered `notebooks` collection. The service can move an editable notebook up or down and checks edit access to both the selected and adjacent notebooks. Section order is stored in each section's `order` field; section reordering checks edit access to both sections and renumbers the list without changing page content or section membership.
+
+## Moving sections between notebooks
+
+`moveSectionToNotebook` moves a complete section, including its pages, nested-page relationships, versions, ink, attachment references and direct permission metadata. A source notebook must retain at least one section. The actor must be an Owner of both notebooks because a cross-notebook move changes the notebook access boundary. Every principal with a direct section or page permission must already have a notebook grant in the destination; the operation does not silently create broader notebook access. A section group belongs to its original notebook, so the move places the section in All sections unless a valid destination group is supplied.
+
+Moving a section into another notebook can make it visible to people who already have access to that destination notebook. The UI asks for confirmation before moving. These offline permission rules remain metadata and policy logic, not authentication of another person on the same device.
 
 ## Moving pages between sections
 
