@@ -12,7 +12,7 @@ Use `flowchart LR` for left-to-right layout or `flowchart TD` for top-to-bottom 
 
 ```text
 flowchart TD
-A[Capture idea] --> B[Review notes]
+A[Capture idea] --> B{Ready to publish?}
 B --> C[Publish] : Yes
 B --> D[Revise] : No
 ```
