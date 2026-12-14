@@ -45,7 +45,7 @@
   }
 
   function parseNodeToken(token) {
-    const match = String(token || '').trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11})(?:\[\/([^\/\[\]\r\n]{1,80})\/\]|\[([^\[\]\r\n]{1,80})\]|\{([^{}\r\n]{1,80})\}|\(\(([^()\r\n]{1,80})\)\))?$/);
+    const match = String(token || '').trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11})(?:\[\/([^\[\]\r\n]{1,80})\/\]|\[([^\[\]\r\n]{1,80})\]|\{([^{}\r\n]{1,80})\}|\(\(([^()\r\n]{1,80})\)\))?$/);
     if (!match) throw new Error('Flowchart node syntax is invalid. Use ID, ID[Label], ID[/Input/output label/], ID{Decision label} or ID((Start/end label)).');
     const id = match[1];
     const explicitLabel = match[2] !== undefined || match[3] !== undefined || match[4] !== undefined || match[5] !== undefined;
@@ -134,7 +134,7 @@
       if (arrows.length !== 2) throw new Error('Each flowchart line must contain one simple --> connection.');
 
       const from = registerNode(arrows[0]);
-      const target = arrows[1].trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11}(?:\[\/[^\/\[\]\r\n]{1,80}\/\]|\[[^\[\]\r\n]{1,80}\]|\{[^{}\r\n]{1,80}\}|\(\([^()\r\n]{1,80}\)\))?)(?:\s+:\s+(.+))?$/);
+      const target = arrows[1].trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11}(?:\[\/[^\[\]\r\n]{1,80}\/\]|\[[^\[\]\r\n]{1,80}\]|\{[^{}\r\n]{1,80}\}|\(\([^()\r\n]{1,80}\)\))?)(?:\s+:\s+(.+))?$/);
       if (!target) {
         throw new Error('Invalid flowchart connection. Use a valid node ID, ID[Label], ID[/Input/output/], ID{Decision} or ID((Start/end)), optionally followed by : connection label.');
       }
