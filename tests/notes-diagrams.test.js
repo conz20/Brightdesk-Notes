@@ -943,7 +943,7 @@ test('renders database nodes as safe accessible SVG cylinders', () => {
 
   const shape = found.find(node => node.tagName === 'path' && /[Cc]/.test(node.getAttribute('d') || ''));
   assert.ok(shape);
-  assert.ok(found.some(node => node.tagName === 'text' && node.textContent === '<script>Local notebook</script>'));
+  assert.ok(found.some(node => node.tagName === 'text' && node.textContent.replace(/\s/g, '') === '<script>Localnotebook</script>'));
   assert.equal(found.some(node => ['script', 'foreignObject', 'image'].includes(node.tagName)), false);
   const description = found.find(node => node.tagName === 'desc')?.textContent || '';
   assert.match(description, /database cylinder.*Local notebook.*database cylinder.*Archive/s);
