@@ -744,3 +744,104 @@ test('viewers cannot change a page paper pattern', () => {
   assert.throws(() => Notes.setPageBackgroundPattern(notebook, page.id, 'dots-medium', 'pattern-viewer'), /permission/i);
   assert.equal(page.backgroundPattern, 'none');
 });
+
+test('reorders notebooks without changing their identities or content and checks both notebook permissions', () => {
+  const data = workspace();
+  const first = data.notebooks[0];
+  const second = Notes.createNotesWorkspace({ ownerId: 'owner-1', now: fixedNow, createId: ids() }).notebooks[0];
+  const third = Notes.createNotesWorkspace({ ownerId: 'owner-1', now: fixedNow, createId: ids() }).notebooks[0];
+  data.notebooks.push(second, third);
+  const keptPageId = second.sections[0].pages[0].id;
+
+  const moved = Notes.moveNotebook(data, third.id, 'up', 'owner-1', { now: fixedNow });
+  assert.equal(moved.moved, true);
+  assert.deepEqual(data.notebooks.map(item => item.id), [first.id, third.id, second.id]);
+  assert.equal(Notes.getPage(second, keptPageId).id, keptPageId);
+  assert.equal(Notes.moveNotebook(data, first.id, 'up', 'owner-1', { now: fixedNow }).moved, false);
+
+  Notes.setPermission(first, { principalId: 'notebook-viewer', role: 'viewer' }, 'owner-1');
+  assert.throws(() => Notes.moveNotebook(data, first.id, 'down', 'notebook-viewer'), /permission/i);
+});
+
+test('reorders sections within a notebook and preserves their pages and group assignments', () => {
+  const notebook = workspace().notebooks[0];
+  const first = notebook.sections[0];
+  const group = Notes.createSectionGroup(notebook, { title: 'Research' }, { now: fixedNow, createId: ids() });
+  const second = Notes.createSection(notebook, { title: 'Second', groupId: group.id }, { now: fixedNow, createId: ids() });
+  const third = Notes.createSection(notebook, { title: 'Third' }, { now: fixedNow, createId: ids() });
+  const keptPage = Notes.createPage(notebook, third.id, { title: 'Keep this page' }, { now: fixedNow, createId: ids() });
+
+  const moved = Notes.moveSectionSibling(notebook, third.id, 'up', 'owner-1', { now: fixedNow });
+  assert.equal(moved.moved, true);
+  assert.deepEqual(notebook.sections.map(section => section.id), [first.id, third.id, second.id]);
+  assert.deepEqual(notebook.sections.map(section => section.order), [0, 1, 2]);
+  assert.equal(second.groupId, group.id);
+  assert.equal(Notes.getPage(notebook, keptPage.id).id, keptPage.id);
+  assert.equal(Notes.moveSectionSibling(notebook, first.id, 'up', 'owner-1', { now: fixedNow }).moved, false);
+
+  Notes.setPermission(notebook, { principalId: 'section-viewer', role: 'viewer' }, 'owner-1');
+  assert.throws(() => Notes.moveSectionSibling(notebook, third.id, 'down', 'section-viewer'), /permission/i);
+});
+
+test('moves a section between notebooks only for both owners and preserves content and destination group', () => {
+  const data = workspace();
+  const source = data.notebooks[0];
+  const target = Notes.createNotesWorkspace({ ownerId: 'owner-1', now: fixedNow, createId: ids() }).notebooks[0];
+  data.notebooks.push(target);
+  const sourceGroup = Notes.createSectionGroup(source, { title: 'Old group' }, { now: fixedNow, createId: ids() });
+  const moving = Notes.createSection(source, { title: 'Research', groupId: sourceGroup.id }, { now: fixedNow, createId: ids() });
+  const page = Notes.createPage(source, moving.id, { title: 'Research notes', content: '<p>Keep this content</p>' }, { now: fixedNow, createId: ids() });
+  Notes.setPermission(source, { principalId: 'research-editor', role: 'editor' }, 'owner-1');
+  Notes.setPermission(source, { principalId: 'research-editor', role: 'viewer', resourceType: 'section', resourceId: moving.id }, 'owner-1');
+  Notes.setPermission(target, { principalId: 'research-editor', role: 'editor' }, 'owner-1');
+  const targetGroup = Notes.createSectionGroup(target, { title: 'Imported research' }, { now: fixedNow, createId: ids() });
+  data.activeNotebookId = source.id;
+  data.activeSectionId = moving.id;
+  data.activePageId = page.id;
+
+  const result = Notes.moveSectionToNotebook(data, source.id, moving.id, target.id, 'owner-1', {
+    targetGroupId: targetGroup.id,
+    now: fixedNow
+  });
+  assert.equal(result.section, moving);
+  assert.equal(source.sections.some(section => section.id === moving.id), false);
+  assert.deepEqual(target.sections.map(section => section.id), [target.sections[0].id, moving.id]);
+  assert.equal(moving.groupId, targetGroup.id);
+  assert.equal(Notes.getPage(target, page.id), page);
+  assert.equal(page.content, '<p>Keep this content</p>');
+  assert.equal(Notes.getEffectiveRole(target, 'research-editor', { type: 'page', id: page.id }), 'viewer');
+  assert.equal(data.activeNotebookId, target.id);
+  assert.equal(data.activeSectionId, moving.id);
+  assert.equal(data.activePageId, page.id);
+  assert.equal(Notes.validateNotesDocument(data), data);
+});
+
+test('rejects cross-notebook section moves that would lose direct permissions or empty the source notebook', () => {
+  const data = workspace();
+  const source = data.notebooks[0];
+  const target = Notes.createNotesWorkspace({ ownerId: 'owner-1', now: fixedNow, createId: ids() }).notebooks[0];
+  data.notebooks.push(target);
+  const moving = Notes.createSection(source, { title: 'Restricted section' }, { now: fixedNow, createId: ids() });
+  Notes.setPermission(source, { principalId: 'restricted-reader', role: 'viewer' }, 'owner-1');
+  Notes.setPermission(source, { principalId: 'restricted-reader', role: 'viewer', resourceType: 'section', resourceId: moving.id }, 'owner-1');
+
+  assert.throws(() => Notes.moveSectionToNotebook(data, source.id, moving.id, target.id, 'owner-1'), /grant notebook access/i);
+  assert.equal(source.sections.some(section => section.id === moving.id), true);
+  assert.throws(() => Notes.moveSectionToNotebook(data, source.id, source.sections[0].id, target.id, 'owner-1'), /at least one section/i);
+  assert.equal(source.sections.length, 2);
+});
+
+test('cross-notebook section moves require an owner of both notebooks and a valid target group', () => {
+  const data = workspace();
+  const source = data.notebooks[0];
+  const target = Notes.createNotesWorkspace({ ownerId: 'owner-1', now: fixedNow, createId: ids() }).notebooks[0];
+  data.notebooks.push(target);
+  const moving = Notes.createSection(source, { title: 'Move me' }, { now: fixedNow, createId: ids() });
+  Notes.setPermission(source, { principalId: 'editor', role: 'editor' }, 'owner-1');
+  Notes.setPermission(target, { principalId: 'editor', role: 'editor' }, 'owner-1');
+
+  assert.throws(() => Notes.moveSectionToNotebook(data, source.id, moving.id, target.id, 'editor'), /only an owner/i);
+  assert.throws(() => Notes.moveSectionToNotebook(data, source.id, moving.id, target.id, 'owner-1', { targetGroupId: 'missing-group' }), /group could not be found/i);
+  assert.equal(source.sections.some(section => section.id === moving.id), true);
+  assert.equal(target.sections.some(section => section.id === moving.id), false);
+});
