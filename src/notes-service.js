@@ -380,6 +380,128 @@ function createSection(notebook, input = {}, options = {}) {
   return section;
 }
 
+
+
+function moveNotebook(workspace, notebookId, direction, actorId, options = {}) {
+  if (!workspace || !Array.isArray(workspace.notebooks)) throw new Error('The Notes workspace is invalid.');
+  const step = direction === 'up' || direction === -1 ? -1 : direction === 'down' || direction === 1 ? 1 : 0;
+  if (!step) throw new Error('Choose Move up or Move down.');
+  const notebooks = workspace.notebooks;
+  const index = notebooks.findIndex(item => item.id === notebookId);
+  if (index < 0) throw new Error('The notebook to reorder could not be found.');
+  if (!can(notebooks[index], actorId, 'edit', { type: 'notebook' })) {
+    throw new Error('You do not have permission to reorder this notebook.');
+  }
+  const targetIndex = index + step;
+  if (targetIndex < 0 || targetIndex >= notebooks.length) {
+    return { moved: false, notebook: notebooks[index], index, targetIndex: index, notebookCount: notebooks.length };
+  }
+  const adjacent = notebooks[targetIndex];
+  if (!can(adjacent, actorId, 'edit', { type: 'notebook' })) {
+    throw new Error('You do not have permission to reorder this notebook beside the selected notebook.');
+  }
+  const timestamp = readOptions(options).now();
+  notebooks[index] = adjacent;
+  notebooks[targetIndex] = arguments[0].notebooks[index] === adjacent ? notebooks[targetIndex] : notebooks[index];
+  // Restore the selected notebook at the adjacent position after swapping the references.
+  const ordered = notebooks.slice();
+  ordered[index] = adjacent;
+  ordered[targetIndex] = arguments[0].notebooks[index] === adjacent ? adjacent : ordered[targetIndex];
+  const previous = workspace.notebooks.slice();
+  const selected = previous[index];
+  const next = previous[targetIndex];
+  workspace.notebooks[index] = next;
+  workspace.notebooks[targetIndex] = selected;
+  selected.updatedAt = timestamp;
+  next.updatedAt = timestamp;
+  return { moved: true, notebook: selected, adjacentNotebook: next, index: targetIndex, previousIndex: index, notebookCount: notebooks.length };
+}
+function moveSectionSibling(notebook, sectionId, direction, actorId, options = {}) {
+  if (!notebook || !Array.isArray(notebook.sections)) throw new Error('The target notebook is invalid.');
+  const step = direction === 'up' || direction === -1 ? -1 : direction === 'down' || direction === 1 ? 1 : 0;
+  if (!step) throw new Error('Choose Move up or Move down.');
+  const sections = notebook.sections.slice().sort((left, right) => left.order - right.order);
+  const index = sections.findIndex(item => item.id === sectionId);
+  if (index < 0) throw new Error('The section to reorder could not be found.');
+  if (!can(notebook, actorId, 'edit', { type: 'section', id: sectionId })) {
+    throw new Error('You do not have permission to reorder this section.');
+  }
+  const targetIndex = index + step;
+  if (targetIndex < 0 || targetIndex >= sections.length) {
+    return { moved: false, section: sections[index], index, targetIndex: index, sectionCount: sections.length };
+  }
+  const adjacent = sections[targetIndex];
+  if (!can(notebook, actorId, 'edit', { type: 'section', id: adjacent.id })) {
+    throw new Error('You do not have permission to reorder this section beside the selected section.');
+  }
+  const timestamp = readOptions(options).now();
+  [sections[index], sections[targetIndex]] = [sections[targetIndex], sections[index]];
+  sections.forEach((section, order) => { section.order = order; });
+  sections.forEach(section => {
+    if (section.id === sectionId || section.id === adjacent.id) section.updatedAt = timestamp;
+  });
+  notebook.sections = sections;
+  notebook.updatedAt = timestamp;
+  return { moved: true, section: sections[targetIndex], adjacentSection: sections[index], index: targetIndex, previousIndex: index, sectionCount: sections.length };
+}
+
+function moveSectionToNotebook(workspace, sourceNotebookId, sectionId, targetNotebookId, actorId, options = {}) {
+  if (!workspace || !Array.isArray(workspace.notebooks)) throw new Error('The Notes workspace is invalid.');
+  if (sourceNotebookId === targetNotebookId) throw new Error('Choose a different destination notebook.');
+  const sourceNotebook = workspace.notebooks.find(item => item.id === sourceNotebookId);
+  const targetNotebook = workspace.notebooks.find(item => item.id === targetNotebookId);
+  if (!sourceNotebook) throw new Error('The source notebook could not be found.');
+  if (!targetNotebook) throw new Error('The destination notebook could not be found.');
+  const sectionIndex = sourceNotebook.sections.findIndex(item => item.id === sectionId);
+  if (sectionIndex < 0) throw new Error('The section to move could not be found.');
+  if (sourceNotebook.sections.length <= 1) throw new Error('A notebook must keep at least one section. Add another section before moving this one.');
+  if (targetNotebook.sections.length >= 500) throw new Error('The destination notebook already has the maximum of 500 sections.');
+  if (!can(sourceNotebook, actorId, 'managePermissions', { type: 'notebook' }) ||
+      !can(targetNotebook, actorId, 'managePermissions', { type: 'notebook' })) {
+    throw new Error('Only an owner of both notebooks can move a section between notebooks.');
+  }
+  const section = sourceNotebook.sections[sectionIndex];
+  if (!can(sourceNotebook, actorId, 'edit', { type: 'section', id: sectionId })) {
+    throw new Error('You do not have permission to move this section.');
+  }
+  const targetGroupId = options.targetGroupId || null;
+  if (targetGroupId && !(targetNotebook.sectionGroups || []).some(group => group.id === targetGroupId)) {
+    throw new Error('The destination section group could not be found.');
+  }
+  const directlyAssignedPrincipals = new Set();
+  for (const permission of section.permissions || []) directlyAssignedPrincipals.add(permission.principalId);
+  for (const page of section.pages || []) {
+    for (const permission of page.permissions || []) directlyAssignedPrincipals.add(permission.principalId);
+  }
+  for (const principalId of directlyAssignedPrincipals) {
+    if (!getEffectiveRole(targetNotebook, principalId, { type: 'notebook' })) {
+      throw new Error(`Grant notebook access to "${principalId}" in the destination before moving this section.`);
+    }
+  }
+
+  const timestamp = readOptions(options).now();
+  const [movedSection] = sourceNotebook.sections.splice(sectionIndex, 1);
+  movedSection.groupId = targetGroupId;
+  movedSection.order = targetNotebook.sections.length;
+  movedSection.updatedAt = timestamp;
+  sourceNotebook.sections.forEach((item, order) => { item.order = order; });
+  targetNotebook.sections.push(movedSection);
+  targetNotebook.sections.forEach((item, order) => { item.order = order; });
+  sourceNotebook.updatedAt = timestamp;
+  targetNotebook.updatedAt = timestamp;
+
+  if (workspace.activeNotebookId === sourceNotebookId && workspace.activeSectionId === sectionId) {
+    workspace.activeNotebookId = targetNotebookId;
+  }
+  return {
+    section: movedSection,
+    sourceNotebook,
+    targetNotebook,
+    sourceSectionCount: sourceNotebook.sections.length,
+    targetSectionCount: targetNotebook.sections.length
+  };
+}
+
 function moveSectionToGroup(notebook, sectionId, groupId, actorId) {
   if (!can(notebook, actorId, 'edit', { type: 'section', id: sectionId })) {
     throw new Error('You do not have permission to organise this section.');
@@ -962,6 +1084,9 @@ const NotesServiceApi = {
   renameSectionGroup,
   removeSectionGroup,
   createSection,
+  moveNotebook,
+  moveSectionSibling,
+  moveSectionToNotebook,
   moveSectionToGroup,
   createPage,
   movePage,
