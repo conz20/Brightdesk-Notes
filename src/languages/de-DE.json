@@ -339,6 +339,7 @@
     "notes.recoveryCommitFailure": "Die endgültige Löschung konnte nicht abgeschlossen werden. {status} {error}{rollbackMessage}",
     "notes.recoveryReturned": "Das Element wurde unter „Zuletzt gelöscht“ wiederhergestellt.",
     "notes.recoveryReturnedSessionOnly": "Das Element ist in dieser Sitzung wiederhergestellt, aber der lokale Speicher konnte die Rücknahme nicht bestätigen.",
-    "notes.recoveryActionFailed": "Die Aktion für „Zuletzt gelöscht“ konnte nicht abgeschlossen werden. {error}"
+    "notes.recoveryActionFailed": "Die Aktion für „Zuletzt gelöscht“ konnte nicht abgeschlossen werden. {error}",
+    "notes.recoveryWorkspaceSaveFailed": "Notes konnte diese Änderung nicht speichern. Ihre ursprünglichen Inhalte wurden wiederhergestellt."
   }
 }
