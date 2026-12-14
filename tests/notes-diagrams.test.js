@@ -574,3 +574,61 @@ test('renders offline Gantt bars, section labels and accessible date summaries',
   assert.ok(found.some(node => node.tagName === 'text' && node.textContent === 'Planning'));
   assert.ok(found.some(node => node.tagName === 'desc' && /Research.*2026-12-14.*Build.*2026-12-21/s.test(node.textContent)));
 });
+
+
+test('parses plain-text labels on flowchart connections', () => {
+  const model = parseDiagramSource([
+    'flowchart TD',
+    'Decision[Ready?] --> Publish[Publish notes] : Yes',
+    'Decision --> Revise[Make changes] : No'
+  ].join('\n'));
+
+  assert.deepEqual(model.edges, [
+    { from: 'Decision', to: 'Publish', label: 'Yes' },
+    { from: 'Decision', to: 'Revise', label: 'No' }
+  ]);
+});
+
+test('preserves colons inside node labels and merges duplicate connection labels safely', () => {
+  const model = parseDiagramSource([
+    'flowchart LR',
+    'A[Review: notes] --> B[Approved : ready]',
+    'A --> B : Yes',
+    'A --> B : Yes'
+  ].join('\n'));
+
+  assert.deepEqual(model.nodes, [
+    { id: 'A', label: 'Review: notes' },
+    { id: 'B', label: 'Approved : ready' }
+  ]);
+  assert.deepEqual(model.edges, [{ from: 'A', to: 'B', label: 'Yes' }]);
+  assert.throws(() => parseDiagramSource('flowchart LR\nA --> B : Yes\nA --> B : No'), /conflicting.*label/i);
+});
+
+test('rejects empty, overlong and control-character flowchart connection labels', () => {
+  assert.throws(() => parseDiagramSource('flowchart LR\nA --> B :'), /invalid|label/i);
+  assert.throws(() => parseDiagramSource('flowchart LR\nA --> B : ' + 'x'.repeat(61)), /label.*60|60.*label/i);
+  assert.throws(() => parseDiagramSource('flowchart LR\nA --> B : Yes\tNo'), /label|control/i);
+});
+
+test('renders flowchart connection labels as safe SVG text and includes them in the accessible description', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const svg = createDiagramSvg(documentRef, 'flowchart LR\nA[Decision] --> B[Publish] : <script>Yes</script>');
+  const found = [];
+  const visit = node => { found.push(node); node.children.forEach(visit); };
+  visit(svg);
+
+  assert.ok(found.some(node => node.tagName === 'text' && node.textContent === '<script>Yes</script>'));
+  assert.equal(found.some(node => ['script', 'foreignObject', 'image'].includes(node.tagName)), false);
+  const description = found.find(node => node.tagName === 'desc')?.textContent || '';
+  assert.match(description, /Decision.*Publish.*<script>Yes<\/script>/s);
+});

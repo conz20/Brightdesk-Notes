@@ -629,3 +629,19 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 **Verification boundary:** the feature source, markup, sanitizer and translation contracts are recorded in the review branch. Full Node.js test execution and native desktop acceptance are still required; do not describe this checklist enhancement as released or fully verified.
 
 **Latest PR #70 CI observation:** README freshness attempts `49200468055` and `49200700647` both completed as failures before returning executable steps. Their job step lists are empty and their log downloads returned `BlobNotFound`; the underlying cause is not available. The required cross-platform test workflow targets pull requests to `main`, so it does not run against this stacked review branch. No committed Node.js test has been confirmed as executed or passed.
+
+ 
+## 54. Plain-text labels on offline flowchart connections (14 December 2026)
+
+- [x] Allow a flowchart connection to carry an optional plain-text label using `A --> B : Yes` syntax.
+- [x] Preserve the existing unlabeled connection model and existing source syntax.
+- [x] Preserve colons inside square-bracket node labels; parse a connection label only after the complete destination node.
+- [x] Bound connection labels to 1–60 characters and reject empty, overlong or control-character labels.
+- [x] Deduplicate repeated connections, preserve an existing label when a duplicate is unlabeled, and reject conflicting labels for the same connection.
+- [x] Render connection labels as SVG text nodes, never HTML, and include them in the SVG's accessible description.
+- [x] Document simple Yes/No branches and the remaining Mermaid syntax limits.
+- [x] Update the root README in the same change as the executable source.
+- [ ] Execute the committed diagram tests and full `npm test` suite with the pinned Node.js 24.22.2 runtime on the exact PR head.
+- [ ] Verify labelled flowcharts at different zoom levels, keyboard/screen-reader access, printed pages and save/reopen on native Windows, macOS and Linux builds.
+
+**Verification boundary:** parser and renderer source changes plus regression cases are committed on a stacked review branch. A focused isolated JavaScript check is still required; the committed Node.js tests, full repository test suite and native desktop acceptance have not been run for this increment.
