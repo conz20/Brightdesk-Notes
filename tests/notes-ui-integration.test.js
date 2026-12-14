@@ -1408,3 +1408,21 @@ test('Notes keeps OneNote cancellation active during attachment storage and roll
   assert.match(importFunction, /Promise\.allSettled\([\s\S]*removeNoteAttachment/);
   assert.match(importFunction, /throwIfNotesOneNoteImportCancelled\(\)[\s\S]*validateNotesDocument[\s\S]*state\.docs\.notes = stagedWorkspace/);
 });
+
+test('Notes exposes notebook and cross-notebook section ordering controls with confirmation', () => {
+  const html = fs.readFileSync(path.join(__dirname, '../src/index.html'), 'utf8');
+  const app = fs.readFileSync(path.join(__dirname, '../src/app.js'), 'utf8');
+  const service = fs.readFileSync(path.join(__dirname, '../src/notes-service.js'), 'utf8');
+  for (const id of [
+    'notes-move-notebook-up', 'notes-move-notebook-down',
+    'notes-move-section-up', 'notes-move-section-down',
+    'notes-move-section-notebook', 'notes-move-section-to-notebook'
+  ]) assert.match(html, new RegExp(`id="${id}"`));
+  assert.match(service, /function moveNotebook\(/);
+  assert.match(service, /function moveSectionSibling\(/);
+  assert.match(service, /function moveSectionToNotebook\(/);
+  assert.match(app, /BrightdeskNotesService\.moveNotebook/);
+  assert.match(app, /BrightdeskNotesService\.moveSectionSibling/);
+  assert.match(app, /BrightdeskNotesService\.moveSectionToNotebook/);
+  assert.match(app, /People who can access the destination notebook may also gain access/);
+});
