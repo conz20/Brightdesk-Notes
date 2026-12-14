@@ -45,22 +45,22 @@
   }
 
   function parseNodeToken(token) {
-    const match = String(token || '').trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11})(?:\[\|([^|\[\]\r\n]{1,80})\|\]|\[\(([^()\r\n]{1,80})\)\]|\[\[([^\[\]\r\n]{1,80})\]\]|\[\/([^\[\]\r\n]{1,80})\/\]|\[([^\[\]\r\n]{1,80})\]|\{([^{}\r\n]{1,80})\}|\(\(([^()\r\n]{1,80})\)\))?$/);
-    if (!match) throw new Error('Flowchart node syntax is invalid. Use ID, ID[Label], ID[|Subroutine label|], ID[/Input/output label/], ID[[Document label]], ID[(Database label)], ID{Decision label}, ID{Delay: description} or ID((Start/end label)).');
+    const match = String(token || '').trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11})(?:\[\|([^|\[\]\r\n]{1,80})\|\]|\[\(([^()\r\n]{1,80})\)\]|\[\[([^\[\]\r\n]{1,80})\]\]|\[\/([^\[\]\r\n]{1,80})\/\]|\[([^\[\]\r\n]{1,80})\]|\{([^{}\r\n]{1,80})\}|\(\(([^()\r\n]{1,80})\)\)|\{\{([^{}\r\n]{1,80})\}\})?$/);
+    if (!match) throw new Error('Flowchart node syntax is invalid. Use ID, ID[Label], ID[|Subroutine label|], ID[/Input/output label/], ID[[Document label]], ID[(Database label)], ID{Decision label}, ID{Delay: description}, ID((Start/end label)) or ID{{Preparation label}}.');
     const id = match[1];
-    const explicitLabel = match[2] !== undefined || match[3] !== undefined || match[4] !== undefined || match[5] !== undefined || match[6] !== undefined || match[7] !== undefined || match[8] !== undefined;
+    const explicitLabel = match[2] !== undefined || match[3] !== undefined || match[4] !== undefined || match[5] !== undefined || match[6] !== undefined || match[7] !== undefined || match[8] !== undefined || match[9] !== undefined;
     const explicitShape = explicitLabel;
     const isDelay = match[7] !== undefined && /^Delay\s*:/i.test(match[7]);
     const label = (isDelay
       ? match[7].replace(/^Delay\s*:\s*/i, '')
-      : (match[2] ?? match[3] ?? match[4] ?? match[5] ?? match[6] ?? match[7] ?? match[8] ?? id)).trim();
+      : (match[2] ?? match[3] ?? match[4] ?? match[5] ?? match[6] ?? match[7] ?? match[8] ?? match[9] ?? id)).trim();
     if (!label || label.length > 80) throw new Error('Flowchart node labels must contain 1 to 80 characters.');
     return {
       id,
       label,
       explicitLabel,
       explicitShape,
-      shape: match[2] !== undefined ? 'subroutine' : match[3] !== undefined ? 'database' : match[4] !== undefined ? 'document' : match[5] !== undefined ? 'io' : match[7] !== undefined ? (isDelay ? 'delay' : 'decision') : match[8] !== undefined ? 'terminator' : 'box'
+      shape: match[9] !== undefined ? 'preparation' : match[2] !== undefined ? 'subroutine' : match[3] !== undefined ? 'database' : match[4] !== undefined ? 'document' : match[5] !== undefined ? 'io' : match[7] !== undefined ? (isDelay ? 'delay' : 'decision') : match[8] !== undefined ? 'terminator' : 'box'
     };
   }
 
@@ -137,9 +137,9 @@
       if (arrows.length !== 2) throw new Error('Each flowchart line must contain one simple --> connection.');
 
       const from = registerNode(arrows[0]);
-      const target = arrows[1].trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11}(?:\[\|[^|\[\]\r\n]{1,80}\|\]|\[\([^\(\)\r\n]{1,80}\)\]|\[\[[^\[\]\r\n]{1,80}\]\]|\[\/[^\[\]\r\n]{1,80}\/\]|\[[^\[\]\r\n]{1,80}\]|\{[^{}\r\n]{1,80}\}|\(\([^()\r\n]{1,80}\)\))?)(?:\s+:\s+(.+))?$/);
+      const target = arrows[1].trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11}(?:\[\|[^|\[\]\r\n]{1,80}\|\]|\[\([^\(\)\r\n]{1,80}\)\]|\[\[[^\[\]\r\n]{1,80}\]\]|\[\/[^\[\]\r\n]{1,80}\/\]|\[[^\[\]\r\n]{1,80}\]|\{[^{}\r\n]{1,80}\}|\(\([^()\r\n]{1,80}\)\)|\{\{[^{}\r\n]{1,80}\}\})?)(?:\s+:\s+(.+))?$/);
       if (!target) {
-        throw new Error('Invalid flowchart connection. Use a valid node ID, ID[Label], ID[|Subroutine|], ID[/Input/output/], ID[[Document]], ID[(Database)], ID{Decision} or ID((Start/end)), optionally followed by : connection label.');
+        throw new Error('Invalid flowchart connection. Use a valid node ID, ID[Label], ID[|Subroutine|], ID[/Input/output/], ID[[Document]], ID[(Database)], ID{Decision}, ID((Start/end)) or ID{{Preparation}}, optionally followed by : connection label.');
       }
       const to = registerNode(target[1]);
       const edgeLabel = target[2] === undefined ? '' : target[2].trim();
@@ -708,7 +708,12 @@
 
     model.nodes.forEach((node, index) => {
       const point = positions.get(node.id);
-      if (node.shape === 'delay') {
+      if (node.shape === 'preparation') {
+        svgElement(documentRef, 'polygon', {
+          points: `${point.x - 64},${point.y - 13} ${point.x - 45},${point.y - 27} ${point.x + 45},${point.y - 27} ${point.x + 64},${point.y - 13} ${point.x + 64},${point.y + 13} ${point.x + 45},${point.y + 27} ${point.x - 45},${point.y + 27} ${point.x - 64},${point.y + 13}`,
+          fill: '#f4f8fb', stroke: PALETTE[index % PALETTE.length], 'stroke-width': 2
+        }, svg);
+      } else if (node.shape === 'delay') {
         svgElement(documentRef, 'path', {
           d: `M ${point.x - 64} ${point.y - 27} L ${point.x + 20} ${point.y - 27} A 27 27 0 0 1 ${point.x + 20} ${point.y + 27} L ${point.x - 64} ${point.y + 27} Z`,
           fill: '#f4f8fb', stroke: PALETTE[index % PALETTE.length], 'stroke-width': 2
@@ -757,7 +762,7 @@
           fill: '#f4f8fb', stroke: PALETTE[index % PALETTE.length], 'stroke-width': 2
         }, svg);
       }
-      const lines = wrapLabel(node.label, node.shape === 'decision' ? 12 : 17);
+      const lines = wrapLabel(node.label, node.shape === 'decision' || node.shape === 'preparation' ? 12 : 17);
       const text = svgElement(documentRef, 'text', {
         x: point.x, y: point.y - ((lines.length - 1) * 7), 'text-anchor': 'middle',
         fill: '#26364d', 'font-size': 12, 'font-family': 'system-ui, sans-serif'
@@ -768,7 +773,7 @@
         }, text, line);
       });
     });
-    const nodeSummary = model.nodes.map(node => `${node.id}${node.shape === 'decision' ? ' (decision diamond)' : node.shape === 'terminator' ? ' (start/end terminator)' : node.shape === 'io' ? ' (input/output parallelogram)' : node.shape === 'document' ? ' (document)' : node.shape === 'database' ? ' (database cylinder)' : node.shape === 'subroutine' ? ' (predefined process)' : node.shape === 'delay' ? ' (delay)' : ''}: ${node.label}`).join('; ');
+    const nodeSummary = model.nodes.map(node => `${node.id}${node.shape === 'preparation' ? ' (preparation hexagon)' : node.shape === 'decision' ? ' (decision diamond)' : node.shape === 'terminator' ? ' (start/end terminator)' : node.shape === 'io' ? ' (input/output parallelogram)' : node.shape === 'document' ? ' (document)' : node.shape === 'database' ? ' (database cylinder)' : node.shape === 'subroutine' ? ' (predefined process)' : node.shape === 'delay' ? ' (delay)' : ''}: ${node.label}`).join('; ');
     const edgeSummary = model.edges.map(edge => `${edge.from} to ${edge.to}${edge.label ? ': ' + edge.label : ''}`).join('; ');
     addSvgTitle(svg, 'Flowchart',
       `${horizontal ? 'Left to right' : 'Top to bottom'}; nodes: ${nodeSummary}; connections: ${edgeSummary}.`, documentRef);
