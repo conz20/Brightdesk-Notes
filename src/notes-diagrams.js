@@ -45,19 +45,19 @@
   }
 
   function parseNodeToken(token) {
-    const match = String(token || '').trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11})(?:\[\/([^\[\]\r\n]{1,80})\/\]|\[([^\[\]\r\n]{1,80})\]|\{([^{}\r\n]{1,80})\}|\(\(([^()\r\n]{1,80})\)\))?$/);
-    if (!match) throw new Error('Flowchart node syntax is invalid. Use ID, ID[Label], ID[/Input/output label/], ID{Decision label} or ID((Start/end label)).');
+    const match = String(token || '').trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11})(?:\[\[([^\[\]\r\n]{1,80})\]\]|\[\/([^\[\]\r\n]{1,80})\/\]|\[([^\[\]\r\n]{1,80})\]|\{([^{}\r\n]{1,80})\}|\(\(([^()\r\n]{1,80})\)\))?$/);
+    if (!match) throw new Error('Flowchart node syntax is invalid. Use ID, ID[Label], ID[/Input/output label/], ID[[Document label]], ID{Decision label} or ID((Start/end label)).');
     const id = match[1];
-    const explicitLabel = match[2] !== undefined || match[3] !== undefined || match[4] !== undefined || match[5] !== undefined;
+    const explicitLabel = match[2] !== undefined || match[3] !== undefined || match[4] !== undefined || match[5] !== undefined || match[6] !== undefined;
     const explicitShape = explicitLabel;
-    const label = (match[2] ?? match[3] ?? match[4] ?? match[5] ?? id).trim();
+    const label = (match[2] ?? match[3] ?? match[4] ?? match[5] ?? match[6] ?? id).trim();
     if (!label || label.length > 80) throw new Error('Flowchart node labels must contain 1 to 80 characters.');
     return {
       id,
       label,
       explicitLabel,
       explicitShape,
-      shape: match[2] !== undefined ? 'io' : match[4] !== undefined ? 'decision' : match[5] !== undefined ? 'terminator' : 'box'
+      shape: match[2] !== undefined ? 'document' : match[3] !== undefined ? 'io' : match[5] !== undefined ? 'decision' : match[6] !== undefined ? 'terminator' : 'box'
     };
   }
 
@@ -134,9 +134,9 @@
       if (arrows.length !== 2) throw new Error('Each flowchart line must contain one simple --> connection.');
 
       const from = registerNode(arrows[0]);
-      const target = arrows[1].trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11}(?:\[\/[^\[\]\r\n]{1,80}\/\]|\[[^\[\]\r\n]{1,80}\]|\{[^{}\r\n]{1,80}\}|\(\([^()\r\n]{1,80}\)\))?)(?:\s+:\s+(.+))?$/);
+      const target = arrows[1].trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11}(?:\[\[[^\[\]\r\n]{1,80}\]\]|\[\/[^\[\]\r\n]{1,80}\/\]|\[[^\[\]\r\n]{1,80}\]|\{[^{}\r\n]{1,80}\}|\(\([^()\r\n]{1,80}\)\))?)(?:\s+:\s+(.+))?$/);
       if (!target) {
-        throw new Error('Invalid flowchart connection. Use a valid node ID, ID[Label], ID[/Input/output/], ID{Decision} or ID((Start/end)), optionally followed by : connection label.');
+        throw new Error('Invalid flowchart connection. Use a valid node ID, ID[Label], ID[/Input/output/], ID[[Document]], ID{Decision} or ID((Start/end)), optionally followed by : connection label.');
       }
       const to = registerNode(target[1]);
       const edgeLabel = target[2] === undefined ? '' : target[2].trim();
@@ -705,7 +705,12 @@
 
     model.nodes.forEach((node, index) => {
       const point = positions.get(node.id);
-      if (node.shape === 'decision') {
+      if (node.shape === 'document') {
+        svgElement(documentRef, 'path', {
+          d: `M ${point.x - 64} ${point.y - 27} L ${point.x + 64} ${point.y - 27} L ${point.x + 64} ${point.y + 14} Q ${point.x + 48} ${point.y + 29} ${point.x + 32} ${point.y + 17} Q ${point.x + 16} ${point.y + 5} ${point.x} ${point.y + 17} Q ${point.x - 16} ${point.y + 29} ${point.x - 32} ${point.y + 17} Q ${point.x - 48} ${point.y + 5} ${point.x - 64} ${point.y + 17} Z`,
+          fill: '#f4f8fb', stroke: PALETTE[index % PALETTE.length], 'stroke-width': 2
+        }, svg);
+      } else if (node.shape === 'decision') {
         svgElement(documentRef, 'polygon', {
           points: `${point.x},${point.y - 35} ${point.x + 78},${point.y} ${point.x},${point.y + 35} ${point.x - 78},${point.y}`,
           fill: '#f4f8fb', stroke: PALETTE[index % PALETTE.length], 'stroke-width': 2
@@ -737,7 +742,7 @@
         }, text, line);
       });
     });
-    const nodeSummary = model.nodes.map(node => `${node.id}${node.shape === 'decision' ? ' (decision diamond)' : node.shape === 'terminator' ? ' (start/end terminator)' : node.shape === 'io' ? ' (input/output parallelogram)' : ''}: ${node.label}`).join('; ');
+    const nodeSummary = model.nodes.map(node => `${node.id}${node.shape === 'decision' ? ' (decision diamond)' : node.shape === 'terminator' ? ' (start/end terminator)' : node.shape === 'io' ? ' (input/output parallelogram)' : node.shape === 'document' ? ' (document)' : ''}: ${node.label}`).join('; ');
     const edgeSummary = model.edges.map(edge => `${edge.from} to ${edge.to}${edge.label ? ': ' + edge.label : ''}`).join('; ');
     addSvgTitle(svg, 'Flowchart',
       `${horizontal ? 'Left to right' : 'Top to bottom'}; nodes: ${nodeSummary}; connections: ${edgeSummary}.`, documentRef);
