@@ -343,6 +343,12 @@
     "notes.recoveryWorkspaceSaveFailed": "Notes n’a pas pu enregistrer cette modification. Votre contenu d’origine a été restauré.",
     "notes.checklist": "Liste de tâches",
     "notes.checklistMarkComplete": "Marquer la tâche comme terminée",
-    "notes.checklistMarkIncomplete": "Marquer la tâche comme non terminée"
+    "notes.checklistMarkIncomplete": "Marquer la tâche comme non terminée",
+    "notes.pinPage": "Épingler la page",
+    "notes.unpinPage": "Désépingler la page",
+    "notes.pinnedPages": "Pages épinglées",
+    "notes.pagePinned": "Page épinglée pour un accès rapide.",
+    "notes.pageUnpinned": "Page retirée des pages épinglées.",
+    "notes.pinnedPageLocation": "{title} — {notebook} · {section}"
   }
 }
