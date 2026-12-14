@@ -316,6 +316,7 @@ test('Recently deleted stages attachment cleanup and persists the recovery-bin c
   const app = read('src/app.js');
   const main = read('src/main.js');
   const preload = read('src/preload.js');
+  const attachmentStore = read('src/notes-attachment-store.js');
   const start = app.indexOf('async function deleteNotesPage()');
   const end = app.indexOf('function restoreNotesRecoveryItem(itemId)', start);
   const deletion = app.slice(start, end);
@@ -338,6 +339,11 @@ test('Recently deleted stages attachment cleanup and persists the recovery-bin c
   assert.match(preload, /stageNotesAttachmentRemoval/);
   assert.match(preload, /restoreStagedNotesAttachmentRemoval/);
   assert.match(preload, /commitStagedNotesAttachmentRemoval/);
+  assert.match(attachmentStore, /function recoverPendingRemovals\(/);
+  assert.match(attachmentStore, /function stageRemoveFiles\(/);
+  assert.match(attachmentStore, /function restoreStagedFiles\(/);
+  assert.match(attachmentStore, /function commitStagedRemoval\(/);
+  assert.match(attachmentStore, /COMMITTED/);
 });
 
 test('Brightdesk project backups include live and Recently deleted attachment files', () => {
