@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "description": "Curated, user-initiated official publisher pages for fonts Brightdesk cannot redistribute. Products resolve source IDs in their trusted host layer; this registry is never a font-file download manifest.",
+  "sources": [
+    {
+      "id": "microsoft-aptos",
+      "publisherName": "Microsoft",
+      "fontFamilies": [
+        "Aptos",
+        "Aptos Display",
+        "Aptos Mono",
+        "Aptos Narrow",
+        "Aptos Serif"
+      ],
+      "pageUrl": "https://www.microsoft.com/en-us/download/details.aspx?id=106087",
+      "referenceUrl": "https://learn.microsoft.com/en-us/typography/font-list/aptos",
+      "sourceKind": "official-publisher-download-page",
+      "sourceReviewedOn": "2026-12-14",
+      "redistributionAllowed": false,
+      "brightdeskFetchAllowed": false,
+      "brightdeskCacheAllowed": false,
+      "brightdeskPackageAllowed": false,
+      "automaticDownloadAllowed": false,
+      "userInitiatedExternalOpenOnly": true,
+      "installationOwner": "user-outside-brightdesk",
+      "notes": "The user follows Microsoft's own download and installation instructions. Brightdesk does not fetch, proxy, cache, repackage, install or redistribute Aptos files."
+    }
+  ]
+}
