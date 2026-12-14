@@ -309,6 +309,10 @@
     "notes.oneNoteReportAdditionalDescription": "{count} weitere Warnung(en) wurden hier nicht angezeigt. Die Gesamtzahl finden Sie in der Importzusammenfassung.",
     "notes.oneNoteReportPageLabel": "Seite",
     "notes.oneNoteReportSourcePageIdLabel": "Quellseiten-ID",
-    "notes.oneNoteReportCodeLabel": "Code"
+    "notes.oneNoteReportCodeLabel": "Code",
+    "notes.moveNotebookUp": "Notizbuch nach oben verschieben",
+    "notes.moveNotebookDown": "Notizbuch nach unten verschieben",
+    "notes.moveSectionUp": "Abschnitt nach oben verschieben",
+    "notes.moveSectionDown": "Abschnitt nach unten verschieben"
   }
 }
