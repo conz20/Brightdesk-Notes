@@ -1051,7 +1051,7 @@ test('preserves delay shape and rejects conflicting explicit flowchart shapes', 
   assert.throws(() => parseDiagramSource([
     'flowchart LR',
     'A{Delay: Wait} --> B',
-    'A{Decision} --> C'
+    'A{Wait} --> C'
   ].join('\n')), /conflicting.*shape/i);
 });
 
