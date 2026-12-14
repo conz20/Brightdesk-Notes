@@ -11,24 +11,28 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('notebook service and Notes renderer are valid JavaScript', () => {
   assert.doesNotThrow(() => new vm.Script(read('src/notes-service.js'), { filename: 'notes-service.js' }));
+  assert.doesNotThrow(() => new vm.Script(read('src/notes-recovery.js'), { filename: 'notes-recovery.js' }));
   assert.doesNotThrow(() => new vm.Script(read('src/app.js'), { filename: 'app.js' }));
 });
 
 test('notebook service loads in both the browser renderer and Node tests', () => {
   const html = read('src/index.html');
   const serviceIndex = html.indexOf('<script src="notes-service.js"></script>');
+  const recoveryIndex = html.indexOf('<script src="notes-recovery.js"></script>');
   const rendererIndex = html.indexOf('<script src="app.js"></script>');
   assert.ok(serviceIndex >= 0, 'the local notebook service script must be included');
-  assert.ok(rendererIndex > serviceIndex, 'the service must load before the renderer');
+  assert.ok(recoveryIndex > serviceIndex, 'the recovery service must load after the notebook service');
+  assert.ok(rendererIndex > recoveryIndex, 'both services must load before the renderer');
   const source = read('src/notes-service.js');
   assert.match(source, /typeof module !== 'undefined' && module\.exports/);
   assert.match(source, /typeof window !== 'undefined'\) window\.BrightdeskNotesService/);
+  assert.match(read('src/notes-recovery.js'), /window\.BrightdeskNotesRecovery/);
 });
 
 test('Notes workspace exposes notebook, section, page and access controls', () => {
   const html = read('src/index.html');
   for (const id of [
-    'notes-add-notebook', 'notes-add-section', 'notes-add-page', 'notes-add-subpage',
+    'notes-add-notebook', 'notes-add-section', 'notes-add-page', 'notes-add-subpage', 'notes-toggle-recovery', 'notes-recovery-list',
     'notes-notebook-list', 'notes-section-list', 'notes-page-list', 'notes-page-title',
     'notes-manage-access', 'notes-permission-form', 'notes-permission-list'
   ]) {
@@ -76,9 +80,39 @@ test('Notes exposes section rename and safe page deletion controls', () => {
   assert.match(app, /function renameNotesSection\(/);
   assert.match(app, /BrightdeskNotesService\.renameSection/);
   assert.match(app, /function deleteNotesPage\(/);
-  assert.match(app, /BrightdeskNotesService\.removePage/);
+  assert.match(app, /BrightdeskNotesRecovery\.trashPage/);
+  assert.doesNotMatch(app, /removeNoteAttachment\(attachment\)[\s\S]{0,200}function deleteNotesPage/);
 });
 
+
+
+test('Notes recovery bin restores deleted notebook content and only deletes attachment files on permanent deletion', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const recovery = read('src/notes-recovery.js');
+  assert.match(html, /id="notes-toggle-recovery"/);
+  assert.match(html, /id="notes-recovery-list"/);
+  assert.match(app, /function renderNotesRecoveryBin\(/);
+  assert.match(app, /function restoreNotesRecoveryItem\(/);
+  assert.match(app, /function permanentlyDeleteNotesRecoveryItem\(/);
+  assert.match(app, /BrightdeskNotesRecovery\.restore/);
+  assert.match(app, /BrightdeskNotesRecovery\.permanentlyDelete/);
+  assert.match(recovery, /function trashPage\(/);
+  assert.match(recovery, /function trashSection\(/);
+  assert.match(recovery, /function trashNotebook\(/);
+  assert.match(recovery, /function restorePage\(/);
+  assert.match(recovery, /function restoreSection\(/);
+  assert.match(recovery, /function restoreNotebook\(/);
+  assert.match(recovery, /function getAttachments\(/);
+});
+
+test('Notes notebook and section navigation offer recoverable delete actions', () => {
+  const app = read('src/app.js');
+  assert.match(app, /function trashNotesNotebook\(/);
+  assert.match(app, /function trashNotesSection\(/);
+  assert.match(app, /BrightdeskNotesRecovery\.trashNotebook/);
+  assert.match(app, /BrightdeskNotesRecovery\.trashSection/);
+});
 
 test('Notes can move a page with its nested subpages between sections', () => {
   const html = read('src/index.html');
