@@ -152,3 +152,7 @@ ExcelJS's nested `unzipper` dependency is pinned to the patched `0.12.5` release
 The Microsoft Fluent UI Web Components source snapshot is committed on this repository's `main` branch under `src/vendor/microsoft/fluentui-web-components/` for engineering review. It is not yet loaded by the Brightdesk Notes runtime. Before use, the complete FAST dependency set must be bundled locally, Brightdesk styling and accessibility reviewed, and product tests passed. See [the Microsoft source import map](docs/MICROSOFT_SOURCE_IMPORT_MAP.md).
 
 Brightdesk is an independent product; these source imports do not imply Microsoft affiliation.
+
+## Brightdesk Suite launch registration
+
+The standalone installer uses the native identifiers expected by Brightdesk Suite: macOS bundle ID: `org.brightdesk.notes`, Windows Start Menu shortcut `Programs/Brightdesk/Brightdesk Notes.lnk`, and Linux desktop entry `org.brightdesk.notes.desktop`. Native installation and open/close verification is still required on each operating system; configuration alone does not prove an installed application is registered correctly.
