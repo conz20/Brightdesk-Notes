@@ -1,0 +1,75 @@
+name: Brightdesk Notes native system-font discovery
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/native-system-font-discovery.yml"
+      - "vendor/brightdesk-type-preview/native/**"
+      - "vendor/brightdesk-type-preview/src/**"
+      - "scripts/build-system-font-discovery.js"
+      - "src/system-font-discovery.js"
+      - "tests/system-font-discovery-*.test.js"
+      - "tests/system-font-discovery-vendor.test.js"
+      - "package.json"
+      - "electron-builder.app.config.js"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brightdesk-notes-native-font-discovery-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native-collectors:
+    name: Build and test ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: linux
+            label: Linux Fontconfig
+          - os: macos-latest
+            platform: macos
+            label: macOS Core Text
+          - os: windows-latest
+            platform: windows
+            label: Windows DirectWrite
+    steps:
+      - name: Check out Brightdesk Notes
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js 26.14.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26.14.0"
+          package-manager-cache: false
+      - name: Verify exact Node.js runtime
+        shell: bash
+        run: test "$(node --version)" = "v26.14.0"
+      - name: Install Linux Fontconfig runtime
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends fontconfig libfontconfig1
+      - name: Build and stage the platform system-font helper
+        run: node scripts/build-system-font-discovery.js
+      - name: Exercise the staged helper through the trusted Notes host adapter
+        env:
+          BRIGHTDESK_REQUIRE_SYSTEM_FONT_HELPER: "1"
+        run: node --test tests/system-font-discovery-live.test.js
+      - name: Run Linux Fontconfig acceptance tests
+        if: matrix.platform == 'linux'
+        run: node --test vendor/brightdesk-type-preview/native/linux-font-discovery/test/collector.test.mjs
+      - name: Run macOS Core Text acceptance tests
+        if: matrix.platform == 'macos'
+        run: node --test vendor/brightdesk-type-preview/native/macos-font-discovery/test/collector.test.mjs
+      - name: Run Windows DirectWrite acceptance tests
+        if: matrix.platform == 'windows'
+        run: node --test vendor/brightdesk-type-preview/native/windows-font-discovery/test/collector.test.mjs
