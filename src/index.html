@@ -48,6 +48,10 @@
         <aside class="notes-sidebar" aria-label="Notebook navigation">
           <div class="notes-group-heading"><span>NOTEBOOKS</span><button id="notes-add-notebook" type="button" aria-label="Create notebook">＋</button></div>
           <div id="notes-notebook-list" class="notes-navigation-list"></div>
+          <div class="notes-group-actions notes-order-actions">
+            <button id="notes-move-notebook-up" class="secondary" type="button" data-i18n="notes.moveNotebookUp" disabled>Move notebook up</button>
+            <button id="notes-move-notebook-down" class="secondary" type="button" data-i18n="notes.moveNotebookDown" disabled>Move notebook down</button>
+          </div>
           <button id="notes-import-joplin" class="secondary notes-import-joplin" type="button">Import Joplin notebook</button>
           <button id="notes-import-onenote" class="secondary notes-import-joplin" type="button" data-i18n="notes.importOneNote">Import OneNote notebook</button>
           <button id="notes-cancel-onenote" class="secondary notes-import-joplin" type="button" data-i18n="notes.cancelOneNoteImport" data-i18n-aria-label="notes.cancelOneNoteImport" hidden disabled>Cancel OneNote import</button>
@@ -61,6 +65,10 @@
           <div class="notes-group-actions"><button id="notes-rename-section-group" class="secondary" type="button" disabled>Rename group</button><button id="notes-delete-section-group" class="secondary" type="button" disabled>Remove group</button></div>
           <div class="notes-group-heading"><span>SECTIONS</span><button id="notes-add-section" type="button" aria-label="Create section">＋</button></div>
           <div id="notes-section-list" class="notes-navigation-list"></div>
+          <div class="notes-group-actions notes-order-actions">
+            <button id="notes-move-section-up" class="secondary" type="button" data-i18n="notes.moveSectionUp" disabled>Move section up</button>
+            <button id="notes-move-section-down" class="secondary" type="button" data-i18n="notes.moveSectionDown" disabled>Move section down</button>
+          </div>
           <div class="notes-sidebar-divider"></div>
           <div class="notes-group-heading"><span>PAGES</span><button id="notes-add-page" type="button" aria-label="Create page">＋</button></div>
           <label class="notes-template-label" for="notes-page-template" data-i18n="notes.pageTemplate">New page template</label>
