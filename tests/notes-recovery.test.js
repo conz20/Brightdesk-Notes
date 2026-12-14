@@ -43,6 +43,8 @@ test('trashes a complete nested page tree without losing its content or attachme
   assert.equal(item.data.pages[1].parentPageId, root.id);
   assert.equal(item.data.pages[2].parentPageId, child.id);
   assert.equal(Recovery.getAttachments(item)[0].id, 'file-root');
+  assert.deepEqual(item.data.pages[1].versions, [{ id: 'version-child', content: '<p>Earlier</p>' }]);
+  assert.deepEqual(item.data.pages[2].inkStrokes, [{ id: 'stroke-1', points: [[0.1, 0.2]], colour: '#123456', width: 2 }]);
   assert.equal(document.recoveryBin.length, 1);
 });
 
@@ -75,6 +77,8 @@ test('restores a deleted page tree to its original position and preserves its pa
 
   assert.deepEqual(section.pages.map(page => page.id), originalOrder);
   assert.equal(section.pages.find(page => page.id === child.id).parentPageId, root.id);
+  assert.deepEqual(section.pages.find(page => page.id === child.id).versions, [{ id: 'version-child', content: '<p>Earlier</p>' }]);
+  assert.deepEqual(section.pages.find(page => page.id === root.id).attachments, undefined);
   assert.equal(section.pages.find(page => page.id === before.id).id, before.id);
   assert.equal(section.pages.find(page => page.id === after.id).id, after.id);
   assert.equal(document.activePageId, root.id);
