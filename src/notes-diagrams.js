@@ -48,22 +48,23 @@
     const rawToken = String(token || '').trim();
     const manualMatch = rawToken.match(/^([A-Za-z][A-Za-z0-9_]{0,11})\[\/([^\[\]\r\n]{1,80})\\\]$/);
     const match = rawToken.match(/^([A-Za-z][A-Za-z0-9_]{0,11})(?:\[\|([^|\[\]\r\n]{1,80})\|\]|\[\(([^()\r\n]{1,80})\)\]|\[\[([^\[\]\r\n]{1,80})\]\]|\[\/([^\[\]\r\n]{1,80})\/\]|\[([^\[\]\r\n]{1,80})\]|\{([^{}\r\n]{1,80})\}|\(\(([^()\r\n]{1,80})\)\))?$/);
-    const match = rawToken.match(/^([A-Za-z][A-Za-z0-9_]{0,11})(?:\[\|([^|\[\]\r\n]{1,80})\|\]|\[\(([^()\r\n]{1,80})\)\]|\[\[([^\[\]\r\n]{1,80})\]\]|\[\/([^\[\]\r\n]{1,80})\/\]|\[([^\[\]\r\n]{1,80})\]|\{([^{}\r\n]{1,80})\}|\(\(([^()\r\n]{1,80})\)\))?$/);
+    if (!match && !manualMatch) throw new Error('Flowchart node syntax is invalid.');
     const id = manualMatch ? manualMatch[1] : match[1];
-    const explicitLabel = Boolean(manualMatch) || match[2] !== undefined || match[3] !== undefined || match[4] !== undefined || match[5] !== undefined || match[6] !== undefined || match[7] !== undefined || match[8] !== undefined || match[9] !== undefined;
-    const explicitLabel = Boolean(manualMatch) || match?.[2] !== undefined || match?.[3] !== undefined || match?.[4] !== undefined || match?.[5] !== undefined || match?.[6] !== undefined || match?.[7] !== undefined || match?.[8] !== undefined;
-    const isDelay = match[7] !== undefined && /^Delay\s*:/i.test(match[7]);
     const isDelay = match?.[7] !== undefined && /^Delay\s*:/i.test(match[7]);
-    const label = (manualMatch ? manualMatch[2] : isDelay ? match[7].replace(/^Delay\s*:\s*/i, '') : (match?.[2] ?? match?.[3] ?? match?.[4] ?? match?.[5] ?? match?.[6] ?? match?.[7] ?? match?.[8] ?? id)).trim();
-      : (match[2] ?? match[3] ?? match[4] ?? match[5] ?? match[6] ?? match[7] ?? match[8] ?? match[9] ?? id)).trim();
+    const label = (manualMatch
+      ? manualMatch[2]
+      : isDelay
+        ? match[7].replace(/^Delay\s*:\s*/i, '')
+        : (match?.[2] ?? match?.[3] ?? match?.[4] ?? match?.[5] ?? match?.[6] ?? match?.[7] ?? match?.[8] ?? id)).trim();
     if (!label || label.length > 80) throw new Error('Flowchart node labels must contain 1 to 80 characters.');
+    const explicitLabel = Boolean(manualMatch) || Boolean(match && [2, 3, 4, 5, 6, 7, 8].some(index => match[index] !== undefined));
     return {
       id,
       label,
       explicitLabel,
-      explicitShape,
-      shape: match[2] !== undefined ? 'subroutine' : match[3] !== undefined ? 'database' : match[4] !== undefined ? 'document' : match[5] !== undefined ? 'io' : match[7] !== undefined ? (isDelay ? 'delay' : 'decision') : match[8] !== undefined ? 'terminator' : match[9] !== undefined ? 'manual' : 'box'
+      explicitShape: explicitLabel,
       shape: manualMatch ? 'manual' : match[2] !== undefined ? 'subroutine' : match[3] !== undefined ? 'database' : match[4] !== undefined ? 'document' : match[5] !== undefined ? 'io' : match[7] !== undefined ? (isDelay ? 'delay' : 'decision') : match[8] !== undefined ? 'terminator' : 'box'
+    };
   }
 
   function assertAcyclic(nodes, edges) {
