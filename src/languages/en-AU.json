@@ -346,6 +346,9 @@
     "notes.recoveryReturned": "The item was returned to Recently deleted.",
     "notes.recoveryReturnedSessionOnly": "The item is restored in this session, but local storage could not confirm the rollback.",
     "notes.recoveryActionFailed": "The Recently deleted action could not be completed. {error}",
-    "notes.recoveryWorkspaceSaveFailed": "Notes couldn't save this change. Your original content has been restored."
+    "notes.recoveryWorkspaceSaveFailed": "Notes couldn't save this change. Your original content has been restored.",
+    "notes.checklist": "Checklist",
+    "notes.checklistMarkComplete": "Mark task complete",
+    "notes.checklistMarkIncomplete": "Mark task incomplete"
   }
 }
