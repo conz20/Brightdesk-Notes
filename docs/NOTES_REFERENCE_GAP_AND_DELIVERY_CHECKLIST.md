@@ -695,4 +695,4 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Run the diagram test file and full `npm test` suite with pinned Node.js 24.22.2 on the exact PR head.
 - [ ] Verify node geometry, connector placement, zoom, printing, keyboard/screen-reader output and save/reopen in native Windows, macOS and Linux builds.
 
-**Verification boundary:** three regression tests were added first and reproduced failures against the previous parser/renderer. Focused post-implementation test execution is pending. Formal Node.js test execution, the full repository suite and native desktop acceptance are not claimed.
+**Verification boundary:** all 48 test bodies in the current diagram test file passed in an isolated JavaScript harness that executes the fetched source and test bodies with minimal Node test/assertion shims. This is not the repository's pinned Node.js 24.22.2 `node --test`/full `npm test` run. Native Windows, macOS and Linux acceptance remains outstanding.
