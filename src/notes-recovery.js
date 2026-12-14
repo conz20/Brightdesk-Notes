@@ -337,6 +337,7 @@
     if (notebook.sections.some(section => section.id === item.data.section.id)) {
       throw new Error('A section with this ID already exists. Resolve the duplicate before restoring.');
     }
+    assertMayEdit(notebook, item.deletedBy, 'notebook', notebook.id);
     const groupId = item.data.section.groupId || null;
     if (groupId && !(notebook.sectionGroups || []).some(group => group.id === groupId)) {
       const savedGroup = item.origin.sectionGroup;
@@ -351,7 +352,6 @@
       notebook.sectionGroups.splice(groupIndex, 0, savedGroup);
       resequence(notebook.sectionGroups);
     }
-    assertMayEdit(notebook, item.deletedBy, 'notebook', notebook.id);
     const index = Math.max(0, Math.min(item.origin.sectionIndex, notebook.sections.length));
     notebook.sections.splice(index, 0, item.data.section);
     resequence(notebook.sections);
