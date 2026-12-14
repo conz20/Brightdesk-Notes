@@ -148,6 +148,22 @@ test('requires the notebook owner to trash a section that contains restricted pa
   assert.equal(notebook.sections.length, 1);
 });
 
+test('does not recreate a section group when the restore permission check fails', () => {
+  const document = workspace();
+  const notebook = document.notebooks[0];
+  Notes.setPermission(notebook, { principalId: 'editor-2', role: 'editor' }, 'owner-1');
+  const group = Notes.createSectionGroup(notebook, { title: 'Research group' }, { now: fixedNow, createId: ids() });
+  const section = Notes.createSection(notebook, { title: 'Archived sources', groupId: group.id }, { now: fixedNow, createId: ids() });
+  Notes.createPage(notebook, section.id, { title: 'Source' }, { now: fixedNow, createId: ids() });
+  const item = Recovery.trashSection(document, notebook.id, section.id, 'editor-2', { now: fixedNow, createId: ids() });
+  Notes.removeSectionGroup(notebook, group.id, 'owner-1');
+  Notes.setPermission(notebook, { principalId: 'editor-2', role: 'viewer' }, 'owner-1');
+
+  assert.throws(() => Recovery.restore(document, item.id, 'editor-2', { now: fixedNow }), /permission/i);
+  assert.equal(notebook.sectionGroups.some(value => value.id === group.id), false);
+  assert.equal(document.recoveryBin.some(value => value.id === item.id), true);
+});
+
 test('trashes and restores a notebook without discarding its nested data', () => {
   const document = workspace();
   const notebook = document.notebooks[0];
