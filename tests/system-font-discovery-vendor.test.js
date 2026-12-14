@@ -37,6 +37,15 @@ test('the vendored Type Preview source has explicit upstream provenance and no b
   assert.equal(files.some(file => /\.(ttf|otf|ttc|woff2?|eot)$/i.test(file)), false);
 });
 
+test('root installer packages the JS contract and platform helper as an external resource', () => {
+  assert.ok(packageConfig.build.files.includes('vendor/brightdesk-type-preview/src/**/*'));
+  assert.ok(packageConfig.build.extraResources.some(item =>
+    item.from === 'native/system-font-discovery' &&
+    item.to === 'native/system-font-discovery'
+  ));
+  assert.deepEqual(packageConfig.build.linux.deb.depends, ['default', 'libfontconfig1']);
+});
+
 test('standalone installer packages the JS contract and platform helper as an external resource', () => {
   assert.ok(builder.files.includes('vendor/brightdesk-type-preview/src/**/*'));
   assert.ok(builder.extraResources.some(item =>
