@@ -1426,3 +1426,34 @@ test('Notes exposes notebook and cross-notebook section ordering controls with c
   assert.match(app, /BrightdeskNotesService\.moveSectionToNotebook/);
   assert.match(app, /People who can access the destination notebook may also gain access/);
 });
+
+test('Notes imports Markdown, plain-text and sanitised HTML as separate new pages', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const languageService = require('../src/language-service');
+  const start = app.indexOf('async function importNotesMarkdownFile(event)');
+  const end = app.indexOf('async function exportNotesMarkdownFile()', start);
+  const importer = app.slice(start, end);
+
+  assert.match(html, /id="notes-import-markdown"[^>]*data-i18n="notes.importFile"/);
+  assert.match(html, /id="notes-markdown-file"[^>]*accept="[^"]*\.txt[^"]*\.html/);
+  assert.match(importer, /\['md', 'markdown', 'txt', 'html', 'htm'\]/);
+  assert.match(importer, /window\.BrightdeskNotesMarkdown\.markdownToHtml/);
+  assert.match(importer, /extension === 'txt'[\s\S]*importedFormat = 'text'/);
+  assert.match(importer, /extension === 'html' \|\| extension === 'htm'/);
+  assert.match(importer, /querySelectorAll\('script,style,iframe,object,embed,svg,math/);
+  assert.match(importer, /querySelectorAll\('img'\)/);
+  assert.match(importer, /importedContent = safeHtml\(parsed\.body\.innerHTML\)/);
+  assert.match(importer, /BrightdeskNotesService\.createPage\(notebook, section\.id/);
+  assert.match(importer, /format: importedFormat/);
+  assert.match(importer, /The import file exceeds the 10 MB limit/);
+  assert.match(importer, /This preview does not change your notebook/);
+
+  const keys = ['notes.importFile', 'notes.fileImportPrompt', 'notes.fileImported', 'notes.fileImportFailed'];
+  for (const key of keys) assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing file-import translation key: ' + key);
+  for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+    for (const key of keys) assert.equal(typeof pack.translations[key], 'string', locale + ' missing ' + key);
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack must remain valid');
+  }
+});
