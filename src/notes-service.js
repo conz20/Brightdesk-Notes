@@ -94,7 +94,8 @@ function createNotesWorkspace({ ownerId, notebookTitle = 'My notebook', sectionT
     activeNotebookId: notebookId,
     activeSectionId: sectionId,
     activePageId: page.id,
-    notebooks: [notebook]
+    notebooks: [notebook],
+    recoveryBin: []
   };
 }
 
