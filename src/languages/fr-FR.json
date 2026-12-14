@@ -300,6 +300,15 @@
     "notes.oneNoteImportCancelled": "Import OneNote annulé. Aucun bloc-notes n’a été ajouté.",
     "notes.oneNoteImportCancelling": "Annulation de l’importation OneNote. Les fichiers temporaires seront supprimés…",
     "notes.oneNoteCancelFailed": "Impossible de demander l’annulation de OneNote :",
-    "notes.oneNoteImportFailed": "Échec de l’importation OneNote :"
+    "notes.oneNoteImportFailed": "Échec de l’importation OneNote :",
+    "notes.oneNoteReportTitle": "Rapport d’importation OneNote",
+    "notes.oneNoteReportIntro": "Cette page répertorie les problèmes récupérables détectés pendant l’importation du contenu OneNote sélectionné. Vérifiez les pages concernées et comparez les mises en forme ou pièces jointes importantes avec la source d’origine.",
+    "notes.oneNoteReportTotalWarnings": "Total des avertissements",
+    "notes.oneNoteReportDetailsListed": "détail(s) d’avertissement sont répertoriés ci-dessous.",
+    "notes.oneNoteReportAdditionalTitle": "Autres avertissements omis",
+    "notes.oneNoteReportAdditionalDescription": "{count} avertissement(s) supplémentaire(s) n’ont pas été affichés ici. Consultez le résumé de l’importation pour connaître le nombre total.",
+    "notes.oneNoteReportPageLabel": "Page",
+    "notes.oneNoteReportSourcePageIdLabel": "ID de page source",
+    "notes.oneNoteReportCodeLabel": "Code"
   }
 }
