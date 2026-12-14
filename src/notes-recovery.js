@@ -282,10 +282,10 @@
   }
 
   function allPagesForItem(item) {
-    if (item.type === 'page') return item.data.pages || [];
-    if (item.type === 'section') return item.data.section.pages || [];
-    if (item.type === 'notebook') {
-      return (item.data.notebook.sections || []).flatMap(section => section.pages || []);
+    if (item?.type === 'page') return Array.isArray(item.data?.pages) ? item.data.pages : [];
+    if (item?.type === 'section') return Array.isArray(item.data?.section?.pages) ? item.data.section.pages : [];
+    if (item?.type === 'notebook') {
+      return (item.data?.notebook?.sections || []).flatMap(section => section.pages || []);
     }
     return [];
   }
@@ -331,6 +331,9 @@
   function restoreSection(workspace, item, options) {
     const notebook = findNotebook(workspace, item.origin.notebookId);
     if (!notebook) throw new Error('Restore the notebook first; the original notebook is not currently available.');
+    if (!item.data?.section || typeof item.data.section.id !== 'string' || !Array.isArray(item.data.section.pages)) {
+      throw new Error('The deleted section data is invalid.');
+    }
     if (notebook.sections.some(section => section.id === item.data.section.id)) {
       throw new Error('A section with this ID already exists. Resolve the duplicate before restoring.');
     }
