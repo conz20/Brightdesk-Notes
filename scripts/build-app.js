@@ -43,4 +43,19 @@ const result = spawnSync(npmExec, ['electron-builder', ...targets[platform], '--
 });
 
 if (result.error) throw result.error;
-process.exit(result.status ?? 1);
+if (result.status !== 0) process.exit(result.status ?? 1);
+
+const verifyPlatform = { win: 'win', mac: 'mac', linux: 'linux' }[platform];
+const verify = spawnSync(process.execPath, [
+  path.join(__dirname, 'verify-system-font-helper-packaging.js'),
+  verifyPlatform,
+  path.join(root, 'release', 'apps', appId),
+  '1'
+], {
+  cwd: root,
+  stdio: 'inherit',
+  shell: false,
+  env: process.env
+});
+if (verify.error) throw verify.error;
+process.exit(verify.status ?? 1);
