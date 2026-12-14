@@ -1984,27 +1984,50 @@ function trashNotesNotebook(notebookId) {
   const notebook = workspace.notebooks.find(item => item.id === notebookId);
   if (!notebook) return;
   if (!confirm(tf('notes.moveNotebookConfirm', { title: notebook.title }))) return;
+  const previousWorkspace = clone(workspace);
   try {
     window.BrightdeskNotesRecovery.trashNotebook(workspace, notebook.id, 'local-owner');
     state.notesSectionGroupId = null;
     state.docs.notes.title = workspace.notebooks.find(item => item.id === workspace.activeNotebookId)?.title || 'Untitled note';
-    persist(); renderNotesWorkspace();
+    if (!persist()) {
+      state.docs.notes = previousWorkspace;
+      renderNotesWorkspace();
+      alert(t('notes.recoveryWorkspaceSaveFailed'));
+      return;
+    }
+    renderNotesWorkspace();
     syncNotesReminders();
-  } catch (error) { alert(tf('notes.recoveryActionFailed', { error: error.message })); }
+  } catch (error) {
+    state.docs.notes = previousWorkspace;
+    renderNotesWorkspace();
+    alert(tf('notes.recoveryActionFailed', { error: error.message }));
+  }
 }
 
 function trashNotesSection(sectionId) {
+  const workspace = getNotesWorkspace();
   const notebook = activeNotesNotebook();
   const section = notebook?.sections.find(item => item.id === sectionId);
   if (!notebook || !section) return;
   const pageCount = section.pages?.length || 0;
   if (!confirm(tf('notes.moveSectionConfirm', { title: section.title, count: pageCount }))) return;
+  const previousWorkspace = clone(workspace);
   try {
-    window.BrightdeskNotesRecovery.trashSection(getNotesWorkspace(), notebook.id, section.id, 'local-owner');
+    window.BrightdeskNotesRecovery.trashSection(workspace, notebook.id, section.id, 'local-owner');
     state.notesSectionGroupId = null;
-    persist(); renderNotesWorkspace();
+    if (!persist()) {
+      state.docs.notes = previousWorkspace;
+      renderNotesWorkspace();
+      alert(t('notes.recoveryWorkspaceSaveFailed'));
+      return;
+    }
+    renderNotesWorkspace();
     syncNotesReminders();
-  } catch (error) { alert(tf('notes.recoveryActionFailed', { error: error.message })); }
+  } catch (error) {
+    state.docs.notes = previousWorkspace;
+    renderNotesWorkspace();
+    alert(tf('notes.recoveryActionFailed', { error: error.message }));
+  }
 }
 
 async function deleteNotesPage() {
@@ -2020,21 +2043,44 @@ async function deleteNotesPage() {
   }).length;
   const confirmation = childCount ? tf('notes.movePageWithChildrenConfirm', { title: page.title, count: childCount }) : tf('notes.movePageConfirm', { title: page.title });
   if (!confirm(confirmation)) return;
+  const workspace = getNotesWorkspace();
+  const previousWorkspace = clone(workspace);
   try {
-    window.BrightdeskNotesRecovery.trashPage(getNotesWorkspace(), notebook.id, section.id, page.id, 'local-owner');
-    persist(); renderNotesWorkspace();
+    window.BrightdeskNotesRecovery.trashPage(workspace, notebook.id, section.id, page.id, 'local-owner');
+    if (!persist()) {
+      state.docs.notes = previousWorkspace;
+      renderNotesWorkspace();
+      alert(t('notes.recoveryWorkspaceSaveFailed'));
+      return;
+    }
+    renderNotesWorkspace();
     await syncNotesReminders();
-  } catch (error) { alert(tf('notes.recoveryActionFailed', { error: error.message })); }
+  } catch (error) {
+    state.docs.notes = previousWorkspace;
+    renderNotesWorkspace();
+    alert(tf('notes.recoveryActionFailed', { error: error.message }));
+  }
 }
 
 function restoreNotesRecoveryItem(itemId) {
+  const workspace = getNotesWorkspace();
+  const previousWorkspace = clone(workspace);
   try {
-    const workspace = getNotesWorkspace();
-    const restored = window.BrightdeskNotesRecovery.restore(workspace, itemId, 'local-owner');
+    window.BrightdeskNotesRecovery.restore(workspace, itemId, 'local-owner');
     state.docs.notes.title = workspace.notebooks.find(item => item.id === workspace.activeNotebookId)?.title || state.docs.notes.title || 'Untitled note';
-    persist(); renderNotesWorkspace();
+    if (!persist()) {
+      state.docs.notes = previousWorkspace;
+      renderNotesWorkspace();
+      alert(t('notes.recoveryWorkspaceSaveFailed'));
+      return;
+    }
+    renderNotesWorkspace();
     syncNotesReminders();
-  } catch (error) { alert(tf('notes.recoveryActionFailed', { error: error.message })); }
+  } catch (error) {
+    state.docs.notes = previousWorkspace;
+    renderNotesWorkspace();
+    alert(tf('notes.recoveryActionFailed', { error: error.message }));
+  }
 }
 
 async function permanentlyDeleteNotesRecoveryItem(itemId) {
