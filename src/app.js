@@ -1230,8 +1230,9 @@ function renderNotesWorkspace() {
   sectionList.replaceChildren();
   notebook.sections.filter(item => state.notesSectionGroupId === null || item.groupId === state.notesSectionGroupId).slice().sort((a,b) => a.order - b.order).forEach(item => {
     const button = document.createElement('button'); button.type = 'button';
-    button.className = `notes-nav-item${item.id === section.id ? ' active' : ''}`; button.textContent = item.title;
-    if (item.color) button.style.borderLeft = `3px solid ${item.color}`;
+    button.className = `notes-section-tab${item.id === section.id ? ' active' : ''}`; button.textContent = item.title;
+    if (item.id === section.id) button.setAttribute('aria-current', 'page');
+    if (item.color) button.style.setProperty('--notes-section-accent', item.color);
     button.addEventListener('click', () => {
       workspace.activeSectionId = item.id;
       workspace.activePageId = item.pages[0]?.id || null;
