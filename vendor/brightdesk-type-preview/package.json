@@ -1,0 +1,7 @@
+{
+  "name": "@brightdesk/type-preview-contract",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pinned offline copy of Brightdesk Type Preview's system-font discovery contract."
+}
