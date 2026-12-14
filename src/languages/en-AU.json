@@ -208,6 +208,8 @@
     "notes.reminderCleared": "Reminder cleared.",
     "notes.reminderUnavailable": "Desktop notifications are not supported on this device.",
     "notes.pageTemplate": "New page template",
+    "notes.filterByTag": "Filter this section by tag",
+    "notes.allPageTags": "All tags",
     "notes.templateBlank": "Blank",
     "notes.templateMeeting": "Meeting notes",
     "notes.templateProject": "Project plan",
