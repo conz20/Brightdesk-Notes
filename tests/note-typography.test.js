@@ -87,8 +87,8 @@ test('Notes loads the typography helper and applies the saved family to the note
   assert.ok(app.includes('noteTypography.setNoteFontFamily('));
   assert.ok(app.includes('noteTypography.fontFamilyStack('));
   assert.ok(app.includes("notesEditor.style.fontFamily"));
-  assert.match(read('src/styles.css'), /\\.note-font-setting/);
-  assert.match(read('src/styles.css'), /\\.note-font-family-select/);
+  assert.match(read('src/styles.css'), /\.note-font-setting/);
+  assert.match(read('src/styles.css'), /\.note-font-family-select/);
 });
 
 test('the Notes README describes font selection and plaintext export boundaries', () => {
