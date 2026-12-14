@@ -617,6 +617,8 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [x] Use native checkbox inputs so tasks work with mouse, touch and keyboard activation.
 - [x] Save each checkbox's checked state in the existing page HTML; restore it when the page is reopened.
 - [x] Restrict the HTML sanitizer so only checkbox inputs inside a marked Notes checklist are retained; other form controls remain removed.
+- [x] Import Markdown task-list markers as the same native interactive Notes checkboxes.
+- [x] Export the current checked state as Markdown [x] and unchecked state as [ ] task markers.
 - [x] Keep checklist labels and checkbox accessible names in the four bundled language packs.
 - [x] Keep checklist content in the local Notes page model; add no cloud service, account, network dependency or second storage schema.
 - [ ] Execute the new checklist UI regression tests and full repository test suite with the pinned Node.js 24.22.2 runtime.
