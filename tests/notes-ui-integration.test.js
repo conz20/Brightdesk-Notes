@@ -1570,3 +1570,98 @@ test('Notes checklist labels and accessible checkbox names are required in all b
     assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack must remain valid');
   }
 });
+
+
+test('Notes search inspects eligible text attachments even when their page also matches', () => {
+  const search = require('../src/notes-search');
+  const workspace = {
+    notebooks: [{
+      title: 'Work',
+      sections: [{
+        title: 'Planning',
+        pages: [{
+          id: 'page-1',
+          title: 'Quarterly plan',
+          tags: ['Roadmap'],
+          content: '<p>Quarterly planning details</p>',
+          attachments: [
+            { fileName: 'decisions.md', sizeBytes: 120, sha256: 'a'.repeat(64) },
+            { fileName: 'budget.csv', sizeBytes: 240, sha256: 'b'.repeat(64) },
+            { fileName: 'image.png', sizeBytes: 500, sha256: 'c'.repeat(64) }
+          ]
+        }]
+      }]
+    }]
+  };
+
+  const result = search.collectNotesSearchCandidates(workspace, 'quarterly');
+  assert.equal(result.pageMatches.length, 1);
+  assert.equal(result.pageMatches[0].page.id, 'page-1');
+  assert.equal(result.attachmentCandidates.length, 2);
+  assert.deepEqual(result.attachmentCandidates.map(item => item.attachment.fileName), ['decisions.md', 'budget.csv']);
+  assert.equal(result.notSearchedAttachments, 0);
+});
+
+test('Notes search scans attachments for pages that do not match their own metadata or text', () => {
+  const search = require('../src/notes-search');
+  const workspace = {
+    notebooks: [{
+      title: 'Personal',
+      sections: [{
+        title: 'Archive',
+        pages: [{
+          id: 'page-2',
+          title: 'Reference',
+          tags: [],
+          content: 'A short note',
+          attachments: [{ fileName: 'reference.json', sizeBytes: 64, sha256: 'd'.repeat(64) }]
+        }]
+      }]
+    }]
+  };
+
+  const result = search.collectNotesSearchCandidates(workspace, 'hidden-term');
+  assert.equal(result.pageMatches.length, 0);
+  assert.equal(result.attachmentCandidates.length, 1);
+  assert.equal(result.attachmentCandidates[0].page.id, 'page-2');
+});
+
+test('Notes search reports text attachments excluded by size or candidate limits', () => {
+  const search = require('../src/notes-search');
+  const workspace = {
+    notebooks: [{
+      title: 'Work',
+      sections: [{
+        title: 'Files',
+        pages: [{
+          id: 'page-3',
+          title: 'Attachments',
+          content: '',
+          tags: [],
+          attachments: [
+            { fileName: 'too-large.txt', sizeBytes: search.MAX_SEARCHABLE_ATTACHMENT_BYTES + 1 },
+            { fileName: 'accepted.txt', sizeBytes: 12 },
+            { fileName: 'over-limit.md', sizeBytes: 10 }
+          ]
+        }]
+      }]
+    }]
+  };
+
+  const result = search.collectNotesSearchCandidates(workspace, 'missing', { maxCandidates: 1 });
+  assert.equal(result.attachmentCandidates.length, 1);
+  assert.equal(result.attachmentCandidates[0].attachment.fileName, 'accepted.txt');
+  assert.equal(result.notSearchedAttachments, 2);
+});
+
+test('Notes loads the search helper before the renderer and passes page and attachment results through it', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const helperIndex = html.indexOf('<script src="notes-search.js"></script>');
+  const rendererIndex = html.indexOf('<script src="app.js"></script>');
+  assert.ok(helperIndex >= 0);
+  assert.ok(rendererIndex > helperIndex);
+  assert.match(app, /BrightdeskNotesSearch\.collectNotesSearchCandidates\(workspace,\s*needle/);
+  assert.match(app, /scan\.pageMatches/);
+  assert.match(app, /scan\.attachmentCandidates/);
+});
