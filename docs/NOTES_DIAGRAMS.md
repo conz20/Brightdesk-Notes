@@ -17,8 +17,7 @@ B --> C[Publish] : Yes
 B --> D[Revise] : No
 ```
 
-Node IDs must start with a letter and contain no more than 12 letters, digits or underscores. Node and connection labels are plain text, not HTML. Connection labels are limited to 60 characters. Colons inside a node's square-bracket label remain part of that node label. This remains a small acyclic flowchart grammar, not full Mermaid syntax: advanced shapes, Mermaid's `-->|Yes|` notation, subgraphs and layout instructions are not supported.
-
+Node IDs must start with a letter and contain no more than 12 letters, digits or underscores. Use `ID[Label]` for the ordinary rounded box shape and `ID{Decision label}` for a diamond decision shape. A node's shape is explicit when one of these labelled forms is used; referencing the same node later without a shape leaves its original shape unchanged, while conflicting explicit shapes are rejected. Node and connection labels are plain text, not HTML.
 ### Gantt timeline
 
 Use `gantt: Title`, optional `section Name` headings, and dated task rows. Each task uses an inclusive calendar range in ISO date format.

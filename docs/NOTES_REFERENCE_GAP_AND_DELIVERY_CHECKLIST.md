@@ -645,3 +645,20 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify labelled flowcharts at different zoom levels, keyboard/screen-reader access, printed pages and save/reopen on native Windows, macOS and Linux builds.
 
 **Verification boundary:** parser and renderer source changes plus regression cases are committed on a stacked review branch. A focused isolated JavaScript check is still required; the committed Node.js tests, full repository test suite and native desktop acceptance have not been run for this increment.
+
+
+## 55. Diamond decision nodes in offline flowcharts (14 December 2026)
+
+- [x] Add the `ID{Decision label}` syntax for a diamond-shaped decision node.
+- [x] Preserve existing `ID`, `ID[Label]` and labelled/unlabelled connection syntax.
+- [x] Keep ordinary box-node data unchanged; only decision nodes carry the additional `shape: decision` value.
+- [x] Preserve a node's explicit shape when it is referenced later without another shape declaration.
+- [x] Reject conflicting explicit box/diamond shape declarations for the same node.
+- [x] Render decision nodes as SVG polygons with text created through safe SVG text nodes.
+- [x] Adjust connector end points to meet the actual bounds of box and diamond nodes.
+- [x] Include decision-node semantics in the accessible SVG description.
+- [x] Document the new syntax and update the root README.
+- [ ] Run the diagram test file and full `npm test` suite with the pinned Node.js 24.22.2 runtime on the exact PR head.
+- [ ] Verify diamond labels, connector placement, zoom, printing, keyboard/screen-reader output and save/reopen in native Windows, macOS and Linux builds.
+
+**Verification boundary:** implementation and focused regression tests are committed on a stacked review branch. The 42 diagram test bodies have not yet been re-run after the implementation; the repository's actual test runner, full test suite and native desktop acceptance are still outstanding.

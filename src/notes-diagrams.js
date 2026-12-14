@@ -45,13 +45,20 @@
   }
 
   function parseNodeToken(token) {
-    const match = String(token || '').trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11})(?:\[([^\[\]\r\n]{1,80})\])?$/);
-    if (!match) throw new Error('Flowchart node syntax is invalid. Use ID or ID[Label].');
+    const match = String(token || '').trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11})(?:\[([^\[\]\r\n]{1,80})\]|\{([^{}\r\n]{1,80})\})?$/);
+    if (!match) throw new Error('Flowchart node syntax is invalid. Use ID, ID[Label] or ID{Decision label}.');
     const id = match[1];
-    const explicitLabel = match[2] !== undefined;
-    const label = explicitLabel ? match[2].trim() : id;
+    const explicitLabel = match[2] !== undefined || match[3] !== undefined;
+    const explicitShape = explicitLabel;
+    const label = (match[2] ?? match[3] ?? id).trim();
     if (!label || label.length > 80) throw new Error('Flowchart node labels must contain 1 to 80 characters.');
-    return { id, label, explicitLabel };
+    return {
+      id,
+      label,
+      explicitLabel,
+      explicitShape,
+      shape: match[3] !== undefined ? 'decision' : 'box'
+    };
   }
 
   function assertAcyclic(nodes, edges) {
@@ -76,6 +83,7 @@
     const direction = header[1].toUpperCase();
     const nodes = new Map();
     const explicitLabels = new Set();
+    const explicitShapes = new Map();
     const edges = [];
     const edgeByKey = new Map();
 
@@ -83,14 +91,28 @@
       const parsed = parseNodeToken(token);
       const existing = nodes.get(parsed.id);
       if (!existing) {
-        nodes.set(parsed.id, { id: parsed.id, label: parsed.label });
+        const node = { id: parsed.id, label: parsed.label };
+        if (parsed.shape === 'decision') node.shape = 'decision';
+        nodes.set(parsed.id, node);
         if (parsed.explicitLabel) explicitLabels.add(parsed.id);
-      } else if (parsed.explicitLabel) {
-        if (explicitLabels.has(parsed.id) && existing.label !== parsed.label) {
-          throw new Error(`Flowchart node "${parsed.id}" has a conflicting label.`);
+        if (parsed.explicitShape) explicitShapes.set(parsed.id, parsed.shape);
+      } else {
+        if (parsed.explicitLabel) {
+          if (explicitLabels.has(parsed.id) && existing.label !== parsed.label) {
+            throw new Error(`Flowchart node "${parsed.id}" has a conflicting label.`);
+          }
+          existing.label = parsed.label;
+          explicitLabels.add(parsed.id);
         }
-        existing.label = parsed.label;
-        explicitLabels.add(parsed.id);
+        if (parsed.explicitShape) {
+          const previousShape = explicitShapes.get(parsed.id);
+          if (previousShape && previousShape !== parsed.shape) {
+            throw new Error(`Flowchart node "${parsed.id}" has a conflicting shape.`);
+          }
+          if (parsed.shape === 'decision') existing.shape = 'decision';
+          else delete existing.shape;
+          explicitShapes.set(parsed.id, parsed.shape);
+        }
       }
       if (nodes.size > MAX_FLOWCHART_NODES) {
         throw new Error(`Flowcharts are limited to ${MAX_FLOWCHART_NODES} nodes.`);
@@ -645,12 +667,18 @@
 
     model.edges.forEach(edge => {
       const from = positions.get(edge.from), to = positions.get(edge.to);
+      const directionX = to.x >= from.x ? 1 : -1;
+      const directionY = to.y >= from.y ? 1 : -1;
+      const fromRadiusX = from.shape === 'decision' ? 78 : 64;
+      const toRadiusX = to.shape === 'decision' ? 78 : 64;
+      const fromRadiusY = from.shape === 'decision' ? 35 : 27;
+      const toRadiusY = to.shape === 'decision' ? 35 : 27;
       const start = horizontal
-        ? { x: from.x + (to.x >= from.x ? 64 : -64), y: from.y }
-        : { x: from.x, y: from.y + (to.y >= from.y ? 26 : -26) };
+        ? { x: from.x + directionX * fromRadiusX, y: from.y }
+        : { x: from.x, y: from.y + directionY * fromRadiusY };
       const end = horizontal
-        ? { x: to.x - (to.x >= from.x ? 64 : -64), y: to.y }
-        : { x: to.x, y: to.y - (to.y >= from.y ? 26 : -26) };
+        ? { x: to.x - directionX * toRadiusX, y: to.y }
+        : { x: to.x, y: to.y - directionY * toRadiusY };
       svgElement(documentRef, 'path', {
         d: `M ${start.x} ${start.y} L ${end.x} ${end.y}`,
         fill: 'none', stroke: '#667085', 'stroke-width': 2, 'marker-end': `url(#${markerId})`
@@ -677,11 +705,18 @@
 
     model.nodes.forEach((node, index) => {
       const point = positions.get(node.id);
-      svgElement(documentRef, 'rect', {
-        x: point.x - 64, y: point.y - 27, width: 128, height: 54, rx: 9,
-        fill: '#f4f8fb', stroke: PALETTE[index % PALETTE.length], 'stroke-width': 2
-      }, svg);
-      const lines = wrapLabel(node.label, 17);
+      if (node.shape === 'decision') {
+        svgElement(documentRef, 'polygon', {
+          points: `${point.x},${point.y - 35} ${point.x + 78},${point.y} ${point.x},${point.y + 35} ${point.x - 78},${point.y}`,
+          fill: '#f4f8fb', stroke: PALETTE[index % PALETTE.length], 'stroke-width': 2
+        }, svg);
+      } else {
+        svgElement(documentRef, 'rect', {
+          x: point.x - 64, y: point.y - 27, width: 128, height: 54, rx: 9,
+          fill: '#f4f8fb', stroke: PALETTE[index % PALETTE.length], 'stroke-width': 2
+        }, svg);
+      }
+      const lines = wrapLabel(node.label, node.shape === 'decision' ? 12 : 17);
       const text = svgElement(documentRef, 'text', {
         x: point.x, y: point.y - ((lines.length - 1) * 7), 'text-anchor': 'middle',
         fill: '#26364d', 'font-size': 12, 'font-family': 'system-ui, sans-serif'
@@ -692,7 +727,7 @@
         }, text, line);
       });
     });
-    const nodeSummary = model.nodes.map(node => `${node.id}: ${node.label}`).join('; ');
+    const nodeSummary = model.nodes.map(node => `${node.id}${node.shape === 'decision' ? ' (decision diamond)' : ''}: ${node.label}`).join('; ');
     const edgeSummary = model.edges.map(edge => `${edge.from} to ${edge.to}${edge.label ? ': ' + edge.label : ''}`).join('; ');
     addSvgTitle(svg, 'Flowchart',
       `${horizontal ? 'Left to right' : 'Top to bottom'}; nodes: ${nodeSummary}; connections: ${edgeSummary}.`, documentRef);
