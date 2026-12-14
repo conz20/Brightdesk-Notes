@@ -1985,12 +1985,14 @@ function trashNotesNotebook(notebookId) {
   if (!notebook) return;
   if (!confirm(tf('notes.moveNotebookConfirm', { title: notebook.title }))) return;
   const previousWorkspace = clone(workspace);
+  const previousSectionGroupId = state.notesSectionGroupId;
   try {
     window.BrightdeskNotesRecovery.trashNotebook(workspace, notebook.id, 'local-owner');
     state.notesSectionGroupId = null;
     state.docs.notes.title = workspace.notebooks.find(item => item.id === workspace.activeNotebookId)?.title || 'Untitled note';
     if (!persist()) {
       state.docs.notes = previousWorkspace;
+      state.notesSectionGroupId = previousSectionGroupId;
       renderNotesWorkspace();
       alert(t('notes.recoveryWorkspaceSaveFailed'));
       return;
@@ -1999,6 +2001,7 @@ function trashNotesNotebook(notebookId) {
     syncNotesReminders();
   } catch (error) {
     state.docs.notes = previousWorkspace;
+    state.notesSectionGroupId = previousSectionGroupId;
     renderNotesWorkspace();
     alert(tf('notes.recoveryActionFailed', { error: error.message }));
   }
@@ -2012,11 +2015,13 @@ function trashNotesSection(sectionId) {
   const pageCount = section.pages?.length || 0;
   if (!confirm(tf('notes.moveSectionConfirm', { title: section.title, count: pageCount }))) return;
   const previousWorkspace = clone(workspace);
+  const previousSectionGroupId = state.notesSectionGroupId;
   try {
     window.BrightdeskNotesRecovery.trashSection(workspace, notebook.id, section.id, 'local-owner');
     state.notesSectionGroupId = null;
     if (!persist()) {
       state.docs.notes = previousWorkspace;
+      state.notesSectionGroupId = previousSectionGroupId;
       renderNotesWorkspace();
       alert(t('notes.recoveryWorkspaceSaveFailed'));
       return;
@@ -2025,6 +2030,7 @@ function trashNotesSection(sectionId) {
     syncNotesReminders();
   } catch (error) {
     state.docs.notes = previousWorkspace;
+    state.notesSectionGroupId = previousSectionGroupId;
     renderNotesWorkspace();
     alert(tf('notes.recoveryActionFailed', { error: error.message }));
   }
