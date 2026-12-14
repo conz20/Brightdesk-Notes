@@ -48,7 +48,7 @@ test('trashes a complete nested page tree without losing its content or attachme
   assert.deepEqual(item.data.pages.map(page => page.id), [root.id, child.id, grandchild.id]);
   assert.equal(item.data.pages[1].parentPageId, root.id);
   assert.equal(item.data.pages[2].parentPageId, child.id);
-  assert.equal(Recovery.getAttachments(item)[0].id, 'file-root');
+  assert.equal(Recovery.getAttachments(item)[0].id, '00000000-0000-4000-8000-000000000001');
   assert.deepEqual(item.data.pages[1].versions, [version('00000000-0000-4000-8000-000000000002', 'Earlier', '<p>Earlier</p>')]);
   assert.deepEqual(item.data.pages[2].inkStrokes, [{ id: 'stroke-1', points: [[0.1, 0.2]], color: '#123456', width: 2 }]);
   assert.equal(document.recoveryBin.length, 1);
