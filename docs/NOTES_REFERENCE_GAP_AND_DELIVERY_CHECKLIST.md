@@ -729,3 +729,19 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify cylinder geometry, connector placement, zoom, printing, keyboard/screen-reader output and save/reopen in native Windows, macOS and Linux builds.
 
 **Verification boundary:** all 54 test bodies in the current diagram test file passed in an isolated JavaScript harness that executes the fetched source and test bodies with minimal Node test/assertion shims. This is not the repository's pinned Node.js 24.22.2 `node --test`/full `npm test` run. Native Windows, macOS and Linux acceptance remains outstanding.
+
+
+## 60. Predefined-process subroutine nodes in offline flowcharts (14 December 2026)
+
+- [x] Add `ID[|Subroutine label|]` syntax for a predefined-process node.
+- [x] Preserve implicit nodes, rounded boxes, input/output parallelograms, document nodes, database cylinders, decision diamonds, start/end ellipses and labelled connections.
+- [x] Preserve the explicit subroutine shape when the node is referenced later without a shape declaration.
+- [x] Reject conflicting explicit subroutine and existing node shapes.
+- [x] Support subroutine nodes as both connection sources and destinations.
+- [x] Render the node as a process box with double vertical bars.
+- [x] Keep subroutine labels in safe SVG text nodes and include predefined-process semantics in the accessible description.
+- [x] Update the root README and diagram syntax guide.
+- [ ] Run the diagram test file and full `npm test` suite with pinned Node.js 24.22.2 on the exact PR head.
+- [ ] Verify subroutine geometry, connectors, zoom, printing, keyboard/screen-reader output and save/reopen in native Windows, macOS and Linux builds.
+
+**Verification boundary:** all 57 test bodies in the current diagram test file passed in an isolated JavaScript harness that executes the fetched source and test bodies with minimal Node test/assertion shims. This is not the repository's pinned Node.js 24.22.2 `node --test`/full `npm test` run. Native Windows, macOS and Linux acceptance remains outstanding.
