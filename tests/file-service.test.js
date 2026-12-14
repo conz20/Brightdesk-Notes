@@ -165,3 +165,21 @@ test('CSV and TSV parsers reject malformed quotes and preserve empty quoted cell
     assert.deepEqual(parse('""'), [['']]);
   }
 });
+
+
+test('Brightdesk Notes project validation accepts bounded typography and rejects unsafe values', () => {
+  const valid = {
+    docs: { notes: {
+      title: 'Meeting',
+      text: 'Bring the agenda.',
+      typography: { fontFamily: 'IBM Plex Sans', fontSizePt: 16, fontWeight: 650, fontStyle: 'italic', fontAxes: { opsz: 16, wdth: 92 } }
+    } }
+  };
+  assert.equal(validateProject(valid), valid);
+  const invalid = typography => ({ docs: { notes: { title: 'Meeting', text: '', typography } } });
+  assert.throws(() => validateProject(invalid({ fontSizePt: 97 })), /invalid note typography/i);
+  assert.throws(() => validateProject(invalid({ fontWeight: 1001 })), /invalid note typography/i);
+  assert.throws(() => validateProject(invalid({ fontStyle: 'url(x)' })), /invalid note typography/i);
+  assert.throws(() => validateProject(invalid({ fontAxes: { wght: 400 } })), /invalid note typography/i);
+  assert.throws(() => validateProject(invalid({ fontAxes: { opsz: 1001 } })), /invalid note typography/i);
+});
