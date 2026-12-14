@@ -309,6 +309,10 @@
     "notes.oneNoteReportAdditionalDescription": "{count} weitere Warnung(en) wurden hier nicht angezeigt. Die Gesamtzahl finden Sie in der Importzusammenfassung.",
     "notes.oneNoteReportPageLabel": "Seite",
     "notes.oneNoteReportSourcePageIdLabel": "Quellseiten-ID",
-    "notes.oneNoteReportCodeLabel": "Code"
+    "notes.oneNoteReportCodeLabel": "Code",
+    "notes.importFile": "Datei importieren",
+    "notes.fileImportPrompt": "Diese Datei als neue Seite im aktiven Abschnitt importieren? Unten wird eine kurze Vorschau angezeigt.",
+    "notes.fileImported": "{name} wurde als neue Seite importiert. Vorhandene Seiten blieben erhalten.",
+    "notes.fileImportFailed": "Dateiimport fehlgeschlagen:"
   }
 }
