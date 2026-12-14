@@ -292,7 +292,7 @@ function parseHtmlFragment(html) {
       const tag = opening[1].toUpperCase();
       const attributes = {};
       const rest = token.slice(opening[0].length, token.lastIndexOf('>'));
-      const attributePattern = /([A-Za-z_:][A-Za-z0-9_.:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>\\x60]+))/g;
+      const attributePattern = /([A-Za-z_:][A-Za-z0-9_.:-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>\\x60]+)))?/g;
       let attribute;
       while ((attribute = attributePattern.exec(rest))) {
         attributes[attribute[1].toLowerCase()] = decodeHtml(attribute[2] ?? attribute[3] ?? attribute[4] ?? '');
