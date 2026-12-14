@@ -840,3 +840,55 @@
   .notes-equation-dialog-content { padding: 16px; }
   .notes-equation-actions { display: grid; grid-template-columns: 1fr 1fr; }
 }
+
+
+/* Brightdesk Notes — local GridCraft workbook connection */
+.notes-gridcraft-panel {
+  margin: 12px 0;
+  padding: 10px;
+  border: 1px solid var(--border, #d8dee8);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  color: var(--text, #202a38);
+}
+.notes-gridcraft-panel > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 2px 0;
+}
+.notes-gridcraft-description,
+.notes-gridcraft-status {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-muted, #596579);
+}
+.notes-gridcraft-panel > button,
+.notes-gridcraft-panel > select,
+.notes-gridcraft-panel > input,
+.notes-gridcraft-panel > textarea {
+  width: 100%;
+  margin: 4px 0;
+}
+.notes-gridcraft-cell-result {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 180px;
+  overflow: auto;
+  padding: 9px;
+  border-radius: 6px;
+  background: var(--surface-muted, #f3f5f8);
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.notes-gridcraft-text {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+}
+.notes-gridcraft-panel button:focus-visible,
+.notes-gridcraft-panel input:focus-visible,
+.notes-gridcraft-panel select:focus-visible,
+.notes-gridcraft-panel textarea:focus-visible,
+.notes-gridcraft-panel summary:focus-visible {
+  outline: 2px solid var(--focus, #276bd1);
+  outline-offset: 2px;
+}
