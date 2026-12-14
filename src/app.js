@@ -146,8 +146,8 @@ function renderRibbonTabs() {
   });
 }
 function noteFontDiscoveryMessage() {
-  if (state.systemFonts.status === 'checking') return 'Checking installed Aptos families…';
-  if (!state.systemFonts.available) return 'Aptos choices hidden because local font detection is unavailable.';
+  if (state.systemFonts.status === 'checking') return 'Checking locally installed system fonts…';
+  if (!state.systemFonts.available) return 'Installed system fonts could not be confirmed; Aptos remains a publisher-only entry in Browse fonts.';
   const detected = [...state.systemFonts.families];
   return detected.length
     ? 'Detected locally: ' + detected.join(', ')
@@ -323,6 +323,9 @@ async function refreshSystemFontAvailability() {
       result?.platform !== expectedPlatform ||
       !Array.isArray(result?.families)
     ) {
+      notesSystemFontCollection = null;
+      noteTypography.setInstalledSystemFontFamilies([]);
+      notesFontPicker.setSystemFonts(null);
       state.systemFonts = {
         status: result?.status || 'unavailable',
         available: false,
