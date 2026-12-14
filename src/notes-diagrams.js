@@ -46,15 +46,15 @@
 
   function parseNodeToken(token) {
     const rawToken = String(token || '').trim();
-    const manualMatch = rawToken.match(/^([A-Za-z][A-Za-z0-9_]{0,11})\\[\\/([^\\[\\]\\r\\n]{1,80})\\\\\\]$/);
+    const manualMatch = rawToken.match(/^([A-Za-z][A-Za-z0-9_]{0,11})\[\/([^\[\]\r\n]{1,80})\\\]$/);
     const match = rawToken.match(/^([A-Za-z][A-Za-z0-9_]{0,11})(?:\[\|([^|\[\]\r\n]{1,80})\|\]|\[\(([^()\r\n]{1,80})\)\]|\[\[([^\[\]\r\n]{1,80})\]\]|\[\/([^\[\]\r\n]{1,80})\/\]|\[([^\[\]\r\n]{1,80})\]|\{([^{}\r\n]{1,80})\}|\(\(([^()\r\n]{1,80})\)\))?$/);
-    if (!match && !manualMatch) throw new Error('Flowchart node syntax is invalid. Use ID, ID[Label], ID[|Subroutine label|], ID[/Input/output label/], ID[[Document label]], ID[(Database label)], ID{Decision label}, ID{Delay: description} or ID((Start/end label)) or ID[/Manual operation\\].');
+    const match = rawToken.match(/^([A-Za-z][A-Za-z0-9_]{0,11})(?:\[\|([^|\[\]\r\n]{1,80})\|\]|\[\(([^()\r\n]{1,80})\)\]|\[\[([^\[\]\r\n]{1,80})\]\]|\[\/([^\[\]\r\n]{1,80})\/\]|\[([^\[\]\r\n]{1,80})\]|\{([^{}\r\n]{1,80})\}|\(\(([^()\r\n]{1,80})\)\))?$/);
     const id = manualMatch ? manualMatch[1] : match[1];
     const explicitLabel = Boolean(manualMatch) || match[2] !== undefined || match[3] !== undefined || match[4] !== undefined || match[5] !== undefined || match[6] !== undefined || match[7] !== undefined || match[8] !== undefined || match[9] !== undefined;
-    const explicitShape = explicitLabel;
+    const explicitLabel = Boolean(manualMatch) || match?.[2] !== undefined || match?.[3] !== undefined || match?.[4] !== undefined || match?.[5] !== undefined || match?.[6] !== undefined || match?.[7] !== undefined || match?.[8] !== undefined;
     const isDelay = match[7] !== undefined && /^Delay\s*:/i.test(match[7]);
-    const label = (isDelay
-      ? match[7].replace(/^Delay\s*:\s*/i, '')
+    const isDelay = match?.[7] !== undefined && /^Delay\s*:/i.test(match[7]);
+    const label = (manualMatch ? manualMatch[2] : isDelay ? match[7].replace(/^Delay\s*:\s*/i, '') : (match?.[2] ?? match?.[3] ?? match?.[4] ?? match?.[5] ?? match?.[6] ?? match?.[7] ?? match?.[8] ?? id)).trim();
       : (match[2] ?? match[3] ?? match[4] ?? match[5] ?? match[6] ?? match[7] ?? match[8] ?? match[9] ?? id)).trim();
     if (!label || label.length > 80) throw new Error('Flowchart node labels must contain 1 to 80 characters.');
     return {
@@ -63,7 +63,7 @@
       explicitLabel,
       explicitShape,
       shape: match[2] !== undefined ? 'subroutine' : match[3] !== undefined ? 'database' : match[4] !== undefined ? 'document' : match[5] !== undefined ? 'io' : match[7] !== undefined ? (isDelay ? 'delay' : 'decision') : match[8] !== undefined ? 'terminator' : match[9] !== undefined ? 'manual' : 'box'
-    };
+      shape: manualMatch ? 'manual' : match[2] !== undefined ? 'subroutine' : match[3] !== undefined ? 'database' : match[4] !== undefined ? 'document' : match[5] !== undefined ? 'io' : match[7] !== undefined ? (isDelay ? 'delay' : 'decision') : match[8] !== undefined ? 'terminator' : 'box'
   }
 
   function assertAcyclic(nodes, edges) {
@@ -139,7 +139,7 @@
       if (arrows.length !== 2) throw new Error('Each flowchart line must contain one simple --> connection.');
 
       const from = registerNode(arrows[0]);
-      const target = arrows[1].trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11}(?:\[\|[^|\[\]\r\n]{1,80}\|\]|\[\([^\(\)\r\n]{1,80}\)\]|\[\[[^\[\]\r\n]{1,80}\]\]|\[\/[^\[\]\r\n]{1,80}\/\]|\[[^\[\]\r\n]{1,80}\]|\{[^{}\r\n]{1,80}\}|\(\([^()\r\n]{1,80}\)\))?)(?:\s+:\s+(.+))?$/) || arrows[1].trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11}\[\/[^\[\]\r\n]{1,80}\\\])(?:\s+:\s+(.+))?$/);
+      const target = arrows[1].trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11}(?:\[\|[^|\[\]\r\n]{1,80}\|\]|\[\([^\(\)\r\n]{1,80}\)\]|\[\[[^\[\]\r\n]{1,80}\]\]|[\/][^\[\]\r\n]{1,80}[\/]|\[[^\[\]\r\n]{1,80}\]|\{[^{}\r\n]{1,80}\}|\(\([^()\r\n]{1,80}\)\))?)(?:\s+:\s+(.+))?$/) || arrows[1].trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11}\[\/[^\[\]\r\n]{1,80}\\\])(?:\s+:\s+(.+))?$/);
       if (!target) {
         throw new Error('Invalid flowchart connection. Use a valid node ID, ID[Label], ID[|Subroutine|], ID[/Input/output/], ID[[Document]], ID[(Database)], ID{Decision} or ID((Start/end)) or ID[/Manual operation\\], optionally followed by : connection label.');
       }
