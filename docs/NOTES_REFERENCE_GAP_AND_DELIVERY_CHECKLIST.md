@@ -579,3 +579,20 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Add licensed .one fixtures covering fractions, radicals, scripts, delimiters, matrices and nested math structures before implementing a formula reconstruction layer.
 
 **Verification boundary:** source implementation and documentation have been reviewed, but no real OneNote equation fixture has been parsed. Full math fidelity is not claimed.
+
+
+## 51. Persistent OneNote import report page (14 December 2026)
+
+- [x] Persist recoverable OneNote parser and conversion warnings as a dedicated page inside the imported notebook rather than leaving them only in a transient confirmation dialog.
+- [x] Include warning scope, affected source page title/ID where available, warning code and message.
+- [x] Escape every report field and construct only fixed Notes HTML markup; never trust parser-supplied HTML.
+- [x] Keep the imported notebook's first content page selected after import.
+- [x] Cap the report at 150 detailed warnings, show an omitted-count notice and enforce a 2 MiB report content limit.
+- [x] Omit the report for clean imports; explicitly report when the 20,000-page ceiling prevents adding it.
+- [x] Localise the report title, introduction, labels and truncation text in en-AU, fr-FR, de-DE and es-ES.
+- [x] Include the report-page decision in the pre-import summary.
+- [ ] Run the OneNote converter, full Notes UI and complete repository test suites through the repository's Node.js 24.22.2 runner on the exact PR head.
+- [ ] Verify warning locations and readability with real licensed .one and .onetoc2 fixtures, including malformed and highly repetitive content.
+- [ ] Complete Rust build/Clippy matrix, Cargo.lock commit and Windows/macOS/Linux installer/desktop acceptance.
+
+**Verification boundary:** all 20 committed OneNote typed-conversion test bodies passed in an isolated JavaScript harness. The targeted UI regression for report preview and the four language-pack contracts passed in an isolated source harness; app, converter and UI test files parsed successfully. This is not the repository's native node --test/npm test run, a Rust build or real OneNote fixture/installer acceptance.
