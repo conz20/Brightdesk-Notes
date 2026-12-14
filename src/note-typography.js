@@ -21,9 +21,22 @@
     'Aptos Serif'
   ]);
   const ALLOWED_FAMILIES = new Set(FONT_FAMILIES);
+  const SYSTEM_ONLY_FAMILIES = new Set([
+    'Aptos',
+    'Aptos Display',
+    'Aptos Mono',
+    'Aptos Narrow',
+    'Aptos Serif'
+  ]);
 
   function normalizeFontFamily(value) {
     return typeof value === 'string' && ALLOWED_FAMILIES.has(value) ? value : null;
+  }
+
+  function fontFamilyLabel(value) {
+    const family = normalizeFontFamily(value);
+    if (!family) return '';
+    return SYSTEM_ONLY_FAMILIES.has(family) ? family + ' (local system only)' : family;
   }
 
   function fontFamilyStack(value) {
@@ -48,6 +61,7 @@
   return Object.freeze({
     FONT_FAMILIES,
     normalizeFontFamily,
+    fontFamilyLabel,
     fontFamilyStack,
     setNoteFontFamily,
     getNoteFontFamily
