@@ -165,3 +165,46 @@ test('CSV and TSV parsers reject malformed quotes and preserve empty quoted cell
     assert.deepEqual(parse('""'), [['']]);
   }
 });
+
+test('Brightdesk project files preserve valid local Notes attachment data', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-assets-'));
+  const filePath = path.join(directory, 'with-notes-assets.bdesk');
+  const bytes = Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]);
+  const project = {
+    title: 'Notes with an image',
+    docs: { notes: { title: 'Notes', text: '', workspace: null, activePageId: null } },
+    notesAssets: [{
+      id: 'note-asset-12345678-1234-1234-1234-123456789abc',
+      pageId: 'page-12345678',
+      name: 'image.png',
+      type: 'image/png',
+      size: bytes.length,
+      createdAt: '2026-12-12T00:00:00.000Z',
+      dataBase64: bytes.toString('base64')
+    }]
+  };
+  try {
+    validateProject(project);
+    await exportOfficeFile({ project }, filePath);
+    const reopened = await openOfficeFile(filePath);
+    assert.deepEqual(reopened, project);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
+
+test('Brightdesk project validation rejects unsafe or inconsistent Notes attachments', () => {
+  const validBytes = Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]);
+  const base = {
+    id: 'note-asset-12345678-1234-1234-1234-123456789abc',
+    pageId: 'page-12345678',
+    name: 'image.png',
+    type: 'image/png',
+    size: validBytes.length,
+    dataBase64: validBytes.toString('base64')
+  };
+  assert.throws(() => validateProject({ docs: {}, notesAssets: [{ ...base, size: 7 }] }), /invalid or incomplete Notes attachment/);
+  assert.throws(() => validateProject({ docs: {}, notesAssets: [{ ...base, dataBase64: 'not base64!' }] }), /invalid Notes attachment metadata/);
+  assert.throws(() => validateProject({ docs: {}, notesAssets: [{ ...base, type: 'image/svg+xml', dataBase64: Buffer.from('<svg/>').toString('base64'), size: 6 }] }), /unsupported or invalid image attachment/);
+  assert.throws(() => validateProject({ docs: {}, notesAssets: [base, base] }), /invalid Notes attachment metadata/);
+});

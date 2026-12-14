@@ -50,12 +50,39 @@ These are configured build targets, not confirmation that a package has passed i
 
 ## Current first-use workflows
 
-- Capture and edit quick notes and ideas.
-- Keep note text saved locally as you work.
-- Export a note as Markdown or plain text.
+- Create local notebooks, sections and pages.
+- Move between pages in the notebook navigation pane and search page titles and content.
+- Keep existing quick-note text when it is first opened in the notebook workspace.
+- Format page content with bold, italic, underline, strikethrough, headings, lists, quotations and code blocks.
+- Insert interactive checklists whose completion state is saved with the page, plus simple tables.
+- Add comma-separated tags to pages and search page titles, content and tags.
+- Create nested subpages beneath the selected page.
+- Move a page and its entire subpage tree to another section, or drag it onto another page to make it a subpage.
+- Move sections between notebooks and reorder them by dragging them onto another section or notebook.
+- Reorder notebooks by dragging them before another notebook.
+- Use the existing Move commands as an accessible alternative to dragging.
+- Rename notebooks, sections and pages.
+- Move complete notebooks and sections into Recently deleted, including empty containers and all their pages.
+- Drag pages, sections and notebooks targets in the navigation tree to organise content without a prompt.
+- Restore deleted notebooks, sections and pages with their original IDs and nested-page relationships, or permanently remove them.
+- Keep attachments while their pages are in Recently deleted; permanently deleting a container or page also removes its local attachments.
+- Link selected text directly to another page in the same local notebook workspace.
+- Insert PNG, JPEG, GIF and WebP images directly into a page.
+- Draw with a mouse, trackpad or pen and insert the drawing as a locally stored PNG image.
+- Insert offline equations using a built-in TeX-subset parser and native MathML rendering.
+- Create and preview flowcharts, pie charts and X/Y bar or line charts using a bounded Mermaid-style syntax; diagrams and charts are inserted as locally stored PNG images.
+- Import Markdown, plain text and HTML files into the current page, with HTML sanitising and a 2 MB file limit.
+- Attach other files to a page as downloadable attachments, up to 25 MB per file.
+- Keep attachment data separately in local IndexedDB rather than embedding large binary files in page HTML.
+- Include local Notes attachments in `.bdesk` project backups and restore them when the project is opened; project backups allow up to 25 MB of attachment data.
+- Remove unreferenced local attachment files before a project backup, while keeping files referenced by live pages, saved page versions and Recently deleted pages.
+- Save up to 50 named page versions and restore an earlier version from local history.
+- Save page content and tags automatically on this device.
+- Export the selected page as Markdown or plain text.
 - Use the shared Brightdesk display-language and spelling tools where supported.
 
-**Known boundaries:** The current Notes workflow is a quick-note editor. Do not describe notebook hierarchies, sections, linked pages, attachments or collaborative notebooks as finished features.
+**Current boundaries:** Advanced charts, native OneNote import, richer multi-level folder management and collaboration are not yet implemented. The diagram editor currently supports a bounded flowchart, pie and X/Y chart subset; full Mermaid syntax, sequence diagrams, advanced chart options and editable vector diagrams are not yet implemented. The equation editor supports a defined TeX subset rather than full LaTeX. Native OneNote `.one`, `.onepkg` and `.onetoc2` imports are not yet implemented; imported Markdown images and HTML image references are shown as placeholders rather than fetched from a network or copied from external paths. Drawing is currently a single-layer canvas saved as a PNG image; full vector ink editing, pressure curves and multi-layer drawing are not yet implemented. Embedded images accept PNG, JPEG, GIF and WebP only; each individual attachment is limited to 25 MB; `.bdesk` project backups include up to 25 MB total attachment data, while standalone Markdown/plain-text exports contain text only. Nested pages can be created, expanded and collapsed in an unlimited-depth page tree. Brightdesk Notes remains local-first and does not sync notebooks to a cloud service.
+
 ## Desktop installers
 
 | Platform | Installer |

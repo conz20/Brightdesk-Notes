@@ -46,6 +46,572 @@ if (!commonJsonStorage) throw new Error('Brightdesk common storage helper was no
 
 function clone(value) { return commonJsonStorage.cloneJsonValue(value); }
 function activeDoc() { return state.docs[state.app]; }
+const notesWorkspace = window.BrightdeskNotesWorkspace;
+const notesAssets = window.BrightdeskNotesAssets;
+if (!notesAssets) throw new Error('Brightdesk Notes attachment storage was not loaded.');
+const notesMath = window.BrightdeskNotesMath;
+if (!notesMath) throw new Error('Brightdesk Notes equation support was not loaded.');
+const notesDiagrams = window.BrightdeskNotesDiagrams;
+if (!notesDiagrams) throw new Error('Brightdesk Notes diagram support was not loaded.');
+const notesImport = window.BrightdeskNotesImport;
+if (!notesImport) throw new Error('Brightdesk Notes import support was not loaded.');
+function activeNotePage() { return notesWorkspace.getActivePage(activeDoc()); }
+function saveActiveNotePage() { const doc = activeDoc(), page = activeNotePage(); if (page) { page.title = $('doc-title').value || page.title; page.content = safeHtml($('notes-editor').innerHTML); page.tags = $('notes-tags').value.split(',').map(tag => tag.trim()).filter(Boolean).slice(0, 30); doc.title = page.title; doc.text = page.content; notesWorkspace.updatePage(doc.workspace, page.id, { content: page.content, tags: page.tags }); } persist(); }
+const NOTES_DRAG_TYPE = 'application/x-brightdesk-notes-item';
+function enableNotesDragSource(element, item) {
+  element.draggable = true;
+  element.addEventListener('dragstart', event => {
+    if (!event.dataTransfer) return;
+    event.dataTransfer.setData(NOTES_DRAG_TYPE, JSON.stringify(item));
+    event.dataTransfer.effectAllowed = 'move';
+    element.classList.add('notes-dragging');
+  });
+  element.addEventListener('dragend', () => element.classList.remove('notes-dragging'));
+}
+function enableNotesDropTarget(element, target) {
+  element.addEventListener('dragover', event => {
+    if (!event.dataTransfer || !Array.from(event.dataTransfer.types || []).includes(NOTES_DRAG_TYPE)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = 'move';
+    element.classList.add('notes-drop-target');
+  });
+  element.addEventListener('dragleave', event => {
+    if (!element.contains(event.relatedTarget)) element.classList.remove('notes-drop-target');
+  });
+  element.addEventListener('drop', event => {
+    if (!event.dataTransfer) return;
+    const raw = event.dataTransfer.getData(NOTES_DRAG_TYPE);
+    if (!raw) return;
+    event.preventDefault();
+    event.stopPropagation();
+    element.classList.remove('notes-drop-target');
+    let item;
+    try { item = JSON.parse(raw); }
+    catch { setStatus('That item could not be moved'); return; }
+    moveNotesTreeItem(item, target);
+  });
+}
+function moveNotesTreeItem(item, target) {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc);
+  try {
+    if (item?.type === 'page' && typeof item.pageId === 'string') {
+      if (target.type !== 'section' && target.type !== 'page') return;
+      const parentId = target.type === 'page' ? target.parentId : null;
+      const result = notesWorkspace.movePage(workspace, item.pageId, target.notebookId, target.sectionId, parentId);
+      persist(); render();
+      setStatus(`Moved ${result.pages.length} page(s) to ${target.bookTitle} · ${target.sectionTitle}`);
+      return;
+    }
+    if (item?.type === 'notebook' && target.type === 'notebook' && typeof item.notebookId === 'string') {
+      notesWorkspace.moveNotebook(workspace, item.notebookId, target.notebookId);
+      persist(); render(); setStatus(`Moved notebook before ${target.notebookTitle}`);
+      return;
+    }
+    if (item?.type === 'section' && typeof item.sectionId === 'string') {
+      if (target.type === 'notebook') {
+        const moved = notesWorkspace.moveSection(workspace, item.notebookId, item.sectionId, target.notebookId);
+        persist(); render(); setStatus(`Moved section to ${target.notebookTitle}`);
+        return;
+      }
+      if (target.type === 'section') {
+        notesWorkspace.moveSection(workspace, item.notebookId, item.sectionId, target.notebookId, target.sectionId);
+        persist(); render(); setStatus(`Moved section before ${target.sectionTitle}`);
+      }
+    }
+  } catch (error) {
+    setStatus(error.message || 'Could not move this notebook item');
+  }
+}
+function renderNotesWorkspace() {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc), tree = $('notes-tree'), query = $('notes-search').value.trim();
+  tree.replaceChildren();
+  const openPage = page => {
+    saveActiveNotePage();
+    doc.activePageId = page.id;
+    const found = notesWorkspace.findPage(workspace, page.id);
+    doc.title = found.page.title;
+    doc.text = found.page.content;
+    render();
+  };
+  const appendPage = (node, depth, parent) => {
+    const row = document.createElement('div'); row.className = 'notes-tree-page-row';
+    row.style.paddingLeft = `${depth * 16}px`;
+    enableNotesDragSource(row, { type: 'page', pageId: node.page.id });
+    enableNotesDropTarget(row, { type: 'page', notebookId: notesWorkspace.findPage(workspace, node.page.id).book.id,
+      sectionId: notesWorkspace.findPage(workspace, node.page.id).section.id,
+      bookTitle: notesWorkspace.findPage(workspace, node.page.id).book.title,
+      sectionTitle: notesWorkspace.findPage(workspace, node.page.id).section.title,
+      parentId: node.page.id });
+    const hasChildren = node.children.length > 0;
+    if (hasChildren) {
+      const toggle = document.createElement('button'); toggle.type = 'button';
+      toggle.className = 'notes-tree-toggle'; toggle.textContent = '▾';
+      toggle.setAttribute('aria-label', `Collapse ${node.page.title}`);
+      toggle.setAttribute('aria-expanded', 'true');
+      row.append(toggle);
+      const children = document.createElement('div'); children.className = 'notes-tree-children';
+      toggle.addEventListener('click', () => {
+        children.hidden = !children.hidden;
+        toggle.textContent = children.hidden ? '▸' : '▾';
+        toggle.setAttribute('aria-expanded', String(!children.hidden));
+        toggle.setAttribute('aria-label', `${children.hidden ? 'Expand' : 'Collapse'} ${node.page.title}`);
+      });
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'notes-tree-page';
+      button.textContent = node.page.title; button.setAttribute('role','treeitem');
+      button.setAttribute('aria-current',String(node.page.id === doc.activePageId));
+      button.classList.toggle('active', node.page.id === doc.activePageId);
+      button.addEventListener('click', () => openPage(node.page));
+      const rename = document.createElement('button'); rename.type = 'button'; rename.className = 'notes-tree-manage';
+      rename.textContent = 'Rename'; rename.setAttribute('aria-label', `Rename page ${node.page.title}`);
+      rename.addEventListener('click', () => renameNotesPage(node.page.id));
+      const move = document.createElement('button'); move.type = 'button'; move.className = 'notes-tree-manage';
+      move.textContent = 'Move'; move.setAttribute('aria-label', `Move page ${node.page.title} to another section`);
+      move.addEventListener('click', () => moveNotesPage(node.page.id));
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'notes-tree-manage notes-tree-delete';
+      remove.textContent = 'Delete'; remove.setAttribute('aria-label', `Delete page ${node.page.title}`);
+      remove.addEventListener('click', () => deleteNotesPage(node.page.id));
+      row.append(button, rename, move, remove); parent.append(row); parent.append(children);
+      node.children.forEach(child => appendPage(child, depth + 1, children));
+    } else {
+      const spacer = document.createElement('span'); spacer.className = 'notes-tree-toggle-spacer'; row.append(spacer);
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'notes-tree-page';
+      button.textContent = node.page.title; button.setAttribute('role','treeitem');
+      button.setAttribute('aria-current',String(node.page.id === doc.activePageId));
+      button.classList.toggle('active', node.page.id === doc.activePageId);
+      button.addEventListener('click', () => openPage(node.page));
+      const rename = document.createElement('button'); rename.type = 'button'; rename.className = 'notes-tree-manage';
+      rename.textContent = 'Rename'; rename.setAttribute('aria-label', `Rename page ${node.page.title}`);
+      rename.addEventListener('click', () => renameNotesPage(node.page.id));
+      const move = document.createElement('button'); move.type = 'button'; move.className = 'notes-tree-manage';
+      move.textContent = 'Move'; move.setAttribute('aria-label', `Move page ${node.page.title} to another section`);
+      move.addEventListener('click', () => moveNotesPage(node.page.id));
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'notes-tree-manage notes-tree-delete';
+      remove.textContent = 'Delete'; remove.setAttribute('aria-label', `Delete page ${node.page.title}`);
+      remove.addEventListener('click', () => deleteNotesPage(node.page.id));
+      row.append(button, rename, move, remove); parent.append(row);
+    }
+  };
+  const results = query ? notesWorkspace.searchPages(workspace, query) : null;
+  workspace.notebooks.forEach(book => {
+    const bookHeading = document.createElement('div'); bookHeading.className = 'notes-tree-group';
+    enableNotesDragSource(bookHeading, { type: 'notebook', notebookId: book.id });
+    enableNotesDropTarget(bookHeading, { type: 'notebook', notebookId: book.id, notebookTitle: book.title });
+    const bookTitle = document.createElement('span'); bookTitle.textContent = book.title;
+    const renameBook = document.createElement('button'); renameBook.type = 'button'; renameBook.className = 'notes-tree-manage';
+    renameBook.textContent = 'Rename'; renameBook.setAttribute('aria-label', `Rename notebook ${book.title}`);
+    renameBook.addEventListener('click', () => renameNotesNotebook(book.id));
+    const removeBook = document.createElement('button'); removeBook.type = 'button'; removeBook.className = 'notes-tree-manage notes-tree-delete';
+    removeBook.textContent = 'Delete'; removeBook.disabled = workspace.notebooks.length <= 1;
+    removeBook.setAttribute('aria-label', `Delete notebook ${book.title}`);
+    removeBook.title = workspace.notebooks.length <= 1 ? 'Keep at least one notebook' : 'Move this notebook to Recently deleted';
+    removeBook.addEventListener('click', () => deleteNotesNotebook(book.id));
+    bookHeading.append(bookTitle, renameBook, removeBook); bookHeading.setAttribute('role','group'); tree.append(bookHeading);
+    book.sections.forEach(section => {
+      const sectionHeading = document.createElement('div'); sectionHeading.className = 'notes-tree-section';
+      enableNotesDragSource(sectionHeading, { type: 'section', notebookId: book.id, sectionId: section.id });
+      enableNotesDropTarget(sectionHeading, { type: 'section', notebookId: book.id, sectionId: section.id,
+        bookTitle: book.title, sectionTitle: section.title });
+      const sectionTitle = document.createElement('span'); sectionTitle.textContent = section.title;
+      const renameSection = document.createElement('button'); renameSection.type = 'button'; renameSection.className = 'notes-tree-manage';
+      renameSection.textContent = 'Rename'; renameSection.setAttribute('aria-label', `Rename section ${section.title}`);
+      renameSection.addEventListener('click', () => renameNotesSection(book.id, section.id));
+      const moveSectionButton = document.createElement('button'); moveSectionButton.type = 'button'; moveSectionButton.className = 'notes-tree-manage';
+      moveSectionButton.textContent = 'Move'; moveSectionButton.setAttribute('aria-label', `Move section ${section.title} to another notebook`);
+      moveSectionButton.addEventListener('click', () => moveNotesSection(book.id, section.id));
+      const removeSection = document.createElement('button'); removeSection.type = 'button'; removeSection.className = 'notes-tree-manage notes-tree-delete';
+      removeSection.textContent = 'Delete'; removeSection.disabled = book.sections.length <= 1;
+      removeSection.setAttribute('aria-label', `Delete section ${section.title}`);
+      removeSection.title = book.sections.length <= 1 ? 'Keep at least one section in this notebook' : 'Move this section to Recently deleted';
+      removeSection.addEventListener('click', () => deleteNotesSection(book.id, section.id));
+      sectionHeading.append(sectionTitle, renameSection, moveSectionButton, removeSection); tree.append(sectionHeading);
+      if (results) {
+        results.filter(item => item.notebookId === book.id && item.sectionId === section.id).forEach(item => {
+          appendPage({ page: item.page, children: [] }, 0, tree);
+        });
+      } else {
+        notesWorkspace.buildPageTree(section.pages).forEach(node => appendPage(node, 0, tree));
+      }
+    });
+  });
+  renderNotesRecycleBin(workspace);
+  const active = activeNotePage(), found = active && notesWorkspace.findPage(workspace, active.id);
+  $('notes-page-title').textContent = active?.title || 'Untitled page';
+  $('notes-page-location').textContent = found ? `${found.book.title} · ${found.section.title}` : '';
+  $('notes-editor').innerHTML = safeHtml(active?.content || ''); $('notes-tags').value = (active?.tags || []).join(', ');
+  notesAssets.revokeObjectUrls();
+  if (active?.id) notesAssets.hydrate($('notes-editor'), active.id).catch(error => setStatus(error.message || 'Could not load this page attachment.'));
+  $('doc-title').value = active?.title || doc.title || 'Untitled page';
+  $('notes-add-section').disabled = !found;
+  $('notes-add-page').disabled = !found;
+}
+function renameNotesNotebook(notebookId) {
+  const workspace = notesWorkspace.ensureWorkspace(activeDoc());
+  const book = workspace.notebooks.find(item => item.id === notebookId);
+  if (!book) return;
+  const title = window.prompt('Rename notebook:', book.title);
+  if (!title || !title.trim()) return;
+  book.title = title.trim().slice(0, 160);
+  persist(); render(); setStatus('Notebook renamed');
+}
+function renameNotesSection(notebookId, sectionId) {
+  const workspace = notesWorkspace.ensureWorkspace(activeDoc());
+  const book = workspace.notebooks.find(item => item.id === notebookId);
+  const section = book?.sections.find(item => item.id === sectionId);
+  if (!section) return;
+  const title = window.prompt('Rename section:', section.title);
+  if (!title || !title.trim()) return;
+  section.title = title.trim().slice(0, 160);
+  persist(); render(); setStatus('Section renamed');
+}
+function moveNotesSection(notebookId, sectionId) {
+  const workspace = notesWorkspace.ensureWorkspace(activeDoc());
+  const targets = workspace.notebooks.filter(book => book.id !== notebookId);
+  if (!targets.length) { setStatus('Create another notebook before moving a section'); return; }
+  const source = workspace.notebooks.find(book => book.id === notebookId);
+  const section = source?.sections.find(item => item.id === sectionId);
+  if (!section) return;
+  const choices = targets.map((book, index) => `${index + 1}. ${book.title}`).join('\\n');
+  const selected = window.prompt(`Move "${section.title}" to which notebook?\\n${choices}\\n\\nEnter a number:`, '1');
+  if (!selected) return;
+  const index = Number(selected) - 1;
+  if (!Number.isInteger(index) || index < 0 || index >= targets.length) { setStatus('That notebook number is not in the list'); return; }
+  try {
+    notesWorkspace.moveSection(workspace, notebookId, sectionId, targets[index].id);
+    persist(); render(); setStatus(`Moved section to ${targets[index].title}`);
+  } catch (error) { setStatus(error.message || 'Could not move this section'); }
+}
+function moveNotesPage(pageId) {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc), found = notesWorkspace.findPage(workspace, pageId);
+  if (!found) return;
+  const targets = workspace.notebooks.flatMap(book => book.sections.map(section => ({ book, section })))
+    .filter(target => target.section.id !== found.section.id);
+  if (!targets.length) { setStatus('Create another section before moving a page'); return; }
+  const choices = targets.map((target, index) => `${index + 1}. ${target.book.title} · ${target.section.title}`).join('\\n');
+  const selected = window.prompt(`Move "${found.page.title}" and its subpages to which section?\\n${choices}\\n\\nEnter a number:`, '1');
+  if (!selected) return;
+  const index = Number(selected) - 1;
+  if (!Number.isInteger(index) || index < 0 || index >= targets.length) { setStatus('That section number is not in the list'); return; }
+  try {
+    const target = targets[index];
+    const result = notesWorkspace.movePage(workspace, pageId, target.book.id, target.section.id);
+    persist(); render(); setStatus(`Moved ${result.pages.length} page(s) to ${target.book.title} · ${target.section.title}`);
+  } catch (error) { setStatus(error.message || 'Could not move this page'); }
+}
+function renameNotesPage(pageId) {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc), found = notesWorkspace.findPage(workspace, pageId);
+  if (!found) return;
+  const title = window.prompt('Rename page:', found.page.title);
+  if (!title || !title.trim()) return;
+  notesWorkspace.updatePage(workspace, pageId, { title: title.trim().slice(0, 160) });
+  if (doc.activePageId === pageId) doc.title = found.page.title;
+  persist(); render(); setStatus('Page renamed');
+}
+function selectNotesPageAfterRemoval(doc, workspace, removedPageIds) {
+  if (!removedPageIds.has(doc.activePageId)) return;
+  let next = workspace.notebooks.flatMap(book => book.sections.flatMap(section => section.pages))
+    .find(page => !removedPageIds.has(page.id));
+  if (!next) {
+    const book = workspace.notebooks[0] || notesWorkspace.createNotebook(workspace, 'My notebook');
+    const section = book.sections[0] || notesWorkspace.createSection(workspace, book.id, 'General');
+    next = notesWorkspace.createPage(workspace, book.id, section.id, 'New page');
+  }
+  doc.activePageId = next.id;
+  doc.title = next.title;
+  doc.text = next.content;
+}
+function deleteNotesSection(notebookId, sectionId) {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc);
+  const book = workspace.notebooks.find(item => item.id === notebookId);
+  const section = book?.sections.find(item => item.id === sectionId);
+  if (!book || !section) return;
+  if (book.sections.length <= 1) { setStatus('Keep at least one section in each notebook'); return; }
+  const pageCount = section.pages.length;
+  const message = pageCount
+    ? `Move the section "${section.title}" and its ${pageCount} page(s) to Recently deleted?`
+    : `Move the empty section "${section.title}" to Recently deleted?`;
+  if (!window.confirm(message)) return;
+  try {
+    const entry = notesWorkspace.deleteSection(workspace, notebookId, sectionId);
+    selectNotesPageAfterRemoval(doc, workspace, new Set(entry.pages.map(page => page.id)));
+    persist(); render(); setStatus('Section moved to Recently deleted');
+  } catch (error) { setStatus(error.message || 'Could not delete this section'); }
+}
+function deleteNotesNotebook(notebookId) {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc);
+  const book = workspace.notebooks.find(item => item.id === notebookId);
+  if (!book) return;
+  if (workspace.notebooks.length <= 1) { setStatus('Keep at least one notebook'); return; }
+  const pages = book.sections.flatMap(section => section.pages);
+  const pageCount = pages.length, sectionCount = book.sections.length;
+  const message = `Move notebook "${book.title}" with ${sectionCount} section(s) and ${pageCount} page(s) to Recently deleted?`;
+  if (!window.confirm(message)) return;
+  try {
+    const entry = notesWorkspace.deleteNotebook(workspace, notebookId);
+    selectNotesPageAfterRemoval(doc, workspace, new Set(entry.pages.map(page => page.id)));
+    persist(); render(); setStatus('Notebook moved to Recently deleted');
+  } catch (error) { setStatus(error.message || 'Could not delete this notebook'); }
+}
+function deleteNotesPage(pageId) {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc), found = notesWorkspace.findPage(workspace, pageId);
+  if (!found) return;
+  const pageIds = new Set([pageId]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const page of found.section.pages) {
+      if (page.parentId && pageIds.has(page.parentId) && !pageIds.has(page.id)) { pageIds.add(page.id); changed = true; }
+    }
+  }
+  const count = pageIds.size;
+  if (!window.confirm(`Move "${found.page.title}" and ${count - 1} subpage(s) to Recently deleted?`)) return;
+  const entry = notesWorkspace.deletePage(workspace, pageId);
+  if (pageIds.has(doc.activePageId)) {
+    const remaining = workspace.notebooks.flatMap(book => book.sections.flatMap(section => section.pages));
+    let next = remaining[0] || null;
+    if (!next) {
+      const book = workspace.notebooks.find(item => item.id === entry.notebookId) || workspace.notebooks[0];
+      const section = book?.sections.find(item => item.id === entry.sectionId) || book?.sections[0];
+      if (book && section) next = notesWorkspace.createPage(workspace, book.id, section.id, 'New page');
+    }
+    doc.activePageId = next?.id || null;
+    doc.title = next?.title || 'Untitled page';
+    doc.text = next?.content || '';
+  }
+  persist(); render(); setStatus('Page moved to Recently deleted');
+}
+function renderNotesRecycleBin(workspace) {
+  const host = $('notes-recycle-bin-items');
+  const emptyButton = $('notes-empty-recycle-bin');
+  if (!host || !emptyButton) return;
+  host.replaceChildren();
+  const entries = Array.isArray(workspace.recycleBin) ? workspace.recycleBin : [];
+  emptyButton.disabled = entries.length === 0;
+  if (!entries.length) {
+    const empty = document.createElement('p'); empty.textContent = 'Nothing has been deleted.'; host.append(empty); return;
+  }
+  entries.forEach(entry => {
+    const row = document.createElement('div'); row.className = 'notes-recycle-bin-entry';
+    const description = document.createElement('div'); description.className = 'notes-recycle-bin-description';
+    const rootPage = entry.pages.find(page => page.id === entry.rootPageId) || entry.pages[0];
+    const title = document.createElement('strong');
+    title.textContent = entry.kind === 'notebook' ? `Notebook: ${entry.title || 'Untitled notebook'}`
+      : entry.kind === 'section' ? `Section: ${entry.title || rootPage?.title || 'Untitled section'}`
+      : rootPage?.title || 'Deleted page';
+    const sectionCount = entry.kind === 'notebook' ? (entry.sections || []).length : entry.kind === 'section' ? 1 : 0;
+    const metaParts = [];
+    if (sectionCount) metaParts.push(`${sectionCount} section(s)`);
+    metaParts.push(`${entry.pages.length} page(s)`);
+    metaParts.push(new Date(entry.deletedAt).toLocaleString());
+    const meta = document.createElement('small'); meta.textContent = metaParts.join(' · ');
+    description.append(title, meta);
+    const actions = document.createElement('div'); actions.className = 'notes-recycle-bin-actions';
+    const restore = document.createElement('button'); restore.type = 'button'; restore.className = 'notes-tree-manage';
+    restore.textContent = 'Restore'; restore.addEventListener('click', () => restoreNotesRecycleEntry(entry.id));
+    const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'notes-tree-manage notes-tree-delete';
+    remove.textContent = 'Delete forever'; remove.addEventListener('click', () => permanentlyDeleteNotesEntry(entry.id));
+    actions.append(restore, remove); row.append(description, actions); host.append(row);
+  });
+}
+function restoreNotesRecycleEntry(entryId) {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc);
+  const entry = workspace.recycleBin.find(item => item.id === entryId);
+  try {
+    const page = notesWorkspace.restoreDeletedPage(workspace, entryId);
+    if (page) { doc.activePageId = page.id; doc.title = page.title; doc.text = page.content; }
+    const message = entry?.kind === 'notebook' ? 'Notebook restored'
+      : entry?.kind === 'section' ? 'Section restored' : 'Deleted page restored';
+    persist(); render(); setStatus(message);
+  } catch (error) { setStatus(error.message || 'Could not restore this item'); }
+}
+async function permanentlyDeleteNotesEntry(entryId) {
+  const workspace = notesWorkspace.ensureWorkspace(activeDoc());
+  const entry = workspace.recycleBin.find(item => item.id === entryId);
+  const subject = entry?.kind === 'notebook' ? 'this notebook' : entry?.kind === 'section' ? 'this section' : 'these pages';
+  if (!entry || !window.confirm(`Permanently delete ${subject}, its pages and their attached files? This cannot be undone.`)) return;
+  try {
+    for (const page of entry.pages) await notesAssets.deletePageAttachments(page.id);
+    notesWorkspace.permanentlyDeletePage(workspace, entryId);
+    persist(); render(); setStatus('Deleted content and its attachments permanently removed');
+  } catch (error) { setStatus(error.message || 'Could not permanently delete these pages'); }
+}
+async function emptyNotesRecycleBin() {
+  const workspace = notesWorkspace.ensureWorkspace(activeDoc());
+  if (!workspace.recycleBin.length || !window.confirm('Permanently delete every page in Recently deleted and all of their attached files? This cannot be undone.')) return;
+  try {
+    for (const entry of workspace.recycleBin) for (const page of entry.pages) await notesAssets.deletePageAttachments(page.id);
+    notesWorkspace.emptyRecycleBin(workspace);
+    persist(); render(); setStatus('Recently deleted is empty');
+  } catch (error) { setStatus(error.message || 'Could not empty Recently deleted'); }
+}
+function addNotesNotebook() {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc);
+  const title = window.prompt('Notebook name', 'New notebook');
+  if (title === null) return;
+  const book = notesWorkspace.createNotebook(workspace, title);
+  const section = notesWorkspace.createSection(workspace, book.id, 'General');
+  const page = notesWorkspace.createPage(workspace, book.id, section.id, 'Welcome');
+  doc.activePageId = page.id; doc.title = page.title; doc.text = '';
+  persist(); render(); setStatus('Notebook created');
+}
+function addNotesSection() {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc), found = notesWorkspace.findPage(workspace, doc.activePageId);
+  if (!found) return;
+  const title = window.prompt('Section name', 'New section');
+  if (title === null) return;
+  const section = notesWorkspace.createSection(workspace, found.book.id, title);
+  const page = notesWorkspace.createPage(workspace, found.book.id, section.id, 'New page');
+  doc.activePageId = page.id; doc.title = page.title; doc.text = '';
+  persist(); render(); setStatus('Section created');
+}
+function addNotesPage(parentId = null) { const doc=activeDoc(),workspace=notesWorkspace.ensureWorkspace(doc),found=notesWorkspace.findPage(workspace,doc.activePageId); if(!found)return; const page=notesWorkspace.createPage(workspace,found.book.id,found.section.id,parentId ? 'New subpage' : 'New page',parentId);doc.activePageId=page.id;doc.title=page.title;doc.text='';persist();render(); }
+function openNotesPage(pageId) {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc), found = notesWorkspace.findPage(workspace, pageId);
+  if (!found) { setStatus('That linked page could not be found'); return; }
+  saveActiveNotePage(); doc.activePageId = found.page.id; doc.title = found.page.title; doc.text = found.page.content; render();
+}
+function linkNotesPage() {
+  const doc = activeDoc(), workspace = notesWorkspace.ensureWorkspace(doc), editor = $('notes-editor');
+  const pages = workspace.notebooks.flatMap(book => book.sections.flatMap(section => section.pages.map(page => ({...page, location: book.title + ' · ' + section.title}))));
+  if (!pages.length) return;
+  const selection = window.getSelection();
+  if (!selection || !selection.rangeCount || selection.isCollapsed) { setStatus('Select text first, then add the page link'); return; }
+  const savedRange = selection.getRangeAt(0).cloneRange();
+  const title = window.prompt('Enter the exact title of the page to link to:', pages.map(page => page.title).join(', '));
+  if (!title) return;
+  const matches = pages.filter(page => page.title.toLocaleLowerCase() === title.trim().toLocaleLowerCase());
+  if (matches.length !== 1) { setStatus(matches.length ? 'More than one page has that title; rename one first' : 'No page with that title was found'); return; }
+  editor.focus();
+  selection.removeAllRanges(); selection.addRange(savedRange);
+  document.execCommand('createLink', false, `#notes-page-${encodeURIComponent(matches[0].id)}`);
+  saveActiveNotePage();
+}
+function saveNotesPageVersion() {
+  saveActiveNotePage();
+  const page = activeNotePage();
+  if (!page) return;
+  const version = notesWorkspace.savePageVersion(activeDoc().workspace, page.id);
+  persist();
+  setStatus(`Version saved: ${new Date(version.savedAt).toLocaleString()}`);
+}
+function showNotesPageHistory() {
+  saveActiveNotePage();
+  const page = activeNotePage();
+  if (!page) return;
+  const versions = notesWorkspace.listPageVersions(activeDoc().workspace, page.id);
+  if (!versions.length) { setStatus('No saved versions yet. Choose Save version first.'); return; }
+  const choices = versions.map((version, index) => `${index + 1}. ${new Date(version.savedAt).toLocaleString()} — ${version.title}`).join('\\n');
+  const selected = window.prompt(`Saved page versions (newest first):\\n${choices}\\n\\nEnter a version number to restore, or Cancel:`);
+  if (!selected) return;
+  const index = Number(selected) - 1;
+  if (!Number.isInteger(index) || index < 0 || index >= versions.length) { setStatus('That version number is not in the list'); return; }
+  if (!window.confirm('Restore this version? The current page will first be saved as a version.')) return;
+  notesWorkspace.restorePageVersion(activeDoc().workspace, page.id, versions[index].id);
+  activeDoc().title = page.title; activeDoc().text = page.content;
+  persist(); render(); setStatus('Page version restored');
+}
+function formatNote(command, value = null) { $('notes-editor').focus(); document.execCommand(command, false, value); saveActiveNotePage(); }
+function insertNoteHtml(html) { $('notes-editor').focus(); document.execCommand('insertHTML', false, html); saveActiveNotePage(); }
+function insertNoteEquation() {
+  const source = window.prompt('Enter an equation using a simple TeX format:', '\\frac{a}{b}');
+  if (!source) return;
+  try {
+    insertNoteHtml(notesMath.texToMathML(source));
+    setStatus('Equation inserted');
+  } catch (error) {
+    setStatus(error.message || 'Could not insert this equation');
+  }
+}
+function insertNoteDiagram() {
+  const editor = $('notes-editor'), page = activeNotePage();
+  if (!page) { setStatus('Open a Notes page before inserting a diagram'); return; }
+  const selection = window.getSelection();
+  const savedRange = selection && selection.rangeCount && editor.contains(selection.anchorNode)
+    ? selection.getRangeAt(0).cloneRange() : null;
+  const dialog = document.createElement('dialog'); dialog.className = 'notes-diagram-dialog';
+  const heading = document.createElement('h2'); heading.textContent = 'Create a diagram or chart';
+  const hint = document.createElement('p'); hint.textContent = 'Choose a sample or write supported Mermaid-style flowchart, pie chart or X/Y chart text. Everything is rendered on this device.';
+  const examples = {
+    flowchart: 'flowchart TD\nA[Start] --> B[Gather ideas]\nB --> C{Ready?}\nC -->|Yes| D[Done]\nC -->|No| E[Revise]\nE --> B',
+    pie: 'pie showData\ntitle "Device share"\n"Desktop" : 55\n"Mobile" : 35\n"Tablet" : 10',
+    bar: 'xychart-beta\ntitle "Monthly totals"\nx-axis "Month" [Jan, Feb, Mar, Apr]\ny-axis "Items" 0 --> 100\nbar [18, 34, 58, 82]',
+    line: 'xychart-beta\ntitle "Weekly progress"\nx-axis [Mon, Tue, Wed, Thu, Fri]\ny-axis "Progress" 0 --> 100\nline [12, 25, 40, 68, 90]'
+  };
+  const exampleRow = document.createElement('label'); exampleRow.className = 'notes-diagram-example';
+  exampleRow.append(document.createTextNode('Example '));
+  const examplePicker = document.createElement('select'); examplePicker.setAttribute('aria-label', 'Diagram or chart example');
+  [['flowchart','Flowchart'],['pie','Pie chart'],['bar','Bar chart'],['line','Line chart']].forEach(([value,label]) => {
+    const option = document.createElement('option'); option.value = value; option.textContent = label; examplePicker.append(option);
+  });
+  exampleRow.append(examplePicker);
+  const source = document.createElement('textarea'); source.className = 'notes-diagram-source';
+  source.setAttribute('aria-label', 'Diagram or chart source'); source.spellcheck = false;
+  source.value = examples.flowchart;
+  const previewHeading = document.createElement('h3'); previewHeading.textContent = 'Preview';
+  const preview = document.createElement('div'); preview.className = 'notes-diagram-preview';
+  const previewImage = document.createElement('img'); previewImage.alt = 'Diagram or chart preview';
+  preview.append(previewImage);
+  const tools = document.createElement('div'); tools.className = 'notes-diagram-actions';
+  const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'secondary'; cancel.textContent = 'Cancel';
+  const draw = document.createElement('button'); draw.type = 'button'; draw.className = 'secondary'; draw.textContent = 'Preview';
+  const insert = document.createElement('button'); insert.type = 'button'; insert.className = 'primary'; insert.textContent = 'Insert';
+  insert.disabled = true;
+  tools.append(cancel, draw, insert);
+  examplePicker.addEventListener('change', () => { source.value = examples[examplePicker.value]; setPreview(); });
+  dialog.append(heading, hint, exampleRow, source, previewHeading, preview, tools);
+  document.body.append(dialog);
+  let renderedSvg = '', previewUrl = '';
+  const setPreview = () => {
+    try {
+      renderedSvg = notesDiagrams.flowchartToSvg(source.value);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(new Blob([renderedSvg], { type: 'image/svg+xml;charset=utf-8' }));
+      previewImage.src = previewUrl; insert.disabled = false;
+      setStatus('Diagram or chart preview ready');
+    } catch (error) {
+      renderedSvg = ''; insert.disabled = true;
+      setStatus(error.message || 'Could not draw this diagram or chart');
+    }
+  };
+  draw.addEventListener('click', setPreview);
+  source.addEventListener('input', () => { insert.disabled = true; renderedSvg = ''; });
+  cancel.addEventListener('click', () => dialog.close());
+  const cleanup = () => { if (previewUrl) URL.revokeObjectURL(previewUrl); dialog.remove(); };
+  dialog.addEventListener('close', cleanup, { once: true });
+  dialog.addEventListener('cancel', event => { event.preventDefault(); dialog.close(); });
+  insert.addEventListener('click', async () => {
+    if (!renderedSvg) return;
+    insert.disabled = true; insert.textContent = 'Inserting…';
+    let svgUrl = '';
+    try {
+      svgUrl = URL.createObjectURL(new Blob([renderedSvg], { type: 'image/svg+xml;charset=utf-8' }));
+      const image = new Image();
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error('The diagram preview could not be converted to an image.'));
+        image.src = svgUrl;
+      });
+      const scale = Math.min(1, 4096 / image.naturalWidth, 4096 / image.naturalHeight);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('Image conversion is not available in this environment.');
+      context.fillStyle = '#ffffff'; context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('Could not save the diagram or chart image.')), 'image/png'));
+      const file = new File([blob], 'Brightdesk-Notes-Diagram.png', { type: 'image/png' });
+      await insertNotesAssetFile(page, file, true, savedRange);
+      dialog.close(); setStatus('Diagram or chart inserted and saved on this device');
+    } catch (error) {
+      insert.disabled = false; insert.textContent = 'Insert diagram';
+      setStatus(error.message || 'Could not insert this flowchart');
+    } finally {
+      if (svgUrl) URL.revokeObjectURL(svgUrl);
+    }
+  });
+  dialog.showModal();
+  setPreview();
+}
 function setStatus(message) { $('save-status').textContent = message; }
 function persist() {
   try { commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs); setStatus('Saved on this device'); }
@@ -84,15 +650,30 @@ function appLabel(id) { return catalog.find(item => item.id === id)?.name || id;
 
 function safeHtml(html) {
   const parsed = new DOMParser().parseFromString(String(html || ''), 'text/html');
-  const allowed = new Set(['P','DIV','H1','H2','H3','STRONG','B','EM','I','U','UL','OL','LI','BLOCKQUOTE','BR','SPAN','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','HR']);
+  const allowed = new Set(['P','DIV','H1','H2','H3','STRONG','B','EM','I','U','S','STRIKE','DEL','CODE','PRE','UL','OL','LI','BLOCKQUOTE','BR','SPAN','TABLE','THEAD','TBODY','TFOOT','TR','TD','TH','HR','A','IMG','INPUT','MATH','MROW','MI','MN','MO','MTEXT','MFRAC','MSQRT','MROOT','MSUP','MSUB','MSUBSUP','MSPACE']);
   const walk = (node) => {
     [...node.childNodes].forEach(child => {
       if (child.nodeType === Node.ELEMENT_NODE) {
-        if (!allowed.has(child.tagName)) { child.replaceWith(document.createTextNode(child.textContent || '')); return; }
+        const tagName = String(child.tagName || '').toUpperCase();
+        if (!allowed.has(tagName)) { child.replaceWith(document.createTextNode(child.textContent || '')); return; }
+        if (tagName === 'INPUT' && !(child.getAttribute('type') === 'checkbox' && child.getAttribute('data-note-task') === 'true')) {
+          child.replaceWith(document.createTextNode(''));
+          return;
+        }
         [...child.attributes].forEach(attr => {
-          const isCell = child.tagName === 'TD' || child.tagName === 'TH';
+          const isCell = tagName === 'TD' || tagName === 'TH';
           const isSpan = isCell && (attr.name === 'colspan' || attr.name === 'rowspan') && /^[1-9]\d{0,2}$/.test(attr.value) && Number(attr.value) <= 100;
-          if (!isSpan) child.removeAttribute(attr.name);
+          const isNotesPageLink = tagName === 'A' && attr.name === 'href' && /^#notes-page-[a-zA-Z0-9%_-]{1,160}$/.test(attr.value);
+          const isExternalLink = tagName === 'A' && attr.name === 'href' && /^https?:\/\//i.test(attr.value);
+          const isAssetId = ['A','IMG'].includes(tagName) && attr.name === 'data-note-asset-id' && /^note-asset-[a-z0-9-]{8,80}$/i.test(attr.value);
+          const isAssetName = tagName === 'A' && attr.name === 'data-note-asset-name' && attr.value.length <= 180;
+          const isImageAlt = tagName === 'IMG' && attr.name === 'alt' && attr.value.length <= 500;
+          const isTaskType = tagName === 'INPUT' && attr.name === 'type' && attr.value === 'checkbox';
+          const isTaskMarker = tagName === 'INPUT' && attr.name === 'data-note-task' && attr.value === 'true';
+          const isTaskChecked = tagName === 'INPUT' && attr.name === 'checked';
+          const isTaskLabel = tagName === 'INPUT' && attr.name === 'aria-label' && attr.value.length <= 120;
+          const isTaskEditable = tagName === 'INPUT' && attr.name === 'contenteditable' && attr.value === 'false';
+          if (!isSpan && !isNotesPageLink && !isExternalLink && !isAssetId && !isAssetName && !isImageAlt && !isTaskType && !isTaskMarker && !isTaskChecked && !isTaskLabel && !isTaskEditable) child.removeAttribute(attr.name);
         });
         walk(child);
       } else if (child.nodeType !== Node.TEXT_NODE) child.remove();
@@ -214,15 +795,33 @@ function renderToolbar() {
     }
   } else if (app === 'notes') {
     if (tab === 'home') {
-      const note = group('note'); addButton(note, label('exportNote'), exportCurrent);
-      addButton(note, label('clearNote'), () => { if (confirm('Clear this note?')) { $('notes-editor').value = ''; activeDoc().text = ''; persist(); } });
+      const note = group('text');
+      [['Bold','bold'],['Italic','italic'],['Underline','underline'],['Strikethrough','strikeThrough']].forEach(([caption,command]) => addButton(note, caption, () => formatNote(command)));
+      addButton(note, 'Heading', () => formatNote('formatBlock','H2'));
+      addButton(note, 'Bullets', () => formatNote('insertUnorderedList'));
+      addButton(note, 'Numbering', () => formatNote('insertOrderedList'));
+      addButton(note, 'Quote', () => formatNote('formatBlock','BLOCKQUOTE'));
+      addButton(note, 'Code block', () => formatNote('formatBlock','PRE'));
+      addButton(note, 'Undo', () => formatNote('undo')); addButton(note, 'Redo', () => formatNote('redo'));
+      const files = group('note'); addButton(files, label('exportNote'), exportCurrent);
+      addButton(files, 'Delete page', () => { const page = activeNotePage(); if (page) deleteNotesPage(page.id); });
+      addButton(files, 'Add checklist', () => insertNoteHtml('<p><input type="checkbox" data-note-task="true" contenteditable="false" aria-label="Mark task complete"> New task</p>'));
+      addButton(files, 'Insert table', () => insertNoteHtml('<table><tbody><tr><td> </td><td> </td></tr><tr><td> </td><td> </td></tr></tbody></table><p></p>'));
+      addButton(files, label('clearNote'), () => { if (confirm('Clear this page?')) { $('notes-editor').replaceChildren(); saveActiveNotePage(); } });
     } else if (tab === 'insert') {
       const insert = group('tools');
+      addButton(insert, 'Link to page', linkNotesPage);
+      addButton(insert, 'Import page', importNotesPageFile, 'Import Markdown, plain text or HTML into the current page');
+      addButton(insert, 'Insert image', () => insertNoteAsset(true), 'Insert a PNG, JPEG, GIF or WebP image stored on this device');
+      addButton(insert, 'Attach file', () => insertNoteAsset(false), 'Attach a file stored on this device (maximum 25 MB)');
+      addButton(insert, 'Draw', openNotesDrawingCanvas, 'Draw with a mouse, trackpad or pen and insert it as a local image');
+      addButton(insert, 'Equation', insertNoteEquation, 'Insert an offline MathML equation using a TeX subset');
+      addButton(insert, 'Diagram', insertNoteDiagram, 'Create an offline flowchart from simple text');
       addButton(insert, label('date'), () => insertNoteText(new Date().toLocaleDateString()));
       addButton(insert, label('divider'), () => insertNoteText('\n\n---\n\n'));
-      addButton(insert, label('checklistItem'), () => insertNoteText('\n☐ '));
+      addButton(insert, label('checklistItem'), () => insertNoteHtml('<p><input type="checkbox" data-note-task="true" contenteditable="false" aria-label="Mark task complete"> New task</p>'));
     } else {
-      const view = group('zoom'); addButton(view, label('focusMode'), () => { state.focusMode = !state.focusMode; $('workspace').classList.toggle('focus-mode', state.focusMode); });
+      const view = group('zoom'); addButton(view, 'Save version', saveNotesPageVersion); addButton(view, 'Page history', showNotesPageHistory); addButton(view, label('focusMode'), () => { state.focusMode = !state.focusMode; $('workspace').classList.toggle('focus-mode', state.focusMode); });
     }
   } else if (genericConfigs[app]) {
     const tools = group('tools');
@@ -263,7 +862,178 @@ function changeEditorZoom(delta) { state.editorZoom = Math.max(70, Math.min(160,
 function applyEditorZoom() { editor.style.fontSize = `${14 * state.editorZoom / 100}px`; setStatus(`Document zoom ${state.editorZoom}%`); }
 function changeSheetZoom(delta) { state.sheetZoom = Math.max(70, Math.min(160, state.sheetZoom + delta)); applySheetZoom(); }
 function applySheetZoom() { sheetWrap.style.zoom = `${state.sheetZoom}%`; setStatus(`Sheet zoom ${state.sheetZoom}%`); }
-function insertNoteText(value) { const input = $('notes-editor'); const start = input.selectionStart, end = input.selectionEnd; input.setRangeText(value, start, end, 'end'); activeDoc().text = input.value; persist(); input.focus(); }
+function insertNoteText(value) { const input = $('notes-editor'); input.focus(); document.execCommand('insertText', false, value); saveActiveNotePage(); }
+async function insertNotesAssetFile(page, file, imagesOnly, savedRange = null) {
+  const editor = $('notes-editor');
+  const asset = await notesAssets.addAttachment(page.id, file, { imagesOnly });
+  editor.focus();
+  const range = savedRange && editor.contains(savedRange.commonAncestorContainer)
+    ? savedRange : document.createRange();
+  if (!savedRange || !editor.contains(savedRange.commonAncestorContainer)) {
+    range.selectNodeContents(editor);
+    range.collapse(false);
+  }
+  const node = document.createElement(imagesOnly ? 'img' : 'a');
+  node.setAttribute('data-note-asset-id', asset.id);
+  if (imagesOnly) {
+    node.alt = asset.name;
+  } else {
+    node.setAttribute('data-note-asset-name', asset.name);
+    node.textContent = asset.name;
+  }
+  range.deleteContents();
+  range.insertNode(node);
+  range.setStartAfter(node);
+  range.collapse(true);
+  const currentSelection = window.getSelection();
+  currentSelection.removeAllRanges();
+  currentSelection.addRange(range);
+  saveActiveNotePage();
+  await notesAssets.hydrate(editor, page.id);
+  setStatus(imagesOnly ? 'Image added to this page and saved on this device' : 'Attachment added to this page and saved on this device');
+}
+async function importNotesPageFile() {
+  const page = activeNotePage();
+  if (!page) { setStatus('Open a Notes page before importing a file'); return; }
+  const picker = document.createElement('input');
+  picker.type = 'file'; picker.accept = '.md,.markdown,.txt,.html,.htm,text/markdown,text/plain,text/html'; picker.hidden = true;
+  document.body.append(picker);
+  picker.addEventListener('change', async () => {
+    const file = picker.files && picker.files[0];
+    if (!file) { picker.remove(); return; }
+    try {
+      if (file.size > notesImport.MAX_IMPORT_CHARS) throw new Error('Imported note files must be 2 MB or smaller.');
+      const extension = file.name.split('.').pop().toLowerCase();
+      const source = await file.text();
+      let content;
+      if (extension === 'md' || extension === 'markdown') {
+        content = notesImport.markdownToHtml(source);
+      } else if (extension === 'txt') {
+        content = notesImport.textToHtml(source);
+      } else if (extension === 'html' || extension === 'htm') {
+        const parsed = new DOMParser().parseFromString(source, 'text/html');
+        parsed.querySelectorAll('script,style,iframe,object,embed,form,link,meta,svg').forEach(element => element.remove());
+        parsed.querySelectorAll('img').forEach(image => {
+          const label = document.createTextNode(image.alt ? `[Image: ${image.alt}]` : '[Image]');
+          image.replaceWith(label);
+        });
+        content = safeHtml(parsed.body.innerHTML);
+      } else {
+        throw new Error('Choose a Markdown (.md), text (.txt) or HTML (.html) file.');
+      }
+      if (!window.confirm('Replace the current page content with the imported file?')) return;
+      page.content = safeHtml(content);
+      $('notes-editor').innerHTML = page.content;
+      saveActiveNotePage();
+      await notesAssets.hydrate($('notes-editor'), page.id);
+      setStatus(`Imported ${file.name} into this page`);
+    } catch (error) {
+      setStatus(error.message || 'Could not import this note file');
+    } finally {
+      picker.remove();
+    }
+  }, { once: true });
+  picker.addEventListener('cancel', () => picker.remove(), { once: true });
+  picker.click();
+}
+function insertNoteAsset(imagesOnly = false) {
+  const editor = $('notes-editor');
+  const page = activeNotePage();
+  if (!page) { setStatus('Open a Notes page before adding an attachment'); return; }
+  const selection = window.getSelection();
+  const savedRange = selection && selection.rangeCount && editor.contains(selection.anchorNode)
+    ? selection.getRangeAt(0).cloneRange() : null;
+  const picker = document.createElement('input');
+  picker.type = 'file';
+  picker.accept = imagesOnly ? 'image/png,image/jpeg,image/gif,image/webp' : '';
+  picker.hidden = true;
+  document.body.append(picker);
+  picker.addEventListener('change', async () => {
+    const file = picker.files && picker.files[0];
+    if (!file) { picker.remove(); return; }
+    try {
+      await insertNotesAssetFile(page, file, imagesOnly, savedRange);
+    } catch (error) {
+      setStatus(error.message || 'Could not add this attachment');
+    } finally {
+      picker.remove();
+    }
+  }, { once: true });
+  picker.addEventListener('cancel', () => picker.remove(), { once: true });
+  picker.click();
+}
+function openNotesDrawingCanvas() {
+  const editor = $('notes-editor');
+  const page = activeNotePage();
+  if (!page) { setStatus('Open a Notes page before drawing'); return; }
+  const selection = window.getSelection();
+  const savedRange = selection && selection.rangeCount && editor.contains(selection.anchorNode)
+    ? selection.getRangeAt(0).cloneRange() : null;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'notes-drawing-dialog';
+  const heading = document.createElement('h2'); heading.textContent = 'Draw on your page';
+  const hint = document.createElement('p'); hint.textContent = 'Use your mouse, trackpad or pen. Your drawing is saved as an image on this device.';
+  const tools = document.createElement('div'); tools.className = 'notes-drawing-tools';
+  const colourLabel = document.createElement('label'); colourLabel.textContent = 'Pen colour ';
+  const colour = document.createElement('input'); colour.type = 'color'; colour.value = '#202338'; colourLabel.append(colour);
+  const widthLabel = document.createElement('label'); widthLabel.textContent = 'Pen size ';
+  const width = document.createElement('input'); width.type = 'range'; width.min = '1'; width.max = '28'; width.value = '4'; widthLabel.append(width);
+  const clear = document.createElement('button'); clear.type = 'button'; clear.className = 'secondary'; clear.textContent = 'Clear';
+  tools.append(colourLabel, widthLabel, clear);
+  const canvas = document.createElement('canvas'); canvas.className = 'notes-drawing-canvas';
+  canvas.width = 1400; canvas.height = 760; canvas.setAttribute('aria-label', 'Drawing area');
+  const context = canvas.getContext('2d');
+  if (!context) { setStatus('Drawing is not available in this environment'); return; }
+  const paintBackground = () => { context.fillStyle = '#ffffff'; context.fillRect(0, 0, canvas.width, canvas.height); };
+  paintBackground();
+  let drawing = false;
+  let lastPoint = null;
+  const point = event => {
+    const rect = canvas.getBoundingClientRect();
+    return { x: (event.clientX - rect.left) * canvas.width / rect.width, y: (event.clientY - rect.top) * canvas.height / rect.height };
+  };
+  canvas.addEventListener('pointerdown', event => {
+    drawing = true; lastPoint = point(event);
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener('pointermove', event => {
+    if (!drawing || !lastPoint) return;
+    const next = point(event);
+    context.beginPath(); context.moveTo(lastPoint.x, lastPoint.y); context.lineTo(next.x, next.y);
+    context.strokeStyle = colour.value; context.lineCap = 'round'; context.lineJoin = 'round';
+    context.lineWidth = Number(width.value) * (event.pointerType === 'pen' && event.pressure > 0 ? Math.max(0.35, event.pressure) : 1);
+    context.stroke(); lastPoint = next;
+  });
+  const stopDrawing = () => { drawing = false; lastPoint = null; };
+  canvas.addEventListener('pointerup', stopDrawing);
+  canvas.addEventListener('pointercancel', stopDrawing);
+  canvas.addEventListener('lostpointercapture', stopDrawing);
+  clear.addEventListener('click', paintBackground);
+  const actions = document.createElement('div'); actions.className = 'notes-drawing-actions';
+  const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'secondary'; cancel.textContent = 'Cancel';
+  const save = document.createElement('button'); save.type = 'button'; save.className = 'primary'; save.textContent = 'Insert drawing';
+  actions.append(cancel, save);
+  dialog.append(heading, hint, tools, canvas, actions);
+  document.body.append(dialog);
+  const cleanup = () => dialog.remove();
+  cancel.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', cleanup, { once: true });
+  save.addEventListener('click', async () => {
+    save.disabled = true; save.textContent = 'Saving…';
+    try {
+      const blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error('Could not create the drawing image.')), 'image/png'));
+      const file = new File([blob], 'Brightdesk-Notes-Drawing.png', { type: 'image/png' });
+      await insertNotesAssetFile(page, file, true, savedRange);
+      dialog.close();
+      setStatus('Drawing inserted and saved on this device');
+    } catch (error) {
+      save.disabled = false; save.textContent = 'Insert drawing';
+      setStatus(error.message || 'Could not save the drawing');
+    }
+  });
+  dialog.addEventListener('cancel', event => { event.preventDefault(); dialog.close(); });
+  dialog.showModal();
+}
 function addSlideWithContent(title, body) { activeDoc().slides.push({ title, body }); activeDoc().current = activeDoc().slides.length - 1; renderSlides(); renderToolbar(); persist(); }
 function setSlideTheme(theme) { state.slideTheme = theme; renderSlides(); setStatus(`${theme[0].toUpperCase()}${theme.slice(1)} theme selected`); }
 function setCell(row,col,value) { while (activeDoc().cells.length <= row) activeDoc().cells.push([]); while (activeDoc().cells[row].length <= col) activeDoc().cells[row].push(''); activeDoc().cells[row][col]=value; persist(); }
@@ -759,7 +1529,7 @@ function renderAvailableDictionaryCatalogue() {
 
 function currentDocumentText() {
   if (state.app === 'pages') return editor.innerText || '';
-  if (state.app === 'notes') return $('notes-editor').value || '';
+  if (state.app === 'notes') return $('notes-editor').innerText || '';
   if (state.app === 'slides') return (activeDoc().slides || []).map(slide => `${slide.title || ''}\n${slide.body || ''}`).join('\n');
   if (state.app === 'sheets') return (activeDoc().cells || []).flat().filter(value => !String(value ?? '').startsWith('=')).map(value => String(value ?? '')).join('\n');
   return '';
@@ -847,7 +1617,7 @@ function render() {
     editor.hidden = !['pages'].includes(state.app); sheetWrap.hidden = state.app !== 'sheets'; slideWrap.hidden = state.app !== 'slides'; notesWrap.hidden = !['notes'].includes(state.app);
     editor.innerHTML = state.app === 'pages' ? safeHtml(doc.html) : '';
     if (state.app === 'pages') applyPageLayout(); else editor.removeAttribute('style');
-    $('notes-editor').value = state.app === 'notes' ? (doc.text || '') : '';
+    if (state.app === 'notes') renderNotesWorkspace(); else $('notes-editor').innerHTML = '';
     updateDocumentLanguage();
     if (state.app === 'sheets') renderSheet(); if (state.app === 'slides') renderSlides();
     if (isTodo) renderTodoWorkspace();
@@ -886,13 +1656,14 @@ function exportPayload(){
   if(state.app==='pages')return {kind:'pages',title,html:editor.innerHTML,blocks:collectDocxBlocks()};
   if(state.app==='sheets')return {kind:'sheets',title,rows:doc.cells||[]};
   if(state.app==='slides')return {kind:'slides',title,slides:doc.slides||[]};
-  return {kind:'notes',title,text:$('notes-editor').value||''};
+  return {kind:'notes',title,text:$('notes-editor').innerText||'',workspace:doc.workspace,activePageId:doc.activePageId};
 }
 async function exportCurrent(){try{const result=await window.brightdesk.exportFile(exportPayload());if(result?.canceled)return;setStatus('Exported successfully');}catch(error){alert(`Export failed: ${error.message}`);}}
 async function exportPdf(){try{const result=await window.brightdesk.exportPdf({title:$('doc-title').value});if(!result?.canceled)setStatus('PDF exported');}catch(error){alert(`PDF export failed: ${error.message}`);}}
-function importProject(data){
+async function importProject(data){
   if (launchAppId && data?.kind && data.kind !== launchAppId) throw new Error(`This Brightdesk ${appLabel(launchAppId)} installation opens ${appLabel(launchAppId)} files only.`);
   if(data?.docs && typeof data.docs === 'object'){
+    await notesAssets.importAll(Array.isArray(data.notesAssets) ? data.notesAssets : [], { replace: true });
     state.docs={...clone(defaults),...data.docs};
     for (const id of Object.keys(configs)) if (!state.docs[id] || typeof state.docs[id] !== 'object') state.docs[id] = clone(defaults[id]);
     const preferred = configs[state.app] ? state.app : 'pages';
@@ -906,12 +1677,41 @@ function importProject(data){
   if(kind==='pages')state.docs.pages={title:data.title||'Imported document',html:data.html?safeHtml(data.html):`<p>${escapeHtml(data.text||'')}</p>`};
   if(kind==='sheets')state.docs.sheets={title:data.title||'Imported spreadsheet',cells:(data.cells||[]).map(row=>row.map(v=>String(v??'')))};
   if(kind==='slides')state.docs.slides={title:data.title||'Imported presentation',slides:data.slides||clone(defaults.slides.slides),current:0};
-  if(kind==='notes')state.docs.notes={title:data.title||'Imported note',text:data.text||''};
+  if(kind==='notes')state.docs.notes={title:data.title||'Imported note',text:data.text||'',workspace:data.workspace||null,activePageId:data.activePageId||null};
   state.app=kind; state.ribbonTab='home';
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-async function openFile(){try{const data=await window.brightdesk.openFile();if(!data)return;importProject(data);persist();render();setStatus('File opened');}catch(error){alert(`Could not open file: ${error.message}`);}}
-async function saveProject(){try{const result=await window.brightdesk.saveProject({title:$('doc-title').value,docs:state.docs});if(!result?.canceled)setStatus('Project saved');}catch(error){alert(`Could not save project: ${error.message}`);}}
+async function openFile(){try{const data=await window.brightdesk.openFile();if(!data)return;await importProject(data);persist();render();setStatus('File opened');}catch(error){alert(`Could not open file: ${error.message}`);}}
+function collectNotesAssetIds() {
+  const doc = state.docs.notes;
+  if (!doc) return [];
+  const workspace = notesWorkspace.createWorkspace(doc.workspace || {});
+  const pages = workspace.notebooks.flatMap(book => book.sections.flatMap(section => section.pages))
+    .concat(workspace.recycleBin.flatMap(entry => entry.pages || []));
+  const contents = [String(doc.text || '')];
+  for (const page of pages) {
+    contents.push(String(page.content || ''));
+    for (const version of (Array.isArray(page.history) ? page.history : [])) contents.push(String(version.content || ''));
+  }
+  const references = new Set();
+  const pattern = /data-note-asset-id\\s*=\\s*["'](note-asset-[a-z0-9-]{8,80})["']/gi;
+  for (const html of contents) {
+    let match;
+    while ((match = pattern.exec(html))) references.add(match[1]);
+    pattern.lastIndex = 0;
+  }
+  return [...references];
+}
+async function saveProject(){
+  try {
+    if (state.app === 'notes') saveActiveNotePage();
+    const referencedAssets = collectNotesAssetIds();
+    await notesAssets.pruneUnreferenced(referencedAssets);
+    const notesAssetsBackup = await notesAssets.exportAll();
+    const result = await window.brightdesk.saveProject({ title: $('doc-title').value, docs: state.docs, notesAssets: notesAssetsBackup });
+    if (!result?.canceled) setStatus('Project and Notes attachments saved');
+  } catch (error) { alert(`Could not save project: ${error.message}`); }
+}
 function setApp(app){if((launchAppId && app !== launchAppId) || !(configs[app] || genericConfigs[app]) || !installedApp(app))return;state.app=app;state.view='workspace';state.ribbonTab='home';render();persist();}
 
 document.querySelectorAll('.nav[data-app]').forEach(btn=>btn.addEventListener('click',()=>setApp(btn.dataset.app)));
@@ -926,7 +1726,28 @@ $('back-to-apps').addEventListener('click',()=>{state.view=state.setupComplete?'
 $('finish-app-setup').addEventListener('click',()=>{if(state.setupComplete){state.view='workspace';render();}else completeAppSetup();});
 $('doc-title').addEventListener('change',()=>{activeDoc().title=$('doc-title').value;persist();});
 editor.addEventListener('input',()=>{activeDoc().html=editor.innerHTML;persist();});
-$('notes-editor').addEventListener('input',()=>{activeDoc().text=$('notes-editor').value;persist();});
+$('notes-editor').addEventListener('input',saveActiveNotePage);
+$('notes-editor').addEventListener('change', event => {
+  const task = event.target.closest('input[type="checkbox"][data-note-task="true"]');
+  if (!task || !$('notes-editor').contains(task)) return;
+  task.toggleAttribute('checked', task.checked);
+  saveActiveNotePage();
+});
+$('notes-editor').addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#notes-page-"]');
+  if (!link) return;
+  event.preventDefault();
+  const pageId = decodeURIComponent(link.getAttribute('href').slice('#notes-page-'.length));
+  openNotesPage(pageId);
+});
+$('notes-tags').addEventListener('change',saveActiveNotePage);
+$('notes-search').addEventListener('input',renderNotesWorkspace);
+$('notes-add-notebook').addEventListener('click',addNotesNotebook);
+$('notes-add-section').addEventListener('click',addNotesSection);
+$('notes-add-page').addEventListener('click',()=>addNotesPage());
+$('notes-add-subpage').addEventListener('click',()=>addNotesPage(activeDoc().activePageId));
+$('notes-empty-recycle-bin').addEventListener('click',emptyNotesRecycleBin);
+$('doc-title').addEventListener('change',()=>{if(state.app==='notes'){const page=activeNotePage();if(page){page.title=$('doc-title').value||'Untitled page';activeDoc().title=page.title;renderNotesWorkspace();persist();}}});
 $('todo-create-form').addEventListener('submit', createTodoTask);
 $('todo-search').addEventListener('input', event => { state.todoQuery = event.target.value; renderTodoWorkspace(); });
 document.querySelectorAll('[data-todo-view]').forEach(button => button.addEventListener('click', () => { state.todoView = button.dataset.todoView; renderTodoWorkspace(); }));
