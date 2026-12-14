@@ -299,10 +299,13 @@ async function openLoopbackSocket(port, timeoutMs) {
       socket.destroy();
       reject(new Error('Could not connect to the local GridCraft application: ' + error.message));
     };
-    socket.setTimeout(timeoutMs, () => onError(new Error('connection timed out')));
+    socket.setTimeout(timeoutMs);
+    const onTimeout = () => onError(new Error('connection timed out'));
+    socket.once('timeout', onTimeout);
     socket.once('error', onError);
     socket.once('connect', () => {
       socket.removeListener('error', onError);
+      socket.removeListener('timeout', onTimeout);
       resolve(socket);
     });
   });
