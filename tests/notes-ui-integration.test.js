@@ -1510,3 +1510,20 @@ test('Recently deleted controls, prompts and announcements use Brightdesk transl
     assert.ok(ui.includes(key) || app.includes(key), `Notes UI does not use ${key}`);
   }
 });
+
+
+test('Recently deleted moves and restores roll back when local workspace persistence fails', () => {
+  const app = read('src/app.js');
+  for (const name of ['trashNotesNotebook', 'trashNotesSection', 'deleteNotesPage', 'restoreNotesRecoveryItem']) {
+    const start = app.indexOf(`function ${name}(`);
+    const alternateStart = name === 'deleteNotesPage' ? app.indexOf('async function deleteNotesPage()') : start;
+    const actualStart = alternateStart >= 0 ? alternateStart : start;
+    assert.ok(actualStart >= 0, `missing ${name}`);
+    const next = app.indexOf('function ', actualStart + 10);
+    const body = app.slice(actualStart, next < 0 ? undefined : next);
+    assert.match(body, /const previousWorkspace = clone\(workspace\)/);
+    assert.match(body, /if \(!persist\(\)\)/);
+    assert.match(body, /state\.docs\.notes = previousWorkspace/);
+    assert.match(body, /notes\.recoveryWorkspaceSaveFailed/);
+  }
+});
