@@ -696,3 +696,19 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify node geometry, connector placement, zoom, printing, keyboard/screen-reader output and save/reopen in native Windows, macOS and Linux builds.
 
 **Verification boundary:** all 48 test bodies in the current diagram test file passed in an isolated JavaScript harness that executes the fetched source and test bodies with minimal Node test/assertion shims. This is not the repository's pinned Node.js 24.22.2 `node --test`/full `npm test` run. Native Windows, macOS and Linux acceptance remains outstanding.
+
+
+## 58. Document nodes in offline flowcharts (14 December 2026)
+
+- [x] Add the Brightdesk flowchart syntax `ID[[Document label]]` for a document node with a wavy lower edge.
+- [x] Keep existing implicit nodes, rounded boxes, input/output parallelograms, decision diamonds, start/end ellipses and labelled connections compatible.
+- [x] Preserve document shape when a node is referenced later without another shape declaration.
+- [x] Reject conflicting explicit document, box, input/output, decision and terminator shapes.
+- [x] Support document nodes as both connection sources and destinations.
+- [x] Render the document using a local SVG path and safe SVG text nodes.
+- [x] Include document semantics in the SVG accessible description.
+- [x] Update the root README and diagram syntax guide.
+- [ ] Run the diagram test file and full `npm test` suite with pinned Node.js 24.22.2 on the exact PR head.
+- [ ] Verify document geometry, connector placement, zoom, printing, keyboard/screen-reader output and save/reopen in native Windows, macOS and Linux builds.
+
+**Verification boundary:** three regression tests were added first and reproduced failures against the previous parser/renderer. Focused post-implementation test execution is pending. Formal Node.js test execution, the full repository suite and native desktop acceptance are not claimed.
