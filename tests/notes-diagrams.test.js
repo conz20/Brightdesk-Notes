@@ -1148,3 +1148,73 @@ test('renders preparation nodes as accessible hexagonal SVG polygons with safe t
   const description = found.find(node => node.tagName === 'desc')?.textContent || '';
   assert.match(description, /preparation hexagon.*<b>Prep<\/b>.*start\/end terminator.*Done/s);
 });
+
+
+test('uses node-specific bounds for horizontal flowchart connector endpoints', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const connector = source => {
+    const svg = createDiagramSvg(documentRef, source);
+    const paths = [];
+    const visit = node => { if (node.tagName === 'path' && node.getAttribute('marker-end')) paths.push(node); node.children.forEach(visit); };
+    visit(svg);
+    return paths[0]?.getAttribute('d');
+  };
+
+  assert.equal(connector('flowchart LR\nWait{Delay: Pause} --> Finish[Done]'), 'M 135 86 L 229 86');
+  assert.equal(connector('flowchart LR\nCheck{Ready?} --> Finish[Done]'), 'M 166 86 L 229 86');
+  assert.equal(connector('flowchart LR\nStart((Begin)) --> Finish[Done]'), 'M 158 86 L 229 86');
+  assert.equal(connector('flowchart LR\nInput[/Read value/] --> Finish[Done]'), 'M 146 86 L 229 86');
+  assert.equal(connector('flowchart LR\nBegin[Start] --> Check{Ready?}'), 'M 152 86 L 215 86');
+  assert.equal(connector('flowchart LR\nBegin[Start] --> Input[/Read value/]'), 'M 152 86 L 235 86');
+});
+
+test('uses document and database bounds for vertical flowchart connectors', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const connector = source => {
+    const svg = createDiagramSvg(documentRef, source);
+    const paths = [];
+    const visit = node => { if (node.tagName === 'path' && node.getAttribute('marker-end')) paths.push(node); node.children.forEach(visit); };
+    visit(svg);
+    return paths[0]?.getAttribute('d');
+  };
+
+  assert.equal(connector('flowchart TD\nReport[[Report]] --> Store[(Notebook)]'), 'M 165 75 L 165 233');
+  assert.equal(connector('flowchart TD\nStore[(Notebook)] --> Report[[Report]]'), 'M 165 88 L 165 236');
+});
+
+test('keeps shape-aware connector adjustments local to flowcharts', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const svg = createDiagramSvg(documentRef, 'sequenceDiagram\nAlice->>API: Request\nAPI-->>Alice: Response');
+  const all = [];
+  const visit = node => { all.push(node); node.children.forEach(visit); };
+  visit(svg);
+  assert.ok(all.some(node => node.tagName === 'line'));
+  assert.ok(all.some(node => node.tagName === 'desc' && /sequence/i.test(node.textContent)));
+});
