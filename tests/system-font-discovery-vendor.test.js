@@ -58,7 +58,7 @@ test('standalone build compiles the native collector before invoking Electron Bu
 
 test('every direct installer entry point builds the local helper before packaging', () => {
   for (const script of ['dist', 'dist:win', 'dist:mac', 'dist:linux', 'release']) {
-    assert.match(packageConfig.scripts[script], /build-system-font-discovery\\.js/);
+    assert.match(packageConfig.scripts[script], /build-system-font-discovery\.js/);
   }
   assert.equal(packageConfig.scripts['build:native-fonts'], 'node scripts/build-system-font-discovery.js');
 });
