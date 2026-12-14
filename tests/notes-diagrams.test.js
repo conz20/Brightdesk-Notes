@@ -818,3 +818,68 @@ test('renders input/output nodes as safe, accessible SVG parallelograms', () => 
   const description = found.find(node => node.tagName === 'desc')?.textContent || '';
   assert.match(description, /input\/output parallelogram.*Input.*input\/output parallelogram.*Output/s);
 });
+
+
+test('parses document nodes and preserves existing flowchart node shapes', () => {
+  const model = parseDiagramSource([
+    'flowchart LR',
+    'Start((Begin)) --> Note[[Meeting notes]]',
+    'Note --> Decide{Approved?}',
+    'Decide --> Report[[Final report]] : Yes',
+    'Decide --> Revise[/Update input/] : No'
+  ].join('\n'));
+
+  assert.deepEqual(model.nodes, [
+    { id: 'Start', label: 'Begin', shape: 'terminator' },
+    { id: 'Note', label: 'Meeting notes', shape: 'document' },
+    { id: 'Decide', label: 'Approved?', shape: 'decision' },
+    { id: 'Report', label: 'Final report', shape: 'document' },
+    { id: 'Revise', label: 'Update input', shape: 'io' }
+  ]);
+  assert.equal(model.edges.length, 4);
+  assert.equal(model.edges[2].label, 'Yes');
+});
+
+test('preserves document shape and rejects conflicting explicit node shapes', () => {
+  const model = parseDiagramSource([
+    'flowchart LR',
+    'Note[[Notes]] --> Review[Review]',
+    'Note --> Archive[[Archive]]'
+  ].join('\n'));
+  assert.equal(model.nodes[0].shape, 'document');
+
+  assert.throws(() => parseDiagramSource([
+    'flowchart LR',
+    'A[[Same label]] --> B',
+    'A[Same label] --> C'
+  ].join('\n')), /conflicting.*shape/i);
+  assert.throws(() => parseDiagramSource([
+    'flowchart LR',
+    'A[[Same label]] --> B',
+    'A{Same label} --> C'
+  ].join('\n')), /conflicting.*shape/i);
+});
+
+test('renders document nodes as safe accessible SVG paths', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const svg = createDiagramSvg(documentRef, 'flowchart LR\nNote[[<script>Notes</script>]] --> Report[[Report]]');
+  const found = [];
+  const visit = node => { found.push(node); node.children.forEach(visit); };
+  visit(svg);
+
+  const shape = found.find(node => node.tagName === 'path' && /[CcQq]/.test(node.getAttribute('d') || ''));
+  assert.ok(shape);
+  assert.ok(found.some(node => node.tagName === 'text' && node.textContent === '<script>Notes</script>'));
+  assert.equal(found.some(node => ['script', 'foreignObject', 'image'].includes(node.tagName)), false);
+  const description = found.find(node => node.tagName === 'desc')?.textContent || '';
+  assert.match(description, /document.*Notes.*document.*Report/s);
+});
