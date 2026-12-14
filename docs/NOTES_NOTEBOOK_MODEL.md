@@ -78,6 +78,10 @@ These controls are still under review and are not considered a released or verif
 
 The access panel can add, change and remove direct Editor/Viewer rules at notebook, section and page levels. The display distinguishes a direct rule from its effective inherited permission when a more restrictive parent rule applies.
 
+## Importing Markdown, text and HTML files
+
+The local page importer accepts Markdown (`.md`/`.markdown`), plain text (`.txt`) and HTML (`.html`/`.htm`) files up to 10 MB. A short preview and confirmation happen before a new page is created; the currently open page and all existing pages are kept. Plain-text files are stored as plain text. Markdown is converted by the existing local Markdown converter and checked by the Notes HTML allow-list. HTML files are parsed locally, active embedded elements are removed, image elements become descriptive text placeholders, and the resulting body is passed through the same allow-list sanitizer used by Notes editing and persistence. Unsupported tags and unsafe link destinations are reduced to safe text; no remote conversion service is used.
+
 ## Safe external hyperlinks
 
 The Notes editor supports HTTPS, HTTP and mailto links. The page HTML allow-list accepts only those absolute link schemes, strips other anchor attributes, and converts unsafe or malformed anchors to plain text. Link activation is routed to a main-process IPC handler; the main process validates the destination again and only then calls Electron's external-link handler. Script, data, file and other URI schemes, credentials in URLs and links longer than 2048 characters are rejected.
