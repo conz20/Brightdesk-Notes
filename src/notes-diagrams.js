@@ -746,7 +746,12 @@
           cx: point.x, cy: point.y, rx: 70, ry: 28,
           fill: '#f4f8fb', stroke: PALETTE[index % PALETTE.length], 'stroke-width': 2
         }, svg);
-      } else if (node.shape === 'manual') {\n        svgElement(documentRef, 'polygon', {\n          points: `${point.x - 48},${point.y - 27} ${point.x + 64},${point.y - 27} ${point.x + 48},${point.y + 27} ${point.x - 64},${point.y + 27}`,\n          fill: '#f4f8fb', stroke: PALETTE[index % PALETTE.length], 'stroke-width': 2\n        }, svg);\n      } else if (node.shape === 'io') {
+      } else if (node.shape === 'manual') {
+        svgElement(documentRef, 'polygon', {
+          points: `${point.x - 48},${point.y - 27} ${point.x + 64},${point.y - 27} ${point.x + 48},${point.y + 27} ${point.x - 64},${point.y + 27}`,
+          fill: '#f4f8fb', stroke: PALETTE[index % PALETTE.length], 'stroke-width': 2
+        }, svg);
+      } else if (node.shape === 'io') {
         svgElement(documentRef, 'polygon', {
           points: `${point.x - 64 + 12},${point.y - 27} ${point.x + 64},${point.y - 27} ${point.x + 64 - 12},${point.y + 27} ${point.x - 64},${point.y + 27}`,
           fill: '#f4f8fb', stroke: PALETTE[index % PALETTE.length], 'stroke-width': 2
