@@ -107,12 +107,14 @@ test('trashes and restores a section with its pages, group identity and attachme
   const item = Recovery.trashSection(document, notebook.id, section.id, 'owner-1', { now: fixedNow, createId: ids() });
   assert.equal(notebook.sections.some(value => value.id === section.id), false);
   assert.equal(Recovery.getAttachments(item)[0].id, 'kept-attachment');
+  Notes.removeSectionGroup(notebook, group.id, 'owner-1');
 
   Recovery.restore(document, item.id, 'owner-1', { now: fixedNow });
 
   const restored = notebook.sections.find(value => value.id === section.id);
   assert.ok(restored);
   assert.equal(restored.groupId, group.id);
+  assert.equal(notebook.sectionGroups.some(value => value.id === group.id), true);
   assert.equal(restored.pages[0].id, page.id);
   assert.equal(restored.pages[0].attachments[0].id, 'kept-attachment');
 });
