@@ -15,6 +15,7 @@ The first import path accepts a local OneNote .one section file or a .onetoc2 no
 7. The helper parses the file locally and returns a versioned JSON result. The staging directory is cleaned in a finally path after the helper call, including when the user cancels.
 8. The renderer builds a new Notes notebook in memory, previews counts and warnings, then asks the user to confirm.
 9. After confirmation, each verified image/file payload is imported into the trusted local attachment store and linked to its page in the staged notebook. If any attachment save or final notebook validation fails, already-written attachment files are removed and the original workspace remains unchanged. The combined workspace is validated before persistence. Existing notebooks are preserved.
+10. When recoverable warnings exist, the typed conversion adds a persistent OneNote import report page in the first imported content section. The report is part of the new notebook, not a temporary dialog. It records warning scope, affected source page title/ID where available, warning code and an escaped description. The original first content page remains selected.
 
 ## Converted in the first pass
 
@@ -28,6 +29,7 @@ The first import path accepts a local OneNote .one section file or a .onetoc2 no
 - Visible page tags within Brightdesk Notes limits.
 - Supported raster images (PNG/JPEG/GIF/WebP) and embedded files are streamed to UUID-named private staging files, independently checked by the Node process, SHA-256 hashed and copied into the existing trusted Notes attachment store. Each stored file is linked to the page that references it; the body retains a safe text label and the file appears in that page's Attachments list.
 - Parser warnings and unsupported-content warnings; the confirmation preview includes the affected page title when the warning carries one.
+- A persistent import report page is created whenever recoverable warnings exist. The report is sanitised text inside fixed Notes markup; it never embeds helper HTML. It shows up to 150 warning details and reports how many additional warnings were omitted. Its content is capped at 2 MiB. All report labels and explanatory text use the active Notes language (English Australia, French, German or Spanish). If the notebook already contains 20,000 imported pages, the report page is omitted and that reason is added to the import warning summary.
 - Paragraph tabs and line breaks are retained. Other C0 control bytes in source text are replaced with spaces before the typed result reaches the renderer.
 
 All HTML is constructed from typed data using escaped text and a fixed tag/style allow-list. The helper does not generate HTML.
@@ -101,3 +103,12 @@ The current isolated harness ran 15/15 OneNote converter tests, six selected hel
 ### Inline OneNote math limitation
 
 The reviewed parser exposes OneNote math as a list of typed inline-object tokens (for example, fractions, radicals, matrices, superscripts and delimiters), but not a complete linear formula string or reliable character-range positions for reconstructing those objects in the original paragraph. The helper now emits a page-scoped `inline_math_not_reconstructed` warning whenever these tokens are present, while preserving the paragraph text it can read. Brightdesk does not invent a formula by concatenating out-of-position tokens. A future improvement requires a parser representation that preserves the inline-object order and source positions, plus real OneNote equation fixtures.
+
+
+### Persistent OneNote import report page
+
+The conversion plan adds a separate page titled OneNote import report (translated with the active Notes language) only when recoverable warnings exist. It is placed in the first imported content section, after the source pages. The workspace continues to open on the first real imported content page rather than the report.
+
+Each displayed warning includes its scope, page title and opaque source page ID when available, warning code and message. All fields are escaped as text. The report contains no parser-generated HTML, raw paths or binary payloads. It displays at most 150 warning records; if more warnings exist, a final entry states the number omitted. The report page has a 2 MiB content cap. The pre-import confirmation lists whether the report page will be included, omitted due to the 20,000-page ceiling, or not needed for a clean import.
+
+**Focused verification:** all 20 OneNote typed-conversion test bodies passed in an isolated JavaScript harness, including page-specific warnings, escaped content, 150-entry report truncation, no-report clean imports and translated report content. The targeted UI regression verifies the import preview and all nine report strings in the four bundled language packs. These checks are not the repository's native npm test run. Rust compilation, Cargo.lock, real OneNote fixture acceptance and native platform/installer verification remain outstanding.
