@@ -80,28 +80,48 @@ function makeWarning(warnings, warning) {
   warnings.push(item);
 }
 
-function buildOneNoteImportReportHtml(warnings) {
+function buildOneNoteImportReportHtml(warnings, labels = {}) {
+  const label = (key, fallback, maximum = 1_000) => {
+    const value = typeof labels[key] === 'string' && labels[key].trim() ? labels[key] : fallback;
+    return escapeHtml(boundedText(value, maximum, 'import report label', false));
+  };
+  const title = label('title', 'OneNote import report', 200);
+  const intro = label(
+    'intro',
+    'This page records recoverable issues found while importing the selected OneNote content. Review affected pages and compare important formatting or attachments with the original source.'
+  );
+  const totalWarningsLabel = label('totalWarnings', 'Total warnings', 100);
+  const detailsListedLabel = label('detailsListed', 'warning detail(s) are listed below.', 200);
+  const additionalTitle = label('additionalTitle', 'Additional warnings omitted', 200);
+  const additionalDescription = label(
+    'additionalDescription',
+    '{count} additional warning(s) were not displayed here. Review the import summary for the total warning count.',
+    500
+  );
+  const pageLabel = label('pageLabel', 'Page', 100);
+  const sourcePageIdLabel = label('sourcePageIdLabel', 'Source page ID', 100);
+  const codeLabel = label('codeLabel', 'Code', 100);
   const displayedWarnings = warnings.slice(0, LIMITS.maxReportWarnings);
   const omittedWarnings = warnings.length - displayedWarnings.length;
   const entries = displayedWarnings.map(warning => {
     const location = [
       warning.scope ? String(warning.scope) : 'import',
-      warning.pageTitle ? 'Page: ' + warning.pageTitle : '',
-      warning.pageId ? 'Source page ID: ' + warning.pageId : '',
-      'Code: ' + warning.code
+      warning.pageTitle ? pageLabel + ': ' + warning.pageTitle : '',
+      warning.pageId ? sourcePageIdLabel + ': ' + warning.pageId : '',
+      codeLabel + ': ' + warning.code
     ].filter(Boolean).join(' · ');
     return '<li><p><strong>' + escapeHtml(location) + '</strong></p><p>' +
       escapeHtml(warning.message) + '</p></li>';
   });
   if (omittedWarnings > 0) {
-    entries.push('<li><p><strong>Additional warnings omitted</strong></p><p>' +
-      escapeHtml(String(omittedWarnings) + ' additional warning(s) were not displayed here. Review the import summary for the total warning count.') +
+    entries.push('<li><p><strong>' + additionalTitle + '</strong></p><p>' +
+      additionalDescription.replace('{count}', String(omittedWarnings)) +
       '</p></li>');
   }
-  const html = '<h1>OneNote import report</h1>' +
-    '<p>This page records recoverable issues found while importing the selected OneNote content. Review the affected pages and compare important formatting or attachments with the original source.</p>' +
-    '<p>Total warnings: <strong>' + String(warnings.length) + '</strong>. ' +
-    String(displayedWarnings.length) + ' warning detail(s) are listed below.</p>' +
+  const html = '<h1>' + title + '</h1>' +
+    '<p>' + intro + '</p>' +
+    '<p>' + totalWarningsLabel + ': <strong>' + String(warnings.length) + '</strong>. ' +
+    String(displayedWarnings.length) + ' ' + detailsListedLabel + '</p>' +
     '<ol>' + entries.join('') + '</ol>';
   if (html.length > LIMITS.maxImportReportContent) {
     throw new Error('The OneNote import report exceeded its content limit.');
@@ -613,7 +633,7 @@ function createOneNoteImportPlan(response, options = {}) {
       if (!reportSection) throw new Error('The OneNote import report could not find its destination section.');
       reportPage = NotesService.createPage(notebook, reportSection.id, {
         title: 'OneNote import report',
-        content: buildOneNoteImportReportHtml(warnings),
+        content: buildOneNoteImportReportHtml(warnings, options.reportLabels),
         format: 'html',
         tags: ['Import report']
       }, options);
