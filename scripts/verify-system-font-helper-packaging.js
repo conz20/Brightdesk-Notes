@@ -169,7 +169,7 @@ function verifySystemFontHelperPackaging({
 if (require.main === module) {
   try {
     const result = verifySystemFontHelperPackaging({
-      platform: process.argv[2],
+      platform: process.argv[2] || ({ win32: 'win', darwin: 'mac', linux: 'linux' }[process.platform]),
       releaseRoot: path.resolve(process.argv[3] || path.join(__dirname, '..', 'release')),
       expectedBundles: process.argv[4] === undefined ? undefined : Number(process.argv[4])
     });
