@@ -64,6 +64,8 @@ The local service is `src/notes-service.js` and exposes:
 
 The service is deliberately storage-agnostic: the caller persists the returned object using the existing local Brightdesk JSON storage helper.
 
+The separate `src/notes-recovery.js` service exposes `trashPage`, `trashSection`, `trashNotebook`, `list`, `restore`, `getAttachments` and `permanentlyDelete`. It mutates the same workspace object and leaves persistence to the existing Notes renderer/local JSON storage path.
+
 ## Notes workspace features in the review branch
 
 The Notes UI includes notebook-wide local search over notebook names, section names, page titles, tags and page contents; selecting a result opens the matching notebook, section and page. The editor includes basic rich-text formatting (bold, italic, underline, headings, lists, quote, undo/redo) and 2×2 table insertion. Sections can be renamed and organised into groups. Pages can be moved between sections together with their nested subpages, and can optionally be nested below a page in the destination section. Moving checks edit access across the entire page tree, prevents cycles and nesting deeper than 32 levels, and refuses to leave the source section empty. The navigation exposes recoverable delete actions for pages, sections and notebooks.
