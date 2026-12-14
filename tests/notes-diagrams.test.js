@@ -948,3 +948,68 @@ test('renders database nodes as safe accessible SVG cylinders', () => {
   const description = found.find(node => node.tagName === 'desc')?.textContent || '';
   assert.match(description, /database cylinder.*Local notebook.*database cylinder.*Archive/s);
 });
+
+
+test('parses predefined-process subroutine nodes and preserves existing flowchart shapes', () => {
+  const model = parseDiagramSource([
+    'flowchart LR',
+    'Start((Begin)) --> Load[|Load notebook|]',
+    'Load[|Load notebook|] --> Decide{Ready?}',
+    'Decide --> Save[[Final report]] : Yes',
+    'Decide --> Retry[(Local storage)] : No'
+  ].join('\n'));
+
+  assert.deepEqual(model.nodes, [
+    { id: 'Start', label: 'Begin', shape: 'terminator' },
+    { id: 'Load', label: 'Load notebook', shape: 'subroutine' },
+    { id: 'Decide', label: 'Ready?', shape: 'decision' },
+    { id: 'Save', label: 'Final report', shape: 'document' },
+    { id: 'Retry', label: 'Local storage', shape: 'database' }
+  ]);
+  assert.equal(model.edges.length, 4);
+  assert.equal(model.edges[1].label, 'Yes');
+});
+
+test('preserves subroutine shape and rejects conflicting explicit flowchart node shapes', () => {
+  const model = parseDiagramSource([
+    'flowchart LR',
+    'Load[|Load|] --> Review[Review]',
+    'Load --> Save[|Save|]'
+  ].join('\n'));
+  assert.equal(model.nodes[0].shape, 'subroutine');
+
+  assert.throws(() => parseDiagramSource([
+    'flowchart LR',
+    'A[|Same label|] --> B',
+    'A[Same label] --> C'
+  ].join('\n')), /conflicting.*shape/i);
+  assert.throws(() => parseDiagramSource([
+    'flowchart LR',
+    'A[|Same label|] --> B',
+    'A{Same label} --> C'
+  ].join('\n')), /conflicting.*shape/i);
+});
+
+test('renders subroutine nodes with double bars and safe accessible SVG text', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const svg = createDiagramSvg(documentRef, 'flowchart LR\nLoad[|<script>Load notebook</script>|] --> Save[|Save notebook|]');
+  const found = [];
+  const visit = node => { found.push(node); node.children.forEach(visit); };
+  visit(svg);
+
+  const rulePaths = found.filter(node => node.tagName === 'path' && /^M .* L /.test(node.getAttribute('d') || ''));
+  assert.ok(rulePaths.length >= 2);
+  assert.ok(found.some(node => node.tagName === 'text' && node.textContent.replace(/\s/g, '') === '<script>Loadnotebook</script>'));
+  assert.equal(found.some(node => ['script', 'foreignObject', 'image'].includes(node.tagName)), false);
+  const description = found.find(node => node.tagName === 'desc')?.textContent || '';
+  assert.match(description, /predefined process.*Load notebook.*predefined process.*Save notebook/s);
+});
