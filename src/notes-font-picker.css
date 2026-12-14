@@ -1,0 +1,93 @@
+/* Brightdesk Notes family browser: shared catalog with family-only application. */
+.notes-shared-font-browser {
+  width: min(100%, 520px);
+  margin-top: 8px;
+  color: #45485c;
+  font-size: 11px;
+  white-space: normal;
+}
+
+.notes-shared-font-browser > summary {
+  cursor: pointer;
+  color: #5b57d9;
+  font-weight: 700;
+  padding: 6px 3px;
+  border-radius: 6px;
+}
+
+.notes-shared-font-browser > summary:focus-visible,
+.notes-shared-font-browser__apply:focus-visible {
+  outline: 2px solid #7771e6;
+  outline-offset: 2px;
+}
+
+.notes-shared-font-browser__body {
+  display: grid;
+  gap: 9px;
+  width: min(90vw, 500px);
+  padding: 12px;
+  border: 1px solid #e5e6ee;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 6px 20px #25264a0d;
+}
+
+.notes-shared-font-browser__note,
+.notes-shared-font-browser__status {
+  margin: 0;
+  color: #85899b;
+  font-size: 10px;
+  line-height: 1.45;
+  white-space: normal;
+}
+
+.notes-shared-font-browser .bd-font-picker {
+  display: grid;
+  gap: 9px;
+}
+
+.notes-shared-font-browser .bd-font-picker__controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+}
+
+.notes-shared-font-browser .bd-font-picker__controls > .bd-font-picker__field:nth-child(n+4),
+.notes-shared-font-browser .bd-font-picker__axes,
+.notes-shared-font-browser .bd-font-picker__specimen-field {
+  display: none;
+}
+
+.notes-shared-font-browser .bd-font-picker__field--search,
+.notes-shared-font-browser .bd-font-picker__field--family {
+  grid-column: 1 / -1;
+}
+
+.notes-shared-font-browser .bd-font-picker__field {
+  min-width: 0;
+}
+
+.notes-shared-font-browser .bd-font-picker__preview {
+  min-height: 64px;
+  font-size: 17px;
+}
+
+.notes-shared-font-browser__apply {
+  justify-self: start;
+}
+
+@media (max-width: 640px) {
+  .notes-shared-font-browser__body {
+    width: 100%;
+  }
+
+  .notes-shared-font-browser .bd-font-picker__controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .notes-shared-font-browser .bd-font-picker__field--search,
+  .notes-shared-font-browser .bd-font-picker__field--family {
+    grid-column: auto;
+  }
+}
