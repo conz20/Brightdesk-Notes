@@ -213,13 +213,26 @@ function addNoteFontFamilySelect(container) {
 
 function noteFontPickerInitialValue() {
   const note = activeDoc();
-  const requestedFamily = noteTypography.getNoteFontFamily(note) || 'Inter';
+  const requestedFamily = typeof note?.fontFamily === 'string'
+    ? note.fontFamily
+    : (noteTypography.getNoteFontFamily(note) || 'Inter');
   const families = notesFontPicker.collection.families;
-  const family = families.find(item => item.familyName === requestedFamily
-    && item.availability !== 'publisher-source-required'
-    && Array.isArray(item.faces) && item.faces.length > 0)
-    || families.find(item => item.familyName === 'Inter' && item.faces.length > 0)
-    || families.find(item => Array.isArray(item.faces) && item.faces.length > 0);
+  const requested = families.find(item => item.familyName === requestedFamily);
+
+  // Keep an unavailable, saved Aptos preference selected as a publisher-only
+  // entry. The shared picker will offer its official-source handoff, but no
+  // false installed face or preview.
+  if (requested && requested.availability === 'publisher-source-required') {
+    return {
+      familyName: requested.familyName,
+      text: 'Install this family from its official publisher to preview it.'
+    };
+  }
+
+  const family = requested && Array.isArray(requested.faces) && requested.faces.length > 0
+    ? requested
+    : (families.find(item => item.familyName === 'Inter' && item.faces.length > 0)
+      || families.find(item => Array.isArray(item.faces) && item.faces.length > 0));
 
   const face = family.faces.find(item => item.style === 'normal') || family.faces[0];
   const axes = {};
@@ -275,6 +288,20 @@ function addNotesFontBrowser(container) {
   status.setAttribute('role', 'status');
   status.setAttribute('aria-live', 'polite');
   status.textContent = 'Choose a family, then apply it to this note.';
+
+  const savedFamilyName = typeof activeDoc()?.fontFamily === 'string' ? activeDoc().fontFamily : null;
+  const savedFamilyIsUnavailable = Boolean(
+    savedFamilyName && !notesFontPicker.collection.families.some(item => item.familyName === savedFamilyName)
+  );
+  const familySelect = picker.element.querySelector('[data-control="family"]');
+  if (savedFamilyIsUnavailable) {
+    apply.disabled = true;
+    status.textContent = 'The saved system font is not currently installed. Choose a replacement family before applying.';
+  }
+  familySelect?.addEventListener('change', () => {
+    apply.disabled = false;
+    status.textContent = 'Choose Apply font to this note to save the selected family.';
+  });
 
   apply.addEventListener('click', () => {
     const value = picker?.getValue();
