@@ -250,6 +250,10 @@ test('Notes applies only the selected family and keeps note text unchanged', () 
   assert.ok(app.includes('onOpenSource: request =>'));
   assert.ok(app.includes('noteTypography.setNoteFontFamily(currentNote, family.familyName)'));
   assert.ok(app.includes("currentNote.fontFamily = noteTypography.setNoteFontFamily(currentNote, family.familyName).fontFamily"));
+  assert.ok(app.includes("requested && requested.availability === 'publisher-source-required'"));
+  assert.ok(app.includes('savedFamilyIsUnavailable'));
+  assert.ok(app.includes("familySelect?.addEventListener('change'"));
+  assert.ok(app.includes('apply.disabled = true'));
   assert.ok(app.includes('Apply font to this note'));
   assert.ok(app.includes("notesEditor.style.fontFamily = state.app === 'notes' ? noteTypography.fontFamilyStack(doc.fontFamily) : ''"));
 });
