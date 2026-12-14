@@ -17,6 +17,8 @@ const LIMITS = Object.freeze({
   maxTextPerValue: 1_000_000,
   maxTotalText: 4_000_000,
   maxWarnings: 10_000,
+  maxReportWarnings: 150,
+  maxImportReportContent: 2 * 1024 * 1024,
   maxAttachments: 100,
   maxAttachmentBytes: 10 * 1024 * 1024,
   maxTotalAttachmentBytes: 20 * 1024 * 1024,
@@ -76,6 +78,35 @@ function makeWarning(warnings, warning) {
   if (warning.pageId) item.pageId = boundedText(String(warning.pageId), 128, 'warning page identifier');
   if (warning.pageTitle) item.pageTitle = boundedText(String(warning.pageTitle), 200, 'warning page title');
   warnings.push(item);
+}
+
+function buildOneNoteImportReportHtml(warnings) {
+  const displayedWarnings = warnings.slice(0, LIMITS.maxReportWarnings);
+  const omittedWarnings = warnings.length - displayedWarnings.length;
+  const entries = displayedWarnings.map(warning => {
+    const location = [
+      warning.scope ? String(warning.scope) : 'import',
+      warning.pageTitle ? 'Page: ' + warning.pageTitle : '',
+      warning.pageId ? 'Source page ID: ' + warning.pageId : '',
+      'Code: ' + warning.code
+    ].filter(Boolean).join(' · ');
+    return '<li><p><strong>' + escapeHtml(location) + '</strong></p><p>' +
+      escapeHtml(warning.message) + '</p></li>';
+  });
+  if (omittedWarnings > 0) {
+    entries.push('<li><p><strong>Additional warnings omitted</strong></p><p>' +
+      escapeHtml(String(omittedWarnings) + ' additional warning(s) were not displayed here. Review the import summary for the total warning count.') +
+      '</p></li>');
+  }
+  const html = '<h1>OneNote import report</h1>' +
+    '<p>This page records recoverable issues found while importing the selected OneNote content. Review the affected pages and compare important formatting or attachments with the original source.</p>' +
+    '<p>Total warnings: <strong>' + String(warnings.length) + '</strong>. ' +
+    String(displayedWarnings.length) + ' warning detail(s) are listed below.</p>' +
+    '<ol>' + entries.join('') + '</ol>';
+  if (html.length > LIMITS.maxImportReportContent) {
+    throw new Error('The OneNote import report exceeded its content limit.');
+  }
+  return html;
 }
 
 function normaliseSourceTimestamp(value) {
@@ -574,6 +605,28 @@ function createOneNoteImportPlan(response, options = {}) {
     sectionId: notebook.sections[0].id,
     pageId: notebook.sections[0].pages[0].id
   };
+  let reportPage = null;
+  let reportOmitted = false;
+  if (warnings.length > 0) {
+    if (pageCount < 20_000) {
+      const reportSection = notebook.sections.find(item => item.id === initialSelection.sectionId);
+      if (!reportSection) throw new Error('The OneNote import report could not find its destination section.');
+      reportPage = NotesService.createPage(notebook, reportSection.id, {
+        title: 'OneNote import report',
+        content: buildOneNoteImportReportHtml(warnings),
+        format: 'html',
+        tags: ['Import report']
+      }, options);
+    } else {
+      reportOmitted = true;
+      makeWarning(warnings, {
+        scope: 'notebook',
+        code: 'import_report_omitted_page_limit',
+        message: 'A persistent import report page could not be added because the 20,000-page notebook limit was reached. The warning summary was shown before import.'
+      });
+    }
+  }
+
   workspace.activeNotebookId = notebook.id;
   workspace.activeSectionId = initialSelection.sectionId;
   workspace.activePageId = initialSelection.pageId;
@@ -586,7 +639,7 @@ function createOneNoteImportPlan(response, options = {}) {
     notebookId: notebook.id,
     sectionId: initialSelection.sectionId,
     pageId: initialSelection.pageId,
-    summary: { notebooks: 1, sections: sectionCount, pages: pageCount, sectionGroups: groupPaths.length, attachments: attachments.length, warnings: warnings.length },
+    summary: { notebooks: 1, sections: sectionCount, pages: pageCount, reportPages: reportPage ? 1 : 0, reportOmitted, sectionGroups: groupPaths.length, attachments: attachments.length, warnings: warnings.length },
     attachments,
     attachmentAssignments,
     warnings
