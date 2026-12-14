@@ -7,7 +7,7 @@ import { normalizeSystemFontCollection } from './system-fonts.mjs';
 
 const executeFile = promisify(execFile);
 const MAX_OUTPUT_BYTES = 16 * 1024 * 1024;
-const HELPER_TIMEOUT_MS = 15_000;
+const HELPER_TIMEOUT_MS = process.platform === 'win32' ? 45_000 : 15_000;
 
 function fail(message) {
   throw new TypeError(`Type Preview: ${message}`);
