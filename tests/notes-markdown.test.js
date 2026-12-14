@@ -30,15 +30,23 @@ test('imports fenced code, blockquotes and horizontal rules', () => {
   assert.match(html, /<hr>/);
 });
 
-test('imports ordered, unordered and task lists without active form controls', () => {
+test('imports Markdown task lists as interactive local checklists and preserves ordinary lists', () => {
   const html = markdownToHtml('- [ ] Draft\n- [x] Review\n\n1. First\n2. Second');
 
-  assert.match(html, /<ul>/);
-  assert.match(html, /☐ Draft/);
-  assert.match(html, /☑ Review/);
+  assert.match(html, /<ul class="notes-checklist">/);
+  assert.match(html, /<input type="checkbox">Draft/);
+  assert.match(html, /<input type="checkbox" checked>Review/);
   assert.match(html, /<ol>/);
   assert.match(html, /<li>First<\/li>/);
-  assert.doesNotMatch(html, /<input|checkbox/i);
+});
+
+test('exports native Notes checklist state as Markdown task markers', () => {
+  const markdown = htmlToMarkdown(
+    '<ul class="notes-checklist"><li><input type="checkbox" checked>Review</li><li><input type="checkbox">Draft</li></ul>'
+  );
+
+  assert.ok(markdown.includes('- [x] Review'));
+  assert.ok(markdown.includes('- [ ] Draft'));
 });
 
 test('imports simple GitHub-flavoured tables with escaped cells', () => {
