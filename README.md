@@ -49,7 +49,9 @@ These are configured build targets, not confirmation that a package has passed i
 
 - Capture and edit quick notes and ideas.
 - Keep note text saved locally as you work.
-- Export a note as Markdown or plain text.
+- Choose from the eight bundled Brightdesk fonts and adjust point size, weight, italic and supported variable axes for the whole note using the shared offline typography picker.
+- Use Aptos-family names only as OS-installed font references; Brightdesk does not bundle Aptos files.
+- Save typography separately from plain note text in Brightdesk project files. Markdown and plain-text exports continue to contain text only.
 - Use the shared Brightdesk display-language and spelling tools where supported.
 
 **Known boundaries:** The current Notes workflow is a quick-note editor. Do not describe notebook hierarchies, sections, linked pages, attachments or collaborative notebooks as finished features.
