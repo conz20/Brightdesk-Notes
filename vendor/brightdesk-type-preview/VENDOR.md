@@ -54,3 +54,18 @@ The public Suite PR adds a GitHub-hosted three-platform matrix using Node.js 26.
 - Do not alter this snapshot silently. Refresh from a specific reviewed Type Preview commit, record each source blob SHA and re-run the consuming Suite tests.
 
 This package is intentionally not added as an npm registry dependency. It has no third-party runtime dependencies and is kept outside the root `packages/*` workspace glob so the existing lockfile remains unchanged.
+
+
+## Latest cross-platform build and artifact verification (14 December 2026)
+
+The vendored collector source was rebuilt from the corresponding Brightdesk Suite review branch in public native workflow run [#49212752982](https://github.com/conz20/Brightdesk-suite/actions/runs/49212752982), triggered by Suite commit `ba729830431b6130874aad03c47f88252406aaf0`. All three jobs passed: Linux Fontconfig, Windows DirectWrite and universal macOS Core Text. Each compiled its helper, exercised the trusted Type Preview adapter, passed its platform acceptance tests and uploaded a seven-day, platform-specific artifact.
+
+The Linux artifact was downloaded and launched in an isolated Linux environment. It dynamically linked to Fontconfig, returned 424 installed font families with valid face metadata, and returned no paths, URLs or checksums. This test host reported no Aptos family, so Aptos remains unavailable there and must use the normal Inter/system fallback. The Windows artifact was independently identified as a 64-bit x86-64 PE executable. The macOS artifact was independently identified as a universal Mach-O binary containing both x86_64 and arm64 slices; the macOS workflow's live launch and collector acceptance tests also passed.
+
+| Platform | Successful artifact | SHA-256 of downloaded helper | Local inspection |
+|---|---|---|---|
+| Linux Fontconfig | `brightdesk-system-font-helper-linux` | `e5929523d71c17887e37b6cb2c43df48a374fe65e7e20e3ac8e399f71a0d7cc5` | ELF x86-64; launched; 424 installed families returned |
+| Windows DirectWrite | `brightdesk-system-font-helper-windows` | `60e557d3c1d6b9e02de89dbe7f357444cfc23036d0edf4fb38a07c0919ab3c73` | PE32+ x86-64 executable; Windows live adapter and acceptance tests passed |
+| macOS Core Text | `brightdesk-system-font-helper-macos` | `84c9481bb0ce8202692469237cbf7ccd834388e7889c569452aef5f91b1d0653` | Universal Mach-O x86_64 + arm64; macOS live adapter and acceptance tests passed |
+
+These artifacts are temporary validation outputs, retained for seven days by the public Suite workflow. They are not embedded in this Notes source snapshot or used as runtime network downloads. Notes continues to compile and stage its own platform helper during a native build. The successful public Suite run establishes that the shared vendored collector source builds and passes live acceptance on all three operating systems; it does not replace Notes-specific Electron packaging, app launch or installer acceptance.
