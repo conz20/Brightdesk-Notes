@@ -12,6 +12,7 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 test('notebook service and Notes renderer are valid JavaScript', () => {
   assert.doesNotThrow(() => new vm.Script(read('src/notes-service.js'), { filename: 'notes-service.js' }));
   assert.doesNotThrow(() => new vm.Script(read('src/notes-recovery.js'), { filename: 'notes-recovery.js' }));
+  assert.doesNotThrow(() => new vm.Script(read('src/main.js'), { filename: 'main.js' }));
   assert.doesNotThrow(() => new vm.Script(read('src/app.js'), { filename: 'app.js' }));
 });
 
