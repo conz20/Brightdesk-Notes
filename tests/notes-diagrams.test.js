@@ -753,3 +753,68 @@ test('renders terminator nodes as accessible safe SVG ellipses', () => {
   const description = found.find(node => node.tagName === 'desc')?.textContent || '';
   assert.match(description, /start\/end terminator.*Begin.*start\/end terminator.*Complete/s);
 });
+
+
+test('parses parallelogram input/output nodes and preserves existing node shapes', () => {
+  const model = parseDiagramSource([
+    'flowchart LR',
+    'Start((Begin)) --> Read[/Read input/]',
+    'Read[/Read input/] --> Decide{Valid?}',
+    'Decide --> Write[/Write output/] : Yes',
+    'Decide --> Stop((Finish)) : No'
+  ].join('\n'));
+
+  assert.deepEqual(model.nodes, [
+    { id: 'Start', label: 'Begin', shape: 'terminator' },
+    { id: 'Read', label: 'Read input', shape: 'io' },
+    { id: 'Decide', label: 'Valid?', shape: 'decision' },
+    { id: 'Write', label: 'Write output', shape: 'io' },
+    { id: 'Stop', label: 'Finish', shape: 'terminator' }
+  ]);
+  assert.equal(model.edges.length, 4);
+  assert.equal(model.edges[2].label, 'Yes');
+});
+
+test('preserves input/output shape and rejects conflicting explicit flowchart shapes', () => {
+  const model = parseDiagramSource([
+    'flowchart LR',
+    'Read[/Capture/] --> Validate[Check]',
+    'Read --> Save[/Store/]'
+  ].join('\n'));
+  assert.equal(model.nodes[0].shape, 'io');
+
+  assert.throws(() => parseDiagramSource([
+    'flowchart LR',
+    'A[/Same label/] --> B',
+    'A[Same label] --> C'
+  ].join('\n')), /conflicting.*shape/i);
+  assert.throws(() => parseDiagramSource([
+    'flowchart LR',
+    'A[/Same label/] --> B',
+    'A{Same label} --> C'
+  ].join('\n')), /conflicting.*shape/i);
+});
+
+test('renders input/output nodes as safe, accessible SVG parallelograms', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const svg = createDiagramSvg(documentRef, 'flowchart LR\nRead[/<script>Input</script>/] --> Write[/Output/]');
+  const found = [];
+  const visit = node => { found.push(node); node.children.forEach(visit); };
+  visit(svg);
+
+  const shape = found.find(node => node.tagName === 'polygon' && /,/.test(node.getAttribute('points') || ''));
+  assert.ok(shape);
+  assert.ok(found.some(node => node.tagName === 'text' && node.textContent === '<script>Input</script>'));
+  assert.equal(found.some(node => ['script', 'foreignObject', 'image'].includes(node.tagName)), false);
+  const description = found.find(node => node.tagName === 'desc')?.textContent || '';
+  assert.match(description, /input\/output parallelogram.*Input.*input\/output parallelogram.*Output/s);
+});

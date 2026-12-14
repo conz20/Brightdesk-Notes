@@ -679,3 +679,20 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify ellipse sizing, connector placement, labels, zoom, print, keyboard/screen-reader output and save/reopen in native Windows, macOS and Linux builds.
 
 **Verification boundary:** all 45 test bodies in the current diagram test file passed in an isolated JavaScript harness that executes the fetched source and test bodies with minimal Node test/assertion shims. This is not the repository's pinned Node.js 24.22.2 `node --test`/full `npm test` run. Native Windows, macOS and Linux acceptance remains outstanding.
+
+
+## 57. Parallelogram input/output nodes in offline flowcharts (14 December 2026)
+
+- [x] Add `ID[/Input/output label/]` syntax for an input/output parallelogram.
+- [x] Preserve implicit nodes, rounded boxes, decision diamonds, start/end ellipses and labelled connections.
+- [x] Retain explicit input/output shape declarations when a node is referenced without another shape declaration.
+- [x] Reject conflicting explicit box, input/output, decision and terminator shapes.
+- [x] Support parallelograms as both connection sources and destinations.
+- [x] Render the input/output shape as an SVG polygon and keep labels in safe SVG text nodes.
+- [x] Adjust horizontal connector endpoints for the parallelogram's slanted side.
+- [x] Include input/output semantics in the accessible SVG description.
+- [x] Update root README and diagram syntax guide.
+- [ ] Run the diagram test file and full `npm test` suite with pinned Node.js 24.22.2 on the exact PR head.
+- [ ] Verify node geometry, connector placement, zoom, printing, keyboard/screen-reader output and save/reopen in native Windows, macOS and Linux builds.
+
+**Verification boundary:** all 48 test bodies in the current diagram test file passed in an isolated JavaScript harness that executes the fetched source and test bodies with minimal Node test/assertion shims. This is not the repository's pinned Node.js 24.22.2 `node --test`/full `npm test` run. Native Windows, macOS and Linux acceptance remains outstanding.
