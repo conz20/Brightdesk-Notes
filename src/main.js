@@ -13,6 +13,7 @@ const { createNotesAttachmentStore } = require('./notes-attachment-store');
 const { createNotesReminderScheduler } = require('./notes-reminders');
 const { inspectOneNoteFile } = require('./notes-onenote-runtime');
 const { resolveOneNoteHelperPath } = require('./notes-onenote-helper');
+const { createGridCraftBridge } = require('./notes-gridcraft-bridge');
 let mainWindow;
 let agreementWindow;
 let termsAccepted = false;
@@ -397,6 +398,69 @@ ipcMain.handle('notes:onenote:cancel', event => {
   if (!controller) return { cancelled: false };
   controller.abort();
   return { cancelled: true };
+});
+
+function getNotesGridCraftBridge(event) {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  if (standaloneAppId && standaloneAppId !== 'notes') {
+    throw new Error('GridCraft connection is only available in Brightdesk Notes.');
+  }
+  return createGridCraftBridge();
+}
+
+ipcMain.handle('notes:gridcraft:connect', async event => {
+  return getNotesGridCraftBridge(event).connect();
+});
+
+ipcMain.handle('notes:gridcraft:get-cell', async (event, payload) => {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    throw new TypeError('A GridCraft workbook and cell selection is required.');
+  }
+  return getNotesGridCraftBridge(event).getCell(payload);
+});
+
+ipcMain.handle('notes:gridcraft:create-note', async (event, payload) => {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    throw new TypeError('A GridCraft cell note is required.');
+  }
+  const bridge = getNotesGridCraftBridge(event);
+  const preview = String(payload.text || '').slice(0, 400);
+  const approval = await dialog.showMessageBox(mainWindow, {
+    type: 'question',
+    title: 'Add a note to GridCraft?',
+    message: 'Add a Brightdesk Notes entry to the selected GridCraft workbook cell?',
+    detail: 'Cell: ' + String(payload.cell || '') + '\nSheet: ' + String(payload.sheet || '(active sheet)') +
+      '\n\n' + preview,
+    buttons: ['Cancel', 'Add note'],
+    defaultId: 0,
+    cancelId: 0,
+    noLink: true
+  });
+  if (approval.response !== 1) return { cancelled: true };
+  await bridge.createCellNote(payload);
+  return { cancelled: false, saved: true };
+});
+
+ipcMain.handle('notes:gridcraft:create-comment', async (event, payload) => {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    throw new TypeError('A GridCraft cell comment is required.');
+  }
+  const bridge = getNotesGridCraftBridge(event);
+  const preview = String(payload.text || '').slice(0, 400);
+  const approval = await dialog.showMessageBox(mainWindow, {
+    type: 'question',
+    title: 'Add a comment to GridCraft?',
+    message: 'Add a threaded comment to the selected GridCraft workbook cell?',
+    detail: 'Cell: ' + String(payload.cell || '') + '\nSheet: ' + String(payload.sheet || '(active sheet)') +
+      '\n\n' + preview,
+    buttons: ['Cancel', 'Add comment'],
+    defaultId: 0,
+    cancelId: 0,
+    noLink: true
+  });
+  if (approval.response !== 1) return { cancelled: true };
+  await bridge.createCellComment(payload);
+  return { cancelled: false, saved: true };
 });
 
 ipcMain.handle('notes:reminders:sync', async (event, reminders) => {
