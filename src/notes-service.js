@@ -122,6 +122,18 @@ function validateNotesDocument(document) {
         !item.data || typeof item.data !== 'object' || Array.isArray(item.data)) {
       throw new Error('The Recently deleted collection contains an invalid recovery record.');
     }
+    const validRecoveryData = item.type === 'page'
+      ? typeof item.data.rootPageId === 'string' && Array.isArray(item.data.pages) &&
+        item.data.pages.length > 0 && item.data.pages.some(page => page?.id === item.data.rootPageId) &&
+        typeof item.origin.notebookId === 'string' && typeof item.origin.sectionId === 'string'
+      : item.type === 'section'
+        ? item.data.section && typeof item.data.section.id === 'string' &&
+          Array.isArray(item.data.section.pages) && item.data.section.pages.length > 0 &&
+          typeof item.origin.notebookId === 'string' && typeof item.origin.sectionId === 'string'
+        : item.data.notebook && typeof item.data.notebook.id === 'string' &&
+          Array.isArray(item.data.notebook.sections) && item.data.notebook.sections.length > 0 &&
+          typeof item.origin.notebookId === 'string';
+    if (!validRecoveryData) throw new Error('The Recently deleted collection contains incomplete item data.');
     recoveryIds.add(item.id);
   }
   if (document.notebooks.length < 1 || document.notebooks.length > 200) throw new Error('The notebook collection has an invalid size.');
