@@ -76,12 +76,26 @@ const BLOCKED_ATTACHMENT_OPEN_EXTENSIONS = new Set([
 ]);
 
 function forEachProjectNoteAttachment(project, callback) {
-  for (const notebook of project?.docs?.notes?.notebooks || []) {
-    for (const section of notebook.sections || []) {
-      for (const page of section.pages || []) {
-        for (const attachment of page.attachments || []) callback(attachment, page);
+  const seenAttachmentIds = new Set();
+  const visitPages = pages => {
+    for (const page of pages || []) {
+      for (const attachment of page.attachments || []) {
+        if (!attachment || typeof attachment.id !== 'string' || seenAttachmentIds.has(attachment.id)) continue;
+        seenAttachmentIds.add(attachment.id);
+        callback(attachment, page);
       }
     }
+  };
+  const visitNotebook = notebook => {
+    for (const section of notebook?.sections || []) visitPages(section.pages);
+  };
+
+  const notes = project?.docs?.notes || {};
+  for (const notebook of notes.notebooks || []) visitNotebook(notebook);
+  for (const item of notes.recoveryBin || []) {
+    if (item?.type === 'page') visitPages(item.data?.pages);
+    else if (item?.type === 'section') visitPages(item.data?.section?.pages);
+    else if (item?.type === 'notebook') visitNotebook(item.data?.notebook);
   }
 }
 
