@@ -1439,3 +1439,22 @@ test('Notes exposes accessible notebook and section ordering controls in all bun
     assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack must remain valid');
   }
 });
+
+
+test('Notes ordering restores the previous in-memory order when local persistence fails', () => {
+  const app = read('src/app.js');
+  const persistStart = app.indexOf('function persist()');
+  const persistEnd = app.indexOf('function loadLocal()', persistStart);
+  const persist = app.slice(persistStart, persistEnd);
+  const notebookStart = app.indexOf('function reorderNotesNotebook(');
+  const sectionStart = app.indexOf('function reorderNotesSection(');
+  const sectionEnd = app.indexOf('function renderNotesMovePageParents(', sectionStart);
+  const notebookHandler = app.slice(notebookStart, sectionStart);
+  const sectionHandler = app.slice(sectionStart, sectionEnd);
+
+  assert.match(persist, /return true/);
+  assert.match(persist, /return false/);
+  assert.match(notebookHandler, /if \(!persist\(\)\)[\s\S]*workspace\.notebooks\.splice\(0, workspace\.notebooks\.length, \.\.\.originalOrder\)/);
+  assert.match(sectionHandler, /if \(!persist\(\)\)[\s\S]*notebook\.sections\.splice\(0, notebook\.sections\.length, \.\.\.originalOrder\)/);
+  assert.match(sectionHandler, /originalSectionState/);
+});
