@@ -350,6 +350,9 @@
     "notes.importFile": "Import file",
     "notes.fileImportPrompt": "Import this file as a new page in the active section? A short preview is shown below.",
     "notes.fileImported": "Imported {name} as a new page. Your existing pages were kept.",
-    "notes.fileImportFailed": "File import failed:"
+    "notes.fileImportFailed": "File import failed:",
+    "notes.checklist": "Checklist",
+    "notes.checklistMarkComplete": "Mark task complete",
+    "notes.checklistMarkIncomplete": "Mark task incomplete"
   }
 }

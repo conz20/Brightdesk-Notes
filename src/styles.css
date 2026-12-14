@@ -844,3 +844,29 @@
 .notes-recovery-actions{display:flex;flex-wrap:wrap;gap:5px}
 .notes-recovery-actions button{min-height:26px;padding:4px 8px;font-size:10px}
 .notes-recovery-actions .notes-recovery-permanent{color:#8b2638;border-color:#ead3d7}
+
+
+/* Native, keyboard-accessible task checkboxes saved with Notes page content. */
+.notes-rich-editor ul.notes-checklist {
+  list-style: none;
+  padding-left: 0;
+  margin-left: 0;
+}
+.notes-rich-editor ul.notes-checklist > li > input.notes-checklist-toggle {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin: 0 8px 2px 0;
+  vertical-align: middle;
+  accent-color: #287fa5;
+  cursor: pointer;
+}
+.notes-rich-editor ul.notes-checklist > li.notes-checklist-completed {
+  color: #8994a0;
+  text-decoration: line-through;
+}
+.notes-rich-editor ul.notes-checklist > li > input.notes-checklist-toggle:focus-visible {
+  outline: 2px solid #287fa5;
+  outline-offset: 3px;
+  border-radius: 3px;
+}

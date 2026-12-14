@@ -221,13 +221,25 @@ function parseBlocks(lines, start = 0, stopAtQuote = false) {
         const match = ordered
           ? lines[index].match(/^ {0,3}\d{1,9}[.)]\s+(.+)$/)
           : lines[index].match(/^ {0,3}[-+*]\s+(.+)$/);
-        let item = match ? match[1] : '';
+        const item = match ? match[1] : '';
         const task = item.match(/^\[([ xX])\]\s*(.*)$/);
-        if (task) item = (task[1].toLowerCase() === 'x' ? '☑ ' : '☐ ') + task[2];
-        items.push('<li>' + parseInline(item) + '</li>');
+        items.push({
+          text: task ? task[2] : item,
+          checked: task ? task[1].toLowerCase() === 'x' : null
+        });
         index += 1;
       }
-      html += '<' + tag + '>' + items.join('') + '</' + tag + '>';
+      const isTaskList = !ordered && items.length > 0 && items.every(item => item.checked !== null);
+      if (isTaskList) {
+        html += '<ul class="notes-checklist">' + items.map(item =>
+          '<li><input type="checkbox"' + (item.checked ? ' checked' : '') + '>' + parseInline(item.text) + '</li>'
+        ).join('') + '</ul>';
+      } else {
+        html += '<' + tag + '>' + items.map(item => {
+          const text = item.checked === null ? item.text : (item.checked ? '☑ ' : '☐ ') + item.text;
+          return '<li>' + parseInline(text) + '</li>';
+        }).join('') + '</' + tag + '>';
+      }
       continue;
     }
 
@@ -280,7 +292,7 @@ function parseHtmlFragment(html) {
       const tag = opening[1].toUpperCase();
       const attributes = {};
       const rest = token.slice(opening[0].length, token.lastIndexOf('>'));
-      const attributePattern = /([A-Za-z_:][A-Za-z0-9_.:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>\\x60]+))/g;
+      const attributePattern = /([A-Za-z_:][A-Za-z0-9_.:-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>\\x60]+)))?/g;
       let attribute;
       while ((attribute = attributePattern.exec(rest))) {
         attributes[attribute[1].toLowerCase()] = decodeHtml(attribute[2] ?? attribute[3] ?? attribute[4] ?? '');
@@ -344,9 +356,17 @@ function inlineMarkdown(node, options = {}) {
 function renderList(node, ordered, options) {
   const items = (node.children || []).filter(child => child.type === 'element' && child.tag === 'LI');
   return items.map((item, index) => {
-    const content = (item.children || []).map(child => renderBlock(child, options, true)).join('').trim();
+    const children = item.children || [];
+    const toggle = children.find(child =>
+      child.type === 'element' && child.tag === 'INPUT' && child.attributes?.type === 'checkbox'
+    );
+    const content = children.filter(child => child !== toggle)
+      .map(child => renderBlock(child, options, true)).join('').trim();
     const prefix = ordered ? (index + 1) + '. ' : '- ';
-    return prefix + content.replace(/\n/g, '\n  ');
+    const task = toggle
+      ? '[' + (Object.prototype.hasOwnProperty.call(toggle.attributes || {}, 'checked') ? 'x' : ' ') + '] '
+      : '';
+    return prefix + task + content.replace(/\n/g, '\n  ');
   }).join('\n') + '\n\n';
 }
 
