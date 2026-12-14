@@ -1185,6 +1185,22 @@ function renderNotesWorkspace() {
     });
     notebookList.append(button);
   });
+  const activeNotebookIndex = workspace.notebooks.findIndex(item => item.id === notebook.id);
+  $('notes-move-notebook-up').disabled = activeNotebookIndex <= 0;
+  $('notes-move-notebook-down').disabled = activeNotebookIndex < 0 || activeNotebookIndex >= workspace.notebooks.length - 1;
+  const sectionDestination = $('notes-move-section-notebook');
+  sectionDestination.replaceChildren();
+  const sectionDestinationPlaceholder = document.createElement('option');
+  sectionDestinationPlaceholder.value = '';
+  sectionDestinationPlaceholder.textContent = 'Choose destination notebook';
+  sectionDestination.append(sectionDestinationPlaceholder);
+  workspace.notebooks.filter(item => item.id !== notebook.id).forEach(item => {
+    const option = document.createElement('option');
+    option.value = item.id;
+    option.textContent = item.title;
+    sectionDestination.append(option);
+  });
+  $('notes-move-section-to-notebook').disabled = !workspace.notebooks.some(item => item.id !== notebook.id);
   groupList.replaceChildren();
   const allSections = document.createElement('button'); allSections.type = 'button';
   allSections.className = `notes-nav-item${state.notesSectionGroupId === null ? ' active' : ''}`;
@@ -1225,6 +1241,10 @@ function renderNotesWorkspace() {
     });
     sectionList.append(button);
   });
+  const orderedSections = notebook.sections.slice().sort((left, right) => left.order - right.order);
+  const activeSectionIndex = orderedSections.findIndex(item => item.id === section.id);
+  $('notes-move-section-up').disabled = activeSectionIndex <= 0;
+  $('notes-move-section-down').disabled = activeSectionIndex < 0 || activeSectionIndex >= orderedSections.length - 1;
   const addPageTree = (parentId, depth) => {
     section.pages.filter(item => (item.parentPageId || null) === parentId).sort((a,b) => a.order - b.order).forEach(item => {
       const button = document.createElement('button'); button.type = 'button';
@@ -1248,6 +1268,69 @@ function renderNotesWorkspace() {
   renderNotesVersions();
   renderNotesPermissions();
 }
+function reorderNotesNotebook(direction) {
+  const workspace = getNotesWorkspace(), notebook = activeNotesNotebook();
+  if (!workspace || !notebook) return;
+  try {
+    const result = window.BrightdeskNotesService.moveNotebook(workspace, notebook.id, direction, 'local-owner');
+    if (!result.moved) {
+      setStatus(direction < 0 ? 'This notebook is already first.' : 'This notebook is already last.');
+      return;
+    }
+    persist();
+    renderNotesWorkspace();
+    setStatus(direction < 0 ? 'Notebook moved up.' : 'Notebook moved down.');
+  } catch (error) { setStatus(error.message); }
+}
+
+function reorderNotesSection(direction) {
+  const notebook = activeNotesNotebook(), section = activeNotesSection();
+  if (!notebook || !section) return;
+  try {
+    const result = window.BrightdeskNotesService.moveSectionSibling(notebook, section.id, direction, 'local-owner');
+    if (!result.moved) {
+      setStatus(direction < 0 ? 'This section is already first.' : 'This section is already last.');
+      return;
+    }
+    persist();
+    renderNotesWorkspace();
+    setStatus(direction < 0 ? 'Section moved up.' : 'Section moved down.');
+  } catch (error) { setStatus(error.message); }
+}
+
+function moveNotesSectionToNotebook() {
+  const workspace = getNotesWorkspace();
+  const source = activeNotesNotebook();
+  const section = activeNotesSection();
+  const page = activeNotesPage();
+  const targetId = $('notes-move-section-notebook').value;
+  const target = workspace?.notebooks?.find(item => item.id === targetId);
+  if (!workspace || !source || !section || !target || source.id === target.id) return;
+  const confirmed = confirm(
+    `Move “${section.title}” from “${source.title}” to “${target.title}”?
+
+People who can access the destination notebook may also gain access to this section. Its previous section-group placement will be cleared. Only an owner of both notebooks can complete this move.`
+  );
+  if (!confirmed) return;
+  try {
+    saveActiveNotesPage();
+    const result = window.BrightdeskNotesService.moveSectionToNotebook(
+      workspace, source.id, section.id, target.id, 'local-owner'
+    );
+    workspace.activeNotebookId = target.id;
+    workspace.activeSectionId = result.section.id;
+    if (page) workspace.activePageId = page.id;
+    state.notesSectionGroupId = null;
+    state.docs.notes.title = target.title;
+    persist();
+    renderNotesWorkspace();
+    setStatus(`Moved “${result.section.title}” to “${target.title}”.`);
+  } catch (error) {
+    setStatus(error.message);
+    renderNotesWorkspace();
+  }
+}
+
 function createNotesNotebook() {
   const title = prompt('Notebook name', 'My notebook');
   if (title === null) return;
@@ -3777,6 +3860,11 @@ $('notes-clear-reminder').addEventListener('click',async()=>{
   catch(error){alert(error.message);}
 });
 $('notes-add-notebook').addEventListener('click',createNotesNotebook);
+$('notes-move-notebook-up').addEventListener('click',()=>reorderNotesNotebook(-1));
+$('notes-move-notebook-down').addEventListener('click',()=>reorderNotesNotebook(1));
+$('notes-move-section-up').addEventListener('click',()=>reorderNotesSection(-1));
+$('notes-move-section-down').addEventListener('click',()=>reorderNotesSection(1));
+$('notes-move-section-to-notebook').addEventListener('click',moveNotesSectionToNotebook);
 $('notes-add-section').addEventListener('click',createNotesSection);
 $('notes-add-section-group').addEventListener('click',createNotesSectionGroup);
 $('notes-rename-section-group').addEventListener('click',renameNotesSectionGroup);
