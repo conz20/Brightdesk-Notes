@@ -20,8 +20,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-        with:
-          fetch-depth: 0
 
       - name: Require a root README update for non-Markdown changes
         shell: bash
@@ -56,8 +54,8 @@ jobs:
             exit 0
           fi
 
-          printf 'Changed files:\n'
-          printf '  %s\n' "$changed_files"
+          printf 'Changed files:\\n'
+          printf '  %s\\n' "$changed_files"
 
           readme_changed=false
           non_markdown_changed=false
