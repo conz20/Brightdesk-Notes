@@ -336,3 +336,41 @@ test('removes committed staged files on the next store open after interrupted cl
     await fs.rm(directory, { recursive: true, force: true });
   }
 });
+
+
+test('rolls back earlier file moves when a later attachment cannot be staged', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-attachment-stage-failure-'));
+  const root = path.join(directory, 'stored');
+  try {
+    const store = createNotesAttachmentStore({ baseDirectory: root });
+    const first = await store.importBytes('first.bin', Buffer.from([41, 42, 43]));
+    const second = await store.importBytes('second.bin', Buffer.from([44, 45, 46]));
+    const originalRename = fs.rename;
+    let stagedMoves = 0;
+
+    fs.rename = async (source, destination) => {
+      if (destination.includes(`${path.sep}.pending-delete-`)) {
+        stagedMoves += 1;
+        if (stagedMoves === 2) {
+          const error = new Error('simulated storage failure');
+          error.code = 'EIO';
+          throw error;
+        }
+      }
+      return originalRename(source, destination);
+    };
+    try {
+      await assert.rejects(store.stageRemoveFiles([first, second]), /simulated storage failure/);
+    } finally {
+      fs.rename = originalRename;
+    }
+
+    assert.equal(stagedMoves, 2);
+    assert.equal(Buffer.from(await store.exportBase64(first), 'base64').compare(Buffer.from([41, 42, 43])), 0);
+    assert.equal(Buffer.from(await store.exportBase64(second), 'base64').compare(Buffer.from([44, 45, 46])), 0);
+    const names = await fs.readdir(root);
+    assert.equal(names.some(name => name.startsWith('.pending-delete-')), false);
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true });
+  }
+});
