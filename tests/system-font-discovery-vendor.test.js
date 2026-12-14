@@ -2,6 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -10,6 +11,23 @@ const vendor = path.join(root, 'vendor', 'brightdesk-type-preview');
 process.env.BRIGHTDESK_APP_ID ||= 'notes';
 const builder = require('../electron-builder.app.config.js');
 const packageConfig = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+
+test('uses the reviewed bounded Windows DirectWrite timeout without relaxing helper safety', () => {
+  const adapterPath = path.join(vendor, 'src', 'native-system-fonts.mjs');
+  const source = fs.readFileSync(adapterPath);
+  const text = source.toString('utf8');
+  const blobSha = crypto.createHash('sha1')
+    .update('blob ' + source.length + '\\0')
+    .update(source)
+    .digest('hex');
+  assert.equal(blobSha, 'b6dcfb57ac5da022164cdd4eb1619320f678f30f');
+  assert.match(text, /const HELPER_TIMEOUT_MS = process\\.platform === 'win32' \\? 45_000 : 15_000;/);
+  assert.match(text, /maxBuffer: MAX_OUTPUT_BYTES/);
+  assert.match(text, /shell: false/);
+  assert.match(text, /env: minimalHelperEnvironment\\(\\)/);
+  assert.match(text, /assertContainedPath/);
+  assert.match(fs.readFileSync(path.join(vendor, 'VENDOR.md'), 'utf8'), /45 seconds on Windows/);
+});
 
 test('all three reviewed native collector source trees are present', () => {
   const required = [
