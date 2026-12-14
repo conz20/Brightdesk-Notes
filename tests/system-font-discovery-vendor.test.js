@@ -52,6 +52,7 @@ test('standalone build compiles the native collector before invoking Electron Bu
   const electronBuilder = script.indexOf("'electron-builder'");
   assert.ok(helperBuild >= 0);
   assert.ok(electronBuilder > helperBuild);
+  assert.ok(script.includes('verify-system-font-helper-packaging.js'));
   assert.match(script, /Build the \$\{platform\} native system-font helper on its matching/);
 });
 
