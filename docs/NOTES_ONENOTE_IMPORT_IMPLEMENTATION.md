@@ -97,7 +97,7 @@ The conversion is intentionally labelled approximate. The parser documents ink o
 
 The helper now converts both page-level and outline-contained OneNote ink. It traverses nested ink containers, uses each parser-provided page-origin offset once, converts delta-coded paths to absolute coordinates, and emits bounded stroke records. The main-process result validator independently checks RGB colours, widths, point pairs, finite coordinates and per-page limits before the typed converter normalises the combined strokes into the Notes drawing area. The imported strokes are assigned to page.inkStrokes and the existing Notes workspace renderer redraws them on its handwriting canvas. Page-level warnings explain that exact OneNote page positioning, transparency and some pen effects are approximate.
 
-The current isolated harness ran 15/15 OneNote converter tests, six selected helper-boundary tests (image/file metadata and path/size checks plus ink validation), and three targeted UI source-regression tests. The complete helper test file (42 cases), attachment-store test file, full UI file (63 cases), repository npm test, Cargo tests/format/Clippy and native desktop acceptance remain outstanding.
+The current isolated harness ran 20/20 OneNote converter tests, six selected helper-boundary tests (image/file metadata and path/size checks plus ink validation), and three targeted UI source-regression tests. The complete helper test file (42 cases), attachment-store test file, full UI file (65 cases), repository npm test, Cargo tests/format/Clippy and native desktop acceptance remain outstanding.
 
 
 ### Inline OneNote math limitation
