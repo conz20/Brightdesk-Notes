@@ -769,6 +769,45 @@ function updateInkStrokePoints(notebook, pageId, updates, actorId) {
   return prepared.length;
 }
 
+
+function updateInkStrokeStyles(notebook, pageId, updates, actorId) {
+  if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
+    throw new Error('You do not have permission to restyle ink on this page.');
+  }
+  const location = findPageLocation(notebook, pageId);
+  if (!location) throw new Error('The target page could not be found.');
+  if (!Array.isArray(updates) || !updates.length || updates.length > 500) {
+    throw new Error('Ink style updates must contain between 1 and 500 stroke changes.');
+  }
+  const strokes = Array.isArray(location.page.inkStrokes) ? location.page.inkStrokes : [];
+  const seen = new Set();
+  const prepared = updates.map(update => {
+    if (!update || typeof update !== 'object' || Array.isArray(update) ||
+        !Number.isInteger(update.index) || update.index < 0 || update.index >= strokes.length ||
+        seen.has(update.index)) {
+      throw new Error('Ink style updates contain an invalid stroke index.');
+    }
+    seen.add(update.index);
+    if (!/^#[0-9a-f]{6}$/i.test(update.color || '')) {
+      throw new Error('Ink colour must be a six-digit HEX colour.');
+    }
+    if (!Number.isFinite(update.width) || update.width < 1 || update.width > 20) {
+      throw new Error('Ink width must be between 1 and 20.');
+    }
+    return { index: update.index, color: update.color.toLowerCase(), width: update.width };
+  });
+  prepared.forEach(update => {
+    strokes[update.index].color = update.color;
+    strokes[update.index].width = update.width;
+  });
+  location.page.inkStrokes = strokes;
+  const timestamp = new Date().toISOString();
+  location.page.updatedAt = timestamp;
+  location.section.updatedAt = timestamp;
+  notebook.updatedAt = timestamp;
+  return prepared.length;
+}
+
 function removeLastInkStroke(notebook, pageId, actorId) {
   if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
     throw new Error('You do not have permission to erase ink on this page.');
@@ -1067,6 +1106,7 @@ const NotesServiceApi = {
   restorePageVersion,
   addInkStroke,
   updateInkStrokePoints,
+  updateInkStrokeStyles,
   removeLastInkStroke,
   removeInkStrokeAt,
   clearInkStrokes,
