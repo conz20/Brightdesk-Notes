@@ -1378,4 +1378,13 @@ test('Notes preview identifies the persistent OneNote import report page', () =>
   const app = read('src/app.js');
   assert.match(app, /plan\.summary\.reportPages/);
   assert.match(app, /Import report page:/);
+  assert.match(app, /reportLabels:/);
+  const languageService = require('../src/language-service');
+  const keys = ["notes.oneNoteReportTitle","notes.oneNoteReportIntro","notes.oneNoteReportTotalWarnings","notes.oneNoteReportDetailsListed","notes.oneNoteReportAdditionalTitle","notes.oneNoteReportAdditionalDescription","notes.oneNoteReportPageLabel","notes.oneNoteReportSourcePageIdLabel","notes.oneNoteReportCodeLabel"];
+  for (const key of keys) assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing OneNote report translation key: ' + key);
+  for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+    for (const key of keys) assert.equal(typeof pack.translations[key], 'string', locale + ' missing ' + key);
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack must remain valid');
+  }
 });
