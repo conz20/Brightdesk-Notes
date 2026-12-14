@@ -306,6 +306,15 @@
     "notes.oneNoteImportCancelled": "OneNote import cancelled. No notebook was added.",
     "notes.oneNoteImportCancelling": "Cancelling OneNote import. Temporary files will be cleaned up…",
     "notes.oneNoteCancelFailed": "Could not request OneNote cancellation:",
-    "notes.oneNoteImportFailed": "OneNote import failed:"
+    "notes.oneNoteImportFailed": "OneNote import failed:",
+    "notes.oneNoteReportTitle": "OneNote import report",
+    "notes.oneNoteReportIntro": "This page records recoverable issues found while importing the selected OneNote content. Review affected pages and compare important formatting or attachments with the original source.",
+    "notes.oneNoteReportTotalWarnings": "Total warnings",
+    "notes.oneNoteReportDetailsListed": "warning detail(s) are listed below.",
+    "notes.oneNoteReportAdditionalTitle": "Additional warnings omitted",
+    "notes.oneNoteReportAdditionalDescription": "{count} additional warning(s) were not displayed here. Review the import summary for the total warning count.",
+    "notes.oneNoteReportPageLabel": "Page",
+    "notes.oneNoteReportSourcePageIdLabel": "Source page ID",
+    "notes.oneNoteReportCodeLabel": "Code"
   }
 }
