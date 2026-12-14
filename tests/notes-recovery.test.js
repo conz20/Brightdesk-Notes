@@ -183,6 +183,21 @@ test('permanent deletion reports attachments before removing the recovery record
   assert.equal(document.recoveryBin.length, 0);
 });
 
+test('rejects incomplete recovery records before they can be restored', () => {
+  const document = workspace();
+  document.recoveryBin.push({
+    id: 'recovery-record-1',
+    type: 'page',
+    deletedAt: fixedNow(),
+    deletedBy: 'owner-1',
+    origin: { notebookId: 'notebook-1', sectionId: 'section-1' },
+    data: { pages: [] }
+  });
+
+  assert.throws(() => Notes.validateNotesDocument(document), /incomplete item data/i);
+  assert.deepEqual(Recovery.getAttachments({ type: 'section', data: {} }), []);
+});
+
 test('rejects restoring into a notebook or section with a conflicting ID', () => {
   const document = workspace();
   const notebook = document.notebooks[0];
