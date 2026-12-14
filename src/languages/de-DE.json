@@ -343,6 +343,12 @@
     "notes.recoveryWorkspaceSaveFailed": "Notes konnte diese Änderung nicht speichern. Ihre ursprünglichen Inhalte wurden wiederhergestellt.",
     "notes.checklist": "Checkliste",
     "notes.checklistMarkComplete": "Aufgabe als erledigt markieren",
-    "notes.checklistMarkIncomplete": "Aufgabe als nicht erledigt markieren"
+    "notes.checklistMarkIncomplete": "Aufgabe als nicht erledigt markieren",
+    "notes.pinPage": "Seite anheften",
+    "notes.unpinPage": "Anheftung lösen",
+    "notes.pinnedPages": "Angeheftete Seiten",
+    "notes.pagePinned": "Seite für den Schnellzugriff angeheftet.",
+    "notes.pageUnpinned": "Seite aus den angehefteten Seiten entfernt.",
+    "notes.pinnedPageLocation": "{title} — {notebook} · {section}"
   }
 }
