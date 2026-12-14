@@ -204,6 +204,17 @@ test('rejects incomplete recovery records before they can be restored', () => {
   assert.deepEqual(Recovery.getAttachments({ type: 'section', data: {} }), []);
 });
 
+test('validates full page content stored inside Recently deleted', () => {
+  const document = workspace();
+  const notebook = document.notebooks[0];
+  const section = notebook.sections[0];
+  const page = section.pages[0];
+  const item = Recovery.trashPage(document, notebook.id, section.id, page.id, 'owner-1', { now: fixedNow, createId: ids() });
+  item.data.pages[0].content = { invalid: true };
+
+  assert.throws(() => Notes.validateNotesDocument(document), /page content/i);
+});
+
 test('rejects restoring into a notebook or section with a conflicting ID', () => {
   const document = workspace();
   const notebook = document.notebooks[0];
