@@ -801,7 +801,7 @@ test('reorders sections and normalises section order without losing section cont
   assert.equal(result.moved, true);
   assert.deepEqual(notebook.sections.map(item => item.id), [third.id, first.id, second.id]);
   assert.deepEqual(notebook.sections.map(item => item.order), [0, 1, 2]);
-  assert.equal(Notes.getPage(notebook, firstPageId).title, 'Welcome');
+  assert.equal(Notes.getPage(notebook, firstPageId).title, 'Quick note');
   assert.equal(Notes.getPage(notebook, secondPage.id).title, 'Second page');
   assert.equal(Notes.getPage(notebook, thirdPage.id).title, 'Third page');
   assert.equal(notebook.updatedAt, fixedNow());
