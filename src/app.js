@@ -36,7 +36,7 @@ const state = {
   installedApps: [], setupComplete: false, firstRunSelection: new Set(installableCatalog.map(item => item.id)),
   slideTheme: 'lavender', focusMode: false, editorZoom: 100, sheetZoom: 100,
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
-  displayLanguage: 'en-AU', proofingLanguage: 'en-AU', notesAccessOpen: false, notesReminderNotificationSupported: null, notesInkOpen: false, notesInkEraserMode: false, notesInkSelectionMode: false, notesInkSelectedStrokeIndices: [], notesInkSelectionPageId: null, notesInkLassoPoints: [], notesActiveInkLasso: null, notesActiveInkMove: null, notesInkColor: '#287fa5', notesInkWidth: 2, notesFontSize: '14', notesTextColour: '#202338', notesHighlightColour: '#fff2a8', notesSelectionRange: null, notesActiveInkStroke: null, notesSectionGroupId: null, notesSearchQuery: '',
+  displayLanguage: 'en-AU', proofingLanguage: 'en-AU', notesAccessOpen: false, notesRecoveryOpen: false, notesReminderNotificationSupported: null, notesInkOpen: false, notesInkEraserMode: false, notesInkSelectionMode: false, notesInkSelectedStrokeIndices: [], notesInkSelectionPageId: null, notesInkLassoPoints: [], notesActiveInkLasso: null, notesActiveInkMove: null, notesInkColor: '#287fa5', notesInkWidth: 2, notesFontSize: '14', notesTextColour: '#202338', notesHighlightColour: '#fff2a8', notesSelectionRange: null, notesActiveInkStroke: null, notesSectionGroupId: null, notesSearchQuery: '',
   installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || ''
 };
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
@@ -1173,6 +1173,7 @@ function renderNotesWorkspace() {
   $('notes-section-color').value = section.color || '';
   notebookList.replaceChildren(); sectionList.replaceChildren(); pageList.replaceChildren();
   workspace.notebooks.forEach(item => {
+    const row = document.createElement('div'); row.className = 'notes-nav-row';
     const button = document.createElement('button'); button.type = 'button';
     button.className = `notes-nav-item${item.id === notebook.id ? ' active' : ''}`; button.textContent = item.title;
     if (item.color) button.style.borderLeft = `3px solid ${item.color}`;
@@ -1183,7 +1184,12 @@ function renderNotesWorkspace() {
       workspace.activePageId = item.sections[0]?.pages[0]?.id || null;
       state.docs.notes.title = item.title; persist(); renderNotesWorkspace();
     });
-    notebookList.append(button);
+    const remove = document.createElement('button'); remove.type = 'button';
+    remove.className = 'notes-nav-delete'; remove.textContent = '×';
+    remove.setAttribute('aria-label', `Move notebook ${item.title} to Recently deleted`);
+    remove.title = 'Move notebook to Recently deleted';
+    remove.addEventListener('click', event => { event.stopPropagation(); trashNotesNotebook(item.id); });
+    row.append(button, remove); notebookList.append(row);
   });
   groupList.replaceChildren();
   const allSections = document.createElement('button'); allSections.type = 'button';
@@ -1213,6 +1219,7 @@ function renderNotesWorkspace() {
   $('notes-delete-section-group').disabled = !selectedGroupExists;
   sectionList.replaceChildren();
   notebook.sections.filter(item => state.notesSectionGroupId === null || item.groupId === state.notesSectionGroupId).slice().sort((a,b) => a.order - b.order).forEach(item => {
+    const row = document.createElement('div'); row.className = 'notes-nav-row';
     const button = document.createElement('button'); button.type = 'button';
     button.className = `notes-nav-item${item.id === section.id ? ' active' : ''}`; button.textContent = item.title;
     if (item.color) button.style.borderLeft = `3px solid ${item.color}`;
@@ -1223,7 +1230,12 @@ function renderNotesWorkspace() {
       workspace.activePageId = item.pages[0]?.id || item.pages[item.pages.length - 1]?.id || null;
       persist(); renderNotesWorkspace();
     });
-    sectionList.append(button);
+    const remove = document.createElement('button'); remove.type = 'button';
+    remove.className = 'notes-nav-delete'; remove.textContent = '×';
+    remove.setAttribute('aria-label', `Move section ${item.title} to Recently deleted`);
+    remove.title = 'Move section to Recently deleted';
+    remove.addEventListener('click', event => { event.stopPropagation(); trashNotesSection(item.id); });
+    row.append(button, remove); sectionList.append(row);
   });
   const addPageTree = (parentId, depth) => {
     section.pages.filter(item => (item.parentPageId || null) === parentId).sort((a,b) => a.order - b.order).forEach(item => {
@@ -1247,6 +1259,7 @@ function renderNotesWorkspace() {
   renderNotesBacklinks();
   renderNotesVersions();
   renderNotesPermissions();
+  renderNotesRecoveryBin();
 }
 function createNotesNotebook() {
   const title = prompt('Notebook name', 'My notebook');
@@ -3777,6 +3790,7 @@ $('notes-clear-reminder').addEventListener('click',async()=>{
   catch(error){alert(error.message);}
 });
 $('notes-add-notebook').addEventListener('click',createNotesNotebook);
+$('notes-toggle-recovery').addEventListener('click', () => { state.notesRecoveryOpen = !state.notesRecoveryOpen; renderNotesWorkspace(); });
 $('notes-add-section').addEventListener('click',createNotesSection);
 $('notes-add-section-group').addEventListener('click',createNotesSectionGroup);
 $('notes-rename-section-group').addEventListener('click',renameNotesSectionGroup);
