@@ -108,7 +108,7 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
   async function recoverPendingRemovals() {
     const entries = await fs.readdir(root, { withFileTypes: true });
     for (const entry of entries) {
-      if (!entry.isDirectory() || !/^\\.pending-delete-[0-9a-f-]{36}$/i.test(entry.name)) continue;
+      if (!entry.isDirectory() || !/^\.pending-delete-[0-9a-f-]{36}$/i.test(entry.name)) continue;
       const directory = path.join(root, entry.name);
       const transactionEntries = await fs.readdir(directory, { withFileTypes: true });
       if (transactionEntries.some(item => item.isFile() && item.name === 'COMMITTED')) {
@@ -120,7 +120,7 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
       // attachment files. File names are the exact original storage names.
       for (const staged of transactionEntries) {
         if (!staged.isFile() || staged.name === 'COMMITTED' ||
-            !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?:\\.[a-z0-9]{1,10})?$/i.test(staged.name)) {
+            !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}(?:\.[a-z0-9]{1,10})?$/i.test(staged.name)) {
           throw new Error('An interrupted Notes attachment removal contains an unexpected file; recovery was stopped to protect the stored data.');
         }
         const source = path.join(directory, staged.name);
@@ -144,6 +144,7 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     if (!stat.isFile()) throw new Error('The selected attachment is not a regular file.');
     if (stat.size > maxAttachmentBytes) throw new Error('The attachment exceeds the 10 MB attachment limit.');
     const fileName = safeFileName(path.basename(source));
+    const extension = safeExtension(fileName);
     const id = crypto.randomUUID();
     const target = attachmentPath({ id, fileName });
     await ensureRoot();
