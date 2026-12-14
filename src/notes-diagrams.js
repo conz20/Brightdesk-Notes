@@ -664,18 +664,18 @@
     const positions = new Map();
     model.nodes.forEach((node, index) => {
       positions.set(node.id, horizontal
-        ? { x: 88 + index * spacing, y: 86 }
-        : { x: 165, y: 58 + index * spacing });
+        ? { x: 88 + index * spacing, y: 86, shape: node.shape }
+        : { x: 165, y: 58 + index * spacing, shape: node.shape });
     });
 
     model.edges.forEach(edge => {
       const from = positions.get(edge.from), to = positions.get(edge.to);
       const directionX = to.x >= from.x ? 1 : -1;
       const directionY = to.y >= from.y ? 1 : -1;
-      const fromRadiusX = from.shape === 'decision' ? 78 : from.shape === 'terminator' ? 70 : from.shape === 'io' ? 52 : 64;
-      const toRadiusX = to.shape === 'decision' ? 78 : to.shape === 'terminator' ? 70 : to.shape === 'io' ? 52 : 64;
-      const fromRadiusY = from.shape === 'decision' ? 35 : from.shape === 'terminator' ? 28 : from.shape === 'database' ? 22 : 27;
-      const toRadiusY = to.shape === 'decision' ? 35 : to.shape === 'terminator' ? 28 : to.shape === 'database' ? 22 : 27;
+      const fromRadiusX = from.shape === 'decision' ? 78 : from.shape === 'terminator' ? 70 : from.shape === 'io' ? 58 : 64;
+      const toRadiusX = to.shape === 'decision' ? 78 : to.shape === 'terminator' ? 70 : to.shape === 'io' ? 58 : 64;
+      const fromRadiusY = from.shape === 'decision' ? 35 : from.shape === 'terminator' ? 28 : from.shape === 'database' ? 30 : from.shape === 'document' ? (directionY > 0 ? 17 : 27) : 27;
+      const toRadiusY = to.shape === 'decision' ? 35 : to.shape === 'terminator' ? 28 : to.shape === 'database' ? 30 : to.shape === 'document' ? (directionY > 0 ? 27 : 17) : 27;
       const start = horizontal
         ? { x: from.x + directionX * (from.shape === 'delay' ? (directionX > 0 ? 47 : 64) : fromRadiusX), y: from.y }
         : { x: from.x, y: from.y + directionY * fromRadiusY };

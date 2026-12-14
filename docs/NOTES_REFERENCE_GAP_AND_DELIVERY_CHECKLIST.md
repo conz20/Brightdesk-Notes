@@ -780,3 +780,21 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 **Focused verification:** the three preparation-node regression tests were added first and failed against the prior parser/renderer. After implementation, all 63 test bodies passed in an isolated JavaScript harness executing the fetched source and tests with minimal Node test/assertion shims. This is not the repository's pinned Node.js 24.22.2 runner or full `npm test`.
 
 **Verification boundary:** native Windows, macOS and Linux acceptance, including visual rendering and connector placement, remains outstanding. Do not describe this as released or fully verified.
+
+## 63. Shape-aware flowchart connector boundaries (14 December 2026)
+
+- [x] Preserve each parsed flowchart node's shape in the renderer's position record.
+- [x] Use the diamond's wider horizontal extent and the terminator ellipse's horizontal radius for connector endpoints.
+- [x] Use the D-shaped delay symbol's flat and curved sides for left-to-right source and destination connectors.
+- [x] Calculate input/output parallelogram side intersections at the centreline instead of using an undersized generic offset.
+- [x] Use the database cylinder's full top/bottom curve extent for vertical connectors.
+- [x] Attach vertical connectors to the document symbol's actual top edge or centreline wave depending on connection direction.
+- [x] Keep the preparation hexagon, subroutine and ordinary box connector bounds aligned with their existing geometry.
+- [x] Add renderer regressions for horizontal and vertical source/destination bounds; retain a sequence-diagram regression to ensure these adjustments remain flowchart-local.
+- [x] Update the diagram guide and root README in the same change.
+- [ ] Run the diagram test file and full `npm test` suite with the pinned Node.js 24.22.2 runtime on the exact PR head.
+- [ ] Verify connector joins, arrowheads, visual zoom, printing, keyboard/screen-reader output and save/reopen in native Windows, macOS and Linux builds.
+
+**Focused verification:** the two geometry regressions failed against the prior renderer because node shapes were discarded before endpoint calculations. After implementation, the current 66 diagram test bodies passed in an isolated JavaScript harness executing the fetched source and tests with minimal Node test/assertion shims. This is not the repository's pinned Node.js 24.22.2 runner or full `npm test`.
+
+**Verification boundary:** native desktop rendering, printer and accessibility acceptance remains outstanding. Do not describe this connector correction as released or fully verified.
