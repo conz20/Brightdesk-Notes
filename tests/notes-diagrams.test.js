@@ -632,3 +632,61 @@ test('renders flowchart connection labels as safe SVG text and includes them in 
   const description = found.find(node => node.tagName === 'desc')?.textContent || '';
   assert.match(description, /Decision.*Publish.*<script>Yes<\/script>/s);
 });
+
+
+test('parses bounded diamond decision nodes and keeps ordinary box nodes unchanged', () => {
+  const model = parseDiagramSource([
+    'flowchart TD',
+    'Start[Start] --> Decision{Ready to publish?} : Check',
+    'Decision{Ready to publish?} --> Publish[Publish] : Yes',
+    'Decision --> Revise[Make changes] : No'
+  ].join('\n'));
+
+  assert.deepEqual(model.nodes, [
+    { id: 'Start', label: 'Start' },
+    { id: 'Decision', label: 'Ready to publish?', shape: 'decision' },
+    { id: 'Publish', label: 'Publish' },
+    { id: 'Revise', label: 'Make changes' }
+  ]);
+  assert.equal(model.edges.length, 3);
+  assert.equal(model.edges[0].label, 'Check');
+});
+
+test('rejects conflicting explicit flowchart node shapes', () => {
+  assert.throws(() => parseDiagramSource([
+    'flowchart LR',
+    'A[Ordinary box] --> B',
+    'A{Decision diamond} --> C'
+  ].join('\n')), /conflicting.*shape/i);
+
+  assert.throws(() => parseDiagramSource([
+    'flowchart LR',
+    'A{Decision} --> B',
+    'A[Decision] --> C'
+  ].join('\n')), /conflicting.*shape/i);
+});
+
+test('renders decision nodes as safe, accessible diamond SVG polygons', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const svg = createDiagramSvg(documentRef, 'flowchart LR\nA{<script>Ready?</script>} --> B[Done] : Yes');
+  const found = [];
+  const visit = node => { found.push(node); node.children.forEach(visit); };
+  visit(svg);
+
+  const diamond = found.find(node => node.tagName === 'polygon');
+  assert.ok(diamond);
+  assert.match(diamond.getAttribute('points'), /,/);
+  assert.ok(found.some(node => node.tagName === 'text' && node.textContent === '<script>Ready?</script>'));
+  assert.equal(found.some(node => ['script', 'foreignObject', 'image'].includes(node.tagName)), false);
+  const description = found.find(node => node.tagName === 'desc')?.textContent || '';
+  assert.match(description, /Ready\?.*Done.*Yes/s);
+});
