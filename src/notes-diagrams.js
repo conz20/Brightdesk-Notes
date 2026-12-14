@@ -45,7 +45,7 @@
   }
 
   function parseNodeToken(token) {
-    const match = String(token || '').trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11})(?:\[\|([^|\[\]\r\n]{1,80})\|\]|\[\(([^()\r\n]{1,80})\)\]|\[\[([^\[\]\r\n]{1,80})\]\]|\[\/([^\[\]\r\n]{1,80})\/\]|\[([^\[\]\r\n]{1,80})\]|\{([^{}\r\n]{1,80})\}|\(\(([^()\r\n]{1,80})\)\))?$/);
+    const match = String(token || '').trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11})(?:\[\|([^|\[\]\r\n]{1,80})\|\]|\[\(([^()\r\n]{1,80})\)\]|\[\[([^\[\]\r\n]{1,80})\]\]|\[\/([^\[\]\r\n]{1,80})\/\]|\[([^\[\]\r\n]{1,80})\]|\{([^{}\r\n]{1,80})\}|\(\(([^()\r\n]{1,80})\)\)|\[\/([^\[\]\r\n]{1,80})\\\])?$/);
     if (!match) throw new Error('Flowchart node syntax is invalid. Use ID, ID[Label], ID[|Subroutine label|], ID[/Input/output label/], ID[[Document label]], ID[(Database label)], ID{Decision label}, ID{Delay: description} or ID((Start/end label)) or ID[/Manual operation\\].');
     const id = match[1];
     const explicitLabel = match[2] !== undefined || match[3] !== undefined || match[4] !== undefined || match[5] !== undefined || match[6] !== undefined || match[7] !== undefined || match[8] !== undefined || match[9] !== undefined;
@@ -137,7 +137,7 @@
       if (arrows.length !== 2) throw new Error('Each flowchart line must contain one simple --> connection.');
 
       const from = registerNode(arrows[0]);
-      const target = arrows[1].trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11}(?:\[\|[^|\[\]\r\n]{1,80}\|\]|\[\([^\(\)\r\n]{1,80}\)\]|\[\[[^\[\]\r\n]{1,80}\]\]|\[\/[^\[\]\r\n]{1,80}\/\]|\[[^\[\]\r\n]{1,80}\]|\{[^{}\r\n]{1,80}\}|\(\([^()\r\n]{1,80}\)\))?)(?:\s+:\s+(.+))?$/);
+      const target = arrows[1].trim().match(/^([A-Za-z][A-Za-z0-9_]{0,11}(?:\[\|[^|\[\]\r\n]{1,80}\|\]|\[\([^\(\)\r\n]{1,80}\)\]|\[\[[^\[\]\r\n]{1,80}\]\]|\[\/[^\[\]\r\n]{1,80}\/\]|\[[^\[\]\r\n]{1,80}\]|\{[^{}\r\n]{1,80}\}|\(\([^()\r\n]{1,80}\)\)|\[\/[^\[\]\r\n]{1,80}\\\])?)(?:\s+:\s+(.+))?$/);
       if (!target) {
         throw new Error('Invalid flowchart connection. Use a valid node ID, ID[Label], ID[|Subroutine|], ID[/Input/output/], ID[[Document]], ID[(Database)], ID{Decision} or ID((Start/end)) or ID[/Manual operation\\], optionally followed by : connection label.');
       }
