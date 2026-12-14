@@ -471,7 +471,7 @@ function createOneNoteImportPlan(response, options = {}) {
       ? notebook.sections[0]
       : NotesService.createSection(notebook, { title: item.title.slice(0, LIMITS.maxSectionTitleLength), groupId: groupIds.get(JSON.stringify(item.groupPath)) || null }, options);
     section.title = item.title.slice(0, LIMITS.maxSectionTitleLength);
-    section.groupId = groupIds.get(item.groupPath.join(' / ')) || null;
+    section.groupId = groupIds.get(JSON.stringify(item.groupPath)) || null;
     if (section.title !== item.title) {
       makeWarning(warnings, { scope: 'section', code: 'title_truncated', message: 'A section title was shortened to fit Brightdesk Notes limits.' });
     }
