@@ -1983,6 +1983,7 @@ function trashNotesNotebook(notebookId) {
   try {
     window.BrightdeskNotesRecovery.trashNotebook(workspace, notebook.id, 'local-owner');
     state.notesSectionGroupId = null;
+    state.docs.notes.title = workspace.notebooks.find(item => item.id === workspace.activeNotebookId)?.title || 'Untitled note';
     persist(); renderNotesWorkspace();
     syncNotesReminders();
   } catch (error) { alert(error.message); }
@@ -2024,7 +2025,9 @@ async function deleteNotesPage() {
 
 function restoreNotesRecoveryItem(itemId) {
   try {
-    window.BrightdeskNotesRecovery.restore(getNotesWorkspace(), itemId, 'local-owner');
+    const workspace = getNotesWorkspace();
+    const restored = window.BrightdeskNotesRecovery.restore(workspace, itemId, 'local-owner');
+    state.docs.notes.title = workspace.notebooks.find(item => item.id === workspace.activeNotebookId)?.title || state.docs.notes.title || 'Untitled note';
     persist(); renderNotesWorkspace();
     syncNotesReminders();
   } catch (error) { alert(error.message); }
