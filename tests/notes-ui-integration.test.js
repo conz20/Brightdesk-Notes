@@ -1525,5 +1525,9 @@ test('Recently deleted moves and restores roll back when local workspace persist
     assert.match(body, /if \(!persist\(\)\)/);
     assert.match(body, /state\.docs\.notes = previousWorkspace/);
     assert.match(body, /notes\.recoveryWorkspaceSaveFailed/);
+    if (name === 'trashNotesNotebook' || name === 'trashNotesSection') {
+      assert.match(body, /const previousSectionGroupId = state\.notesSectionGroupId/);
+      assert.match(body, /state\.notesSectionGroupId = previousSectionGroupId/);
+    }
   }
 });
