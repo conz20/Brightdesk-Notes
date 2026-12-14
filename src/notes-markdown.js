@@ -219,10 +219,10 @@ function parseBlocks(lines, start = 0, stopAtQuote = false) {
       const items = [];
       while (index < lines.length && (ordered ? isOrderedList(lines[index]) : isUnorderedList(lines[index]))) {
         const match = ordered
-          ? lines[index].match(/^ {0,3}\\d{1,9}[.)]\\s+(.+)$/)
-          : lines[index].match(/^ {0,3}[-+*]\\s+(.+)$/);
+          ? lines[index].match(/^ {0,3}\d{1,9}[.)]\s+(.+)$/)
+          : lines[index].match(/^ {0,3}[-+*]\s+(.+)$/);
         const item = match ? match[1] : '';
-        const task = item.match(/^\\[([ xX])\\]\\s*(.*)$/);
+        const task = item.match(/^\[([ xX])\]\s*(.*)$/);
         items.push({
           text: task ? task[2] : item,
           checked: task ? task[1].toLowerCase() === 'x' : null
@@ -366,8 +366,8 @@ function renderList(node, ordered, options) {
     const task = toggle
       ? '[' + (Object.prototype.hasOwnProperty.call(toggle.attributes || {}, 'checked') ? 'x' : ' ') + '] '
       : '';
-    return prefix + task + content.replace(/\\n/g, '\\n  ');
-  }).join('\\n') + '\\n\\n';
+    return prefix + task + content.replace(/\n/g, '\n  ');
+  }).join('\n') + '\n\n';
 }
 
 function tableMarkdown(node, options) {
