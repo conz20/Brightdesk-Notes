@@ -70,6 +70,9 @@ test('restores a deleted page tree to its original position and preserves its pa
   const root = Notes.createPage(notebook, section.id, { title: 'Root' }, { now: fixedNow, createId: ids() });
   const child = Notes.createPage(notebook, section.id, { title: 'Child', parentPageId: root.id }, { now: fixedNow, createId: ids() });
   const after = Notes.createPage(notebook, section.id, { title: 'After' }, { now: fixedNow, createId: ids() });
+  root.attachments = [{ id: 'retained-file', fileName: 'reference.png' }];
+  child.versions = [{ id: 'version-child', content: '<p>Earlier</p>' }];
+  child.inkStrokes = [{ id: 'stroke-child', points: [[0.2, 0.3], [0.4, 0.5]], color: '#123456', width: 2 }];
   const originalOrder = section.pages.map(page => page.id);
   const item = Recovery.trashPage(document, notebook.id, section.id, root.id, 'owner-1', { now: fixedNow, createId: ids() });
 
@@ -78,6 +81,7 @@ test('restores a deleted page tree to its original position and preserves its pa
   assert.deepEqual(section.pages.map(page => page.id), originalOrder);
   assert.equal(section.pages.find(page => page.id === child.id).parentPageId, root.id);
   assert.deepEqual(section.pages.find(page => page.id === child.id).versions, [{ id: 'version-child', content: '<p>Earlier</p>' }]);
+  assert.deepEqual(section.pages.find(page => page.id === child.id).inkStrokes, [{ id: 'stroke-child', points: [[0.2, 0.3], [0.4, 0.5]], color: '#123456', width: 2 }]);
   assert.deepEqual(section.pages.find(page => page.id === root.id).attachments, undefined);
   assert.equal(section.pages.find(page => page.id === before.id).id, before.id);
   assert.equal(section.pages.find(page => page.id === after.id).id, after.id);
