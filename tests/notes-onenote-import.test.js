@@ -200,8 +200,10 @@ test('retains parser timestamps when valid and falls back to local generated tim
 test('creates a visible placeholder for a source section with no readable pages', () => {
   const result = createOneNoteImportPlan(helperResponse([section('section-1', 'Empty', [])]), deterministicOptions());
   const pages = result.workspace.notebooks[0].sections[0].pages;
-  assert.equal(pages.length, 1);
-  assert.match(pages[0].content, /No readable pages/);
+  assert.equal(pages.length, 2);
+  assert.match(pages.find(item => item.title !== 'OneNote import report').content, /No readable pages/);
+  assert.ok(pages.some(item => item.title === 'OneNote import report'));
+  assert.equal(result.summary.reportPages, 1);
   assert.ok(result.warnings.some(item => item.code === 'empty_section'));
 });
 
@@ -425,7 +427,7 @@ test('bounds persistent import reports and states when warning details are omitt
   const report = result.workspace.notebooks[0].sections[0].pages.find(item => item.title === 'OneNote import report');
 
   assert.ok(report);
-  assert.match(report.content, /205 warning/);
-  assert.match(report.content, /5 additional warning/);
+  assert.match(report.content, /Total warnings: <strong>205<\/strong>/);
+  assert.match(report.content, /55 additional warning/);
   assert.doesNotMatch(report.content, /source_warning_204/);
 });
