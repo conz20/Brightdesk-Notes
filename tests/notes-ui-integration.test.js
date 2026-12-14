@@ -1683,7 +1683,7 @@ test('Notes provides local pinned-page quick access across notebooks', () => {
   assert.match(service, /function setPagePinned\(/);
 
   for (const code of languages) {
-    const pack = JSON.parse(read(\`src/languages/\${code}.json\`));
+    const pack = JSON.parse(read(`src/languages/${code}.json`));
     for (const key of ['notes.pinPage', 'notes.unpinPage', 'notes.pinnedPages', 'notes.pagePinned', 'notes.pageUnpinned']) {
       assert.equal(typeof pack.translations[key], 'string', \`\${code} missing \${key}\`);
     }
