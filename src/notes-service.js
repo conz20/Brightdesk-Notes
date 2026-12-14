@@ -108,6 +108,21 @@ function validateNotesDocument(document) {
     return document;
   }
   if (document.schemaVersion !== SCHEMA_VERSION) throw new Error('Unsupported Notes schema version.');
+  if (document.recoveryBin === undefined) document.recoveryBin = [];
+  if (!Array.isArray(document.recoveryBin) || document.recoveryBin.length > 1000) throw new Error('The Recently deleted collection is invalid or exceeds 1,000 items.');
+  const recoveryIds = new Set();
+  for (const item of document.recoveryBin) {
+    if (!item || typeof item !== 'object' || Array.isArray(item) ||
+        typeof item.id !== 'string' || !item.id.trim() || item.id.length > 128 || recoveryIds.has(item.id) ||
+        !['page', 'section', 'notebook'].includes(item.type) ||
+        typeof item.deletedAt !== 'string' || !Number.isFinite(Date.parse(item.deletedAt)) ||
+        typeof item.deletedBy !== 'string' || !item.deletedBy.trim() ||
+        !item.origin || typeof item.origin !== 'object' || Array.isArray(item.origin) ||
+        !item.data || typeof item.data !== 'object' || Array.isArray(item.data)) {
+      throw new Error('The Recently deleted collection contains an invalid recovery record.');
+    }
+    recoveryIds.add(item.id);
+  }
   if (document.notebooks.length < 1 || document.notebooks.length > 200) throw new Error('The notebook collection has an invalid size.');
 
   const identifiers = new Set();
