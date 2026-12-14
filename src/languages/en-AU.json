@@ -315,6 +315,10 @@
     "notes.oneNoteReportAdditionalDescription": "{count} additional warning(s) were not displayed here. Review the import summary for the total warning count.",
     "notes.oneNoteReportPageLabel": "Page",
     "notes.oneNoteReportSourcePageIdLabel": "Source page ID",
-    "notes.oneNoteReportCodeLabel": "Code"
+    "notes.oneNoteReportCodeLabel": "Code",
+    "notes.moveNotebookUp": "Move notebook up",
+    "notes.moveNotebookDown": "Move notebook down",
+    "notes.moveSectionUp": "Move section up",
+    "notes.moveSectionDown": "Move section down"
   }
 }
