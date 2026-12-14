@@ -38,6 +38,7 @@ async function createSettingsDirectory() {
 }
 
 async function startFakeGridCraft(onRequest) {
+  const requests = [];
   const server = net.createServer(socket => {
     const lines = readline.createInterface({ input: socket, crlfDelay: Infinity });
     const iterator = lines[Symbol.asyncIterator]();
@@ -63,6 +64,7 @@ async function startFakeGridCraft(onRequest) {
         });
 
         const authRequest = await next();
+        requests.push(authRequest);
         const expected = proof(TOKEN, 'client', clientNonce, serverNonce);
         const supplied = authRequest.params.proof;
         const authenticated = typeof supplied === 'string' &&
@@ -77,6 +79,7 @@ async function startFakeGridCraft(onRequest) {
         if (!authenticated) return;
 
         const request = await next();
+        requests.push(request);
         await onRequest(request, send);
       } catch (error) {
         socket.destroy(error);
@@ -91,6 +94,7 @@ async function startFakeGridCraft(onRequest) {
   });
   return {
     port: server.address().port,
+    requests,
     close: () => new Promise(resolve => server.close(resolve))
   };
 }
