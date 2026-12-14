@@ -1,5 +1,9 @@
 const $ = (id) => document.getElementById(id);
 const t = (key) => window.BrightdeskI18n.t(key);
+const tf = (key, values = {}) => Object.entries(values).reduce(
+  (message, [name, value]) => message.split(`{${name}}`).join(String(value)),
+  t(key)
+);
 const defaults = {
   pages: { title: 'Untitled document', html: '' },
   sheets: { title: 'Untitled spreadsheet', cells: Array.from({ length: 20 }, () => Array(12).fill('')) },
@@ -1186,8 +1190,8 @@ function renderNotesWorkspace() {
     });
     const remove = document.createElement('button'); remove.type = 'button';
     remove.className = 'notes-nav-delete'; remove.textContent = '×';
-    remove.setAttribute('aria-label', `Move notebook ${item.title} to Recently deleted`);
-    remove.title = 'Move notebook to Recently deleted';
+    remove.setAttribute('aria-label', tf('notes.moveNotebookAriaLabel', { title: item.title }));
+    remove.title = t('notes.moveNotebookToRecovery');
     remove.addEventListener('click', event => { event.stopPropagation(); trashNotesNotebook(item.id); });
     row.append(button, remove); notebookList.append(row);
   });
@@ -1232,8 +1236,8 @@ function renderNotesWorkspace() {
     });
     const remove = document.createElement('button'); remove.type = 'button';
     remove.className = 'notes-nav-delete'; remove.textContent = '×';
-    remove.setAttribute('aria-label', `Move section ${item.title} to Recently deleted`);
-    remove.title = 'Move section to Recently deleted';
+    remove.setAttribute('aria-label', tf('notes.moveSectionAriaLabel', { title: item.title }));
+    remove.title = t('notes.moveSectionToRecovery');
     remove.addEventListener('click', event => { event.stopPropagation(); trashNotesSection(item.id); });
     row.append(button, remove); sectionList.append(row);
   });
@@ -1937,7 +1941,7 @@ function renderNotesRecoveryBin() {
   const toggle = $('notes-toggle-recovery');
   if (!host || !toggle) return;
   const entries = window.BrightdeskNotesRecovery.list(workspace);
-  toggle.textContent = entries.length ? `Recently deleted (${entries.length})` : 'Recently deleted';
+  toggle.textContent = entries.length ? tf('notes.recoveryBinCount', { count: entries.length }) : t('notes.recoveryBinLabel');
   toggle.setAttribute('aria-expanded', String(state.notesRecoveryOpen));
   host.hidden = !state.notesRecoveryOpen;
   host.replaceChildren();
@@ -1945,7 +1949,7 @@ function renderNotesRecoveryBin() {
   if (!entries.length) {
     const empty = document.createElement('small');
     empty.className = 'notes-recovery-empty';
-    empty.textContent = 'Items you move here can be restored or permanently deleted.';
+    empty.textContent = t('notes.recoveryBinEmpty');
     host.append(empty);
     return;
   }
@@ -1956,18 +1960,18 @@ function renderNotesRecoveryBin() {
     const title = document.createElement('strong');
     title.textContent = notesRecoveryItemTitle(item);
     const location = document.createElement('small');
-    const type = item.type === 'notebook' ? 'Notebook' : item.type === 'section' ? 'Section' : 'Page';
-    const notebookTitle = item.origin?.notebookTitle || 'Original notebook';
+    const type = item.type === 'notebook' ? t('notes.recoveryNotebook') : item.type === 'section' ? t('notes.recoverySection') : t('notes.recoveryPage');
+    const notebookTitle = item.origin?.notebookTitle || t('notes.recoveryOriginalNotebook');
     const sectionTitle = item.origin?.sectionTitle;
-    location.textContent = sectionTitle ? `${type} · ${notebookTitle} · ${sectionTitle}` : `${type} · ${notebookTitle}`;
+    location.textContent = sectionTitle ? tf('notes.recoveryLocationWithSection', { type, notebook: notebookTitle, section: sectionTitle }) : tf('notes.recoveryLocation', { type, notebook: notebookTitle });
     const actions = document.createElement('div');
     actions.className = 'notes-recovery-actions';
     const restore = document.createElement('button');
-    restore.type = 'button'; restore.className = 'secondary'; restore.textContent = 'Restore';
+    restore.type = 'button'; restore.className = 'secondary'; restore.textContent = t('notes.restore');
     restore.addEventListener('click', () => restoreNotesRecoveryItem(item.id));
     const remove = document.createElement('button');
     remove.type = 'button'; remove.className = 'secondary notes-recovery-permanent';
-    remove.textContent = 'Delete permanently';
+    remove.textContent = t('notes.deletePermanently');
     remove.addEventListener('click', () => permanentlyDeleteNotesRecoveryItem(item.id));
     actions.append(restore, remove);
     card.append(title, location, actions);
@@ -1979,14 +1983,14 @@ function trashNotesNotebook(notebookId) {
   const workspace = getNotesWorkspace();
   const notebook = workspace.notebooks.find(item => item.id === notebookId);
   if (!notebook) return;
-  if (!confirm(`Move “${notebook.title}” and all its sections, pages and attachments to Recently deleted? You can restore it later.`)) return;
+  if (!confirm(tf('notes.moveNotebookConfirm', { title: notebook.title }))) return;
   try {
     window.BrightdeskNotesRecovery.trashNotebook(workspace, notebook.id, 'local-owner');
     state.notesSectionGroupId = null;
     state.docs.notes.title = workspace.notebooks.find(item => item.id === workspace.activeNotebookId)?.title || 'Untitled note';
     persist(); renderNotesWorkspace();
     syncNotesReminders();
-  } catch (error) { alert(error.message); }
+  } catch (error) { alert(tf('notes.recoveryActionFailed', { error: error.message })); }
 }
 
 function trashNotesSection(sectionId) {
@@ -1994,13 +1998,13 @@ function trashNotesSection(sectionId) {
   const section = notebook?.sections.find(item => item.id === sectionId);
   if (!notebook || !section) return;
   const pageCount = section.pages?.length || 0;
-  if (!confirm(`Move “${section.title}” and its ${pageCount} page(s), including subpages and attachments, to Recently deleted? You can restore it later.`)) return;
+  if (!confirm(tf('notes.moveSectionConfirm', { title: section.title, count: pageCount }))) return;
   try {
     window.BrightdeskNotesRecovery.trashSection(getNotesWorkspace(), notebook.id, section.id, 'local-owner');
     state.notesSectionGroupId = null;
     persist(); renderNotesWorkspace();
     syncNotesReminders();
-  } catch (error) { alert(error.message); }
+  } catch (error) { alert(tf('notes.recoveryActionFailed', { error: error.message })); }
 }
 
 async function deleteNotesPage() {
@@ -2014,13 +2018,13 @@ async function deleteNotesPage() {
     }
     return false;
   }).length;
-  const detail = childCount ? ` and its ${childCount} nested subpage(s)` : '';
-  if (!confirm(`Move “${page.title}”${detail} to Recently deleted? Its attachments will stay on this device and the page can be restored.`)) return;
+  const confirmation = childCount ? tf('notes.movePageWithChildrenConfirm', { title: page.title, count: childCount }) : tf('notes.movePageConfirm', { title: page.title });
+  if (!confirm(confirmation)) return;
   try {
     window.BrightdeskNotesRecovery.trashPage(getNotesWorkspace(), notebook.id, section.id, page.id, 'local-owner');
     persist(); renderNotesWorkspace();
     await syncNotesReminders();
-  } catch (error) { alert(error.message); }
+  } catch (error) { alert(tf('notes.recoveryActionFailed', { error: error.message })); }
 }
 
 function restoreNotesRecoveryItem(itemId) {
@@ -2030,7 +2034,7 @@ function restoreNotesRecoveryItem(itemId) {
     state.docs.notes.title = workspace.notebooks.find(item => item.id === workspace.activeNotebookId)?.title || state.docs.notes.title || 'Untitled note';
     persist(); renderNotesWorkspace();
     syncNotesReminders();
-  } catch (error) { alert(error.message); }
+  } catch (error) { alert(tf('notes.recoveryActionFailed', { error: error.message })); }
 }
 
 async function permanentlyDeleteNotesRecoveryItem(itemId) {
@@ -2039,7 +2043,7 @@ async function permanentlyDeleteNotesRecoveryItem(itemId) {
   if (!item) return;
   const attachments = window.BrightdeskNotesRecovery.getAttachments(item);
   const title = notesRecoveryItemTitle(item);
-  if (!confirm(`Permanently delete “${title}” and its ${attachments.length} stored attachment(s)? This cannot be undone.`)) return;
+  if (!confirm(tf('notes.permanentDeleteConfirm', { title, count: attachments.length }))) return;
 
   let transactionId;
   try {
@@ -2049,7 +2053,7 @@ async function permanentlyDeleteNotesRecoveryItem(itemId) {
       throw new Error('The attachment store did not create a safe deletion transaction.');
     }
   } catch (error) {
-    alert(`Nothing was permanently deleted. The item remains in Recently deleted. ${error.message}`);
+    alert(tf('notes.recoveryStageFailure', { error: error.message }));
     return;
   }
 
@@ -2063,10 +2067,10 @@ async function permanentlyDeleteNotesRecoveryItem(itemId) {
       try {
         await window.brightdesk.restoreStagedNotesAttachmentRemoval(transactionId);
       } catch (rollbackError) {
-        rollbackMessage = ` Attachment recovery will be retried when Notes is reopened: ${rollbackError.message}`;
+        rollbackMessage = tf('notes.recoveryRollbackPending', { error: rollbackError.message });
       }
       renderNotesWorkspace();
-      alert(`The item was kept in Recently deleted because Notes could not save the deletion. Its attachment files were restored.${rollbackMessage}`);
+      alert(tf('notes.recoverySaveFailure', { rollbackMessage }));
       return;
     }
   } catch (error) {
@@ -2081,14 +2085,14 @@ async function permanentlyDeleteNotesRecoveryItem(itemId) {
     }
     persist();
     renderNotesWorkspace();
-    alert(`The item remains in Recently deleted. ${error.message}${rollbackMessage}`);
+    alert(tf('notes.recoveryOperationFailure', { error: error.message, rollbackMessage }));
     return;
   }
 
   try {
     const committed = await window.brightdesk.commitStagedNotesAttachmentRemoval(transactionId);
     if (committed?.cleanupPending) {
-      setStatus('The item was deleted. Secure attachment cleanup will finish the next time Brightdesk Notes opens.');
+      setStatus(t('notes.recoveryCleanupPending'));
     }
   } catch (error) {
     workspace.recoveryBin.splice(Math.max(0, originalIndex), 0, removedItem);
@@ -2100,7 +2104,7 @@ async function permanentlyDeleteNotesRecoveryItem(itemId) {
       rollbackMessage = ` Attachment recovery will be retried when Notes is reopened: ${rollbackError.message}`;
     }
     renderNotesWorkspace();
-    alert(`Permanent deletion could not be committed. ${restoredRecord ? 'The item was returned to Recently deleted.' : 'The item is restored in this session, but local storage could not confirm the rollback.'} ${error.message}${rollbackMessage}`);
+    alert(tf('notes.recoveryCommitFailure', { status: restoredRecord ? t('notes.recoveryReturned') : t('notes.recoveryReturnedSessionOnly'), error: error.message, rollbackMessage }));
     return;
   }
 
