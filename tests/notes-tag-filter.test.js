@@ -34,7 +34,7 @@ test('a tag filter keeps matching pages and their ancestors but hides unrelated 
     { id: 'orphan', title: 'Loose reference', parentPageId: 'missing-parent', tags: ['research'] }
   ];
 
-  assert.deepEqual([...TagFilter.collectVisiblePageIds(pages, 'RESEARCH')], ['root', 'child', 'match', 'orphan']);
+  assert.deepEqual([...TagFilter.collectVisiblePageIds(pages, 'RESEARCH')].sort(), ['child', 'match', 'orphan', 'root']);
 });
 
 test('page-tag filtering safely handles broken parent links and cycles', () => {
@@ -50,8 +50,8 @@ test('page-tag filtering safely handles broken parent links and cycles', () => {
 
 test('a tag with no matching page returns an empty set without changing page records', () => {
   const pages = [{ id: 'one', tags: ['Research'] }];
-  const before = structuredClone(pages);
+  const before = JSON.stringify(pages);
 
   assert.equal(TagFilter.collectVisiblePageIds(pages, 'Finance').size, 0);
-  assert.deepEqual(pages, before);
+  assert.equal(JSON.stringify(pages), before);
 });
