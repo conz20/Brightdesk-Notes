@@ -1481,3 +1481,23 @@ test('Notes presents notebook sections as accessible horizontal tabs above the p
   assert.match(css, /\.notes-section-tabs/);
   assert.match(css, /\.notes-section-tab\.active/);
 });
+
+
+test('Notes section tab controls provide translated accessible labels in every bundled language', () => {
+  const html = read('src/index.html');
+  const languageService = require('../src/language-service');
+  const keys = ['notes.createSection', 'notes.moveSectionUp', 'notes.moveSectionDown'];
+  for (const [id, key] of [
+    ['notes-add-section', 'notes.createSection'],
+    ['notes-move-section-up', 'notes.moveSectionUp'],
+    ['notes-move-section-down', 'notes.moveSectionDown']
+  ]) {
+    assert.match(html, new RegExp(`id="${id}"[^>]*data-i18n-aria-label="${key}"`));
+    assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), `missing base translation key: ${key}`);
+  }
+  for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+    for (const key of keys) assert.equal(typeof pack.translations[key], 'string', `${locale} missing ${key}`);
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), `${locale} language pack must remain valid`);
+  }
+});
