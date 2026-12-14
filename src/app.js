@@ -2040,15 +2040,71 @@ async function permanentlyDeleteNotesRecoveryItem(itemId) {
   const attachments = window.BrightdeskNotesRecovery.getAttachments(item);
   const title = notesRecoveryItemTitle(item);
   if (!confirm(`Permanently delete “${title}” and its ${attachments.length} stored attachment(s)? This cannot be undone.`)) return;
+
+  let transactionId;
   try {
-    for (const attachment of attachments) {
-      await window.brightdesk.removeNoteAttachment(attachment);
+    const staged = await window.brightdesk.stageNotesAttachmentRemoval(attachments);
+    transactionId = staged?.transactionId;
+    if (typeof transactionId !== 'string' || !transactionId) {
+      throw new Error('The attachment store did not create a safe deletion transaction.');
     }
-    window.BrightdeskNotesRecovery.permanentlyDelete(workspace, itemId, 'local-owner');
-    persist(); renderNotesWorkspace();
   } catch (error) {
-    alert(`The item has been kept in Recently deleted so you can retry safely. ${error.message}`);
+    alert(`Nothing was permanently deleted. The item remains in Recently deleted. ${error.message}`);
+    return;
   }
+
+  const originalIndex = workspace.recoveryBin.findIndex(entry => entry.id === itemId);
+  let removedItem = null;
+  try {
+    removedItem = window.BrightdeskNotesRecovery.permanentlyDelete(workspace, itemId, 'local-owner');
+    if (!persist()) {
+      workspace.recoveryBin.splice(Math.max(0, originalIndex), 0, removedItem);
+      let rollbackMessage = '';
+      try {
+        await window.brightdesk.restoreStagedNotesAttachmentRemoval(transactionId);
+      } catch (rollbackError) {
+        rollbackMessage = ` Attachment recovery will be retried when Notes is reopened: ${rollbackError.message}`;
+      }
+      renderNotesWorkspace();
+      alert(`The item was kept in Recently deleted because Notes could not save the deletion. Its attachment files were restored.${rollbackMessage}`);
+      return;
+    }
+  } catch (error) {
+    if (removedItem && !workspace.recoveryBin.some(entry => entry.id === itemId)) {
+      workspace.recoveryBin.splice(Math.max(0, originalIndex), 0, removedItem);
+    }
+    let rollbackMessage = '';
+    try {
+      await window.brightdesk.restoreStagedNotesAttachmentRemoval(transactionId);
+    } catch (rollbackError) {
+      rollbackMessage = ` Attachment recovery will be retried when Notes is reopened: ${rollbackError.message}`;
+    }
+    persist();
+    renderNotesWorkspace();
+    alert(`The item remains in Recently deleted. ${error.message}${rollbackMessage}`);
+    return;
+  }
+
+  try {
+    const committed = await window.brightdesk.commitStagedNotesAttachmentRemoval(transactionId);
+    if (committed?.cleanupPending) {
+      setStatus('The item was deleted. Secure attachment cleanup will finish the next time Brightdesk Notes opens.');
+    }
+  } catch (error) {
+    workspace.recoveryBin.splice(Math.max(0, originalIndex), 0, removedItem);
+    const restoredRecord = persist();
+    let rollbackMessage = '';
+    try {
+      await window.brightdesk.restoreStagedNotesAttachmentRemoval(transactionId);
+    } catch (rollbackError) {
+      rollbackMessage = ` Attachment recovery will be retried when Notes is reopened: ${rollbackError.message}`;
+    }
+    renderNotesWorkspace();
+    alert(`Permanent deletion could not be committed. ${restoredRecord ? 'The item was returned to Recently deleted.' : 'The item is restored in this session, but local storage could not confirm the rollback.'} ${error.message}${rollbackMessage}`);
+    return;
+  }
+
+  renderNotesWorkspace();
 }
 function submitNotesPermission(event) {
   event.preventDefault();
@@ -2066,8 +2122,15 @@ function submitNotesPermission(event) {
 }
 function setStatus(message) { $('save-status').textContent = message; }
 function persist() {
-  try { commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs); setStatus('Saved on this device'); }
-  catch (error) { setStatus('Could not save locally'); console.error(error); }
+  try {
+    commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs);
+    setStatus('Saved on this device');
+    return true;
+  } catch (error) {
+    setStatus('Could not save locally');
+    console.error(error);
+    return false;
+  }
 }
 function loadLocal() {
   try {
