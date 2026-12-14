@@ -1152,6 +1152,7 @@ function renderNotesWorkspace() {
   $('notes-page-tags').value = (page.tags || []).join(', ');
   renderNotesReminderStatus(page);
   $('notes-editor').innerHTML = page.format === 'html' ? safeHtml(page.content, true) : (page.content ? `<p>${escapeHtml(page.content).replace(/\n/g, '<br>')}</p>` : '');
+  ensureNotesChecklistMarkers($('notes-editor'));
   activateNotesCanvasBlocks($('notes-editor'));
   window.BrightdeskNotesDiagrams.renderStoredDiagrams($('notes-editor'), t('notes.editDiagramSource'));
   $('notes-editor').style.backgroundColor = page.backgroundColor || '#ffffff';
@@ -2435,6 +2436,22 @@ function safeHtml(html, allowCanvasBlocks = false) {
       let child = originalChild;
       if (child.nodeType === Node.ELEMENT_NODE) {
         if (child.getAttribute('data-notes-canvas-ui') === '1') { child.remove(); return; }
+        if (child.tagName === 'INPUT') {
+          const isNotesChecklistInput = child.getAttribute('type') === 'checkbox' &&
+            child.parentElement?.tagName === 'LI' &&
+            child.parentElement.parentElement?.tagName === 'UL' &&
+            child.parentElement.parentElement.getAttribute('class') === 'notes-checklist';
+          if (!isNotesChecklistInput) { child.remove(); return; }
+          const checked = child.checked === true;
+          [...child.attributes].forEach(attribute => child.removeAttribute(attribute.name));
+          child.type = 'checkbox';
+          child.className = 'notes-checklist-toggle';
+          child.checked = checked;
+          if (checked) child.setAttribute('checked', '');
+          child.setAttribute('aria-label', t(checked ? 'notes.checklistMarkIncomplete' : 'notes.checklistMarkComplete'));
+          child.setAttribute('contenteditable', 'false');
+          return;
+        }
         if (removedContents.has(child.tagName)) { child.remove(); return; }
         if (child.tagName === 'FONT') {
           const span = document.createElement('span');
@@ -2484,6 +2501,10 @@ function safeHtml(html, allowCanvasBlocks = false) {
           }
         } else {
           const isCell = child.tagName === 'TD' || child.tagName === 'TH';
+          const isNotesChecklistList = child.tagName === 'UL' && child.getAttribute('class') === 'notes-checklist';
+          const isNotesChecklistItem = child.tagName === 'LI' &&
+            child.parentElement?.tagName === 'UL' &&
+            child.parentElement.getAttribute('class') === 'notes-checklist';
           const isCanvasBlock = allowCanvasBlocks && node === parsed.body && child.tagName === 'DIV' &&
             child.getAttribute('data-notes-canvas-block') === '1' &&
             canvasBlockCount < window.BrightdeskNotesCanvas.MAX_CANVAS_BLOCKS;
@@ -2519,6 +2540,15 @@ function safeHtml(html, allowCanvasBlocks = false) {
             child.setAttribute('data-notes-diagram', '1');
             child.setAttribute('data-diagram-type', diagramType);
             child.setAttribute('contenteditable', 'false');
+          } else if (isNotesChecklistList) {
+            [...child.attributes].forEach(attr => { if (attr.name !== 'class') child.removeAttribute(attr.name); });
+            child.setAttribute('class', 'notes-checklist');
+          } else if (isNotesChecklistItem) {
+            const checked = [...child.children].some(element =>
+              element.tagName === 'INPUT' && element.classList.contains('notes-checklist-toggle') && element.checked
+            );
+            [...child.attributes].forEach(attr => child.removeAttribute(attr.name));
+            if (checked) child.setAttribute('class', 'notes-checklist-completed');
           } else {
             [...child.attributes].forEach(attr => {
               const isSpan = isCell && (attr.name === 'colspan' || attr.name === 'rowspan') && /^[1-9]\\d{0,2}$/.test(attr.value) && Number(attr.value) <= 100;
@@ -2657,6 +2687,7 @@ function renderToolbar() {
       addButton(paragraph, 'Heading 2', () => formatNote('formatBlock', 'H2'));
       addButton(paragraph, 'Bullets', () => formatNote('insertUnorderedList'));
       addButton(paragraph, 'Numbering', () => formatNote('insertOrderedList'));
+      addButton(paragraph, t('notes.checklist'), insertNotesChecklist);
       addButton(paragraph, 'Quote', () => formatNote('formatBlock', 'BLOCKQUOTE'));
       const edit = ribbonGroup(toolbar, 'Editing');
       addButton(edit, 'Undo', () => formatNote('undo'));
@@ -3198,9 +3229,78 @@ function returnNotesCanvasToFlow() {
   return true;
 }
 
+function ensureNotesChecklistMarkers(root = $('notes-editor')) {
+  if (!root || typeof root.querySelectorAll !== 'function') return;
+  root.querySelectorAll('ul.notes-checklist > li').forEach(item => {
+    const directToggles = [...item.children].filter(child =>
+      child.tagName === 'INPUT' && child.classList.contains('notes-checklist-toggle')
+    );
+    let toggle = directToggles.shift();
+    directToggles.forEach(duplicate => duplicate.remove());
+    if (!toggle) {
+      toggle = document.createElement('input');
+      toggle.type = 'checkbox';
+      toggle.className = 'notes-checklist-toggle';
+      item.insertBefore(toggle, item.firstChild);
+    }
+    toggle.type = 'checkbox';
+    toggle.className = 'notes-checklist-toggle';
+    toggle.setAttribute('contenteditable', 'false');
+    const checked = toggle.checked === true;
+    if (checked) toggle.setAttribute('checked', '');
+    else toggle.removeAttribute('checked');
+    toggle.setAttribute('aria-label', t(checked ? 'notes.checklistMarkIncomplete' : 'notes.checklistMarkComplete'));
+    item.classList.toggle('notes-checklist-completed', checked);
+  });
+}
+
+function insertNotesChecklist() {
+  const editor = $('notes-editor');
+  if (!editor) return false;
+  focusNotesCanvasSelection(editor);
+  let selection = window.getSelection();
+  let anchor = selection?.anchorNode;
+  let anchorElement = anchor instanceof Element ? anchor : anchor?.parentElement;
+  let item = anchorElement?.closest('li');
+  let list = item && editor.contains(item) ? item.parentElement : null;
+
+  if (!list || list.tagName !== 'UL') {
+    document.execCommand('insertUnorderedList', false, null);
+    selection = window.getSelection();
+    anchor = selection?.anchorNode;
+    anchorElement = anchor instanceof Element ? anchor : anchor?.parentElement;
+    item = anchorElement?.closest('li');
+    list = item && editor.contains(item) ? item.parentElement : null;
+  }
+
+  if (!item || !list || list.tagName !== 'UL') {
+    list = document.createElement('ul');
+    item = document.createElement('li');
+    item.append(document.createElement('br'));
+    list.append(item);
+    editor.append(list);
+    selection = window.getSelection();
+  }
+
+  list.className = 'notes-checklist';
+  ensureNotesChecklistMarkers(editor);
+  const toggle = item.querySelector(':scope > input.notes-checklist-toggle');
+  if (toggle && selection) {
+    const range = document.createRange();
+    range.setStartAfter(toggle);
+    range.collapse(true);
+    selection.removeAllRanges();
+    selection.addRange(range);
+  }
+  saveActiveNotesPage();
+  rememberNotesSelection();
+  return true;
+}
+
 function saveActiveNotesPage() {
   const editor = $('notes-editor'), page = activeNotesPage();
   if (!page) return;
+  ensureNotesChecklistMarkers(editor);
   const storedCopy = editor.cloneNode(true);
   storedCopy.querySelectorAll('[data-notes-diagram-render="1"]').forEach(preview => preview.remove());
   page.content = safeHtml(storedCopy.innerHTML, true);
@@ -4109,7 +4209,16 @@ $('back-to-apps').addEventListener('click',()=>{state.view=state.setupComplete?'
 $('finish-app-setup').addEventListener('click',()=>{if(state.setupComplete){state.view='workspace';render();}else completeAppSetup();});
 $('doc-title').addEventListener('change',()=>{if(state.app==='notes'){const notebook=activeNotesNotebook();if(notebook)notebook.title=$('doc-title').value.trim()||'My notebook';activeDoc().title=$('doc-title').value;}else activeDoc().title=$('doc-title').value;persist();if(state.app==='notes')renderNotesWorkspace();});
 editor.addEventListener('input',()=>{activeDoc().html=editor.innerHTML;persist();});
-$('notes-editor').addEventListener('input',saveActiveNotesPage);
+$('notes-editor').addEventListener('input', () => {
+  ensureNotesChecklistMarkers($('notes-editor'));
+  saveActiveNotesPage();
+});
+$('notes-editor').addEventListener('change', event => {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement) || !target.classList.contains('notes-checklist-toggle')) return;
+  ensureNotesChecklistMarkers($('notes-editor'));
+  saveActiveNotesPage();
+});
 $('notes-editor').addEventListener('paste', handleNotesPaste);
 $('notes-editor').addEventListener('keyup',rememberNotesSelection);
 $('notes-editor').addEventListener('mouseup',rememberNotesSelection);

@@ -242,6 +242,45 @@ test('Notes drawing tools expose a translated, accessible whole-stroke eraser', 
   }
 });
 
+
+test('Notes inserts interactive checklist items and persists their checked state in page HTML', () => {
+  const app = read('src/app.js');
+  const editor = app.slice(app.indexOf('function safeHtml('), app.indexOf('function letter('));
+  assert.ok(app.includes('function insertNotesChecklist()'));
+  assert.ok(app.includes('function ensureNotesChecklistMarkers('));
+  assert.ok(app.includes("addButton(paragraph, t('notes.checklist'), insertNotesChecklist)"));
+  assert.ok(editor.includes('notes-checklist-toggle'));
+  assert.ok(editor.includes('notes-checklist-completed'));
+  assert.ok(app.includes("addEventListener('change', event =>"));
+  assert.ok(app.includes("setAttribute('checked'"));
+  assert.ok(app.includes('ensureNotesChecklistMarkers(editor)'));
+});
+
+test('Notes sanitizer retains only native checkbox controls inside marked checklist items', () => {
+  const app = read('src/app.js');
+  const sanitizer = app.slice(app.indexOf('function safeHtml('), app.indexOf('function letter('));
+  const styles = read('src/styles.css');
+  assert.ok(sanitizer.includes('notes-checklist-toggle'));
+  assert.ok(sanitizer.includes("child.tagName === 'INPUT'"));
+  assert.ok(sanitizer.includes("child.getAttribute('type') === 'checkbox'"));
+  assert.ok(sanitizer.includes("child.parentElement.parentElement.getAttribute('class') === 'notes-checklist'"));
+  assert.ok(sanitizer.includes("if (removedContents.has(child.tagName))"));
+  assert.ok(styles.includes('.notes-rich-editor ul.notes-checklist'));
+  assert.ok(styles.includes('notes-checklist-completed'));
+  assert.ok(styles.includes('notes-checklist-toggle:focus-visible'));
+});
+
+test('Notes checklist labels and accessible checkbox names are required in all built-in languages', () => {
+  const languageService = require('../src/language-service');
+  const keys = ['notes.checklist', 'notes.checklistMarkComplete', 'notes.checklistMarkIncomplete'];
+  for (const key of keys) assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing translation contract key: ' + key);
+  for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+    for (const key of keys) assert.equal(typeof pack.translations[key], 'string', locale + ' missing ' + key);
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack must remain valid');
+  }
+});
+
 test('Notes drawing tools expose undo-last-stroke and clear-ink commands', () => {
   const app = read('src/app.js');
   const service = read('src/notes-service.js');

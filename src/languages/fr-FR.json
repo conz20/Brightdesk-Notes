@@ -344,6 +344,9 @@
     "notes.importFile": "Importer un fichier",
     "notes.fileImportPrompt": "Importer ce fichier comme nouvelle page dans la section active ? Un court aperçu apparaît ci-dessous.",
     "notes.fileImported": "{name} a été importé comme nouvelle page. Vos pages existantes ont été conservées.",
-    "notes.fileImportFailed": "Échec de l’importation du fichier :"
+    "notes.fileImportFailed": "Échec de l’importation du fichier :",
+    "notes.checklist": "Liste de tâches",
+    "notes.checklistMarkComplete": "Marquer la tâche comme terminée",
+    "notes.checklistMarkIncomplete": "Marquer la tâche comme non terminée"
   }
 }
