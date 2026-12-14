@@ -1135,7 +1135,7 @@ test('renders preparation nodes as accessible hexagonal SVG polygons with safe t
     get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
   }
   const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
-  const svg = createDiagramSvg(documentRef, 'flowchart LR\nPrepare{{<script>Prepare workspace</script>}} --> Finish((Done))');
+  const svg = createDiagramSvg(documentRef, 'flowchart LR\nPrepare{{<b>Prep</b>}} --> Finish((Done))');
   const found = [];
   const visit = node => { found.push(node); node.children.forEach(visit); };
   visit(svg);
@@ -1143,8 +1143,8 @@ test('renders preparation nodes as accessible hexagonal SVG polygons with safe t
   const shape = found.find(node => node.tagName === 'polygon' && /,/.test(node.getAttribute('points') || ''));
   assert.ok(shape);
   assert.match(shape.getAttribute('points'), / /);
-  assert.ok(found.some(node => node.tagName === 'text' && node.textContent.replace(/\s/g, '') === '<script>Prepareworkspace</script>'));
+  assert.ok(found.some(node => node.tagName === 'text' && node.textContent.replace(/\s/g, '') === '<b>Prep</b>'));
   assert.equal(found.some(node => ['script', 'foreignObject', 'image'].includes(node.tagName)), false);
   const description = found.find(node => node.tagName === 'desc')?.textContent || '';
-  assert.match(description, /preparation hexagon.*Prepare workspace.*start\/end terminator.*Done/s);
+  assert.match(description, /preparation hexagon.*<b>Prep</b>.*start\/end terminator.*Done/s);
 });
