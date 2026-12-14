@@ -62,6 +62,35 @@
     return null;
   }
 
+  function notebookIdentitySet(notebook) {
+    const identifiers = new Set();
+    if (notebook?.id) identifiers.add(notebook.id);
+    for (const group of notebook?.sectionGroups || []) if (group?.id) identifiers.add(group.id);
+    for (const section of notebook?.sections || []) {
+      if (section?.id) identifiers.add(section.id);
+      for (const page of section?.pages || []) {
+        if (page?.id) identifiers.add(page.id);
+        for (const version of page?.versions || []) if (version?.id) identifiers.add(version.id);
+      }
+    }
+    return identifiers;
+  }
+
+  function assertNoContentIdCollisions(existingIds, content, includeGroup = false) {
+    const ids = [];
+    if (content?.id) ids.push(content.id);
+    if (includeGroup && content?.group?.id) ids.push(content.group.id);
+    const pages = content?.pages || content?.sections?.flatMap(section => section.pages || []) || [];
+    for (const page of pages) {
+      if (page?.id) ids.push(page.id);
+      for (const version of page?.versions || []) if (version?.id) ids.push(version.id);
+    }
+    for (const id of ids) {
+      if (existingIds.has(id)) throw new Error('Restoration would create a duplicate notebook ID. Resolve the conflict before restoring.');
+      existingIds.add(id);
+    }
+  }
+
   function assertMayEdit(notebook, actorId, type, id) {
     if (!NotesService || typeof NotesService.can !== 'function' ||
         !NotesService.can(notebook, actorId, 'edit', { type, id })) {
@@ -315,8 +344,17 @@
   function restoreNotebook(workspace, item, options) {
     const notebook = item.data.notebook;
     if (!notebook || typeof notebook.id !== 'string') throw new Error('The deleted notebook data is invalid.');
-    if (workspace.notebooks.some(value => value.id === notebook.id)) {
-      throw new Error('A notebook with this ID already exists. Resolve the duplicate before restoring.');
+    const existingIds = new Set();
+    for (const activeNotebook of workspace.notebooks) {
+      for (const id of notebookIdentitySet(activeNotebook)) existingIds.add(id);
+    }
+    assertNoContentIdCollisions(existingIds, {
+      id: notebook.id,
+      sections: notebook.sections || []
+    });
+    for (const group of notebook.sectionGroups || []) {
+      if (existingIds.has(group.id)) throw new Error('Restoration would create a duplicate notebook ID. Resolve the conflict before restoring.');
+      existingIds.add(group.id);
     }
     const index = Math.max(0, Math.min(item.origin.notebookIndex, workspace.notebooks.length));
     workspace.notebooks.splice(index, 0, notebook);
@@ -334,9 +372,8 @@
     if (!item.data?.section || typeof item.data.section.id !== 'string' || !Array.isArray(item.data.section.pages)) {
       throw new Error('The deleted section data is invalid.');
     }
-    if (notebook.sections.some(section => section.id === item.data.section.id)) {
-      throw new Error('A section with this ID already exists. Resolve the duplicate before restoring.');
-    }
+    const existingIds = notebookIdentitySet(notebook);
+    assertNoContentIdCollisions(existingIds, item.data.section);
     assertMayEdit(notebook, item.deletedBy, 'notebook', notebook.id);
     const groupId = item.data.section.groupId || null;
     if (groupId && !(notebook.sectionGroups || []).some(group => group.id === groupId)) {
@@ -344,8 +381,8 @@
       if (!savedGroup || savedGroup.id !== groupId) {
         throw new Error('The original section group is no longer available; restore cannot preserve the section location.');
       }
-      if ((notebook.sectionGroups || []).some(group => group.id === savedGroup.id)) {
-        throw new Error('A section group with this ID already exists. Resolve the duplicate before restoring.');
+      if (existingIds.has(savedGroup.id)) {
+        throw new Error('Restoration would create a duplicate notebook ID. Resolve the conflict before restoring.');
       }
       notebook.sectionGroups = Array.isArray(notebook.sectionGroups) ? notebook.sectionGroups : [];
       const groupIndex = Math.max(0, Math.min(Number(savedGroup.order) || 0, notebook.sectionGroups.length));
@@ -375,9 +412,18 @@
     if (!Array.isArray(pages) || !pages.length || !pages.some(page => page.id === item.data.rootPageId)) {
       throw new Error('The deleted page data is invalid.');
     }
-    const existingIds = new Set(notebook.sections.flatMap(value => (value.pages || []).map(page => page.id)));
-    if (pages.some(page => existingIds.has(page.id))) {
-      throw new Error('A page with this ID already exists. Resolve the duplicate before restoring.');
+    const existingIds = notebookIdentitySet(notebook);
+    for (const page of pages) {
+      if (existingIds.has(page.id)) {
+        throw new Error('Restoration would create a duplicate notebook ID. Resolve the conflict before restoring.');
+      }
+      existingIds.add(page.id);
+      for (const version of page.versions || []) {
+        if (existingIds.has(version.id)) {
+          throw new Error('Restoration would create a duplicate notebook ID. Resolve the conflict before restoring.');
+        }
+        existingIds.add(version.id);
+      }
     }
     const root = pages.find(page => page.id === item.data.rootPageId);
     const parentId = item.origin.rootParentPageId || null;
