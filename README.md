@@ -155,4 +155,4 @@ Brightdesk is an independent product; these source imports do not imply Microsof
 
 ## Brightdesk Suite launch registration
 
-The standalone installer uses the native identifiers expected by Brightdesk Suite: macOS bundle ID `org.brightdesk.notes`, Windows Start Menu shortcut `Programs/Brightdesk/Brightdesk Notes.lnk`, and Linux desktop entry `org.brightdesk.notes.desktop`. Native installation and open/close verification is still required on each operating system; configuration alone does not prove an installed application is registered correctly.
+The standalone installer uses the native identifiers expected by Brightdesk Suite: macOS bundle ID: `org.brightdesk.notes`, Windows Start Menu shortcut `Programs/Brightdesk/Brightdesk Notes.lnk`, and Linux desktop entry `org.brightdesk.notes.desktop`. Native installation and open/close verification is still required on each operating system; configuration alone does not prove an installed application is registered correctly.
