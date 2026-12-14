@@ -74,7 +74,7 @@ Pull requests and pushes run the product and shared-engine test suite, verify th
 
 ## Run from source
 
-Use Node.js **24.22.2**.
+Use Node.js **26.14.0**.
 
 This update uses Electron **45.6.1**, which embeds Node.js **24.23.0**. Electron's bundled runtime is separate from the development runtime. The coordinated Node.js **26.14.0 LTS** toolchain update is tracked separately in [Brightdesk Notes PR #51](https://github.com/conz20/Brightdesk-Notes/pull/51) and must be reconciled before these changes are integrated together.
 
@@ -140,7 +140,7 @@ The Electron main process validates the configured product ID against the shared
 
 ## Test discovery
 
-`npm test` uses Node.js 24's built-in automatic test discovery (`node --test`). It runs discovered test files under `tests/`, including newly added regression tests, without maintaining a manually curated file list. Platform-specific installer acceptance must still be run on the relevant native operating system; a macOS test run does not verify Windows or Linux installer behaviour.
+`npm test` uses Node.js's built-in automatic test discovery (`node --test`). It runs discovered test files under `tests/`, including newly added regression tests, without maintaining a manually curated file list. Platform-specific installer acceptance must still be run on the relevant native operating system; a macOS test run does not verify Windows or Linux installer behaviour.
 
 
 ## Dependency security
