@@ -1531,3 +1531,40 @@ test('Recently deleted moves and restores roll back when local workspace persist
     }
   }
 });
+
+test('Notes inserts interactive checklist items and persists their checked state in page HTML', () => {
+  const app = read('src/app.js');
+  const editor = app.slice(app.indexOf('function safeHtml('), app.indexOf('function letter('));
+  assert.match(app, /function insertNotesChecklist\\(/);
+  assert.match(app, /function ensureNotesChecklistMarkers\\(/);
+  assert.match(app, /addButton\\(paragraph, t\\('notes\\.checklist'\\), insertNotesChecklist\\)/);
+  assert.match(editor, /notes-checklist-toggle/);
+  assert.match(editor, /notes-checklist-completed/);
+  assert.match(app, /addEventListener\\('change',[\\s\\S]*?notes-checklist-toggle/);
+  assert.match(app, /setAttribute\\('checked'/);
+  assert.match(app, /ensureNotesChecklistMarkers\\(editor\\)/);
+});
+
+test('Notes sanitizer retains only native checkbox controls inside marked checklist items', () => {
+  const app = read('src/app.js');
+  const sanitizer = app.slice(app.indexOf('function safeHtml('), app.indexOf('function letter('));
+  const styles = read('src/styles.css');
+  assert.match(sanitizer, /notes-checklist-toggle/);
+  assert.match(sanitizer, /notes-checklist/);
+  assert.match(sanitizer, /child\\.tagName === 'INPUT'[\\s\\S]*?child\\.type === 'checkbox'/);
+  assert.match(sanitizer, /removedContents\\.has\\(child\\.tagName\\)/);
+  assert.match(styles, /notes-rich-editor ul\\.notes-checklist/);
+  assert.match(styles, /notes-checklist-completed/);
+  assert.match(styles, /notes-checklist-toggle:focus-visible/);
+});
+
+test('Notes checklist labels and accessible checkbox names are required in all built-in languages', () => {
+  const languageService = require('../src/language-service');
+  const keys = ['notes.checklist', 'notes.checklistMarkComplete', 'notes.checklistMarkIncomplete'];
+  for (const key of keys) assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing translation contract key: ' + key);
+  for (const locale of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
+    const pack = JSON.parse(read('src/languages/' + locale + '.json'));
+    for (const key of keys) assert.equal(typeof pack.translations[key], 'string', locale + ' missing ' + key);
+    assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack must remain valid');
+  }
+});
