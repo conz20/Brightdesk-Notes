@@ -204,7 +204,8 @@
       sectionId,
       sectionTitle: section.title,
       notebookIndex: workspace.notebooks.indexOf(notebook),
-      sectionIndex
+      sectionIndex,
+      sectionGroup: (notebook.sectionGroups || []).find(group => group.id === section.groupId) || null
     }, { section }, actor, options);
 
     addRecoveryItem(workspace, item);
@@ -335,7 +336,17 @@
     }
     const groupId = item.data.section.groupId || null;
     if (groupId && !(notebook.sectionGroups || []).some(group => group.id === groupId)) {
-      throw new Error('Restore the original section group first; it is not currently available.');
+      const savedGroup = item.origin.sectionGroup;
+      if (!savedGroup || savedGroup.id !== groupId) {
+        throw new Error('The original section group is no longer available; restore cannot preserve the section location.');
+      }
+      if ((notebook.sectionGroups || []).some(group => group.id === savedGroup.id)) {
+        throw new Error('A section group with this ID already exists. Resolve the duplicate before restoring.');
+      }
+      notebook.sectionGroups = Array.isArray(notebook.sectionGroups) ? notebook.sectionGroups : [];
+      const groupIndex = Math.max(0, Math.min(Number(savedGroup.order) || 0, notebook.sectionGroups.length));
+      notebook.sectionGroups.splice(groupIndex, 0, savedGroup);
+      resequence(notebook.sectionGroups);
     }
     assertMayEdit(notebook, item.deletedBy, 'notebook', notebook.id);
     const index = Math.max(0, Math.min(item.origin.sectionIndex, notebook.sections.length));
