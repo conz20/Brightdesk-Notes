@@ -1138,7 +1138,7 @@ test('parses dashed flowchart connectors without changing solid connectors', () 
     'flowchart LR',
     'A[Optional step] -.-> B[Next step]',
     'B --> C[Required step]'
-  ].join('\\n'));
+  ].join('\n'));
   assert.deepEqual(model.edges, [
     { from: 'A', to: 'B', dashed: true },
     { from: 'B', to: 'C' }
@@ -1150,13 +1150,13 @@ test('preserves connector style when an edge is repeated and rejects conflicting
     'flowchart LR',
     'A -.-> B',
     'A --> B'
-  ].join('\\n'));
+  ].join('\n'));
   assert.equal(model.edges[0].dashed, true);
   assert.throws(() => parseDiagramSource([
     'flowchart LR',
     'A -.-> B',
     'A --> B'
-  ].join('\\n')), /conflicting.*connector/i);
+  ].join('\n')), /conflicting.*connector/i);
 });
 
 test('renders dashed flowchart connectors with a dash pattern and arrow marker', () => {
@@ -1170,7 +1170,7 @@ test('renders dashed flowchart connectors with a dash pattern and arrow marker',
     get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
   }
   const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
-  const svg = createDiagramSvg(documentRef, 'flowchart LR\\nA -.-> B');
+  const svg = createDiagramSvg(documentRef, 'flowchart LR\nA -.-> B');
   const found = [];
   const visit = node => { found.push(node); node.children.forEach(visit); };
   visit(svg);
