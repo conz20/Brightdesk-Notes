@@ -67,6 +67,7 @@ module.exports = {
     installLocation: '/Applications'
   },
   linux: {
+    deb: { depends: ['default', 'libfontconfig1'] },
     syncDesktopName: true,
     target: ['AppImage', 'deb'],
     category: 'Office',
