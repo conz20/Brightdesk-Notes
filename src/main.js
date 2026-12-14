@@ -455,6 +455,19 @@ ipcMain.handle('notes:attachment:remove', async (event, metadata) => {
   return { removed: await getNotesAttachmentStore().removeFile(metadata) };
 });
 
+ipcMain.handle('notes:attachment:stage-remove', async (event, attachments) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  return { transactionId: await getNotesAttachmentStore().stageRemoveFiles(attachments) };
+});
+ipcMain.handle('notes:attachment:restore-staged', async (event, transactionId) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  return getNotesAttachmentStore().restoreStagedFiles(transactionId);
+});
+ipcMain.handle('notes:attachment:commit-staged', async (event, transactionId) => {
+  if (!senderIsMain(event)) throw new Error('Invalid sender.');
+  return getNotesAttachmentStore().commitStagedRemoval(transactionId);
+});
+
 ipcMain.handle('links:open-external', async (event, value) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   const url = validateExternalLink(value);
