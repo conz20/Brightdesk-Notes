@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "families": [
+    {
+      "id": "inter",
+      "family": "Inter",
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/inter/Inter[opsz,wght].ttf",
+          "fullName": "Inter Regular",
+          "postScriptName": "Inter-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Greek",
+            "Greek Extended",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/inter/Inter-Italic[opsz,wght].ttf",
+          "fullName": "Inter Italic",
+          "postScriptName": "Inter-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Greek",
+            "Greek Extended",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roboto",
+      "family": "Roboto",
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/roboto/Roboto[wdth,wght].ttf",
+          "fullName": "Roboto Regular",
+          "postScriptName": "Roboto-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Greek Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese",
+            "Mathematical Symbols",
+            "Symbols"
+          ]
+        },
+        {
+          "path": "assets/fonts/roboto/Roboto-Italic[wdth,wght].ttf",
+          "fullName": "Roboto Italic",
+          "postScriptName": "Roboto-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Greek Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese",
+            "Mathematical Symbols",
+            "Symbols"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opensans",
+      "family": "Open Sans",
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/opensans/OpenSans[wdth,wght].ttf",
+          "fullName": "Open Sans Regular",
+          "postScriptName": "OpenSans-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Greek Extended",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese",
+            "Mathematical Symbols",
+            "Symbols"
+          ]
+        },
+        {
+          "path": "assets/fonts/opensans/OpenSans-Italic[wdth,wght].ttf",
+          "fullName": "Open Sans Italic",
+          "postScriptName": "OpenSans-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Greek Extended",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese",
+            "Mathematical Symbols",
+            "Symbols"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ibmplexsans",
+      "family": "IBM Plex Sans",
+      "reservedFontNames": [
+        "Plex"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ibmplexsans/IBMPlexSans[wdth,wght].ttf",
+          "fullName": "IBM Plex Sans Regular",
+          "postScriptName": "IBMPlexSans-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ibmplexsans/IBMPlexSans-Italic[wdth,wght].ttf",
+          "fullName": "IBM Plex Sans Italic",
+          "postScriptName": "IBMPlexSans-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "playfairdisplay",
+      "family": "Playfair Display",
+      "reservedFontNames": [
+        "Playfair Display"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/playfairdisplay/PlayfairDisplay[wght].ttf",
+          "fullName": "Playfair Display Regular",
+          "postScriptName": "PlayfairDisplay-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/playfairdisplay/PlayfairDisplay-Italic[wght].ttf",
+          "fullName": "Playfair Display Italic",
+          "postScriptName": "PlayfairDisplay-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "archivo",
+      "family": "Archivo",
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/archivo/Archivo-Variable.ttf",
+          "fullName": "Archivo SemiBold",
+          "postScriptName": "Archivo-SemiBold",
+          "scripts": [
+            "Latin",
+            "Greek"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "geist-mono",
+      "family": "Geist Mono",
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/geist-mono/GeistMono-Variable.ttf",
+          "fullName": "Geist Mono Regular",
+          "postScriptName": "GeistMono-Regular",
+          "scripts": [
+            "Latin",
+            "Greek",
+            "Cyrillic"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carter-one",
+      "family": "Carter One",
+      "reservedFontNames": [
+        "Carter",
+        "Carter One"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/carter-one/CarterOne.ttf",
+          "fullName": "Carter One",
+          "postScriptName": "CarterOne",
+          "scripts": [
+            "Latin"
+          ]
+        }
+      ]
+    }
+  ]
+}
