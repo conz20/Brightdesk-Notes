@@ -815,3 +815,20 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify search-result navigation, snippets, multiple attachments, screen-reader announcements and large-workspace responsiveness in native Windows, macOS and Linux builds.
 
 **Verification boundary:** the existing renderer previously returned from the page scan callback immediately after a page-level hit, which skipped every attachment on that page. The new helper's regression coverage explicitly checks that page and attachment matches are both collected. Focused isolated test verification and the full repository Node.js runner must be reported separately. Native desktop acceptance remains outstanding.
+
+## 65. Local pinned-page quick access (14 December 2026)
+
+- [x] Add local `pinnedAt` metadata to newly created Notes pages without changing the Notes schema version.
+- [x] Accept older page records that do not yet contain pin metadata.
+- [x] Validate pinned timestamps when present; reject malformed values.
+- [x] Add a permission-checked service operation to pin and unpin pages; update the page, section and notebook timestamps.
+- [x] Add a Pin/Unpin control with an accessible pressed state to the page toolbar.
+- [x] Add a cross-notebook Pinned pages navigation group, ordered newest pin first.
+- [x] Navigate directly to the correct notebook, section and original page when a pinned item is selected.
+- [x] Limit the quick-access list to the 50 most recently pinned pages and explain when more exist.
+- [x] Keep pin state inside the local notebook model; no account, network, cloud service or new package is introduced.
+- [x] Translate pin controls, status messages and pinned navigation labels in en-AU, fr-FR, de-DE and es-ES.
+- [ ] Run service/UI integration tests and full `npm test` using pinned Node.js 24.22.2 on the exact PR head.
+- [ ] Verify pin/unpin, navigation across notebooks and sections, restore from Recently deleted, keyboard access, screen-reader names and 50-item overflow in native Windows, macOS and Linux builds.
+
+**Verification boundary:** this branch contains service, validation, UI, translation and integration coverage. Formal test-runner and native desktop acceptance remain outstanding. Keep the feature in draft until both gates pass.

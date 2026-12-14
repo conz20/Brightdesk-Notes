@@ -349,6 +349,12 @@
     "notes.recoveryWorkspaceSaveFailed": "Notes couldn't save this change. Your original content has been restored.",
     "notes.checklist": "Checklist",
     "notes.checklistMarkComplete": "Mark task complete",
-    "notes.checklistMarkIncomplete": "Mark task incomplete"
+    "notes.checklistMarkIncomplete": "Mark task incomplete",
+    "notes.pinPage": "Pin page",
+    "notes.unpinPage": "Unpin page",
+    "notes.pinnedPages": "Pinned pages",
+    "notes.pagePinned": "Page pinned for quick access.",
+    "notes.pageUnpinned": "Page removed from pinned pages.",
+    "notes.pinnedPageLocation": "{title} — {notebook} · {section}"
   }
 }

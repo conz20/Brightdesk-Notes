@@ -1116,6 +1116,65 @@ async function performNotesSearch(needle, requestId) {
   }
 }
 
+
+function renderNotesPinnedPages() {
+  const workspace = getNotesWorkspace();
+  const group = $('notes-pinned-pages');
+  const host = $('notes-pinned-page-list');
+  if (!group || !host) return;
+  host.replaceChildren();
+
+  const entries = [];
+  for (const notebook of workspace.notebooks || []) {
+    for (const section of notebook.sections || []) {
+      for (const page of section.pages || []) {
+        if (page.pinnedAt) entries.push({ notebook, section, page });
+      }
+    }
+  }
+  entries.sort((left, right) => Date.parse(right.page.pinnedAt) - Date.parse(left.page.pinnedAt));
+  group.hidden = entries.length === 0;
+  entries.slice(0, 50).forEach(({ notebook, section, page }) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `notes-nav-item notes-pinned-page-item${page.id === workspace.activePageId && notebook.id === workspace.activeNotebookId ? ' active' : ''}`;
+    button.textContent = page.title;
+    button.title = tf('notes.pinnedPageLocation', { title: page.title, notebook: notebook.title, section: section.title });
+    button.setAttribute('aria-label', button.title);
+    button.addEventListener('click', () => {
+      saveActiveNotesPage();
+      workspace.activeNotebookId = notebook.id;
+      workspace.activeSectionId = section.id;
+      workspace.activePageId = page.id;
+      state.notesSectionGroupId = section.groupId || null;
+      state.docs.notes.title = notebook.title;
+      persist();
+      renderNotesWorkspace();
+    });
+    host.append(button);
+  });
+  if (entries.length > 50) {
+    const note = document.createElement('small');
+    note.className = 'notes-pinned-page-overflow';
+    note.textContent = `Showing the 50 most recently pinned pages out of ${entries.length}.`;
+    host.append(note);
+  }
+}
+
+function toggleNotesPagePin() {
+  const notebook = activeNotesNotebook();
+  const page = activeNotesPage();
+  if (!notebook || !page) return;
+  try {
+    const pinnedAt = window.BrightdeskNotesService.setPagePinned(notebook, page.id, !page.pinnedAt, 'local-owner');
+    persist();
+    renderNotesWorkspace();
+    setStatus(pinnedAt ? t('notes.pagePinned') : t('notes.pageUnpinned'));
+  } catch (error) {
+    setStatus(error.message || 'Could not update this page pin.');
+  }
+}
+
 function renderNotesWorkspace() {
   const workspace = getNotesWorkspace(), notebook = activeNotesNotebook(), section = activeNotesSection(), page = activeNotesPage();
   const notebookList = $('notes-notebook-list'), groupList = $('notes-section-group-list'), sectionList = $('notes-section-list'), pageList = $('notes-page-list');
@@ -1123,6 +1182,11 @@ function renderNotesWorkspace() {
   $('doc-title').value = notebook.title;
   $('notes-page-title').value = page.title;
   $('notes-page-tags').value = (page.tags || []).join(', ');
+  const pinButton = $('notes-toggle-page-pin');
+  pinButton.textContent = page.pinnedAt ? t('notes.unpinPage') : t('notes.pinPage');
+  pinButton.setAttribute('aria-label', pinButton.textContent);
+  pinButton.setAttribute('aria-pressed', String(Boolean(page.pinnedAt)));
+  pinButton.title = pinButton.textContent;
   renderNotesReminderStatus(page);
   $('notes-editor').innerHTML = page.format === 'html' ? safeHtml(page.content, true) : (page.content ? `<p>${escapeHtml(page.content).replace(/\n/g, '<br>')}</p>` : '');
   ensureNotesChecklistMarkers($('notes-editor'));
@@ -1146,6 +1210,7 @@ function renderNotesWorkspace() {
   $('notes-notebook-color').value = notebook.color || '';
   $('notes-section-color').value = section.color || '';
   notebookList.replaceChildren(); sectionList.replaceChildren(); pageList.replaceChildren();
+  renderNotesPinnedPages();
   workspace.notebooks.forEach(item => {
     const row = document.createElement('div'); row.className = 'notes-nav-row';
     const button = document.createElement('button'); button.type = 'button';
@@ -4099,6 +4164,7 @@ $('notes-rename-section-group').addEventListener('click',renameNotesSectionGroup
 $('notes-delete-section-group').addEventListener('click',deleteNotesSectionGroup);
 $('notes-add-page').addEventListener('click',()=>createNotesPage(null,$('notes-page-template').value));
 $('notes-add-subpage').addEventListener('click',()=>{const page=activeNotesPage();if(page)createNotesPage(page.id);});
+$('notes-toggle-page-pin').addEventListener('click',toggleNotesPagePin);
 $('notes-move-page-section').addEventListener('change',event=>renderNotesMovePageParents(event.target.value));
 $('notes-move-page').addEventListener('click',moveNotesPage);
 $('notes-move-page-up').addEventListener('click',()=>reorderNotesPage(-1));

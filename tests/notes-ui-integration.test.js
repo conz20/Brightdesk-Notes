@@ -169,7 +169,7 @@ test('Notes access list allows owners to change direct Editor and Viewer permiss
   const app = read('src/app.js');
   assert.match(app, /notes-permission-role-select/);
   assert.match(app, /BrightdeskNotesService\.setPermission\(notebook/);
-  assert.match(app, /Effective: \${effectiveLabel}/);
+  assert.match(app, /Effective: ${effectiveLabel}/);
 });
 
 test('Notes supports safe hyperlinks through the trusted desktop process', () => {
@@ -1664,4 +1664,28 @@ test('Notes loads the search helper before the renderer and passes page and atta
   assert.match(app, /BrightdeskNotesSearch\.collectNotesSearchCandidates\(workspace,\s*needle/);
   assert.match(app, /scan\.pageMatches/);
   assert.match(app, /scan\.attachmentCandidates/);
+});
+
+
+test('Notes provides local pinned-page quick access across notebooks', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const service = read('src/notes-service.js');
+  const languages = ['en-AU', 'fr-FR', 'de-DE', 'es-ES'];
+
+  assert.match(html, /id="notes-toggle-page-pin"/);
+  assert.match(html, /id="notes-pinned-pages"/);
+  assert.match(html, /id="notes-pinned-page-list"/);
+  assert.match(app, /function toggleNotesPagePin\(/);
+  assert.match(app, /BrightdeskNotesService\.setPagePinned/);
+  assert.match(app, /page\.pinnedAt/);
+  assert.match(app, /function renderNotesPinnedPages\(/);
+  assert.match(service, /function setPagePinned\(/);
+
+  for (const code of languages) {
+    const pack = JSON.parse(read(`src/languages/${code}.json`));
+    for (const key of ['notes.pinPage', 'notes.unpinPage', 'notes.pinnedPages', 'notes.pagePinned', 'notes.pageUnpinned']) {
+      assert.equal(typeof pack.translations[key], 'string', `${code} missing ${key}`);
+    }
+  }
 });

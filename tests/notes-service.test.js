@@ -744,3 +744,40 @@ test('viewers cannot change a page paper pattern', () => {
   assert.throws(() => Notes.setPageBackgroundPattern(notebook, page.id, 'dots-medium', 'pattern-viewer'), /permission/i);
   assert.equal(page.backgroundPattern, 'none');
 });
+
+
+test('pins and unpins a page with a local timestamp', () => {
+  const notebook = workspace().notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  assert.equal(page.pinnedAt, null);
+
+  const pinnedAt = Notes.setPagePinned(notebook, page.id, true, 'owner-1', { now: fixedNow });
+  assert.equal(pinnedAt, fixedNow());
+  assert.equal(page.pinnedAt, fixedNow());
+  assert.equal(page.updatedAt, fixedNow());
+
+  const unpinnedAt = Notes.setPagePinned(notebook, page.id, false, 'owner-1', { now: fixedNow });
+  assert.equal(unpinnedAt, null);
+  assert.equal(page.pinnedAt, null);
+});
+
+test('rejects invalid pin state, missing pages and viewers without changing page metadata', () => {
+  const notebook = workspace().notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  Notes.setPermission(notebook, { principalId: 'pin-viewer', role: 'viewer' }, 'owner-1');
+
+  assert.throws(() => Notes.setPagePinned(notebook, page.id, 'yes', 'owner-1'), /must be true or false/i);
+  assert.throws(() => Notes.setPagePinned(notebook, 'missing-page', true, 'owner-1'), /could not be found/i);
+  assert.throws(() => Notes.setPagePinned(notebook, page.id, true, 'pin-viewer'), /permission/i);
+  assert.equal(page.pinnedAt, null);
+});
+
+test('validates pinned timestamps and accepts older pages without pin metadata', () => {
+  const document = workspace();
+  const page = document.notebooks[0].sections[0].pages[0];
+  delete page.pinnedAt;
+  assert.equal(Notes.validateNotesDocument(document), document);
+
+  page.pinnedAt = 'not-a-date';
+  assert.throws(() => Notes.validateNotesDocument(document), /pinned date/i);
+});

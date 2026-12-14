@@ -72,6 +72,10 @@
             <option value="project" data-i18n="notes.templateProject">Project plan</option>
             <option value="study" data-i18n="notes.templateStudy">Study notes</option>
           </select>
+          <section id="notes-pinned-pages" class="notes-pinned-pages" hidden aria-labelledby="notes-pinned-pages-heading">
+            <div class="notes-group-heading"><span id="notes-pinned-pages-heading" data-i18n="notes.pinnedPages">Pinned pages</span></div>
+            <div id="notes-pinned-page-list" class="notes-navigation-list"></div>
+          </section>
           <input id="notes-search" class="notes-search" type="search" placeholder="Search all notebooks" aria-label="Search all notebooks" autocomplete="off"><div id="notes-page-list" class="notes-navigation-list notes-page-navigation"></div>
           <div class="notes-local-status" role="status" aria-live="polite">
             <strong data-i18n="notes.offlineMode">Offline mode</strong>
@@ -85,6 +89,7 @@
               <small id="notes-location-label">My notebook · General</small>
             </div>
             <div class="notes-page-actions">
+              <button id="notes-toggle-page-pin" class="secondary" type="button" data-i18n="notes.pinPage" aria-pressed="false">Pin page</button>
               <select id="notes-notebook-color" class="secondary notes-notebook-color" aria-label="Notebook colour"><option value="">Notebook colour</option><option value="#287fa5">Blue</option><option value="#5d6fcf">Indigo</option><option value="#3c9474">Green</option><option value="#b47a35">Gold</option><option value="#a45e8c">Plum</option><option value="#667085">Grey</option></select>
               <button id="notes-add-subpage" class="secondary" type="button">Add subpage</button>
               <button id="notes-move-page-up" class="secondary" type="button" disabled aria-label="Move page up">Move up</button>
