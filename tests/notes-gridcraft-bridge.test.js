@@ -50,6 +50,7 @@ async function startFakeGridCraft(onRequest) {
     void (async () => {
       try {
         const challengeRequest = await next();
+        requests.push(challengeRequest);
         const clientNonce = challengeRequest.params.clientNonce;
         const serverNonce = crypto.randomBytes(32).toString('hex');
         send({
@@ -244,7 +245,7 @@ test('does not send the control token in the authentication request', async t =>
   await writeConnection(settingsDirectory, fake.port, tokenPath);
   const bridge = createGridCraftBridge({ settingsDirectory, timeoutMs: 2000 });
   await bridge.listWindows();
-  assert.ok(seen.every(line => !line.includes(TOKEN)));
+  assert.ok(seen.every(line => !line.includes(TOKEN)));\n  assert.equal(fake.requests[0].method, 'auth.challenge');\n  assert.equal(fake.requests[1].method, 'auth');\n  assert.equal(fake.requests[1].params.token, undefined);\n  assert.match(fake.requests[1].params.proof, /^[0-9a-f]{64}$/i);\n  assert.ok(!JSON.stringify(fake.requests).includes(TOKEN));
 });
 
 test('rejects a GridCraft server that cannot prove it owns the connection token', async t => {
