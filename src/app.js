@@ -3900,8 +3900,143 @@ $('notes-move-page').addEventListener('click',moveNotesPage);
 $('notes-move-page-up').addEventListener('click',()=>reorderNotesPage(-1));
 $('notes-move-page-down').addEventListener('click',()=>reorderNotesPage(1));
 $('notes-attach-file').addEventListener('click',attachNotesFile);
+let notesGridCraftWindows = [];
+
+function setNotesGridCraftStatus(message) {
+  const status = $('notes-gridcraft-status');
+  if (status) status.textContent = message;
+}
+
+function selectedGridCraftWorkbook() {
+  const doc = $('notes-gridcraft-workbook').value;
+  if (!doc) throw new Error(t('notes.gridcraftChooseWorkbookError'));
+  return doc;
+}
+
+function gridCraftCellPayload() {
+  const doc = selectedGridCraftWorkbook();
+  const cell = $('notes-gridcraft-cell').value.trim();
+  const sheet = $('notes-gridcraft-sheet').value.trim();
+  return { doc, cell, ...(sheet ? { sheet } : {}) };
+}
+
+function setGridCraftControlsEnabled(enabled) {
+  $('notes-gridcraft-workbook').disabled = !enabled;
+  $('notes-gridcraft-cell').disabled = !enabled;
+  $('notes-gridcraft-sheet').disabled = !enabled;
+  $('notes-gridcraft-read-cell').disabled = !enabled;
+  $('notes-gridcraft-note-text').disabled = !enabled;
+  $('notes-gridcraft-create-note').disabled = !enabled;
+  $('notes-gridcraft-create-comment').disabled = !enabled;
+}
+
+async function connectNotesGridCraft() {
+  const button = $('notes-connect-gridcraft');
+  button.disabled = true;
+  setNotesGridCraftStatus(t('notes.gridcraftConnecting'));
+  try {
+    if (!window.brightdesk?.connectGridCraft) {
+      throw new Error(t('notes.gridcraftBridgeUnavailable'));
+    }
+    const connection = await window.brightdesk.connectGridCraft();
+    notesGridCraftWindows = Array.isArray(connection.windows) ? connection.windows : [];
+    const picker = $('notes-gridcraft-workbook');
+    picker.replaceChildren();
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = t('notes.gridcraftChooseWorkbook');
+    picker.append(placeholder);
+    for (const workbook of notesGridCraftWindows) {
+      const option = document.createElement('option');
+      option.value = workbook.doc;
+      option.textContent = workbook.title;
+      picker.append(option);
+      if (workbook.active) picker.value = workbook.doc;
+    }
+    const hasWindows = notesGridCraftWindows.length > 0;
+    setGridCraftControlsEnabled(hasWindows);
+    setNotesGridCraftStatus(hasWindows
+      ? t('notes.gridcraftConnected', { count: hasWindows ? notesGridCraftWindows.length : 0 })
+      : t('notes.gridcraftNoOpenWorkbooks'));
+  } catch (error) {
+    notesGridCraftWindows = [];
+    setGridCraftControlsEnabled(false);
+    setNotesGridCraftStatus(t('notes.gridcraftConnectionFailed') + ' ' + (error.message || ''));
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function readNotesGridCraftCell() {
+  const button = $('notes-gridcraft-read-cell');
+  button.disabled = true;
+  setNotesGridCraftStatus(t('notes.gridcraftReading'));
+  try {
+    const result = await window.brightdesk.getGridCraftCell(gridCraftCellPayload());
+    const comment = result?.comment;
+    const lines = [
+      t('notes.gridcraftResultCell') + ' ' + (result?.cell || $('notes-gridcraft-cell').value.trim()),
+      t('notes.gridcraftResultValue') + ' ' + (result?.text ?? result?.value ?? '')
+    ];
+    if (result?.formula) lines.push(t('notes.gridcraftResultFormula') + ' ' + result.formula);
+    if (comment) {
+      lines.push(t('notes.gridcraftResultNote') + ' ' + (comment.author || '') + ': ' + (comment.text || ''));
+      for (const [author, reply] of Array.isArray(comment.replies) ? comment.replies : []) {
+        lines.push('  ↳ ' + author + ': ' + reply);
+      }
+      if (comment.resolved) lines.push(t('notes.gridcraftResultResolved'));
+    } else {
+      lines.push(t('notes.gridcraftResultNoNote'));
+    }
+    const output = $('notes-gridcraft-cell-result');
+    output.textContent = lines.join('\n');
+    output.hidden = false;
+    setNotesGridCraftStatus(t('notes.gridcraftReadComplete'));
+  } catch (error) {
+    setNotesGridCraftStatus(t('notes.gridcraftActionFailed') + ' ' + (error.message || ''));
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function createNotesGridCraftEntry(kind) {
+  const noteButton = $('notes-gridcraft-create-note');
+  const commentButton = $('notes-gridcraft-create-comment');
+  noteButton.disabled = true;
+  commentButton.disabled = true;
+  try {
+    const payload = {
+      ...gridCraftCellPayload(),
+      text: $('notes-gridcraft-note-text').value,
+      author: 'Brightdesk Notes'
+    };
+    const result = kind === 'comment'
+      ? await window.brightdesk.createGridCraftCellComment(payload)
+      : await window.brightdesk.createGridCraftCellNote(payload);
+    if (result?.cancelled) {
+      setNotesGridCraftStatus(t('notes.gridcraftWriteCancelled'));
+      return;
+    }
+    $('notes-gridcraft-note-text').value = '';
+    setNotesGridCraftStatus(kind === 'comment'
+      ? t('notes.gridcraftCommentAdded')
+      : t('notes.gridcraftNoteAdded'));
+    await readNotesGridCraftCell();
+  } catch (error) {
+    setNotesGridCraftStatus(t('notes.gridcraftActionFailed') + ' ' + (error.message || ''));
+  } finally {
+    const enabled = notesGridCraftWindows.length > 0 && Boolean($('notes-gridcraft-workbook').value);
+    noteButton.disabled = !enabled;
+    commentButton.disabled = !enabled;
+  }
+}
+
 $('notes-import-onenote').addEventListener('click', importNotesOneNote);
 $('notes-cancel-onenote').addEventListener('click', cancelNotesOneNoteImport);
+$('notes-connect-gridcraft').addEventListener('click', connectNotesGridCraft);
+$('notes-gridcraft-read-cell').addEventListener('click', readNotesGridCraftCell);
+$('notes-gridcraft-create-note').addEventListener('click', () => createNotesGridCraftEntry('note'));
+$('notes-gridcraft-create-comment').addEventListener('click', () => createNotesGridCraftEntry('comment'));
 $('notes-import-joplin').addEventListener('click', () => $('notes-joplin-file').click());
 $('notes-import-markdown').addEventListener('click', () => $('notes-markdown-file').click());
 $('notes-markdown-file').addEventListener('change', importNotesMarkdownFile);
