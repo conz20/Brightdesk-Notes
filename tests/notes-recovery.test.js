@@ -220,6 +220,34 @@ test('rejects incomplete recovery records before they can be restored', () => {
   assert.deepEqual(Recovery.getAttachments({ type: 'section', data: {} }), []);
 });
 
+test('rejects page restoration when a revision ID collides with a live revision', () => {
+  const document = workspace();
+  const notebook = document.notebooks[0];
+  const section = notebook.sections[0];
+  const page = section.pages[0];
+  page.versions = [version('00000000-0000-4000-8000-000000000009', 'Current', '<p>Current</p>')];
+  const item = Recovery.trashPage(document, notebook.id, section.id, page.id, 'owner-1', { now: fixedNow, createId: ids() });
+  const fallback = section.pages[0];
+  item.data.pages[0].versions = [version('00000000-0000-4000-8000-000000000009', 'Archived', '<p>Archived</p>')];
+
+  assert.throws(() => Recovery.restore(document, item.id, 'owner-1', { now: fixedNow }), /duplicate notebook ID/i);
+  assert.equal(document.recoveryBin.some(value => value.id === item.id), true);
+  assert.equal(section.pages[0].id, fallback.id);
+});
+
+test('rejects page restoration when an attachment ID collides with a live attachment', () => {
+  const document = workspace();
+  const notebook = document.notebooks[0];
+  const section = notebook.sections[0];
+  const page = section.pages[0];
+  page.attachments = [attachment('00000000-0000-4000-8000-000000000010', 'live.png')];
+  const item = Recovery.trashPage(document, notebook.id, section.id, page.id, 'owner-1', { now: fixedNow, createId: ids() });
+  section.pages[0].attachments = [attachment('00000000-0000-4000-8000-000000000010', 'conflict.png')];
+
+  assert.throws(() => Recovery.restore(document, item.id, 'owner-1', { now: fixedNow }), /duplicate notebook ID/i);
+  assert.equal(document.recoveryBin.some(value => value.id === item.id), true);
+});
+
 test('validates full page content stored inside Recently deleted', () => {
   const document = workspace();
   const notebook = document.notebooks[0];
