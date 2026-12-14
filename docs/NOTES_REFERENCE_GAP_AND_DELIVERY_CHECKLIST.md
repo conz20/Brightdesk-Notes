@@ -624,6 +624,8 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Execute the new checklist UI regression tests and full repository test suite with the pinned Node.js 24.22.2 runtime.
 - [ ] Verify creation, editing, completion, reopening, clipboard paste, keyboard navigation and screen-reader names in native Windows, macOS and Linux builds.
 
+**Focused source verification:** the six changed JavaScript source/test files parsed in an isolated JavaScript harness. The actual local Markdown converter completed a checked/unchecked task-list import/export smoke test, and all four bundled language packs passed `validateLanguagePack`. These checks do not execute the committed repository test files.
+
 **Verification boundary:** the feature source, markup, sanitizer and translation contracts are recorded in the review branch. Full Node.js test execution and native desktop acceptance are still required; do not describe this checklist enhancement as released or fully verified.
 
 **Latest PR #70 CI observation:** README freshness run `49200468055` completed as a failure before returning executable steps. The job's step list is empty and its log download returned `BlobNotFound`; the underlying cause is not available. The required cross-platform test workflow targets pull requests to `main`, so it does not run against this stacked review branch. No committed Node.js test has been confirmed as executed or passed.
