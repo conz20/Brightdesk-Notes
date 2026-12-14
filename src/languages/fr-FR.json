@@ -313,6 +313,9 @@
     "notes.importFile": "Importer un fichier",
     "notes.fileImportPrompt": "Importer ce fichier comme nouvelle page dans la section active ? Un court aperçu apparaît ci-dessous.",
     "notes.fileImported": "{name} a été importé comme nouvelle page. Vos pages existantes ont été conservées.",
-    "notes.fileImportFailed": "Échec de l’importation du fichier :"
+    "notes.fileImportFailed": "Échec de l’importation du fichier :",
+    "notes.createSection": "Créer une section",
+    "notes.moveSectionUp": "Déplacer la section vers le haut",
+    "notes.moveSectionDown": "Déplacer la section vers le bas"
   }
 }
