@@ -81,11 +81,12 @@
   }
 
   function quoteFontFamily(value) {
+    const slash = String.fromCharCode(92);
     return '"' + [...value].map(character => {
       const code = character.codePointAt(0);
-      if (character === '"' || character === '\\\\') return '\\\\' + character;
-      if (code === 0) return '\\\\fffd ';
-      if (code < 0x20 || code === 0x7f) return '\\\\' + code.toString(16) + ' ';
+      if (character === '"' || character === slash) return slash + character;
+      if (code === 0) return slash + 'fffd ';
+      if (code < 0x20 || code === 0x7f) return slash + code.toString(16) + ' ';
       return character;
     }).join('') + '"';
   }
