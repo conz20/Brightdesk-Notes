@@ -300,6 +300,75 @@ function validateNotesDocument(document) {
       if (!rootCount) throw new Error('Each section must contain a top-level page.');
     }
   }
+
+  function addArchivedPageIdentifiers(page) {
+    addIdentifier(page.id, 'recovery page');
+    for (const version of page.versions || []) addIdentifier(version.id, 'recovery page version');
+    for (const attachment of page.attachments || []) {
+      if (attachmentIds.has(attachment.id)) throw new Error('The notebook contains a duplicate attachment ID.');
+      attachmentIds.add(attachment.id);
+    }
+  }
+  function validateArchivedNotebook(notebook) {
+    validateNotesDocument({
+      schemaVersion: SCHEMA_VERSION,
+      notebooks: [notebook],
+      recoveryBin: []
+    });
+  }
+
+  for (const item of document.recoveryBin) {
+    addIdentifier(item.id, 'recovery item');
+    let archivedNotebook;
+    if (item.type === 'notebook') {
+      archivedNotebook = JSON.parse(JSON.stringify(item.data.notebook));
+      addIdentifier(archivedNotebook.id, 'recovery notebook');
+      for (const group of archivedNotebook.sectionGroups || []) addIdentifier(group.id, 'recovery section group');
+      for (const section of archivedNotebook.sections || []) {
+        addIdentifier(section.id, 'recovery section');
+        for (const page of section.pages || []) addArchivedPageIdentifiers(page);
+      }
+    } else if (item.type === 'section') {
+      const archivedSection = JSON.parse(JSON.stringify(item.data.section));
+      if (archivedSection.groupId && (!item.origin.sectionGroup || item.origin.sectionGroup.id !== archivedSection.groupId)) {
+        throw new Error('The Recently deleted section is missing its original section-group metadata.');
+      }
+      addIdentifier(archivedSection.id, 'recovery section');
+      for (const page of archivedSection.pages || []) addArchivedPageIdentifiers(page);
+      archivedNotebook = {
+        id: 'recovery-validation-notebook',
+        title: 'Recently deleted validation',
+        permissions: [{ principalId: item.deletedBy, role: 'owner' }],
+        sectionGroups: archivedSection.groupId ? [JSON.parse(JSON.stringify(item.origin.sectionGroup))] : [],
+        sections: [archivedSection]
+      };
+    } else {
+      const pages = JSON.parse(JSON.stringify(item.data.pages));
+      const root = pages.find(page => page.id === item.data.rootPageId);
+      if (!root) throw new Error('The Recently deleted page root is missing.');
+      if (item.origin.rootParentPageId !== null && item.origin.rootParentPageId !== undefined &&
+          (typeof item.origin.rootParentPageId !== 'string' || !item.origin.rootParentPageId.trim())) {
+        throw new Error('The Recently deleted page has an invalid original parent reference.');
+      }
+      root.parentPageId = null;
+      for (const page of pages) addArchivedPageIdentifiers(page);
+      archivedNotebook = {
+        id: 'recovery-validation-notebook',
+        title: 'Recently deleted validation',
+        permissions: [{ principalId: item.deletedBy, role: 'owner' }],
+        sectionGroups: [],
+        sections: [{
+          id: 'recovery-validation-section',
+          title: 'Recently deleted pages',
+          order: 0,
+          permissions: [],
+          pages
+        }]
+      };
+    }
+    validateArchivedNotebook(archivedNotebook);
+  }
+
   return document;
 }
 
