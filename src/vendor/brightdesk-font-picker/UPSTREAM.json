@@ -1,0 +1,71 @@
+{
+  "designSystem": {
+    "repository": "conz20/Brightdesk-Design-System",
+    "commit": "a1c323b8d6f91d40ab7ae75975809dc95726f452",
+    "files": [
+      {
+        "sourcePath": "components/font-picker.js",
+        "vendorPath": "src/vendor/brightdesk-design-system/font-picker.js",
+        "gitBlobSha": "8ceb7e2c0d20d1a7af10a9d5d75d69488588c90d"
+      },
+      {
+        "sourcePath": "css/font-picker.css",
+        "vendorPath": "src/vendor/brightdesk-design-system/font-picker.css",
+        "gitBlobSha": "11b7bb25d4041e5bc30fd083fd225d1a40d7337e"
+      }
+    ],
+    "browserBuild": "src/vendor/brightdesk-design-system/font-picker.browser.js",
+    "browserGenerator": "scripts/build-font-picker-browser.js"
+  },
+  "typePreview": {
+    "repository": "conz20/Brightdesk-Type-Preview",
+    "commit": "b7cdf9f457ce67cf0cc9c234399f7a3ed1fbc5f8",
+    "files": [
+      {
+        "sourcePath": "src/font-catalogue.mjs",
+        "vendorPath": "vendor/brightdesk-type-preview/src/font-catalogue.mjs",
+        "gitBlobSha": "f0c6d7ac42e07df7ae20bc291cd1d82ddb1dcf88"
+      },
+      {
+        "sourcePath": "src/system-fonts.mjs",
+        "vendorPath": "vendor/brightdesk-type-preview/src/system-fonts.mjs",
+        "gitBlobSha": "a6f8e7decbfa473fd4ec87f29a9061822a9efcf8"
+      }
+    ],
+    "browserBuild": "src/vendor/brightdesk-type-preview/type-preview.browser.js",
+    "browserBuildSource": "conz20/Brightdesk-Sheets@80bcc7488dea547eb99ee416df91679f73c70cc4",
+    "nativeDiscoveryPath": "vendor/brightdesk-type-preview/native",
+    "hostAdapter": "src/system-font-discovery.js"
+  },
+  "fonts": {
+    "repository": "conz20/Brightdesk-Fonts",
+    "commit": "b5c7e6af04005bfac64013d7bb2c4db968dd886b",
+    "files": [
+      {
+        "sourcePath": "catalogue/fonts.json",
+        "vendorPath": "src/vendor/brightdesk-fonts/fonts.json",
+        "gitBlobSha": "b1a445e356bd4e390a4a990b65c8acfbfc95106d"
+      },
+      {
+        "sourcePath": "catalogue/font-details.json",
+        "vendorPath": "src/vendor/brightdesk-fonts/font-details.json",
+        "gitBlobSha": "2d1b42ee7fc2cbbf065361b257bef92d31939335"
+      }
+    ],
+    "browserBuild": "src/vendor/brightdesk-fonts/catalogue-data.js",
+    "publisherSourceRegistry": {
+      "repository": "conz20/Brightdesk-Fonts",
+      "commit": "3946452796f619e3587794c4bad8b5adb92dfe97",
+      "sourcePath": "sources/publisher-source-registry.json",
+      "vendorPath": "src/vendor/brightdesk-fonts/publisher-source-registry.json",
+      "gitBlobSha": "bb6fc6863284e77b8d22f693a81bd085392c0157"
+    }
+  },
+  "generated": {
+    "format": "classic-script-IIFE",
+    "noRuntimeNetwork": true,
+    "noFontDownloadHandler": true,
+    "aptos": "Microsoft publisher-source-only unless confirmed installed by the OS; never bundled.",
+    "notePreference": "Existing per-note family preference and note content are preserved."
+  }
+}
