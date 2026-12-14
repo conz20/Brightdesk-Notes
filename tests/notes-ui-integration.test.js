@@ -1373,3 +1373,9 @@ test('Notes reports OneNote inline math when parser tokens lack safe formula pos
   assert.match(helper, /parser did not expose a complete formula string and reliable text positions/);
   assert.match(guide, /does not invent a formula by concatenating out-of-position tokens/);
 });
+
+test('Notes preview identifies the persistent OneNote import report page', () => {
+  const app = read('src/app.js');
+  assert.match(app, /plan\.summary\.reportPages/);
+  assert.match(app, /Import report page:/);
+});
