@@ -51,7 +51,7 @@ const systemFontDiscovery = createSystemFontDiscovery({
 });
 
 ipcMain.handle('system-fonts:discover', async event => {
-  if (!senderIsMain(event)) throw new Error('Unauthorized system font discovery request.');
+  if (!senderIsMainFrame(event)) throw new Error('Unauthorized system font discovery request.');
   return systemFontDiscovery.discover();
 });
 
