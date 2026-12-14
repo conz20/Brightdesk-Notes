@@ -7,6 +7,7 @@ const path = require('node:path');
 
 const root = path.resolve(__dirname, '..');
 const vendor = path.join(root, 'vendor', 'brightdesk-type-preview');
+process.env.BRIGHTDESK_APP_ID ||= 'notes';
 const builder = require('../electron-builder.app.config.js');
 
 test('all three reviewed native collector source trees are present', () => {
