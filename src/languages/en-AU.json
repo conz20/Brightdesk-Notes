@@ -315,6 +315,10 @@
     "notes.oneNoteReportAdditionalDescription": "{count} additional warning(s) were not displayed here. Review the import summary for the total warning count.",
     "notes.oneNoteReportPageLabel": "Page",
     "notes.oneNoteReportSourcePageIdLabel": "Source page ID",
-    "notes.oneNoteReportCodeLabel": "Code"
+    "notes.oneNoteReportCodeLabel": "Code",
+    "notes.importFile": "Import file",
+    "notes.fileImportPrompt": "Import this file as a new page in the active section? A short preview is shown below.",
+    "notes.fileImported": "Imported {name} as a new page. Your existing pages were kept.",
+    "notes.fileImportFailed": "File import failed:"
   }
 }
