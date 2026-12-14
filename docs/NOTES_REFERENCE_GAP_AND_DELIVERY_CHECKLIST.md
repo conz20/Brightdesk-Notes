@@ -662,3 +662,20 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify diamond labels, connector placement, zoom, printing, keyboard/screen-reader output and save/reopen in native Windows, macOS and Linux builds.
 
 **Verification boundary:** all 42 test bodies in the current diagram test file passed in an isolated JavaScript harness after the decision-node implementation. This does not replace the repository's pinned Node.js 24.22.2 `node --test`/`npm test` run. The full repository test suite and native Windows, macOS and Linux acceptance remain outstanding.
+
+
+## 56. Elliptical start/end nodes in offline flowcharts (14 December 2026)
+
+- [x] Add `ID((Start/end label))` syntax for an elliptical start/end terminator node.
+- [x] Preserve existing implicit nodes, `ID[Label]` rounded boxes, `ID{Decision label}` diamonds and labelled connections.
+- [x] Retain the explicit terminator shape when a node is subsequently referenced without a shape declaration.
+- [x] Reject conflicting explicit box, decision and terminator shapes for the same node.
+- [x] Accept terminator nodes as both connection sources and destinations.
+- [x] Render terminators with local SVG ellipse elements and safe SVG text nodes.
+- [x] Adjust connector endpoints to the terminator's ellipse bounds.
+- [x] Include start/end terminator semantics in the accessible SVG description.
+- [x] Update the root README and diagram syntax guide.
+- [ ] Run the diagram test file and full `npm test` suite with pinned Node.js 24.22.2 on the exact PR head.
+- [ ] Verify ellipse sizing, connector placement, labels, zoom, print, keyboard/screen-reader output and save/reopen in native Windows, macOS and Linux builds.
+
+**Verification boundary:** three new regression tests have been added before implementation. Focused isolated verification is pending; formal Node.js test execution, the full repository suite and native desktop acceptance are not claimed.
