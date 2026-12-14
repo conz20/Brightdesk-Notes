@@ -744,3 +744,43 @@ test('viewers cannot change a page paper pattern', () => {
   assert.throws(() => Notes.setPageBackgroundPattern(notebook, page.id, 'dots-medium', 'pattern-viewer'), /permission/i);
   assert.equal(page.backgroundPattern, 'none');
 });
+
+test('restyles selected ink strokes atomically for page editors', () => {
+  const notebook = workspace().notebooks[0];
+  const section = notebook.sections[0];
+  const page = Notes.createPage(notebook, section.id, { title: 'Ink styles' }, { now: fixedNow, createId: ids() });
+  const first = Notes.addInkStroke(notebook, page.id, { color: '#287fa5', width: 2, points: [[0.1, 0.1], [0.2, 0.2]] }, 'owner-1');
+  const second = Notes.addInkStroke(notebook, page.id, { color: '#111111', width: 4, points: [[0.4, 0.4], [0.5, 0.5]] }, 'owner-1');
+  const changed = Notes.updateInkStrokeStyles(notebook, page.id, [
+    { index: 0, color: '#ff8800', width: 6 }
+  ], 'owner-1');
+  assert.equal(changed, 1);
+  assert.equal(first.color, '#ff8800');
+  assert.equal(first.width, 6);
+  assert.deepEqual(first.points, [[0.1, 0.1], [0.2, 0.2]]);
+  assert.equal(second.color, '#111111');
+  assert.equal(second.width, 4);
+});
+
+test('rejects invalid ink style batches without partially changing strokes', () => {
+  const notebook = workspace().notebooks[0];
+  const page = Notes.createPage(notebook, notebook.sections[0].id, { title: 'Ink styles' }, { now: fixedNow, createId: ids() });
+  Notes.addInkStroke(notebook, page.id, { color: '#287fa5', width: 2, points: [[0.1, 0.1], [0.2, 0.2]] }, 'owner-1');
+  assert.throws(() => Notes.updateInkStrokeStyles(notebook, page.id, [
+    { index: 0, color: '#ff8800', width: 6 },
+    { index: 9, color: '#ff8800', width: 6 }
+  ], 'owner-1'), /invalid stroke index/i);
+  assert.equal(page.inkStrokes[0].color, '#287fa5');
+  assert.throws(() => Notes.updateInkStrokeStyles(notebook, page.id, [
+    { index: 0, color: 'orange', width: 6 }
+  ], 'owner-1'), /colour/i);
+});
+
+test('viewers cannot restyle selected ink strokes', () => {
+  const notebook = workspace().notebooks[0];
+  const page = Notes.createPage(notebook, notebook.sections[0].id, { title: 'Ink styles' }, { now: fixedNow, createId: ids() });
+  Notes.addInkStroke(notebook, page.id, { color: '#287fa5', width: 2, points: [[0.1, 0.1], [0.2, 0.2]] }, 'owner-1');
+  assert.throws(() => Notes.updateInkStrokeStyles(notebook, page.id, [
+    { index: 0, color: '#ff8800', width: 6 }
+  ], 'ink-viewer'), /permission/i);
+});
