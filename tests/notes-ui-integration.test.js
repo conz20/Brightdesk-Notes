@@ -169,7 +169,7 @@ test('Notes access list allows owners to change direct Editor and Viewer permiss
   const app = read('src/app.js');
   assert.match(app, /notes-permission-role-select/);
   assert.match(app, /BrightdeskNotesService\.setPermission\(notebook/);
-  assert.match(app, /Effective: \${effectiveLabel}/);
+  assert.match(app, /Effective: ${effectiveLabel}/);
 });
 
 test('Notes supports safe hyperlinks through the trusted desktop process', () => {
@@ -1685,7 +1685,7 @@ test('Notes provides local pinned-page quick access across notebooks', () => {
   for (const code of languages) {
     const pack = JSON.parse(read(`src/languages/${code}.json`));
     for (const key of ['notes.pinPage', 'notes.unpinPage', 'notes.pinnedPages', 'notes.pagePinned', 'notes.pageUnpinned']) {
-      assert.equal(typeof pack.translations[key], 'string', \`\${code} missing \${key}\`);
+      assert.equal(typeof pack.translations[key], 'string', `${code} missing ${key}`);
     }
   }
 });
