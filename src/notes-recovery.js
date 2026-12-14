@@ -153,7 +153,9 @@
     const options = readOptions(inputOptions);
     const item = createItem('page', {
       notebookId,
+      notebookTitle: notebook.title,
       sectionId,
+      sectionTitle: section.title,
       notebookIndex: workspace.notebooks.indexOf(notebook),
       sectionIndex: notebook.sections.indexOf(section),
       rootIndex: tree.rootIndex,
@@ -198,7 +200,9 @@
     const sectionIndex = notebook.sections.indexOf(section);
     const item = createItem('section', {
       notebookId,
+      notebookTitle: notebook.title,
       sectionId,
+      sectionTitle: section.title,
       notebookIndex: workspace.notebooks.indexOf(notebook),
       sectionIndex
     }, { section }, actor, options);
@@ -232,6 +236,7 @@
     const notebookIndex = workspace.notebooks.indexOf(notebook);
     const item = createItem('notebook', {
       notebookId,
+      notebookTitle: notebook.title,
       notebookIndex
     }, { notebook }, actor, options);
 
