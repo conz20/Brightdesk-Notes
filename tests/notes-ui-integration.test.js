@@ -312,8 +312,10 @@ test('Notes stores page attachments locally and includes their bytes in project 
   assert.match(attachmentStore, /function importBase64\(/);
 });
 
-test('moving a Notes page to Recently deleted preserves its files until permanent deletion', () => {
+test('Recently deleted stages attachment cleanup and persists the recovery-bin change before commit', () => {
   const app = read('src/app.js');
+  const main = read('src/main.js');
+  const preload = read('src/preload.js');
   const start = app.indexOf('async function deleteNotesPage()');
   const end = app.indexOf('function restoreNotesRecoveryItem(itemId)', start);
   const deletion = app.slice(start, end);
@@ -324,8 +326,18 @@ test('moving a Notes page to Recently deleted preserves its files until permanen
   const permanentEnd = app.indexOf('function submitNotesPermission(event)', permanentStart);
   const permanent = app.slice(permanentStart, permanentEnd);
   assert.match(permanent, /BrightdeskNotesRecovery\.getAttachments/);
-  assert.match(permanent, /await window\.brightdesk\.removeNoteAttachment\(attachment\)/);
-  assert.ok(permanent.indexOf('removeNoteAttachment') < permanent.indexOf('BrightdeskNotesRecovery.permanentlyDelete'));
+  assert.match(permanent, /stageNotesAttachmentRemoval/);
+  assert.match(permanent, /restoreStagedNotesAttachmentRemoval/);
+  assert.match(permanent, /commitStagedNotesAttachmentRemoval/);
+  assert.match(permanent, /if \(!persist\(\)\)/);
+  assert.ok(permanent.indexOf('stageNotesAttachmentRemoval') < permanent.indexOf('BrightdeskNotesRecovery.permanentlyDelete'));
+  assert.ok(permanent.indexOf('persist()') < permanent.indexOf('commitStagedNotesAttachmentRemoval'));
+  assert.match(main, /stageRemoveFiles\(attachments\)/);
+  assert.match(main, /restoreStagedFiles\(transactionId\)/);
+  assert.match(main, /commitStagedRemoval\(transactionId\)/);
+  assert.match(preload, /stageNotesAttachmentRemoval/);
+  assert.match(preload, /restoreStagedNotesAttachmentRemoval/);
+  assert.match(preload, /commitStagedNotesAttachmentRemoval/);
 });
 
 test('Brightdesk project backups include live and Recently deleted attachment files', () => {
