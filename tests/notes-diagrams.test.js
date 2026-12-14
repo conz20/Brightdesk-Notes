@@ -655,14 +655,14 @@ test('parses bounded diamond decision nodes and keeps ordinary box nodes unchang
 test('rejects conflicting explicit flowchart node shapes', () => {
   assert.throws(() => parseDiagramSource([
     'flowchart LR',
-    'A[Ordinary box] --> B',
-    'A{Decision diamond} --> C'
+    'A[Same label] --> B',
+    'A{Same label} --> C'
   ].join('\n')), /conflicting.*shape/i);
 
   assert.throws(() => parseDiagramSource([
     'flowchart LR',
-    'A{Decision} --> B',
-    'A[Decision] --> C'
+    'A{Same label} --> B',
+    'A[Same label] --> C'
   ].join('\n')), /conflicting.*shape/i);
 });
 
