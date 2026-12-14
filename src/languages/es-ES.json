@@ -343,6 +343,12 @@
     "notes.recoveryWorkspaceSaveFailed": "Notes no pudo guardar este cambio. Se ha restaurado el contenido original.",
     "notes.checklist": "Lista de tareas",
     "notes.checklistMarkComplete": "Marcar tarea como completada",
-    "notes.checklistMarkIncomplete": "Marcar tarea como no completada"
+    "notes.checklistMarkIncomplete": "Marcar tarea como no completada",
+    "notes.pinPage": "Fijar página",
+    "notes.unpinPage": "Desfijar página",
+    "notes.pinnedPages": "Páginas fijadas",
+    "notes.pagePinned": "Página fijada para acceso rápido.",
+    "notes.pageUnpinned": "Página quitada de las páginas fijadas.",
+    "notes.pinnedPageLocation": "{title} — {notebook} · {section}"
   }
 }
