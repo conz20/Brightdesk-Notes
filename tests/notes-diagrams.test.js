@@ -1013,3 +1013,68 @@ test('renders subroutine nodes with double bars and safe accessible SVG text', (
   const description = found.find(node => node.tagName === 'desc')?.textContent || '';
   assert.match(description, /predefined process.*Load notebook.*predefined process.*Save notebook/s);
 });
+
+
+test('parses D-shaped delay nodes and preserves existing flowchart shapes', () => {
+  const model = parseDiagramSource([
+    'flowchart LR',
+    'Start((Begin)) --> Wait{Delay: Wait for sync}',
+    'Wait --> Decide{Ready?}',
+    'Decide --> Done[[Saved report]] : Yes',
+    'Decide --> Retry[(Local storage)] : No'
+  ].join('\n'));
+
+  assert.deepEqual(model.nodes, [
+    { id: 'Start', label: 'Begin', shape: 'terminator' },
+    { id: 'Wait', label: 'Wait for sync', shape: 'delay' },
+    { id: 'Decide', label: 'Ready?', shape: 'decision' },
+    { id: 'Done', label: 'Saved report', shape: 'document' },
+    { id: 'Retry', label: 'Local storage', shape: 'database' }
+  ]);
+  assert.equal(model.edges.length, 4);
+  assert.equal(model.edges[2].label, 'Yes');
+});
+
+test('preserves delay shape and rejects conflicting explicit flowchart shapes', () => {
+  const model = parseDiagramSource([
+    'flowchart LR',
+    'Wait{Delay: Wait} --> Review[Review]',
+    'Wait --> Retry{Delay: Retry}'
+  ].join('\n'));
+  assert.equal(model.nodes[0].shape, 'delay');
+
+  assert.throws(() => parseDiagramSource([
+    'flowchart LR',
+    'A{Delay: Wait} --> B',
+    'A[Wait] --> C'
+  ].join('\n')), /conflicting.*shape/i);
+  assert.throws(() => parseDiagramSource([
+    'flowchart LR',
+    'A{Delay: Wait} --> B',
+    'A{Decision} --> C'
+  ].join('\n')), /conflicting.*shape/i);
+});
+
+test('renders delay nodes as accessible D-shaped SVG paths with safe text', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const svg = createDiagramSvg(documentRef, 'flowchart LR\nWait{Delay: <script>Wait for sync</script>} --> Done[Complete]');
+  const found = [];
+  const visit = node => { found.push(node); node.children.forEach(visit); };
+  visit(svg);
+
+  const shape = found.find(node => node.tagName === 'path' && / A /.test(node.getAttribute('d') || ''));
+  assert.ok(shape);
+  assert.ok(found.some(node => node.tagName === 'text' && node.textContent.replace(/\s/g, '') === '<script>Waitforsync</script>'));
+  assert.equal(found.some(node => ['script', 'foreignObject', 'image'].includes(node.tagName)), false);
+  const description = found.find(node => node.tagName === 'desc')?.textContent || '';
+  assert.match(description, /delay.*Wait for sync.*Complete/s);
+});
