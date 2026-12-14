@@ -56,6 +56,14 @@ These are configured build targets, not confirmation that a package has passed i
 
 The note editor's font-family choice is a local display preference. It does not embed or redistribute font files, and it is not included in Markdown or plain-text exports.
 
+### Local system-font discovery
+
+The standalone Notes host now has a sender-validated Electron bridge for local operating-system font discovery. The pinned, source-only Brightdesk Type Preview contract validates OS-reported family and face metadata; platform collectors use Windows DirectWrite, macOS Core Text or Linux Fontconfig. Discovery runs locally, does not access the network, and never installs fonts or reads customer document text.
+
+Aptos, Aptos Display, Aptos Mono, Aptos Narrow and Aptos Serif are shown as available only when the operating system reports those families. No Aptos font binaries are included. If a platform helper has not been built or packaged, Notes reports discovery as unavailable and retains its normal font fallback; it must not claim that Aptos is installed.
+
+The standalone installer build compiles and stages the matching native helper before Electron Builder packages it. Linux Debian packages declare the Fontconfig runtime dependency. The dedicated GitHub Actions workflow builds and tests each collector on its matching hosted operating system. Actual runtime and installer verification remains pending until those jobs execute successfully on allocated runners.
+
 **Known boundaries:** The current Notes workflow is a quick-note editor. Do not describe notebook hierarchies, sections, linked pages, attachments or collaborative notebooks as finished features.
 ## Desktop installers
 
