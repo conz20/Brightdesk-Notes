@@ -311,14 +311,31 @@ test('Notes stores page attachments locally and includes their bytes in project 
   assert.match(attachmentStore, /function importBase64\(/);
 });
 
-test('deleting a Notes page removes its local attachment files before deleting the page', () => {
+test('moving a Notes page to Recently deleted preserves its files until permanent deletion', () => {
   const app = read('src/app.js');
   const start = app.indexOf('async function deleteNotesPage()');
-  const end = app.indexOf('function submitNotesPermission(event)', start);
+  const end = app.indexOf('function restoreNotesRecoveryItem(itemId)', start);
   const deletion = app.slice(start, end);
-  assert.match(deletion, /for \(const attachment of \[\.\.\.\(page\.attachments \|\| \[\]\)\]\)/);
-  assert.match(deletion, /await window\.brightdesk\.removeNoteAttachment\(attachment\)/);
-  assert.ok(deletion.indexOf('removeNoteAttachment') < deletion.indexOf('BrightdeskNotesService.removePage'));
+  assert.match(deletion, /BrightdeskNotesRecovery\.trashPage/);
+  assert.doesNotMatch(deletion, /removeNoteAttachment/);
+
+  const permanentStart = app.indexOf('async function permanentlyDeleteNotesRecoveryItem(itemId)');
+  const permanentEnd = app.indexOf('function submitNotesPermission(event)', permanentStart);
+  const permanent = app.slice(permanentStart, permanentEnd);
+  assert.match(permanent, /BrightdeskNotesRecovery\.getAttachments/);
+  assert.match(permanent, /await window\.brightdesk\.removeNoteAttachment\(attachment\)/);
+  assert.ok(permanent.indexOf('removeNoteAttachment') < permanent.indexOf('BrightdeskNotesRecovery.permanentlyDelete'));
+});
+
+test('Brightdesk project backups include live and Recently deleted attachment files', () => {
+  const main = read('src/main.js');
+  assert.match(main, /function forEachProjectNoteAttachment\(project, callback\)/);
+  assert.match(main, /notes\.recoveryBin/);
+  assert.match(main, /item\.type === 'page'/);
+  assert.match(main, /item\.type === 'section'/);
+  assert.match(main, /item\.type === 'notebook'/);
+  assert.match(main, /function addAttachmentDataToProject\(/);
+  assert.match(main, /function restoreProjectAttachmentData\(/);
 });
 
 test('Notes blocks executable, script and shortcut attachment types from direct opening', () => {
