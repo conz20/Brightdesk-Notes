@@ -76,14 +76,9 @@ const BLOCKED_ATTACHMENT_OPEN_EXTENSIONS = new Set([
 ]);
 
 function forEachProjectNoteAttachment(project, callback) {
-  const seenAttachmentIds = new Set();
   const visitPages = pages => {
     for (const page of pages || []) {
-      for (const attachment of page.attachments || []) {
-        if (!attachment || typeof attachment.id !== 'string' || seenAttachmentIds.has(attachment.id)) continue;
-        seenAttachmentIds.add(attachment.id);
-        callback(attachment, page);
-      }
+      for (const attachment of page.attachments || []) callback(attachment, page);
     }
   };
   const visitNotebook = notebook => {
