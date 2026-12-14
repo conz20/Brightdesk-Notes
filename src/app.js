@@ -1391,37 +1391,60 @@ async function importNotesMarkdownFile(event) {
   if (!file) return;
 
   try {
-    if (!/\.md$/i.test(file.name || '')) throw new Error('Choose a Markdown .md file.');
-    if (file.size > 10 * 1024 * 1024) throw new Error('The Markdown file exceeds the 10 MB import limit.');
-    if (!window.BrightdeskNotesMarkdown?.markdownToHtml) throw new Error('The local Markdown importer is not available.');
+    const fileName = String(file.name || '');
+    const extension = fileName.split('.').pop().toLowerCase();
+    if (!['md', 'markdown', 'txt', 'html', 'htm'].includes(extension)) {
+      throw new Error('Choose a Markdown (.md), text (.txt) or HTML (.html) file.');
+    }
+    if (file.size > 10 * 1024 * 1024) throw new Error('The import file exceeds the 10 MB limit.');
 
     const bytes = await file.arrayBuffer();
     const source = new TextDecoder('utf-8', { fatal: true }).decode(bytes).replace(/^\uFEFF/, '');
-    const markdownHtml = window.BrightdeskNotesMarkdown.markdownToHtml(source);
-    const restoredHtml = restoreNotesMarkdownDiagrams(markdownHtml);
-    const importedHtml = safeHtml(restoredHtml);
-    const preview = source.split(/\r?\n/).filter(line => line.trim()).slice(0, 10).join('\n').slice(0, 900);
+    let importedContent = '';
+    let importedFormat = 'html';
+    let previewSource = source;
+
+    if (extension === 'md' || extension === 'markdown') {
+      if (!window.BrightdeskNotesMarkdown?.markdownToHtml) throw new Error('The local Markdown importer is not available.');
+      const markdownHtml = window.BrightdeskNotesMarkdown.markdownToHtml(source);
+      importedContent = safeHtml(restoreNotesMarkdownDiagrams(markdownHtml));
+    } else if (extension === 'txt') {
+      importedContent = source;
+      importedFormat = 'text';
+    } else {
+      const parsed = new DOMParser().parseFromString(source, 'text/html');
+      parsed.querySelectorAll('script,style,iframe,object,embed,svg,math,template,noscript,form,input,button,video,audio,source,meta,link')
+        .forEach(element => element.remove());
+      parsed.querySelectorAll('img').forEach(image => {
+        const alt = String(image.getAttribute('alt') || '').trim();
+        image.replaceWith(document.createTextNode(alt ? `[Image: ${alt}]` : '[Image]'));
+      });
+      previewSource = parsed.body.textContent || '';
+      importedContent = safeHtml(parsed.body.innerHTML);
+    }
+
+    const preview = previewSource.split(/\r?\n/).filter(line => line.trim()).slice(0, 10).join('\n').slice(0, 900);
     const approved = confirm(
-      t('notes.markdownImportPrompt') + '\n\n' +
-      file.name + '\n\n' +
-      (preview || '(Empty Markdown file)') + '\n\n' +
+      t('notes.fileImportPrompt') + '\n\n' +
+      fileName + '\n\n' +
+      (preview || '(Empty file)') + '\n\n' +
       'This preview does not change your notebook.'
     );
     if (!approved) return;
 
     const notebook = activeNotesNotebook();
     const section = activeNotesSection();
-    if (!notebook || !section) throw new Error('Open a notebook section before importing Markdown.');
+    if (!notebook || !section) throw new Error('Open a notebook section before importing a file.');
     if (!window.BrightdeskNotesService.can(notebook, 'local-owner', 'edit', { type: 'section', id: section.id })) {
       throw new Error('You do not have permission to add pages to this section.');
     }
 
     saveActiveNotesPage();
-    const title = (file.name || '').replace(/\.md$/i, '').trim().slice(0, 180) || 'Imported Markdown';
+    const title = fileName.replace(/\.(?:md|markdown|txt|html|htm)$/i, '').trim().slice(0, 180) || 'Imported page';
     const page = window.BrightdeskNotesService.createPage(notebook, section.id, {
       title,
-      content: importedHtml,
-      format: 'html'
+      content: importedContent,
+      format: importedFormat
     });
     const workspace = getNotesWorkspace();
     workspace.activeSectionId = section.id;
@@ -1430,9 +1453,9 @@ async function importNotesMarkdownFile(event) {
     persist();
     renderNotesWorkspace();
     window.BrightdeskNotesDiagrams.renderStoredDiagrams($('notes-editor'), t('notes.editDiagramSource'));
-    setStatus(t('notes.markdownImported'));
+    setStatus(t('notes.fileImported').replace('{name}', fileName));
   } catch (error) {
-    setStatus(t('notes.markdownImportFailed') + ' ' + (error.message || ''));
+    setStatus(t('notes.fileImportFailed') + ' ' + (error.message || ''));
   } finally {
     if (input) input.value = '';
   }
