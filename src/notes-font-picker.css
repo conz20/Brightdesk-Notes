@@ -1,0 +1,72 @@
+/* Brightdesk Notes' integration of the shared offline typography picker. */
+.notes-shared-font-picker {
+  display: block;
+  width: min(100%, 430px);
+  min-width: min(100%, 300px);
+  margin-top: 7px;
+  color: #45485c;
+  font-size: 12px;
+}
+
+.notes-shared-font-picker > summary {
+  width: fit-content;
+  padding: 5px 2px;
+  color: #282b40;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.notes-shared-font-picker > summary:focus-visible,
+.notes-shared-font-picker__system:focus-visible {
+  outline: 2px solid #7771e6;
+  outline-offset: 3px;
+}
+
+.notes-shared-font-picker__body {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  max-width: 440px;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid #e5e6ee;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.notes-shared-font-picker__system {
+  width: min(100%, 320px);
+  min-height: 34px;
+  border: 1px solid #e5e6ee;
+  border-radius: 6px;
+  padding: 6px 9px;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+}
+
+.notes-shared-font-picker__note,
+.notes-shared-font-picker__status {
+  margin: 0;
+  color: #85899b;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.notes-shared-font-picker__apply {
+  justify-self: start;
+  min-height: 36px;
+  padding: 7px 12px;
+}
+
+@media (max-width: 720px) {
+  .notes-shared-font-picker {
+    width: 340px;
+    min-width: 300px;
+  }
+
+  .notes-shared-font-picker__body {
+    max-width: 340px;
+    padding: 9px;
+  }
+}
