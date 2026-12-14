@@ -70,7 +70,7 @@ test('the ten-app build compiles one native helper and reuses it for every insta
   const helperBuild = batch.indexOf('build-system-font-discovery.js');
   const appLoop = batch.indexOf('for (const appId of apps)');
   assert.ok(helperBuild >= 0 && helperBuild < appLoop);
-  assert.match(batch, /Build the \\${platform} native system-font helper on its matching/);
+  assert.ok(batch.includes('Build the ${platform} native system-font helper on its matching'));
   assert.ok(batch.includes("'--helper-prebuilt'"));
   const single = fs.readFileSync(path.join(root, 'scripts', 'build-app.js'), 'utf8');
   assert.ok(single.includes("process.argv[4] !== '--helper-prebuilt'"));
