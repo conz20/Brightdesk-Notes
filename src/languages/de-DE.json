@@ -300,6 +300,15 @@
     "notes.oneNoteImportCancelled": "OneNote-Import abgebrochen. Es wurde kein Notizbuch hinzugefügt.",
     "notes.oneNoteImportCancelling": "OneNote-Import wird abgebrochen. Temporäre Dateien werden bereinigt…",
     "notes.oneNoteCancelFailed": "OneNote-Abbruch konnte nicht angefordert werden:",
-    "notes.oneNoteImportFailed": "OneNote-Import fehlgeschlagen:"
+    "notes.oneNoteImportFailed": "OneNote-Import fehlgeschlagen:",
+    "notes.oneNoteReportTitle": "OneNote-Importbericht",
+    "notes.oneNoteReportIntro": "Diese Seite enthält behebbare Probleme, die beim Import der ausgewählten OneNote-Inhalte gefunden wurden. Prüfen Sie die betroffenen Seiten und vergleichen Sie wichtige Formatierungen oder Anlagen mit der ursprünglichen Quelle.",
+    "notes.oneNoteReportTotalWarnings": "Warnungen insgesamt",
+    "notes.oneNoteReportDetailsListed": "Warnungsdetails sind unten aufgeführt.",
+    "notes.oneNoteReportAdditionalTitle": "Weitere Warnungen ausgelassen",
+    "notes.oneNoteReportAdditionalDescription": "{count} weitere Warnung(en) wurden hier nicht angezeigt. Die Gesamtzahl finden Sie in der Importzusammenfassung.",
+    "notes.oneNoteReportPageLabel": "Seite",
+    "notes.oneNoteReportSourcePageIdLabel": "Quellseiten-ID",
+    "notes.oneNoteReportCodeLabel": "Code"
   }
 }
