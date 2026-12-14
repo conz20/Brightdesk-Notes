@@ -3921,13 +3921,14 @@ function gridCraftCellPayload() {
 }
 
 function setGridCraftControlsEnabled(enabled) {
+  const selected = enabled && Boolean($('notes-gridcraft-workbook').value);
   $('notes-gridcraft-workbook').disabled = !enabled;
   $('notes-gridcraft-cell').disabled = !enabled;
   $('notes-gridcraft-sheet').disabled = !enabled;
-  $('notes-gridcraft-read-cell').disabled = !enabled;
-  $('notes-gridcraft-note-text').disabled = !enabled;
-  $('notes-gridcraft-create-note').disabled = !enabled;
-  $('notes-gridcraft-create-comment').disabled = !enabled;
+  $('notes-gridcraft-read-cell').disabled = !selected;
+  $('notes-gridcraft-note-text').disabled = !selected;
+  $('notes-gridcraft-create-note').disabled = !selected;
+  $('notes-gridcraft-create-comment').disabled = !selected;
 }
 
 async function connectNotesGridCraft() {
@@ -4034,6 +4035,7 @@ async function createNotesGridCraftEntry(kind) {
 $('notes-import-onenote').addEventListener('click', importNotesOneNote);
 $('notes-cancel-onenote').addEventListener('click', cancelNotesOneNoteImport);
 $('notes-connect-gridcraft').addEventListener('click', connectNotesGridCraft);
+$('notes-gridcraft-workbook').addEventListener('change', () => setGridCraftControlsEnabled(notesGridCraftWindows.length > 0));
 $('notes-gridcraft-read-cell').addEventListener('click', readNotesGridCraftCell);
 $('notes-gridcraft-create-note').addEventListener('click', () => createNotesGridCraftEntry('note'));
 $('notes-gridcraft-create-comment').addEventListener('click', () => createNotesGridCraftEntry('comment'));
