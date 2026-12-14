@@ -389,12 +389,13 @@ function moveNotebook(workspace, notebookId, direction, actorId, options = {}) {
   const notebooks = workspace.notebooks;
   const index = notebooks.findIndex(item => item.id === notebookId);
   if (index < 0) throw new Error('The notebook to reorder could not be found.');
-  if (!can(notebooks[index], actorId, 'edit', { type: 'notebook' })) {
+  const selected = notebooks[index];
+  if (!can(selected, actorId, 'edit', { type: 'notebook' })) {
     throw new Error('You do not have permission to reorder this notebook.');
   }
   const targetIndex = index + step;
   if (targetIndex < 0 || targetIndex >= notebooks.length) {
-    return { moved: false, notebook: notebooks[index], index, targetIndex: index, notebookCount: notebooks.length };
+    return { moved: false, notebook: selected, index, targetIndex: index, notebookCount: notebooks.length };
   }
   const adjacent = notebooks[targetIndex];
   if (!can(adjacent, actorId, 'edit', { type: 'notebook' })) {
@@ -402,19 +403,10 @@ function moveNotebook(workspace, notebookId, direction, actorId, options = {}) {
   }
   const timestamp = readOptions(options).now();
   notebooks[index] = adjacent;
-  notebooks[targetIndex] = arguments[0].notebooks[index] === adjacent ? notebooks[targetIndex] : notebooks[index];
-  // Restore the selected notebook at the adjacent position after swapping the references.
-  const ordered = notebooks.slice();
-  ordered[index] = adjacent;
-  ordered[targetIndex] = arguments[0].notebooks[index] === adjacent ? adjacent : ordered[targetIndex];
-  const previous = workspace.notebooks.slice();
-  const selected = previous[index];
-  const next = previous[targetIndex];
-  workspace.notebooks[index] = next;
-  workspace.notebooks[targetIndex] = selected;
+  notebooks[targetIndex] = selected;
   selected.updatedAt = timestamp;
-  next.updatedAt = timestamp;
-  return { moved: true, notebook: selected, adjacentNotebook: next, index: targetIndex, previousIndex: index, notebookCount: notebooks.length };
+  adjacent.updatedAt = timestamp;
+  return { moved: true, notebook: selected, adjacentNotebook: adjacent, index: targetIndex, previousIndex: index, notebookCount: notebooks.length };
 }
 function moveSectionSibling(notebook, sectionId, direction, actorId, options = {}) {
   if (!notebook || !Array.isArray(notebook.sections)) throw new Error('The target notebook is invalid.');
