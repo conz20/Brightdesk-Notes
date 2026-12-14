@@ -1457,3 +1457,27 @@ test('Notes imports Markdown, plain-text and sanitised HTML as separate new page
     assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack must remain valid');
   }
 });
+
+
+test('Notes presents notebook sections as accessible horizontal tabs above the page editor', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  const css = read('src/styles.css');
+  const sidebarStart = html.indexOf('<aside class="notes-sidebar"');
+  const editorStart = html.indexOf('<section class="notes-editor-panel"');
+  const sidebar = html.slice(sidebarStart, editorStart);
+
+  assert.match(html, /class="notes-section-strip"/);
+  assert.match(html, /<nav id="notes-section-list" class="notes-section-tabs" aria-label="Notebook sections"><\/nav>/);
+  assert.match(html, /id="notes-add-section"/);
+  assert.match(html, /id="notes-move-section-up"/);
+  assert.match(html, /id="notes-move-section-down"/);
+  assert.ok(sidebarStart >= 0 && editorStart > sidebarStart, 'the Notes sidebar and editor panel must remain present');
+  assert.doesNotMatch(sidebar, /id="notes-section-list"/, 'section tabs must not remain buried in the left sidebar');
+
+  assert.match(app, /button\.className = `notes-section-tab\$\{item\.id === section\.id \? ' active' : ''\}`/);
+  assert.match(app, /button\.setAttribute\('aria-current', 'page'\)/);
+  assert.match(css, /\.notes-section-strip/);
+  assert.match(css, /\.notes-section-tabs/);
+  assert.match(css, /\.notes-section-tab\.active/);
+});
