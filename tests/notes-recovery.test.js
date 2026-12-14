@@ -36,7 +36,8 @@ test('trashes a complete nested page tree without losing its content or attachme
   const item = Recovery.trashPage(document, notebook.id, section.id, root.id, 'owner-1', { now: fixedNow, createId: ids() });
 
   assert.equal(item.type, 'page');
-  assert.deepEqual(section.pages, []);
+  assert.equal(section.pages.length, 1);
+  assert.equal(section.pages[0].title, 'New page');
   assert.equal(item.data.rootPageId, root.id);
   assert.deepEqual(item.data.pages.map(page => page.id), [root.id, child.id, grandchild.id]);
   assert.equal(item.data.pages[1].parentPageId, root.id);
@@ -138,7 +139,8 @@ test('trashes and restores a notebook without discarding its nested data', () =>
   page.attachments = [{ id: 'notebook-file', fileName: 'notes.png' }];
 
   const item = Recovery.trashNotebook(document, notebook.id, 'owner-1', { now: fixedNow, createId: ids() });
-  assert.equal(document.notebooks.length, 0);
+  assert.equal(document.notebooks.length, 1);
+  assert.equal(document.notebooks[0].title, 'New notebook');
   assert.equal(Recovery.getAttachments(item)[0].id, 'notebook-file');
 
   Recovery.restore(document, item.id, 'owner-1', { now: fixedNow });
