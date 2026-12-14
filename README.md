@@ -56,6 +56,8 @@ These are configured build targets, not confirmation that a package has passed i
 - Use the shared Brightdesk display-language and spelling tools where supported.
 
 **Known boundaries:** The current Notes workflow is a quick-note editor. Do not describe notebook hierarchies, sections, linked pages, attachments or collaborative notebooks as finished features.
+
+The [Noteriv source integration plan](docs/NOTERIV_LOCAL_NOTES_INTEGRATION_PLAN.md) records a small, MIT-licensed set of Markdown/frontmatter/link utilities preserved for engineering review. Those TypeScript helpers are not connected to the current Notes runtime; the Noteriv React/Tauri app, sync, collaboration, network and PDF features are excluded.
 ## Desktop installers
 
 | Platform | Installer |
