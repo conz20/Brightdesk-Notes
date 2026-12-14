@@ -2081,7 +2081,7 @@ async function permanentlyDeleteNotesRecoveryItem(itemId) {
     try {
       await window.brightdesk.restoreStagedNotesAttachmentRemoval(transactionId);
     } catch (rollbackError) {
-      rollbackMessage = ` Attachment recovery will be retried when Notes is reopened: ${rollbackError.message}`;
+      rollbackMessage = tf('notes.recoveryRollbackPending', { error: rollbackError.message });
     }
     persist();
     renderNotesWorkspace();
@@ -2101,7 +2101,7 @@ async function permanentlyDeleteNotesRecoveryItem(itemId) {
     try {
       await window.brightdesk.restoreStagedNotesAttachmentRemoval(transactionId);
     } catch (rollbackError) {
-      rollbackMessage = ` Attachment recovery will be retried when Notes is reopened: ${rollbackError.message}`;
+      rollbackMessage = tf('notes.recoveryRollbackPending', { error: rollbackError.message });
     }
     renderNotesWorkspace();
     alert(tf('notes.recoveryCommitFailure', { status: restoredRecord ? t('notes.recoveryReturned') : t('notes.recoveryReturnedSessionOnly'), error: error.message, rollbackMessage }));
