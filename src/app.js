@@ -1436,6 +1436,7 @@ async function importNotesOneNote() {
       'Sections: ' + plan.summary.sections + '\n' +
       'Section groups: ' + plan.summary.sectionGroups + '\n' +
       'Pages: ' + plan.summary.pages + '\n' +
+      'Import report page: ' + (plan.summary.reportPages ? 'Included' : plan.summary.reportOmitted ? 'Omitted because the notebook page limit was reached' : 'Not needed; no warnings were found') + '\n' +
       'Attachments: ' + plan.summary.attachments + ' (' + (attachmentBytes / (1024 * 1024)).toFixed(1) + ' MB)\n' +
       'Staged files: ' + inspected.fileCount + '\n' +
       'Staged size: ' + (inspected.totalBytes / (1024 * 1024)).toFixed(1) + ' MB';
