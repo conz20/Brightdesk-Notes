@@ -967,7 +967,7 @@ test('parses predefined-process subroutine nodes and preserves existing flowchar
     { id: 'Retry', label: 'Local storage', shape: 'database' }
   ]);
   assert.equal(model.edges.length, 4);
-  assert.equal(model.edges[1].label, 'Yes');
+  assert.equal(model.edges[2].label, 'Yes');
 });
 
 test('preserves subroutine shape and rejects conflicting explicit flowchart node shapes', () => {
