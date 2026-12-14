@@ -37,7 +37,8 @@ const state = {
   slideTheme: 'lavender', focusMode: false, editorZoom: 100, sheetZoom: 100,
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
   displayLanguage: 'en-AU', proofingLanguage: 'en-AU',
-  installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || ''
+  installedDictionaries: [], dictionaryCatalogue: [], selectedDictionary: localStorage.getItem('brightdesk-selected-dictionary') || '',
+  systemFonts: { status: 'checking', available: false, families: new Set() }
 };
 const editor = $('editor'), sheetWrap = $('sheet-wrap'), slideWrap = $('slide-wrap'), notesWrap = $('notes-wrap');
 const pageLayout = window.BrightdeskPageLayout;
@@ -128,6 +129,15 @@ function renderRibbonTabs() {
     button.addEventListener('click', () => { state.ribbonTab = tabKey; renderToolbar(); }); tabs.append(button);
   });
 }
+function noteFontDiscoveryMessage() {
+  if (state.systemFonts.status === 'checking') return 'Checking installed Aptos families…';
+  if (!state.systemFonts.available) return 'Aptos choices hidden because local font detection is unavailable.';
+  const detected = [...state.systemFonts.families];
+  return detected.length
+    ? 'Detected locally: ' + detected.join(', ')
+    : 'No Aptos family detected on this device.';
+}
+
 function addNoteFontFamilySelect(container) {
   const note = activeDoc();
   const wrapper = document.createElement('label');
@@ -142,14 +152,30 @@ function addNoteFontFamilySelect(container) {
   themeDefault.textContent = 'Theme default (Inter)';
   select.append(themeDefault);
 
-  noteTypography.FONT_FAMILIES.forEach(family => {
+  const availableFamilies = noteTypography.getAvailableFontFamilies([...state.systemFonts.families]);
+  const selectedFamily = noteTypography.getNoteFontFamily(note);
+  if (
+    selectedFamily &&
+    noteTypography.SYSTEM_ONLY_FAMILIES.includes(selectedFamily) &&
+    !availableFamilies.includes(selectedFamily)
+  ) {
+    availableFamilies.push(selectedFamily);
+  }
+
+  availableFamilies.forEach(family => {
     const option = document.createElement('option');
+    const unavailableSavedChoice =
+      noteTypography.SYSTEM_ONLY_FAMILIES.includes(family) &&
+      !state.systemFonts.families.has(family);
     option.value = family;
-    option.textContent = noteTypography.fontFamilyLabel(family);
+    option.textContent = unavailableSavedChoice
+      ? noteTypography.fontFamilyLabel(family) + ' (not detected; fallback active)'
+      : noteTypography.fontFamilyLabel(family);
+    option.disabled = unavailableSavedChoice;
     select.append(option);
   });
 
-  select.value = noteTypography.getNoteFontFamily(note) || '';
+  select.value = selectedFamily || '';
   select.addEventListener('change', () => {
     const currentNote = activeDoc();
     currentNote.fontFamily = noteTypography.setNoteFontFamily(currentNote, select.value).fontFamily;
@@ -159,7 +185,57 @@ function addNoteFontFamilySelect(container) {
   });
   wrapper.append(select);
   container.append(wrapper);
+
+  const status = document.createElement('span');
+  status.className = 'note-font-status';
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  status.textContent = noteFontDiscoveryMessage();
+  container.append(status);
   return select;
+}
+
+async function refreshSystemFontAvailability() {
+  try {
+    if (typeof window.brightdesk?.discoverSystemFonts !== 'function') {
+      throw new Error('The local system-font discovery bridge is unavailable.');
+    }
+    const result = await window.brightdesk.discoverSystemFonts();
+    const expectedPlatform = {
+      win32: 'windows',
+      darwin: 'macos',
+      linux: 'linux'
+    }[window.brightdesk.platform];
+    if (
+      result?.available !== true ||
+      result?.status !== 'available' ||
+      result?.source !== 'system' ||
+      result?.platform !== expectedPlatform ||
+      !Array.isArray(result?.families)
+    ) {
+      state.systemFonts = {
+        status: result?.status || 'unavailable',
+        available: false,
+        families: new Set()
+      };
+    } else {
+      const reportedNames = new Set(
+        result.families
+          .map(family => family && typeof family.familyName === 'string' ? family.familyName : null)
+          .filter(Boolean)
+      );
+      state.systemFonts = {
+        status: 'available',
+        available: true,
+        families: new Set(noteTypography.SYSTEM_ONLY_FAMILIES.filter(name => reportedNames.has(name)))
+      };
+    }
+  } catch (error) {
+    state.systemFonts = { status: 'unavailable', available: false, families: new Set() };
+    console.warn('Brightdesk could not confirm locally installed Aptos fonts.', error);
+  }
+
+  if (state.app === 'notes' && state.view === 'workspace') renderToolbar();
 }
 
 function renderToolbar() {
@@ -1045,4 +1121,5 @@ loadLocal();$('platform').textContent=`Brightdesk desktop · ${window.brightdesk
   try { await refreshLanguageData(); } catch(error) { console.error('Language packs could not be loaded.',error); }
   try { await refreshDictionaries(); } catch(error) { console.error('Spelling dictionaries could not be loaded.',error); }
   render();
+  void refreshSystemFontAvailability();
 })();
