@@ -163,6 +163,7 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
 
   async function resolvePath(metadata) {
     const target = attachmentPath(metadata);
+    await ensureRoot();
     await fs.access(target);
     return target;
   }
