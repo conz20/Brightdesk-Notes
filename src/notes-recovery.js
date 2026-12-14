@@ -427,6 +427,12 @@
         }
         existingIds.add(version.id);
       }
+      for (const attachment of page.attachments || []) {
+        if (existingIds.has(attachment.id)) {
+          throw new Error('Restoration would create a duplicate notebook ID. Resolve the conflict before restoring.');
+        }
+        existingIds.add(attachment.id);
+      }
     }
     const root = pages.find(page => page.id === item.data.rootPageId);
     const parentId = item.origin.rootParentPageId || null;
