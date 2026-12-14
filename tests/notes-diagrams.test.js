@@ -1216,5 +1216,5 @@ test('keeps shape-aware connector adjustments local to flowcharts', () => {
   const visit = node => { all.push(node); node.children.forEach(visit); };
   visit(svg);
   assert.ok(all.some(node => node.tagName === 'line'));
-  assert.ok(all.some(node => node.tagName === 'desc' && /sequence/i.test(node.textContent)));
+  assert.ok(all.some(node => node.tagName === 'desc' && /Participants: Alice, API/.test(node.textContent)));
 });
