@@ -1078,3 +1078,73 @@ test('renders delay nodes as accessible D-shaped SVG paths with safe text', () =
   const description = found.find(node => node.tagName === 'desc')?.textContent || '';
   assert.match(description, /delay.*Wait for sync.*Complete/s);
 });
+
+
+test('parses hexagonal preparation nodes and preserves existing flowchart shapes', () => {
+  const model = parseDiagramSource([
+    'flowchart LR',
+    'Start((Begin)) --> Prepare{{Prepare workspace}}',
+    'Prepare --> Decide{Ready?}',
+    'Decide --> Save[[Save report]] : Yes',
+    'Decide --> Retry[(Local storage)] : No'
+  ].join('\n'));
+
+  assert.deepEqual(model.nodes, [
+    { id: 'Start', label: 'Begin', shape: 'terminator' },
+    { id: 'Prepare', label: 'Prepare workspace', shape: 'preparation' },
+    { id: 'Decide', label: 'Ready?', shape: 'decision' },
+    { id: 'Save', label: 'Save report', shape: 'document' },
+    { id: 'Retry', label: 'Local storage', shape: 'database' }
+  ]);
+  assert.equal(model.edges.length, 4);
+  assert.equal(model.edges[2].label, 'Yes');
+});
+
+test('preserves preparation shape and rejects conflicting explicit flowchart node shapes', () => {
+  const model = parseDiagramSource([
+    'flowchart LR',
+    'Prepare{{Prepare}} --> Review[Review]',
+    'Prepare --> Save{{Save}}'
+  ].join('\n'));
+  assert.equal(model.nodes[0].shape, 'preparation');
+
+  assert.throws(() => parseDiagramSource([
+    'flowchart LR',
+    'A{{Same label}} --> B',
+    'A[Same label] --> C'
+  ].join('\n')), /conflicting.*shape/i);
+  assert.throws(() => parseDiagramSource([
+    'flowchart LR',
+    'A{{Same label}} --> B',
+    'A{Same label} --> C'
+  ].join('\n')), /conflicting.*shape/i);
+  assert.throws(() => parseDiagramSource([
+    'flowchart LR',
+    'A{{}} --> B'
+  ].join('\n')), /invalid|label/i);
+});
+
+test('renders preparation nodes as accessible hexagonal SVG polygons with safe text', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const svg = createDiagramSvg(documentRef, 'flowchart LR\nPrepare{{<script>Prepare workspace</script>}} --> Finish((Done))');
+  const found = [];
+  const visit = node => { found.push(node); node.children.forEach(visit); };
+  visit(svg);
+
+  const shape = found.find(node => node.tagName === 'polygon' && /,/.test(node.getAttribute('points') || ''));
+  assert.ok(shape);
+  assert.match(shape.getAttribute('points'), / /);
+  assert.ok(found.some(node => node.tagName === 'text' && node.textContent.replace(/\s/g, '') === '<script>Prepareworkspace</script>'));
+  assert.equal(found.some(node => ['script', 'foreignObject', 'image'].includes(node.tagName)), false);
+  const description = found.find(node => node.tagName === 'desc')?.textContent || '';
+  assert.match(description, /preparation hexagon.*Prepare workspace.*start\\/end terminator.*Done/s);
+});
