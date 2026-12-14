@@ -1374,9 +1374,18 @@ async function exportNotesMarkdownFile() {
 }
 
 let activeNotesOneNoteImport = false;
+let activeNotesOneNoteCancellationRequested = false;
+
+function throwIfNotesOneNoteImportCancelled() {
+  if (!activeNotesOneNoteCancellationRequested) return;
+  const error = new Error('OneNote import was cancelled.');
+  error.name = 'AbortError';
+  throw error;
+}
 
 async function cancelNotesOneNoteImport() {
   if (!activeNotesOneNoteImport) return;
+  activeNotesOneNoteCancellationRequested = true;
   const cancelButton = $('notes-cancel-onenote');
   cancelButton.disabled = true;
   setStatus(t('notes.oneNoteImportCancelling'));
@@ -1393,6 +1402,7 @@ async function importNotesOneNote() {
   if (button.disabled) return;
   button.disabled = true;
   activeNotesOneNoteImport = true;
+  activeNotesOneNoteCancellationRequested = false;
   cancelButton.hidden = false;
   cancelButton.disabled = false;
   let originalWorkspace = null;
@@ -1405,11 +1415,13 @@ async function importNotesOneNote() {
     }
     setStatus('Choose a OneNote .one section or .onetoc2 notebook. The file will be inspected locally.');
     const inspected = await window.brightdesk.inspectOneNote();
+    throwIfNotesOneNoteImportCancelled();
     if (!inspected || inspected.canceled) {
       setStatus(t('notes.oneNoteImportCancelled'));
       return;
     }
 
+    throwIfNotesOneNoteImportCancelled();
     const plan = window.BrightdeskNotesOneNoteImport.createOneNoteImportPlan(inspected.response, {
       reportLabels: {
         title: t('notes.oneNoteReportTitle'),
@@ -1461,6 +1473,7 @@ async function importNotesOneNote() {
       setStatus(t('notes.oneNoteImportCancelled'));
       return;
     }
+    throwIfNotesOneNoteImportCancelled();
 
     const existingWorkspace = getNotesWorkspace();
     originalWorkspace = clone(existingWorkspace);
@@ -1483,16 +1496,19 @@ async function importNotesOneNote() {
 
     // The helper has already validated and hashed every staged payload. Import each
     // byte sequence into the trusted local store, then link it only to its owning page.
-    cancelButton.disabled = true;
     for (let index = 0; index < plan.attachments.length; index += 1) {
+      throwIfNotesOneNoteImportCancelled();
       const attachment = plan.attachments[index];
       setStatus('Saving OneNote attachment ' + (index + 1) + ' of ' + plan.attachments.length + ' locally…');
       const metadata = await window.brightdesk.importNoteAttachment(attachment.fileName, attachment.data);
       importedAttachmentMetadata.push(metadata);
+      throwIfNotesOneNoteImportCancelled();
     }
+    throwIfNotesOneNoteImportCancelled();
     const storedBySourceId = new Map(plan.attachments.map((item, index) => [
       item.id, importedAttachmentMetadata[index]
     ]));
+    throwIfNotesOneNoteImportCancelled();
     for (const assignment of plan.attachmentAssignments) {
       const section = stagedNotebook.sections.find(item => item.id === assignment.sectionId);
       const page = section && window.BrightdeskNotesService.getPage(stagedNotebook, assignment.pageId);
@@ -1509,7 +1525,9 @@ async function importNotesOneNote() {
     stagedWorkspace.title = stagedNotebook.title;
     stagedWorkspace.text = '';
 
+    throwIfNotesOneNoteImportCancelled();
     window.BrightdeskNotesService.validateNotesDocument(stagedWorkspace);
+    throwIfNotesOneNoteImportCancelled();
     state.docs.notes = stagedWorkspace;
     workspaceCommitted = true;
     state.notesSectionGroupId = null;
@@ -1542,6 +1560,7 @@ async function importNotesOneNote() {
     }
   } finally {
     activeNotesOneNoteImport = false;
+    activeNotesOneNoteCancellationRequested = false;
     cancelButton.hidden = true;
     cancelButton.disabled = true;
     button.disabled = false;
