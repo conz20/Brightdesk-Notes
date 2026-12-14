@@ -18,9 +18,25 @@ if (!apps.has(appId) || !targets[platform]) {
   process.exit(2);
 }
 
+const root = path.resolve(__dirname, '..');
+const expectedHost = { win: 'win32', mac: 'darwin', linux: 'linux' }[platform];
+if (process.platform !== expectedHost) {
+  console.error(`Build the ${platform} native system-font helper on its matching ${expectedHost} host.`);
+  process.exit(2);
+}
+
+const helperBuild = spawnSync(process.execPath, [path.join(__dirname, 'build-system-font-discovery.js')], {
+  cwd: root,
+  stdio: 'inherit',
+  shell: false,
+  env: process.env
+});
+if (helperBuild.error) throw helperBuild.error;
+if (helperBuild.status !== 0) process.exit(helperBuild.status ?? 1);
+
 const npmExec = process.platform === 'win32' ? 'npx.cmd' : 'npx';
 const result = spawnSync(npmExec, ['electron-builder', ...targets[platform], '--publish', 'never', '--config', path.resolve(__dirname, '..', 'electron-builder.app.config.js')], {
-  cwd: path.resolve(__dirname, '..'),
+  cwd: root,
   stdio: 'inherit',
   shell: process.platform === 'win32',
   env: { ...process.env, BRIGHTDESK_APP_ID: appId }
