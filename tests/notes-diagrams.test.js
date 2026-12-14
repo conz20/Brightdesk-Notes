@@ -1131,3 +1131,50 @@ test('renders manual-operation nodes as accessible trapezoids with safe text', (
   const description = found.find(node => node.tagName === 'desc')?.textContent || '';
   assert.match(description, /manual operation.*Review request.*Complete/s);
 });
+
+
+test('parses dashed flowchart connectors without changing solid connectors', () => {
+  const model = parseDiagramSource([
+    'flowchart LR',
+    'A[Optional step] -.-> B[Next step]',
+    'B --> C[Required step]'
+  ].join('\\n'));
+  assert.deepEqual(model.edges, [
+    { from: 'A', to: 'B', dashed: true },
+    { from: 'B', to: 'C' }
+  ]);
+});
+
+test('preserves connector style when an edge is repeated and rejects conflicting styles', () => {
+  const model = parseDiagramSource([
+    'flowchart LR',
+    'A -.-> B',
+    'A --> B'
+  ].join('\\n'));
+  assert.equal(model.edges[0].dashed, true);
+  assert.throws(() => parseDiagramSource([
+    'flowchart LR',
+    'A -.-> B',
+    'A --> B'
+  ].join('\\n')), /conflicting.*connector/i);
+});
+
+test('renders dashed flowchart connectors with a dash pattern and arrow marker', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const svg = createDiagramSvg(documentRef, 'flowchart LR\\nA -.-> B');
+  const found = [];
+  const visit = node => { found.push(node); node.children.forEach(visit); };
+  visit(svg);
+  const connector = found.find(node => node.tagName === 'path' && node.getAttribute('stroke-dasharray') === '6 4');
+  assert.ok(connector);
+  assert.match(connector.getAttribute('marker-end'), /notes-arrow-/);
+});
