@@ -69,6 +69,32 @@ test('creates a new local notebook with nested section groups and section order 
   assert.equal(JSON.stringify(response), sourceBefore);
 });
 
+test('keeps literal path separators in group names distinct from nested group paths', () => {
+  const response = helperResponse([
+    {
+      kind: 'sectionGroup', id: 'literal', title: 'Work / 2026',
+      entries: [section('section-literal', 'Literal path label', [page('page-literal', 'Literal', 0)])]
+    },
+    {
+      kind: 'sectionGroup', id: 'nested-parent', title: 'Work',
+      entries: [{
+        kind: 'sectionGroup', id: 'nested-child', title: '2026',
+        entries: [section('section-nested', 'Nested path label', [page('page-nested', 'Nested', 0)])]
+      }]
+    }
+  ]);
+
+  const result = createOneNoteImportPlan(response, deterministicOptions());
+  const notebook = result.workspace.notebooks[0];
+  const literalSection = notebook.sections.find(item => item.title === 'Literal path label');
+  const nestedSection = notebook.sections.find(item => item.title === 'Nested path label');
+
+  assert.equal(notebook.sectionGroups.length, 2);
+  assert.notEqual(literalSection.groupId, nestedSection.groupId);
+  assert.ok(notebook.sectionGroups.some(group => group.id === literalSection.groupId));
+  assert.ok(notebook.sectionGroups.some(group => group.id === nestedSection.groupId));
+});
+
 test('preserves page nesting levels by linking descendants only to earlier pages in the same section', () => {
   const response = helperResponse([
     section('section-1', 'General', [
