@@ -3148,7 +3148,7 @@ function insertNotesChecklist() {
   }
 
   list.className = 'notes-checklist';
-  ensureNotesChecklistMarkers(list);
+  ensureNotesChecklistMarkers(editor);
   const toggle = item.querySelector(':scope > input.notes-checklist-toggle');
   if (toggle && selection) {
     const range = document.createRange();
