@@ -7,6 +7,12 @@ const Recovery = require('../src/notes-recovery');
 
 let idSequence = 0;
 function ids() { return () => `recovery-${++idSequence}`; }
+function attachment(id, fileName, mimeType = 'image/png') {
+  return { id, fileName, mimeType, sizeBytes: 0, sha256: 'a'.repeat(64) };
+}
+function version(id, title, content) {
+  return { id, title, content, format: 'html', tags: [] };
+}
 const fixedNow = () => '2026-12-14T00:00:00.000Z';
 
 function workspace() {
@@ -29,8 +35,8 @@ test('trashes a complete nested page tree without losing its content or attachme
   const root = section.pages[0];
   const child = Notes.createPage(notebook, section.id, { title: 'Child', parentPageId: root.id }, { now: fixedNow, createId: ids() });
   const grandchild = Notes.createPage(notebook, section.id, { title: 'Grandchild', parentPageId: child.id }, { now: fixedNow, createId: ids() });
-  root.attachments = [{ id: 'file-root', fileName: 'diagram.png', sha256: 'abc' }];
-  child.versions = [{ id: 'version-child', content: '<p>Earlier</p>' }];
+  root.attachments = [attachment('00000000-0000-4000-8000-000000000001', 'diagram.png')];
+  child.versions = [version('00000000-0000-4000-8000-000000000002', 'Earlier', '<p>Earlier</p>')];
   grandchild.inkStrokes = [{ id: 'stroke-1', points: [[0.1, 0.2]], color: '#123456', width: 2 }];
 
   const item = Recovery.trashPage(document, notebook.id, section.id, root.id, 'owner-1', { now: fixedNow, createId: ids() });
@@ -43,8 +49,8 @@ test('trashes a complete nested page tree without losing its content or attachme
   assert.equal(item.data.pages[1].parentPageId, root.id);
   assert.equal(item.data.pages[2].parentPageId, child.id);
   assert.equal(Recovery.getAttachments(item)[0].id, 'file-root');
-  assert.deepEqual(item.data.pages[1].versions, [{ id: 'version-child', content: '<p>Earlier</p>' }]);
-  assert.deepEqual(item.data.pages[2].inkStrokes, [{ id: 'stroke-1', points: [[0.1, 0.2]], colour: '#123456', width: 2 }]);
+  assert.deepEqual(item.data.pages[1].versions, [version('00000000-0000-4000-8000-000000000002', 'Earlier', '<p>Earlier</p>')]);
+  assert.deepEqual(item.data.pages[2].inkStrokes, [{ id: 'stroke-1', points: [[0.1, 0.2]], color: '#123456', width: 2 }]);
   assert.equal(document.recoveryBin.length, 1);
 });
 
@@ -70,8 +76,8 @@ test('restores a deleted page tree to its original position and preserves its pa
   const root = Notes.createPage(notebook, section.id, { title: 'Root' }, { now: fixedNow, createId: ids() });
   const child = Notes.createPage(notebook, section.id, { title: 'Child', parentPageId: root.id }, { now: fixedNow, createId: ids() });
   const after = Notes.createPage(notebook, section.id, { title: 'After' }, { now: fixedNow, createId: ids() });
-  root.attachments = [{ id: 'retained-file', fileName: 'reference.png' }];
-  child.versions = [{ id: 'version-child', content: '<p>Earlier</p>' }];
+  root.attachments = [attachment('00000000-0000-4000-8000-000000000003', 'reference.png')];
+  child.versions = [version('00000000-0000-4000-8000-000000000004', 'Earlier', '<p>Earlier</p>')];
   child.inkStrokes = [{ id: 'stroke-child', points: [[0.2, 0.3], [0.4, 0.5]], color: '#123456', width: 2 }];
   const originalOrder = section.pages.map(page => page.id);
   const item = Recovery.trashPage(document, notebook.id, section.id, root.id, 'owner-1', { now: fixedNow, createId: ids() });
@@ -80,9 +86,9 @@ test('restores a deleted page tree to its original position and preserves its pa
 
   assert.deepEqual(section.pages.map(page => page.id), originalOrder);
   assert.equal(section.pages.find(page => page.id === child.id).parentPageId, root.id);
-  assert.deepEqual(section.pages.find(page => page.id === child.id).versions, [{ id: 'version-child', content: '<p>Earlier</p>' }]);
+  assert.deepEqual(section.pages.find(page => page.id === child.id).versions, [version('00000000-0000-4000-8000-000000000004', 'Earlier', '<p>Earlier</p>')]);
   assert.deepEqual(section.pages.find(page => page.id === child.id).inkStrokes, [{ id: 'stroke-child', points: [[0.2, 0.3], [0.4, 0.5]], color: '#123456', width: 2 }]);
-  assert.deepEqual(section.pages.find(page => page.id === root.id).attachments, undefined);
+  assert.deepEqual(section.pages.find(page => page.id === root.id).attachments, [attachment('00000000-0000-4000-8000-000000000003', 'reference.png')]);
   assert.equal(section.pages.find(page => page.id === before.id).id, before.id);
   assert.equal(section.pages.find(page => page.id === after.id).id, after.id);
   assert.equal(document.activePageId, root.id);
@@ -110,11 +116,11 @@ test('trashes and restores a section with its pages, group identity and attachme
   const group = Notes.createSectionGroup(notebook, { title: 'Archive' }, { now: fixedNow, createId: ids() });
   const section = Notes.createSection(notebook, { title: 'Old sources', groupId: group.id }, { now: fixedNow, createId: ids() });
   const page = Notes.createPage(notebook, section.id, { title: 'Old page' }, { now: fixedNow, createId: ids() });
-  page.attachments = [{ id: 'kept-attachment', fileName: 'source.txt' }];
+  page.attachments = [attachment('00000000-0000-4000-8000-000000000005', 'source.txt', 'text/plain')];
 
   const item = Recovery.trashSection(document, notebook.id, section.id, 'owner-1', { now: fixedNow, createId: ids() });
   assert.equal(notebook.sections.some(value => value.id === section.id), false);
-  assert.equal(Recovery.getAttachments(item)[0].id, 'kept-attachment');
+  assert.equal(Recovery.getAttachments(item)[0].id, '00000000-0000-4000-8000-000000000005');
   Notes.removeSectionGroup(notebook, group.id, 'owner-1');
 
   Recovery.restore(document, item.id, 'owner-1', { now: fixedNow });
@@ -124,7 +130,7 @@ test('trashes and restores a section with its pages, group identity and attachme
   assert.equal(restored.groupId, group.id);
   assert.equal(notebook.sectionGroups.some(value => value.id === group.id), true);
   assert.equal(restored.pages[0].id, page.id);
-  assert.equal(restored.pages[0].attachments[0].id, 'kept-attachment');
+  assert.equal(restored.pages[0].attachments[0].id, '00000000-0000-4000-8000-000000000005');
 });
 
 test('requires the notebook owner to trash a section that contains restricted pages', () => {
@@ -146,12 +152,12 @@ test('trashes and restores a notebook without discarding its nested data', () =>
   const document = workspace();
   const notebook = document.notebooks[0];
   const page = notebook.sections[0].pages[0];
-  page.attachments = [{ id: 'notebook-file', fileName: 'notes.png' }];
+  page.attachments = [attachment('00000000-0000-4000-8000-000000000006', 'notes.png')];
 
   const item = Recovery.trashNotebook(document, notebook.id, 'owner-1', { now: fixedNow, createId: ids() });
   assert.equal(document.notebooks.length, 1);
   assert.equal(document.notebooks[0].title, 'New notebook');
-  assert.equal(Recovery.getAttachments(item)[0].id, 'notebook-file');
+  assert.equal(Recovery.getAttachments(item)[0].id, '00000000-0000-4000-8000-000000000006');
 
   Recovery.restore(document, item.id, 'owner-1', { now: fixedNow });
 
@@ -174,11 +180,11 @@ test('permanent deletion reports attachments before removing the recovery record
   const document = workspace();
   const notebook = document.notebooks[0];
   const page = notebook.sections[0].pages[0];
-  page.attachments = [{ id: 'file-1', fileName: 'a.png' }, { id: 'file-2', fileName: 'b.txt' }];
+  page.attachments = [attachment('00000000-0000-4000-8000-000000000007', 'a.png'), attachment('00000000-0000-4000-8000-000000000008', 'b.txt', 'text/plain')];
   const item = Recovery.trashPage(document, notebook.id, notebook.sections[0].id, page.id, 'owner-1', { now: fixedNow, createId: ids() });
 
   const attachments = Recovery.getAttachments(item);
-  assert.deepEqual(attachments.map(value => value.id), ['file-1', 'file-2']);
+  assert.deepEqual(attachments.map(value => value.id), ['00000000-0000-4000-8000-000000000007', '00000000-0000-4000-8000-000000000008']);
   assert.equal(Recovery.permanentlyDelete(document, item.id, 'owner-1').id, item.id);
   assert.equal(document.recoveryBin.length, 0);
 });
