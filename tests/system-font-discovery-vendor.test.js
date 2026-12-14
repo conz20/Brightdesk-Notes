@@ -9,6 +9,7 @@ const root = path.resolve(__dirname, '..');
 const vendor = path.join(root, 'vendor', 'brightdesk-type-preview');
 process.env.BRIGHTDESK_APP_ID ||= 'notes';
 const builder = require('../electron-builder.app.config.js');
+const packageConfig = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
 test('all three reviewed native collector source trees are present', () => {
   const required = [
@@ -52,6 +53,13 @@ test('standalone build compiles the native collector before invoking Electron Bu
   assert.ok(helperBuild >= 0);
   assert.ok(electronBuilder > helperBuild);
   assert.match(script, /Build the \$\{platform\} native system-font helper on its matching/);
+});
+
+test('every direct installer entry point builds the local helper before packaging', () => {
+  for (const script of ['dist', 'dist:win', 'dist:mac', 'dist:linux', 'release']) {
+    assert.match(packageConfig.scripts[script], /build-system-font-discovery\\.js/);
+  }
+  assert.equal(packageConfig.scripts['build:native-fonts'], 'node scripts/build-system-font-discovery.js');
 });
 
 test('native collector workflow builds, launches and tests the matching OS helper on all three runners', () => {
