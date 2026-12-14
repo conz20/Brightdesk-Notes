@@ -193,10 +193,18 @@ function reorderNotesNotebook(direction) {
   if (!notebook) return;
   const index = workspace.notebooks.findIndex(item => item.id === notebook.id);
   const targetIndex = index + (direction === 'up' ? -1 : 1);
+  const originalOrder = workspace.notebooks.slice();
+  const originalUpdatedAt = notebook.updatedAt;
   try {
     const result = window.BrightdeskNotesService.reorderNotebook(workspace, notebook.id, targetIndex, 'local-owner');
     if (!result.moved) return;
-    persist();
+    if (!persist()) {
+      workspace.notebooks.splice(0, workspace.notebooks.length, ...originalOrder);
+      notebook.updatedAt = originalUpdatedAt;
+      renderNotesWorkspace();
+      setStatus('Could not save the new notebook order. The previous order was restored.');
+      return;
+    }
     renderNotesWorkspace();
     setStatus(t('common.saved'));
   } catch (error) {
@@ -211,10 +219,23 @@ function reorderNotesSection(direction) {
   const sections = notebook.sections.slice().sort((left, right) => left.order - right.order);
   const index = sections.findIndex(item => item.id === section.id);
   const targetIndex = index + (direction === 'up' ? -1 : 1);
+  const originalOrder = notebook.sections.slice();
+  const originalUpdatedAt = notebook.updatedAt;
+  const originalSectionState = new Map(notebook.sections.map(item => [item.id, { order: item.order, updatedAt: item.updatedAt }]));
   try {
     const result = window.BrightdeskNotesService.reorderSection(notebook, section.id, targetIndex, 'local-owner');
     if (!result.moved) return;
-    persist();
+    if (!persist()) {
+      notebook.sections.splice(0, notebook.sections.length, ...originalOrder);
+      notebook.updatedAt = originalUpdatedAt;
+      for (const item of notebook.sections) {
+        const previous = originalSectionState.get(item.id);
+        if (previous) { item.order = previous.order; item.updatedAt = previous.updatedAt; }
+      }
+      renderNotesWorkspace();
+      setStatus('Could not save the new section order. The previous order was restored.');
+      return;
+    }
     renderNotesWorkspace();
     setStatus(t('common.saved'));
   } catch (error) {
@@ -2009,8 +2030,15 @@ function submitNotesPermission(event) {
 }
 function setStatus(message) { $('save-status').textContent = message; }
 function persist() {
-  try { commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs); setStatus('Saved on this device'); }
-  catch (error) { setStatus('Could not save locally'); console.error(error); }
+  try {
+    commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs);
+    setStatus('Saved on this device');
+    return true;
+  } catch (error) {
+    setStatus('Could not save locally');
+    console.error(error);
+    return false;
+  }
 }
 function loadLocal() {
   try {
