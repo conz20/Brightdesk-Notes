@@ -313,6 +313,9 @@
     "notes.importFile": "Datei importieren",
     "notes.fileImportPrompt": "Diese Datei als neue Seite im aktiven Abschnitt importieren? Unten wird eine kurze Vorschau angezeigt.",
     "notes.fileImported": "{name} wurde als neue Seite importiert. Vorhandene Seiten blieben erhalten.",
-    "notes.fileImportFailed": "Dateiimport fehlgeschlagen:"
+    "notes.fileImportFailed": "Dateiimport fehlgeschlagen:",
+    "notes.createSection": "Abschnitt erstellen",
+    "notes.moveSectionUp": "Abschnitt nach oben verschieben",
+    "notes.moveSectionDown": "Abschnitt nach unten verschieben"
   }
 }
