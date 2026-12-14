@@ -690,3 +690,66 @@ test('renders decision nodes as safe, accessible diamond SVG polygons', () => {
   const description = found.find(node => node.tagName === 'desc')?.textContent || '';
   assert.match(description, /Ready\?.*Done.*Yes/s);
 });
+
+
+test('parses start/end terminator nodes and keeps box and decision node data stable', () => {
+  const model = parseDiagramSource([
+    'flowchart TD',
+    'Start((Start notes)) --> Decision{Ready?}',
+    'Decision --> Finish((Finished)) : Yes',
+    'Decision --> Revise[Make changes] : No'
+  ].join('\n'));
+
+  assert.deepEqual(model.nodes, [
+    { id: 'Start', label: 'Start notes', shape: 'terminator' },
+    { id: 'Decision', label: 'Ready?', shape: 'decision' },
+    { id: 'Finish', label: 'Finished', shape: 'terminator' },
+    { id: 'Revise', label: 'Make changes' }
+  ]);
+  assert.equal(model.edges.length, 3);
+  assert.equal(model.edges[1].label, 'Yes');
+});
+
+test('preserves terminator shape when referenced without shape and rejects conflicting declarations', () => {
+  const model = parseDiagramSource([
+    'flowchart LR',
+    'Start((Begin)) --> Middle[Continue]',
+    'Start --> Finish((End))'
+  ].join('\n'));
+  assert.equal(model.nodes[0].shape, 'terminator');
+
+  assert.throws(() => parseDiagramSource([
+    'flowchart LR',
+    'A((Same label)) --> B',
+    'A[Same label] --> C'
+  ].join('\n')), /conflicting.*shape/i);
+
+  assert.throws(() => parseDiagramSource([
+    'flowchart LR',
+    'A{Same label} --> B',
+    'A((Same label)) --> C'
+  ].join('\n')), /conflicting.*shape/i);
+});
+
+test('renders terminator nodes as accessible safe SVG ellipses', () => {
+  const { createDiagramSvg } = require('../src/notes-diagrams');
+  class FakeSvgNode {
+    constructor(name) { this.tagName = name; this.attributes = {}; this.children = []; this._text = ''; }
+    setAttribute(name, value) { this.attributes[name] = String(value); }
+    getAttribute(name) { return this.attributes[name] || null; }
+    appendChild(child) { this.children.push(child); return child; }
+    set textContent(value) { this._text = String(value); }
+    get textContent() { return this._text + this.children.map(child => child.textContent).join(''); }
+  }
+  const documentRef = { createElementNS: (_namespace, name) => new FakeSvgNode(name) };
+  const svg = createDiagramSvg(documentRef, 'flowchart LR\nStart((<script>Begin</script>)) --> Finish((Complete))');
+  const found = [];
+  const visit = node => { found.push(node); node.children.forEach(visit); };
+  visit(svg);
+
+  assert.ok(found.some(node => node.tagName === 'ellipse'));
+  assert.ok(found.some(node => node.tagName === 'text' && node.textContent === '<script>Begin</script>'));
+  assert.equal(found.some(node => ['script', 'foreignObject', 'image'].includes(node.tagName)), false);
+  const description = found.find(node => node.tagName === 'desc')?.textContent || '';
+  assert.match(description, /start\/end terminator.*Begin.*start\/end terminator.*Complete/s);
+});
