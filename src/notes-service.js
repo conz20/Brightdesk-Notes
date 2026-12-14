@@ -460,15 +460,39 @@ function moveSectionToNotebook(workspace, sourceNotebookId, sectionId, targetNot
   if (targetGroupId && !(targetNotebook.sectionGroups || []).some(group => group.id === targetGroupId)) {
     throw new Error('The destination section group could not be found.');
   }
-  const directlyAssignedPrincipals = new Set();
-  for (const permission of section.permissions || []) directlyAssignedPrincipals.add(permission.principalId);
+  const principalsToPreserve = new Set((sourceNotebook.permissions || []).map(permission => permission.principalId));
+  for (const permission of section.permissions || []) principalsToPreserve.add(permission.principalId);
   for (const page of section.pages || []) {
-    for (const permission of page.permissions || []) directlyAssignedPrincipals.add(permission.principalId);
+    for (const permission of page.permissions || []) principalsToPreserve.add(permission.principalId);
   }
-  for (const principalId of directlyAssignedPrincipals) {
-    if (!getEffectiveRole(targetNotebook, principalId, { type: 'notebook' })) {
-      throw new Error(`Grant notebook access to "${principalId}" in the destination before moving this section.`);
+  // Compare the effective roles before and after a hypothetical move. This prevents
+  // source members from silently losing access or gaining a broader role.
+  targetNotebook.sections.push(section);
+  try {
+    for (const principalId of principalsToPreserve) {
+      const sourceSectionRole = getEffectiveRole(sourceNotebook, principalId, { type: 'section', id: section.id });
+      const targetSectionRole = getEffectiveRole(targetNotebook, principalId, { type: 'section', id: section.id });
+      if (sourceSectionRole !== targetSectionRole) {
+        const targetRoleLabel = targetSectionRole || 'no access';
+        if (!targetSectionRole) {
+          throw new Error(`Grant matching notebook access to "${principalId}" in the destination to preserve this section's existing permissions.`);
+        }
+        throw new Error(`Moving this section would change "${principalId}" from ${sourceSectionRole || 'no access'} to ${targetRoleLabel} access.`);
+      }
+      for (const page of section.pages || []) {
+        const sourcePageRole = getEffectiveRole(sourceNotebook, principalId, { type: 'page', id: page.id });
+        const targetPageRole = getEffectiveRole(targetNotebook, principalId, { type: 'page', id: page.id });
+        if (sourcePageRole !== targetPageRole) {
+          const targetRoleLabel = targetPageRole || 'no access';
+          if (!targetPageRole) {
+            throw new Error(`Grant matching notebook access to "${principalId}" in the destination to preserve this page's existing permissions.`);
+          }
+          throw new Error(`Moving this section would change "${principalId}" from ${sourcePageRole || 'no access'} to ${targetRoleLabel} access on page "${page.title}".`);
+        }
+      }
     }
+  } finally {
+    targetNotebook.sections.pop();
   }
 
   const timestamp = readOptions(options).now();
