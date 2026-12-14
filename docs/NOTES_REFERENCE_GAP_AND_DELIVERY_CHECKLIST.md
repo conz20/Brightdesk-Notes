@@ -789,3 +789,17 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify connector appearance, labels, zoom, printing, keyboard/screen-reader output and save/reopen in native Windows, macOS and Linux builds.
 
 **Verification boundary:** three new regression tests failed against the prior implementation. After implementation, rerun all diagram test bodies in the isolated harness; this is not the repository's pinned Node.js test runner or full `npm test`. Native acceptance remains outstanding.
+
+
+## 64. Permission-checked local ink restyling foundation (14 December 2026)
+
+- [x] Add a bounded canvas helper to create style updates for selected ink strokes.
+- [x] Validate six-digit HEX colours, widths from 1 to 20, selection indexes and duplicate indexes.
+- [x] Preserve stroke point geometry while changing colour and width.
+- [x] Add a Notes service operation that checks page edit permission and validates the entire update batch before applying any change.
+- [x] Update page, section and notebook timestamps after a successful style update.
+- [ ] Add visible drawing-toolbar controls for selecting colour and stroke width and applying them to the current lasso selection.
+- [ ] Run the full Notes canvas and service suites with pinned Node.js 24.22.2 on the exact PR head.
+- [ ] Verify undo/history behaviour, persistence, accessibility and native Windows, macOS and Linux interaction.
+
+**Verification boundary:** all 18 canvas test bodies and the three focused service restyling tests passed in isolated JavaScript harnesses. This is not the repository's full `npm test` run. Toolbar integration and native acceptance remain outstanding.
