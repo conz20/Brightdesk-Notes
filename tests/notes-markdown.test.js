@@ -45,8 +45,8 @@ test('exports native Notes checklist state as Markdown task markers', () => {
     '<ul class="notes-checklist"><li><input type="checkbox" checked>Review</li><li><input type="checkbox">Draft</li></ul>'
   );
 
-  assert.match(markdown, /- \\[x\\] Review/);
-  assert.match(markdown, /- \\[ \\] Draft/);
+  assert.ok(markdown.includes('- [x] Review'));
+  assert.ok(markdown.includes('- [ ] Draft'));
 });
 
 test('imports simple GitHub-flavoured tables with escaped cells', () => {
