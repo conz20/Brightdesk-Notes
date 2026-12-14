@@ -162,6 +162,66 @@ function renderNotesPageReorderControls() {
   down.disabled = index < 0 || index >= siblings.length - 1;
 }
 
+function renderNotesOrderControls() {
+  const workspace = getNotesWorkspace();
+  const notebook = activeNotesNotebook();
+  const section = activeNotesSection();
+  const notebookUp = $('notes-move-notebook-up');
+  const notebookDown = $('notes-move-notebook-down');
+  const sectionUp = $('notes-move-section-up');
+  const sectionDown = $('notes-move-section-down');
+  if (!notebookUp || !notebookDown || !sectionUp || !sectionDown) return;
+
+  const notebookIndex = notebook ? workspace.notebooks.findIndex(item => item.id === notebook.id) : -1;
+  notebookUp.disabled = notebookIndex <= 0;
+  notebookDown.disabled = notebookIndex < 0 || notebookIndex >= workspace.notebooks.length - 1;
+
+  if (!notebook || !section) {
+    sectionUp.disabled = true;
+    sectionDown.disabled = true;
+    return;
+  }
+  const sections = notebook.sections.slice().sort((left, right) => left.order - right.order);
+  const sectionIndex = sections.findIndex(item => item.id === section.id);
+  sectionUp.disabled = sectionIndex <= 0;
+  sectionDown.disabled = sectionIndex < 0 || sectionIndex >= sections.length - 1;
+}
+
+function reorderNotesNotebook(direction) {
+  const workspace = getNotesWorkspace();
+  const notebook = activeNotesNotebook();
+  if (!notebook) return;
+  const index = workspace.notebooks.findIndex(item => item.id === notebook.id);
+  const targetIndex = index + (direction === 'up' ? -1 : 1);
+  try {
+    const result = window.BrightdeskNotesService.reorderNotebook(workspace, notebook.id, targetIndex, 'local-owner');
+    if (!result.moved) return;
+    persist();
+    renderNotesWorkspace();
+    setStatus(t('common.saved'));
+  } catch (error) {
+    setStatus(error.message || 'Could not reorder this notebook.');
+  }
+}
+
+function reorderNotesSection(direction) {
+  const notebook = activeNotesNotebook();
+  const section = activeNotesSection();
+  if (!notebook || !section) return;
+  const sections = notebook.sections.slice().sort((left, right) => left.order - right.order);
+  const index = sections.findIndex(item => item.id === section.id);
+  const targetIndex = index + (direction === 'up' ? -1 : 1);
+  try {
+    const result = window.BrightdeskNotesService.reorderSection(notebook, section.id, targetIndex, 'local-owner');
+    if (!result.moved) return;
+    persist();
+    renderNotesWorkspace();
+    setStatus(t('common.saved'));
+  } catch (error) {
+    setStatus(error.message || 'Could not reorder this section.');
+  }
+}
+
 function renderNotesMovePageParents(targetSectionId) {
   const notebook = activeNotesNotebook(), sourceSection = activeNotesSection(), page = activeNotesPage();
   const sectionSelect = $('notes-move-page-section'), parentSelect = $('notes-move-page-parent');
@@ -1169,6 +1229,7 @@ function renderNotesWorkspace() {
   groupSelect.value = section.groupId || '';
   renderNotesMovePageParents(section.id);
   renderNotesPageReorderControls();
+  renderNotesOrderControls();
   $('notes-notebook-color').value = notebook.color || '';
   $('notes-section-color').value = section.color || '';
   notebookList.replaceChildren(); sectionList.replaceChildren(); pageList.replaceChildren();
@@ -3777,6 +3838,10 @@ $('notes-clear-reminder').addEventListener('click',async()=>{
   catch(error){alert(error.message);}
 });
 $('notes-add-notebook').addEventListener('click',createNotesNotebook);
+$('notes-move-notebook-up').addEventListener('click', () => reorderNotesNotebook('up'));
+$('notes-move-notebook-down').addEventListener('click', () => reorderNotesNotebook('down'));
+$('notes-move-section-up').addEventListener('click', () => reorderNotesSection('up'));
+$('notes-move-section-down').addEventListener('click', () => reorderNotesSection('down'));
 $('notes-add-section').addEventListener('click',createNotesSection);
 $('notes-add-section-group').addEventListener('click',createNotesSectionGroup);
 $('notes-rename-section-group').addEventListener('click',renameNotesSectionGroup);
