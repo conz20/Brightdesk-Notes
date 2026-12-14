@@ -216,7 +216,8 @@ function applyNotesSystemFont(fontFamily) {
   if (!fontFamily || !['Aptos', 'Aptos Display', 'Aptos Mono', 'Aptos Narrow', 'Aptos Serif'].includes(fontFamily)) return false;
   const updated = noteTypography.setNoteTypography(activeDoc(), {
     ...noteTypography.getNoteTypography(activeDoc()),
-    fontFamily
+    fontFamily,
+    fontAxes: {}
   });
   Object.assign(activeDoc(), updated);
   noteTypography.applyNoteTypography($('notes-editor'), activeDoc().typography);
@@ -257,6 +258,7 @@ function addNotesTypographyControls(container) {
     ? currentStyle.fontFamily : '';
   systemSelect.addEventListener('change', () => {
     if (systemSelect.value) applyNotesSystemFont(systemSelect.value);
+    applyButton.disabled = Boolean(systemSelect.value);
   });
 
   const note = document.createElement('p');
@@ -270,6 +272,7 @@ function addNotesTypographyControls(container) {
   applyButton.type = 'button';
   applyButton.className = 'primary notes-shared-font-picker__apply';
   applyButton.textContent = 'Apply to this note';
+  applyButton.disabled = Boolean(systemSelect.value);
   const status = document.createElement('p');
   status.className = 'notes-shared-font-picker__status';
   status.setAttribute('role', 'status');
