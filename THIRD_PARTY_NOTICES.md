@@ -4,6 +4,12 @@ Generated for Brightdesk 0.1.0 from the installed dependency tree.
 
 Brightdesk itself is licensed under the MIT License; see `LICENSE`. This inventory records the separate licence declarations supplied by installed dependencies. It does not replace those licences or provide legal advice.
 
+## Vendored OneNote compatibility reader (MIT)
+
+Brightdesk Notes includes a modified crate manifest and read-only parser copied from [AlienTechSoftware/NoteCraft](https://github.com/AlienTechSoftware/notecraft/tree/930c6b3326ac4c809aac272b7b4426acacdc661f/crates/onenote/src), revision `930c6b3326ac4c809aac272b7b4426acacdc661f`: `bytes.rs`, `error.rs`, `guid.rs`, `ink.rs`, `one.rs`, `packaged.rs`, `props.rs`, `store.rs`, `toc.rs` and included tests. The upstream workspace declares MIT OR Apache-2.0; Brightdesk selects MIT. The parser is read-only; Brightdesk supplies the bounded native adapter and import protocol. The original copyright and MIT permission notice are retained at `native/onenote-helper/LICENSES/NOTECRAFT-ONENOTE-MIT.txt`.
+
+No upstream product logos, artwork, themes or user interface are included. This attribution is a legal notice, not customer-facing Brightdesk branding.
+
 ## Adapted source component — NoteCraft Automatic Shapes recogniser
 
 Brightdesk's src/notes-shapes.js contains a modified JavaScript adaptation of the geometric hand-drawn-shape recognition approach in [AlienTechSoftware/NoteCraft, crates/ink/src/recognise.rs](https://github.com/AlienTechSoftware/notecraft/blob/fd03158e08450f15862ede653af6d45a93780967/crates/ink/src/recognise.rs), reviewed at commit fd03158e08450f15862ede653af6d45a93780967. The upstream workspace declares MIT OR Apache-2.0; Brightdesk selected the MIT licence for this adaptation. The code has been modified for Brightdesk's normalised canvas coordinates, JavaScript runtime, four-shape scope and local undo snapshot contract. It is not the original Rust module and does not add a NoteCraft runtime or package dependency.

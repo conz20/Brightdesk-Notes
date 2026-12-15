@@ -38,3 +38,8 @@ This writer source is separate from the AlienTechSoftware NoteCraft integration.
 - Excluded: NoteCraft UI, desktop shell, fonts, logos, themes, cloud storage, OCR models and speech-recognition assets.
 
 The Brightdesk adapter is deliberately bounded more tightly than the upstream implementation: 128 MiB per extracted member, 256 MiB total, 10,000 members and 32 path levels. It rejects unsafe paths, platform-reserved names, case collisions, file/directory collisions, overwrites and incomplete extraction. It does not upload package contents or alter the source archive. The source file and its tests are Brightdesk-adapted; this attribution does not make Brightdesk a NoteCraft product.
+
+
+## Vendored OneNote compatibility reader (MIT)
+
+The parser under `vendor/brightdesk-onenote-reader` is copied from `AlienTechSoftware/NoteCraft` revision `930c6b3326ac4c809aac272b7b4426acacdc661f`, source path `crates/onenote/src/`. It is dual-licensed upstream under MIT OR Apache-2.0; this build selects MIT. The full required notice is retained at `LICENSES/NOTECRAFT-ONENOTE-MIT.txt`. The crate manifest and crate-level description are adapted; no upstream product UI, logo, theme or artwork is bundled.
