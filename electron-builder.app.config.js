@@ -1,6 +1,7 @@
 'use strict';
 
 const path = require('node:path');
+const { getOneNoteHelperResource } = require('./scripts/onenote-helper-packaging');
 
 const appId = process.env.BRIGHTDESK_APP_ID;
 const appNames = {
@@ -41,6 +42,7 @@ module.exports = {
   extraMetadata: { brightdeskAppId: appId, productName: 'Brightdesk ' + appName, desktopName: `org.brightdesk.${appId}.desktop` },
   asar: true,
   files: ['src/**/*', 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt'],
+  extraResources: appId === 'notes' ? [getOneNoteHelperResource(process.platform)] : [],
   directories: { output: path.join('release', 'apps', appId) },
   publish: [],
   win: {

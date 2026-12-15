@@ -4,6 +4,7 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const { cleanFileName, parseCsv, parseTsv, ensureExtension, exportOfficeFile, openOfficeFile, validateProject, assertSheetDimensions } = require('../src/file-service');
+const { createNotesWorkspace } = require('../src/notes-service');
 
 test('cleanFileName removes unsafe characters and limits length', () => {
   assert.equal(cleanFileName('budget: 2026/report?'), 'budget_ 2026_report_');
@@ -71,6 +72,27 @@ test('Brightdesk project validation enforces core document size and shape limits
   assert.throws(() => validateProject({ docs: { pages: { html: 'x'.repeat(10 * 1024 * 1024 + 1) } } }), /10 MB limit/);
   assert.throws(() => validateProject({ docs: { sheets: { cells: [['=SUM(A1:A2)', { bad: true }]] } } }), /unsupported cell value/);
   assert.throws(() => validateProject({ docs: { slides: { slides: [{ title: 'Slide' }], current: 3 } } }), /invalid selected slide/);
+});
+
+
+test('Brightdesk project validation accepts valid Notes notebooks and rejects corrupt permissions', () => {
+  let value = 0;
+  const valid = createNotesWorkspace({ ownerId: 'owner', createId: () => `notes-${++value}` });
+  assert.doesNotThrow(() => validateProject({ docs: { notes: valid } }));
+
+  const invalid = JSON.parse(JSON.stringify(valid));
+  invalid.notebooks[0].permissions = [];
+  assert.throws(
+    () => validateProject({ docs: { notes: invalid } }),
+    /Brightdesk Notes notebook data is invalid.*at least one Owner/i
+  );
+});
+
+test('Brightdesk project validation rejects broken Notes page parent references', () => {
+  let value = 0;
+  const invalid = createNotesWorkspace({ ownerId: 'owner', createId: () => `notes-${++value}` });
+  invalid.notebooks[0].sections[0].pages[0].parentPageId = 'missing-parent';
+  assert.throws(() => validateProject({ docs: { notes: invalid } }), /missing parent page/i);
 });
 
 test('Brightdesk project import rejects malformed JSON with a clear error', async () => {

@@ -4,6 +4,36 @@ Generated for Brightdesk 0.1.0 from the installed dependency tree.
 
 Brightdesk itself is licensed under the MIT License; see `LICENSE`. This inventory records the separate licence declarations supplied by installed dependencies. It does not replace those licences or provide legal advice.
 
+## Adapted source component — NoteCraft Automatic Shapes recogniser
+
+Brightdesk's src/notes-shapes.js contains a modified JavaScript adaptation of the geometric hand-drawn-shape recognition approach in [AlienTechSoftware/NoteCraft, crates/ink/src/recognise.rs](https://github.com/AlienTechSoftware/notecraft/blob/fd03158e08450f15862ede653af6d45a93780967/crates/ink/src/recognise.rs), reviewed at commit fd03158e08450f15862ede653af6d45a93780967. The upstream workspace declares MIT OR Apache-2.0; Brightdesk selected the MIT licence for this adaptation. The code has been modified for Brightdesk's normalised canvas coordinates, JavaScript runtime, four-shape scope and local undo snapshot contract. It is not the original Rust module and does not add a NoteCraft runtime or package dependency.
+
+The upstream MIT licence text follows.
+
+```text
+MIT License
+
+Copyright (c) 2026 AlienTech Software and the NoteCraft contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 Packages checked: 462
 
 ## @electron-internal/extract-zip@1.0.8
@@ -13840,3 +13870,15 @@ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 ```
+
+
+## Ideademic/NoteCraft MS-ONESTORE and MS-ONE format crates (pinned commit 3889627fc14df0a5000196b0d495e3192af8da0a)
+
+- Upstream: https://github.com/Ideademic/NoteCraft
+- Pinned source revision: 3889627fc14df0a5000196b0d495e3192af8da0a
+- Crates adapted: notecraft-geom, notecraft-doc, notecraft-onestore, notecraft-one
+- Licence: MIT OR Apache-2.0 (Brightdesk uses the dual-licensed source under the applicable licence terms).
+- Original licence texts and upstream NOTICE: native/onenote-helper/vendor/ideademic-notecraft/LICENSE-MIT, LICENSE-APACHE, NOTICE.
+- Brightdesk-specific adapter/provenance record: native/onenote-helper/src/onenote_writer.rs and native/onenote-helper/vendor/ideademic-notecraft/SOURCE.md.
+
+This format-writing library is from Ideademic/NoteCraft; it is not the AlienTechSoftware NoteCraft application used as Brightdesk's feature/integration reference. The upstream project's documentation describes Microsoft OneNote application acceptance as experimental/unverified. Brightdesk's own OneNote desktop acceptance remains outstanding.

@@ -1,0 +1,15 @@
+{
+  "repository": "conz20/Brightdesk-Design-System",
+  "commit": "412995548c6b641ff744bf784e55d3fad2825824",
+  "files": {
+    "css/tokens.css": {
+      "path": "src/vendor/brightdesk-design-system/tokens.css",
+      "gitBlobSha": "ff4b0d8f2d11d916a1854dc5ef2b263669bc2224"
+    },
+    "css/product-window.css": {
+      "path": "src/vendor/brightdesk-design-system/product-window.css",
+      "gitBlobSha": "bfb2750b8266e99a5d3119a4b304fca1c07fadf3"
+    }
+  },
+  "vendorPolicy": "Checked-in local copy; no runtime fetch or network dependency."
+}

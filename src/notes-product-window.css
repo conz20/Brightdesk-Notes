@@ -1,0 +1,50 @@
+/* Notes-specific bridge to the shared Brightdesk product-window shell.
+   Keep these selectors here rather than changing the shared stylesheet for one product. */
+html.is-product-window .notes-notebook-workspace {
+  display: grid;
+  grid-template-columns: 245px minmax(0, 1fr);
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html.is-product-window .notes-sidebar,
+html.is-product-window .notes-editor-panel {
+  min-width: 0;
+  min-height: 0;
+}
+
+html.is-product-window .notes-sidebar {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+html.is-product-window .notes-editor-panel {
+  overflow: auto;
+}
+
+html.is-product-window .sidebar-toggle {
+  font: inherit;
+  font-size: 21px;
+  line-height: 1;
+}
+
+html.is-product-window .sidebar-toggle[hidden],
+html:not(.is-product-window) .sidebar-toggle {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.is-product-window .notes-notebook-workspace,
+  html.is-product-window .notes-sidebar,
+  html.is-product-window .notes-editor-panel {
+    scroll-behavior: auto;
+  }
+}

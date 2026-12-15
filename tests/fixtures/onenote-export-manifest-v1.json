@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "formatProfile": {
+    "id": "microsoft-onenote-desktop",
+    "msOnestoreRevision": "13.3",
+    "msOneRevision": "3.4"
+  },
+  "notebook": {
+    "sourceId": "brightdesk-notebook-source",
+    "exportId": "10000000-0000-4000-8000-000000000001",
+    "title": "Research notebook",
+    "createdAt": "2026-12-01T10:00:00.000Z",
+    "updatedAt": "2026-12-02T11:00:00.000Z"
+  },
+  "sectionGroups": [
+    {
+      "sourceId": "brightdesk-group-source",
+      "exportId": "10000000-0000-4000-8000-000000000002",
+      "title": "Projects",
+      "parentExportId": null,
+      "order": 0
+    }
+  ],
+  "sections": [
+    {
+      "sourceId": "brightdesk-section-source",
+      "exportId": "10000000-0000-4000-8000-000000000003",
+      "title": "Planning",
+      "groupId": "10000000-0000-4000-8000-000000000002",
+      "order": 0,
+      "createdAt": "2026-12-01T10:00:00.000Z",
+      "updatedAt": "2026-12-02T11:00:00.000Z",
+      "pages": [
+        {
+          "sourceId": "brightdesk-page-root",
+          "exportId": "10000000-0000-4000-8000-000000000004",
+          "title": "Overview",
+          "pageLevel": 1,
+          "parentExportId": null,
+          "order": 0,
+          "createdAt": "2026-12-01T10:00:00.000Z",
+          "updatedAt": "2026-12-02T11:00:00.000Z",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Hello OneNote!",
+              "alignment": "left",
+              "runs": [
+                {
+                  "start": 6,
+                  "end": 13,
+                  "bold": true,
+                  "italic": false,
+                  "underline": false,
+                  "strikethrough": false,
+                  "superscript": false,
+                  "subscript": false,
+                  "link": null
+                }
+              ]
+            }
+          ],
+          "attachmentIds": []
+        },
+        {
+          "sourceId": "brightdesk-page-child",
+          "exportId": "10000000-0000-4000-8000-000000000005",
+          "title": "Design",
+          "pageLevel": 2,
+          "parentExportId": "10000000-0000-4000-8000-000000000004",
+          "order": 1,
+          "createdAt": "2026-12-01T10:05:00.000Z",
+          "updatedAt": "2026-12-02T11:05:00.000Z",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Second-level page.",
+              "alignment": "left",
+              "runs": []
+            }
+          ],
+          "attachmentIds": []
+        }
+      ]
+    }
+  ],
+  "attachments": [],
+  "warnings": []
+}
