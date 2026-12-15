@@ -1583,7 +1583,7 @@ async function importNotesOneNote() {
     if (!window.brightdesk?.inspectOneNote || !window.BrightdeskNotesOneNoteImport?.createOneNoteImportPlan) {
       throw new Error('The local OneNote import helper is not available in this Brightdesk build.');
     }
-    setStatus('Choose a OneNote .one section or .onetoc2 notebook. The file will be inspected locally.');
+    setStatus('Choose a OneNote .one section, .onetoc2 notebook index or .onepkg notebook package. It will be inspected locally.');
     const inspected = await window.brightdesk.inspectOneNote();
     throwIfNotesOneNoteImportCancelled();
     if (!inspected || inspected.canceled) {

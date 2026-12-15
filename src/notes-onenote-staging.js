@@ -133,8 +133,8 @@ async function prepareOneNoteInput(selectedPath, stagingParent, options = {}) {
   const selectedStat = await fs.stat(canonicalSelected);
 
   const extension = path.extname(canonicalSelected).toLowerCase();
-  if (!['.one', '.onetoc2'].includes(extension)) {
-    throw new Error('Choose a OneNote .one section or .onetoc2 notebook file.');
+  if (!['.one', '.onetoc2', '.onepkg'].includes(extension)) {
+    throw new Error('Choose a OneNote .one section, .onetoc2 notebook index or .onepkg notebook package.');
   }
   if (selectedStat.size > limits.maxFileBytes) {
     throw new Error('The selected OneNote file exceeds the per-file size limit.');
@@ -152,7 +152,7 @@ async function prepareOneNoteInput(selectedPath, stagingParent, options = {}) {
 
   try {
     let relativeInputPath;
-    if (extension === '.one') {
+    if (extension === '.one' || extension === '.onepkg') {
       const fileName = validatePortableSegment(path.basename(canonicalSelected));
       relativeInputPath = fileName;
       await copyBoundedFile(
@@ -163,7 +163,7 @@ async function prepareOneNoteInput(selectedPath, stagingParent, options = {}) {
         state,
         options.signal
       );
-      state.sectionCount = 1;
+      state.sectionCount = extension === '.one' ? 1 : 0;
     } else {
       const sourceRoot = await fs.realpath(path.dirname(canonicalSelected));
       const rootStat = await fs.lstat(sourceRoot);

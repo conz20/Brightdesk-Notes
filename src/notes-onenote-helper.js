@@ -124,8 +124,8 @@ async function validateOneNoteHelperRequest({
   if (operation === 'inspect-section' && extension !== '.one') {
     throw new Error('The inspect-section operation must point to a .one file.');
   }
-  if (operation === 'inspect-notebook' && extension !== '.onetoc2') {
-    throw new Error('The inspect-notebook operation must point to a .onetoc2 file.');
+  if (operation === 'inspect-notebook' && !['.onetoc2', '.onepkg'].includes(extension)) {
+    throw new Error('The inspect-notebook operation must point to a .onetoc2 file or .onepkg package.');
   }
 
   return Object.freeze({

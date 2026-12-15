@@ -1,5 +1,6 @@
 mod export_protocol;
 mod onenote_writer;
+mod package;
 
 use onenote_parser::{
     Parser,
@@ -624,9 +625,9 @@ fn validate_relative_input_path(value: &str, operation: Operation) -> Result<(),
             "invalid_path",
             "The inspect-section operation requires a .one file.",
         )),
-        Operation::InspectNotebook if extension != "onetoc2" => Err(HelperError::new(
+        Operation::InspectNotebook if !["onetoc2", "onepkg"].contains(&extension.as_str()) => Err(HelperError::new(
             "invalid_path",
-            "The inspect-notebook operation requires a .onetoc2 file.",
+            "The inspect-notebook operation requires a .onetoc2 file or .onepkg package.",
         )),
         Operation::ValidateExportManifest | Operation::ExportNotebook
             if value != export_protocol::EXPORT_MANIFEST_RELATIVE_PATH => Err(
@@ -1462,8 +1463,38 @@ fn run_request(request: Request) -> Result<Value, HelperError> {
             })
         }
         Operation::InspectNotebook => {
+            // Extract .onepkg into private scratch, then parse its sole notebook index.
+            let package_scratch = if path.extension().is_some_and(|extension| extension.eq_ignore_ascii_case("onepkg")) {
+                let scratch = package::Scratch::new().map_err(|_| HelperError::new(
+                    "onepkg_staging_error",
+                    "A private temporary folder could not be created for the OneNote package.",
+                ))?;
+                package::unpack(&path, &scratch.path).map_err(|_| HelperError::new(
+                    "invalid_onepkg",
+                    "The selected OneNote package is invalid, unsafe or exceeds the import limits.",
+                ))?;
+                Some(scratch)
+            } else {
+                None
+            };
+            let notebook_path = if let Some(scratch) = package_scratch.as_ref() {
+                package::find_notebook_toc(&scratch.path).map_err(|_| HelperError::new(
+                    "invalid_onepkg",
+                    "The OneNote package must contain exactly one notebook index and at least one section file.",
+                ))?
+            } else {
+                path.clone()
+            };
+            let notebook_path_text = notebook_path
+                .to_str()
+                .ok_or_else(|| HelperError::new("invalid_path", "The staged OneNote notebook index is not valid Unicode."))?;
+            let notebook_typed_path = if cfg!(windows) {
+                TypedPath::windows(notebook_path_text.as_bytes())
+            } else {
+                TypedPath::unix(notebook_path_text.as_bytes())
+            };
             let notebook = parser
-                .parse_notebook(typed_path)
+                .parse_notebook(notebook_typed_path)
                 .map_err(|_| HelperError::new("invalid_onetoc2", "The selected file could not be parsed as a OneNote notebook."))?;
             context.parser_report(notebook.report(), "notebook");
             let entries = section_entries_value(notebook.entries(), &mut context, 0)?;
@@ -1615,6 +1646,7 @@ mod tests {
     #[test]
     fn accepts_nested_portable_notebook_paths() {
         assert!(validate_relative_input_path("Research/Notebook.onetoc2", Operation::InspectNotebook).is_ok());
+        assert!(validate_relative_input_path("Research/Notebook.onepkg", Operation::InspectNotebook).is_ok());
     }
 
     #[test]

@@ -14,6 +14,7 @@ time = { version = "0.3", features = ["formatting", "parsing"] }
 typed-path = "=0.12.3"
 uuid = { version = "1.19", features = ["v4"] }
 sha2 = "0.10"
+cab = "0.6"
 chrono = { version = "0.4.45", default-features = false, features = ["std", "serde", "clock"] }
 notecraft-doc = { path = "vendor/ideademic-notecraft/crates/doc" }
 notecraft-one = { path = "vendor/ideademic-notecraft/crates/one" }
