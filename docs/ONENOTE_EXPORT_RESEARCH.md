@@ -2,7 +2,7 @@
 
 **Reviewed:** 14 December 2026  
 **Scope:** Brightdesk Notes → Microsoft OneNote local export  
-**Status:** Research and architecture decision only; no production writer is implemented  
+**Status:** Local OneNote writer path is implemented on `main`; independent Microsoft OneNote acceptance remains unverified  
 **Integration owner:** Brightdesk Notes  
 **Companion documents:** [three-way integration blueprint](NOTES_THREE_WAY_INTEGRATION_BLUEPRINT.md), [OneNote import research](ONENOTE_IMPORT_RESEARCH.md), [helper protocol v1](ONENOTE_HELPER_PROTOCOL_V1.md), [export protocol v2 scaffold](ONENOTE_EXPORT_PROTOCOL_V2.md)
 
@@ -14,7 +14,7 @@ Brightdesk Notes needs a local, offline-capable OneNote export path to complete 
 
 The selected implementation is a **Brightdesk-owned typed adapter and isolated Rust helper path** using Microsoft's published MS-ONESTORE and MS-ONE specifications. The binary revision-store and MS-ONE mapping crates are adapted from the separately licensed Ideademic/NoteCraft project (MIT OR Apache-2.0), pinned to commit 3889627fc14df0a5000196b0d495e3192af8da0a; this is not the AlienTechSoftware NoteCraft app/library used as the Brightdesk feature reference. The exact source, licence texts, upstream notice and Brightdesk modifications are recorded under native/onenote-helper/vendor/ideademic-notecraft/. The upstream library says Microsoft OneNote application acceptance is experimental and unverified. Brightdesk owns the canonical manifest, hierarchy/attachment validation, helper protocol, main-process private staging, integrity checks, no-overwrite publication, rollback and compatibility warnings. Protocol v1 import remains unchanged; protocol v2 has separate validate-export-manifest and export-notebook operations.
 
-The branch now contains the first .one section and .onetoc2 notebook writer path in source. It performs an internal read-back using the bundled parser; this is not Microsoft OneNote acceptance, and no release claim is made.
+`main` contains the first `.one` section and `.onetoc2` notebook writer path. The Notes UI exposes preview and export controls, and the Electron main process invokes the isolated Rust helper. Generated files receive internal read-back validation using the bundled parser. This is not Microsoft OneNote acceptance; independent open/save/reopen testing and native platform builds remain outstanding.
 
 ## Format baseline
 
@@ -67,7 +67,7 @@ validation remain required.
 
 ## Existing Brightdesk implementation to reuse
 
-The current PR #62 branch already has the correct security/process boundary for the importer:
+The merged `main` branch has the security/process boundary for import and export:
 
 - Electron main-process file selection and path ownership.
 - A fixed Rust helper executable launched without a shell.
@@ -77,7 +77,7 @@ The current PR #62 branch already has the correct security/process boundary for 
 - A trusted local attachment store with size and SHA-256 checks.
 - Preview, confirmation, cancellation and rollback behaviour.
 
-These components are reusable architectural foundations. The current helper request supports only inspect-section and inspect-notebook; the helper currently parses files and returns typed data. It does not accept a Brightdesk model or write a OneNote file.
+The helper supports bounded inspection and writing operations. The export path accepts a validated Brightdesk-owned manifest and trusted attachment bytes, creates `.one` and `.onetoc2` output in private staging, then returns bounded file/hash metadata for main-process verification. Keep this writer separate from the read-only `onenote_parser` dependency; the generated files still require independent Microsoft OneNote acceptance.
 
 Keep import and export responsibilities independent:
 
@@ -144,7 +144,7 @@ Do not start building the production serializer from guessed field identifiers o
 
 - The reviewed OneNote parser is [msiemens/onenote.rs](https://github.com/msiemens/onenote.rs). The reviewed parser release used by PR #62 is v2.1.1 (5 December 2026) and is licensed MPL-2.0. Its README/project description explicitly states that writing OneNote files is a non-goal. Brightdesk has already recorded its MPL-2.0 obligations in the import research and dependency notices.
 - The separate AlienTechSoftware/notecraft project is licensed MIT OR Apache-2.0. Its current crates/onenote crate is explicitly read-only and contains a synthetic builder only behind test/testing configuration. That builder creates fixture files; it is not a supported production writer and does not establish Microsoft OneNote compatibility.
-- The PR #62 branch now vendors the `notecraft-geom`, `notecraft-doc`, `notecraft-onestore` and `notecraft-one` source crates from [Ideademic/NoteCraft](https://github.com/Ideademic/NoteCraft), pinned at `3889627fc14df0a5000196b0d495e3192af8da0a), under the upstream MIT OR Apache-2.0 licence declaration. The exact licence texts, upstream NOTICE and local modifications are recorded in `native/onenote-helper/vendor/ideademic-notecraft/`. The Electron/Node adapter, typed manifest validation, staging, UI and compatibility policy remain Brightdesk-owned. The vendor's own documentation still classifies Microsoft OneNote acceptance as experimental and unverified; this adoption does not prove compatibility.
+- `main` now vendors the `notecraft-geom`, `notecraft-doc`, `notecraft-onestore` and `notecraft-one` source crates from [Ideademic/NoteCraft](https://github.com/Ideademic/NoteCraft), pinned at `3889627fc14df0a5000196b0d495e3192af8da0a), under the upstream MIT OR Apache-2.0 licence declaration. The exact licence texts, upstream NOTICE and local modifications are recorded in `native/onenote-helper/vendor/ideademic-notecraft/`. The Electron/Node adapter, typed manifest validation, staging, UI and compatibility policy remain Brightdesk-owned. The vendor's own documentation still classifies Microsoft OneNote acceptance as experimental and unverified; this adoption does not prove compatibility.
 - [EvotecIT/OfficeIMO](https://github.com/EvotecIT/OfficeIMO) was separately inspected as an MIT-licensed OneNote reader/writer reference. Its documented TOC fields and source mapping were used only as an additional cross-check for the standard MS-ONE property identifiers; its implementation source was not copied or added as a dependency.
 
 ## Current implementation status
