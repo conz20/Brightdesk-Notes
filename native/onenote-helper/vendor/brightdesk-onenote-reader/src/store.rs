@@ -1605,6 +1605,7 @@ pub mod build {
 }
 
 #[cfg(test)]
+#[allow(clippy::expect_used, clippy::panic)] // The upstream tests use explicit fixture expectations and panic branches.
 mod tests {
     use crate::props::Property;
     #[test]
