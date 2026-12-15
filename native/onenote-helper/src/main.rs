@@ -1460,6 +1460,10 @@ fn alternate_plain_text(content: &AlternateContent, depth: usize) -> String {
     output
 }
 
+fn supports_alternate_image_extension(extension: &str) -> bool {
+    RASTER_IMAGE_EXTENSIONS.contains(&extension.to_ascii_lowercase().as_str())
+}
+
 fn alternate_attachment(
     store: &AlternateStore,
     bytes: &[u8],
@@ -1480,6 +1484,16 @@ fn alternate_attachment(
     let Some(extension) = safe_extension(Some(extension)) else {
         return Ok(None);
     };
+    if kind == "image" && !supports_alternate_image_extension(&extension) {
+        context.warning(
+            "attachment",
+            Some(page_id),
+            Some(page_title),
+            "image_format_unsupported",
+            "The OneNote image uses a format that Brightdesk Notes cannot safely import; its page text and position remain, but the image itself was skipped.",
+        );
+        return Ok(None);
+    }
     context.add_attachment(
         kind,
         name,
@@ -1946,6 +1960,14 @@ fn alternate_notebook_entries(
 #[cfg(test)]
 mod alternate_reader_tests {
     use super::*;
+
+    #[test]
+    fn alternate_reader_accepts_only_supported_raster_image_extensions() {
+        assert!(supports_alternate_image_extension("png"));
+        assert!(supports_alternate_image_extension("JPG"));
+        assert!(!supports_alternate_image_extension("svg"));
+        assert!(!supports_alternate_image_extension("emf"));
+    }
 
     #[test]
     fn alternate_reader_rejects_empty_input() {
