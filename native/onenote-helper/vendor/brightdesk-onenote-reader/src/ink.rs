@@ -313,6 +313,7 @@ pub(crate) fn float(props: &PropertySet, id: u32) -> Option<f32> {
 }
 
 #[cfg(test)]
+#[allow(clippy::expect_used, clippy::panic)] // The upstream tests use explicit fixture expectations and panic branches.
 mod tests {
     use super::*;
     use crate::one::section;
