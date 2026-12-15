@@ -411,6 +411,7 @@ pub mod tests_support {
 }
 
 #[cfg(test)]
+#[allow(clippy::expect_used, clippy::panic)] // The upstream tests use explicit fixture expectations and panic branches.
 mod tests {
     use super::tests_support::{Build, kind_of};
     use super::*;
