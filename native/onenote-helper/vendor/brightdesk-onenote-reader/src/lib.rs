@@ -3,10 +3,12 @@
 //! color metadata into plain models.
 //!
 //! Format behavior follows Microsoft's published [MS-ONESTORE] and [MS-ONE] specifications.
-//! The undocumented `NotebookColor` property ID is corroborated by public parser sources,
-//! recorded in `docs/research/onenote-file-format/import-sources.md`; no implementation code
-//! is copied. The same holds for ink, which [MS-ONE] does not describe at all: see `ink.rs` and
-//! `docs/research/onenote-file-format/ink.md`. No Microsoft code or decompiled binaries were used.
+//! This vendored parser is from AlienTechSoftware/NoteCraft at revision
+//! 930c6b3326ac4c809aac272b7b4426acacdc661f; its upstream licence and provenance are recorded
+//! in the Brightdesk repository's third-party notices. The undocumented `NotebookColor`
+//! property ID is corroborated by public parser sources, recorded in
+//! `docs/research/onenote-file-format/import-sources.md`; ink has its own documented reader
+//! in `ink.rs`. No Microsoft code or decompiled binaries were used.
 //!
 //! Read only. This crate never writes a file and has no file system or UI dependency
 //! beyond reading the bytes it is handed. Damaged input is an error, never a panic.

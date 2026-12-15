@@ -144,6 +144,7 @@ Do not start building the production serializer from guessed field identifiers o
 
 - The reviewed OneNote parser is [msiemens/onenote.rs](https://github.com/msiemens/onenote.rs). The reviewed parser release used by PR #62 is v2.1.1 (5 December 2026) and is licensed MPL-2.0. Its README/project description explicitly states that writing OneNote files is a non-goal. Brightdesk has already recorded its MPL-2.0 obligations in the import research and dependency notices.
 - The separate AlienTechSoftware/notecraft project is licensed MIT OR Apache-2.0. Its current crates/onenote crate is explicitly read-only and contains a synthetic builder only behind test/testing configuration. That builder creates fixture files; it is not a supported production writer and does not establish Microsoft OneNote compatibility.
+- Brightdesk now also vendors the read-only parser modules from AlienTechSoftware/notecraft revision `930c6b3326ac4c809aac272b7b4426acacdc661f` under `native/onenote-helper/vendor/brightdesk-onenote-reader/`. The local crate name and top-level description are adapted; it is wired as a secondary `.one`/`.onetoc2` import path when the primary parser cannot read a file. It does not supply a production OneNote writer. Its use is limited by file, path, page, text, block and attachment guards; it may not preserve exact layout, tags, author/timestamp metadata or nested section-group hierarchy. The original MIT notice is retained at `native/onenote-helper/LICENSES/NOTECRAFT-ONENOTE-MIT.txt` and its provenance is recorded in both third-party notices.
 - `main` now vendors the `notecraft-geom`, `notecraft-doc`, `notecraft-onestore` and `notecraft-one` source crates from [Ideademic/NoteCraft](https://github.com/Ideademic/NoteCraft), pinned at `3889627fc14df0a5000196b0d495e3192af8da0a), under the upstream MIT OR Apache-2.0 licence declaration. The exact licence texts, upstream NOTICE and local modifications are recorded in `native/onenote-helper/vendor/ideademic-notecraft/`. The Electron/Node adapter, typed manifest validation, staging, UI and compatibility policy remain Brightdesk-owned. The vendor's own documentation still classifies Microsoft OneNote acceptance as experimental and unverified; this adoption does not prove compatibility.
 - [EvotecIT/OfficeIMO](https://github.com/EvotecIT/OfficeIMO) was separately inspected as an MIT-licensed OneNote reader/writer reference. Its documented TOC fields and source mapping were used only as an additional cross-check for the standard MS-ONE property identifiers; its implementation source was not copied or added as a dependency.
 
@@ -152,6 +153,7 @@ Do not start building the production serializer from guessed field identifiers o
 - [x] Confirm Microsoft's current published MS-ONESTORE/MS-ONE specification revisions and the basic revision-store architecture.
 - [x] Inspect the exact upstream parser used by PR #62 and confirm it is read-only.
 - [x] Review the separate AlienTechSoftware NoteCraft parser reference and confirm its OneNote crate is read-only/test-fixture-only.
+- [x] Vendor the read-only OneNote parser as a bounded secondary import path, with source revision and MIT notice recorded.
 - [x] Add the Brightdesk-owned canonical Node manifest planner, level-1–3 page policy, compatibility warnings, and strict Rust manifest schema/validator.
 - [x] Add protocol-v2 validate-export-manifest and export-notebook operations without changing protocol-v1 imports.
 - [x] Adapt the separately licensed Ideademic/NoteCraft MS-ONESTORE and MS-ONE writer crates, pin provenance/licences, and keep its external app/UI/cloud code out of Brightdesk.
@@ -160,7 +162,7 @@ Do not start building the production serializer from guessed field identifiers o
 - [x] Wire the Node helper bridge, main-process destination picker, trusted attachment reader, cancellation, output-file/hash verification, no-overwrite folder creation and rollback.
 - [x] Add a translated Notes Export to OneNote command with preview/confirmation and explicit unsupported-content warnings.
 - [x] Block and report any Brightdesk page deeper than OneNote levels 1–3; do not silently flatten.
-- [ ] Run the exact PR-head Node.js 24.22.2 test suite and Rust format/test/Clippy jobs; latest check runs have failed before exposing executable steps.
+- [ ] Run the exact PR-head Node.js 26.14.0 test suite and Rust format/test/Clippy jobs; GitHub Actions has not assigned runners while the private compute allowance is exhausted.
 - [ ] Add or verify independent real-format .one/.onetoc2 fixtures and round-trip tests that are not limited to the same writer/parser library.
 - [ ] Prove files open, save and reopen in supported Microsoft OneNote desktop versions without recovery/repair; standard TOC property emission is a source-level improvement, not application acceptance.
 - [ ] Complete Windows/macOS/Linux helper builds, installer packaging and native filesystem acceptance.
