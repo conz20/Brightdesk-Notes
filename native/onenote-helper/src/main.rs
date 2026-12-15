@@ -1886,7 +1886,7 @@ fn alternate_notebook_entries(
             "The compatibility reader can import up to 500 direct sections from this notebook index.",
         );
     }
-    if toc.sections.iter().any(|entry| entry.filename.contains('\\')) {
+    if toc.sections.iter().any(|entry| entry.filename.contains('\\') || entry.filename.contains('/')) {
         context.warning(
             "notebook",
             None,
