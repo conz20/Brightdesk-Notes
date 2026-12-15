@@ -30,7 +30,17 @@ impl Scratch {
             let sequence = SCRATCH_COUNT.fetch_add(1, Ordering::Relaxed);
             let path = base.join(format!("brightdesk-onepkg-{}-{sequence}", std::process::id()));
             match fs::create_dir(&path) {
-                Ok(()) => return Ok(Scratch { path }),
+                Ok(()) => {
+                    #[cfg(unix)]
+                    {
+                        use std::os::unix::fs::PermissionsExt;
+                        if fs::set_permissions(&path, fs::Permissions::from_mode(0o700)).is_err() {
+                            let _ = fs::remove_dir(&path);
+                            return Err("private temporary folder permissions could not be set".to_owned());
+                        }
+                    }
+                    return Ok(Scratch { path });
+                }
                 Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
                 Err(_) => return Err("private temporary folder could not be created".to_owned()),
             }
@@ -280,6 +290,11 @@ mod tests {
         let first = Scratch::new().expect("first scratch");
         let second = Scratch::new().expect("second scratch");
         assert_ne!(first.path, second.path);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(fs::metadata(&first.path).expect("scratch metadata").permissions().mode() & 0o777, 0o700);
+        }
         let first_path = first.path.clone();
         drop(first);
         assert!(!first_path.exists());
