@@ -458,6 +458,7 @@ fn space_by_compact<'a>(store: &'a Store, from: &ObjectSpace, id: CompactId) -> 
 }
 
 #[cfg(test)]
+#[allow(clippy::expect_used, clippy::panic)] // The upstream tests use explicit fixture expectations and panic branches.
 mod tests {
     use super::*;
     use crate::store::build::OneNote;
