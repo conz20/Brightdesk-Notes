@@ -465,7 +465,7 @@ ipcMain.handle('notes:onenote:inspect', async event => {
 
   const selection = await dialog.showOpenDialog(mainWindow, {
     properties: ['openFile'],
-    filters: [{ name: 'Microsoft OneNote', extensions: ['one', 'onetoc2', 'onepkg'] }]
+    filters: [{ name: 'Microsoft OneNote', extensions: ['one', 'onetoc2'] }]
   });
   if (selection.canceled || !selection.filePaths[0]) return { canceled: true };
 
