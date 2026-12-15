@@ -67,7 +67,7 @@ function normaliseTimestamp(value, fallback) {
 function defaultCreateId() {
   const cryptoApi = globalThis.crypto;
   if (!cryptoApi || typeof cryptoApi.getRandomValues !== 'function') {
-    throw new Error('A secure random generator is required to export a NoteCraft notebook.');
+    throw new Error('A secure random generator is required to export a source notebook.');
   }
   const bytes = new Uint8Array(10);
   cryptoApi.getRandomValues(bytes);
@@ -82,11 +82,11 @@ function createNodeId(candidate, state, createId, warnings, relativePath) {
     do {
       value = String(createId() || '').toLowerCase();
       attempts += 1;
-      if (attempts > 100) throw new Error('The NoteCraft export could not generate a unique 20-character node ID.');
+      if (attempts > 100) throw new Error('The source export could not generate a unique 20-character node ID.');
     } while (!MAX_NOTECRAFT_NODE_ID.test(value) || state.ids.has(value));
     if (original) {
       addWarning(warnings, 'node_identity_regenerated',
-        'A missing, invalid or duplicate source ID was replaced with a new NoteCraft ID.', relativePath);
+        'A missing, invalid or duplicate source ID was replaced with a new source ID.', relativePath);
     }
   }
   state.ids.add(value);
@@ -104,7 +104,7 @@ function noteCraftOrder(value, fallback, warnings, relativePath, label) {
   if (value === undefined || value === null) return fallback;
   if (Number.isSafeInteger(value) && value >= 0 && value <= 0xffffffff) return value;
   addWarning(warnings, 'order_normalized',
-    'The ' + label + ' order is outside NoteCraft folder format 0 limits; a stable fallback order was written.',
+    'The ' + label + ' order is outside source folder format 0 limits; a stable fallback order was written.',
     relativePath);
   return fallback;
 }
@@ -129,7 +129,7 @@ function allocateFolderName(value, fallback, parentPath, state) {
   const used = state.siblingNames.get(parentKey);
   const prefixLength = parentPath ? parentPath.length + 1 : 0;
   const maxSegment = Math.min(40, MAX_NOTECRAFT_EXPORT_PATH_LENGTH - prefixLength);
-  if (maxSegment < 1) throw new Error('A NoteCraft export path would exceed the 400-character folder-format limit.');
+  if (maxSegment < 1) throw new Error('A source export path would exceed the 400-character folder-format limit.');
 
   let suffix = '';
   let attempt = 1;
@@ -272,7 +272,7 @@ function serialiseBrightdeskSourceMetadata(sourceMetadata, warnings, relativePat
   }
   if (encoded.length > MAX_OPAQUE_METADATA_VALUE_LENGTH || byteLength(encoded) > MAX_OPAQUE_METADATA_BYTES) {
     addWarning(warnings, 'source_metadata_not_exported',
-      'The ' + label + ' source-provenance record exceeded the bounded NoteCraft metadata size and was not exported.', relativePath);
+      'The ' + label + ' source-provenance record exceeded the bounded source metadata size and was not exported.', relativePath);
     return null;
   }
   return encoded;
@@ -293,7 +293,7 @@ function exportOpaqueMetadata(rawMetadata, sourceMetadata, reservedKeys, warning
   return safeOpaqueMetadata(source, reservedKeys, warnings, relativePath, label, nodeValues);
 }
 
-function sourceNoteCraftId(record) {
+function sourcesourceId(record) {
   const metadata = record?.sourceMetadata;
   return metadata?.provider === 'notecraft' && metadata.formatVersion === 0
     ? metadata.sourceId
@@ -316,7 +316,7 @@ function htmlBody(content, format, sanitizeHtml) {
   const safe = sanitizeHtml(String(content || ''));
   if (typeof safe !== 'string') throw new Error('The Notes HTML sanitizer returned an invalid result.');
   if (/<\s*(?:script|style|iframe|object|embed|svg|math|template|noscript|form|input|button|video|audio|source|meta|link)\b|\son[a-z]+\s*=|(?:javascript|vbscript|data|file):/i.test(safe)) {
-    throw new Error('The Notes HTML sanitizer left active or unsafe markup in a NoteCraft export page.');
+    throw new Error('The Notes HTML sanitizer left active or unsafe markup in a source export page.');
   }
   const bodyMatch = safe.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i);
   return bodyMatch ? bodyMatch[1] : safe;
@@ -367,9 +367,9 @@ function pageHtml({ title, id, order, createdAt, updatedAt, body, extraMetadata 
   ].join('\n');
 }
 
-function createNoteCraftExportPlan(notebook, options = {}) {
+function createsourceExportPlan(notebook, options = {}) {
   if (!notebook || typeof notebook !== 'object' || Array.isArray(notebook)) {
-    throw new Error('A Brightdesk Notes notebook is required for NoteCraft export.');
+    throw new Error('A Brightdesk Notes notebook is required for source export.');
   }
   if (typeof options.sanitizeHtml !== 'function') {
     throw new Error('A Notes HTML sanitizer is required before exporting page content.');
@@ -379,7 +379,7 @@ function createNoteCraftExportPlan(notebook, options = {}) {
   }
   const groups = Array.isArray(notebook.sectionGroups) ? notebook.sectionGroups : [];
   if (groups.length > MAX_NOTECRAFT_EXPORT_GROUPS) {
-    throw new Error('The Brightdesk notebook exceeds NoteCraft’s 500 section-group limit.');
+    throw new Error('The Brightdesk notebook exceeds source’s 500 section-group limit.');
   }
 
   const createId = typeof options.createId === 'function' ? options.createId : defaultCreateId;
@@ -402,13 +402,13 @@ function createNoteCraftExportPlan(notebook, options = {}) {
   const rootFolderName = allocateFolderName(notebook.title, 'notebook', '', state);
   directories.add(rootFolderName);
   const notebookPath = rootFolderName;
-  const notebookNodeId = createNodeId(sourceNoteCraftId(notebook), state, createId, warnings, notebookPath);
+  const notebookNodeId = createNodeId(sourcesourceId(notebook), state, createId, warnings, notebookPath);
   const notebookCreated = normaliseTimestamp(notebook.createdAt || notebook.sourceMetadata?.createdAt, timestampNow);
   const notebookUpdated = normaliseTimestamp(notebook.updatedAt || notebook.sourceMetadata?.updatedAt, notebookCreated);
   const notebookColor = noteCraftColour(notebook, null);
   if (notebook.color && !notebookColor) {
     addWarning(warnings, 'notebook_colour_not_supported',
-      'The Brightdesk notebook colour has no direct NoteCraft folder-format colour equivalent.', notebookPath);
+      'The Brightdesk notebook colour has no direct source folder-format colour equivalent.', notebookPath);
   }
   files.push({
     kind: 'metadata',
@@ -447,7 +447,7 @@ function createNoteCraftExportPlan(notebook, options = {}) {
     let parentPath = notebookPath;
     const identityChain = [];
     if (nodes.length > MAX_NOTECRAFT_EXPORT_DEPTH) {
-      throw new Error('The NoteCraft section-group hierarchy exceeds the 32-level export limit.');
+      throw new Error('The source section-group hierarchy exceeds the 32-level export limit.');
     }
     const validNodes = nodes;
     for (let index = 0; index < validNodes.length; index += 1) {
@@ -467,7 +467,7 @@ function createNoteCraftExportPlan(notebook, options = {}) {
       const folderName = allocateFolderName(title, 'section-group', parentPath, state);
       parentPath += '/' + folderName;
       if (parentPath.length > MAX_NOTECRAFT_EXPORT_PATH_LENGTH) {
-        throw new Error('The NoteCraft section-group path exceeds the 400-character folder-format limit.');
+        throw new Error('The source section-group path exceeds the 400-character folder-format limit.');
       }
       directories.add(parentPath);
       const nodeId = createNodeId(source.id, state, createId, warnings, parentPath);
@@ -525,16 +525,16 @@ function createNoteCraftExportPlan(notebook, options = {}) {
     const sectionFolder = allocateFolderName(section.title, 'section', parentPath, state);
     const sectionPath = parentPath + '/' + sectionFolder;
     if (sectionPath.length > MAX_NOTECRAFT_EXPORT_PATH_LENGTH) {
-      throw new Error('The NoteCraft section path exceeds the 400-character folder-format limit.');
+      throw new Error('The source section path exceeds the 400-character folder-format limit.');
     }
     directories.add(sectionPath);
-    const sourceSectionId = createNodeId(sourceNoteCraftId(section), state, createId, warnings, sectionPath);
+    const sourceSectionId = createNodeId(sourcesourceId(section), state, createId, warnings, sectionPath);
     const sectionCreated = normaliseTimestamp(section.createdAt || section.sourceMetadata?.createdAt, notebookCreated);
     const sectionUpdated = normaliseTimestamp(section.updatedAt || section.sourceMetadata?.updatedAt, sectionCreated);
     const sectionColor = noteCraftColour(section, null);
     if (section.color && !sectionColor) {
       addWarning(warnings, 'section_colour_not_supported',
-        'The Brightdesk section colour has no direct NoteCraft folder-format colour equivalent.', sectionPath);
+        'The Brightdesk section colour has no direct source folder-format colour equivalent.', sectionPath);
     }
     files.push({
       kind: 'metadata',
@@ -567,7 +567,7 @@ function createNoteCraftExportPlan(notebook, options = {}) {
       pagesById.set(page.id, page);
       const parentId = page.parentPageId || null;
       if (parentId && !pages.some(candidate => candidate.id === parentId)) {
-        throw new Error('A NoteCraft export page refers to a missing parent page.');
+        throw new Error('A source export page refers to a missing parent page.');
       }
       const key = parentId || '';
       if (!childrenByParent.has(key)) childrenByParent.set(key, []);
@@ -589,21 +589,21 @@ function createNoteCraftExportPlan(notebook, options = {}) {
     function writePageTree(page, parentPath, depth) {
       if (visiting.has(page.id)) throw new Error('The Brightdesk page hierarchy contains a cycle.');
       if (visited.has(page.id)) throw new Error('The Brightdesk page is referenced more than once in its parent hierarchy.');
-      if (depth > MAX_NOTECRAFT_EXPORT_DEPTH) throw new Error('The NoteCraft export exceeds the 32-level Brightdesk page nesting limit.');
+      if (depth > MAX_NOTECRAFT_EXPORT_DEPTH) throw new Error('The source export exceeds the 32-level Brightdesk page nesting limit.');
       visiting.add(page.id);
       state.pageCount += 1;
       if (state.pageCount > MAX_NOTECRAFT_EXPORT_PAGES) {
-        throw new Error('The Brightdesk notebook exceeds NoteCraft’s 20,000-page export limit.');
+        throw new Error('The Brightdesk notebook exceeds source’s 20,000-page export limit.');
       }
 
       const pageFolder = allocateFolderName(page.title, 'untitled-page', parentPath, state);
       const pagePath = parentPath + '/' + pageFolder;
       if (pagePath.length > MAX_NOTECRAFT_EXPORT_PATH_LENGTH) {
-        throw new Error('The NoteCraft page path exceeds the 400-character folder-format limit.');
+        throw new Error('The source page path exceeds the 400-character folder-format limit.');
       }
       directories.add(pagePath);
 
-      const sourceId = createNodeId(sourceNoteCraftId(page), state, createId, warnings, pagePath);
+      const sourceId = createNodeId(sourcesourceId(page), state, createId, warnings, pagePath);
       const pageOrder = noteCraftOrder(
         page.order, effectivePageOrders.get(page.id), warnings, pagePath, 'page'
       );
@@ -619,7 +619,7 @@ function createNoteCraftExportPlan(notebook, options = {}) {
 
       const pageAttachments = Array.isArray(page.attachments) ? page.attachments : [];
       if (pageAttachments.length > MAX_NOTECRAFT_EXPORT_ATTACHMENTS_PER_PAGE) {
-        throw new Error('A Brightdesk page exceeds NoteCraft export’s 20-attachment-per-page limit.');
+        throw new Error('A Brightdesk page exceeds source export’s 20-attachment-per-page limit.');
       }
       const usedAssetNames = new Set();
       const pageAttachmentLinks = [];
@@ -633,7 +633,7 @@ function createNoteCraftExportPlan(notebook, options = {}) {
           typeof attachment.fileName === 'string' && attachment.fileName.trim();
         if (!valid) {
           addWarning(warnings, 'unsupported_attachment',
-            'An attachment was omitted because its type or integrity metadata is unsupported by the Brightdesk NoteCraft adapter.', pagePath);
+            'An attachment was omitted because its type or integrity metadata is unsupported by the Brightdesk source adapter.', pagePath);
           continue;
         }
         if (state.attachmentCount >= MAX_NOTECRAFT_EXPORT_ATTACHMENTS) {
@@ -650,7 +650,7 @@ function createNoteCraftExportPlan(notebook, options = {}) {
         const named = safeAttachmentName(attachment.fileName, usedAssetNames);
         if (named.changed) {
           addWarning(warnings, 'attachment_filename_normalized',
-            'An attachment filename was adjusted to meet NoteCraft’s portable asset-name rules.', pagePath);
+            'An attachment filename was adjusted to meet source’s portable asset-name rules.', pagePath);
         }
         const relativePath = pagePath + '/assets/' + named.fileName;
         if (relativePath.length > MAX_NOTECRAFT_EXPORT_PATH_LENGTH) {
@@ -680,11 +680,11 @@ function createNoteCraftExportPlan(notebook, options = {}) {
 
       const pageBytes = byteLength(body);
       if (pageBytes > MAX_NOTECRAFT_EXPORT_PAGE_BYTES) {
-        throw new Error('The exported NoteCraft page exceeds Brightdesk’s 10 MB page limit.');
+        throw new Error('The exported source page exceeds Brightdesk’s 10 MB page limit.');
       }
       state.pageBytes += pageBytes;
       if (state.pageBytes > MAX_NOTECRAFT_EXPORT_TOTAL_PAGE_BYTES) {
-        throw new Error('The exported NoteCraft notebook exceeds the 50 MB total page-content limit.');
+        throw new Error('The exported source notebook exceeds the 50 MB total page-content limit.');
       }
       const exportedPageMetadata = exportOpaqueMetadata(
         page.sourceMetadata?.rawPageMetadata, page.sourceMetadata,
@@ -706,31 +706,31 @@ function createNoteCraftExportPlan(notebook, options = {}) {
 
       if (page.sourceMetadata?.provider === 'notecraft' && page.sourceMetadata.contentFile === 'index.md') {
         addWarning(warnings, 'source_markdown_written_as_html',
-          'This source NoteCraft Markdown page is exported as index.html after Brightdesk HTML editing; its original Markdown source syntax is not restored.',
+          'This source source Markdown page is exported as index.html after Brightdesk HTML editing; its original Markdown source syntax is not restored.',
           pagePath);
       }
       if (Array.isArray(page.tags) && page.tags.length) {
         addWarning(warnings, 'page_tags_not_supported',
-          'Brightdesk page tags are not represented in the reviewed NoteCraft folder-format 0 specification.', pagePath);
+          'Brightdesk page tags are not represented in the reviewed source folder-format 0 specification.', pagePath);
       }
       if (Array.isArray(page.inkStrokes) && page.inkStrokes.length) {
         addWarning(warnings, 'page_ink_not_supported',
-          'Brightdesk drawing strokes are not represented in the reviewed NoteCraft folder-format 0 specification.', pagePath);
+          'Brightdesk drawing strokes are not represented in the reviewed source folder-format 0 specification.', pagePath);
       }
       if (Array.isArray(page.versions) && page.versions.length) {
         addWarning(warnings, 'page_versions_not_supported',
-          'Brightdesk page version history is not represented in the NoteCraft folder export.', pagePath);
+          'Brightdesk page version history is not represented in the source folder export.', pagePath);
       }
       if (Array.isArray(page.permissions) && page.permissions.length) {
         addWarning(warnings, 'permissions_not_exported',
-          'Brightdesk page permissions are not exported as NoteCraft folder-format 0 has no matching access-control model.', pagePath);
+          'Brightdesk page permissions are not exported as source folder-format 0 has no matching access-control model.', pagePath);
       }
       const pageBackground = String(page.backgroundColor || '').toLowerCase();
       if (page.reminderAt ||
           (pageBackground && pageBackground !== '#ffffff') ||
           (page.backgroundPattern && page.backgroundPattern !== 'none')) {
         addWarning(warnings, 'page_presentation_metadata_not_supported',
-          'Brightdesk reminder or non-default page-background settings are not represented in the NoteCraft folder-format 0 export.', pagePath);
+          'Brightdesk reminder or non-default page-background settings are not represented in the source folder-format 0 export.', pagePath);
       }
       if (page.sourceMetadata?.provider === 'notecraft' &&
           Array.isArray(page.sourceMetadata.unmappedMetadataKeys) &&
@@ -739,7 +739,7 @@ function createNoteCraftExportPlan(notebook, options = {}) {
         const missing = page.sourceMetadata.unmappedMetadataKeys.filter(key => !preserved.has(String(key).toLowerCase()));
         if (missing.length) {
           addWarning(warnings, 'unknown_source_metadata_not_preserved',
-            'The following NoteCraft page metadata fields have no retained values and cannot be written back: ' + missing.join(', '),
+            'The following source page metadata fields have no retained values and cannot be written back: ' + missing.join(', '),
             pagePath);
         }
       }
@@ -828,7 +828,7 @@ function createNoteCraftExportPlan(notebook, options = {}) {
   });
 }
 
-const NoteCraftExportApi = Object.freeze({
+const sourceExportApi = Object.freeze({
   NOTECRAFT_EXPORT_FORMAT_PROFILE,
   MAX_NOTECRAFT_EXPORT_PAGE_BYTES,
   MAX_NOTECRAFT_EXPORT_TOTAL_PAGE_BYTES,
@@ -839,8 +839,8 @@ const NoteCraftExportApi = Object.freeze({
   MAX_NOTECRAFT_EXPORT_PAGES,
   MAX_NOTECRAFT_EXPORT_SECTIONS,
   MAX_NOTECRAFT_EXPORT_GROUPS,
-  createNoteCraftExportPlan
+  createsourceExportPlan
 });
 
-if (typeof module !== 'undefined' && module.exports) module.exports = NoteCraftExportApi;
-if (typeof window !== 'undefined') window.BrightdeskNoteCraftExport = NoteCraftExportApi;
+if (typeof module !== 'undefined' && module.exports) module.exports = sourceExportApi;
+if (typeof window !== 'undefined') window.BrightdesksourceExport = sourceExportApi;

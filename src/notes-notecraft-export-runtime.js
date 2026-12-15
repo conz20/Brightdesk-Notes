@@ -33,7 +33,7 @@ function validComponent(value, label) {
       /^(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])(?:\..*)?$/i.test(value) ||
       value.toLowerCase() === 'desktop.ini' || value.toLowerCase() === '.lock' ||
       value.toLowerCase().includes('_vti_')) {
-    invalid(label + ' is not a safe, portable NoteCraft folder name.');
+    invalid(label + ' is not a safe, portable source folder name.');
   }
   return value;
 }
@@ -41,14 +41,14 @@ function validComponent(value, label) {
 function safeRelativePath(value, rootFolderName) {
   if (typeof value !== 'string' || !value || value.length > MAX_PATH_LENGTH ||
       value.startsWith('/') || value.includes('\\') || /^[A-Za-z]:/.test(value)) {
-    invalid('A NoteCraft export contains an invalid relative path.');
+    invalid('A source export contains an invalid relative path.');
   }
   const parts = value.split('/');
   if (parts.some(part => !part || part === '.' || part === '..')) {
-    invalid('A NoteCraft export path contains an unsafe folder component.');
+    invalid('A source export path contains an unsafe folder component.');
   }
   for (const part of parts) validComponent(part, 'Export path component');
-  if (parts[0] !== rootFolderName) invalid('A NoteCraft export path leaves its notebook folder.');
+  if (parts[0] !== rootFolderName) invalid('A source export path leaves its notebook folder.');
   return parts;
 }
 
@@ -67,7 +67,7 @@ function validateExportPlan(plan) {
       plan.formatProfile?.id !== PROFILE_ID || plan.formatProfile?.version !== 0 ||
       plan.formatProfile?.status !== 'unstable' ||
       typeof plan.rootFolderName !== 'string') {
-    invalid('The NoteCraft export plan or format profile is not supported.');
+    invalid('The source export plan or format profile is not supported.');
   }
   const root = validComponent(plan.rootFolderName, 'Notebook folder name');
   const directories = Array.isArray(plan.directories) ? plan.directories : null;
@@ -76,7 +76,7 @@ function validateExportPlan(plan) {
   if (!directories || !files || !attachments ||
       directories.length < 1 || directories.length > MAX_DIRECTORIES ||
       files.length < 1 || files.length + attachments.length > MAX_FILES || attachments.length > MAX_ATTACHMENTS) {
-    invalid('The NoteCraft export plan has invalid or excessive collections.');
+    invalid('The source export plan has invalid or excessive collections.');
   }
 
   const directoryKeys = new Set();
@@ -84,15 +84,15 @@ function validateExportPlan(plan) {
   for (const directory of directories) {
     safeRelativePath(directory, root);
     const key = directory.toLocaleLowerCase();
-    if (directoryKeys.has(key)) invalid('The NoteCraft export plan contains duplicate folders.');
+    if (directoryKeys.has(key)) invalid('The source export plan contains duplicate folders.');
     directoryKeys.add(key);
     directorySet.add(directory);
   }
-  if (!directorySet.has(root)) invalid('The NoteCraft export plan is missing its notebook folder.');
+  if (!directorySet.has(root)) invalid('The source export plan is missing its notebook folder.');
   for (const directory of directorySet) {
     const parent = directory.includes('/') ? directory.slice(0, directory.lastIndexOf('/')) : null;
     if (parent && !directorySet.has(parent)) {
-      invalid('The NoteCraft export plan is missing a parent folder.');
+      invalid('The source export plan is missing a parent folder.');
     }
   }
 
@@ -101,40 +101,40 @@ function validateExportPlan(plan) {
   let metadataBytes = 0;
   for (const file of files) {
     if (!file || !['metadata', 'page'].includes(file.kind) || typeof file.content !== 'string') {
-      invalid('The NoteCraft export plan contains an invalid file record.');
+      invalid('The source export plan contains an invalid file record.');
     }
     const parts = safeRelativePath(file.path, root);
     const parent = parts.slice(0, -1).join('/');
-    if (!directorySet.has(parent)) invalid('A NoteCraft export file has no declared parent folder.');
+    if (!directorySet.has(parent)) invalid('A source export file has no declared parent folder.');
     const lowerPath = file.path.toLocaleLowerCase();
     if (fileKeys.has(lowerPath) || directoryKeys.has(lowerPath)) {
-      invalid('The NoteCraft export plan contains a file/folder path collision.');
+      invalid('The source export plan contains a file/folder path collision.');
     }
     fileKeys.add(lowerPath);
 
     if (file.kind === 'metadata') {
       const size = Buffer.byteLength(file.content, 'utf8');
       if (parts[parts.length - 1] !== '_node.toml' || size > 64 * 1024) {
-        invalid('A NoteCraft metadata file has an invalid name or size.');
+        invalid('A source metadata file has an invalid name or size.');
       }
       metadataBytes += size;
       if (metadataBytes > MAX_TOTAL_METADATA_BYTES) {
-        invalid('The NoteCraft export exceeds the 8 MB total metadata limit.');
+        invalid('The source export exceeds the 8 MB total metadata limit.');
       }
       if (!/^kind = "(?:notebook|section-group|section)"$/m.test(file.content) ||
           !/^id = "[a-f0-9]{20}"$/im.test(file.content)) {
-        invalid('A NoteCraft metadata file has invalid node identity fields.');
+        invalid('A source metadata file has invalid node identity fields.');
       }
     } else {
       if (parts[parts.length - 1] !== 'index.html') {
-        invalid('A NoteCraft page file has an unsupported filename.');
+        invalid('A source page file has an unsupported filename.');
       }
       const size = Buffer.byteLength(file.content, 'utf8');
-      if (size > MAX_PAGE_BYTES) invalid('A NoteCraft page exceeds the 10 MB export limit.');
+      if (size > MAX_PAGE_BYTES) invalid('A source page exceeds the 10 MB export limit.');
       pageBytes += size;
-      if (pageBytes > MAX_TOTAL_PAGE_BYTES) invalid('The NoteCraft export exceeds the 50 MB total page-content limit.');
+      if (pageBytes > MAX_TOTAL_PAGE_BYTES) invalid('The source export exceeds the 50 MB total page-content limit.');
       if (/<\s*(?:script|style|iframe|object|embed|svg|math|template|noscript|form|input|button|video|audio|source|link|base)\b|\s+on[a-z0-9_-]+\s*=|<meta\b[^>]*http-equiv\s*=/i.test(file.content)) {
-        invalid('A NoteCraft page contains active or unsafe HTML.');
+        invalid('A source page contains active or unsafe HTML.');
       }
       const urlAttributes = file.content.matchAll(/\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi);
       for (const attribute of urlAttributes) {
@@ -147,7 +147,7 @@ function validateExportPlan(plan) {
       for (const attribute of styleAttributes) {
         const value = attribute[1] ?? attribute[2] ?? '';
         if (/(?:url\s*\(|expression\s*\(|@import|behavior\s*:)/i.test(value)) {
-          invalid('A NoteCraft page contains unsafe CSS.');
+          invalid('A source page contains unsafe CSS.');
         }
       }
     }
@@ -163,38 +163,38 @@ function validateExportPlan(plan) {
         !Number.isSafeInteger(attachment.sizeBytes) || attachment.sizeBytes < 0 ||
         attachment.sizeBytes > MAX_ATTACHMENT_BYTES ||
         typeof attachment.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(attachment.sha256)) {
-      invalid('The NoteCraft export contains invalid attachment metadata.');
+      invalid('The source export contains invalid attachment metadata.');
     }
     const extension = attachment.fileName.split('.').pop().toLowerCase();
     const baseName = attachment.fileName.split('.')[0];
     if (/^(?:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9])$/i.test(baseName) ||
         attachment.fileName.endsWith('.') || attachment.fileName.startsWith('~') ||
         attachment.fileName.toLowerCase().includes('_vti_')) {
-      invalid('The NoteCraft export contains a non-portable attachment filename.');
+      invalid('The source export contains a non-portable attachment filename.');
     }
-    if (!SUPPORTED_EXTENSIONS.has(extension)) invalid('The NoteCraft export contains an unsupported attachment type.');
-    if (attachmentIds.has(attachment.attachmentId)) invalid('The NoteCraft export contains a duplicate attachment ID.');
+    if (!SUPPORTED_EXTENSIONS.has(extension)) invalid('The source export contains an unsupported attachment type.');
+    if (attachmentIds.has(attachment.attachmentId)) invalid('The source export contains a duplicate attachment ID.');
     attachmentIds.add(attachment.attachmentId);
     safeRelativePath(attachment.relativePath, root);
     const parts = attachment.relativePath.split('/');
     if (parts.length < 4 || parts[parts.length - 2] !== 'assets' ||
         parts[parts.length - 1] !== attachment.fileName) {
-      invalid('A NoteCraft attachment path must point to its page assets folder.');
+      invalid('A source attachment path must point to its page assets folder.');
     }
     const assetDirectory = parts.slice(0, -1).join('/');
-    if (!directorySet.has(assetDirectory)) invalid('A NoteCraft attachment has no declared assets folder.');
+    if (!directorySet.has(assetDirectory)) invalid('A source attachment has no declared assets folder.');
     const pageDirectory = parts.slice(0, -2).join('/');
     const pageIndexPath = (pageDirectory + '/index.html').toLocaleLowerCase();
-    if (!fileKeys.has(pageIndexPath)) invalid('A NoteCraft attachment does not belong to an exported page.');
+    if (!fileKeys.has(pageIndexPath)) invalid('A source attachment does not belong to an exported page.');
     const attachmentPathKey = attachment.relativePath.toLocaleLowerCase();
     if (attachmentPaths.has(attachmentPathKey) || fileKeys.has(attachmentPathKey) ||
         directoryKeys.has(attachmentPathKey)) {
-      invalid('The NoteCraft export contains duplicate file paths.');
+      invalid('The source export contains duplicate file paths.');
     }
     attachmentPaths.add(attachmentPathKey);
     attachmentBytes += attachment.sizeBytes;
     if (attachmentBytes > MAX_TOTAL_ATTACHMENT_BYTES) {
-      invalid('The NoteCraft export exceeds the 25 MB total attachment limit.');
+      invalid('The source export exceeds the 25 MB total attachment limit.');
     }
   }
 
@@ -219,24 +219,24 @@ async function createStagingDirectory(parentDirectory) {
       if (error.code !== 'EEXIST') throw error;
     }
   }
-  invalid('A private NoteCraft export staging folder could not be created.');
+  invalid('A private source export staging folder could not be created.');
 }
 
 async function writeNoteCraftExport(options = {}) {
   const selectedParent = options.selectedParentDirectory;
   if (typeof selectedParent !== 'string' || !selectedParent.trim()) {
-    invalid('Choose a destination folder for the NoteCraft export.');
+    invalid('Choose a destination folder for the source export.');
   }
   if (typeof options.readAttachmentBase64 !== 'function') {
-    invalid('The trusted Notes attachment reader is required for NoteCraft export.');
+    invalid('The trusted Notes attachment reader is required for source export.');
   }
   const plan = validateExportPlan(options.plan);
   const selectedPath = path.resolve(selectedParent);
   const selectedStat = await fs.stat(selectedPath);
-  if (!selectedStat.isDirectory()) invalid('The selected NoteCraft export destination is not a folder.');
+  if (!selectedStat.isDirectory()) invalid('The selected source export destination is not a folder.');
   const parentDirectory = await fs.realpath(selectedPath);
   const targetDirectory = path.join(parentDirectory, plan.rootFolderName);
-  if (!isInside(parentDirectory, targetDirectory)) invalid('The NoteCraft export destination is invalid.');
+  if (!isInside(parentDirectory, targetDirectory)) invalid('The source export destination is invalid.');
 
   try {
     await fs.lstat(targetDirectory);
@@ -254,7 +254,7 @@ async function writeNoteCraftExport(options = {}) {
       a.split('/').length - b.split('/').length || a.localeCompare(b))) {
       const destination = path.resolve(stagingDirectory, ...directory.split('/'));
       if (!isInside(stagingDirectory, destination) || !isInside(stagingRoot, destination)) {
-        invalid('A NoteCraft export folder resolves outside the staging area.');
+        invalid('A source export folder resolves outside the staging area.');
       }
       if (directory !== plan.rootFolderName) {
         await fs.mkdir(destination, { recursive: false, mode: 0o700 });
@@ -263,7 +263,7 @@ async function writeNoteCraftExport(options = {}) {
 
     for (const file of plan.files) {
       const destination = path.resolve(stagingDirectory, ...file.path.split('/'));
-      if (!isInside(stagingRoot, destination)) invalid('A NoteCraft export file resolves outside the staging area.');
+      if (!isInside(stagingRoot, destination)) invalid('A source export file resolves outside the staging area.');
       await fs.writeFile(destination, file.content, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
     }
 
@@ -282,10 +282,10 @@ async function writeNoteCraftExport(options = {}) {
       const bytes = Buffer.from(base64, 'base64');
       if (bytes.length !== attachment.sizeBytes ||
           hashBuffer(bytes) !== attachment.sha256.toLowerCase()) {
-        invalid('A Notes attachment failed its size or SHA-256 check during NoteCraft export.');
+        invalid('A Notes attachment failed its size or SHA-256 check during source export.');
       }
       const destination = path.resolve(stagingDirectory, ...attachment.relativePath.split('/'));
-      if (!isInside(stagingRoot, destination)) invalid('A NoteCraft attachment resolves outside the staging area.');
+      if (!isInside(stagingRoot, destination)) invalid('A source attachment resolves outside the staging area.');
       await fs.writeFile(destination, bytes, { flag: 'wx', mode: 0o600 });
     }
 

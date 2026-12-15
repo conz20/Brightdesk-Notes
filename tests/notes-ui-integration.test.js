@@ -1694,6 +1694,7 @@ test('Notes provides a preview-first local NoteCraft notebook import with valida
     'notes.noteCraftExportWarningList'
   ];
 
+  assert.doesNotMatch(html, />[^<]*NoteCraft[^<]*<\/button>/);
   assert.match(html, /id="notes-import-notecraft"[^>]*data-i18n="notes\.importNoteCraft"/);
   assert.match(html, /id="notes-export-notecraft"[^>]*data-i18n="notes\.exportToNoteCraft"/);
   assert.ok(html.includes('notes-notecraft-export.js'));
