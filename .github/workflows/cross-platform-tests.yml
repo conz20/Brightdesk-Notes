@@ -1,24 +1,13 @@
 name: Brightdesk Notes cross-platform tests
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - 'src/**'
-      - 'tests/**'
-      - 'scripts/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/**'
-  push:
-    branches: [main]
-    paths:
-      - 'src/**'
-      - 'tests/**'
-      - 'scripts/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/**'
+  workflow_dispatch:
+    inputs:
+      run_full_matrix:
+        description: Run Windows, macOS and Linux regression tests
+        type: boolean
+        required: true
+        default: true
 
 permissions:
   contents: read
@@ -29,6 +18,7 @@ concurrency:
 
 jobs:
   test:
+    if: github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.run_full_matrix == true
     name: Notes tests on ${{ matrix.os }}
     strategy:
       fail-fast: false

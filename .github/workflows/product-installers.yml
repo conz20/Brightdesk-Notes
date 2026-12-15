@@ -18,7 +18,7 @@ on:
         description: Build the Windows, macOS and Linux desktop installers
         type: boolean
         required: true
-        default: true
+        default: false
       publish_release:
         description: Publish a GitHub Release after all product installers pass verification
         type: boolean
@@ -48,6 +48,7 @@ jobs:
       - run: npm run release:preflight
       - run: npm audit --audit-level=high
   rust-lockfile:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true
     name: Generate the pinned OneNote helper Cargo lockfile
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -69,6 +70,7 @@ jobs:
           retention-days: 7
 
   rust-helper:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true
     name: Build and test OneNote helper on ${{ matrix.os }}
     needs: rust-lockfile
     strategy:
@@ -132,7 +134,7 @@ jobs:
 
   build:
     name: Build ${{ matrix.platform }} desktop installer
-    if: github.event_name == 'workflow_dispatch' && inputs.build_installers == true
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true
     needs: [test, rust-helper]
     strategy:
       fail-fast: false
@@ -172,7 +174,7 @@ jobs:
           retention-days: 14
   publish:
     name: Publish approved Brightdesk Notes release
-    if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true && inputs.build_installers == true
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.publish_release == true && inputs.build_installers == true
     needs: build
     runs-on: ubuntu-latest
     permissions:

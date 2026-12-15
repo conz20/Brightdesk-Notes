@@ -57,7 +57,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Import selected local Microsoft OneNote `.one` sections and `.onetoc2` notebook indexes, and export Brightdesk notebooks to those formats through the local native helper.
 - Exchange notebooks between NoteCraft and OneNote through the Brightdesk Notes model and its format adapters.
 
-**Compatibility and release boundaries:** NoteCraft folder format 0 is draft and unstable, with no embedded version marker. Markdown source syntax may be converted to HTML and is not preserved exactly. Unsupported protected content and `.onepkg` archives remain outside the supported scope. Brightdesk's internal OneNote read-back is not proof of acceptance by Microsoft OneNote desktop; independent open/save/reopen testing remains outstanding. The implementation is in this pull request and is not a released or platform-verified feature until its required checks pass.
+**Compatibility and release boundaries:** NoteCraft folder format 0 is draft and unstable, with no embedded version marker. Markdown source syntax may be converted to HTML and is not preserved exactly. Unsupported protected content and `.onepkg` archives remain outside the supported scope. Brightdesk's internal OneNote read-back is not proof of acceptance by Microsoft OneNote desktop; independent open/save/reopen testing remains outstanding. The NoteCraft and OneNote adapters and their regression tests are committed on `main`, but independent application acceptance and Windows/macOS/Linux verification remain outstanding. These integrations are not described as release-verified until those checks pass.
 ## Desktop installers
 
 | Platform | Installer |
@@ -72,13 +72,13 @@ The complete ten-product desktop suite remains available from [Brightdesk-suite]
 
 ## Quality and security
 
-Pull requests and pushes run the product and shared-engine test suite, verify the dependency lock and third-party licences, check release preflight and block high-severity dependency vulnerabilities. The same checks repeat daily. Dependabot checks npm packages and GitHub Actions weekly.
+Pull requests and pushes run one Ubuntu-based product validation job, including the dependency lock, third-party licence, release-preflight and high-severity dependency checks. Windows/macOS cross-platform tests and native-helper checks are separate owner-triggered workflows so they do not consume the private Actions allowance on every push. Dependabot checks npm packages and GitHub Actions weekly.
 
 ## Run from source
 
 Use Node.js **26.14.0**.
 
-This update uses Electron **45.6.1**, which embeds Node.js **24.23.0**. Electron's bundled runtime is separate from the development runtime. The coordinated Node.js **26.14.0 LTS** toolchain update is tracked separately in [Brightdesk Notes PR #51](https://github.com/conz20/Brightdesk-Notes/pull/51) and must be reconciled before these changes are integrated together.
+The current `main` branch pins Electron **45.6.1**, which embeds Node.js **24.23.0**. Electron's bundled runtime is separate from the development runtime. The separate consolidated toolchain update in [Brightdesk Notes PR #51](https://github.com/conz20/Brightdesk-Notes/pull/51) remains a draft and is not treated as merged or verified.
 
     npm ci
     npm start
@@ -110,11 +110,9 @@ MIT does not grant a general right to present a modified build as an official Br
 
 ## CI and installer build cadence
 
-Pull requests and pushes to `main` run the product validation job. Markdown-only changes are excluded from this test workflow because they do not change executable product code; the README freshness check remains responsible for documentation changes.
+Pull requests and pushes to `main` run one Ubuntu-based product validation job. Markdown-only changes are excluded from that test workflow; the README freshness check handles documentation changes. A scheduled maintenance validation runs every **Wednesday at 04:41 UTC** and performs only the Ubuntu-based tests, release preflight and dependency audit.
 
-A scheduled maintenance validation runs every **Wednesday at 04:41 UTC**. The scheduled run performs the Ubuntu-based test, release-preflight and dependency-audit job only; it does not create desktop installers.
-
-The required test and README checks use GitHub-hosted Ubuntu runners; no private Mac runner or personal computer is needed. Windows, macOS and Linux installer builds remain manual, separate GitHub-hosted jobs. Publishing remains a separate opt-in action after all platform builds pass. No installer matrix runs on ordinary pull requests or pushes.
+The three-operating-system Node test matrix is available only through an owner-triggered manual dispatch from `main`. Native OneNote helper builds and the Windows, macOS and Linux installer matrix also run only after an owner manually dispatches the installer workflow with `build_installers=true`; that input now defaults to `false`. Release publishing remains a separate explicit opt-in. Routine checks use GitHub-hosted Ubuntu runners and do not require a personal Mac or self-hosted runner.
 
 ## Documentation freshness
 
