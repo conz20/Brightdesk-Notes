@@ -48,14 +48,16 @@ These are configured build targets, not confirmation that a package has passed i
 
 **Updates and removal:** The approved product version and feature scope must remain aligned across all operating systems. Update packages must come from the same tested release. Native installation and removal controls can differ by operating system, but the expected outcome is consistent: remove the product without silently deleting local project data. Do not claim update, upgrade or uninstall verification for an operating system until its native workflow has passed. When official update delivery is configured, Brightdesk never downloads or installs updates in the background: customers choose **Download update** and then **Install update** themselves.
 
-## Current first-use workflows
+## Notes workspace and interoperability
 
-- Capture and edit quick notes and ideas.
-- Keep note text saved locally as you work.
-- Export a note as Markdown or plain text.
-- Use the shared Brightdesk display-language and spelling tools where supported.
+- Organise local notebooks into section groups, sections, pages and nested subpages.
+- Edit and search notes locally, with tags, page versions, attachments, reminders and drawing tools.
+- Import NoteCraft folder-format notebooks through a read-only inspection and preview, then confirm conversion into a separate Brightdesk notebook.
+- Export Brightdesk notebooks to NoteCraft folder format with page content, supported attachments and bounded metadata; existing destination folders are not overwritten.
+- Import selected local Microsoft OneNote `.one` sections and `.onetoc2` notebook indexes, and export Brightdesk notebooks to those formats through the local native helper.
+- Exchange notebooks between NoteCraft and OneNote through the Brightdesk Notes model and its format adapters.
 
-**Known boundaries:** The current Notes workflow is a quick-note editor. Do not describe notebook hierarchies, sections, linked pages, attachments or collaborative notebooks as finished features.
+**Compatibility and release boundaries:** NoteCraft folder format 0 is draft and unstable, with no embedded version marker. Markdown source syntax may be converted to HTML and is not preserved exactly. Unsupported protected content and `.onepkg` archives remain outside the supported scope. Brightdesk's internal OneNote read-back is not proof of acceptance by Microsoft OneNote desktop; independent open/save/reopen testing remains outstanding. The implementation is in this pull request and is not a released or platform-verified feature until its required checks pass.
 ## Desktop installers
 
 | Platform | Installer |
