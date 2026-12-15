@@ -2,7 +2,7 @@
 
 **Reviewed:** 12 December 2026  
 **Scope:** Brightdesk Notes only  
-**Working branch:** `feature/notes-notebook-foundation` (PR #62)  
+**Integrated baseline:** `main` (PR #62 merged 15 December 2026)  
 **Platforms:** Windows, macOS and Linux desktop only  
 **Status:** Accepted product scope and delivery checklist; unchecked items are not implemented or verified merely because they are listed here.
 
@@ -129,7 +129,7 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 
 ## 9. Verification and release gates
 
-- [ ] Keep PR #62 in draft while any required check is not running or is failing.
+- [x] PR #62 was merged to `main` at the owner's direction. This does not waive the outstanding exact-head test, CI, compatibility and native installer acceptance gates below.
 - [ ] Check the private repository's GitHub Actions included-compute balance and any stop-usage budget before expecting hosted runners to start; run only within the remaining included allowance and do not enable paid overage.
 - [ ] Keep all required checks on GitHub-hosted runners. Do not make the private Notes repository public or introduce a developer-owned/self-hosted Mac runner as a workaround.
 - [ ] Run the repository's native `npm test` suite and focused Notes tests on the exact reviewed commit.
@@ -263,15 +263,15 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [x] Confirm the parser exposes useful typed content for notebook/section hierarchy, page text, styling, lists, tables, note tags, links, pictures, attachments, ink/recognition and inline equations.
 - [x] Review MPL-2.0 obligations and record source/notice conditions; do not treat this technical review as final legal approval.
 - [x] Inspect the upstream .onepkg CAB path and identify the in-memory entry buffering concern.
-- [x] Inspect Brightdesk Notes build structure: JavaScript/Electron, Node.js 24.22.2 pin, no Rust workspace/helper, and no native helper package target.
+- [x] Record the pre-integration Electron/Node-only build baseline. The current `main` branch now includes the pinned Rust helper and its native installer resource integration.
 - [x] Record the proposed safe first pass and implementation gates in docs/ONENOTE_IMPORT_RESEARCH.md.
-- [ ] Select and approve a cross-platform Rust helper or Node-API design and native installer integration.
-- [ ] Add the parser as a pinned dependency only after the licence, helper and build decisions are approved.
-- [ ] Implement bounded .one section import and .onetoc2 notebook-folder import with typed conversion, preview, staged commit/rollback and reports.
+- [x] Implement a cross-platform Rust helper and native installer resource integration; native platform acceptance remains outstanding.
+- [x] Add the pinned OneNote parser and record the separately licensed vendored helper crates and notices; independent licence review and native build verification remain release gates.
+- [x] Implement bounded `.one` section and `.onetoc2` notebook import plus local `.one`/`.onetoc2` export, typed conversion, preview, staged commit/rollback and compatibility reports.
 - [ ] Defer .onepkg until a bounded CAB extraction layer has file-count, compressed/uncompressed byte, per-entry, path and cancellation limits with adversarial tests.
 - [ ] Complete parser fuzz/sample acceptance, Windows/macOS/Linux native helper and installer tests.
 
-**Decision:** research is complete; OneNote import itself is not implemented. No parser dependency, Rust runtime/helper, new network permission or OneNote writer has been added to Brightdesk Notes. The reviewed parser is read-only, version 2.1.1, MPL-2.0 and supports .one/.onetoc2; .onepkg must remain deferred until bounded CAB extraction is designed and verified.
+**Decision:** OneNote local import and export code is implemented on `main`, including the Electron UI, IPC bridge, typed conversion, isolated Rust helper, staged filesystem handling and regression tests. The bundled `onenote_parser` remains read-only; Brightdesk's writer uses its separately reviewed vendored format crates. The committed tests have not yet been executed on an available CI runner, and independent Microsoft OneNote open/save/reopen acceptance is outstanding. `.onepkg` remains deferred until bounded CAB extraction and adversarial testing are complete.
 
 
 ## 33. Bounded plain-text attachment previews (12 December 2026)
