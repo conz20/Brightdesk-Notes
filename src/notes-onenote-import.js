@@ -1,3 +1,5 @@
+// Keeps this script's names out of the scope that all page scripts share.
+(() => {
 'use strict';
 
 const NotesService = (() => {
@@ -585,7 +587,8 @@ function createOneNoteImportPlan(response, options = {}) {
     provider: 'onenote',
     formatVersion: 1,
     sourceId: optionalSourceIdentifier(response.result.id, 'notebook source ID'),
-    sourceKind: response.result.kind
+    sourceKind: response.result.kind,
+    sourceFormat: 'one'
   };
   const groupIds = new Map();
   const usedGroupTitles = new Set();
@@ -646,7 +649,13 @@ function createOneNoteImportPlan(response, options = {}) {
       formatVersion: 1,
       sourceId: optionalSourceIdentifier(item.source.id, 'section source ID'),
       sourceTitle: item.title,
-      sourceGroupPath: item.groupPath.slice()
+      sourceGroupPath: item.groupPath.slice(),
+      sourceGroups: item.groupSources.map(group => ({
+        id: group.id,
+        title: group.title,
+        order: group.order,
+        identityKey: group.identityKey
+      }))
     };
     if (section.title !== item.title) {
       makeWarning(warnings, { scope: 'section', code: 'title_truncated', message: 'A section title was shortened to fit Brightdesk Notes limits.' });
@@ -806,3 +815,4 @@ function createOneNoteImportPlan(response, options = {}) {
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { LIMITS, createOneNoteImportPlan };
 if (typeof window !== 'undefined') window.BrightdeskNotesOneNoteImport = { LIMITS, createOneNoteImportPlan };
+})();

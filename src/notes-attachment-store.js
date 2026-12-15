@@ -106,7 +106,7 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     return {
       id,
       fileName,
-      mimeType: MIME_TYPES[extension] || 'application/octet-stream',
+      mimeType: MIME_TYPES[safeExtension(fileName)] || 'application/octet-stream',
       sizeBytes: buffer.length,
       sha256: hashBuffer(buffer),
       createdAt: new Date().toISOString()
@@ -230,7 +230,7 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
   async function importBase64(metadata, base64) {
     const fileName = safeFileName(metadata?.fileName);
     if (typeof base64 !== 'string' || !base64 || base64.length > Math.ceil(maxAttachmentBytes / 3) * 4 + 4 ||
-        !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(base64)) {
+        base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) {
       throw new Error('The attachment backup is not valid base64 data.');
     }
     const buffer = Buffer.from(base64, 'base64');

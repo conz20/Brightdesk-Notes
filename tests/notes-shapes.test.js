@@ -63,7 +63,7 @@ test('recognises a lightly wobbled straight line and keeps its endpoints', () =>
   assert.equal(result?.type, 'line');
   assert.ok(Math.hypot(result.points[0][0] - points[0][0], result.points[0][1] - points[0][1]) < 0.01);
   assert.ok(Math.hypot(result.points.at(-1)[0] - points.at(-1)[0], result.points.at(-1)[1] - points.at(-1)[1]) < 0.01);
-  assert.deepEqual(points, original, 'recognition must not mutate the user's original drawing');
+  assert.deepEqual(points, original, 'recognition must not mutate the original drawing');
 });
 
 test('recognises a page-aligned hand-drawn rectangle', () => {

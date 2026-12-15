@@ -824,7 +824,7 @@ function continueNotesInk(event) {
   const canvas = $('notes-ink-canvas'), rect = canvas.getBoundingClientRect();
   const previous = stroke.points[stroke.points.length - 1], next = inkPointFromEvent(event,canvas);
   stroke.points.push(next);
-  drawInkStroke(context, { ...stroke, points: [previous, next] }, rect.width, rect.height);
+  drawInkStroke(canvas.getContext('2d'), { ...stroke, points: [previous, next] }, rect.width, rect.height);
 }
 
 function moveSelectedNotesInkByPixels(deltaX, deltaY) {
@@ -1744,7 +1744,7 @@ let activeNotesNoteCraftCancelled = false;
 
 function throwIfNotesNoteCraftCancelled() {
   if (!activeNotesNoteCraftCancelled) return;
-  const error = new Error('source import cancelled.');
+  const error = new Error('Source import cancelled.');
   error.name = 'AbortError';
   throw error;
 }
@@ -1769,7 +1769,7 @@ async function cancelNotesNoteCraftImport() {
 
 function decodeNoteCraftAttachment(resource) {
   if (!resource || typeof resource.dataBase64 !== 'string' ||
-      !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(resource.dataBase64)) {
+      resource.dataBase64.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(resource.dataBase64)) {
     throw new Error('A source attachment payload is invalid.');
   }
   const binary = atob(resource.dataBase64);
@@ -2978,7 +2978,7 @@ function renderToolbar() {
       const view = group('zoom');
       addButton(view, label('zoomOut'), () => changeEditorZoom(-10)); addButton(view, '100%', () => { state.editorZoom = 100; applyEditorZoom(); }); addButton(view, label('zoomIn'), () => changeEditorZoom(10));
       addButton(view, label('focusMode'), () => { state.focusMode = !state.focusMode; $('workspace').classList.toggle('focus-mode', state.focusMode);
-    $('workspace').classList.toggle('todo-mode', isTodo); });
+    $('workspace').classList.toggle('todo-mode', state.app === 'todo'); });
     }
   } else if (app === 'sheets') {
     if (tab === 'home') {
@@ -4557,9 +4557,9 @@ $('notes-import-onenote').addEventListener('click', importNotesOneNote);
 $('notes-preview-onenote-export').addEventListener('click', previewNotesOneNoteExport);
 $('notes-export-onenote').addEventListener('click', exportNotesToOneNote);
 $('notes-cancel-onenote-export').addEventListener('click', cancelNotesOneNoteExport);
-$('notes-import-notecraft').addEventListener('click', importNotesFromsourceFolder);
-$('notes-export-notecraft').addEventListener('click', exportNotesTosource);
-$('notes-cancel-notecraft-import').addEventListener('click', cancelNotessourceImport);
+$('notes-import-notecraft').addEventListener('click', importNotesFromNoteCraftFolder);
+$('notes-export-notecraft').addEventListener('click', exportNotesToNoteCraft);
+$('notes-cancel-notecraft-import').addEventListener('click', cancelNotesNoteCraftImport);
 $('notes-cancel-onenote').addEventListener('click', cancelNotesOneNoteImport);
 $('notes-import-joplin').addEventListener('click', () => $('notes-joplin-file').click());
 $('notes-import-markdown').addEventListener('click', () => $('notes-markdown-file').click());

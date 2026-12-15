@@ -59,6 +59,13 @@ These are configured build targets, not confirmation that a package has passed i
 - Exchange notebooks between compatible folder formats and Microsoft OneNote through the Brightdesk Notes model and its adapters. See the [three-way integration blueprint](docs/NOTES_THREE_WAY_INTEGRATION_BLUEPRINT.md) and [current OneNote export implementation notes](docs/ONENOTE_EXPORT_RESEARCH.md).
 
 **Compatibility and release boundaries:** The compatible portable folder format version 0 is a draft and is unstable, with no embedded version marker. Markdown source syntax may be converted to HTML and is not preserved exactly. Protected sections and unsupported embedded OneNote content remain outside the supported scope. `.onepkg` archives are extracted locally under strict CAB path and size limits. Brightdesk's internal OneNote read-back is not proof of acceptance by Microsoft OneNote desktop; independent open/save/reopen testing remains outstanding. The portable-folder and OneNote adapters and their regression tests are committed on `main`, but independent application acceptance and Windows/macOS/Linux verification remain outstanding. These integrations are not described as release-verified until those checks pass.
+### Start-up and import/export repair (16 December 2026)
+
+- The Notes window starts without script errors again. Page scripts no longer clash in the shared global scope, and the toolbar import and export buttons are connected to their handlers.
+- Attaching a file, NoteCraft folder import and export, and OneNote export planning no longer stop with an error. Attachments larger than about 4 MB pass their base64 check instead of overflowing the regular-expression stack.
+- Language settings are no longer nested inside a hidden workspace.
+- `tests/page-startup.test.js` and `tests/notes-interop-regressions.test.js` cover these cases.
+
 ## Desktop installers
 
 | Platform | Installer |

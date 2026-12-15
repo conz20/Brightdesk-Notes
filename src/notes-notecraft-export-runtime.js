@@ -276,7 +276,7 @@ async function writeNoteCraftExport(options = {}) {
       });
       if (typeof base64 !== 'string' ||
           base64.length > Math.ceil(MAX_ATTACHMENT_BYTES / 3) * 4 + 4 ||
-          !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(base64)) {
+          base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) {
         invalid('A Notes attachment could not be read as bounded base64 data.');
       }
       const bytes = Buffer.from(base64, 'base64');

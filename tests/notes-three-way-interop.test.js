@@ -357,7 +357,8 @@ test('OneNote source provenance survives a NoteCraft folder write, import and re
 
   const noteCraftNotebook = importedAgain.plan.notebook;
   const rootMetadata = JSON.parse(noteCraftNotebook.sourceMetadata.rawNodeMetadata.brightdesk_source_metadata);
-  const groupRaw = noteCraftNotebook.sectionGroups[0].sourceMetadata.sourceGroups[1].rawNodeMetadata;
+  const nestedGroup = noteCraftNotebook.sectionGroups.find(group => group.sourceMetadata.sourceGroups.length === 2);
+  const groupRaw = nestedGroup.sourceMetadata.sourceGroups[1].rawNodeMetadata;
   const groupMetadata = JSON.parse(groupRaw.brightdesk_source_metadata);
   const sectionMetadata = JSON.parse(noteCraftNotebook.sections[0].sourceMetadata.rawNodeMetadata.brightdesk_source_metadata);
   const pageMetadata = JSON.parse(noteCraftNotebook.sections[0].pages.find(page => page.title === 'Project brief')

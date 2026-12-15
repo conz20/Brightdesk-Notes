@@ -1,3 +1,5 @@
+// Keeps this script's names out of the scope that all page scripts share.
+(() => {
 'use strict';
 
 const PAGE_TEMPLATES = Object.freeze({
@@ -58,3 +60,4 @@ function getPageTemplate(templateId = 'blank') {
 const api = Object.freeze({ listPageTemplates, getPageTemplate });
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof window !== 'undefined') window.BrightdeskNotesPageTemplates = api;
+})();

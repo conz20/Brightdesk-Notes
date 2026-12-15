@@ -1,6 +1,6 @@
+// Keeps this script's names out of the scope that all page scripts share.
+(() => {
 'use strict';
-
-const crypto = require('node:crypto');
 
 const ONENOTE_EXPORT_MANIFEST_SCHEMA_VERSION = 1;
 const ONENOTE_EXPORT_FORMAT_PROFILE = Object.freeze({
@@ -20,6 +20,7 @@ const LIMITS = Object.freeze({
   maxPageContentBytes: 1_048_576,
   maxTotalTextBytes: 4 * 1024 * 1024,
   maxBlocks: 250_000,
+  maxRunsPerParagraph: 10_000,
   maxWarnings: 5_000,
   maxAttachments: 100,
   maxAttachmentsPerPage: 20,
@@ -461,7 +462,7 @@ function buildAttachments(notebook, sections, createId, warnings, registerSource
   let totalBytes = 0;
 
   for (const section of sections) {
-    for (const page of section.source.pages) {
+    for (const page of section.pages) {
       const pageAttachments = page.attachments === undefined ? [] : page.attachments;
       if (!Array.isArray(pageAttachments) || pageAttachments.length > LIMITS.maxAttachmentsPerPage) {
         fail('content_limit_exceeded', 'A page exceeds the 20 attachment export limit.');
@@ -513,7 +514,7 @@ function createOneNoteExportManifest(notebook, options = {}) {
   if (typeof options.sanitizeHtml !== 'function') fail('sanitizer_required', 'The Notes HTML sanitizer is required before OneNote export.');
   const createId = typeof options.createId === 'function'
     ? options.createId
-    : () => crypto.randomUUID();
+    : () => globalThis.crypto.randomUUID();
   const warnings = [];
   const sourceIds = new Set();
   const registerSourceId = (value, label) => {
@@ -874,4 +875,5 @@ if (typeof window !== 'undefined') {
   window.BrightdeskNotesOneNoteExport = BrightdeskNotesOneNoteExport;
 }
 
-module.exports = BrightdeskNotesOneNoteExport;
+if (typeof module !== 'undefined' && module.exports) module.exports = BrightdeskNotesOneNoteExport;
+})();

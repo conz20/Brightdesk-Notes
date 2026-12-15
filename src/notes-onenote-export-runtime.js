@@ -18,7 +18,7 @@ const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 const MAX_TOTAL_ATTACHMENT_BYTES = 20 * 1024 * 1024;
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const SHA256 = /^[a-f0-9]{64}$/i;
-const BASE64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
 const SAFE_EXTENSION = /^[a-z0-9]{1,10}$/;
 
 function invalid(message) {
@@ -145,7 +145,7 @@ async function createOneNoteExportStaging(options = {}) {
 
       if (typeof base64 !== 'string' ||
           base64.length > Math.ceil(MAX_ATTACHMENT_BYTES / 3) * 4 + 4 ||
-          !BASE64.test(base64)) {
+          base64.length % 4 !== 0 || !BASE64.test(base64)) {
         invalid('A Notes attachment could not be read as bounded base64 data.');
       }
       const bytes = Buffer.from(base64, 'base64');

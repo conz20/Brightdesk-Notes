@@ -1,3 +1,5 @@
+// Keeps this script's names out of the scope that all page scripts share.
+(() => {
 'use strict';
 const TYPES = new Set(['short-text','long-text','choice','multi-choice','date']);
 const stamp = value => { const d = value instanceof Date ? value : new Date(value || Date.now()); if (Number.isNaN(d.getTime())) throw new Error('A valid date is required.'); return d.toISOString(); };
@@ -14,3 +16,4 @@ function validDate(v) { if(!/^\d{4}-\d{2}-\d{2}$/.test(String(v)))throw new Erro
 function submitResponse(form,input={},opts={}) { const next=clone(form);if(!next.questions.length)throw new Error('Add at least one question before collecting responses.');const answers={};for(const q of next.questions){let v=input[q.id];if(q.type==='multi-choice'){v=Array.isArray(v)?[...new Set(v.map(String))]:[];if(v.some(x=>!q.options.includes(x)))throw new Error(`Choose valid answers for ${q.label}.`);}else v=String(v??'').trim();if(q.required&&(Array.isArray(v)?!v.length:!v))throw new Error(`${q.label} is required.`);if(q.type==='choice'&&v&&!q.options.includes(v))throw new Error(`Choose a valid answer for ${q.label}.`);if(q.type==='date'&&v)v=validDate(v);answers[q.id]=v;}const now=stamp(opts.now);next.responses.push({id:opts.id||makeId('response'),answers,submittedAt:now});next.updatedAt=now;return next; }
 function deleteResponse(form,id,opts={}) { const next=clone(form);next.responses=next.responses.filter(r=>r.id!==id);next.updatedAt=stamp(opts.now);return next; }
 const api={createForm,updateForm,addQuestion,updateQuestion,deleteQuestion,submitResponse,deleteResponse};if(typeof window!=='undefined')window.BrightdeskFormsService=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+})();

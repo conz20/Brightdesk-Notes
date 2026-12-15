@@ -46,8 +46,8 @@ test('rejects invalid attachment IDs, filenames, base64 data and checksum mismat
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-attachments-invalid-'));
   try {
     const store = createNotesAttachmentStore({ baseDirectory: path.join(directory, 'stored') });
-    await assert.rejects(store.resolvePath({ id: '../escape', fileName: 'bad.txt' }), /invalid attachment ID/i);
-    await assert.rejects(store.resolvePath({ id: '12345678-1234-4234-8234-123456789012', fileName: '../../bad.txt' }), /invalid attachment filename/i);
+    await assert.rejects(store.resolvePath({ id: '../escape', fileName: 'bad.txt' }), /attachment ID is invalid/i);
+    await assert.rejects(store.resolvePath({ id: '12345678-1234-4234-8234-123456789012', fileName: '../../bad.txt' }), /attachment filename is invalid/i);
     await assert.rejects(store.importBase64({ fileName: 'bad.txt', sizeBytes: 1, sha256: '0'.repeat(64) }, '%%%'), /base64/i);
     await assert.rejects(store.importBase64({ fileName: 'bad.txt', sizeBytes: 1, sha256: '0'.repeat(64) }, Buffer.from('x').toString('base64')), /checksum/i);
   } finally {
@@ -130,7 +130,7 @@ test('rejects invalid names and oversized raw imported attachment bytes', async 
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notes-joplin-resource-invalid-'));
   try {
     const store = createNotesAttachmentStore({ baseDirectory: path.join(directory, 'stored'), maxAttachmentBytes: 32 });
-    await assert.rejects(store.importBytes('../escape.txt', Buffer.from('safe')), /invalid attachment filename/i);
+    await assert.rejects(store.importBytes('../escape.txt', Buffer.from('safe')), /attachment filename is invalid/i);
     await assert.rejects(store.importBytes('large.txt', Buffer.alloc(33)), /10 MB attachment limit/i);
     await assert.rejects(store.importBytes('bad.txt', 'not bytes'), /imported attachment data is invalid/i);
   } finally {
@@ -163,7 +163,7 @@ test('rejects unsupported, oversized and invalid UTF-8 text search attachments',
     const large = await store.importBytes('large.txt', Buffer.alloc(1024 * 1024 + 1, 0x61));
     const invalid = await store.importBytes('broken.md', Buffer.from([0xc3, 0x28]));
 
-    await assert.rejects(store.readTextForSearch(binary), /text files only/i);
+    await assert.rejects(store.readTextForSearch(binary), /TXT, Markdown, CSV and JSON files only/i);
     await assert.rejects(store.readTextForSearch(large), /1 MB search limit/i);
     await assert.rejects(store.readTextForSearch(invalid), /valid UTF-8 text/i);
   } finally {
@@ -229,7 +229,7 @@ test('rejects binary, oversized, invalid UTF-8 and changed text preview attachme
     const changed = await store.importBytes('changed.txt', Buffer.from('original text'));
     await fs.writeFile(await store.resolvePath(changed), 'changed text');
 
-    await assert.rejects(store.readTextPreview(binary), /text files only/i);
+    await assert.rejects(store.readTextPreview(binary), /TXT, Markdown, CSV and JSON files only/i);
     await assert.rejects(store.readTextPreview(large), /1 MB search limit/i);
     await assert.rejects(store.readTextPreview(invalid), /valid UTF-8 text/i);
     await assert.rejects(store.readTextPreview(changed), /integrity check/i);

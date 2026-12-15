@@ -1,3 +1,5 @@
+// Keeps this script's names out of the scope that all page scripts share.
+(() => {
 'use strict';
 
 const MAX_MARKDOWN_CHARACTERS = 2 * 1024 * 1024;
@@ -416,3 +418,4 @@ const api = Object.freeze({ MAX_MARKDOWN_CHARACTERS, markdownToHtml, htmlToMarkd
 
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof window !== 'undefined') window.BrightdeskNotesMarkdown = api;
+})();

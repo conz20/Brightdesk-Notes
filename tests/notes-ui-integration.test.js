@@ -42,7 +42,7 @@ test('Notes renderer migrates legacy quick notes and saves the selected notebook
   assert.match(app, /migrateNotesDocument\(state\.docs\.notes,\s*\{ ownerId: 'local-owner' \}\)/);
   assert.match(app, /function renderNotesWorkspace\(/);
   assert.match(app, /\$\('notes-editor'\)\.innerHTML = page\.format === 'html'/);
-  assert.match(app, /page\.content = safeHtml\(editor\.innerHTML\)/);
+  assert.match(app, /page\.content = safeHtml\(storedCopy\.innerHTML, true\)/);
   assert.match(app, /function submitNotesPermission\(/);
 });
 
@@ -54,7 +54,7 @@ test('Notes page editor provides accessible rich text formatting and safe conten
   for (const command of ["formatNote('bold')", "formatNote('italic')", "formatNote('underline')", "formatNote('insertUnorderedList')", "formatNote('insertOrderedList')"]) {
     assert.ok(app.includes(command), `missing formatting command: ${command}`);
   }
-  assert.match(app, /page\.content = safeHtml\(editor\.innerHTML\)/);
+  assert.match(app, /page\.content = safeHtml\(storedCopy\.innerHTML, true\)/);
   assert.match(app, /page\.format = 'html'/);
 });
 
@@ -210,9 +210,9 @@ test('Notes drawing tools expose a translated, accessible whole-stroke eraser', 
 test('Notes drawing tools expose undo-last-stroke and clear-ink commands', () => {
   const app = read('src/app.js');
   const service = read('src/notes-service.js');
-  assert.match(app, /addButton\(insert, 'Undo ink'/);
+  assert.match(app, /addButton\(drawing, 'Undo ink'/);
   assert.match(app, /BrightdeskNotesService\.removeLastInkStroke/);
-  assert.match(app, /addButton\(insert, 'Clear ink'/);
+  assert.match(app, /addButton\(drawing, 'Clear ink'/);
   assert.match(app, /BrightdeskNotesService\.clearInkStrokes/);
   assert.match(service, /function removeLastInkStroke\(/);
   assert.match(service, /function clearInkStrokes\(/);
@@ -374,7 +374,7 @@ test('Notes drawing surface exposes accessible pen colour and thickness controls
   assert.match(app, /notesInkWidth: 2/);
   assert.match(app, /notes-ink-width'\)\.addEventListener\('input'/);
   assert.match(app, /notes-ink-color'\)\.addEventListener\('change'/);
-  assert.match(app, /color: state\.notesInkColor, width: state\.notesInkWidth/);
+  assert.match(app, /color: state\.notesInkTool === 'highlighter' \? state\.notesHighlighterColor : state\.notesInkColor,\s*width: state\.notesInkTool === 'highlighter' \? state\.notesHighlighterWidth : state\.notesInkWidth/);
   for (const key of ['notes.penColour', 'notes.penThickness', 'notes.penThicknessValue']) {
     assert.ok(languageService.includes(key), `missing translation validation key: ${key}`);
   }
@@ -475,7 +475,7 @@ test('Notes exposes accessible font size, text colour and highlight tools with s
 test('Notes exposes paragraph alignment and indent controls with safe alignment persistence', () => {
   const app = read('src/app.js');
   const languageService = read('src/language-service.js');
-  assert.match(app, /notes: \['home', 'insert', 'layout', 'view'\]/);
+  assert.match(app, /notes: \['home', 'insert', 'draw', 'layout', 'review', 'view'\]/);
   assert.match(app, /function formatNotesParagraph\(/);
   for (const command of ['justifyLeft', 'justifyCenter', 'justifyRight', 'justifyFull']) {
     assert.ok(app.includes(`'${command}'`), `missing paragraph alignment: ${command}`);
@@ -487,7 +487,7 @@ test('Notes exposes paragraph alignment and indent controls with safe alignment 
   assert.match(app, /function safeNotesBlockStyle\(/);
   assert.match(app, /safeNotesBlockStyle/);
   assert.match(app, /text-align/);
-  assert.match(app, /notes-paragraph-style/);
+  assert.ok((app.match(/safeNotesBlockStyle\(/g) || []).length >= 2, 'the block-style sanitiser must be called, not only defined');
   for (const key of ['common.indentation', 'common.indent', 'common.outdent']) {
     assert.ok(languageService.includes(key), `missing translation contract key: ${key}`);
   }
@@ -575,7 +575,7 @@ test('Notes supports cancelling a running Joplin import and reports item-level f
   assert.match(app, /currentImportLocation/);
   assert.match(app, /removeNoteAttachment\(metadata\)/);
   assert.match(parser, /function createImportSession\(/);
-  assert.match(parser, /details:\s*\{/);
+  assert.match(parser, /const warningDetails = \{[\s\S]*?details:warningDetails/);
   assert.match(parser, /skippedItems,/);
   assert.match(app, /summary\.warnings\?\.skippedItems/);
 });
@@ -774,8 +774,8 @@ test('Notes prints only the saved current page through the native system print d
   assert.match(css, /body\.printing-notes-page \.notes-attachments-panel/);
   assert.match(css, /body\.printing-notes-page \.notes-page-actions/);
   assert.ok(languageService.BASE_TRANSLATION_KEYS.includes('notes.printPage'));
-  assert.match(css, /body\\.printing-notes-page #notes-wrap/);
-  assert.match(css, /body\\.printing-notes-page #notes-location-label/);
+  assert.match(css, /body\.printing-notes-page #notes-wrap/);
+  assert.match(css, /body\.printing-notes-page #notes-location-label/);
 
   for (const language of ['en-AU', 'fr-FR', 'de-DE', 'es-ES']) {
     const pack = JSON.parse(read(`src/languages/${language}.json`));
@@ -932,7 +932,7 @@ test('Notes supports a safe, accessible movable and resizable page canvas', () =
   assert.match(app, /function bindNotesCanvasMove\(/);
   assert.match(app, /function bindNotesCanvasResize\(/);
   assert.match(app, /safeHtml\(page\.content, true\)/, 'saved canvas wrappers must survive reopening');
-  assert.match(app, /safeHtml\(editor\.innerHTML, true\)/, 'canvas wrapper geometry must be saved');
+  assert.match(app, /safeHtml\(storedCopy\.innerHTML, true\)/, 'canvas wrapper geometry must be saved');
   assert.match(app, /data-notes-canvas-ui/);
   assert.match(app, /data-notes-canvas-block/);
   assert.match(app, /setPointerCapture/);
@@ -1289,15 +1289,14 @@ test('Notes imports and exports Markdown pages locally without replacing noteboo
   assert.match(app, /BrightdeskNotesMarkdown\.htmlToMarkdown/);
   assert.match(app, /new TextDecoder\('utf-8', \{ fatal: true \}\)/);
   assert.match(app, /BrightdeskNotesService\.createPage/);
-  assert.match(app, /const restoredHtml = restoreNotesMarkdownDiagrams\(markdownHtml\)/);
-  assert.match(app, /const importedHtml = safeHtml\(restoredHtml\)/);
+  assert.match(app, /importedContent = safeHtml\(restoreNotesMarkdownDiagrams\(markdownHtml\)\)/);
   assert.match(app, /confirm\(/);
   assert.match(app, /window\.brightdesk\.exportFile\(\{ kind: 'notes', title, text: markdown \}\)/);
   assert.match(app, /notes-markdown-file/);
   assert.match(html, /id="notes-import-markdown"/);
   assert.match(html, /id="notes-export-markdown"/);
   assert.match(html, /id="notes-markdown-file"/);
-  assert.match(html, /accept="\.md,text\/markdown"/);
+  assert.match(html, /accept="\.md,\.markdown,[^"]*text\/markdown/);
 
   const keys = [
     'notes.importMarkdown',
@@ -1436,7 +1435,7 @@ test('OneNote helper preserves parsed notebook, section and group file identitie
 
   const sectionStart = nativeHelper.indexOf('fn section_value(');
   const groupStart = nativeHelper.indexOf('fn section_entries_value(');
-  const notebookStart = nativeHelper.indexOf('Operation::InspectNotebook =>');
+  const notebookStart = nativeHelper.indexOf('Operation::InspectNotebook => {');
   assert.ok(sectionStart >= 0 && groupStart > sectionStart && notebookStart > groupStart);
 
   const sectionSerialiser = nativeHelper.slice(sectionStart, groupStart);
@@ -1445,7 +1444,7 @@ test('OneNote helper preserves parsed notebook, section and group file identitie
 
   assert.match(sectionSerialiser, /"id": section\.file_identity\(\)\.to_string\(\)/);
   assert.match(groupSerialiser, /"id": group\.file_identity\(\)\.to_string\(\)/);
-  assert.match(notebookSerialiser, /"id": notebook\.file_identity\(\)\.to_string\(\)/);
+  assert.match(notebookSerialiser, /"id":\s*notebook\.file_identity\(\)\.to_string\(\)/);
   assert.doesNotMatch(sectionSerialiser, /Uuid::new_v4/);
   assert.doesNotMatch(groupSerialiser, /Uuid::new_v4/);
   assert.doesNotMatch(notebookSerialiser, /Uuid::new_v4/);
@@ -1639,7 +1638,7 @@ test('Notes imports Markdown, plain-text and sanitised HTML as separate new page
   assert.match(importer, /\['md', 'markdown', 'txt', 'html', 'htm'\]/);
   assert.match(importer, /window\.BrightdeskNotesMarkdown\.markdownToHtml/);
   assert.match(importer, /extension === 'txt'[\s\S]*importedFormat = 'text'/);
-  assert.match(importer, /extension === 'html' \|\| extension === 'htm'/);
+  assert.match(importer, /else \{\s*const parsed = new DOMParser\(\)\.parseFromString\(source, 'text\/html'\)/);
   assert.match(importer, /querySelectorAll\('script,style,iframe,object,embed,svg,math/);
   assert.match(importer, /querySelectorAll\('img'\)/);
   assert.match(importer, /importedContent = safeHtml\(parsed\.body\.innerHTML\)/);
@@ -1702,7 +1701,7 @@ test('Notes provides a preview-first local NoteCraft notebook import with valida
   assert.match(app, /async function importNotesFromNoteCraftFolder\(\)/);
   assert.match(app, /async function importNotesNoteCraftPlan\(/);
   assert.match(app, /async function exportNotesToNoteCraft\(/);
-  assert.match(app, /BrightdeskNoteCraftExport\.createNoteCraftExportPlan/);
+  assert.match(app, /const exporter = window\.BrightdeskNoteCraftExport;[\s\S]*?exporter\.createNoteCraftExportPlan\(/);
   assert.match(app, /exportNoteCraft\(plan\)/);
   assert.match(app, /notes-export-notecraft.*addEventListener/);
   assert.match(app, /brightdesk\.prepareNoteCraftImport\(\)/);

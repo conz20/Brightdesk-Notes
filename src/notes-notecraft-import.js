@@ -90,7 +90,7 @@ function prepareResources(node, warnings, state) {
       Number.isSafeInteger(attachment.sizeBytes) && attachment.sizeBytes >= 0 &&
       attachment.sizeBytes <= MAX_NOTECRAFT_IMPORT_ATTACHMENT_BYTES &&
       typeof attachment.dataBase64 === 'string' &&
-      /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(attachment.dataBase64);
+      attachment.dataBase64.length % 4 === 0 && /^[A-Za-z0-9+/]*={0,2}$/.test(attachment.dataBase64);
 
     if (!safe) {
       state.skippedAttachments += 1;
@@ -156,7 +156,7 @@ function createNoteCraftImportPlan(preview, options = {}) {
       provider: 'notecraft',
       formatVersion: 0,
       sourceId: preview.notebook.id || null,
-      sourceFolderName: safeTitle(preview.folderName, 'source notebook'),
+      sourceFolderName: safeTitle(preview.folderName, 'Source notebook'),
       sourceColor: preview.notebook.color || null,
       createdAt: preview.notebook.createdAt || null,
       updatedAt: preview.notebook.updatedAt || null,
@@ -257,12 +257,12 @@ function createNoteCraftImportPlan(preview, options = {}) {
       }
       if (/<(?:div|span)\b[^>]*(?:class=["']nc-box|class=["']math)/i.test(content)) {
         addWarning(warnings, 'advanced_layout',
-          'source page boxes or equations may not retain their exact visual layout in Brightdesk Notes.',
+          'Source page boxes or equations may not retain their exact visual layout in Brightdesk Notes.',
           sourceRelativePath);
       }
       if (/(?:class=["'](?:diagram|mermaid)|language-mermaid)/i.test(content)) {
         addWarning(warnings, 'diagram_conversion',
-          'source Mermaid diagrams are kept as readable source/code where possible; this import stage does not promise diagram rendering parity.',
+          'Source Mermaid diagrams are kept as readable source/code where possible; this import stage does not promise diagram rendering parity.',
           sourceRelativePath);
       }
 
@@ -376,6 +376,7 @@ function createNoteCraftImportPlan(preview, options = {}) {
     if (node.kind === 'section-group') {
       const nextPath = groupPath.concat(safeTitle(node.title, 'Section group'));
       const nextNodes = groupNodes.concat(node);
+      ensureGroup(nextPath, nextNodes);
       if (!node.children?.length) {
         addWarning(warnings, 'empty_group', 'Empty source section group "' + nextPath.join(' / ') + '" has no Brightdesk sections.', node.relativePath || '');
       }
@@ -432,8 +433,8 @@ function createNoteCraftImportPlan(preview, options = {}) {
   });
 }
 
-const sourceImportApi = Object.freeze({
-  createsourceImportPlan,
+const noteCraftImportApi = Object.freeze({
+  createNoteCraftImportPlan,
   MAX_NOTECRAFT_IMPORT_ATTACHMENT_BYTES,
   MAX_NOTECRAFT_IMPORT_TOTAL_ATTACHMENT_BYTES,
   MAX_NOTECRAFT_IMPORT_ATTACHMENTS_PER_PAGE,
@@ -442,5 +443,5 @@ const sourceImportApi = Object.freeze({
   MAX_NOTECRAFT_IMPORT_GROUPS
 });
 
-if (typeof module !== 'undefined' && module.exports) module.exports = sourceImportApi;
-if (typeof window !== 'undefined') window.BrightdesksourceImport = sourceImportApi;
+if (typeof module !== 'undefined' && module.exports) module.exports = noteCraftImportApi;
+if (typeof window !== 'undefined') window.BrightdeskNoteCraftImport = noteCraftImportApi;

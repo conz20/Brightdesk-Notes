@@ -1,3 +1,5 @@
+// Keeps this script's names out of the scope that all page scripts share.
+(() => {
 'use strict';
 
 const NOTECRAFT_EXPORT_FORMAT_PROFILE = Object.freeze({
@@ -192,7 +194,7 @@ function safeOpaqueMetadata(source, reservedKeys, warnings, relativePath, label,
       (nodeValues && Number.isSafeInteger(value) && value >= 0 && value <= 0xffffffff);
     if (!scalarValid || (typeof value === 'string' &&
         (value.length > MAX_OPAQUE_METADATA_VALUE_LENGTH ||
-         /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(value)))) {
+         /[\x00-\x08\x0a-\x1f\x7f]/.test(value)))) {
       omitted += 1;
       continue;
     }
@@ -293,7 +295,7 @@ function exportOpaqueMetadata(rawMetadata, sourceMetadata, reservedKeys, warning
   return safeOpaqueMetadata(source, reservedKeys, warnings, relativePath, label, nodeValues);
 }
 
-function sourcesourceId(record) {
+function sourceNoteCraftId(record) {
   const metadata = record?.sourceMetadata;
   return metadata?.provider === 'notecraft' && metadata.formatVersion === 0
     ? metadata.sourceId
@@ -367,7 +369,7 @@ function pageHtml({ title, id, order, createdAt, updatedAt, body, extraMetadata 
   ].join('\n');
 }
 
-function createsourceExportPlan(notebook, options = {}) {
+function createNoteCraftExportPlan(notebook, options = {}) {
   if (!notebook || typeof notebook !== 'object' || Array.isArray(notebook)) {
     throw new Error('A Brightdesk Notes notebook is required for source export.');
   }
@@ -402,7 +404,7 @@ function createsourceExportPlan(notebook, options = {}) {
   const rootFolderName = allocateFolderName(notebook.title, 'notebook', '', state);
   directories.add(rootFolderName);
   const notebookPath = rootFolderName;
-  const notebookNodeId = createNodeId(sourcesourceId(notebook), state, createId, warnings, notebookPath);
+  const notebookNodeId = createNodeId(sourceNoteCraftId(notebook), state, createId, warnings, notebookPath);
   const notebookCreated = normaliseTimestamp(notebook.createdAt || notebook.sourceMetadata?.createdAt, timestampNow);
   const notebookUpdated = normaliseTimestamp(notebook.updatedAt || notebook.sourceMetadata?.updatedAt, notebookCreated);
   const notebookColor = noteCraftColour(notebook, null);
@@ -528,7 +530,7 @@ function createsourceExportPlan(notebook, options = {}) {
       throw new Error('The source section path exceeds the 400-character folder-format limit.');
     }
     directories.add(sectionPath);
-    const sourceSectionId = createNodeId(sourcesourceId(section), state, createId, warnings, sectionPath);
+    const sourceSectionId = createNodeId(sourceNoteCraftId(section), state, createId, warnings, sectionPath);
     const sectionCreated = normaliseTimestamp(section.createdAt || section.sourceMetadata?.createdAt, notebookCreated);
     const sectionUpdated = normaliseTimestamp(section.updatedAt || section.sourceMetadata?.updatedAt, sectionCreated);
     const sectionColor = noteCraftColour(section, null);
@@ -603,7 +605,7 @@ function createsourceExportPlan(notebook, options = {}) {
       }
       directories.add(pagePath);
 
-      const sourceId = createNodeId(sourcesourceId(page), state, createId, warnings, pagePath);
+      const sourceId = createNodeId(sourceNoteCraftId(page), state, createId, warnings, pagePath);
       const pageOrder = noteCraftOrder(
         page.order, effectivePageOrders.get(page.id), warnings, pagePath, 'page'
       );
@@ -706,7 +708,7 @@ function createsourceExportPlan(notebook, options = {}) {
 
       if (page.sourceMetadata?.provider === 'notecraft' && page.sourceMetadata.contentFile === 'index.md') {
         addWarning(warnings, 'source_markdown_written_as_html',
-          'This source source Markdown page is exported as index.html after Brightdesk HTML editing; its original Markdown source syntax is not restored.',
+          'This source Markdown page is exported as index.html after Brightdesk HTML editing; its original Markdown source syntax is not restored.',
           pagePath);
       }
       if (Array.isArray(page.tags) && page.tags.length) {
@@ -816,8 +818,7 @@ function createsourceExportPlan(notebook, options = {}) {
     files: Object.freeze(files.map(file => Object.freeze(file))),
     attachments: Object.freeze(attachments.map(item => Object.freeze(item))),
     summary: Object.freeze({
-      sectionGroups: directories.filter(directory => files.some(file =>
-        file.path === directory + '/_node.toml' && file.content.includes('kind = "section-group"'))).length,
+      sectionGroups: state.groupPaths.size,
       sections: plannedSections.length,
       pages: state.pageCount,
       attachments: state.attachmentCount,
@@ -828,7 +829,7 @@ function createsourceExportPlan(notebook, options = {}) {
   });
 }
 
-const sourceExportApi = Object.freeze({
+const noteCraftExportApi = Object.freeze({
   NOTECRAFT_EXPORT_FORMAT_PROFILE,
   MAX_NOTECRAFT_EXPORT_PAGE_BYTES,
   MAX_NOTECRAFT_EXPORT_TOTAL_PAGE_BYTES,
@@ -839,8 +840,9 @@ const sourceExportApi = Object.freeze({
   MAX_NOTECRAFT_EXPORT_PAGES,
   MAX_NOTECRAFT_EXPORT_SECTIONS,
   MAX_NOTECRAFT_EXPORT_GROUPS,
-  createsourceExportPlan
+  createNoteCraftExportPlan
 });
 
-if (typeof module !== 'undefined' && module.exports) module.exports = sourceExportApi;
-if (typeof window !== 'undefined') window.BrightdesksourceExport = sourceExportApi;
+if (typeof module !== 'undefined' && module.exports) module.exports = noteCraftExportApi;
+if (typeof window !== 'undefined') window.BrightdeskNoteCraftExport = noteCraftExportApi;
+})();

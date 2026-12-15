@@ -915,7 +915,7 @@ test('rejects cross-notebook section moves that would lose direct permissions or
   Notes.setPermission(source, { principalId: 'restricted-reader', role: 'viewer' }, 'owner-1');
   Notes.setPermission(source, { principalId: 'restricted-reader', role: 'viewer', resourceType: 'section', resourceId: moving.id }, 'owner-1');
 
-  assert.throws(() => Notes.moveSectionToNotebook(data, source.id, moving.id, target.id, 'owner-1'), /grant notebook access/i);
+  assert.throws(() => Notes.moveSectionToNotebook(data, source.id, moving.id, target.id, 'owner-1'), /grant matching notebook access/i);
   assert.equal(source.sections.some(section => section.id === moving.id), true);
   assert.equal(source.sections.length, 2);
 

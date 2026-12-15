@@ -210,7 +210,7 @@ test('rejects traversal, unexpected asset names and non-canonical source paths b
         manifest,
         readAttachmentBase64: async () => Buffer.from('x').toString('base64')
       }),
-      /unsafe or unexpected relative path/i
+      /does not match the supported bounded schema/i
     );
     assert.deepEqual(await fs.readdir(parent), []);
   });
@@ -379,7 +379,7 @@ test('rejects a native result without a root notebook index before publishing', 
         readAttachmentBase64: async () => '',
         runHelper
       }),
-      /did not produce both section files/i
+      /did not return a complete, internally validated notebook/i
     );
     assert.deepEqual(await fs.readdir(parent), []);
     assert.deepEqual(await fs.readdir(staging), []);

@@ -315,7 +315,11 @@ test('launches the helper without a shell and sends only a versioned relative-pa
     assert.equal(fake.capture.spawnOptions.cwd, root);
     assert.equal(fake.capture.spawnOptions.windowsHide, true);
     assert.equal(fake.capture.request.includes(root), false);
-    assert.deepEqual(result.result, { kind: 'section', title: 'My section', pages: [] });
+    assert.equal(result.result.kind, 'section');
+    assert.deepEqual(result.result.attachments, []);
+    assert.deepEqual(result.result.entries.map(entry => entry.title), ['My section']);
+    assert.deepEqual(result.result.entries[0].pages.map(page => page.title), ['Welcome']);
+    assert.equal('requestEcho' in result, false, 'unknown helper fields must not be passed on');
   });
 });
 
@@ -411,10 +415,10 @@ test('rejects invalid rich-text offsets and style metadata', () => {
   assert.throws(() => validateHelperResponse(response, 'section'), /invalid rich-text run/i);
 });
 
-test('rejects unsupported attachment records until extraction is enabled', () => {
+test('rejects incomplete attachment records', () => {
   const response = validResponse();
   response.result.attachments = [{ id: 'attachment-1' }];
-  assert.throws(() => validateHelperResponse(response, 'section'), /attachments before attachment extraction is enabled/i);
+  assert.throws(() => validateHelperResponse(response, 'section'), /invalid attachment metadata or path/i);
 });
 
 test('rejects oversized table dimensions and invalid cells', () => {
@@ -756,7 +760,7 @@ test('rejects helper attachments missing from staging and attachments with inval
 
     const outputDirectory = path.join(root, '__brightdesk_output');
     await fs.mkdir(outputDirectory);
-    await fs.writeFile(path.join(outputDirectory, attachment.id + '.png'), Buffer.from('not a PNG'));
+    await fs.writeFile(path.join(outputDirectory, attachment.id + '.png'), Buffer.from('not PNG!'));
     const invalid = createFakeSpawn({ response });
     await assert.rejects(() => runOneNoteHelper({
       helperPath: path.join(root, 'helper'), operation: 'inspect-section', stagingRoot: root,
@@ -895,7 +899,7 @@ test('rejects unsafe, duplicate or incomplete OneNote writer output manifests', 
   assert.throws(() => validateHelperResponse(duplicate, 'notebook', 2), /unsafe or duplicate output path/i);
 
   const missingIndex = validNotebookExportResponse();
-  missingIndex.result.files = [missingIndex.result.files[0]];
+  missingIndex.result.files[1].relativePath = 'Second.one';
   assert.throws(() => validateHelperResponse(missingIndex, 'notebook', 2), /both section files and a root notebook index/i);
 
   for (const path of ['General\\\\Section.one', 'CON.one', 'nested/NUL.one']) {

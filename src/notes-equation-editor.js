@@ -1,3 +1,5 @@
+// Keeps this script's names out of the scope that all page scripts share.
+(() => {
 'use strict';
 
 const MAX_EQUATION_SOURCE_LENGTH = 500;
@@ -51,3 +53,4 @@ const api = Object.freeze({
 
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof window !== 'undefined') window.BrightdeskNotesEquationEditor = api;
+})();

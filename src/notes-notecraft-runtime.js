@@ -3,7 +3,10 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { createNoteCraftImportPlan } = require('./notes-notecraft-import');
+const {
+  createNoteCraftImportPlan,
+  MAX_NOTECRAFT_IMPORT_ATTACHMENT_BYTES
+} = require('./notes-notecraft-import');
 
 const NOTECRAFT_FORMAT_PROFILE = Object.freeze({
   id: 'notecraft-folder-v0',
@@ -45,9 +48,12 @@ const MAX_NOTECRAFT_IMPORT_PAGE_BYTES = 10 * 1024 * 1024;
 const MAX_NOTECRAFT_IMPORT_MARKDOWN_BYTES = 2 * 1024 * 1024;
 const MAX_NOTECRAFT_IMPORT_TOTAL_PAGE_BYTES = 50 * 1024 * 1024;
 const MAX_NOTECRAFT_IMPORT_TOTAL_ATTACHMENT_BYTES = 25 * 1024 * 1024;
+const MAX_OPAQUE_METADATA_KEYS = 64;
+const MAX_OPAQUE_METADATA_VALUE_LENGTH = 4096;
+const MAX_OPAQUE_METADATA_BYTES = 16 * 1024;
 
 function abortError() {
-  const error = new Error('source inspection was cancelled.');
+  const error = new Error('Source inspection was cancelled.');
   error.name = 'AbortError';
   return error;
 }
@@ -60,7 +66,7 @@ function fail(message) {
   throw new Error(message);
 }
 
-function validateComponent(name, label = 'source folder name') {
+function validateComponent(name, label = 'Source folder name') {
   if (typeof name !== 'string' || !name || name.length > 255 ||
       name === '.' || name === '..' || name.startsWith('~') ||
       name !== name.trim() || name.endsWith('.') ||
@@ -174,19 +180,19 @@ function stripTomlComment(line) {
 
 function parseTomlValue(source, key) {
   const value = source.trim();
-  if (!value) fail('source _node.toml has an empty value for ' + key + '.');
+  if (!value) fail('Source _node.toml has an empty value for ' + key + '.');
   if (value.startsWith('"')) {
     try {
       const parsed = JSON.parse(value);
       if (typeof parsed !== 'string') throw new Error('not a string');
       return parsed;
     } catch {
-      fail('source _node.toml has an invalid quoted value for ' + key + '.');
+      fail('Source _node.toml has an invalid quoted value for ' + key + '.');
     }
   }
   if (/^(?:true|false)$/.test(value)) return value === 'true';
   if (/^(?:0|[1-9]\d*)$/.test(value)) return Number(value);
-  fail('source _node.toml uses an unsupported value for ' + key + '.');
+  fail('Source _node.toml uses an unsupported value for ' + key + '.');
 }
 
 
@@ -225,15 +231,15 @@ function parseNodeToml(source, folderName) {
     const line = stripTomlComment(original).trim();
     if (!line) continue;
     const match = line.match(/^([A-Za-z_][A-Za-z0-9_-]*)\s*=\s*(.+)$/);
-    if (!match) fail('source _node.toml contains an unsupported line ' + (index + 1) + '.');
+    if (!match) fail('Source _node.toml contains an unsupported line ' + (index + 1) + '.');
     if (Object.prototype.hasOwnProperty.call(values, match[1])) {
-      fail('source _node.toml repeats the key ' + match[1] + '.');
+      fail('Source _node.toml repeats the key ' + match[1] + '.');
     }
     values[match[1]] = parseTomlValue(match[2], match[1]);
   }
 
   const kind = values.kind;
-  if (!VALID_KINDS.has(kind)) fail('source _node.toml is missing a supported kind.');
+  if (!VALID_KINDS.has(kind)) fail('Source _node.toml is missing a supported kind.');
   const id = values.id;
   if (typeof id !== 'string' || !NODE_ID.test(id)) fail('A source notebook, group or section has a missing or invalid ID: ' + folderName);
   const order = values.order === undefined ? 0 : values.order;
@@ -380,7 +386,7 @@ async function inspectNoteCraftNotebook(options = {}) {
   };
   addWarning(
     'unstable_format',
-    'source folder format 0 is an unstable draft. The folder has no embedded format-version marker; this preview uses the reviewed draft specification.'
+    'Source folder format 0 is an unstable draft. The folder has no embedded format-version marker; this preview uses the reviewed draft specification.'
   );
 
   const state = {

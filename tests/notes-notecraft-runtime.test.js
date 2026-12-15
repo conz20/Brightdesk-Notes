@@ -157,7 +157,9 @@ test('inspects notebook, section, page, subpage and attachment metadata without 
   assert.equal(result.summary.pages, 2);
   assert.equal(result.summary.nestedPages, 1);
   assert.equal(result.summary.attachments, 1);
-  assert.equal(result.summary.warnings, 1, 'the draft format limitation must be visible');
+  assert.deepEqual(result.warnings.map(warning => warning.code), ['unstable_format', 'unmapped_page_metadata'],
+    'the draft format limitation and the unmapped page tags must be visible');
+  assert.equal(result.summary.warnings, 2);
   assert.equal(await fs.readFile(path.join(notebookPath, 'projects', 'launch-plan', 'index.md'), 'utf8'), before);
   assert.equal(result.nodes[0].children[0].attachments[0].relativePath, 'projects/launch-plan/assets/diagram.png');
   assert.equal(result.nodes[0].children[0].contentFile, 'index.md');
@@ -314,7 +316,7 @@ test('skips hidden NoteCraft metadata folders but reports that they are outside 
   const result = await inspectNoteCraftNotebook({ selectedPath: notebookPath });
 
   assert.equal(result.summary.hiddenEntries, 1);
-  assert.ok(result.warnings.some(warning => /hidden NoteCraft metadata/i.test(warning.message)));
+  assert.ok(result.warnings.some(warning => /hidden source metadata/i.test(warning.message)));
 });
 
 test('rejects a selected path that is not a NoteCraft notebook folder', async t => {
@@ -331,7 +333,7 @@ test('rejects protected sections instead of reading encrypted or in-transition c
   await fs.writeFile(path.join(notebookPath, 'private', '_protected.ncsafe'), 'NCSAFE1\0');
   await assert.rejects(
     inspectNoteCraftNotebook({ selectedPath: notebookPath }),
-    /protected NoteCraft sections are not supported/i
+    /password-protected source sections are not supported/i
   );
 });
 
@@ -360,7 +362,7 @@ test('rejects duplicate NoteCraft IDs and invalid child-kind hierarchies', async
   const section = await makeContainer(path.join(notebookPath, 'work'), 'section', 'Work');
   const first = await makeHtmlPage(path.join(notebookPath, 'work', 'first'), 'First');
   await makeMarkdownPage(path.join(notebookPath, 'work', 'second'), 'Second', { id: first.id });
-  await assert.rejects(inspectNoteCraftNotebook({ selectedPath: notebookPath }), /duplicate NoteCraft ID/i);
+  await assert.rejects(inspectNoteCraftNotebook({ selectedPath: notebookPath }), /duplicate source ID/i);
 
   const secondNotebookPath = path.join(directory, 'Bad hierarchy');
   await makeNotebook(secondNotebookPath);
@@ -376,7 +378,7 @@ test('rejects page files above the configured per-page limit during preview', as
   const page = path.join(notebookPath, 'work', 'large');
   await fs.mkdir(page, { recursive: true });
   await fs.writeFile(path.join(page, 'index.md'), Buffer.alloc(65, 0x61));
-  await assert.rejects(inspectNoteCraftNotebook({ selectedPath: notebookPath, limits: { maxPageBytes: 64 } }), /page file exceeds the NoteCraft preview limit/i);
+  await assert.rejects(inspectNoteCraftNotebook({ selectedPath: notebookPath, limits: { maxPageBytes: 64 } }), /page file exceeds the source preview limit/i);
 });
 
 test('honours an already-aborted signal before touching the source folder', async t => {

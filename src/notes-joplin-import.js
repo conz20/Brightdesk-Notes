@@ -1,3 +1,5 @@
+// Keeps this script's names out of the scope that all page scripts share.
+(() => {
 'use strict';
 
 const MAX_ARCHIVE_BYTES = 50 * 1024 * 1024;
@@ -366,3 +368,4 @@ function createImportSession() {
 const JoplinImportApi=Object.freeze({parseJoplinArchive,createImportSession,MAX_ARCHIVE_BYTES,MAX_RESOURCE_BYTES,MAX_RESOURCE_TOTAL_BYTES});
 if(typeof module!=='undefined'&&module.exports)module.exports=JoplinImportApi;
 if(typeof window!=='undefined')window.BrightdeskJoplinImport=JoplinImportApi;
+})();

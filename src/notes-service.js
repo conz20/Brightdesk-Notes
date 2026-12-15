@@ -1,3 +1,5 @@
+// Keeps this script's names out of the scope that all page scripts share.
+(() => {
 'use strict';
 
 const SCHEMA_VERSION = 1;
@@ -226,7 +228,7 @@ function validateNotesDocument(document) {
             attachmentIds.add(attachment.id);
             if (attachment.dataBase64 !== undefined) {
               const data = attachment.dataBase64;
-              if (typeof data !== 'string' || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(data)) {
+              if (typeof data !== 'string' || data.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(data)) {
                 throw new Error('The attachment backup data is invalid.');
               }
               const padding = data.endsWith('==') ? 2 : data.endsWith('=') ? 1 : 0;
@@ -1183,3 +1185,4 @@ const NotesServiceApi = {
 
 if (typeof module !== 'undefined' && module.exports) module.exports = NotesServiceApi;
 if (typeof window !== 'undefined') window.BrightdeskNotesService = NotesServiceApi;
+})();

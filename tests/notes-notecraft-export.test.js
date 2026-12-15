@@ -413,6 +413,6 @@ test('omits oversized foreign source provenance with a compatibility warning', (
   assert.doesNotMatch(rootNode.content, /brightdesk_source_metadata/);
   assert.ok(plan.warnings.some(warning =>
     warning.code === 'source_metadata_not_exported' &&
-    /exceeded the bounded NoteCraft metadata size/i.test(warning.message)
+    /exceeded the bounded source metadata size/i.test(warning.message)
   ));
 });

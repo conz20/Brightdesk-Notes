@@ -143,7 +143,7 @@ test('includes supported attachment payloads and skips unsupported or oversized 
 
   assert.equal(importedPage.resources.length, 1);
   assert.equal(importedPage.resources[0].fileName, 'photo.png');
-  assert.equal(importedPage.resources[0].dataBase64, 'UE5H');
+  assert.equal(importedPage.resources[0].dataBase64, 'UE5HMQ==');
   assert.equal(plan.summary.attachments, 1);
   assert.equal(plan.summary.skippedAttachments, 2);
   assert.equal(plan.warnings.length, 2);
@@ -168,7 +168,7 @@ test('rejects attachment totals above the local import cap rather than silently 
     })))
   ])]);
   assert.ok(MAX_NOTECRAFT_IMPORT_TOTAL_ATTACHMENT_BYTES < 3 * MAX_NOTECRAFT_IMPORT_ATTACHMENT_BYTES);
-  assert.throws(() => createNoteCraftImportPlan(source, { createId: () => 'new-id' }), /total attachment limit/i);
+  assert.throws(() => createNoteCraftImportPlan(source, { createId: () => 'new-id' }), /25 MB total attachment import limit/i);
 });
 
 test('adds a visible empty page when a NoteCraft section has no pages', () => {
@@ -179,8 +179,8 @@ test('adds a visible empty page when a NoteCraft section has no pages', () => {
 });
 
 test('rejects an unsupported or unverified NoteCraft format profile', () => {
-  assert.throws(() => createNoteCraftImportPlan({ ...preview([]), formatVersion: 1 }), /unsupported NoteCraft folder format/i);
-  assert.throws(() => createNoteCraftImportPlan({ ...preview([]), readOnlyInspection: false }), /not a validated read-only preview/i);
+  assert.throws(() => createNoteCraftImportPlan({ ...preview([]), formatVersion: 1 }), /not a validated read-only source preview/i);
+  assert.throws(() => createNoteCraftImportPlan({ ...preview([]), readOnlyInspection: false }), /not a validated read-only source preview/i);
 });
 
 test('maps NoteCraft notebook, section and nested-group colours while preserving source metadata', () => {

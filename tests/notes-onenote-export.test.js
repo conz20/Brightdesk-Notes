@@ -231,7 +231,7 @@ test('rejects malformed attachment metadata and aggregate attachment overages', 
   }];
   assert.throws(
     () => createOneNoteExportManifest(invalid, plannerOptions()),
-    /attachment metadata/i
+    /attachment has invalid identity, name/i
   );
 
   const excessive = createNotebook();
@@ -244,7 +244,7 @@ test('rejects malformed attachment metadata and aggregate attachment overages', 
   }));
   assert.throws(
     () => createOneNoteExportManifest(excessive, plannerOptions()),
-    /attachment count limit/i
+    /exceeds the 20 attachment export limit/i
   );
 });
 
