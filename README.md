@@ -160,3 +160,7 @@ Brightdesk is an independent product; these source imports do not imply Microsof
 ## README freshness check
 
 `.github/workflows/readme-freshness.yml` declared its checkout settings twice, so GitHub rejected the file and the check never ran. It now has a single checkout configuration and runs on every push and pull request.
+
+## Local dependency folder
+
+The `.gitignore` file keeps the locally installed `node_modules/` folder out of the repository, so dependency installs never show up as untracked changes.
