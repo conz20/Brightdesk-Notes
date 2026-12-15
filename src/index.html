@@ -8,12 +8,16 @@
   <title>Brightdesk Notes</title>
   <link rel="icon" type="image/svg+xml" href="branding/mark.svg">
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="vendor/brightdesk-design-system/tokens.css" />
   <link rel="stylesheet" href="design-system.css" />
+  <link rel="stylesheet" href="vendor/brightdesk-design-system/product-window.css" />
+  <link rel="stylesheet" href="notes-product-window.css" />
   <link rel="stylesheet" href="motion.css" />
 </head>
 <body>
-  <aside class="sidebar">
+  <aside class="sidebar" id="product-navigation">
     <div class="brand"><img class="brand-mark-image" src="branding/mark.svg" alt="" aria-hidden="true"><div><b>brightdesk</b><small data-i18n="sidebar.workspace">YOUR WORKSPACE</small></div></div>
+    <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-controls="product-navigation" aria-expanded="true" aria-label="Collapse product navigation" data-i18n-aria-label="notes.navigationCollapse" title="Collapse product navigation" hidden><span data-sidebar-toggle-icon aria-hidden="true">‹</span></button>
     <div class="section-label" data-i18n="sidebar.yourApps">YOUR PRODUCTS</div>
     <button class="nav active" data-app="notes"><img class="app-icon-image" src="branding/icons/notes.svg" alt="" aria-hidden="true"><span><b>Brightdesk Notes</b><small>Notes and notebooks</small></span></button>
     <div id="dynamic-app-nav" hidden></div>
@@ -40,7 +44,151 @@
       <div id="editor" class="editor" contenteditable="true" spellcheck="true" aria-label="Document editor"></div>
       <div id="sheet-wrap" class="sheet-wrap" hidden></div>
       <div id="slide-wrap" class="slide-wrap" hidden></div>
-      <div id="notes-wrap" class="notes-wrap" hidden><textarea id="notes-editor" aria-label="Notes editor" placeholder="Type a note, idea or reminder…" data-i18n-placeholder="common.notesPlaceholder"></textarea><div class="notes-hint" data-i18n="common.notesHint">Your notes save automatically on this device.</div></div>
+      <div id="notes-wrap" class="notes-notebook-workspace" hidden>
+        <aside class="notes-sidebar" aria-label="Notebook navigation">
+          <div class="notes-group-heading"><span>NOTEBOOKS</span><button id="notes-add-notebook" type="button" aria-label="Create notebook">＋</button></div>
+          <div id="notes-notebook-list" class="notes-navigation-list"></div>
+          <div class="notes-group-actions"><button id="notes-move-notebook-up" class="secondary" type="button" disabled>Move notebook up</button><button id="notes-move-notebook-down" class="secondary" type="button" disabled>Move notebook down</button></div>
+          <button id="notes-import-joplin" class="secondary notes-import-joplin" type="button">Import Joplin notebook</button>
+          <button id="notes-import-onenote" class="secondary notes-import-joplin" type="button" data-i18n="notes.importOneNote">Import OneNote notebook</button>
+          <button id="notes-preview-onenote-export" class="secondary notes-import-joplin" type="button" data-i18n="notes.previewOneNoteExport">Preview OneNote export</button>
+          <button id="notes-export-onenote" class="secondary notes-import-joplin" type="button" data-i18n="notes.exportToOneNote">Export to OneNote</button>
+          <button id="notes-cancel-onenote-export" class="secondary notes-import-joplin" type="button" data-i18n="notes.cancelOneNoteExport" data-i18n-aria-label="notes.cancelOneNoteExport" hidden disabled>Cancel OneNote export</button>
+          <button id="notes-import-notecraft" class="secondary notes-import-joplin" type="button" data-i18n="notes.importNoteCraft">Import NoteCraft notebook</button>
+          <button id="notes-export-notecraft" class="secondary notes-import-joplin" type="button" data-i18n="notes.exportToNoteCraft">Export to NoteCraft</button>
+          <button id="notes-cancel-notecraft-import" class="secondary notes-import-joplin" type="button" data-i18n="notes.cancelNoteCraftImport" data-i18n-aria-label="notes.cancelNoteCraftImport" hidden disabled>Cancel NoteCraft import</button>
+          <button id="notes-cancel-onenote" class="secondary notes-import-joplin" type="button" data-i18n="notes.cancelOneNoteImport" data-i18n-aria-label="notes.cancelOneNoteImport" hidden disabled>Cancel OneNote import</button>
+          <button id="notes-import-markdown" class="secondary notes-import-joplin" type="button" data-i18n="notes.importFile">Import file</button>
+          <input id="notes-markdown-file" type="file" accept=".md,.markdown,.txt,.html,.htm,text/markdown,text/plain,text/html" hidden>
+          <button id="notes-cancel-joplin-import" class="secondary notes-import-joplin" type="button" aria-label="Cancel Joplin notebook import" hidden disabled>Cancel import</button>
+          <input id="notes-joplin-file" type="file" accept=".jex,application/octet-stream" hidden>
+          <div class="notes-sidebar-divider"></div>
+          <div class="notes-group-heading"><span>SECTION GROUPS</span><button id="notes-add-section-group" type="button" aria-label="Create section group">＋</button></div>
+          <div id="notes-section-group-list" class="notes-navigation-list"></div>
+          <div class="notes-group-actions"><button id="notes-rename-section-group" class="secondary" type="button" disabled>Rename group</button><button id="notes-delete-section-group" class="secondary" type="button" disabled>Remove group</button></div>
+          <div class="notes-group-actions"><label class="notes-template-label" for="notes-move-section-notebook">Move section to notebook</label><select id="notes-move-section-notebook" class="notes-template-picker" aria-label="Destination notebook"><option value="">Choose destination notebook</option></select><button id="notes-move-section-to-notebook" class="secondary" type="button" disabled>Move section</button></div>
+          <div class="notes-sidebar-divider"></div>
+          <div class="notes-group-heading"><span>PAGES</span><button id="notes-add-page" type="button" aria-label="Create page">＋</button></div>
+          <label class="notes-template-label" for="notes-page-template" data-i18n="notes.pageTemplate">New page template</label>
+          <select id="notes-page-template" class="notes-template-picker" aria-label="New page template">
+            <option value="blank" data-i18n="notes.templateBlank">Blank</option>
+            <option value="meeting" data-i18n="notes.templateMeeting">Meeting notes</option>
+            <option value="project" data-i18n="notes.templateProject">Project plan</option>
+            <option value="study" data-i18n="notes.templateStudy">Study notes</option>
+          </select>
+          <input id="notes-search" class="notes-search" type="search" placeholder="Search all notebooks" aria-label="Search all notebooks" autocomplete="off"><div id="notes-page-list" class="notes-navigation-list notes-page-navigation"></div>
+          <div class="notes-local-status" role="status" aria-live="polite">
+            <strong data-i18n="notes.offlineMode">Offline mode</strong>
+            <small data-i18n="notes.offlineDescription">Your notebooks stay on this device. Sync and sharing are not active.</small>
+          </div>
+        </aside>
+        <section class="notes-editor-panel" aria-label="Notebook page editor">
+        <div class="notes-section-strip">
+          <nav id="notes-section-list" class="notes-section-tabs" aria-label="Notebook sections"></nav>
+          <div class="notes-section-strip-actions">
+            <button id="notes-add-section" type="button" aria-label="Create section" data-i18n-aria-label="notes.createSection">＋</button>
+            <button id="notes-move-section-up" class="secondary" type="button" disabled aria-label="Move section up" data-i18n-aria-label="notes.moveSectionUp">↑</button>
+            <button id="notes-move-section-down" class="secondary" type="button" disabled aria-label="Move section down" data-i18n-aria-label="notes.moveSectionDown">↓</button>
+          </div>
+        </div>
+          <header class="notes-page-header">
+            <div class="notes-page-heading-fields">
+              <input id="notes-page-title" class="notes-page-title" type="text" aria-label="Page title" value="Quick note">
+              <small id="notes-location-label">My notebook · General</small>
+            </div>
+            <div class="notes-page-actions">
+              <select id="notes-notebook-color" class="secondary notes-notebook-color" aria-label="Notebook colour"><option value="">Notebook colour</option><option value="#287fa5">Blue</option><option value="#5d6fcf">Indigo</option><option value="#3c9474">Green</option><option value="#b47a35">Gold</option><option value="#a45e8c">Plum</option><option value="#667085">Grey</option></select>
+              <button id="notes-add-subpage" class="secondary" type="button">Add subpage</button>
+              <button id="notes-move-page-up" class="secondary" type="button" disabled aria-label="Move page up">Move up</button>
+              <button id="notes-move-page-down" class="secondary" type="button" disabled aria-label="Move page down">Move down</button>
+              <select id="notes-move-page-section" class="secondary notes-move-section-group" aria-label="Move page to section"><option value="">Choose destination section</option></select>
+              <select id="notes-move-page-parent" class="secondary notes-move-section-group" aria-label="Nest page under"><option value="">Top-level page</option></select>
+              <button id="notes-move-page" class="secondary" type="button">Move page</button>
+              <select id="notes-move-section-group" class="secondary notes-move-section-group" aria-label="Move section to group"><option value="">All sections</option></select>
+              <select id="notes-section-color" class="secondary notes-section-color" aria-label="Section colour"><option value="">Section colour</option><option value="#287fa5">Blue</option><option value="#5d6fcf">Indigo</option><option value="#3c9474">Green</option><option value="#b47a35">Gold</option><option value="#a45e8c">Plum</option><option value="#667085">Grey</option></select>
+              <button id="notes-move-section" class="secondary" type="button">Move section</button>
+              <button id="notes-rename-section" class="secondary" type="button">Rename section</button>
+              <button id="notes-delete-page" class="secondary" type="button">Delete page</button>
+               <button id="notes-view-source" class="secondary" type="button" data-i18n="notes.viewSource">View page source</button>
+              <button id="notes-export-markdown" class="secondary" type="button" data-i18n="notes.exportMarkdown">Export Markdown</button>
+              <label class="notes-page-background-label" for="notes-page-background" data-i18n="notes.pageBackground">Page background</label>
+              <select id="notes-page-background" class="secondary notes-page-background" aria-label="Page background">
+                <option value="#ffffff" data-i18n="notes.backgroundWhite">White</option>
+                <option value="#f6f8fb" data-i18n="notes.backgroundMist">Mist</option>
+                <option value="#fff8e8" data-i18n="notes.backgroundCream">Cream</option>
+                <option value="#edf6ff" data-i18n="notes.backgroundSky">Sky</option>
+                <option value="#eef8f0" data-i18n="notes.backgroundMint">Mint</option>
+                <option value="#f7f0ff" data-i18n="notes.backgroundLilac">Lilac</option>
+              </select>
+              <label class="notes-page-background-label" for="notes-page-pattern" data-i18n="notes.pagePattern">Paper pattern</label>
+              <select id="notes-page-pattern" class="secondary notes-page-background">
+                <option value="none" data-i18n="notes.patternNone">Plain</option>
+                <option value="dots-small" data-i18n="notes.patternDotsSmall">Small dots</option>
+                <option value="dots-medium" data-i18n="notes.patternDotsMedium">Medium dots</option>
+                <option value="dots-large" data-i18n="notes.patternDotsLarge">Large dots</option>
+                <option value="dots-triangle" data-i18n="notes.patternDotsTriangle">Triangle dots</option>
+              </select>
+              <button id="notes-manage-access" class="secondary" type="button" aria-expanded="false">Manage access</button>
+            </div>
+          </header>
+          <label class="notes-tags-field" for="notes-page-tags">Page tags<input id="notes-page-tags" type="text" maxlength="700" placeholder="Add tags separated by commas" autocomplete="off"></label>
+          <div class="notes-reminder-field">
+            <label for="notes-page-reminder" data-i18n="notes.pageReminder">Reminder</label>
+            <input id="notes-page-reminder" type="datetime-local" step="60" aria-describedby="notes-reminder-status">
+            <button id="notes-clear-reminder" class="secondary" type="button" data-i18n="notes.clearReminder" disabled>Clear</button>
+            <small id="notes-reminder-status" role="status" aria-live="polite">No reminder set.</small>
+          </div>
+          <section class="notes-versions-panel" aria-label="Page version history">
+            <div class="notes-attachments-heading"><strong>Version history</strong><button id="notes-save-version" class="secondary" type="button">Save version</button></div>
+            <div id="notes-version-list" class="notes-version-list"></div>
+            <small>Save a checkpoint before making major changes. The latest 10 versions are kept on this device.</small>
+          </section>
+          <section class="notes-backlinks-panel" aria-label="Pages linking to this page">
+            <div class="notes-attachments-heading"><strong>Backlinks</strong><small id="notes-backlink-count">0 pages</small></div>
+            <div id="notes-backlink-list" class="notes-backlink-list"></div>
+          </section>
+          <section class="notes-attachments-panel" aria-label="Page attachments">
+            <div class="notes-attachments-heading"><strong>Attachments</strong><button id="notes-attach-file" class="secondary" type="button">Attach file</button></div>
+            <div id="notes-attachment-list" class="notes-attachment-list"></div>
+            <small>Attachments are kept on this device and included in Brightdesk project backups.</small>
+          </section>
+          <section id="notes-permissions-panel" class="notes-permissions-panel" hidden aria-label="Notebook permissions">
+            <h3>Access and permissions</h3>
+            <p>Set who should have access while working offline. These settings are saved with the notebook and can be used when you choose to share it online. Offline settings do not sign in or authenticate another person on this computer.</p>
+            <form id="notes-permission-form" class="notes-permission-form">
+              <label>Person or online identity<input id="notes-person-id" type="text" maxlength="256" required placeholder="Name or email address"></label>
+              <label>Permission<select id="notes-permission-role"><option value="editor">Can edit</option><option value="viewer">Can view</option></select></label>
+              <label>Applies to<select id="notes-permission-scope"><option value="notebook">Entire notebook</option><option value="section">This section</option><option value="page">This page only</option></select></label>
+              <button class="primary" type="submit">Add permission</button>
+            </form>
+            <div id="notes-permission-list" class="notes-permission-list"></div>
+            <p id="notes-permission-status" class="notes-permission-status" role="status" aria-live="polite"></p>
+          </section>
+          <div id="notes-editor" class="notes-rich-editor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Notes editor" data-placeholder="Type a note, idea or reminder…"></div>
+          <div id="notes-ink-controls" class="notes-ink-controls" hidden aria-label="Drawing controls">
+            <label id="notes-ink-color-label" for="notes-ink-color" data-i18n="notes.penColour">Pen colour</label>
+            <input id="notes-ink-color" type="color" value="#287fa5" data-i18n-aria-label="notes.penColour">
+            <label id="notes-ink-width-label" for="notes-ink-width" data-i18n="notes.penThickness">Pen thickness</label>
+            <input id="notes-ink-width" type="range" min="1" max="20" step="1" value="2" data-i18n-aria-label="notes.penThickness">
+            <output id="notes-ink-width-value" for="notes-ink-width">2 px</output>
+          </div>
+                    <canvas id="notes-ink-canvas" class="notes-ink-canvas" hidden aria-label="Drawing area. Draw using a mouse, touchscreen or stylus." tabindex="0"></canvas>
+          <small id="notes-ink-hint" class="notes-ink-hint" hidden>Draw with your mouse, finger or stylus. Strokes are saved with this page.</small>
+          <dialog id="notes-source-dialog" class="notes-source-dialog" aria-labelledby="notes-source-title" aria-describedby="notes-source-description">
+            <form method="dialog" class="notes-source-dialog-content">
+              <div class="notes-source-heading">
+                <h2 id="notes-source-title" data-i18n="notes.pageSourceTitle">Page source</h2>
+                <button class="secondary" type="submit" value="close" data-i18n="notes.pageSourceClose">Close</button>
+              </div>
+              <p id="notes-source-description" data-i18n="notes.pageSourceDescription">Read-only view of the saved page data. Nothing is changed.</p>
+              <label for="notes-source-content" data-i18n="notes.pageSourceContent">Saved page data (JSON)</label>
+              <textarea id="notes-source-content" rows="20" readonly spellcheck="false" wrap="off" aria-describedby="notes-source-description notes-source-truncated"></textarea>
+              <p id="notes-source-truncated" class="notes-source-truncated" role="status" aria-live="polite" data-i18n="notes.pageSourceTruncated" hidden>Only the first 100,000 characters of page content are shown. The saved note remains unchanged.</p>
+            </form>
+          </dialog>
+          <div class="notes-hint" data-i18n="common.notesHint">Your notes save automatically on this device.</div>
+        </section>
+      </div>
       <section id="todo-wrap" class="todo-app" aria-label="Brightdesk To Do" hidden>
         <nav class="todo-sidebar" aria-label="Task views">
           <h2>My tasks</h2>
@@ -105,6 +253,36 @@
       <div class="manager-bottom"><p id="language-status" role="status"></p><button class="secondary" id="back-to-apps" data-i18n="language.backToApps">Back to products</button></div>
     </section>
     <div class="update-message" id="update-message" role="status" hidden></div>
+    <dialog id="notes-equation-dialog" class="notes-equation-dialog" aria-labelledby="notes-equation-dialog-title" aria-describedby="notes-equation-dialog-help">
+      <section class="notes-equation-dialog-content">
+        <h2 id="notes-equation-dialog-title" data-i18n="notes.equationComposerTitle">Visual equation composer</h2>
+        <p id="notes-equation-dialog-help" data-i18n="notes.equationComposerHelp">Build a formula with the structure and symbol buttons. The preview is generated on this device.</p>
+        <label for="notes-equation-source" data-i18n="notes.equationSourceLabel">Equation notation</label>
+        <textarea id="notes-equation-source" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="notes-equation-dialog-help notes-equation-error"></textarea>
+        <div class="notes-equation-tools" role="toolbar" data-i18n-aria-label="notes.equationToolsLabel" aria-label="Equation tools">
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="\frac{}{}" data-i18n="notes.equationFraction">Fraction</button>
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="\sqrt{}" data-i18n="notes.equationRoot">Square root</button>
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="^{}" data-i18n="notes.equationPower">Superscript</button>
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="_{}" data-i18n="notes.equationSubscript">Subscript</button>
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="\alpha" data-i18n="notes.equationAlpha">Alpha</button>
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="\pi" data-i18n="notes.equationPi">Pi</button>
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="\sum" data-i18n="notes.equationSum">Summation</button>
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="\int" data-i18n="notes.equationIntegral">Integral</button>
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="\times" data-i18n-aria-label="notes.equationTimes" aria-label="Times">×</button>
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="\leq" data-i18n-aria-label="notes.equationLessEqual" aria-label="Less than or equal to">≤</button>
+          <button type="button" class="secondary notes-equation-tool" data-equation-token="\infty" data-i18n-aria-label="notes.equationInfinity" aria-label="Infinity">∞</button>
+        </div>
+        <div class="notes-equation-preview-panel">
+          <span class="notes-equation-preview-label" data-i18n="notes.equationPreviewLabel">Preview</span>
+          <div id="notes-equation-preview" class="notes-equation-preview" role="region" aria-live="polite" aria-atomic="true"></div>
+          <p id="notes-equation-error" class="notes-equation-error" role="alert" hidden></p>
+        </div>
+        <div class="notes-equation-actions">
+          <button type="button" id="notes-equation-cancel" class="secondary" data-i18n="notes.equationCancel">Cancel</button>
+          <button type="button" id="notes-equation-insert" data-i18n="notes.equationInsert" disabled>Insert equation</button>
+        </div>
+      </section>
+    </dialog>
     <footer><span id="footer-version">Brightdesk 0.1.0</span> · Independent software · Not affiliated with Microsoft</footer>
   </main>
   <script src="formula.js"></script>
@@ -122,6 +300,19 @@
   <script src="workspace-editor.js"></script>
   <script src="i18n.js"></script>
   <script src="vendor/brightdesk-common-libs/json-storage.js"></script>
+  <script src="notes-service.js"></script>
+  <script src="notes-onenote-import.js"></script>
+  <script src="notes-onenote-export.js"></script>
+  <script src="notes-joplin-import.js"></script>
+  <script src="notes-page-templates.js"></script>
+  <script src="notes-page-source.js"></script>
+  <script src="notes-equations.js"></script>
+  <script src="notes-equation-editor.js"></script>
+  <script src="notes-markdown.js"></script>
+  <script src="notes-canvas.js"></script>
+  <script src="notes-shapes.js"></script>
+  <script src="notes-diagrams.js"></script>
+  <script src="notes-notecraft-export.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

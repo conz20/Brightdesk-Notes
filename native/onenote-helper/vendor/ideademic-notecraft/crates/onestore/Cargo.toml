@@ -1,0 +1,12 @@
+[package]
+name = "notecraft-onestore"
+version = "0.2.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+rust-version = "1.95"
+description = "Vendored NoteCraft clean-room MS-ONESTORE container reader/writer"
+
+[dependencies]
+notecraft-doc = { path = "../doc" }
+thiserror = "2"
+log = "0.4"
