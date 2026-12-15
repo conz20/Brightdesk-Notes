@@ -9,10 +9,10 @@
   },
   "license": "MIT",
   "engines": {
-    "node": "24.22.2"
+    "node": "26.14.0"
   },
   "scripts": {
-    "check:node": "node scripts/check-node24.js",
+    "check:node": "node scripts/check-node26.js",
     "start": "electron .",
     "test": "node --test",
     "dist": "npm run verify:licenses && electron-builder --publish never",

@@ -1,11 +1,11 @@
 #!/bin/sh
 # Source this file from the Brightdesk project root to activate its local Node.js.
-NODE_VERSION="24.22.2"
+NODE_VERSION="26.14.0"
 NODE_HOME="${BRIGHTDESK_NODE_HOME:-${HOME}/.brightdesk/toolchains}"
 NODE_BIN="${NODE_HOME}/node-v${NODE_VERSION}/bin"
 
 if [ ! -x "${NODE_BIN}/node" ]; then
-  echo "Brightdesk Node.js ${NODE_VERSION} is not installed. Run: sh scripts/install-node24.sh" >&2
+  echo "Brightdesk Node.js ${NODE_VERSION} is not installed. Run: sh scripts/install-node26.sh" >&2
   return 1 2>/dev/null || exit 1
 fi
 

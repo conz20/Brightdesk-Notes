@@ -3,7 +3,7 @@
 # distribution archive and verify it against the published SHA-256 manifest.
 set -eu
 
-NODE_VERSION="24.22.2"
+NODE_VERSION="26.14.0"
 DIST_BASE="${BRIGHTDESK_NODE_DIST_URL:-https://nodejs.org/dist/v${NODE_VERSION}}"
 TOOLCHAIN_ROOT="${BRIGHTDESK_NODE_HOME:-${HOME}/.brightdesk/toolchains}"
 INSTALL_DIR="${TOOLCHAIN_ROOT}/node-v${NODE_VERSION}"
@@ -21,7 +21,7 @@ if [ "$(uname -s)" = "Darwin" ]; then
 elif [ "$(uname -s)" = "Linux" ]; then
   PLATFORM="linux"
 else
-  echo "Unsupported operating system for this installer. Use scripts/install-node24.ps1 on Windows." >&2
+  echo "Unsupported operating system for this installer. Use scripts/install-node26.ps1 on Windows." >&2
   exit 2
 fi
 
@@ -50,7 +50,7 @@ if [ -x "${INSTALL_DIR}/bin/node" ] && [ "$("${INSTALL_DIR}/bin/node" --version)
 fi
 
 ARCHIVE="node-v${NODE_VERSION}-${PLATFORM}-${ARCH}.tar.xz"
-TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/brightdesk-node24.XXXXXX")"
+TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/brightdesk-node26.XXXXXX")"
 echo "Downloading official Node.js ${NODE_VERSION} (${PLATFORM}-${ARCH})..."
 curl --fail --location --silent --show-error --proto '=https' --tlsv1.2 --retry 2 \
   "${DIST_BASE}/${ARCHIVE}" -o "${TMP_DIR}/${ARCHIVE}"
@@ -90,5 +90,5 @@ if [ "$("${INSTALL_DIR}/bin/node" --version)" != "v${NODE_VERSION}" ]; then
 fi
 
 echo "Node.js ${NODE_VERSION} installed successfully."
-echo "Activate it in the current shell with: . ./scripts/activate-node24.sh"
+echo "Activate it in the current shell with: . ./scripts/activate-node26.sh"
 echo "Then verify with: npm run check:node"

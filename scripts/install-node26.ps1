@@ -1,7 +1,7 @@
 # Install and activate the exact Brightdesk Node.js patch in this PowerShell session.
 $ErrorActionPreference = 'Stop'
 if ($PSVersionTable.PSEdition -eq 'Desktop') { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 }
-$NodeVersion = '24.22.2'
+$NodeVersion = '26.14.0'
 $DistBase = if ($env:BRIGHTDESK_NODE_DIST_URL) { $env:BRIGHTDESK_NODE_DIST_URL.TrimEnd('/') } else { "https://nodejs.org/dist/v$NodeVersion" }
 $ToolchainRoot = if ($env:BRIGHTDESK_NODE_HOME) { $env:BRIGHTDESK_NODE_HOME } else { Join-Path $HOME '.brightdesk/toolchains' }
 $InstallDir = Join-Path $ToolchainRoot "node-v$NodeVersion"
@@ -18,7 +18,7 @@ if ((Test-Path $NodeExe) -and (& $NodeExe --version) -eq "v$NodeVersion") {
 }
 
 $Archive = "node-v$NodeVersion-win-$Architecture.zip"
-$TempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("brightdesk-node24-" + [guid]::NewGuid().ToString('N'))
+$TempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("brightdesk-node26-" + [guid]::NewGuid().ToString('N'))
 $StageDir = Join-Path $ToolchainRoot ('.node-v' + $NodeVersion + '.staging-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force -Path $TempDir, $ToolchainRoot | Out-Null
 try {
