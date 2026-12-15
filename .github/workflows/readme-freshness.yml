@@ -1,12 +1,7 @@
 name: README freshness
 
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-  push:
-    branches:
-      - main
-
+  workflow_dispatch:
 permissions:
   contents: read
 
@@ -29,14 +24,12 @@ jobs:
         run: |
           set -euo pipefail
 
-          if [[ "$EVENT_NAME" == "pull_request" ]]; then
-            DIFF_RANGE="${BASE_SHA}...HEAD"
-          elif [[ "$EVENT_NAME" == "push" ]]; then
-            if [[ -z "${BASE_SHA:-}" || "${BASE_SHA}" =~ ^0+$ ]]; then
-              echo "No previous commit exists for this push; README freshness check skipped."
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            if ! git rev-parse HEAD^ >/dev/null 2>&1; then
+              echo "No parent commit exists; README freshness check skipped."
               exit 0
             fi
-            DIFF_RANGE="${BASE_SHA}..HEAD"
+            DIFF_RANGE="HEAD^..HEAD"
           else
             echo "Unsupported event: $EVENT_NAME"
             exit 1

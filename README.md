@@ -110,9 +110,11 @@ MIT does not grant a general right to present a modified build as an official Br
 
 ## CI and installer build cadence
 
-Pull requests and pushes to `main` run one Ubuntu-based product validation job. Markdown-only changes are excluded from that test workflow; the README freshness check handles documentation changes. A scheduled maintenance validation runs every **Wednesday at 04:41 UTC** and performs only the Ubuntu-based tests, release preflight and dependency audit.
+The routine private-repository validation pipeline is prepared in [`.circleci/config.yml`](.circleci/config.yml). It uses pinned Node.js **26.14.0** and Rust **1.100.1**, runs the Node.js tests, Rust formatting/tests/Clippy, Linux native-helper build, release preflight, dependency audit and README freshness check. It is configured for the `main` branch only and uses one medium Linux Docker job.
 
-The three-operating-system Node test matrix is available only through an owner-triggered manual dispatch from `main`. Native OneNote helper builds and the Windows, macOS and Linux installer matrix also run only after an owner manually dispatches the installer workflow with `build_installers=true`; that input now defaults to `false`. Release publishing remains a separate explicit opt-in. Routine checks use GitHub-hosted Ubuntu runners and do not require a personal Mac or self-hosted runner.
+**Activation is required:** the repository owner must create or sign in to a CircleCI Free account, connect GitHub, and grant the CircleCI GitHub App access to **Brightdesk-Notes only**. This gives CircleCI access to the private source code so it can check out and validate the repository. CircleCI's published Free plan currently states no credit card is required, includes 30,000 credits per month (up to 3,000 minutes on the medium Docker resource class used here), and supports up to five active users. Free credits are capped; builds stop when they are exhausted. Do not select a paid plan or purchase extra credits. See [CircleCI Free pricing](https://circleci.com/pricing/) and [CircleCI's GitHub connection steps](https://circleci.com/docs/guides/getting-started/create-project/).
+
+Until that one-time connection is approved, **CircleCI has not run and no passing result is claimed**. GitHub Actions automatic push, pull-request and scheduled runs are disabled for this private repository while the monthly included compute is exhausted. Its owner-only manual workflows remain available from `main` for the cross-platform tests and installer builds. The installer workflow defaults to **off**; release publishing remains a separate explicit opt-in. No repository is made public and no paid Actions usage is enabled.
 
 ## Documentation freshness
 

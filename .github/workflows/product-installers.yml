@@ -1,17 +1,5 @@
 name: Build Brightdesk Notes desktop installers
 on:
-  pull_request:
-    branches: [main]
-    paths-ignore:
-      - '**/*.md'
-      - '**/*.mdx'
-  push:
-    branches: [main]
-    paths-ignore:
-      - '**/*.md'
-      - '**/*.mdx'
-  schedule:
-    - cron: '41 4 * * 3'
   workflow_dispatch:
     inputs:
       build_installers:
@@ -34,6 +22,7 @@ permissions:
   actions: read
 jobs:
   test:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
     name: Test Brightdesk Notes
     runs-on: ubuntu-latest
     steps:

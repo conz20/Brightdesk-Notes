@@ -1,0 +1,87 @@
+version: 2.1
+
+jobs:
+  notes-validation:
+    docker:
+      - image: cimg/node:26.14.0
+    resource_class: medium
+    steps:
+      - checkout
+      - run:
+          name: Verify README freshness for this commit
+          command: |
+            set -euo pipefail
+            if ! git rev-parse HEAD^ >/dev/null 2>&1; then
+              echo "No parent commit exists; README freshness check skipped."
+              exit 0
+            fi
+
+            changed_files="$(git diff --name-only HEAD^ HEAD)"
+            if [[ -z "$changed_files" ]]; then
+              echo "No changed files; README freshness check passed."
+              exit 0
+            fi
+
+            readme_changed=false
+            non_markdown_changed=false
+            while IFS= read -r file; do
+              [[ "$file" == "README.md" ]] && readme_changed=true
+              case "$file" in
+                *.md|*.mdx) ;;
+                *) non_markdown_changed=true ;;
+              esac
+            done <<< "$changed_files"
+
+            if [[ "$non_markdown_changed" == "true" && "$readme_changed" != "true" ]]; then
+              echo "ERROR: Non-Markdown changes require a root README.md update in the same commit."
+              exit 1
+            fi
+            echo "README freshness check passed."
+      - run:
+          name: Verify Node.js 26.14.0 and dependency lock
+          command: |
+            set -euo pipefail
+            node --version
+            npm run check:node
+            npm run lock:verify
+      - run:
+          name: Install locked Node.js dependencies
+          command: npm ci --no-audit --no-fund
+      - run:
+          name: Run Brightdesk Notes tests, release preflight and security audit
+          no_output_timeout: 30m
+          command: |
+            set -euo pipefail
+            npm run verify:licenses
+            npm test
+            npm run release:preflight
+            npm audit --audit-level=high
+      - run:
+          name: Install pinned Rust 1.100.1
+          command: |
+            set -euo pipefail
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o /tmp/rustup-init.sh
+            sh /tmp/rustup-init.sh -y --profile minimal --default-toolchain 1.100.1
+            echo 'export PATH="$HOME/.cargo/bin:$PATH"' >> "$BASH_ENV"
+      - run:
+          name: Test, lint and build the native OneNote helper
+          no_output_timeout: 30m
+          command: |
+            set -euo pipefail
+            source "$HOME/.cargo/env"
+            rustup component add rustfmt clippy --toolchain 1.100.1
+            rustup run 1.100.1 cargo generate-lockfile --manifest-path native/onenote-helper/Cargo.toml
+            rustup run 1.100.1 cargo fmt --manifest-path native/onenote-helper/Cargo.toml -- --check
+            rustup run 1.100.1 cargo metadata --manifest-path native/onenote-helper/Cargo.toml --locked --format-version 1 --no-deps
+            rustup run 1.100.1 cargo test --manifest-path native/onenote-helper/Cargo.toml --locked
+            rustup run 1.100.1 cargo clippy --manifest-path native/onenote-helper/Cargo.toml --all-targets --locked -- -D warnings
+            rustup run 1.100.1 cargo build --manifest-path native/onenote-helper/Cargo.toml --release --locked
+            node scripts/verify-onenote-helper-resource.js
+
+workflows:
+  validate-main:
+    jobs:
+      - notes-validation:
+          filters:
+            branches:
+              only: main
