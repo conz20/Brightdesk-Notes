@@ -943,3 +943,19 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Open, save and reopen the generated notebook with Microsoft OneNote desktop on Windows and macOS; verify no repair/recovery, missing sections, changed order or missing pages.
 
 **Verification boundary:** the independent-parser assertions are committed as test source and use the pinned dependency already required by OneNote import. They have not yet executed successfully in CI. The independent parser is a separate implementation, but its acceptance does not replace Microsoft OneNote desktop open/save/reopen testing.
+
+
+## 69. Local OneNote .onepkg package import via bounded CAB extraction (15 December 2026)
+
+- [x] Review NoteCraft's read-only CAB package extraction module and its MIT licence/third-party notices.
+- [x] Adapt its CAB reader and scratch-folder lifecycle into Brightdesk's local OneNote helper, with Brightdesk-owned code paths and UI.
+- [x] Add strict path traversal, reserved-name, case-collision, file/directory collision, no-overwrite and exact-size checks.
+- [x] Cap archive members at 10,000, extracted files at 128 MiB each, total extraction at 256 MiB and path depth at 32 levels.
+- [x] Require exactly one .onetoc2 index and at least one .one section before parsing.
+- [x] Add .onepkg to the local file picker, bounded staging path, Node helper request validator, Rust helper and regression tests.
+- [x] Preserve the existing preview-first import, local-only processing, attachment integrity checks and rollback behavior.
+- [x] Retain the upstream MIT notice and identify cab, lzxd and byteorder in the third-party notices.
+- [ ] Run Rust package extraction tests, the native helper suite, Node staging/helper/runtime tests and installer packaging on the exact main commit.
+- [ ] Verify representative real .onepkg notebooks created by supported OneNote desktop versions on Windows and macOS.
+
+Verification boundary: this is a source-level implementation and test addition. GitHub Actions hosted runners remain unavailable while the account's private-repository included compute allowance is exhausted. Do not describe .onepkg import as tested or release-verified until the added tests and native desktop checks execute successfully.

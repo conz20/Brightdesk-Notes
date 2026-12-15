@@ -2,14 +2,14 @@
 
 ## Supported source formats
 
-The first import path accepts a local OneNote .one section file or a .onetoc2 notebook table-of-contents file selected from its notebook folder. .onepkg is deliberately deferred; it requires a separate bounded CAB extraction layer and adversarial archive testing.
+The import path accepts a local OneNote .one section file, a .onetoc2 notebook table-of-contents file selected from its notebook folder, or a .onepkg Windows CAB notebook package. A .onepkg archive is extracted locally into a unique temporary folder and its single .onetoc2 index is passed through the same parser and preview-first import path as a notebook folder.
 
 ## Current import flow
 
 1. The Notes UI invokes a native file picker in the Electron main process.
-2. The user selects a .one file or .onetoc2 file.
+2. The user selects a .one section, .onetoc2 notebook index or .onepkg package.
 3. A translated Cancel control remains available through inspection and local attachment storage. During inspection it sends a sender-checked cancellation request to the main process; the child helper is terminated and staging checks the abort signal while scanning/copying. During attachment storage it sets a renderer-side cancellation flag; an in-flight attachment write completes, the importer observes cancellation, and already-stored attachments are removed before the notebook is committed.
-4. The main process stages a private copy of the selected input. For .onetoc2, only regular .one and .onetoc2 files under the selected notebook directory are copied.
+4. The main process stages a private copy of the selected input. For .onetoc2, only regular .one and .onetoc2 files under the selected notebook directory are copied. For .onepkg, the Rust helper unpacks the CAB archive into a unique private scratch directory, locates exactly one .onetoc2 index and confirms at least one .one section before parsing.
 5. Staging rejects symbolic links, special files, unsafe/non-portable paths, case-insensitive path collisions, source changes during copy and files exceeding configured byte/file/depth budgets.
 6. The main process launches the platform-specific Rust helper with shell=false, no user-controlled command arguments, a minimal environment, a bounded timeout and stdout/stderr limits.
 7. The helper parses the file locally and returns a versioned JSON result. The staging directory is cleaned in a finally path after the helper call, including when the user cancels.
@@ -41,11 +41,11 @@ All HTML is constructed from typed data using escaped text and a fixed tag/style
 - Recognised text remains as ordinary page text when the parser supplies it. Invalid, unsupported or over-limit strokes are reported rather than inserted.
 - Embedded documents/objects and unsupported OneNote structures remain visible warning blocks.
 - Source authors and OneNote-specific properties without a corresponding Brightdesk Notes field are not claimed as preserved.
-- .onepkg import is not supported.
+- .onepkg extraction is local and read-only. CAB members are capped at 10,000 files, 128 MiB per file, 256 MiB total and 32 path levels. Absolute/traversal paths, Windows device names, case-insensitive collisions, file/directory collisions, overwrites, symlinks and incomplete or oversized extraction are rejected.
 
 ## Limits and security boundaries
 
-The staging module currently enforces 128 MiB per source file, 256 MiB total copied bytes, 10,000 OneNote files, 20,000 directory entries and 32 directory levels. The Rust helper applies parser-side page, block, text, run, table, warning, recursion and response caps; extracted attachments are capped at 10 MiB each, 20 MiB total and 100 items. The section-group depth is capped at 32 levels in both the Rust serializer and Node response validator. The Node helper independently checks its protocol response, staged relative path, process timeout/cancellation and stream sizes, then checks attachment path containment, regular-file status, exact byte count, raster signatures and SHA-256.
+The staging module currently enforces 128 MiB per source file, 256 MiB total copied bytes, 10,000 OneNote files, 20,000 directory entries and 32 directory levels. The CAB package adapter enforces matching 128 MiB per extracted file and 256 MiB total extracted data, with 10,000 archive members, 20,000 extracted directory entries and 32 path levels. The Rust helper applies parser-side page, block, text, run, table, warning, recursion and response caps; extracted attachments are capped at 10 MiB each, 20 MiB total and 100 items. The section-group depth is capped at 32 levels in both the Rust serializer and Node response validator. The Node helper independently checks its protocol response, staged relative path, process timeout/cancellation and stream sizes, then checks attachment path containment, regular-file status, exact byte count, raster signatures and SHA-256.
 
 The parser runs in a separate local process. No OneNote content is uploaded or sent to a remote service. The original OneNote files are read and copied into a temporary staging area; they are not modified.
 
@@ -126,3 +126,10 @@ Cancellation is no longer limited to the helper inspection phase. The Notes rend
 The native helper returns the parser-provided file identity for each notebook and section group from the selected `.onetoc2` file, and for each section from its `.one` file. It also returns the page link-target identifier from the parsed page. The Brightdesk import planner generates new Brightdesk record IDs and stores the original OneNote identities in `sourceMetadata`; source IDs are never reused as Brightdesk primary IDs. The helper must not replace notebook, group or section source identities with random UUIDs. This keeps provenance stable when a OneNote file is renamed or moved, while still allowing a source file to be replaced with a new identity.
 
 **Verification boundary:** the source and a UI regression assertion are committed. The repository's JavaScript source-test parse was checked, but the native Rust helper build and fixture test remain unverified because GitHub Actions has not assigned runners. A real OneNote notebook should be imported twice to confirm stable source metadata and fresh, collision-free Brightdesk primary IDs.
+
+
+### OneNote .onepkg archive extraction
+
+The package adapter is adapted from AlienTechSoftware/NoteCraft crates/import/src/package.rs (MIT) and uses the pure-Rust cab reader to unpack OneNote cabinet files locally. Brightdesk's adaptation lowers the upstream 4 GiB expansion ceiling to the existing Notes staging budget (128 MiB per file and 256 MiB total), rejects cross-platform path collisions and reserved Windows device names, creates files without overwriting, verifies each extracted size against the CAB directory, requires one notebook TOC plus at least one section, and removes its unique scratch folder when inspection finishes. The source licence text and upstream/dependency attribution are retained in the helper notices. No NoteCraft UI, brand assets, cloud-folder logic, OCR models or bundled fonts are included.
+
+The package extractor and path/limit tests have been added to the native Rust helper. Node staging, helper request validation, runtime routing and the Notes file-picker assertions also include the new format. GitHub Actions is currently unable to allocate private-repository hosted runners because the included monthly compute allowance is exhausted; these new tests and builds have not yet been executed in GitHub Actions.

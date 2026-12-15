@@ -12,7 +12,7 @@ The parser is a separate Rust dependency. Brightdesk Notes and the native helper
 
 The dependency is pinned in the helper manifest. A Cargo.lock file, complete transitive Rust dependency inventory, executable packaging and final distribution-source procedure are still pending. Do not describe the OneNote parser as shipped until those gates are reviewed and passed.
 
-The parser's optional `onepkg` feature is not enabled. Brightdesk's first import scope is selected local `.one` and `.onetoc2` files only.
+The parser's optional `onepkg` feature is not enabled. Brightdesk uses a separate local CAB extraction adapter for `.onepkg` archives; the existing OneNote parser then reads the extracted `.onetoc2` index and `.one` sections.
 
 
 ## Ideademic/NoteCraft MS-ONESTORE and MS-ONE format crates
@@ -25,3 +25,16 @@ The parser's optional `onepkg` feature is not enabled. Brightdesk's first import
 - Brightdesk adapter/provenance record: src/onenote_writer.rs and vendor/ideademic-notecraft/SOURCE.md
 
 This writer source is separate from the AlienTechSoftware NoteCraft integration. The upstream writer's own documentation says Microsoft OneNote acceptance remains experimental and unverified. Brightdesk's OneNote desktop acceptance is still outstanding.
+
+
+## OneNote .onepkg CAB extraction
+
+- Adapted source: AlienTechSoftware/NoteCraft, crates/import/src/package.rs
+- Upstream tree revision reviewed: 930c6b3326ac4c809aac272b7b4426acacdc661f
+- Original source licence: MIT; copyright 2026 AlienTech Software and the NoteCraft contributors.
+- Required copyright and permission notice: LICENSES/NOTECRAFT-IMPORT-MIT.txt
+- Brightdesk adaptation: src/package.rs (bounded CAB extraction and private scratch-folder lifecycle).
+- Runtime dependency: cab = "0.6" (Matthew D. Steele, MIT); its CAB decompressor uses lzxd (Lonami Exo, MIT OR Apache-2.0) and byteorder (Andrew Gallant, MIT OR Unlicense). Their notices remain the responsibility of the dependency packages and are recorded in the upstream NoteCraft NOTICE.
+- Excluded: NoteCraft UI, desktop shell, fonts, logos, themes, cloud storage, OCR models and speech-recognition assets.
+
+The Brightdesk adapter is deliberately bounded more tightly than the upstream implementation: 128 MiB per extracted member, 256 MiB total, 10,000 members and 32 path levels. It rejects unsafe paths, platform-reserved names, case collisions, file/directory collisions, overwrites and incomplete extraction. It does not upload package contents or alter the source archive. The source file and its tests are Brightdesk-adapted; this attribution does not make Brightdesk a NoteCraft product.
