@@ -2,6 +2,7 @@ mod export_protocol;
 mod onenote_writer;
 mod package;
 
+use brightdesk_onenote_reader::{self as alternate_one_reader, Content as AlternateContent, List as AlternateList, Store as AlternateStore};
 use onenote_parser::{
     Parser,
     contents::{Content, EmbeddedFile, Image, Ink, NoteTag, OutlineElement, OutlineItem, RichText, Table},
@@ -12,7 +13,7 @@ use onenote_parser::{
 use serde_json::{Value, json};
 use std::{
     fs::{self, OpenOptions},
-    io::{Read, Write},
+    io::{Cursor, Read, Write},
     path::{Path, PathBuf},
 };
 use time::format_description::well_known::Rfc3339;
@@ -1372,6 +1373,211 @@ fn section_entries_value(
     Ok(output)
 }
 
+
+// Independent, read-only parser fallback for section files the primary reader cannot parse.
+// It also understands the OneDrive/SharePoint revision-store envelope.
+const ALTERNATE_READER_MAX_FILE_BYTES: u64 = 512 * 1024 * 1024;
+
+fn read_alternate_store(path: &Path) -> Result<(Vec<u8>, AlternateStore), HelperError> {
+    let metadata = fs::metadata(path).map_err(|_| HelperError::new("invalid_one_file", "The OneNote section could not be opened."))?;
+    if !metadata.is_file() || metadata.len() > ALTERNATE_READER_MAX_FILE_BYTES {
+        return Err(HelperError::new("one_file_size_limit", "The OneNote section is not a regular file or exceeds the 512 MiB reader limit."));
+    }
+    let bytes = fs::read(path).map_err(|_| HelperError::new("invalid_one_file", "The OneNote section could not be read."))?;
+    let store = alternate_one_reader::read(&bytes).map_err(|_| HelperError::new("invalid_one_file", "Neither OneNote reader could parse the selected section."))?;
+    Ok((bytes, store))
+}
+
+fn alternate_plain_text(content: &AlternateContent, depth: usize) -> String {
+    if depth > 16 { return String::new(); }
+    match content {
+        AlternateContent::Text { runs, .. } => runs.iter().map(|run| run.text.as_str()).collect(),
+        AlternateContent::Picture { name, alt, .. } => if alt.trim().is_empty() { name.clone() } else { alt.clone() },
+        AlternateContent::File { name, .. } => name.clone(),
+        AlternateContent::Table { rows } => rows.iter().flat_map(|row| row.iter()).flat_map(|cell| cell.iter())
+            .map(|item| alternate_plain_text(item, depth + 1)).collect::<Vec<_>>().join(" "),
+    }
+}
+
+fn alternate_attachment(
+    store: &AlternateStore, bytes: &[u8], reference: Option<&str>, kind: &str,
+    name: &str, extension: &str, page_id: &str, page_title: &str,
+    context: &mut OutputContext,
+) -> Result<Option<Value>, HelperError> {
+    let Some(reference) = reference else { return Ok(None); };
+    let Some(data) = store.file_bytes(bytes, reference) else { return Ok(None); };
+    let Some(extension) = safe_extension(Some(extension)) else { return Ok(None); };
+    context.add_attachment(kind, name, &extension, data.len() as u64, Cursor::new(data), page_id, page_title)
+}
+
+fn alternate_block(
+    content: &AlternateContent, store: &AlternateStore, bytes: &[u8],
+    page_id: &str, page_title: &str, context: &mut OutputContext,
+) -> Result<Value, HelperError> {
+    match content {
+        AlternateContent::Text { runs, list, depth } => {
+            context.block_added()?;
+            let indent = " ".repeat((*depth).min(32) * 2);
+            let marker = match list { Some(AlternateList::Bullet) => "• ", Some(AlternateList::Number) => "1. ", None => "" };
+            let prefix = indent + marker;
+            let mut value = prefix.clone();
+            for run in runs { value.push_str(&run.text); }
+            let text = context.bounded_text(&value, page_id, page_title);
+            let max_units = text.encode_utf16().count();
+            let mut offset = prefix.encode_utf16().count();
+            let mut formatted = Vec::new();
+            for run in runs {
+                let length = run.text.encode_utf16().count();
+                if length == 0 { continue; }
+                let end = offset.saturating_add(length);
+                if offset < max_units && end <= max_units {
+                    formatted.push(json!({
+                        "start": offset, "end": end, "bold": run.bold, "italic": run.italic,
+                        "underline": run.underline, "strikethrough": run.strike,
+                        "superscript": false, "subscript": false,
+                        "link": run.link.as_deref().map(|v| truncate_chars(v, 2_048))
+                    }));
+                }
+                offset = end;
+            }
+            Ok(json!({"kind":"paragraph","text":text,"alignment":"left","runs":formatted,"tags":[]}))
+        }
+        AlternateContent::Table { rows } => {
+            context.block_added()?;
+            let mut result = Vec::new();
+            for row in rows.iter().take(5_000) {
+                let mut cells = Vec::new();
+                for cell in row.iter().take(1_000) {
+                    context.counters.table_cells += 1;
+                    if context.counters.table_cells > MAX_TABLE_CELLS {
+                        return Err(HelperError::new("table_cell_limit_exceeded", "The OneNote table exceeded the supported cell limit."));
+                    }
+                    let text = cell.iter().map(|v| alternate_plain_text(v, 0)).collect::<Vec<_>>().join("");
+                    cells.push(Value::String(context.bounded_text(&text, page_id, page_title)));
+                }
+                result.push(Value::Array(cells));
+            }
+            Ok(json!({"kind":"table","rows":result}))
+        }
+        AlternateContent::Picture { name, alt, file, ext, .. } => {
+            if let Some(attachment) = alternate_attachment(store, bytes, file.as_deref(), "image", name, ext, page_id, page_title, context)? {
+                context.block_added()?;
+                return Ok(json!({"kind":"image","attachmentId":attachment.get("id").cloned().unwrap_or(Value::Null),"altText":truncate_chars(alt, 1_000)}));
+            }
+            unknown_content_block(if alt.trim().is_empty(){name}else{alt},"image_not_extracted",page_id,page_title,context)
+        }
+        AlternateContent::File { name, file, ext } => {
+            if let Some(attachment) = alternate_attachment(store, bytes, file.as_deref(), "file", name, ext, page_id, page_title, context)? {
+                context.block_added()?;
+                return Ok(json!({"kind":"embeddedFile","attachmentId":attachment.get("id").cloned().unwrap_or(Value::Null),"displayName":safe_display_name(name,"file")}));
+            }
+            unknown_content_block(&format!("An embedded file could not be extracted: {}",safe_display_name(name,"file")),"embedded_file_not_extracted",page_id,page_title,context)
+        }
+    }
+}
+
+fn alternate_section_value(
+    store: &AlternateStore, bytes: &[u8], title: &str, context: &mut OutputContext,
+) -> Result<Value, HelperError> {
+    let section = alternate_one_reader::section(store);
+    if section.recovered {
+        context.warning("section",None,Some(title),"section_order_recovered","The section did not declare its normal page order; pages were recovered by stored identities.");
+    }
+    let mut pages = Vec::new();
+    for (index,page) in section.pages.iter().enumerate() {
+        context.counters.pages += 1;
+        if context.counters.pages > MAX_PAGES { return Err(HelperError::new("page_limit_exceeded","The section exceeds the compatibility reader page limit.")); }
+        let id = format!("{}-page-{}",store.header.file,index+1);
+        let page_title = truncate_chars(if page.title.trim().is_empty(){"Untitled page"}else{&page.title},512);
+        let mut blocks = Vec::new();
+        for block in page.blocks.iter().take(MAX_BLOCKS) {
+            blocks.push(alternate_block(block,store,bytes,&id,&page_title,context)?);
+        }
+        if page.blocks.len()>MAX_BLOCKS {
+            context.warning("page",Some(&id),Some(&page_title),"block_limit_exceeded","Additional page content was omitted after the compatibility reader block limit.");
+        }
+        if !page.ink.strokes.is_empty() {
+            let mut strokes=Vec::new();
+            let mut points_total=0usize;
+            for stroke in page.ink.strokes.iter().take(MAX_INK_STROKES_PER_PAGE) {
+                if stroke.points.len()<2 || stroke.points.len()>MAX_INK_POINTS_PER_STROKE ||
+                   points_total.saturating_add(stroke.points.len())>MAX_TOTAL_INK_POINTS_PER_PAGE {
+                    context.warning("page",Some(&id),Some(&page_title),"ink_stroke_limit","A handwriting stroke exceeded the supported point limits and was skipped.");
+                    continue;
+                }
+                let mut points=Vec::new();
+                let mut valid=true;
+                for point in &stroke.points {
+                    if !point.x.is_finite() || !point.y.is_finite() || point.x.abs()>1_000_000_000.0 || point.y.abs()>1_000_000_000.0 { valid=false; break; }
+                    points.push(json!([point.x,point.y]));
+                }
+                if !valid { continue; }
+                let (red,green,blue)=stroke.colour.unwrap_or((32,32,32));
+                let raw_width=stroke.width*INK_UNITS_TO_PIXELS_AT_96_DPI;
+                let width=if raw_width.is_finite() && raw_width>0.0 {raw_width.clamp(1.0,20.0)} else {2.0};
+                strokes.push(json!({"color":format!("#{red:02x}{green:02x}{blue:02x}"),"width":width,"points":points}));
+                points_total+=stroke.points.len();
+            }
+            if !strokes.is_empty() { context.block_added()?; blocks.push(json!({"kind":"ink","strokes":strokes})); }
+        }
+        if page.ink.unread>0 || page.ink.cut_short {
+            context.warning("page",Some(&id),Some(&page_title),"ink_partially_read","Some handwriting or drawing data could not be recovered completely.");
+        }
+        pages.push(json!({"id":id,"title":page_title,"level":page.level.clamp(1,3),"createdAt":null,"updatedAt":null,"author":null,"blocks":blocks}));
+    }
+    Ok(json!({"kind":"section","id":store.header.file.to_string(),"title":truncate_chars(title,512),"pages":pages}))
+}
+
+fn safe_alternate_section_path(root: &Path, name: &str) -> Result<PathBuf, HelperError> {
+    let normalised=name.replace('\\',"/");
+    let relative=Path::new(&normalised);
+    if normalised.is_empty() || relative.is_absolute() || relative.components().any(|c| !matches!(c,std::path::Component::Normal(_))) {
+        return Err(HelperError::new("unsafe_onenote_section_path","The notebook index contains an unsafe section path."));
+    }
+    let canonical=root.join(relative).canonicalize().map_err(|_| HelperError::new("missing_onenote_section","A section named by the notebook index could not be opened."))?;
+    if !canonical.starts_with(root) || !canonical.is_file() {
+        return Err(HelperError::new("unsafe_onenote_section_path","A notebook section path resolves outside the selected folder."));
+    }
+    Ok(canonical)
+}
+
+fn alternate_notebook_entries(toc_path: &Path, context: &mut OutputContext) -> Result<Vec<Value>, HelperError> {
+    let root=toc_path.parent().unwrap_or_else(||Path::new(".")).canonicalize()
+        .map_err(|_|HelperError::new("invalid_notebook_folder","The notebook folder could not be resolved."))?;
+    let metadata=fs::metadata(toc_path).map_err(|_|HelperError::new("invalid_onetoc2","The notebook index could not be opened."))?;
+    if !metadata.is_file() || metadata.len()>ALTERNATE_READER_MAX_FILE_BYTES {
+        return Err(HelperError::new("invalid_onetoc2","The notebook index is not a regular file or exceeds the reader limit."));
+    }
+    let bytes=fs::read(toc_path).map_err(|_|HelperError::new("invalid_onetoc2","The notebook index could not be read."))?;
+    let toc=alternate_one_reader::read_toc(&bytes).map_err(|_|HelperError::new("invalid_onetoc2","Neither OneNote reader could parse the selected notebook index."))?;
+    if toc.sections.is_empty() { return Err(HelperError::new("empty_onenote_notebook","The notebook index contains no direct section entries.")); }
+    let mut entries=Vec::new();
+    for entry in toc.sections.iter().take(10_000) {
+        let section_path=match safe_alternate_section_path(&root,&entry.filename) {
+            Ok(p)=>p,
+            Err(_)=>{context.warning("notebook",None,None,"section_path_skipped","A section entry was skipped because its path was missing or unsafe.");continue;}
+        };
+        match read_alternate_store(&section_path) {
+            Ok((section_bytes,store))=>{
+                let title=section_path.file_stem().and_then(|v|v.to_str()).map(|v|truncate_chars(v,512)).unwrap_or_else(||"Imported section".to_owned());
+                entries.push(alternate_section_value(&store,&section_bytes,&title,context)?);
+            }
+            Err(_)=>context.warning("notebook",None,None,"section_reader_failed","A section entry could not be read by the compatibility reader and was skipped."),
+        }
+    }
+    if entries.is_empty() { return Err(HelperError::new("empty_onenote_notebook","No readable sections were found in the selected notebook.")); }
+    Ok(entries)
+}
+
+#[cfg(test)]
+mod alternate_reader_tests {
+    use super::*;
+    #[test]
+    fn alternate_reader_rejects_empty_input() { assert!(alternate_one_reader::read(&[]).is_err()); }
+    #[test]
+    fn alternate_reader_rejects_parent_paths() { assert!(safe_alternate_section_path(Path::new("/tmp"),"../outside.one").is_err()); }
+}
+
 fn run_export_manifest_validation(request: &Request) -> Result<Value, HelperError> {
     let path = validate_staged_input(request)
         .map_err(|error| HelperError::for_protocol(2, error.code, error.message))?;
@@ -1451,16 +1657,19 @@ fn run_request(request: Request) -> Result<Value, HelperError> {
 
     let result = match request.operation {
         Operation::InspectSection => {
-            let section = parser
-                .parse_section(typed_path)
-                .map_err(|_| HelperError::new("invalid_one_file", "The selected file could not be parsed as a OneNote section."))?;
-            let entry = section_value(&section, &mut context)?;
-            json!({
-                "kind": "section",
-                "title": entry.get("title").cloned().unwrap_or(json!("Imported section")),
-                "entries": [entry],
-                "attachments": context.attachments.clone()
-            })
+            match parser.parse_section(typed_path) {
+                Ok(section) => {
+                    let entry=section_value(&section,&mut context)?;
+                    json!({"kind":"section","title":entry.get("title").cloned().unwrap_or(json!("Imported section")),"entries":[entry],"attachments":context.attachments.clone()})
+                }
+                Err(_) => {
+                    context.warning("section",None,None,"alternate_reader_fallback","The primary reader could not parse this section; the independent read-only compatibility reader was used.");
+                    let (bytes,store)=read_alternate_store(&path)?;
+                    let title=path.file_stem().and_then(|v|v.to_str()).map(|v|truncate_chars(v,512)).unwrap_or_else(||"Imported section".to_owned());
+                    let entry=alternate_section_value(&store,&bytes,&title,&mut context)?;
+                    json!({"kind":"section","title":entry.get("title").cloned().unwrap_or(json!("Imported section")),"entries":[entry],"attachments":context.attachments.clone()})
+                }
+            }
         }
         Operation::InspectNotebook => {
             // Extract .onepkg into private scratch, then parse its sole notebook index.
@@ -1493,23 +1702,19 @@ fn run_request(request: Request) -> Result<Value, HelperError> {
             } else {
                 TypedPath::unix(notebook_path_text.as_bytes())
             };
-            let notebook = parser
-                .parse_notebook(notebook_typed_path)
-                .map_err(|_| HelperError::new("invalid_onetoc2", "The selected file could not be parsed as a OneNote notebook."))?;
-            context.parser_report(notebook.report(), "notebook");
-            let entries = section_entries_value(notebook.entries(), &mut context, 0)?;
-            let title = path
-                .file_stem()
-                .and_then(|value| value.to_str())
-                .map(|value| truncate_chars(value, 512))
-                .unwrap_or_else(|| "Imported notebook".to_owned());
-            json!({
-                "kind": "notebook",
-                "id": notebook.file_identity().to_string(),
-                "title": title,
-                "entries": entries,
-                "attachments": context.attachments.clone()
-            })
+            let title=path.file_stem().and_then(|v|v.to_str()).map(|v|truncate_chars(v,512)).unwrap_or_else(||"Imported notebook".to_owned());
+            match parser.parse_notebook(notebook_typed_path) {
+                Ok(notebook)=>{
+                    context.parser_report(notebook.report(),"notebook");
+                    let entries=section_entries_value(notebook.entries(),&mut context,0)?;
+                    json!({"kind":"notebook","id":notebook.file_identity().to_string(),"title":title,"entries":entries,"attachments":context.attachments.clone()})
+                }
+                Err(_)=>{
+                    context.warning("notebook",None,None,"alternate_reader_fallback","The primary reader could not parse this notebook index; direct sections were recovered with the independent read-only reader.");
+                    let entries=alternate_notebook_entries(&notebook_path,&mut context)?;
+                    json!({"kind":"notebook","title":title,"entries":entries,"attachments":context.attachments.clone()})
+                }
+            }
         }
         Operation::ValidateExportManifest | Operation::ExportNotebook =>
             unreachable!("protocol-v2 export operations are handled before OneNote import parsing"),
