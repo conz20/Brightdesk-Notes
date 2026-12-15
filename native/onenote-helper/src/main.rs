@@ -1391,7 +1391,7 @@ fn read_alternate_store(path: &Path) -> Result<(Vec<u8>, AlternateStore), Helper
 fn alternate_plain_text(content: &AlternateContent, depth: usize) -> String {
     if depth > 16 { return String::new(); }
     match content {
-        AlternateContent::Text { runs, .. } => runs.iter().map(|run| run.text.as_str()).collect(),
+        AlternateContent::Text { runs, .. } => runs.iter().map(|run| run.text.as_str()).collect::<Vec<_>>().join(""),
         AlternateContent::Picture { name, alt, .. } => if alt.trim().is_empty() { name.clone() } else { alt.clone() },
         AlternateContent::File { name, .. } => name.clone(),
         AlternateContent::Table { rows } => rows.iter().flat_map(|row| row.iter()).flat_map(|cell| cell.iter())
