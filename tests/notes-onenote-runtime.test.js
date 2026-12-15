@@ -53,6 +53,31 @@ test('stages an .onetoc2 tree and inspects the selected notebook index', async (
   assert.equal(calls[1], 'cleanup');
 });
 
+test('routes a staged .onepkg archive through the notebook parser path and cleans it', async () => {
+  const calls = [];
+  const result = await inspectOneNoteFile({
+    selectedPath: path.join(path.sep, 'imports', 'Research.onepkg'),
+    stagingParent: path.join(path.sep, 'tmp'),
+    helperPath: path.join(path.sep, 'app', 'brightdesk-onenote-helper'),
+    prepareInput: async () => ({
+      format: 'notebook',
+      rootPath: path.join(path.sep, 'tmp', 'stage'),
+      relativeInputPath: 'Research.onepkg',
+      fileCount: 1,
+      totalBytes: 500,
+      cleanup: async () => calls.push('cleanup')
+    }),
+    runHelper: async request => {
+      calls.push(request);
+      return { protocolVersion: 1, status: 'ok', result: { kind: 'notebook' }, warnings: [] };
+    }
+  });
+  assert.equal(result.format, 'notebook');
+  assert.equal(calls[0].operation, 'inspect-notebook');
+  assert.equal(calls[0].inputPath, 'Research.onepkg');
+  assert.equal(calls[1], 'cleanup');
+});
+
 test('cleans staged files when the native parser fails', async () => {
   let cleaned = false;
   await assert.rejects(() => inspectOneNoteFile({

@@ -1469,7 +1469,7 @@ test('Notes imports OneNote sections and notebooks through a preview-first nativ
   assert.match(preload, /inspectOneNote: \(\) => ipcRenderer\.invoke\('notes:onenote:inspect'\)/);
   assert.match(main, /ipcMain\.handle\('notes:onenote:inspect'/);
   assert.match(main, /senderIsMain\(event\)/);
-  assert.match(main, /extensions: \['one', 'onetoc2'\]/);
+  assert.match(main, /extensions: \['one', 'onetoc2', 'onepkg'\]/);
   assert.match(main, /resolveOneNoteHelperPath/);
   assert.match(main, /inspectOneNoteFile/);
   assert.match(main, /app\.getPath\('temp'\)/);

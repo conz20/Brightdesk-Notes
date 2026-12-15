@@ -60,13 +60,32 @@ test('stages a notebook tree and preserves nested section-group paths', async ()
   });
 });
 
-test('rejects extensions other than .one and .onetoc2', async () => {
+test('stages a local .onepkg archive as a notebook import without unpacking it in Node', async () => {
+  await withTempDirectory(async parent => {
+    const source = path.join(parent, 'Research.onepkg');
+    await fs.writeFile(source, 'bounded-cab-package');
+    const result = await prepareOneNoteInput(source, parent);
+    try {
+      assert.equal(result.format, 'notebook');
+      assert.equal(result.fileCount, 1);
+      assert.equal(result.totalBytes, Buffer.byteLength('bounded-cab-package'));
+      assert.equal(result.relativeInputPath, 'Research.onepkg');
+      assert.equal(await fs.readFile(result.inputPath, 'utf8'), 'bounded-cab-package');
+      assert.notEqual(result.rootPath, parent);
+    } finally {
+      await result.cleanup();
+    }
+    await assert.rejects(fs.access(result.rootPath));
+  });
+});
+
+test('rejects extensions other than .one, .onetoc2 and .onepkg', async () => {
   await withTempDirectory(async parent => {
     const source = path.join(parent, 'notes.md');
     await fs.writeFile(source, '# notes');
     await assert.rejects(
       prepareOneNoteInput(source, parent),
-      /Choose a OneNote \.one section or \.onetoc2 notebook file/
+      /Choose a OneNote \.one section, \.onetoc2 notebook index or \.onepkg notebook package/
     );
   });
 });

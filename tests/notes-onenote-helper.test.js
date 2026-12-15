@@ -224,6 +224,19 @@ test('validates a .onetoc2 notebook request', async () => {
   });
 });
 
+test('validates a .onepkg package as a local OneNote notebook request', async () => {
+  await withStagedSection(async root => {
+    await fs.writeFile(path.join(root, 'Notebook.onepkg'), 'cab-data');
+    const request = await validateOneNoteHelperRequest({
+      operation: 'inspect-notebook',
+      stagingRoot: root,
+      inputPath: 'Notebook.onepkg'
+    });
+    assert.equal(request.operation, 'inspect-notebook');
+    assert.equal(request.inputPath, 'Notebook.onepkg');
+  });
+});
+
 test('rejects absolute paths, traversal, alternate separators and path fragments', async () => {
   await withStagedSection(async root => {
     const invalid = [
