@@ -1377,6 +1377,10 @@ fn section_entries_value(
 // Independent, read-only parser fallback for section files the primary reader cannot parse.
 // It also understands the OneDrive/SharePoint revision-store envelope.
 const ALTERNATE_READER_MAX_FILE_BYTES: u64 = 512 * 1024 * 1024;
+const ALTERNATE_READER_MAX_PAGES: usize = 20_000;
+const ALTERNATE_READER_MAX_BLOCKS_PER_PAGE: usize = 10_000;
+const ALTERNATE_READER_MAX_TOTAL_BLOCKS: usize = 100_000;
+const ALTERNATE_READER_MAX_TABLE_CELLS: usize = 100_000;
 
 fn read_alternate_store(path: &Path) -> Result<(Vec<u8>, AlternateStore), HelperError> {
     let metadata = fs::metadata(path).map_err(|_| HelperError::new("invalid_one_file", "The OneNote section could not be opened."))?;
@@ -1449,7 +1453,7 @@ fn alternate_block(
                 let mut cells = Vec::new();
                 for cell in row.iter().take(1_000) {
                     context.counters.table_cells += 1;
-                    if context.counters.table_cells > MAX_TABLE_CELLS {
+                    if context.counters.table_cells > ALTERNATE_READER_MAX_TABLE_CELLS {
                         return Err(HelperError::new("table_cell_limit_exceeded", "The OneNote table exceeded the supported cell limit."));
                     }
                     let text = cell.iter().map(|v| alternate_plain_text(v, 0)).collect::<Vec<_>>().join("");
@@ -1486,14 +1490,15 @@ fn alternate_section_value(
     let mut pages = Vec::new();
     for (index,page) in section.pages.iter().enumerate() {
         context.counters.pages += 1;
-        if context.counters.pages > MAX_PAGES { return Err(HelperError::new("page_limit_exceeded","The section exceeds the compatibility reader page limit.")); }
+        if context.counters.pages > ALTERNATE_READER_MAX_PAGES { return Err(HelperError::new("page_limit_exceeded","The section exceeds the compatibility reader page limit.")); }
         let id = format!("{}-page-{}",store.header.file,index+1);
         let page_title = truncate_chars(if page.title.trim().is_empty(){"Untitled page"}else{&page.title},512);
         let mut blocks = Vec::new();
-        for block in page.blocks.iter().take(MAX_BLOCKS) {
+        for block in page.blocks.iter().take(ALTERNATE_READER_MAX_BLOCKS_PER_PAGE) {
+            if context.counters.blocks >= ALTERNATE_READER_MAX_TOTAL_BLOCKS { break; }
             blocks.push(alternate_block(block,store,bytes,&id,&page_title,context)?);
         }
-        if page.blocks.len()>MAX_BLOCKS {
+        if page.blocks.len()>ALTERNATE_READER_MAX_BLOCKS_PER_PAGE || context.counters.blocks>=ALTERNATE_READER_MAX_TOTAL_BLOCKS {
             context.warning("page",Some(&id),Some(&page_title),"block_limit_exceeded","Additional page content was omitted after the compatibility reader block limit.");
         }
         if !page.ink.strokes.is_empty() {
@@ -1552,7 +1557,13 @@ fn alternate_notebook_entries(toc_path: &Path, context: &mut OutputContext) -> R
     let toc=alternate_one_reader::read_toc(&bytes).map_err(|_|HelperError::new("invalid_onetoc2","Neither OneNote reader could parse the selected notebook index."))?;
     if toc.sections.is_empty() { return Err(HelperError::new("empty_onenote_notebook","The notebook index contains no direct section entries.")); }
     let mut entries=Vec::new();
-    for entry in toc.sections.iter().take(10_000) {
+    if toc.sections.len() > 500 {
+        context.warning("notebook",None,None,"section_limit_exceeded","The compatibility reader can import up to 500 direct sections from this notebook index.");
+    }
+    if toc.sections.iter().any(|entry| entry.filename.contains("\\\\")) {
+        context.warning("notebook",None,None,"section_groups_not_recovered","Only direct section entries can be recovered by this fallback; nested section-group hierarchy may be unavailable.");
+    }
+    for entry in toc.sections.iter().take(500) {
         let section_path=match safe_alternate_section_path(&root,&entry.filename) {
             Ok(p)=>p,
             Err(_)=>{context.warning("notebook",None,None,"section_path_skipped","A section entry was skipped because its path was missing or unsafe.");continue;}
