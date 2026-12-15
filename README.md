@@ -55,7 +55,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Import NoteCraft folder-format notebooks through a read-only inspection and preview, then confirm conversion into a separate Brightdesk notebook.
 - Export Brightdesk notebooks to NoteCraft folder format with page content, supported attachments and bounded metadata; existing destination folders are not overwritten.
 - Import selected local Microsoft OneNote `.one` sections and `.onetoc2` notebook indexes, and export Brightdesk notebooks to those formats through the local native helper.
-- Exchange notebooks between NoteCraft and OneNote through the Brightdesk Notes model and its format adapters.
+- Exchange notebooks between NoteCraft and OneNote through the Brightdesk Notes model and its format adapters. See the [three-way integration blueprint](docs/NOTES_THREE_WAY_INTEGRATION_BLUEPRINT.md) and [current OneNote export implementation notes](docs/ONENOTE_EXPORT_RESEARCH.md).
 
 **Compatibility and release boundaries:** NoteCraft folder format 0 is draft and unstable, with no embedded version marker. Markdown source syntax may be converted to HTML and is not preserved exactly. Unsupported protected content and `.onepkg` archives remain outside the supported scope. Brightdesk's internal OneNote read-back is not proof of acceptance by Microsoft OneNote desktop; independent open/save/reopen testing remains outstanding. The NoteCraft and OneNote adapters and their regression tests are committed on `main`, but independent application acceptance and Windows/macOS/Linux verification remain outstanding. These integrations are not described as release-verified until those checks pass.
 ## Desktop installers
