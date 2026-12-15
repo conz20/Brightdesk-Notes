@@ -497,11 +497,11 @@ ipcMain.handle('notes:onenote:inspect', async event => {
 ipcMain.handle('notes:notecraft:prepare-import', async event => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   if (standaloneAppId && standaloneAppId !== 'notes') {
-    throw new Error('NoteCraft notebook import is only available in Brightdesk Notes.');
+    throw new Error('source notebook import is only available in Brightdesk Notes.');
   }
   const senderId = event.sender.id;
   if (activeNoteCraftInspections.has(senderId)) {
-    throw new Error('A NoteCraft notebook inspection is already running in this Notes window.');
+    throw new Error('A source notebook inspection is already running in this Notes window.');
   }
 
   const selection = await dialog.showOpenDialog(mainWindow, {
@@ -539,7 +539,7 @@ ipcMain.handle('notes:notecraft:cancel', event => {
 ipcMain.handle('notes:notecraft:export', async (event, plan) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   if (standaloneAppId && standaloneAppId !== 'notes') {
-    throw new Error('NoteCraft notebook export is only available in Brightdesk Notes.');
+    throw new Error('source notebook export is only available in Brightdesk Notes.');
   }
   const selection = await dialog.showOpenDialog(mainWindow, {
     properties: ['openDirectory', 'createDirectory']

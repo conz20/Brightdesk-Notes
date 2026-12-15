@@ -1744,7 +1744,7 @@ let activeNotesNoteCraftCancelled = false;
 
 function throwIfNotesNoteCraftCancelled() {
   if (!activeNotesNoteCraftCancelled) return;
-  const error = new Error('NoteCraft import cancelled.');
+  const error = new Error('source import cancelled.');
   error.name = 'AbortError';
   throw error;
 }
@@ -1770,11 +1770,11 @@ async function cancelNotesNoteCraftImport() {
 function decodeNoteCraftAttachment(resource) {
   if (!resource || typeof resource.dataBase64 !== 'string' ||
       !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(resource.dataBase64)) {
-    throw new Error('A NoteCraft attachment payload is invalid.');
+    throw new Error('A source attachment payload is invalid.');
   }
   const binary = atob(resource.dataBase64);
   if (binary.length !== resource.sizeBytes || binary.length > 10 * 1024 * 1024) {
-    throw new Error('A NoteCraft attachment size does not match its preview.');
+    throw new Error('A source attachment size does not match its preview.');
   }
   const bytes = new Uint8Array(binary.length);
   for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
@@ -1784,7 +1784,7 @@ function decodeNoteCraftAttachment(resource) {
 async function importNotesNoteCraftPlan(plan) {
   if (!plan?.notebook || !Array.isArray(plan.notebook.sectionGroups) ||
       !Array.isArray(plan.notebook.sections) || !plan.summary) {
-    throw new Error('The prepared NoteCraft import plan is invalid.');
+    throw new Error('The prepared source import plan is invalid.');
   }
 
   const existingWorkspace = getNotesWorkspace();
@@ -1828,7 +1828,7 @@ async function importNotesNoteCraftPlan(plan) {
     ])
   ];
   if (incomingIds.some(id => existingIds.has(id)) || new Set(incomingIds).size !== incomingIds.length) {
-    throw new Error('The prepared NoteCraft notebook contains an ID that already exists in Brightdesk Notes. Inspect the source again before importing.');
+    throw new Error('The prepared source notebook contains an ID that already exists in Brightdesk Notes. Inspect the source again before importing.');
   }
 
   const importedAttachments = [];
@@ -1854,7 +1854,7 @@ async function importNotesNoteCraftPlan(plan) {
       await yieldNotesNoteCraftImport();
       currentLocation = 'section "' + sectionRecord.title + '"';
       if (sectionRecord.groupId && !groupIds.has(sectionRecord.groupId)) {
-        throw new Error('A NoteCraft section references a missing imported section group.');
+        throw new Error('A source section references a missing imported section group.');
       }
       const section = window.BrightdeskNotesService.createSection(
         notebook,
@@ -1872,7 +1872,7 @@ async function importNotesNoteCraftPlan(plan) {
           ? pageIdsBySourcePath.get(importedPage.parentSourcePath)
           : null;
         if (importedPage.parentSourcePath && !parentPageId) {
-          throw new Error('The NoteCraft subpage "' + importedPage.title + '" is missing its parent page.');
+          throw new Error('The source subpage "' + importedPage.title + '" is missing its parent page.');
         }
         const page = window.BrightdeskNotesService.createPage(
           notebook,
@@ -1913,7 +1913,7 @@ async function importNotesNoteCraftPlan(plan) {
     }
 
     if (!firstSelection || !notebook.sections.length) {
-      throw new Error('The NoteCraft import plan does not contain a notebook page.');
+      throw new Error('The source import plan does not contain a notebook page.');
     }
     stagedWorkspace.notebooks.push(notebook);
     stagedWorkspace.activeNotebookId = firstSelection.notebookId;
@@ -1982,7 +1982,7 @@ async function importNotesFromNoteCraftFolder() {
 
   try {
     if (!window.brightdesk?.prepareNoteCraftImport) {
-      throw new Error('The local NoteCraft folder importer is not available in this Brightdesk build.');
+      throw new Error('The local source folder importer is not available in this Brightdesk build.');
     }
     setStatus(t('notes.noteCraftPreviewTitle') + '…');
     const prepared = await window.brightdesk.prepareNoteCraftImport();
@@ -1998,7 +1998,7 @@ async function importNotesFromNoteCraftFolder() {
         preview.formatVersion !== 0 || preview.formatStatus !== 'unstable' ||
         !preview.notebook || !preview.summary || !Array.isArray(preview.warnings) ||
         !plan?.notebook || !plan.summary || !Array.isArray(plan.notebook.sections)) {
-      throw new Error('The NoteCraft import preparation returned an invalid preview or plan.');
+      throw new Error('The source import preparation returned an invalid preview or plan.');
     }
 
     const summary = preview.summary;
@@ -2042,7 +2042,7 @@ async function importNotesFromNoteCraftFolder() {
     if (error?.name === 'AbortError' || activeNotesNoteCraftCancelled) {
       setStatus(t('notes.noteCraftImportCancelled'));
     } else {
-      const message = error?.message || 'Unknown NoteCraft import error.';
+      const message = error?.message || 'Unknown source import error.';
       setStatus(t('notes.noteCraftImportFailed') + ' ' + message);
       alert(t('notes.noteCraftImportFailed') + '\n\n' + message);
     }
@@ -2252,7 +2252,7 @@ async function exportNotesToNoteCraft() {
   try {
     const exporter = window.BrightdeskNoteCraftExport;
     if (!exporter?.createNoteCraftExportPlan) {
-      throw new Error('The local NoteCraft export planner is not available in this Brightdesk build.');
+      throw new Error('The local source export planner is not available in this Brightdesk build.');
     }
     const plan = exporter.createNoteCraftExportPlan(notebook, {
       sanitizeHtml: html => safeHtml(html),
@@ -2284,7 +2284,7 @@ async function exportNotesToNoteCraft() {
 
     if (!confirm(prompt)) return;
     if (!window.brightdesk?.exportNoteCraft) {
-      throw new Error('The local NoteCraft folder writer is not available in this Brightdesk build.');
+      throw new Error('The local source folder writer is not available in this Brightdesk build.');
     }
     setStatus(t('notes.noteCraftExportProgress'));
     const result = await window.brightdesk.exportNoteCraft(plan);
@@ -2298,7 +2298,7 @@ async function exportNotesToNoteCraft() {
       .replace('{folder}', String(result.folderName || plan.rootFolderName));
     setStatus(message);
   } catch (error) {
-    const message = error?.message || 'Unknown NoteCraft export error.';
+    const message = error?.message || 'Unknown source export error.';
     setStatus(t('notes.noteCraftExportFailed') + ' ' + message);
     alert(t('notes.noteCraftExportFailed') + '\n\n' + message);
   } finally {
@@ -4557,9 +4557,9 @@ $('notes-import-onenote').addEventListener('click', importNotesOneNote);
 $('notes-preview-onenote-export').addEventListener('click', previewNotesOneNoteExport);
 $('notes-export-onenote').addEventListener('click', exportNotesToOneNote);
 $('notes-cancel-onenote-export').addEventListener('click', cancelNotesOneNoteExport);
-$('notes-import-notecraft').addEventListener('click', importNotesFromNoteCraftFolder);
-$('notes-export-notecraft').addEventListener('click', exportNotesToNoteCraft);
-$('notes-cancel-notecraft-import').addEventListener('click', cancelNotesNoteCraftImport);
+$('notes-import-notecraft').addEventListener('click', importNotesFromsourceFolder);
+$('notes-export-notecraft').addEventListener('click', exportNotesTosource);
+$('notes-cancel-notecraft-import').addEventListener('click', cancelNotessourceImport);
 $('notes-cancel-onenote').addEventListener('click', cancelNotesOneNoteImport);
 $('notes-import-joplin').addEventListener('click', () => $('notes-joplin-file').click());
 $('notes-import-markdown').addEventListener('click', () => $('notes-markdown-file').click());

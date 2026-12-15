@@ -27,7 +27,7 @@ const SUPPORTED_ATTACHMENT_TYPES = Object.freeze({
 
 function defaultCreateId() {
   if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID();
-  throw new Error('A secure ID generator is required to import a NoteCraft notebook.');
+  throw new Error('A secure ID generator is required to import a source notebook.');
 }
 
 function requiredId(createId) {
@@ -57,17 +57,17 @@ function extractHtmlBody(source) {
 
 function pageContent(node) {
   if (typeof node.sourceContent !== 'string') {
-    throw new Error('The NoteCraft page "' + safeTitle(node.title, 'Untitled page') + '" could not be read.');
+    throw new Error('The source page "' + safeTitle(node.title, 'Untitled page') + '" could not be read.');
   }
   if (node.contentFile === 'index.md') {
     const markdown = stripMarkdownFrontMatter(node.sourceContent);
     if (markdown.length > MAX_MARKDOWN_CHARACTERS) {
-      throw new Error('The NoteCraft Markdown page "' + safeTitle(node.title, 'Untitled page') + '" exceeds the 2 MB Brightdesk Markdown conversion limit.');
+      throw new Error('The source Markdown page "' + safeTitle(node.title, 'Untitled page') + '" exceeds the 2 MB Brightdesk Markdown conversion limit.');
     }
     return markdownToHtml(markdown);
   }
   if (node.contentFile === 'index.html') return extractHtmlBody(node.sourceContent);
-  throw new Error('The NoteCraft page uses an unsupported content file.');
+  throw new Error('The source page uses an unsupported content file.');
 }
 
 function addWarning(warnings, code, message, relativePath = '') {
@@ -78,7 +78,7 @@ function addWarning(warnings, code, message, relativePath = '') {
 function prepareResources(node, warnings, state) {
   const sourceAttachments = Array.isArray(node.attachments) ? node.attachments : [];
   if (sourceAttachments.length > MAX_NOTECRAFT_IMPORT_ATTACHMENTS_PER_PAGE) {
-    throw new Error('The NoteCraft page "' + safeTitle(node.title, 'Untitled page') +
+    throw new Error('The source page "' + safeTitle(node.title, 'Untitled page') +
       '" contains more than 20 attachments. Separate the files before importing this page.');
   }
 
@@ -105,10 +105,10 @@ function prepareResources(node, warnings, state) {
     const decodedSize = Math.max(0, (attachment.dataBase64.length / 4) * 3 - padding);
     if (decodedSize !== attachment.sizeBytes ||
         typeof attachment.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(attachment.sha256)) {
-      throw new Error('The NoteCraft attachment "' + attachment.fileName + '" failed its size or checksum metadata check.');
+      throw new Error('The source attachment "' + attachment.fileName + '" failed its size or checksum metadata check.');
     }
     if (state.attachmentBytes + decodedSize > MAX_NOTECRAFT_IMPORT_TOTAL_ATTACHMENT_BYTES) {
-      throw new Error('The NoteCraft notebook exceeds Brightdesk’s 25 MB total attachment import limit.');
+      throw new Error('The source notebook exceeds Brightdesk’s 25 MB total attachment import limit.');
     }
     state.attachmentBytes += decodedSize;
     resources.push({
@@ -128,10 +128,10 @@ function createNoteCraftImportPlan(preview, options = {}) {
       preview.format !== 'notecraft-folder' || preview.formatVersion !== 0 ||
       preview.readOnlyInspection !== true || !preview.notebook ||
       !Array.isArray(preview.nodes) || !Array.isArray(preview.warnings)) {
-    throw new Error('The supplied data is not a validated read-only NoteCraft preview.');
+    throw new Error('The supplied data is not a validated read-only source preview.');
   }
   if (preview.formatStatus !== 'unstable') {
-    throw new Error('The supplied NoteCraft folder format is not the reviewed unstable version 0 profile.');
+    throw new Error('The supplied source folder format is not the reviewed unstable version 0 profile.');
   }
 
   const createId = typeof options.createId === 'function' ? options.createId : defaultCreateId;
@@ -150,13 +150,13 @@ function createNoteCraftImportPlan(preview, options = {}) {
   });
   const notebook = {
     id: requiredId(createId),
-    title: safeTitle(preview.notebook.title, 'Imported NoteCraft notebook'),
+    title: safeTitle(preview.notebook.title, 'Imported source notebook'),
     color: mappedColours[String(preview.notebook.color || '').toLowerCase()] || null,
     sourceMetadata: {
       provider: 'notecraft',
       formatVersion: 0,
       sourceId: preview.notebook.id || null,
-      sourceFolderName: safeTitle(preview.folderName, 'NoteCraft notebook'),
+      sourceFolderName: safeTitle(preview.folderName, 'source notebook'),
       sourceColor: preview.notebook.color || null,
       createdAt: preview.notebook.createdAt || null,
       updatedAt: preview.notebook.updatedAt || null,
@@ -184,7 +184,7 @@ function createNoteCraftImportPlan(preview, options = {}) {
     const key = groupIdentity(pathParts, sourceNodes);
     if (groupIds.has(key)) return groupIds.get(key);
     if (groupIds.size >= MAX_NOTECRAFT_IMPORT_GROUPS) {
-      throw new Error('The NoteCraft notebook exceeds Brightdesk’s 500 section-group limit after flattening nested groups.');
+      throw new Error('The source notebook exceeds Brightdesk’s 500 section-group limit after flattening nested groups.');
     }
     let title = groupTitleFor(pathParts);
     if (notebook.sectionGroups.some(group => group.title.toLocaleLowerCase() === title.toLocaleLowerCase())) {
@@ -193,7 +193,7 @@ function createNoteCraftImportPlan(preview, options = {}) {
         String(lastSourceNode?.relativePath || '').split('/').pop(), 'separate group');
       title = safeTitle(title + ' (' + suffix + ')', 'Imported section group');
       addWarning(warnings, 'duplicate_section_group_title',
-        'Two separate NoteCraft section groups have the same display title; a folder-name suffix keeps them distinct.',
+        'Two separate source section groups have the same display title; a folder-name suffix keeps them distinct.',
         lastSourceNode?.relativePath || '');
     }
     const group = {
@@ -225,11 +225,11 @@ function createNoteCraftImportPlan(preview, options = {}) {
     const pages = [];
     function visit(node, parentSourcePath = null) {
       if (!node || node.kind !== 'page') {
-        throw new Error('The NoteCraft section contains an invalid page node.');
+        throw new Error('The source section contains an invalid page node.');
       }
       state.pages += 1;
       if (state.pages > MAX_NOTECRAFT_IMPORT_PAGES) {
-        throw new Error('The NoteCraft notebook exceeds Brightdesk’s 20,000-page limit.');
+        throw new Error('The source notebook exceeds Brightdesk’s 20,000-page limit.');
       }
       const resources = prepareResources(node, warnings, state);
       state.attachments += resources.length;
@@ -239,11 +239,11 @@ function createNoteCraftImportPlan(preview, options = {}) {
       const content = pageContent(node);
       if (node.contentFile === 'index.md') {
         addWarning(warnings, 'markdown_page_converted',
-          'This NoteCraft Markdown page is rendered into Brightdesk HTML for editing; its original Markdown source syntax is not retained.',
+          'This source Markdown page is rendered into Brightdesk HTML for editing; its original Markdown source syntax is not retained.',
           sourceRelativePath);
       }
       if (content.length > 10 * 1024 * 1024) {
-        throw new Error('The imported NoteCraft page "' + safeTitle(node.title, 'Untitled page') + '" exceeds Brightdesk’s 10 MB page limit after conversion.');
+        throw new Error('The imported source page "' + safeTitle(node.title, 'Untitled page') + '" exceeds Brightdesk’s 10 MB page limit after conversion.');
       }
       if (/<(?:img|audio|video)\b/i.test(content)) {
         addWarning(warnings, 'inline_media_layout',
@@ -252,17 +252,17 @@ function createNoteCraftImportPlan(preview, options = {}) {
       }
       if (/href=["'](?:notecraft:|\.\.?\/|assets\/)/i.test(content)) {
         addWarning(warnings, 'source_page_links',
-          'NoteCraft-specific and relative page links are not rewritten in this import stage; their visible link text is kept where safe.',
+          'source-specific and relative page links are not rewritten in this import stage; their visible link text is kept where safe.',
           sourceRelativePath);
       }
       if (/<(?:div|span)\b[^>]*(?:class=["']nc-box|class=["']math)/i.test(content)) {
         addWarning(warnings, 'advanced_layout',
-          'NoteCraft page boxes or equations may not retain their exact visual layout in Brightdesk Notes.',
+          'source page boxes or equations may not retain their exact visual layout in Brightdesk Notes.',
           sourceRelativePath);
       }
       if (/(?:class=["'](?:diagram|mermaid)|language-mermaid)/i.test(content)) {
         addWarning(warnings, 'diagram_conversion',
-          'NoteCraft Mermaid diagrams are kept as readable source/code where possible; this import stage does not promise diagram rendering parity.',
+          'source Mermaid diagrams are kept as readable source/code where possible; this import stage does not promise diagram rendering parity.',
           sourceRelativePath);
       }
 
@@ -294,7 +294,7 @@ function createNoteCraftImportPlan(preview, options = {}) {
     for (const node of pageNodes) visit(node, null);
     if (!pages.length) {
       addWarning(warnings, 'empty_section',
-        'The empty NoteCraft section "' + safeTitle(sectionTitle, 'Section') +
+        'The empty source section "' + safeTitle(sectionTitle, 'Section') +
         '" was given a blank Brightdesk page because Brightdesk sections must contain a page.');
       pages.push({
         id: requiredId(createId),
@@ -312,20 +312,20 @@ function createNoteCraftImportPlan(preview, options = {}) {
       });
     }
     if (!pages.some(page => !page.parentSourcePath)) {
-      throw new Error('The imported NoteCraft section does not contain a top-level page.');
+      throw new Error('The imported source section does not contain a top-level page.');
     }
     return pages;
   }
 
   function addSection(title, groupPath, pageNodes, sourceNode = null, sourceGroupNodes = []) {
     if (notebook.sections.length >= MAX_NOTECRAFT_IMPORT_SECTIONS) {
-      throw new Error('The NoteCraft notebook exceeds Brightdesk’s 500 section limit.');
+      throw new Error('The source notebook exceeds Brightdesk’s 500 section limit.');
     }
     const groupId = ensureGroup(groupPath, sourceGroupNodes);
     const key = (groupId || '') + '\u001f' + String(title).toLocaleLowerCase();
     if (sectionKeys.has(key)) {
       addWarning(warnings, 'duplicate_section_title',
-        'Two NoteCraft sections have the same title in one group; Brightdesk will keep them as separate sections.',
+        'Two source sections have the same title in one group; Brightdesk will keep them as separate sections.',
         sourceNode?.relativePath || '');
     }
     sectionKeys.add(key);
@@ -377,7 +377,7 @@ function createNoteCraftImportPlan(preview, options = {}) {
       const nextPath = groupPath.concat(safeTitle(node.title, 'Section group'));
       const nextNodes = groupNodes.concat(node);
       if (!node.children?.length) {
-        addWarning(warnings, 'empty_group', 'Empty NoteCraft section group "' + nextPath.join(' / ') + '" has no Brightdesk sections.', node.relativePath || '');
+        addWarning(warnings, 'empty_group', 'Empty source section group "' + nextPath.join(' / ') + '" has no Brightdesk sections.', node.relativePath || '');
       }
       for (const child of node.children || []) visitContainer(child, nextPath, nextNodes);
       return;
@@ -385,7 +385,7 @@ function createNoteCraftImportPlan(preview, options = {}) {
     if (node.kind === 'section') {
       const pageNodes = (node.children || []).filter(child => child.kind === 'page');
       const otherChildren = (node.children || []).filter(child => child.kind !== 'page');
-      if (otherChildren.length) throw new Error('A NoteCraft section contains an unsupported child type.');
+      if (otherChildren.length) throw new Error('A source section contains an unsupported child type.');
       addSection(node.title, groupPath, pageNodes, node, groupNodes);
       return;
     }
@@ -393,7 +393,7 @@ function createNoteCraftImportPlan(preview, options = {}) {
       addDirectPage(groupPath, groupNodes, node);
       return;
     }
-    throw new Error('The NoteCraft notebook contains an unsupported node type.');
+    throw new Error('The source notebook contains an unsupported node type.');
   }
 
   for (const node of preview.nodes) visitContainer(node, [], []);
@@ -432,8 +432,8 @@ function createNoteCraftImportPlan(preview, options = {}) {
   });
 }
 
-const NoteCraftImportApi = Object.freeze({
-  createNoteCraftImportPlan,
+const sourceImportApi = Object.freeze({
+  createsourceImportPlan,
   MAX_NOTECRAFT_IMPORT_ATTACHMENT_BYTES,
   MAX_NOTECRAFT_IMPORT_TOTAL_ATTACHMENT_BYTES,
   MAX_NOTECRAFT_IMPORT_ATTACHMENTS_PER_PAGE,
@@ -442,5 +442,5 @@ const NoteCraftImportApi = Object.freeze({
   MAX_NOTECRAFT_IMPORT_GROUPS
 });
 
-if (typeof module !== 'undefined' && module.exports) module.exports = NoteCraftImportApi;
-if (typeof window !== 'undefined') window.BrightdeskNoteCraftImport = NoteCraftImportApi;
+if (typeof module !== 'undefined' && module.exports) module.exports = sourceImportApi;
+if (typeof window !== 'undefined') window.BrightdesksourceImport = sourceImportApi;
