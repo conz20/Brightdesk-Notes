@@ -175,3 +175,8 @@ Brightdesk is an independent product; these source imports do not imply Microsof
 ## Local dependency folder
 
 The `.gitignore` file keeps the locally installed `node_modules/` folder out of the repository, so dependency installs never show up as untracked changes.
+
+
+## Vendored source
+
+The repository-wide index for third-party source code is [`vendor/README.md`](vendor/README.md). It documents the selected NoteCraft format crates, their pinned upstream revision, purpose, licence notices, exclusions and current implementation location under `native/onenote-helper/vendor/`. The Rust helper keeps those crates beside its Cargo manifest for local path dependencies; the top-level vendor index avoids maintaining a duplicate copy.
