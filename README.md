@@ -53,6 +53,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Organise local notebooks into section groups, sections, pages and nested subpages. Start pages from built-in blank, meeting, project, study, lecture, study-guide, to-do, weekly planner, reading, journal, research and Cornell templates, plus Brightdesk-native dot-paper and colour-page styles.
 - Edit and search notes locally, with tags, page versions, attachments, reminders and drawing tools.
 - Recover deleted pages and their nested subpages from a local recycle bin before choosing permanent deletion.
+- Saving a Brightdesk `.bdesk` project includes Notes attachments from active pages and the recycle bin; restore verifies attachment checksums and recreates the local files.
 - Import compatible portable notebook folders through a read-only inspection and preview, then confirm conversion into a separate Brightdesk notebook.
 - Export Brightdesk notebooks to the compatible portable folder format with page content, supported attachments and bounded metadata; existing destination folders are not overwritten.
 - Import local Microsoft OneNote `.one` sections, `.onetoc2` notebook folders and `.onepkg` cabinet notebook packages through the local native helper; export Brightdesk notebooks to `.one`/`.onetoc2` formats.
