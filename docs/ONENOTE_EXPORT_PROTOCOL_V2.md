@@ -68,7 +68,7 @@ The Brightdesk adapter maps the typed manifest into the vendored OneNote documen
 - one `.one` revision-store section file per Brightdesk section;
 - one root `.onetoc2` notebook index containing the notebook's section/group structure.
 
-The adapted format crates are from the separate Ideademic/NoteCraft project, pinned at commit `3889627fc14df0a5000196b0d495e3192af8da0a`, and licensed MIT OR Apache-2.0. This is **not** the AlienTechSoftware NoteCraft application used as Brightdesk's product feature reference. Source provenance, licence texts and notices are under `vendor/ideademic-notecraft/`.
+The adapted format crates are from the separate Ideademic/NoteCraft project, pinned at commit `3889627fc14df0a5000196b0d495e3192af8da0a`, and licensed MIT OR Apache-2.0. This is **not** the AlienTechSoftware NoteCraft application used as Brightdesk's product feature reference. Source provenance, licence texts and notices are under `native/onenote-helper/vendor/ideademic-notecraft/`.
 
 The helper reads generated files back through the bundled parser and compares section/page counts, page titles, hierarchy levels and plain text. It then writes the result files and returns a bounded manifest containing each relative path, byte size and SHA-256 digest. The result explicitly reports:
 

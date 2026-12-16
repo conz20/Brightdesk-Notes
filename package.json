@@ -110,6 +110,7 @@
     "asar": true,
     "files": [
       "src/**/*",
+      "native/notecraft/**/*",
       "package.json",
       "LICENSE",
       "THIRD_PARTY_NOTICES.md",

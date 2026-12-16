@@ -1,6 +1,6 @@
 'use strict';
 
-const { markdownToHtml, MAX_MARKDOWN_CHARACTERS } = require('./notes-markdown');
+const { markdownToHtml, MAX_MARKDOWN_CHARACTERS } = require('../../src/notes-markdown');
 
 const MAX_NOTECRAFT_IMPORT_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 const MAX_NOTECRAFT_IMPORT_TOTAL_ATTACHMENT_BYTES = 25 * 1024 * 1024;

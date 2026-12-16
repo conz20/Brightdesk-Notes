@@ -178,12 +178,10 @@ Brightdesk is an independent product; these source imports do not imply Microsof
 The `.gitignore` file keeps the locally installed `node_modules/` folder out of the repository, so dependency installs never show up as untracked changes.
 
 
-## Vendored source
+## Native integration source
 
-All third-party source code used by the OneNote helper is kept in the repository-root `vendor/` directory:
+The portable NoteCraft folder importer, exporter and related feature adaptations live in [`native/notecraft/`](native/notecraft/). That folder contains the Brightdesk Notes integration code and its source and compatibility notes.
 
-- `vendor/ideademic-notecraft/` contains the selected OneNote format writer crates and their upstream licence texts, NOTICE and Brightdesk modification record.
-- `vendor/brightdesk-onenote-reader/` contains Brightdesk's adapted, read-only compatibility reader and its provenance.
-- `vendor/BRIGHTDESK-ONEPKG-SOURCE.md` records the source and adaptation of the bounded local CAB extraction support.
+Microsoft OneNote-specific code is kept separately under [`native/onenote-helper/`](native/onenote-helper/), including its OneNote-only vendored parsers, file-format crates, licence notices and package-extraction source. OneNote components are not mixed into the NoteCraft folder adapter.
 
-The Rust helper builds against these top-level folders through local Cargo path dependencies. The vendor guide is in [`vendor/README.md`](vendor/README.md). Brightdesk Notes remains the product and keeps its own interface and branding; the vendored source does not add NoteCraft branding or a NoteCraft runtime dependency.
+Brightdesk Notes remains the product and owns its customer interface and branding. NoteCraft folder format 0 is draft and unstable; successful internal import/export tests do not replace acceptance against the independent NoteCraft application.

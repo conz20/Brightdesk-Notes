@@ -7,8 +7,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { createNotesAttachmentStore } = require('../src/notes-attachment-store');
-const { createNoteCraftImportPlan } = require('../src/notes-notecraft-import');
-const { createNoteCraftExportPlan } = require('../src/notes-notecraft-export');
+const { createNoteCraftImportPlan } = require('../native/notecraft/notes-notecraft-import');
+const { createNoteCraftExportPlan } = require('../native/notecraft/notes-notecraft-export');
 
 const app = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.js'), 'utf8');
 
@@ -21,7 +21,7 @@ test('every named event handler wired up by the renderer is defined', () => {
 });
 
 test('the renderer reads the NoteCraft planner under the name the module publishes', () => {
-  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'notes-notecraft-export.js'), 'utf8');
+  const source = fs.readFileSync(path.join(__dirname, '..', 'native', 'notecraft', 'notes-notecraft-export.js'), 'utf8');
   assert.match(source, /window\.BrightdeskNoteCraftExport = /);
   assert.match(app, /window\.BrightdeskNoteCraftExport;/);
 });

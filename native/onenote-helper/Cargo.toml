@@ -8,7 +8,7 @@ publish = false
 
 [dependencies]
 onenote_parser = { version = "=2.1.1", default-features = true }
-brightdesk-onenote-reader = { path = "../../vendor/brightdesk-onenote-reader" }
+brightdesk-onenote-reader = { path = "vendor/brightdesk-onenote-reader" }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 time = { version = "0.3", features = ["formatting", "parsing"] }
@@ -17,6 +17,6 @@ uuid = { version = "1.19", features = ["v4"] }
 sha2 = "0.10"
 cab = "0.6"
 chrono = { version = "0.4.45", default-features = false, features = ["std", "serde", "clock"] }
-notecraft-doc = { path = "../../vendor/ideademic-notecraft/crates/doc" }
-notecraft-one = { path = "../../vendor/ideademic-notecraft/crates/one" }
-notecraft-onestore = { path = "../../vendor/ideademic-notecraft/crates/onestore" }
+notecraft-doc = { path = "vendor/ideademic-notecraft/crates/doc" }
+notecraft-one = { path = "vendor/ideademic-notecraft/crates/one" }
+notecraft-onestore = { path = "vendor/ideademic-notecraft/crates/onestore" }

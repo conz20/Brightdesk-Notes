@@ -1,7 +1,7 @@
 //! Brightdesk adapter from the strict export manifest to local OneNote notebook files.
 //!
 //! The revision-store and MS-ONE object mapping are vendored from Ideademic/NoteCraft
-//! (MIT OR Apache-2.0, pinned in vendor/ideademic-notecraft/SOURCE.md). This adapter
+//! (MIT OR Apache-2.0, pinned in native/onenote-helper/vendor/ideademic-notecraft/SOURCE.md). This adapter
 //! owns Brightdesk's mapping, staging, integrity and acceptance boundaries.
 
 use std::collections::{HashMap, HashSet};

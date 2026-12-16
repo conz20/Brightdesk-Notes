@@ -6,12 +6,12 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { writeNoteCraftExport } = require('../src/notes-notecraft-export-runtime');
-const { inspectNoteCraftNotebook } = require('../src/notes-notecraft-runtime');
+const { writeNoteCraftExport } = require('../native/notecraft/notes-notecraft-export-runtime');
+const { inspectNoteCraftNotebook } = require('../native/notecraft/notes-notecraft-runtime');
 const {
   createNoteCraftExportPlan,
   NOTECRAFT_EXPORT_FORMAT_PROFILE
-} = require('../src/notes-notecraft-export');
+} = require('../native/notecraft/notes-notecraft-export');
 
 const id = digit => String(digit).repeat(20);
 const uuid = '11111111-1111-4111-8111-111111111111';

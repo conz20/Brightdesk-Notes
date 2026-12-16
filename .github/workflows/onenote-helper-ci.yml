@@ -6,7 +6,7 @@ on:
       - main
     paths:
       - "native/onenote-helper/**"
-      - "vendor/**"
+      - "native/notecraft/**"
       - "src/**"
       - "tests/**"
       - "package.json"
@@ -16,7 +16,7 @@ on:
   pull_request:
     paths:
       - "native/onenote-helper/**"
-      - "vendor/**"
+      - "native/notecraft/**"
       - "src/**"
       - "tests/**"
       - "package.json"
@@ -74,14 +74,14 @@ jobs:
       - name: Generate helper Cargo.lock
         run: rustup run 1.100.1 cargo generate-lockfile --manifest-path native/onenote-helper/Cargo.toml
       - name: Generate standalone reader Cargo.lock
-        run: rustup run 1.100.1 cargo generate-lockfile --manifest-path vendor/brightdesk-onenote-reader/Cargo.toml
+        run: rustup run 1.100.1 cargo generate-lockfile --manifest-path native/onenote-helper/vendor/brightdesk-onenote-reader/Cargo.toml
       - name: Upload both lockfiles for the platform matrix
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: brightdesk-notes-cargo-lockfiles
           path: |
             native/onenote-helper/Cargo.lock
-            vendor/brightdesk-onenote-reader/Cargo.lock
+            native/onenote-helper/vendor/brightdesk-onenote-reader/Cargo.lock
           if-no-files-found: error
           retention-days: 1
 
@@ -113,20 +113,20 @@ jobs:
       - name: Check helper formatting
         run: rustup run 1.100.1 cargo fmt --manifest-path native/onenote-helper/Cargo.toml -- --check
       - name: Check vendored reader formatting
-        run: rustup run 1.100.1 cargo fmt --manifest-path vendor/brightdesk-onenote-reader/Cargo.toml -- --check
+        run: rustup run 1.100.1 cargo fmt --manifest-path native/onenote-helper/vendor/brightdesk-onenote-reader/Cargo.toml -- --check
       - name: Validate the helper dependency graph
         run: rustup run 1.100.1 cargo metadata --manifest-path native/onenote-helper/Cargo.toml --locked --format-version 1 --no-deps
       - name: Validate the standalone reader dependency graph
-        run: rustup run 1.100.1 cargo metadata --manifest-path vendor/brightdesk-onenote-reader/Cargo.toml --locked --format-version 1 --no-deps
+        run: rustup run 1.100.1 cargo metadata --manifest-path native/onenote-helper/vendor/brightdesk-onenote-reader/Cargo.toml --locked --format-version 1 --no-deps
       - name: Run OneNote helper tests
         run: rustup run 1.100.1 cargo test --manifest-path native/onenote-helper/Cargo.toml --all-targets --all-features --locked
       - name: Run vendored reader unit tests
-        run: rustup run 1.100.1 cargo test --manifest-path vendor/brightdesk-onenote-reader/Cargo.toml --all-targets --all-features --locked
+        run: rustup run 1.100.1 cargo test --manifest-path native/onenote-helper/vendor/brightdesk-onenote-reader/Cargo.toml --all-targets --all-features --locked
       - name: Run helper Clippy
         run: rustup run 1.100.1 cargo clippy --manifest-path native/onenote-helper/Cargo.toml --all-targets --all-features --locked -- -D warnings
       - name: Run vendored reader Clippy
-        run: rustup run 1.100.1 cargo clippy --manifest-path vendor/brightdesk-onenote-reader/Cargo.toml --all-targets --all-features --locked -- -D warnings
+        run: rustup run 1.100.1 cargo clippy --manifest-path native/onenote-helper/vendor/brightdesk-onenote-reader/Cargo.toml --all-targets --all-features --locked -- -D warnings
       - name: Build the release helper
         run: rustup run 1.100.1 cargo build --manifest-path native/onenote-helper/Cargo.toml --release --all-features --locked
       - name: Build the standalone reader
-        run: rustup run 1.100.1 cargo build --manifest-path vendor/brightdesk-onenote-reader/Cargo.toml --release --all-features --locked
+        run: rustup run 1.100.1 cargo build --manifest-path native/onenote-helper/vendor/brightdesk-onenote-reader/Cargo.toml --release --all-features --locked

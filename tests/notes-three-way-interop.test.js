@@ -6,10 +6,10 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 
-const { createNoteCraftImportPlan } = require('../src/notes-notecraft-import');
-const { createNoteCraftExportPlan } = require('../src/notes-notecraft-export');
-const { writeNoteCraftExport } = require('../src/notes-notecraft-export-runtime');
-const { prepareNoteCraftImport } = require('../src/notes-notecraft-runtime');
+const { createNoteCraftImportPlan } = require('../native/notecraft/notes-notecraft-import');
+const { createNoteCraftExportPlan } = require('../native/notecraft/notes-notecraft-export');
+const { writeNoteCraftExport } = require('../native/notecraft/notes-notecraft-export-runtime');
+const { prepareNoteCraftImport } = require('../native/notecraft/notes-notecraft-runtime');
 const { createOneNoteImportPlan } = require('../src/notes-onenote-import');
 const { createOneNoteExportManifest } = require('../src/notes-onenote-export');
 const NotesService = require('../src/notes-service');

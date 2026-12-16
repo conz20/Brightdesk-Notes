@@ -7,9 +7,9 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const { createNoteCraftExportPlan } = require('../src/notes-notecraft-export');
-const { writeNoteCraftExport } = require('../src/notes-notecraft-export-runtime');
-const { prepareNoteCraftImport } = require('../src/notes-notecraft-runtime');
+const { createNoteCraftExportPlan } = require('../native/notecraft/notes-notecraft-export');
+const { writeNoteCraftExport } = require('../native/notecraft/notes-notecraft-export-runtime');
+const { prepareNoteCraftImport } = require('../native/notecraft/notes-notecraft-runtime');
 
 const sourceId = digit => String(digit).repeat(20);
 const attachmentBytes = Buffer.from('abc', 'utf8');

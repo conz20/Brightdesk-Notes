@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 const markdownApi = typeof require === 'function'
-  ? require('./notes-markdown')
+  ? require('../../src/notes-markdown')
   : (typeof window !== 'undefined' ? window.BrightdeskNotesMarkdown : null);
 
 const NOTECRAFT_EXPORT_FORMAT_PROFILE = Object.freeze({

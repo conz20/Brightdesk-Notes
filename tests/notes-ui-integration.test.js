@@ -383,7 +383,7 @@ test('Notes drawing surface exposes accessible pen colour and thickness controls
 
 test('Notes provides opt-in Automatic Shapes with pen-only recognition and a reversible original stroke', () => {
   const app = read('src/app.js');
-  const shapes = read('src/notes-shapes.js');
+  const shapes = read('native/notecraft/notes-shapes.js');
   const service = read('src/notes-service.js');
   const languageService = require('../src/language-service');
 
@@ -966,7 +966,7 @@ test('Notes supports a safe, accessible movable and resizable page canvas', () =
 test('Notes adds offline geometric shapes through the existing permission-checked ink service', () => {
   const html = read('src/index.html');
   const app = read('src/app.js');
-  const shapes = read('src/notes-shapes.js');
+  const shapes = read('native/notecraft/notes-shapes.js');
   const languageService = require('../src/language-service');
   const shapeScript = html.indexOf('src="notes-shapes.js"');
   const appScript = html.indexOf('src="app.js"');
@@ -1663,10 +1663,10 @@ test('Notes provides a preview-first local NoteCraft notebook import with valida
   const html = read('src/index.html');
   const main = read('src/main.js');
   const preload = read('src/preload.js');
-  const runtime = read('src/notes-notecraft-runtime.js');
-  const importRuntime = read('src/notes-notecraft-import.js');
-  const exportPlanner = read('src/notes-notecraft-export.js');
-  const exportRuntime = read('src/notes-notecraft-export-runtime.js');
+  const runtime = read('native/notecraft/notes-notecraft-runtime.js');
+  const importRuntime = read('native/notecraft/notes-notecraft-import.js');
+  const exportPlanner = read('native/notecraft/notes-notecraft-export.js');
+  const exportRuntime = read('native/notecraft/notes-notecraft-export-runtime.js');
   const languageService = require('../src/language-service');
   const keys = [
     'notes.importNoteCraft',

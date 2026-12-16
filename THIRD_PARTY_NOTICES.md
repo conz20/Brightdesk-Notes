@@ -13884,7 +13884,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 - Pinned source revision: 3889627fc14df0a5000196b0d495e3192af8da0a
 - Crates adapted: notecraft-geom, notecraft-doc, notecraft-onestore, notecraft-one
 - Licence: MIT OR Apache-2.0 (Brightdesk uses the dual-licensed source under the applicable licence terms).
-- Original licence texts and upstream NOTICE: vendor/ideademic-notecraft/LICENSE-MIT, LICENSE-APACHE, NOTICE.
-- Brightdesk-specific adapter/provenance record: native/onenote-helper/src/onenote_writer.rs and vendor/ideademic-notecraft/SOURCE.md.
+- Original licence texts and upstream NOTICE: native/onenote-helper/vendor/ideademic-notecraft/LICENSE-MIT, LICENSE-APACHE, NOTICE.
+- Brightdesk-specific adapter/provenance record: native/onenote-helper/src/onenote_writer.rs and native/onenote-helper/vendor/ideademic-notecraft/SOURCE.md.
 
 This format-writing library is from Ideademic/NoteCraft; it is not the AlienTechSoftware NoteCraft application used as Brightdesk's feature/integration reference. The upstream project's documentation describes Microsoft OneNote application acceptance as experimental/unverified. Brightdesk's own OneNote desktop acceptance remains outstanding.
