@@ -107,7 +107,7 @@ test('round-trips unchanged imported Markdown bodies through index.md without fl
   const { markdownToHtml, contentFingerprint } = require('../src/notes-markdown');
   const notebook = createNotebook();
   const page = notebook.sections[0].pages[0];
-  const markdownBody = '\\n# Original outline\\n\\n- Keep **bold** text\\n- Keep the [reference](https://example.com/path)\\n\\n| Key | Value |\\n| --- | --- |\\n| A | B |\\n';
+  const markdownBody = '\n# Original outline\n\n- Keep **bold** text\n- Keep the [reference](https://example.com/path)\n\n| Key | Value |\n| --- | --- |\n| A | B |\n';
   page.content = markdownToHtml(markdownBody);
   page.attachments = [];
   page.sourceMetadata = {
@@ -144,7 +144,7 @@ test('round-trips unchanged imported Markdown bodies through index.md without fl
   const importedPage = imported.plan.notebook.sections[0].pages[0];
   assert.equal(importedPage.sourceMetadata.contentFile, 'index.md');
   assert.equal(importedPage.sourceMetadata.originalMarkdownBody, markdownBody);
-  assert.match(importedPage.content, /<strong>bold<\\/strong>/);
+  assert.match(importedPage.content, /<strong>bold<\/strong>/);
   assert.equal(imported.warnings?.some(warning => warning.code === 'markdown_page_converted'), false);
 });
 

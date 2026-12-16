@@ -287,7 +287,7 @@ test('reports unsupported opaque metadata rather than writing unsafe keys or val
 test('writes an unchanged imported Markdown page back to index.md with refreshed front matter', () => {
   const { markdownToHtml, contentFingerprint } = require('../src/notes-markdown');
   const notebook = createNotebook();
-  const body = '\\n# Original heading\\n\\nUse **bold**, [the guide](https://example.com), and a table.\\n';
+  const body = '\n# Original heading\n\nUse **bold**, [the guide](https://example.com), and a table.\n';
   const page = notebook.sections[0].pages[0];
   page.content = markdownToHtml(body);
   page.sourceMetadata = {
@@ -307,7 +307,7 @@ test('writes an unchanged imported Markdown page back to index.md with refreshed
   const plan = createNoteCraftExportPlan(notebook, options());
   const sourceFile = plan.files.find(file => file.path.endsWith('/meeting-notes/index.md'));
   assert.ok(sourceFile);
-  assert.match(sourceFile.content, /^---\\r?\\nid: [a-f0-9]{20}\\r?\\ntitle: "Updated page title"\\r?\\norder: 30\\r?\\ncreated: "2026-12-15T01:02:03Z"\\r?\\nupdated: "2026-12-16T04:05:06Z"\\r?\\n---\\r?\\n/);
+  assert.match(sourceFile.content, /^---\\r?\nid: [a-f0-9]{20}\\r?\ntitle: "Updated page title"\\r?\norder: 30\\r?\ncreated: "2026-12-15T01:02:03Z"\\r?\nupdated: "2026-12-16T04:05:06Z"\\r?\n---\\r?\n/);
   assert.ok(sourceFile.content.endsWith(body));
   assert.doesNotMatch(sourceFile.content, /<h1>|<strong>|<a href=/);
   assert.equal(plan.files.some(file => file.path.endsWith('/meeting-notes/index.html')), false);

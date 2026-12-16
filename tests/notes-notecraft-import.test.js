@@ -411,18 +411,22 @@ test('keeps the original Markdown body and front matter separate for safe folder
   assert.equal(plan.warnings.some(warning => warning.code === 'markdown_page_converted'), false);
 });
 
-test('reports when a NoteCraft Markdown page is converted into the Brightdesk HTML editing model', () => {
+test('renders imported Markdown as HTML while retaining its original body for export', () => {
+  const sourceText = '---\nid: 00000000000000000041\ntitle: "Plan"\n---\n# Plan';
   const source = preview([
     section('work', 'Work', [
-      page('work/plan', 'Plan', 'index.md', '---\nid: 00000000000000000041\ntitle: "Plan"\n---\n# Plan')
+      page('work/plan', 'Plan', 'index.md', sourceText)
     ])
   ]);
   const plan = createNoteCraftImportPlan(source, {
     createId: (() => { let i = 0; return () => 'markdown-' + ++i; })()
   });
-  assert.equal(plan.notebook.sections[0].pages[0].format, 'html');
-  assert.equal(plan.notebook.sections[0].pages[0].sourceMetadata.contentFile, 'index.md');
-  assert.ok(plan.warnings.some(warning => warning.code === 'markdown_page_converted'));
+  const importedPage = plan.notebook.sections[0].pages[0];
+  assert.equal(importedPage.format, 'html');
+  assert.equal(importedPage.sourceMetadata.contentFile, 'index.md');
+  assert.equal(importedPage.sourceMetadata.originalMarkdownBody, '# Plan');
+  assert.ok(importedPage.content.includes('<h1>Plan</h1>'));
+  assert.equal(plan.warnings.some(warning => warning.code === 'markdown_page_converted'), false);
 });
 
 test('rejects page content over Brightdesk Markdown import limit', () => {
