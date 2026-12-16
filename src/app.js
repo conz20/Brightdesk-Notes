@@ -2682,6 +2682,8 @@ function createNotesPage(parentPageId = null, templateId = 'blank') {
     content: template.content,
     format: template.format,
     tags: template.tags,
+    backgroundColor: template.backgroundColor,
+    backgroundPattern: template.backgroundPattern,
     parentPageId
   });
   const workspace = getNotesWorkspace(); workspace.activePageId = page.id;
