@@ -220,7 +220,7 @@ function validateNotesDocument(document) {
             if (!attachment || typeof attachment !== 'object' || Array.isArray(attachment) ||
                 typeof attachment.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(attachment.id) ||
                 typeof attachment.fileName !== 'string' || !attachment.fileName.trim() || attachment.fileName.length > 255 ||
-                /[\\/\x00-\x1f\x7f]/.test(attachment.fileName) || attachment.fileName === '.' || attachment.fileName === '..' ||
+                /[\/\x00-\x1f\x7f]/.test(attachment.fileName) || attachment.fileName === '.' || attachment.fileName === '..' ||
                 typeof attachment.mimeType !== 'string' || !/^[a-z0-9.+-]+\/[a-z0-9.+-]+$/i.test(attachment.mimeType) || attachment.mimeType.length > 127 ||
                 !Number.isSafeInteger(attachment.sizeBytes) || attachment.sizeBytes < 0 || attachment.sizeBytes > MAX_ATTACHMENT_BYTES ||
                 typeof attachment.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(attachment.sha256)) {
@@ -302,7 +302,7 @@ function validateNotesDocument(document) {
           !Number.isSafeInteger(entry.originalOrder) || entry.originalOrder < 0 ||
           (entry.originalParentPageId !== null && entry.originalParentPageId !== undefined &&
             (typeof entry.originalParentPageId !== 'string' || !entry.originalParentPageId.trim() || entry.originalParentPageId.length > 128)) ||
-          typeof entry.deletedAt !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$/.test(entry.deletedAt) ||
+          typeof entry.deletedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(entry.deletedAt) ||
           !Number.isFinite(Date.parse(entry.deletedAt)) || new Date(entry.deletedAt).toISOString() !== entry.deletedAt) {
         throw new Error('A recycle-bin item contains invalid deletion details.');
       }
@@ -331,8 +331,8 @@ function validateNotesDocument(document) {
             if (!attachment || typeof attachment !== 'object' || Array.isArray(attachment) ||
                 typeof attachment.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(attachment.id) ||
                 typeof attachment.fileName !== 'string' || !attachment.fileName.trim() || attachment.fileName.length > 255 ||
-                /[\\/\\x00-\\x1f\\x7f]/.test(attachment.fileName) || attachment.fileName === '.' || attachment.fileName === '..' ||
-                typeof attachment.mimeType !== 'string' || !/^[a-z0-9.+-]+\\/[a-z0-9.+-]+$/i.test(attachment.mimeType) ||
+                /[\/\x00-\x1f\x7f]/.test(attachment.fileName) || attachment.fileName === '.' || attachment.fileName === '..' ||
+                typeof attachment.mimeType !== 'string' || !/^[a-z0-9.+-]+\/[a-z0-9.+-]+$/i.test(attachment.mimeType) ||
                 !Number.isSafeInteger(attachment.sizeBytes) || attachment.sizeBytes < 0 || attachment.sizeBytes > MAX_ATTACHMENT_BYTES ||
                 typeof attachment.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(attachment.sha256)) throw new Error('A recycled page contains invalid attachment metadata.');
             if (attachmentIds.has(attachment.id)) throw new Error('The notebook contains a duplicate attachment ID.');
