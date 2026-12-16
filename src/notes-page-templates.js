@@ -124,8 +124,8 @@ function getPageTemplate(templateId = 'blank') {
     format: template.format,
     content: template.content,
     tags: [...template.tags],
-    backgroundColor: template.backgroundColor,
-    backgroundPattern: template.backgroundPattern
+    ...(template.backgroundColor ? { backgroundColor: template.backgroundColor } : {}),
+    ...(template.backgroundPattern ? { backgroundPattern: template.backgroundPattern } : {})
   };
 }
 
