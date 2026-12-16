@@ -284,6 +284,56 @@ test('reports unsupported opaque metadata rather than writing unsafe keys or val
 
 
 
+test('writes an unchanged imported Markdown page back to index.md with refreshed front matter', () => {
+  const { markdownToHtml, contentFingerprint } = require('../src/notes-markdown');
+  const notebook = createNotebook();
+  const body = '\\n# Original heading\\n\\nUse **bold**, [the guide](https://example.com), and a table.\\n';
+  const page = notebook.sections[0].pages[0];
+  page.content = markdownToHtml(body);
+  page.sourceMetadata = {
+    provider: 'notecraft',
+    formatVersion: 0,
+    sourceId: id(5),
+    contentFile: 'index.md',
+    originalMarkdownBody: body,
+    markdownHtmlFingerprint: contentFingerprint(page.content)
+  };
+  page.attachments = [];
+  page.title = 'Updated page title';
+  page.order = 30;
+  page.createdAt = '2026-12-15T01:02:03.000Z';
+  page.updatedAt = '2026-12-16T04:05:06.000Z';
+
+  const plan = createNoteCraftExportPlan(notebook, options());
+  const sourceFile = plan.files.find(file => file.path.endsWith('/meeting-notes/index.md'));
+  assert.ok(sourceFile);
+  assert.match(sourceFile.content, /^---\\r?\\nid: [a-f0-9]{20}\\r?\\ntitle: "Updated page title"\\r?\\norder: 30\\r?\\ncreated: "2026-12-15T01:02:03Z"\\r?\\nupdated: "2026-12-16T04:05:06Z"\\r?\\n---\\r?\\n/);
+  assert.ok(sourceFile.content.endsWith(body));
+  assert.doesNotMatch(sourceFile.content, /<h1>|<strong>|<a href=/);
+  assert.equal(plan.files.some(file => file.path.endsWith('/meeting-notes/index.html')), false);
+  assert.equal(plan.warnings.some(warning => warning.code === 'source_markdown_written_as_html'), false);
+});
+
+test('exports edited imported Markdown pages as Brightdesk HTML instead of restoring stale source', () => {
+  const { markdownToHtml, contentFingerprint } = require('../src/notes-markdown');
+  const notebook = createNotebook();
+  const page = notebook.sections[0].pages[0];
+  const originalBody = '# Original page';
+  page.content = markdownToHtml(originalBody);
+  page.sourceMetadata = {
+    provider: 'notecraft',
+    formatVersion: 0,
+    contentFile: 'index.md',
+    originalMarkdownBody: originalBody,
+    markdownHtmlFingerprint: contentFingerprint(page.content)
+  };
+  page.content = '<p>Brightdesk edit</p>';
+  const plan = createNoteCraftExportPlan(notebook, options());
+  assert.ok(plan.files.some(file => file.path.endsWith('/meeting-notes/index.html')));
+  assert.equal(plan.files.some(file => file.path.endsWith('/meeting-notes/index.md')), false);
+  assert.ok(plan.warnings.some(warning => warning.code === 'source_markdown_written_as_html'));
+});
+
 test('reports when an imported NoteCraft Markdown page is exported as index.html', () => {
   const notebook = createNotebook();
   notebook.sections[0].pages[0].sourceMetadata.contentFile = 'index.md';

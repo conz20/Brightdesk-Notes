@@ -96,6 +96,17 @@ test('exports links only when the URL scheme is safe', () => {
   assert.match(markdown, /email/);
 });
 
+test('creates a stable, bounded content fingerprint for imported Markdown edit detection', () => {
+  const fingerprint = content => {
+    const { contentFingerprint } = require('../src/notes-markdown');
+    return contentFingerprint(content);
+  };
+  assert.equal(fingerprint('<p>same</p>'), fingerprint('<p>same</p>'));
+  assert.notEqual(fingerprint('<p>same</p>'), fingerprint('<p>edited</p>'));
+  assert.notEqual(fingerprint('<p>same</p>'), fingerprint('<p>same</p> '));
+  assert.match(fingerprint('content'), /^7:[a-f0-9]{32}$/);
+});
+
 test('rejects HTML-to-Markdown input above the documented source limit', () => {
   assert.throws(() => htmlToMarkdown('<p>' + 'x'.repeat(MAX_MARKDOWN_CHARACTERS + 1) + '</p>'), /size limit/i);
 });

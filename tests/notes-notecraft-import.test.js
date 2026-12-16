@@ -391,6 +391,26 @@ test('preserves default page formats from NoteCraft notebooks, section groups an
 
 
 
+test('keeps the original Markdown body and front matter separate for safe folder round-trip', () => {
+  const sourceBody = '\\n# Plan\\n\\nUse **bold**, an [external link](https://example.com), and a table.\\n';
+  const sourceText = '---\\r\\nid: 00000000000000000041\\r\\ntitle: "Plan"\\r\\norder: 10\\r\\n---\\r\\n' + sourceBody;
+  const source = preview([
+    section('work', 'Work', [
+      page('work/plan', 'Plan', 'index.md', sourceText)
+    ])
+  ]);
+  const plan = createNoteCraftImportPlan(source, {
+    createId: (() => { let i = 0; return () => 'markdown-source-' + ++i; })()
+  });
+  const importedPage = plan.notebook.sections[0].pages[0];
+  assert.equal(importedPage.format, 'html');
+  assert.equal(importedPage.sourceMetadata.contentFile, 'index.md');
+  assert.equal(importedPage.sourceMetadata.originalMarkdownBody, sourceBody);
+  assert.doesNotMatch(importedPage.sourceMetadata.originalMarkdownBody, /^---/);
+  assert.ok(importedPage.content.includes('<strong>bold</strong>'));
+  assert.equal(plan.warnings.some(warning => warning.code === 'markdown_page_converted'), false);
+});
+
 test('reports when a NoteCraft Markdown page is converted into the Brightdesk HTML editing model', () => {
   const source = preview([
     section('work', 'Work', [
