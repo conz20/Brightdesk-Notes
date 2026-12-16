@@ -74,7 +74,14 @@ const PAGE_TEMPLATES = Object.freeze({
     format: 'html',
     content: '<h2>Topic and date</h2><p></p><h2>Cue column</h2><ul><li></li></ul><h2>Notes</h2><p></p><h2>Summary</h2><p></p>',
     tags: Object.freeze([])
-  })
+  }),
+  'dotted-paper': Object.freeze({ title: 'Dotted paper', format: 'text', content: '', tags: Object.freeze([]), backgroundPattern: 'dots-small' }),
+  'dot-grid-paper': Object.freeze({ title: 'Dot grid paper', format: 'text', content: '', tags: Object.freeze([]), backgroundPattern: 'dots-medium' }),
+  'triangle-paper': Object.freeze({ title: 'Triangle dot paper', format: 'text', content: '', tags: Object.freeze([]), backgroundPattern: 'dots-triangle' }),
+  'warm-paper': Object.freeze({ title: 'Warm paper', format: 'text', content: '', tags: Object.freeze([]), backgroundColor: '#fff8e8' }),
+  'blue-paper': Object.freeze({ title: 'Blue paper', format: 'text', content: '', tags: Object.freeze([]), backgroundColor: '#edf6ff' }),
+  'green-paper': Object.freeze({ title: 'Green paper', format: 'text', content: '', tags: Object.freeze([]), backgroundColor: '#eef8f0' }),
+  'lavender-paper': Object.freeze({ title: 'Lavender paper', format: 'text', content: '', tags: Object.freeze([]), backgroundColor: '#f7f0ff' })
 });
 
 const PAGE_TEMPLATE_LABEL_KEYS = Object.freeze({
@@ -89,7 +96,14 @@ const PAGE_TEMPLATE_LABEL_KEYS = Object.freeze({
   reading: 'notes.templateReading',
   journal: 'notes.templateJournal',
   research: 'notes.templateResearch',
-  cornell: 'notes.templateCornell'
+  cornell: 'notes.templateCornell',
+  'dotted-paper': 'notes.templateDottedPaper',
+  'dot-grid-paper': 'notes.templateDotGridPaper',
+  'triangle-paper': 'notes.templateTrianglePaper',
+  'warm-paper': 'notes.templateWarmPaper',
+  'blue-paper': 'notes.templateBluePaper',
+  'green-paper': 'notes.templateGreenPaper',
+  'lavender-paper': 'notes.templateLavenderPaper'
 });
 
 function listPageTemplates() {
@@ -109,7 +123,9 @@ function getPageTemplate(templateId = 'blank') {
     title: template.title,
     format: template.format,
     content: template.content,
-    tags: [...template.tags]
+    tags: [...template.tags],
+    backgroundColor: template.backgroundColor,
+    backgroundPattern: template.backgroundPattern
   };
 }
 
