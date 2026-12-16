@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { getPageTemplate, listPageTemplates } = require('../src/notes-page-templates');
 
 test('lists the built-in page templates with stable IDs', () => {
-  assert.deepEqual(listPageTemplates().map(item => item.id), ['blank', 'meeting', 'project', 'study', 'lecture', 'study-guide', 'todo', 'weekly', 'reading', 'journal', 'research', 'cornell']);
+  assert.deepEqual(listPageTemplates().map(item => item.id), ['blank', 'meeting', 'project', 'study', 'lecture', 'study-guide', 'todo', 'weekly', 'reading', 'journal', 'research', 'cornell', 'dotted-paper', 'dot-grid-paper', 'triangle-paper', 'warm-paper', 'blue-paper', 'green-paper', 'lavender-paper']);
 });
 
 test('returns a blank page template without inserting content or tags', () => {
@@ -85,3 +85,20 @@ test('provides editable reading, journal, research and Cornell note templates', 
   }
 });
 
+
+test('visual page templates use only Brightdesk-supported colours and dot patterns', () => {
+  const dotted = getPageTemplate('dotted-paper');
+  const grid = getPageTemplate('dot-grid-paper');
+  const triangle = getPageTemplate('triangle-paper');
+  const warm = getPageTemplate('warm-paper');
+  const blue = getPageTemplate('blue-paper');
+  const green = getPageTemplate('green-paper');
+  const lavender = getPageTemplate('lavender-paper');
+  assert.equal(dotted.backgroundPattern, 'dots-small');
+  assert.equal(grid.backgroundPattern, 'dots-medium');
+  assert.equal(triangle.backgroundPattern, 'dots-triangle');
+  assert.equal(warm.backgroundColor, '#fff8e8');
+  assert.equal(blue.backgroundColor, '#edf6ff');
+  assert.equal(green.backgroundColor, '#eef8f0');
+  assert.equal(lavender.backgroundColor, '#f7f0ff');
+});
