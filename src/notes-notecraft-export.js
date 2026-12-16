@@ -737,8 +737,8 @@ function createNoteCraftExportPlan(notebook, options = {}) {
       }
       if (pageAttachmentLinks.length) {
         if (preservedMarkdown !== null) {
-          body = body.replace(/[ \\t]+$/g, '').replace(/\\s*$/g, '') +
-            '\\n\\n## Attachments\\n\\n' + pageAttachmentMarkdownLinks.join('\\n') + '\\n';
+          body = body.replace(/[ \t]+$/g, '').replace(/\s*$/g, '') +
+            '\n\n## Attachments\n\n' + pageAttachmentMarkdownLinks.join('\n') + '\n';
         } else {
           body += '<div><h2>Attachments</h2><ul>' + pageAttachmentLinks.join('') + '</ul></div>';
         }
