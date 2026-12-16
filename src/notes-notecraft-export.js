@@ -1,6 +1,9 @@
 // Keeps this script's names out of the scope that all page scripts share.
 (() => {
 'use strict';
+const markdownApi = typeof require === 'function'
+  ? require('./notes-markdown')
+  : (typeof window !== 'undefined' ? window.BrightdeskNotesMarkdown : null);
 
 const NOTECRAFT_EXPORT_FORMAT_PROFILE = Object.freeze({
   id: 'notecraft-folder-v0',
@@ -345,6 +348,48 @@ function safeAttachmentName(fileName, used) {
   return { fileName: candidate, changed: candidate !== rawName };
 }
 
+function markdownSourceBody(page) {
+  const metadata = page?.sourceMetadata;
+  if (page?.format !== 'html' ||
+      metadata?.provider !== 'notecraft' ||
+      metadata?.contentFile !== 'index.md' ||
+      typeof metadata.originalMarkdownBody !== 'string' ||
+      typeof metadata.markdownHtmlFingerprint !== 'string' ||
+      typeof markdownApi?.contentFingerprint !== 'function') {
+    return null;
+  }
+  if (byteLength(metadata.originalMarkdownBody) > 2 * 1024 * 1024) return null;
+  return markdownApi.contentFingerprint(String(page.content || '')) === metadata.markdownHtmlFingerprint
+    ? metadata.originalMarkdownBody
+    : null;
+}
+
+function frontMatterValue(value) {
+  if (typeof value === 'string') return JSON.stringify(value);
+  if (typeof value === 'boolean') return value ? 'true' : 'false';
+  if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  return null;
+}
+
+function pageMarkdown({ title, id, order, createdAt, updatedAt, body, extraMetadata = {} }) {
+  const lines = [
+    '---',
+    'id: ' + id,
+    'title: ' + JSON.stringify(title),
+    'order: ' + String(order),
+    'created: ' + JSON.stringify(createdAt),
+    'updated: ' + JSON.stringify(updatedAt)
+  ];
+  const reserved = new Set(['id', 'title', 'order', 'created', 'updated']);
+  for (const key of Object.keys(extraMetadata).sort()) {
+    if (!/^[A-Za-z_][A-Za-z0-9_-]{0,63}$/.test(key) || reserved.has(key.toLowerCase())) continue;
+    const value = frontMatterValue(extraMetadata[key]);
+    if (value !== null) lines.push(key + ': ' + value);
+  }
+  lines.push('---');
+  return lines.join('\\n') + '\\n' + String(body || '');
+}
+
 function pageHtml({ title, id, order, createdAt, updatedAt, body, extraMetadata = {} }) {
   const metadata = Object.keys(extraMetadata).sort().map(key =>
     '<meta name="notecraft:' + escapeHtml(key) + '" content="' + escapeHtml(String(extraMetadata[key])) + '">'
@@ -612,12 +657,15 @@ function createNoteCraftExportPlan(notebook, options = {}) {
       const createdAt = normaliseTimestamp(page.createdAt || page.sourceMetadata?.createdAt, sectionCreated);
       const updatedAt = normaliseTimestamp(page.updatedAt || page.sourceMetadata?.updatedAt, createdAt);
       const sourceContent = String(page.content || '');
+      let preservedMarkdown = markdownSourceBody(page);
       if (page.format === 'html' && /<(?:img|picture|video|audio)\b/i.test(sourceContent)) {
         addWarning(warnings, 'inline_media_layout_not_preserved',
           'Inline image/audio/video placement is not represented by the current Brightdesk page attachment model; supported attachments are exported as page assets and links.',
           pagePath);
       }
-      let body = htmlBody(sourceContent, page.format, options.sanitizeHtml);
+      let body = preservedMarkdown !== null
+        ? preservedMarkdown
+        : htmlBody(sourceContent, page.format, options.sanitizeHtml);
 
       const pageAttachments = Array.isArray(page.attachments) ? page.attachments : [];
       if (pageAttachments.length > MAX_NOTECRAFT_EXPORT_ATTACHMENTS_PER_PAGE) {
@@ -625,6 +673,8 @@ function createNoteCraftExportPlan(notebook, options = {}) {
       }
       const usedAssetNames = new Set();
       const pageAttachmentLinks = [];
+      const pageAttachmentMarkdownLinks = [];
+      let markdownAttachmentsSafe = true;
       for (const attachment of pageAttachments) {
         const extension = String(attachment?.fileName || '').split('.').pop().toLowerCase();
         const valid = attachment && MAX_NOTECRAFT_ATTACHMENT_ID.test(String(attachment.id || '')) &&
@@ -634,28 +684,33 @@ function createNoteCraftExportPlan(notebook, options = {}) {
           typeof attachment.sha256 === 'string' && /^[a-f0-9]{64}$/i.test(attachment.sha256) &&
           typeof attachment.fileName === 'string' && attachment.fileName.trim();
         if (!valid) {
+          markdownAttachmentsSafe = false;
           addWarning(warnings, 'unsupported_attachment',
             'An attachment was omitted because its type or integrity metadata is unsupported by the Brightdesk source adapter.', pagePath);
           continue;
         }
         if (state.attachmentCount >= MAX_NOTECRAFT_EXPORT_ATTACHMENTS) {
+          markdownAttachmentsSafe = false;
           addWarning(warnings, 'attachment_count_budget_exceeded',
             'An attachment was omitted because the export reached Brightdesk’s 20,000-file attachment limit.',
             pagePath);
           continue;
         }
         if (state.attachmentBytes + attachment.sizeBytes > MAX_NOTECRAFT_EXPORT_TOTAL_ATTACHMENT_BYTES) {
+          markdownAttachmentsSafe = false;
           addWarning(warnings, 'attachment_budget_exceeded',
             'An attachment was omitted because the export exceeds Brightdesk’s 25 MB total attachment budget.', pagePath);
           continue;
         }
         const named = safeAttachmentName(attachment.fileName, usedAssetNames);
+        if (named.changed) markdownAttachmentsSafe = false;
         if (named.changed) {
           addWarning(warnings, 'attachment_filename_normalized',
             'An attachment filename was adjusted to meet source’s portable asset-name rules.', pagePath);
         }
         const relativePath = pagePath + '/assets/' + named.fileName;
         if (relativePath.length > MAX_NOTECRAFT_EXPORT_PATH_LENGTH) {
+          markdownAttachmentsSafe = false;
           addWarning(warnings, 'attachment_path_too_long',
             'An attachment was omitted because its exported path would exceed 400 characters.', pagePath);
           continue;
@@ -673,29 +728,29 @@ function createNoteCraftExportPlan(notebook, options = {}) {
         });
         pageAttachmentLinks.push('<li><a href="assets/' + escapeHtml(named.fileName) + '">' +
           escapeHtml(named.fileName) + '</a></li>');
+        pageAttachmentMarkdownLinks.push('- [' + named.fileName + '](assets/' + named.fileName + ')');
       }
 
+      if (preservedMarkdown !== null && !markdownAttachmentsSafe) {
+        preservedMarkdown = null;
+        body = htmlBody(sourceContent, page.format, options.sanitizeHtml);
+      }
       if (pageAttachmentLinks.length) {
-        body += '<div><h2>Attachments</h2><ul>' + pageAttachmentLinks.join('') + '</ul></div>';
+        if (preservedMarkdown !== null) {
+          body = body.replace(/[ \\t]+$/g, '').replace(/\\s*$/g, '') +
+            '\\n\\n## Attachments\\n\\n' + pageAttachmentMarkdownLinks.join('\\n') + '\\n';
+        } else {
+          body += '<div><h2>Attachments</h2><ul>' + pageAttachmentLinks.join('') + '</ul></div>';
+        }
         directories.add(pagePath + '/assets');
       }
 
-      const pageBytes = byteLength(body);
-      if (pageBytes > MAX_NOTECRAFT_EXPORT_PAGE_BYTES) {
-        throw new Error('The exported source page exceeds Brightdesk’s 10 MB page limit.');
-      }
-      state.pageBytes += pageBytes;
-      if (state.pageBytes > MAX_NOTECRAFT_EXPORT_TOTAL_PAGE_BYTES) {
-        throw new Error('The exported source notebook exceeds the 50 MB total page-content limit.');
-      }
       const exportedPageMetadata = exportOpaqueMetadata(
         page.sourceMetadata?.rawPageMetadata, page.sourceMetadata,
         PAGE_METADATA_RESERVED_KEYS, warnings, pagePath, 'page', false
       );
-      files.push({
-        kind: 'page',
-        path: pagePath + '/index.html',
-        content: pageHtml({
+      const outputContent = preservedMarkdown !== null
+        ? pageMarkdown({
           title: text(page.title, 'Untitled page'),
           id: sourceId,
           order: pageOrder,
@@ -704,11 +759,33 @@ function createNoteCraftExportPlan(notebook, options = {}) {
           body,
           extraMetadata: exportedPageMetadata
         })
+        : pageHtml({
+          title: text(page.title, 'Untitled page'),
+          id: sourceId,
+          order: pageOrder,
+          createdAt,
+          updatedAt,
+          body,
+          extraMetadata: exportedPageMetadata
+        });
+      const pageBytes = byteLength(outputContent);
+      if (pageBytes > MAX_NOTECRAFT_EXPORT_PAGE_BYTES) {
+        throw new Error('The exported source page exceeds Brightdesk’s 10 MB page limit.');
+      }
+      state.pageBytes += pageBytes;
+      if (state.pageBytes > MAX_NOTECRAFT_EXPORT_TOTAL_PAGE_BYTES) {
+        throw new Error('The exported source notebook exceeds the 50 MB total page-content limit.');
+      }
+      files.push({
+        kind: 'page',
+        path: pagePath + (preservedMarkdown !== null ? '/index.md' : '/index.html'),
+        content: outputContent
       });
 
-      if (page.sourceMetadata?.provider === 'notecraft' && page.sourceMetadata.contentFile === 'index.md') {
+      if (page.sourceMetadata?.provider === 'notecraft' && page.sourceMetadata.contentFile === 'index.md' &&
+          preservedMarkdown === null) {
         addWarning(warnings, 'source_markdown_written_as_html',
-          'This source Markdown page is exported as index.html after Brightdesk HTML editing; its original Markdown source syntax is not restored.',
+          'This source Markdown page is exported as index.html because its rendered Brightdesk content changed or its original Markdown source was not retained.',
           pagePath);
       }
       if (Array.isArray(page.tags) && page.tags.length) {
