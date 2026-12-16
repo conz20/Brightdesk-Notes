@@ -77,6 +77,10 @@
             <option value="study" data-i18n="notes.templateStudy">Study notes</option>
           </select>
           <input id="notes-search" class="notes-search" type="search" placeholder="Search all notebooks" aria-label="Search all notebooks" autocomplete="off"><div id="notes-page-list" class="notes-navigation-list notes-page-navigation"></div>
+          <details id="notes-recycle-panel" class="notes-recycle-panel">
+            <summary><span data-i18n="notes.recycleBin">Recycle bin</span> <span id="notes-recycle-count" class="notes-recycle-count">0</span></summary>
+            <div id="notes-recycle-list" class="notes-recycle-list"></div>
+          </details>
           <div class="notes-local-status" role="status" aria-live="polite">
             <strong data-i18n="notes.offlineMode">Offline mode</strong>
             <small data-i18n="notes.offlineDescription">Your notebooks stay on this device. Sync and sharing are not active.</small>
