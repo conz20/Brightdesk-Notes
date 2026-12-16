@@ -55,8 +55,32 @@ jobs:
       - name: Run release preflight
         run: npm run release:preflight
 
+  rust-lockfiles:
+    name: Generate shared Cargo lockfiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out Brightdesk Notes
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install the pinned Rust toolchain
+        run: rustup toolchain install 1.100.1 --profile minimal
+      - name: Generate helper Cargo.lock
+        run: rustup run 1.100.1 cargo generate-lockfile --manifest-path native/onenote-helper/Cargo.toml
+      - name: Generate standalone reader Cargo.lock
+        run: rustup run 1.100.1 cargo generate-lockfile --manifest-path native/onenote-helper/vendor/brightdesk-onenote-reader/Cargo.toml
+      - name: Upload both lockfiles for the platform matrix
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: brightdesk-notes-cargo-lockfiles
+          path: |
+            native/onenote-helper/Cargo.lock
+            native/onenote-helper/vendor/brightdesk-onenote-reader/Cargo.lock
+          if-no-files-found: error
+          retention-days: 1
+
   rust-helper:
     name: OneNote helper and reader on ${{ matrix.os }}
+    needs: rust-lockfiles
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
@@ -69,16 +93,16 @@ jobs:
     steps:
       - name: Check out Brightdesk Notes
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Download the shared Cargo lockfiles
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: brightdesk-notes-cargo-lockfiles
+          path: native/onenote-helper
       - name: Install the pinned Rust toolchain
         shell: bash
         run: |
           rustup toolchain install 1.100.1 --profile minimal
           rustup component add rustfmt clippy --toolchain 1.100.1
-      - name: Generate lockfiles for both crates
-        shell: bash
-        run: |
-          rustup run 1.100.1 cargo generate-lockfile --manifest-path native/onenote-helper/Cargo.toml
-          rustup run 1.100.1 cargo generate-lockfile --manifest-path native/onenote-helper/vendor/brightdesk-onenote-reader/Cargo.toml
       - name: Check helper formatting
         run: rustup run 1.100.1 cargo fmt --manifest-path native/onenote-helper/Cargo.toml -- --check
       - name: Check vendored reader formatting
