@@ -377,6 +377,16 @@
     "notes.oneNoteExportCancelling": "Cancelling OneNote export and removing temporary files…",
     "notes.oneNoteExportCancelled": "OneNote export cancelled. Temporary files were removed.",
     "notes.oneNoteExportComplete": "OneNote notebook saved in “{folder}”. Sections: {sections}; pages: {pages}; files: {files}; compatibility warnings: {warnings}.",
-    "notes.oneNoteExportFailed": "Could not export the OneNote notebook."
+    "notes.oneNoteExportFailed": "Could not export the OneNote notebook.",
+    "notes.recycleBin": "Recycle bin",
+    "notes.recycleBinEmpty": "The recycle bin is empty.",
+    "notes.restorePage": "Restore",
+    "notes.deletePermanently": "Delete permanently",
+    "notes.recycleBinMoveConfirm": "Move this page and its subpages to the recycle bin? You can restore them later.",
+    "notes.recycleBinMoved": "Moved {count} page(s) to the recycle bin.",
+    "notes.recycleBinRestored": "Page and subpages restored.",
+    "notes.recycleBinConfirmDelete": "Permanently delete this page tree and its attachments? This cannot be undone.",
+    "notes.recycleBinDeleted": "Page tree permanently deleted.",
+    "notes.recycleBinDeletedWithOrphanedFiles": "Page tree deleted, but some attachment files could not be cleaned up."
   }
 }
