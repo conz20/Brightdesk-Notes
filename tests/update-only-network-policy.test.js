@@ -18,7 +18,14 @@ test('product UI does not offer separate desktop installer downloads', () => {
 
 test('renderer bridge and main process do not expose external installer downloads', () => {
   assert.doesNotMatch(preload, /downloadDesktopInstaller|downloadStandaloneApp|downloads:(desktop-installer|standalone-app)/);
-  assert.doesNotMatch(main, /downloads:(desktop-installer|standalone-app)|shell\.openExternal/);
+  assert.doesNotMatch(main, /downloads:(desktop-installer|standalone-app)/);
+});
+
+test('external note links are validated before Electron opens them', () => {
+  assert.match(preload, /openExternal: \(url\) => ipcRenderer\.invoke\('links:open-external', url\)/);
+  assert.match(main, /ipcMain\.handle\('links:open-external'/);
+  assert.match(main, /validateExternalLink\(value\)/);
+  assert.match(main, /shell\.openExternal\(url\)/);
 });
 
 test('official update checking remains available', () => {
