@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const { getPageTemplate, listPageTemplates } = require('../src/notes-page-templates');
 
 test('lists the built-in page templates with stable IDs', () => {
-  assert.deepEqual(listPageTemplates().map(item => item.id), ['blank', 'meeting', 'project', 'study']);
+  assert.deepEqual(listPageTemplates().map(item => item.id), ['blank', 'meeting', 'project', 'study', 'lecture', 'study-guide', 'todo', 'weekly', 'reading', 'journal', 'research', 'cornell']);
 });
 
 test('returns a blank page template without inserting content or tags', () => {
@@ -50,3 +50,38 @@ test('returns independent template data for each new page', () => {
 test('rejects unknown page template IDs instead of silently choosing a template', () => {
   assert.throws(() => getPageTemplate('unknown'), /unknown page template/i);
 });
+
+test('provides editable lecture, study-guide, task and weekly-planner templates', () => {
+  const lecture = getPageTemplate('lecture');
+  const guide = getPageTemplate('study-guide');
+  const todo = getPageTemplate('todo');
+  const weekly = getPageTemplate('weekly');
+  assert.equal(lecture.title, 'Lecture notes');
+  assert.match(lecture.content, /Course and lecture/);
+  assert.match(lecture.content, /Questions to follow up/);
+  assert.equal(guide.title, 'Study guide');
+  assert.match(guide.content, /Terms to know/);
+  assert.match(guide.content, /Practice questions/);
+  assert.equal(todo.title, 'To-do list');
+  assert.match(todo.content, /This week/);
+  assert.equal(weekly.title, 'Weekly planner');
+  assert.match(weekly.content, /Monday/);
+  assert.match(weekly.content, /Weekend/);
+});
+
+test('provides editable reading, journal, research and Cornell note templates', () => {
+  const reading = getPageTemplate('reading');
+  const journal = getPageTemplate('journal');
+  const research = getPageTemplate('research');
+  const cornell = getPageTemplate('cornell');
+  assert.match(reading.content, /Key ideas/);
+  assert.match(journal.content, /Reflection/);
+  assert.match(research.content, /Research question/);
+  assert.match(cornell.content, /Cue column/);
+  assert.match(cornell.content, /Summary/);
+  for (const template of [reading, journal, research, cornell]) {
+    assert.equal(template.format, 'html');
+    assert.ok(template.content.length > 80);
+  }
+});
+
