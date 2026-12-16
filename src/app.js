@@ -1319,6 +1319,7 @@ function renderNotesWorkspace() {
     });
   };
   addPageTree(null, 0);
+  renderNotesRecycleBin(notebook);
   if (state.notesSearchQuery) renderNotesSearchResults(state.notesSearchQuery);
   else {
     notesSearchRequestId += 1;
@@ -1332,7 +1333,78 @@ function renderNotesWorkspace() {
   renderNotesVersions();
   renderNotesPermissions();
 }
-function reorderNotesNotebook(direction) {
+function renderNotesRecycleBin(notebook) {
+  const host = $('notes-recycle-list');
+  const count = $('notes-recycle-count');
+  const entries = window.BrightdeskNotesService.listRecycledPages(notebook);
+  count.textContent = String(entries.length);
+  host.replaceChildren();
+  if (!entries.length) {
+    const empty = document.createElement('p');
+    empty.className = 'notes-recycle-empty';
+    empty.textContent = t('notes.recycleBinEmpty');
+    host.append(empty);
+    return;
+  }
+  entries.forEach(entry => {
+    const row = document.createElement('article');
+    row.className = 'notes-recycle-item';
+    const details = document.createElement('div');
+    details.className = 'notes-recycle-item-details';
+    const title = document.createElement('strong');
+    title.textContent = entry.title;
+    const meta = document.createElement('small');
+    const deleted = new Date(entry.deletedAt);
+    const when = Number.isFinite(deleted.getTime()) ? deleted.toLocaleString() : entry.deletedAt;
+    meta.textContent = `${entry.originalSectionTitle} · ${entry.pageCount} ${entry.pageCount === 1 ? 'page' : 'pages'} · ${when}`;
+    details.append(title, meta);
+    const actions = document.createElement('div');
+    actions.className = 'notes-recycle-actions';
+    const restore = document.createElement('button');
+    restore.type = 'button';
+    restore.className = 'secondary';
+    restore.textContent = t('notes.restorePage');
+    restore.addEventListener('click', () => {
+      try {
+        const result = window.BrightdeskNotesService.restoreRecycledPage(notebook, entry.id, 'local-owner');
+        const workspace = getNotesWorkspace();
+        workspace.activeSectionId = result.sectionId;
+        workspace.activePageId = result.pageId;
+        const section = notebook.sections.find(item => item.id === result.sectionId);
+        state.notesSectionGroupId = section?.groupId || null;
+        persist();
+        renderNotesWorkspace();
+        setStatus(t('notes.recycleBinRestored'));
+      } catch (error) { setStatus(error.message); }
+    });
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'secondary danger';
+    remove.textContent = t('notes.deletePermanently');
+    remove.addEventListener('click', () => permanentlyDeleteRecycledNotesPage(entry.id));
+    actions.append(restore, remove);
+    row.append(details, actions);
+    host.append(row);
+  });
+}
+
+async function permanentlyDeleteRecycledNotesPage(recycledId) {
+  const notebook = activeNotesNotebook();
+  if (!notebook || !confirm(t('notes.recycleBinConfirmDelete'))) return;
+  try {
+    const removed = window.BrightdeskNotesService.permanentlyDeleteRecycledPage(notebook, recycledId, 'local-owner');
+    persist();
+    renderNotesWorkspace();
+    let cleanupFailures = 0;
+    for (const attachment of removed.attachments) {
+      try { await window.brightdesk.removeNoteAttachment(attachment); }
+      catch (error) { cleanupFailures++; console.warn('A recycled Notes attachment could not be cleaned up.', error); }
+    }
+    setStatus(cleanupFailures ? t('notes.recycleBinDeletedWithOrphanedFiles') : t('notes.recycleBinDeleted'));
+  } catch (error) { setStatus(error.message); }
+}
+
+
   const workspace = getNotesWorkspace(), notebook = activeNotesNotebook();
   if (!workspace || !notebook) return;
   try {
@@ -2666,22 +2738,20 @@ function renameNotesSection() {
 async function deleteNotesPage() {
   const notebook = activeNotesNotebook(), section = activeNotesSection(), page = activeNotesPage();
   if (!notebook || !section || !page) return;
-  if (!confirm(`Delete “${page.title}”? This cannot be undone.`)) return;
+  if (!confirm(t('notes.recycleBinMoveConfirm'))) return;
   try {
-    for (const attachment of [...(page.attachments || [])]) {
-      await window.brightdesk.removeNoteAttachment(attachment);
-      page.attachments = (page.attachments || []).filter(item => item.id !== attachment.id);
-      persist();
-    }
-    window.BrightdeskNotesService.removePage(notebook, page.id, 'local-owner');
+    saveActiveNotesPage();
+    const result = window.BrightdeskNotesService.recyclePage(notebook, page.id, 'local-owner');
     if (!section.pages.length) {
       const replacement = window.BrightdeskNotesService.createPage(notebook, section.id, { title: 'New page' });
       getNotesWorkspace().activePageId = replacement.id;
     } else {
       getNotesWorkspace().activePageId = section.pages[0].id;
     }
-    persist(); renderNotesWorkspace();
+    persist();
+    renderNotesWorkspace();
     await syncNotesReminders();
+    setStatus(t('notes.recycleBinMoved').replace('{count}', String(result.pageCount)));
   } catch (error) { alert(error.message); }
 }
 function submitNotesPermission(event) {
