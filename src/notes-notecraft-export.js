@@ -387,7 +387,7 @@ function pageMarkdown({ title, id, order, createdAt, updatedAt, body, extraMetad
     if (value !== null) lines.push(key + ': ' + value);
   }
   lines.push('---');
-  return lines.join('\\n') + '\\n' + String(body || '');
+  return lines.join('\n') + '\n' + String(body || '');
 }
 
 function pageHtml({ title, id, order, createdAt, updatedAt, body, extraMetadata = {} }) {
