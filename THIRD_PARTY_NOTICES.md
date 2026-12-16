@@ -12,7 +12,7 @@ No upstream product logos, artwork, themes or user interface are included. This 
 
 ## Adapted source component — NoteCraft Automatic Shapes recogniser
 
-Brightdesk's src/notes-shapes.js contains a modified JavaScript adaptation of the geometric hand-drawn-shape recognition approach in [AlienTechSoftware/NoteCraft, crates/ink/src/recognise.rs](https://github.com/AlienTechSoftware/notecraft/blob/fd03158e08450f15862ede653af6d45a93780967/crates/ink/src/recognise.rs), reviewed at commit fd03158e08450f15862ede653af6d45a93780967. The upstream workspace declares MIT OR Apache-2.0; Brightdesk selected the MIT licence for this adaptation. The code has been modified for Brightdesk's normalised canvas coordinates, JavaScript runtime, four-shape scope and local undo snapshot contract. It is not the original Rust module and does not add a NoteCraft runtime or package dependency.
+Brightdesk's native/notecraft/notes-shapes.js contains a modified JavaScript adaptation of the geometric hand-drawn-shape recognition approach in [AlienTechSoftware/NoteCraft, crates/ink/src/recognise.rs](https://github.com/AlienTechSoftware/notecraft/blob/fd03158e08450f15862ede653af6d45a93780967/crates/ink/src/recognise.rs), reviewed at commit fd03158e08450f15862ede653af6d45a93780967. The upstream workspace declares MIT OR Apache-2.0; Brightdesk selected the MIT licence for this adaptation. The code has been modified for Brightdesk's normalised canvas coordinates, JavaScript runtime, four-shape scope and local undo snapshot contract. It is not the original Rust module and does not add a NoteCraft runtime or package dependency.
 
 The upstream MIT licence text follows.
 
