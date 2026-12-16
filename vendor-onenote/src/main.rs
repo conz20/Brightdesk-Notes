@@ -1,5 +1,6 @@
 mod export_protocol;
 mod onenote_writer;
+#[path = "../../vendor-notecraft/onepkg-package-adapter.rs"]
 mod package;
 
 use brightdesk_onenote_reader::{self as alternate_one_reader, Content as AlternateContent, List as AlternateList, Store as AlternateStore};
