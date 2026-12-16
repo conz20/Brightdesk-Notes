@@ -371,6 +371,16 @@
     "notes.oneNoteExportCancelling": "OneNote-Export wird abgebrochen und temporäre Dateien werden entfernt…",
     "notes.oneNoteExportCancelled": "OneNote-Export abgebrochen. Temporäre Dateien wurden entfernt.",
     "notes.oneNoteExportComplete": "OneNote-Notizbuch gespeichert unter „{folder}“. Abschnitte: {sections}; Seiten: {pages}; Dateien: {files}; Kompatibilitätswarnungen: {warnings}.",
-    "notes.oneNoteExportFailed": "Das OneNote-Notizbuch konnte nicht exportiert werden."
+    "notes.oneNoteExportFailed": "Das OneNote-Notizbuch konnte nicht exportiert werden.",
+    "notes.recycleBin": "Papierkorb",
+    "notes.recycleBinEmpty": "Der Papierkorb ist leer.",
+    "notes.restorePage": "Wiederherstellen",
+    "notes.deletePermanently": "Endgültig löschen",
+    "notes.recycleBinMoveConfirm": "Diese Seite und ihre Unterseiten in den Papierkorb verschieben? Sie können sie später wiederherstellen.",
+    "notes.recycleBinMoved": "{count} Seite(n) in den Papierkorb verschoben.",
+    "notes.recycleBinRestored": "Seite und Unterseiten wiederhergestellt.",
+    "notes.recycleBinConfirmDelete": "Diese Seiten und ihre Anlagen endgültig löschen? Dies kann nicht rückgängig gemacht werden.",
+    "notes.recycleBinDeleted": "Seiten endgültig gelöscht.",
+    "notes.recycleBinDeletedWithOrphanedFiles": "Seiten gelöscht, aber einige Anlagendateien konnten nicht bereinigt werden."
   }
 }
