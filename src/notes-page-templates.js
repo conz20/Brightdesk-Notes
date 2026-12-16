@@ -26,6 +26,54 @@ const PAGE_TEMPLATES = Object.freeze({
     format: 'html',
     content: '<h2>Topic</h2><p></p><h2>Key points</h2><ul><li></li></ul><h2>Examples</h2><p></p><h2>Questions</h2><ul><li></li></ul><h2>Summary</h2><p></p>',
     tags: Object.freeze([])
+  }),
+  lecture: Object.freeze({
+    title: 'Lecture notes',
+    format: 'html',
+    content: '<h2>Course and lecture</h2><p></p><h2>Key ideas</h2><ul><li></li></ul><h2>Notes</h2><p></p><h2>Questions to follow up</h2><ul><li></li></ul><h2>Summary</h2><p></p>',
+    tags: Object.freeze([])
+  }),
+  'study-guide': Object.freeze({
+    title: 'Study guide',
+    format: 'html',
+    content: '<h2>Topic</h2><p></p><h2>Terms to know</h2><ul><li></li></ul><h2>Main points</h2><ol><li></li></ol><h2>Practice questions</h2><ul><li></li></ul><h2>Revision checklist</h2><ul><li><input type="checkbox"></li></ul>',
+    tags: Object.freeze([])
+  }),
+  todo: Object.freeze({
+    title: 'To-do list',
+    format: 'html',
+    content: '<h2>Today</h2><ul><li><input type="checkbox"> </li></ul><h2>This week</h2><ul><li><input type="checkbox"> </li></ul><h2>Later</h2><ul><li><input type="checkbox"> </li></ul>',
+    tags: Object.freeze([])
+  }),
+  weekly: Object.freeze({
+    title: 'Weekly planner',
+    format: 'html',
+    content: '<h2>Monday</h2><ul><li><input type="checkbox"> </li></ul><h2>Tuesday</h2><ul><li><input type="checkbox"> </li></ul><h2>Wednesday</h2><ul><li><input type="checkbox"> </li></ul><h2>Thursday</h2><ul><li><input type="checkbox"> </li></ul><h2>Friday</h2><ul><li><input type="checkbox"> </li></ul><h2>Weekend</h2><ul><li><input type="checkbox"> </li></ul>',
+    tags: Object.freeze([])
+  }),
+  reading: Object.freeze({
+    title: 'Reading notes',
+    format: 'html',
+    content: '<h2>Book or source</h2><p></p><h2>Author</h2><p></p><h2>Key ideas</h2><ul><li></li></ul><h2>Important passages</h2><blockquote></blockquote><h2>My response</h2><p></p><h2>Questions</h2><ul><li></li></ul>',
+    tags: Object.freeze([])
+  }),
+  journal: Object.freeze({
+    title: 'Daily journal',
+    format: 'html',
+    content: '<h2>Date</h2><p></p><h2>Today\'s intentions</h2><ul><li><input type="checkbox"> </li></ul><h2>What happened</h2><p></p><h2>Reflection</h2><p></p><h2>Tomorrow</h2><ul><li></li></ul>',
+    tags: Object.freeze([])
+  }),
+  research: Object.freeze({
+    title: 'Research notes',
+    format: 'html',
+    content: '<h2>Research question</h2><p></p><h2>Sources</h2><ul><li></li></ul><h2>Evidence and findings</h2><p></p><h2>Open questions</h2><ul><li></li></ul><h2>Next steps</h2><ul><li><input type="checkbox"> </li></ul>',
+    tags: Object.freeze([])
+  }),
+  cornell: Object.freeze({
+    title: 'Cornell notes',
+    format: 'html',
+    content: '<h2>Topic and date</h2><p></p><h2>Cue column</h2><ul><li></li></ul><h2>Notes</h2><p></p><h2>Summary</h2><p></p>',
+    tags: Object.freeze([])
   })
 });
 
@@ -33,7 +81,15 @@ const PAGE_TEMPLATE_LABEL_KEYS = Object.freeze({
   blank: 'notes.templateBlank',
   meeting: 'notes.templateMeeting',
   project: 'notes.templateProject',
-  study: 'notes.templateStudy'
+  study: 'notes.templateStudy',
+  lecture: 'notes.templateLecture',
+  'study-guide': 'notes.templateStudyGuide',
+  todo: 'notes.templateTodo',
+  weekly: 'notes.templateWeekly',
+  reading: 'notes.templateReading',
+  journal: 'notes.templateJournal',
+  research: 'notes.templateResearch',
+  cornell: 'notes.templateCornell'
 });
 
 function listPageTemplates() {
