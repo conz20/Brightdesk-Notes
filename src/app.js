@@ -1886,6 +1886,18 @@ async function importNotesNoteCraftPlan(plan) {
           { createId: () => importedPage.id }
         );
         page.sourceMetadata = importedPage.sourceMetadata || null;
+        if (page.sourceMetadata && typeof page.sourceMetadata.originalMarkdownBody === 'string') {
+          const fingerprint = window.BrightdeskNotesMarkdown?.contentFingerprint;
+          if (typeof fingerprint === 'function') {
+            page.sourceMetadata = {
+              ...page.sourceMetadata,
+              markdownHtmlFingerprint: fingerprint(page.content)
+            };
+          } else {
+            const { originalMarkdownBody, ...metadata } = page.sourceMetadata;
+            page.sourceMetadata = metadata;
+          }
+        }
 
         for (const resource of importedPage.resources || []) {
           throwIfNotesNoteCraftCancelled();

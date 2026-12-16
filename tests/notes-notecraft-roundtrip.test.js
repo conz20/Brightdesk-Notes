@@ -100,6 +100,54 @@ function createNotebook() {
   };
 }
 
+test('round-trips unchanged imported Markdown bodies through index.md without flattening their source syntax', async t => {
+  const parentDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-markdown-source-roundtrip-'));
+  t.after(() => fs.rm(parentDirectory, { recursive: true, force: true }));
+
+  const { markdownToHtml, contentFingerprint } = require('../src/notes-markdown');
+  const notebook = createNotebook();
+  const page = notebook.sections[0].pages[0];
+  const markdownBody = '\\n# Original outline\\n\\n- Keep **bold** text\\n- Keep the [reference](https://example.com/path)\\n\\n| Key | Value |\\n| --- | --- |\\n| A | B |\\n';
+  page.content = markdownToHtml(markdownBody);
+  page.attachments = [];
+  page.sourceMetadata = {
+    provider: 'notecraft',
+    formatVersion: 0,
+    sourceId: sourceId(4),
+    contentFile: 'index.md',
+    originalMarkdownBody: markdownBody,
+    markdownHtmlFingerprint: contentFingerprint(page.content),
+    rawPageMetadata: {}
+  };
+
+  const plan = createNoteCraftExportPlan(notebook, {
+    createId: (() => {
+      let sequence = 70;
+      return () => String(sequence++).padStart(20, '0');
+    })(),
+    now: () => '2026-12-16T07:00:00.000Z',
+    sanitizeHtml: html => html
+  });
+  assert.ok(plan.files.some(file => file.path.endsWith('/meeting/index.md')));
+  const written = await writeNoteCraftExport({
+    selectedParentDirectory: parentDirectory,
+    plan
+  });
+  const selectedPath = path.join(parentDirectory, written.folderName);
+  const imported = await prepareNoteCraftImport({
+    selectedPath,
+    createId: (() => {
+      let sequence = 200;
+      return () => 'markdown-reimport-' + sequence++;
+    })()
+  });
+  const importedPage = imported.plan.notebook.sections[0].pages[0];
+  assert.equal(importedPage.sourceMetadata.contentFile, 'index.md');
+  assert.equal(importedPage.sourceMetadata.originalMarkdownBody, markdownBody);
+  assert.match(importedPage.content, /<strong>bold<\\/strong>/);
+  assert.equal(imported.warnings?.some(warning => warning.code === 'markdown_page_converted'), false);
+});
+
 test('writes a NoteCraft folder that Brightdesk can inspect and import again', async t => {
   const parentDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-notecraft-roundtrip-'));
   t.after(() => fs.rm(parentDirectory, { recursive: true, force: true }));

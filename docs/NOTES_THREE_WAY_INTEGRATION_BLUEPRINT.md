@@ -218,3 +218,8 @@ The more recent [PR #87 pinned-page quick access](https://github.com/conz20/Brig
 - [Brightdesk Notes OneNote implementation status](NOTES_ONENOTE_IMPORT_IMPLEMENTATION.md)
 - [Brightdesk Notes optional online sharing design](NOTES_ONLINE_SHARING_DESIGN.md)
 - [Brightdesk Notes reference gap and delivery checklist](NOTES_REFERENCE_GAP_AND_DELIVERY_CHECKLIST.md)
+
+
+## Markdown source-preserving folder round-trip
+
+Brightdesk renders imported `index.md` pages into its normal HTML editing model. The adapter retains the original Markdown body under a bounded 10 MB per-notebook source-preservation budget. At import commit it records a fingerprint of the exact sanitised HTML Brightdesk saved. During portable-folder export, the original Markdown body is reused only when the saved page content still matches that fingerprint; page title, ID, order and timestamps are written afresh into front matter. If a page was edited, source was not retained due to the budget, or an attachment filename cannot be kept safely, export falls back to Brightdesk's normal `index.html` output and emits a compatibility warning. This is source-preserving round-trip support, not a live Markdown editing mode.
