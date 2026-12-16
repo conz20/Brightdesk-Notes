@@ -382,6 +382,14 @@
     "notes.recycleBinConfirmDelete": "¿Eliminar permanentemente este conjunto de páginas y sus archivos adjuntos? Esta acción no se puede deshacer.",
     "notes.recycleBinDeleted": "El conjunto de páginas se ha eliminado permanentemente.",
     "notes.recycleBinDeletedWithOrphanedFiles": "Se ha eliminado el conjunto de páginas, pero no se han podido limpiar algunos archivos adjuntos.",
-    "notes.moveToRecycleBin": "Mover a la papelera"
+    "notes.moveToRecycleBin": "Mover a la papelera",
+    "notes.templateLecture": "Apuntes de clase",
+    "notes.templateStudyGuide": "Guía de estudio",
+    "notes.templateTodo": "Lista de tareas",
+    "notes.templateWeekly": "Plan semanal",
+    "notes.templateReading": "Notas de lectura",
+    "notes.templateJournal": "Diario",
+    "notes.templateResearch": "Notas de investigación",
+    "notes.templateCornell": "Notas Cornell"
   }
 }
