@@ -165,6 +165,71 @@ test('deletes a page but refuses to delete a page that still has child pages', (
   assert.equal(Notes.getPage(notebook, parent.id), null);
 });
 
+test('moves a page and its nested subpages into the recycle bin without deleting attachments', () => {
+  const notebook = workspace().notebooks[0];
+  const section = notebook.sections[0];
+  const root = Notes.createPage(notebook, section.id, { title: 'Research tree' }, { now: fixedNow, createId: ids() });
+  const child = Notes.createPage(notebook, section.id, { title: 'Source A', parentPageId: root.id }, { now: fixedNow, createId: ids() });
+  const grandchild = Notes.createPage(notebook, section.id, { title: 'Quote', parentPageId: child.id }, { now: fixedNow, createId: ids() });
+  const attachment = { id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', fileName: 'source.txt', mimeType: 'text/plain', sizeBytes: 12, sha256: 'a'.repeat(64) };
+  child.attachments.push(attachment);
+  const result = Notes.recyclePage(notebook, root.id, 'owner-1', { now: fixedNow, createId: ids() });
+  assert.equal(result.title, 'Research tree');
+  assert.equal(result.pageCount, 3);
+  assert.equal(Notes.getPage(notebook, root.id), null);
+  assert.equal(Notes.getPage(notebook, child.id), null);
+  assert.equal(Notes.getPage(notebook, grandchild.id), null);
+  assert.equal(notebook.recycleBin.length, 1);
+  assert.equal(notebook.recycleBin[0].pages[1].attachments[0].id, attachment.id);
+  assert.deepEqual(Notes.listRecycledPages(notebook).map(item => item.id), [result.id]);
+  assert.equal(Notes.validateNotesDocument({ schemaVersion: 1, notebooks: [notebook] }).notebooks[0].recycleBin.length, 1);
+});
+
+test('restores a recycled page tree with its nested hierarchy, metadata and attachments', () => {
+  const notebook = workspace().notebooks[0];
+  const section = notebook.sections[0];
+  const root = Notes.createPage(notebook, section.id, { title: 'Research tree' }, { now: fixedNow, createId: ids() });
+  const child = Notes.createPage(notebook, section.id, { title: 'Source A', parentPageId: root.id }, { now: fixedNow, createId: ids() });
+  const grandchild = Notes.createPage(notebook, section.id, { title: 'Quote', parentPageId: child.id }, { now: fixedNow, createId: ids() });
+  child.tags = ['reference'];
+  child.attachments.push({ id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', fileName: 'source.txt', mimeType: 'text/plain', sizeBytes: 12, sha256: 'b'.repeat(64) });
+  const recycled = Notes.recyclePage(notebook, root.id, 'owner-1', { now: fixedNow, createId: ids() });
+  const restored = Notes.restoreRecycledPage(notebook, recycled.id, 'owner-1', { now: fixedNow });
+  assert.equal(restored.pageId, root.id);
+  assert.equal(restored.sectionId, section.id);
+  assert.equal(restored.pageCount, 3);
+  assert.equal(Notes.getPage(notebook, root.id).title, 'Research tree');
+  assert.equal(Notes.getPage(notebook, child.id).parentPageId, root.id);
+  assert.equal(Notes.getPage(notebook, grandchild.id).parentPageId, child.id);
+  assert.deepEqual(Notes.getPage(notebook, child.id).tags, ['reference']);
+  assert.equal(Notes.getPage(notebook, child.id).attachments[0].id, 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
+  assert.deepEqual(notebook.recycleBin, []);
+  assert.equal(Notes.validateNotesDocument({ schemaVersion: 1, notebooks: [notebook] }).notebooks[0].sections[0].pages.length, 4);
+});
+
+test('requires edit access to recycle or restore pages', () => {
+  const notebook = workspace().notebooks[0];
+  const section = notebook.sections[0];
+  const page = Notes.createPage(notebook, section.id, { title: 'Restricted' }, { now: fixedNow, createId: ids() });
+  Notes.setPermission(notebook, { principalId: 'viewer-3', role: 'viewer' }, 'owner-1');
+  assert.throws(() => Notes.recyclePage(notebook, page.id, 'viewer-3'), /permission/i);
+  const recycled = Notes.recyclePage(notebook, page.id, 'owner-1', { now: fixedNow, createId: ids() });
+  assert.throws(() => Notes.restoreRecycledPage(notebook, recycled.id, 'viewer-3'), /permission/i);
+  assert.equal(Notes.listRecycledPages(notebook).length, 1);
+});
+
+test('permanently removes a recycled page and returns attachment files for local cleanup', () => {
+  const notebook = workspace().notebooks[0];
+  const section = notebook.sections[0];
+  const page = Notes.createPage(notebook, section.id, { title: 'Discarded' }, { now: fixedNow, createId: ids() });
+  page.attachments.push({ id: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', fileName: 'discard.txt', mimeType: 'text/plain', sizeBytes: 8, sha256: 'c'.repeat(64) });
+  const recycled = Notes.recyclePage(notebook, page.id, 'owner-1', { now: fixedNow, createId: ids() });
+  const removed = Notes.permanentlyDeleteRecycledPage(notebook, recycled.id, 'owner-1');
+  assert.equal(removed.pageCount, 1);
+  assert.deepEqual(removed.attachments.map(item => item.id), ['cccccccc-cccc-4ccc-8ccc-cccccccccccc']);
+  assert.deepEqual(Notes.listRecycledPages(notebook), []);
+});
+
 test('a viewer cannot delete a page', () => {
   const notebook = workspace().notebooks[0];
   const page = notebook.sections[0].pages[0];
