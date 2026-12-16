@@ -382,6 +382,14 @@
     "notes.recycleBinConfirmDelete": "Diese Seiten und ihre Anlagen endgültig löschen? Dies kann nicht rückgängig gemacht werden.",
     "notes.recycleBinDeleted": "Seiten endgültig gelöscht.",
     "notes.recycleBinDeletedWithOrphanedFiles": "Seiten gelöscht, aber einige Anlagendateien konnten nicht bereinigt werden.",
-    "notes.moveToRecycleBin": "In den Papierkorb verschieben"
+    "notes.moveToRecycleBin": "In den Papierkorb verschieben",
+    "notes.templateLecture": "Vorlesungsnotizen",
+    "notes.templateStudyGuide": "Lernleitfaden",
+    "notes.templateTodo": "Aufgabenliste",
+    "notes.templateWeekly": "Wochenplan",
+    "notes.templateReading": "Lesenotizen",
+    "notes.templateJournal": "Tagebuch",
+    "notes.templateResearch": "Forschungsnotizen",
+    "notes.templateCornell": "Cornell-Notizen"
   }
 }
