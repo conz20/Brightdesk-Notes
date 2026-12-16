@@ -968,7 +968,7 @@ test('Notes adds offline geometric shapes through the existing permission-checke
   const app = read('src/app.js');
   const shapes = read('native/notecraft/notes-shapes.js');
   const languageService = require('../src/language-service');
-  const shapeScript = html.indexOf('src="notes-shapes.js"');
+  const shapeScript = html.indexOf('src="../native/notecraft/notes-shapes.js"');
   const appScript = html.indexOf('src="app.js"');
 
   assert.ok(shapeScript >= 0 && shapeScript < appScript, 'shape geometry must load before app.js');
