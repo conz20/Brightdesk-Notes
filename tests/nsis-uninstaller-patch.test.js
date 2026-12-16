@@ -2,6 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { patchNsisTargetSource } = require('../scripts/patch-electron-builder-nsis');
 
 const compiledTarget = `
@@ -47,4 +49,12 @@ test('the NSIS uninstaller patch rejects unexpected electron-builder source inst
     () => patchNsisTargetSource('module.exports = {};'),
     /UninstallerReader call was not found/
   );
+});
+
+test('the NSIS uninstaller patch expects the electron-builder version this repository installs', () => {
+  const root = path.join(__dirname, '..');
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  const pinned = { ...manifest.dependencies, ...manifest.devDependencies }['electron-builder'];
+  const script = fs.readFileSync(path.join(root, 'scripts', 'patch-electron-builder-nsis.js'), 'utf8');
+  assert.equal(/pkg\.version !== '([^']+)'/.exec(script)?.[1], pinned);
 });

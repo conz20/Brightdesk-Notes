@@ -202,3 +202,7 @@ Brightdesk Notes could not open after the recycle bin and NoteCraft folder chang
 The window also stayed unusable because `src/preload.js` loaded another source file, which Electron's sandbox does not allow. The page already loads that file itself, so the extra copy was removed. `tests/notes-interop-regressions.test.js` now checks every preload script.
 
 Notebook folder export now accepts pages that keep their original Markdown, including pages with attachments, and applies the same content checks to them. A Markdown page that fails those checks is exported as cleaned HTML instead. Repeated export and import no longer adds another attachment list each time.
+
+### Installer tooling
+
+Notes uses electron-builder 26.18.1 and electron-updater 6.8.12, the same versions as the other Brightdesk products. The Windows uninstaller patch expects that version, and `tests/nsis-uninstaller-patch.test.js` fails if the two differ.

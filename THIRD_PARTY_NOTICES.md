@@ -1338,7 +1338,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## app-builder-lib@26.18.0
+## app-builder-lib@26.18.1
 
 Declared licence: MIT
 The package did not include a recognised standalone licence text file; its declared licence metadata is recorded above.
@@ -2672,7 +2672,7 @@ Reviewed licence source: https://github.com/bitpay/node-buffers/blob/master/pack
 Note: the published npm tarball omits this field; the matching upstream version metadata declares MIT/X11.
 The package did not include a recognised standalone licence text file; its declared licence metadata is recorded above.
 
-## builder-util@26.16.0
+## builder-util@26.18.1
 
 Declared licence: MIT
 Licence file: LICENSE
@@ -2701,7 +2701,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## builder-util-runtime@9.7.0
+## builder-util-runtime@9.7.1
 
 Declared licence: MIT
 Licence file: LICENSE
@@ -3906,7 +3906,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## dmg-builder@26.18.0
+## dmg-builder@26.18.1
 
 Declared licence: MIT
 The package did not include a recognised standalone licence text file; its declared licence metadata is recorded above.
@@ -4333,7 +4333,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## electron-builder@26.18.0
+## electron-builder@26.18.1
 
 Declared licence: MIT
 Licence file: LICENSE
@@ -4362,7 +4362,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## electron-builder-squirrel-windows@26.18.0
+## electron-builder-squirrel-windows@26.18.1
 
 Declared licence: MIT
 Licence file: LICENSE
@@ -4391,7 +4391,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## electron-publish@26.18.0
+## electron-publish@26.18.1
 
 Declared licence: MIT
 Licence file: LICENSE
@@ -4420,7 +4420,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## electron-updater@6.8.11
+## electron-updater@6.8.12
 
 Declared licence: MIT
 Licence file: LICENSE

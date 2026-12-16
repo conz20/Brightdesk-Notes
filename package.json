@@ -84,7 +84,7 @@
   },
   "dependencies": {
     "docx": "9.16.2",
-    "electron-updater": "6.8.11",
+    "electron-updater": "6.8.12",
     "exceljs": "4.4.0",
     "fast-xml-parser": "5.11.2",
     "jszip": "3.10.2",
@@ -94,7 +94,7 @@
   },
   "devDependencies": {
     "electron": "45.6.1",
-    "electron-builder": "26.18.0"
+    "electron-builder": "26.18.1"
   },
   "overrides": {
     "pptxgenjs": {

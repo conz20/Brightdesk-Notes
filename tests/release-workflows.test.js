@@ -104,7 +104,7 @@ test('Windows cross-build uses Wine 10.4 to avoid the Apple Silicon Docker memor
   assert.match(helper, /npm ci --no-audit --no-fund/);
   assert.match(helper, /node scripts\/patch-electron-builder-nsis\.js/);
   const nsisPatch = read('scripts/patch-electron-builder-nsis.js');
-  assert.match(nsisPatch, /Expected app-builder-lib 26\.18\.0/);
+  assert.match(nsisPatch, /Expected app-builder-lib 26\.18\.1/);
   assert.match(nsisPatch, /UninstallerReader/);
   assert.match(helper, /linux\) builder_image="brightdesk-electron-builder:26\.14\.0-linux"/);
   assert.match(helper, /win\) builder_image="brightdesk-electron-builder:26\.14\.0-windows"/);
