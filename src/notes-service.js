@@ -7,6 +7,7 @@ const ROLE_ORDER = Object.freeze({ viewer: 1, editor: 2, owner: 3 });
 const VALID_RESOURCE_TYPES = new Set(['notebook', 'section', 'page']);
 const MAX_TITLE_LENGTH = 200;
 const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+const MAX_RECYCLE_BIN_ITEMS = 500;
 const INK_TOOLS = Object.freeze(['pen', 'highlighter']);
 const PAGE_BACKGROUNDS = Object.freeze(['#ffffff', '#f6f8fb', '#fff8e8', '#edf6ff', '#eef8f0', '#f7f0ff']);
 const PAGE_BACKGROUND_PATTERNS = Object.freeze(['none', 'dots-small', 'dots-medium', 'dots-large', 'dots-triangle']);
@@ -90,6 +91,7 @@ function createNotesWorkspace({ ownerId, notebookTitle = 'My notebook', sectionT
     updatedAt: timestamp,
     permissions: [{ principalId, role: 'owner', createdAt: timestamp }],
     sectionGroups: [],
+    recycleBin: [],
     sections: [section]
   };
   return {
@@ -287,6 +289,70 @@ function validateNotesDocument(document) {
         }
       }
       if (!rootCount) throw new Error('Each section must contain a top-level page.');
+    }
+
+    const recycleBin = notebook.recycleBin === undefined ? [] : notebook.recycleBin;
+    if (!Array.isArray(recycleBin) || recycleBin.length > MAX_RECYCLE_BIN_ITEMS) throw new Error('The notebook recycle bin is invalid or exceeds the 500-item limit.');
+    for (const entry of recycleBin) {
+      if (!entry || typeof entry !== 'object' || Array.isArray(entry) || entry.kind !== 'page') throw new Error('The recycle bin contains an invalid item.');
+      addIdentifier(entry.id, 'recycle-bin item');
+      validateTitle(entry.title, 'Recycled page title');
+      if (typeof entry.originalSectionId !== 'string' || !entry.originalSectionId.trim() || entry.originalSectionId.length > 128 ||
+          typeof entry.originalSectionTitle !== 'string' || !entry.originalSectionTitle.trim() || entry.originalSectionTitle.length > MAX_TITLE_LENGTH ||
+          !Number.isSafeInteger(entry.originalOrder) || entry.originalOrder < 0 ||
+          (entry.originalParentPageId !== null && entry.originalParentPageId !== undefined &&
+            (typeof entry.originalParentPageId !== 'string' || !entry.originalParentPageId.trim() || entry.originalParentPageId.length > 128)) ||
+          typeof entry.deletedAt !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$/.test(entry.deletedAt) ||
+          !Number.isFinite(Date.parse(entry.deletedAt)) || new Date(entry.deletedAt).toISOString() !== entry.deletedAt) {
+        throw new Error('A recycle-bin item contains invalid deletion details.');
+      }
+      if (!Array.isArray(entry.pages) || entry.pages.length < 1 || entry.pages.length > 20000) throw new Error('A recycled page tree is invalid or too large.');
+      totalPages += entry.pages.length;
+      if (totalPages > 20000) throw new Error('The notebook collection exceeds the 20,000-page limit.');
+      const recycledIds = new Set();
+      for (const recycledPage of entry.pages) {
+        if (!recycledPage || typeof recycledPage !== 'object' || Array.isArray(recycledPage)) throw new Error('The recycle bin contains an invalid page.');
+        addIdentifier(recycledPage.id, 'recycled page');
+        recycledIds.add(recycledPage.id);
+        validateTitle(recycledPage.title, 'Recycled page title');
+        if (typeof recycledPage.content !== 'string' || recycledPage.content.length > 10 * 1024 * 1024 || !['text', 'html'].includes(recycledPage.format)) {
+          throw new Error('A recycled page has invalid content or format.');
+        }
+        if (recycledPage.parentPageId !== null && recycledPage.parentPageId !== undefined &&
+            (typeof recycledPage.parentPageId !== 'string' || !recycledPage.parentPageId.trim() || recycledPage.parentPageId.length > 128)) {
+          throw new Error('A recycled page has an invalid parent reference.');
+        }
+        if (recycledPage.tags !== undefined && (!Array.isArray(recycledPage.tags) || recycledPage.tags.length > 20 ||
+            recycledPage.tags.some(tag => typeof tag !== 'string' || !tag.trim() || tag.length > 32))) throw new Error('A recycled page contains invalid tags.');
+        validatePermissions(recycledPage.permissions, 'recycled page');
+        if (recycledPage.attachments !== undefined) {
+          if (!Array.isArray(recycledPage.attachments) || recycledPage.attachments.length > 20) throw new Error('A recycled page attachment collection is invalid.');
+          for (const attachment of recycledPage.attachments) {
+            if (!attachment || typeof attachment !== 'object' || Array.isArray(attachment) ||
+                typeof attachment.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(attachment.id) ||
+                typeof attachment.fileName !== 'string' || !attachment.fileName.trim() || attachment.fileName.length > 255 ||
+                /[\\/\\x00-\\x1f\\x7f]/.test(attachment.fileName) || attachment.fileName === '.' || attachment.fileName === '..' ||
+                typeof attachment.mimeType !== 'string' || !/^[a-z0-9.+-]+\\/[a-z0-9.+-]+$/i.test(attachment.mimeType) ||
+                !Number.isSafeInteger(attachment.sizeBytes) || attachment.sizeBytes < 0 || attachment.sizeBytes > MAX_ATTACHMENT_BYTES ||
+                typeof attachment.sha256 !== 'string' || !/^[a-f0-9]{64}$/i.test(attachment.sha256)) throw new Error('A recycled page contains invalid attachment metadata.');
+            if (attachmentIds.has(attachment.id)) throw new Error('The notebook contains a duplicate attachment ID.');
+            attachmentIds.add(attachment.id);
+          }
+        }
+        if (recycledPage.versions !== undefined) {
+          if (!Array.isArray(recycledPage.versions) || recycledPage.versions.length > 10) throw new Error('A recycled page version history exceeds the 10-revision limit.');
+          for (const version of recycledPage.versions) {
+            if (!version || typeof version !== 'object' || Array.isArray(version) ||
+                typeof version.id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(version.id)) throw new Error('A recycled page contains invalid version metadata.');
+            addIdentifier(version.id, 'recycled page version');
+          }
+        }
+        if (recycledPage.inkStrokes !== undefined && (!Array.isArray(recycledPage.inkStrokes) || recycledPage.inkStrokes.length > 500)) throw new Error('A recycled page contains too many ink strokes.');
+      }
+      if (!recycledIds.has(entry.rootPageId)) throw new Error('A recycled page tree is missing its root page.');
+      if (entry.pages.some(page => page.id !== entry.rootPageId && page.parentPageId && !recycledIds.has(page.parentPageId))) throw new Error('A recycled subpage refers to a page outside its recycled tree.');
+      const root = entry.pages.find(page => page.id === entry.rootPageId);
+      if ((root.parentPageId || null) !== (entry.originalParentPageId || null)) throw new Error('The recycled page root has inconsistent original parent metadata.');
     }
   }
   return document;
@@ -1018,6 +1084,87 @@ function renameSection(notebook, sectionId, title, actorId) {
   return section;
 }
 
+function recyclePage(notebook, pageId, actorId, options = {}) {
+  const location = findPageLocation(notebook, pageId);
+  if (!location) throw new Error('The target page could not be found.');
+  const pageIds = new Set([pageId]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const candidate of location.section.pages) {
+      if (candidate.parentPageId && pageIds.has(candidate.parentPageId) && !pageIds.has(candidate.id)) {
+        pageIds.add(candidate.id);
+        changed = true;
+      }
+    }
+  }
+  const pagesToRecycle = location.section.pages.filter(page => pageIds.has(page.id));
+  for (const page of pagesToRecycle) {
+    if (!can(notebook, actorId, 'edit', { type: 'page', id: page.id })) throw new Error('You do not have permission to move every page in this page tree to the recycle bin.');
+  }
+  if (!Array.isArray(notebook.recycleBin)) notebook.recycleBin = [];
+  if (notebook.recycleBin.length >= MAX_RECYCLE_BIN_ITEMS) throw new Error('The recycle bin is full. Permanently delete an item before recycling another page.');
+  const config = readOptions(options);
+  const root = location.page;
+  const entry = {
+    id: config.createId(), kind: 'page', rootPageId: root.id, title: root.title,
+    originalSectionId: location.section.id, originalSectionTitle: location.section.title,
+    originalParentPageId: root.parentPageId || null,
+    originalOrder: Number.isSafeInteger(root.order) && root.order >= 0 ? root.order : 0,
+    deletedAt: config.now(),
+    pages: pagesToRecycle.map(page => JSON.parse(JSON.stringify(page)))
+  };
+  notebook.recycleBin.unshift(entry);
+  location.section.pages = location.section.pages.filter(page => !pageIds.has(page.id));
+  location.section.pages.forEach((page, index) => { page.order = index; });
+  location.section.updatedAt = config.now();
+  notebook.updatedAt = location.section.updatedAt;
+  return { id: entry.id, title: entry.title, deletedAt: entry.deletedAt, originalSectionId: entry.originalSectionId, originalSectionTitle: entry.originalSectionTitle, pageCount: entry.pages.length };
+}
+
+function listRecycledPages(notebook) {
+  if (!notebook || (notebook.recycleBin !== undefined && !Array.isArray(notebook.recycleBin))) throw new Error('The notebook recycle bin is invalid.');
+  return (notebook.recycleBin || []).filter(item => item && item.kind === 'page' && Array.isArray(item.pages))
+    .slice().sort((a, b) => String(b.deletedAt).localeCompare(String(a.deletedAt)))
+    .map(item => ({ id: item.id, title: item.title, deletedAt: item.deletedAt, originalSectionId: item.originalSectionId, originalSectionTitle: item.originalSectionTitle, pageCount: item.pages.length }));
+}
+
+function restoreRecycledPage(notebook, recycledId, actorId, options = {}) {
+  if (!can(notebook, actorId, 'edit', { type: 'notebook' })) throw new Error('You do not have permission to restore items from this notebook recycle bin.');
+  const recycleBin = Array.isArray(notebook.recycleBin) ? notebook.recycleBin : [];
+  const index = recycleBin.findIndex(item => item.id === recycledId && item.kind === 'page');
+  if (index < 0) throw new Error('The recycled page could not be found.');
+  const entry = recycleBin[index];
+  const section = findSection(notebook, entry.originalSectionId);
+  if (!section) throw new Error('The original section no longer exists. Create or choose a destination before restoring this page tree.');
+  if (!can(notebook, actorId, 'edit', { type: 'section', id: section.id })) throw new Error('You do not have permission to restore pages into the original section.');
+  const liveIds = new Set(notebook.sections.flatMap(item => item.pages.map(page => page.id)));
+  if (entry.pages.some(page => liveIds.has(page.id))) throw new Error('A page in this recycled tree already exists in the notebook.');
+  if (notebook.sections.reduce((total, item) => total + item.pages.length, 0) + entry.pages.length > 20000) throw new Error('Restoring this page tree would exceed the 20,000-page notebook limit.');
+  const pages = entry.pages.map(page => JSON.parse(JSON.stringify(page)));
+  const root = pages.find(page => page.id === entry.rootPageId);
+  if (!root) throw new Error('The recycled page tree has no root page.');
+  if (root.parentPageId && !section.pages.some(page => page.id === root.parentPageId)) root.parentPageId = null;
+  const siblings = section.pages.filter(page => (page.parentPageId || null) === (root.parentPageId || null));
+  root.order = siblings.reduce((maximum, page) => Math.max(maximum, Number.isSafeInteger(page.order) ? page.order : -1), -1) + 1;
+  section.pages.push(...pages);
+  recycleBin.splice(index, 1);
+  notebook.recycleBin = recycleBin;
+  const timestamp = readOptions(options).now();
+  section.updatedAt = timestamp; notebook.updatedAt = timestamp;
+  return { pageId: root.id, sectionId: section.id, pageCount: pages.length };
+}
+
+function permanentlyDeleteRecycledPage(notebook, recycledId, actorId) {
+  if (!can(notebook, actorId, 'edit', { type: 'notebook' })) throw new Error('You do not have permission to permanently delete recycle-bin items.');
+  if (!Array.isArray(notebook.recycleBin)) notebook.recycleBin = [];
+  const index = notebook.recycleBin.findIndex(item => item.id === recycledId && item.kind === 'page');
+  if (index < 0) throw new Error('The recycled page could not be found.');
+  const [entry] = notebook.recycleBin.splice(index, 1);
+  notebook.updatedAt = new Date().toISOString();
+  return { id: entry.id, title: entry.title, pageCount: entry.pages.length, attachments: entry.pages.flatMap(page => page.attachments || []) };
+}
+
 function removePage(notebook, pageId, actorId) {
   if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
     throw new Error('You do not have permission to delete this page.');
@@ -1176,6 +1323,10 @@ const NotesServiceApi = {
   setSectionColor,
   renameSection,
   removePage,
+  recyclePage,
+  listRecycledPages,
+  restoreRecycledPage,
+  permanentlyDeleteRecycledPage,
   getPage,
   getEffectiveRole,
   can,
