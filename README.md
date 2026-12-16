@@ -50,7 +50,7 @@ These are configured build targets, not confirmation that a package has passed i
 
 ## Notes workspace and interoperability
 
-- Organise local notebooks into section groups, sections, pages and nested subpages.
+- Organise local notebooks into section groups, sections, pages and nested subpages. Start pages from built-in blank, meeting, project, study, lecture, study-guide, to-do, weekly planner, reading, journal, research and Cornell templates.
 - Edit and search notes locally, with tags, page versions, attachments, reminders and drawing tools.
 - Recover deleted pages and their nested subpages from a local recycle bin before choosing permanent deletion.
 - Import compatible portable notebook folders through a read-only inspection and preview, then confirm conversion into a separate Brightdesk notebook.
