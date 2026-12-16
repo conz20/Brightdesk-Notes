@@ -7,8 +7,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { createNotesAttachmentStore } = require('../src/notes-attachment-store');
-const { createNoteCraftImportPlan } = require('../vendor/notecraft/notes-notecraft-import');
-const { createNoteCraftExportPlan } = require('../vendor/notecraft/notes-notecraft-export');
+const { createNoteCraftImportPlan } = require('../vendor-notecraft/notes-notecraft-import');
+const { createNoteCraftExportPlan } = require('../vendor-notecraft/notes-notecraft-export');
 
 const app = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.js'), 'utf8');
 
