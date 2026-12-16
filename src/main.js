@@ -10,6 +10,7 @@ const { DictionaryService } = require('./dictionary-service');
 const { getUpdaterPreferences } = require('./update-policy');
 const { validateExternalLink } = require('./link-security');
 const { createNotesAttachmentStore } = require('./notes-attachment-store');
+const { forEachProjectNoteAttachment } = require('./notes-project-attachments');
 const { createNotesReminderScheduler } = require('./notes-reminders');
 const { inspectOneNoteFile } = require('./notes-onenote-runtime');
 const { prepareNoteCraftImport } = require('./notes-notecraft-runtime');
@@ -80,16 +81,6 @@ const BLOCKED_ATTACHMENT_OPEN_EXTENSIONS = new Set([
   '.dll','.so','.dylib','.scr','.hta','.lnk','.url','.vbs','.vbe','.wsf','.wsh','.reg',
   '.pif','.psm1','.psd1','.fish','.scpt','.workflow','.msix','.appx','.iso','.img','.webloc'
 ]);
-
-function forEachProjectNoteAttachment(project, callback) {
-  for (const notebook of project?.docs?.notes?.notebooks || []) {
-    for (const section of notebook.sections || []) {
-      for (const page of section.pages || []) {
-        for (const attachment of page.attachments || []) callback(attachment, page);
-      }
-    }
-  }
-}
 
 async function addAttachmentDataToProject(project) {
   const copy = JSON.parse(JSON.stringify(project));
