@@ -387,6 +387,7 @@
     "notes.recycleBinRestored": "Page and subpages restored.",
     "notes.recycleBinConfirmDelete": "Permanently delete this page tree and its attachments? This cannot be undone.",
     "notes.recycleBinDeleted": "Page tree permanently deleted.",
-    "notes.recycleBinDeletedWithOrphanedFiles": "Page tree deleted, but some attachment files could not be cleaned up."
+    "notes.recycleBinDeletedWithOrphanedFiles": "Page tree deleted, but some attachment files could not be cleaned up.",
+    "notes.moveToRecycleBin": "Move to recycle bin"
   }
 }
