@@ -382,6 +382,14 @@
     "notes.recycleBinConfirmDelete": "Supprimer définitivement cet ensemble de pages et ses pièces jointes ? Cette action est irréversible.",
     "notes.recycleBinDeleted": "L’ensemble de pages a été supprimé définitivement.",
     "notes.recycleBinDeletedWithOrphanedFiles": "L’ensemble de pages a été supprimé, mais certains fichiers joints n’ont pas pu être nettoyés.",
-    "notes.moveToRecycleBin": "Déplacer vers la corbeille"
+    "notes.moveToRecycleBin": "Déplacer vers la corbeille",
+    "notes.templateLecture": "Notes de cours",
+    "notes.templateStudyGuide": "Guide d’étude",
+    "notes.templateTodo": "Liste de tâches",
+    "notes.templateWeekly": "Planning hebdomadaire",
+    "notes.templateReading": "Notes de lecture",
+    "notes.templateJournal": "Journal quotidien",
+    "notes.templateResearch": "Notes de recherche",
+    "notes.templateCornell": "Notes Cornell"
   }
 }
