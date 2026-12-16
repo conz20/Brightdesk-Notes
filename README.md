@@ -62,7 +62,7 @@ These are configured build targets, not confirmation that a package has passed i
 ### Start-up and import/export repair (16 December 2026)
 
 - The Notes window starts without script errors again. Page scripts no longer clash in the shared global scope, and the toolbar import and export buttons are connected to their handlers.
-- Attaching a file, NoteCraft folder import and export, and OneNote export planning no longer stop with an error. Attachments larger than about 4 MB pass their base64 check instead of overflowing the regular-expression stack.
+- Attaching a file, portable notebook-folder import and export, and OneNote export planning no longer stop with an error. Attachments larger than about 4 MB pass their base64 check instead of overflowing the regular-expression stack.
 - Language settings are no longer nested inside a hidden workspace.
 - `tests/page-startup.test.js` and `tests/notes-interop-regressions.test.js` cover these cases.
 
