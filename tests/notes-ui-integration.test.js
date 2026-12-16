@@ -76,7 +76,7 @@ test('Notes exposes section rename and safe page deletion controls', () => {
   assert.match(app, /function renameNotesSection\(/);
   assert.match(app, /BrightdeskNotesService\.renameSection/);
   assert.match(app, /function deleteNotesPage\(/);
-  assert.match(app, /BrightdeskNotesService\.removePage/);
+  assert.match(app, /BrightdeskNotesService\.recyclePage/);
 });
 
 
@@ -277,14 +277,18 @@ test('Notes stores page attachments locally and includes their bytes in project 
   assert.match(attachmentStore, /function importBase64\(/);
 });
 
-test('deleting a Notes page removes its local attachment files before deleting the page', () => {
+test('deleting a Notes page keeps its attachment files until the page is permanently deleted', () => {
   const app = read('src/app.js');
   const start = app.indexOf('async function deleteNotesPage()');
   const end = app.indexOf('function submitNotesPermission(event)', start);
   const deletion = app.slice(start, end);
-  assert.match(deletion, /for \(const attachment of \[\.\.\.\(page\.attachments \|\| \[\]\)\]\)/);
-  assert.match(deletion, /await window\.brightdesk\.removeNoteAttachment\(attachment\)/);
-  assert.ok(deletion.indexOf('removeNoteAttachment') < deletion.indexOf('BrightdeskNotesService.removePage'));
+  assert.match(deletion, /BrightdeskNotesService\.recyclePage\(/);
+  assert.doesNotMatch(deletion, /removeNoteAttachment/);
+  const permanentStart = app.indexOf('async function permanentlyDeleteRecycledNotesPage(');
+  const permanent = app.slice(permanentStart, app.indexOf('function reorderNotesNotebook(', permanentStart));
+  assert.match(permanent, /for \(const attachment of removed\.attachments\)/);
+  assert.match(permanent, /await window\.brightdesk\.removeNoteAttachment\(attachment\)/);
+  assert.ok(permanent.indexOf('confirm(') < permanent.indexOf('permanentlyDeleteRecycledPage('));
 });
 
 test('Notes blocks executable, script and shortcut attachment types from direct opening', () => {
@@ -667,7 +671,11 @@ test('Notes creates pages from the selected built-in template and keeps subpages
   assert.ok(app.includes("getPageTemplate(parentPageId ? 'blank' : templateId)"));
   assert.ok(app.includes("createNotesPage(null,$('notes-page-template').value)"));
   assert.ok(templateSource.includes('function getPageTemplate('));
-  assert.deepEqual(templates.listPageTemplates().map(item => item.id), ['blank', 'meeting', 'project', 'study']);
+  const templateIds = templates.listPageTemplates().map(item => item.id);
+  assert.deepEqual(templateIds.slice(0, 4), ['blank', 'meeting', 'project', 'study']);
+  assert.equal(new Set(templateIds).size, templateIds.length);
+  const picker = /<select id="notes-page-template"[\s\S]*?<\/select>/.exec(html)[0];
+  assert.deepEqual([...picker.matchAll(/<option value="([^"]+)"/g)].map(match => match[1]).sort(), [...templateIds].sort());
   for (const key of ['notes.pageTemplate', 'notes.templateBlank', 'notes.templateMeeting', 'notes.templateProject', 'notes.templateStudy']) {
     assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing template translation contract: ' + key);
   }

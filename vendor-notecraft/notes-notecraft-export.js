@@ -348,6 +348,47 @@ function safeAttachmentName(fileName, used) {
   return { fileName: candidate, changed: candidate !== rawName };
 }
 
+// Returns the reason a page may not be exported, or null. Covers index.html and index.md.
+function unsafePageContent(content, isMarkdown = false) {
+  if (/<\s*(?:script|style|iframe|object|embed|svg|math|template|noscript|form|input|button|video|audio|source|link|base)\b|\s+on[a-z0-9_-]+\s*=|<meta\b[^>]*http-equiv\s*=/i.test(content)) {
+    return 'A source page contains active or unsafe HTML.';
+  }
+  const urlAttributes = content.matchAll(/\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi);
+  for (const attribute of urlAttributes) {
+    const value = attribute[1] ?? attribute[2] ?? attribute[3] ?? '';
+    if (/^\s*(?:javascript|vbscript|data|file):/i.test(value)) {
+      return 'A NoteCraft page contains an unsafe URL.';
+    }
+  }
+  const styleAttributes = content.matchAll(/\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/gi);
+  for (const attribute of styleAttributes) {
+    const value = attribute[1] ?? attribute[2] ?? '';
+    if (/(?:url\s*\(|expression\s*\(|@import|behavior\s*:)/i.test(value)) {
+      return 'A source page contains unsafe CSS.';
+    }
+  }
+  if (isMarkdown && /\]\(\s*<?\s*(?:javascript|vbscript|data|file):/i.test(content)) {
+    return 'A NoteCraft page contains an unsafe URL.';
+  }
+  return null;
+}
+
+// Removes the attachment list that an earlier export appended, so that repeated round trips do not stack lists.
+// A list is removed only when every entry names an attachment that is being exported now.
+function withoutExportedAttachmentList(body, assetNames, isMarkdown) {
+  const list = isMarkdown
+    ? /(?:^|\r?\n)## Attachments\r?\n\r?\n((?:- \[[^\]\r\n]+\]\(assets\/[^)\r\n]+\)(?:\r?\n|$))+)\s*$/
+    : /(?:<div>)?<h2>Attachments<\/h2><ul>((?:<li>(?:<a\b[^>]*>)?[^<]+(?:<\/a>)?<\/li>)+)<\/ul>(?:<\/div>)?\s*$/i;
+  const entry = isMarkdown ? /- \[([^\]\r\n]+)\]/g : /<li>(?:<a\b[^>]*>)?([^<]+)/gi;
+  let result = body;
+  for (let match = list.exec(result); match; match = list.exec(result)) {
+    const names = [...match[1].matchAll(entry)].map(item => item[1].trim().toLocaleLowerCase());
+    if (!names.every(name => assetNames.has(name))) break;
+    result = result.slice(0, match.index);
+  }
+  return result;
+}
+
 function markdownSourceBody(page) {
   const metadata = page?.sourceMetadata;
   if (page?.format !== 'html' ||
@@ -359,6 +400,7 @@ function markdownSourceBody(page) {
     return null;
   }
   if (byteLength(metadata.originalMarkdownBody) > 2 * 1024 * 1024) return null;
+  if (unsafePageContent(metadata.originalMarkdownBody, true)) return null;
   return markdownApi.contentFingerprint(String(page.content || '')) === metadata.markdownHtmlFingerprint
     ? metadata.originalMarkdownBody
     : null;
@@ -736,6 +778,7 @@ function createNoteCraftExportPlan(notebook, options = {}) {
         body = htmlBody(sourceContent, page.format, options.sanitizeHtml);
       }
       if (pageAttachmentLinks.length) {
+        body = withoutExportedAttachmentList(body, usedAssetNames, preservedMarkdown !== null);
         if (preservedMarkdown !== null) {
           body = body.replace(/[ \t]+$/g, '').replace(/\s*$/g, '') +
             '\n\n## Attachments\n\n' + pageAttachmentMarkdownLinks.join('\n') + '\n';
@@ -917,7 +960,8 @@ const noteCraftExportApi = Object.freeze({
   MAX_NOTECRAFT_EXPORT_PAGES,
   MAX_NOTECRAFT_EXPORT_SECTIONS,
   MAX_NOTECRAFT_EXPORT_GROUPS,
-  createNoteCraftExportPlan
+  createNoteCraftExportPlan,
+  unsafePageContent
 });
 
 if (typeof module !== 'undefined' && module.exports) module.exports = noteCraftExportApi;

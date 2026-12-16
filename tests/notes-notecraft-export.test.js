@@ -305,12 +305,13 @@ test('writes an unchanged imported Markdown page back to index.md with refreshed
   page.updatedAt = '2026-12-16T04:05:06.000Z';
 
   const plan = createNoteCraftExportPlan(notebook, options());
-  const sourceFile = plan.files.find(file => file.path.endsWith('/meeting-notes/index.md'));
+  // The page folder follows the current title, so a renamed page moves to a new folder.
+  const sourceFile = plan.files.find(file => file.path.endsWith('/updated-page-title/index.md'));
   assert.ok(sourceFile);
-  assert.match(sourceFile.content, /^---\\r?\nid: [a-f0-9]{20}\\r?\ntitle: "Updated page title"\\r?\norder: 30\\r?\ncreated: "2026-12-15T01:02:03Z"\\r?\nupdated: "2026-12-16T04:05:06Z"\\r?\n---\\r?\n/);
+  assert.match(sourceFile.content, /^---\nid: [a-f0-9]{20}\ntitle: "Updated page title"\norder: 30\ncreated: "2026-12-15T01:02:03Z"\nupdated: "2026-12-16T04:05:06Z"\n---\n/);
   assert.ok(sourceFile.content.endsWith(body));
   assert.doesNotMatch(sourceFile.content, /<h1>|<strong>|<a href=/);
-  assert.equal(plan.files.some(file => file.path.endsWith('/meeting-notes/index.html')), false);
+  assert.equal(plan.files.some(file => file.path.endsWith('/updated-page-title/index.html')), false);
   assert.equal(plan.warnings.some(warning => warning.code === 'source_markdown_written_as_html'), false);
 });
 
@@ -465,4 +466,34 @@ test('omits oversized foreign source provenance with a compatibility warning', (
     warning.code === 'source_metadata_not_exported' &&
     /exceeded the bounded source metadata size/i.test(warning.message)
   ));
+});
+
+test('falls back to sanitized HTML when an unchanged Markdown source holds active content', () => {
+  const { markdownToHtml, contentFingerprint } = require('../src/notes-markdown');
+  for (const body of ['# Plan\n\n<script>alert(1)</script>\n', '[open](javascript:alert(1))\n']) {
+    const notebook = createNotebook();
+    const page = notebook.sections[0].pages[0];
+    page.content = markdownToHtml(body);
+    page.sourceMetadata = {
+      provider: 'notecraft', formatVersion: 0, contentFile: 'index.md',
+      originalMarkdownBody: body, markdownHtmlFingerprint: contentFingerprint(page.content)
+    };
+    const plan = createNoteCraftExportPlan(notebook, options());
+    assert.equal(plan.files.some(file => file.path.endsWith('/index.md')), false, body);
+    assert.ok(plan.warnings.some(warning => warning.code === 'source_markdown_written_as_html'), body);
+  }
+});
+
+test('the export writer applies its safety checks to Markdown pages', () => {
+  const { validateExportPlan } = require('../vendor-notecraft/notes-notecraft-export-runtime');
+  const planWith = (name, content) => {
+    const plan = createNoteCraftExportPlan(createNotebook(), options());
+    const files = plan.files.map(file => file.path.endsWith('/meeting-notes/index.html')
+      ? { ...file, path: file.path.replace('index.html', name), content } : file);
+    return { ...plan, files };
+  };
+  assert.doesNotThrow(() => validateExportPlan(planWith('index.md', '---\nid: x\n---\n# Plan\n')));
+  assert.throws(() => validateExportPlan(planWith('index.md', '<script>alert(1)</script>')), /active or unsafe HTML/);
+  assert.throws(() => validateExportPlan(planWith('index.md', '[x](javascript:alert(1))')), /unsafe URL/);
+  assert.throws(() => validateExportPlan(planWith('index.txt', 'plain')), /unsupported filename/);
 });

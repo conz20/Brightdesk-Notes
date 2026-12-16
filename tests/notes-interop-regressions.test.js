@@ -21,7 +21,7 @@ test('every named event handler wired up by the renderer is defined', () => {
 });
 
 test('the renderer reads the NoteCraft planner under the name the module publishes', () => {
-  const source = fs.readFileSync(path.join(__dirname, '..', 'vendor', 'notecraft', 'notes-notecraft-export.js'), 'utf8');
+  const source = fs.readFileSync(path.join(__dirname, '..', 'vendor-notecraft', 'notes-notecraft-export.js'), 'utf8');
   assert.match(source, /window\.BrightdeskNoteCraftExport = /);
   assert.match(app, /window\.BrightdeskNoteCraftExport;/);
 });
@@ -82,4 +82,17 @@ test('counts section groups and omits multi-line page metadata in a NoteCraft ex
   const page = plan.files.find(file => file.kind === 'page').content;
   assert.match(page, /notecraft:kept/);
   assert.doesNotMatch(page, /notecraft:note/);
+});
+
+test('sandboxed preload scripts load only the modules Electron allows there', () => {
+  // Any other require stops the preload, window.brightdesk is missing and the window cannot start.
+  const allowed = new Set(['electron', 'events', 'timers', 'url', 'node:events', 'node:timers', 'node:url']);
+  const directory = path.join(__dirname, '..', 'src');
+  const preloads = fs.readdirSync(directory).filter(name => /preload\.js$/.test(name));
+  assert.ok(preloads.includes('preload.js'));
+  for (const name of preloads) {
+    const source = fs.readFileSync(path.join(directory, name), 'utf8');
+    const loaded = [...source.matchAll(/require\('([^']+)'\)/g)].map(match => match[1]);
+    assert.deepEqual(loaded.filter(module => !allowed.has(module)), [], name);
+  }
 });

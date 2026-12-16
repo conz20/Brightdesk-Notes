@@ -3,6 +3,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { unsafePageContent } = require('./notes-notecraft-export');
 
 const PROFILE_ID = 'notecraft-folder-v0';
 const MAX_PATH_LENGTH = 400;
@@ -126,30 +127,16 @@ function validateExportPlan(plan) {
         invalid('A source metadata file has invalid node identity fields.');
       }
     } else {
-      if (parts[parts.length - 1] !== 'index.html') {
+      const fileName = parts[parts.length - 1];
+      if (!['index.html', 'index.md'].includes(fileName)) {
         invalid('A source page file has an unsupported filename.');
       }
       const size = Buffer.byteLength(file.content, 'utf8');
       if (size > MAX_PAGE_BYTES) invalid('A source page exceeds the 10 MB export limit.');
       pageBytes += size;
       if (pageBytes > MAX_TOTAL_PAGE_BYTES) invalid('The source export exceeds the 50 MB total page-content limit.');
-      if (/<\s*(?:script|style|iframe|object|embed|svg|math|template|noscript|form|input|button|video|audio|source|link|base)\b|\s+on[a-z0-9_-]+\s*=|<meta\b[^>]*http-equiv\s*=/i.test(file.content)) {
-        invalid('A source page contains active or unsafe HTML.');
-      }
-      const urlAttributes = file.content.matchAll(/\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi);
-      for (const attribute of urlAttributes) {
-        const value = attribute[1] ?? attribute[2] ?? attribute[3] ?? '';
-        if (/^\s*(?:javascript|vbscript|data|file):/i.test(value)) {
-          invalid('A NoteCraft page contains an unsafe URL.');
-        }
-      }
-      const styleAttributes = file.content.matchAll(/\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/gi);
-      for (const attribute of styleAttributes) {
-        const value = attribute[1] ?? attribute[2] ?? '';
-        if (/(?:url\s*\(|expression\s*\(|@import|behavior\s*:)/i.test(value)) {
-          invalid('A source page contains unsafe CSS.');
-        }
-      }
+      const unsafe = unsafePageContent(file.content, fileName === 'index.md');
+      if (unsafe) invalid(unsafe);
     }
   }
 
@@ -184,8 +171,8 @@ function validateExportPlan(plan) {
     const assetDirectory = parts.slice(0, -1).join('/');
     if (!directorySet.has(assetDirectory)) invalid('A source attachment has no declared assets folder.');
     const pageDirectory = parts.slice(0, -2).join('/');
-    const pageIndexPath = (pageDirectory + '/index.html').toLocaleLowerCase();
-    if (!fileKeys.has(pageIndexPath)) invalid('A source attachment does not belong to an exported page.');
+    const pageKey = pageDirectory.toLocaleLowerCase();
+    if (!fileKeys.has(pageKey + '/index.html') && !fileKeys.has(pageKey + '/index.md')) invalid('A source attachment does not belong to an exported page.');
     const attachmentPathKey = attachment.relativePath.toLocaleLowerCase();
     if (attachmentPaths.has(attachmentPathKey) || fileKeys.has(attachmentPathKey) ||
         directoryKeys.has(attachmentPathKey)) {

@@ -197,4 +197,8 @@ Brightdesk Notes remains the product and owns its customer interface and brandin
 
 ### Start-up repair, 17 December 2026
 
-Brightdesk Notes could not open after the recycle bin and NoteCraft folder changes of 16 and 17 December. The line that starts `reorderNotesNotebook` in `src/app.js` had been removed by accident, and two files in `vendor-notecraft` still loaded `notes-markdown` from their old folder. Both are repaired. Seven tests still fail and are listed in the Brightdesk-suite checkpoint.
+Brightdesk Notes could not open after the recycle bin and NoteCraft folder changes of 16 and 17 December. The line that starts `reorderNotesNotebook` in `src/app.js` had been removed by accident, and two files in `vendor-notecraft` still loaded `notes-markdown` from their old folder. Both are repaired.
+
+The window also stayed unusable because `src/preload.js` loaded another source file, which Electron's sandbox does not allow. The page already loads that file itself, so the extra copy was removed. `tests/notes-interop-regressions.test.js` now checks every preload script.
+
+Notebook folder export now accepts pages that keep their original Markdown, including pages with attachments, and applies the same content checks to them. A Markdown page that fails those checks is exported as cleaned HTML instead. Repeated export and import no longer adds another attachment list each time.

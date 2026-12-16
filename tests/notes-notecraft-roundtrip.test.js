@@ -131,7 +131,8 @@ test('round-trips unchanged imported Markdown bodies through index.md without fl
   assert.ok(plan.files.some(file => file.path.endsWith('/meeting/index.md')));
   const written = await writeNoteCraftExport({
     selectedParentDirectory: parentDirectory,
-    plan
+    plan,
+    readAttachmentBase64: async () => assert.fail('this page has no attachments to read')
   });
   const selectedPath = path.join(parentDirectory, written.folderName);
   const imported = await prepareNoteCraftImport({
@@ -145,7 +146,7 @@ test('round-trips unchanged imported Markdown bodies through index.md without fl
   assert.equal(importedPage.sourceMetadata.contentFile, 'index.md');
   assert.equal(importedPage.sourceMetadata.originalMarkdownBody, markdownBody);
   assert.match(importedPage.content, /<strong>bold<\/strong>/);
-  assert.equal(imported.warnings?.some(warning => warning.code === 'markdown_page_converted'), false);
+  assert.equal(imported.plan.warnings.some(warning => warning.code === 'markdown_page_converted'), false);
 });
 
 test('writes a NoteCraft folder that Brightdesk can inspect and import again', async t => {
@@ -215,4 +216,48 @@ test('writes a NoteCraft folder that Brightdesk can inspect and import again', a
   assert.equal(section.pages[1].parentSourcePath, page.sourceRelativePath);
   assert.match(page.content, /Meeting notes\./);
   assert.match(section.pages[1].content, /Follow-up actions\./);
+});
+
+test('repeated round trips keep one attachment list and never remove a list the user wrote', async t => {
+  const { markdownToHtml, contentFingerprint } = require('../src/notes-markdown');
+  const userList = '## Attachments\n\n- [own.txt](assets/own.txt)\n';
+  for (const contentFile of ['index.md', 'index.html']) {
+    const notebook = createNotebook();
+    const [attachment] = notebook.sections[0].pages[0].attachments;
+    const body = '# Plan\n\nText\n\n' + userList;
+    let page = notebook.sections[0].pages[0];
+    page.content = markdownToHtml(body);
+    if (contentFile === 'index.md') {
+      page.sourceMetadata = {
+        provider: 'notecraft', formatVersion: 0, sourceId: sourceId(4), contentFile, originalMarkdownBody: body
+      };
+    }
+    let current = notebook;
+    for (let round = 1; round <= 3; round += 1) {
+      page = current.sections[0].pages[0];
+      page.attachments = [attachment];
+      if (page.sourceMetadata?.originalMarkdownBody) {
+        page.sourceMetadata.markdownHtmlFingerprint = contentFingerprint(page.content);
+      }
+      const parentDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-attachment-list-'));
+      t.after(() => fs.rm(parentDirectory, { recursive: true, force: true }));
+      let sequence = round * 100;
+      const plan = createNoteCraftExportPlan(current, {
+        createId: () => String(sequence++).padStart(20, '0'),
+        now: () => '2026-12-17T00:00:00.000Z',
+        sanitizeHtml: html => html
+      });
+      const exported = plan.files.find(file => file.path.endsWith('/meeting/' + contentFile));
+      assert.ok(exported, contentFile);
+      // The heading the user wrote plus the one list that this export adds.
+      assert.equal(exported.content.match(/Attachments/g).length, 2, contentFile + ' round ' + round);
+      assert.equal(exported.content.match(/assets\/agenda\.txt/g).length, 1);
+      const written = await writeNoteCraftExport({
+        selectedParentDirectory: parentDirectory, plan,
+        readAttachmentBase64: async () => attachmentBytes.toString('base64')
+      });
+      const imported = await prepareNoteCraftImport({ selectedPath: path.join(parentDirectory, written.folderName) });
+      current = structuredClone(imported.plan.notebook);
+    }
+  }
 });
