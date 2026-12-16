@@ -36,7 +36,7 @@ const PAGE_TEMPLATES = Object.freeze({
   'study-guide': Object.freeze({
     title: 'Study guide',
     format: 'html',
-    content: '<h2>Topic</h2><p></p><h2>Terms to know</h2><ul><li></li></ul><h2>Main points</h2><ol><li></li></ol><h2>Practice questions</h2><ul><li></li></ul><h2>Revision checklist</h2><ul><li><input type="checkbox"></li></ul>',
+    content: '<h2>Topic</h2><p></p><h2>Terms to know</h2><ul><li></li></ul><h2>Main points</h2><ol><li></li></ol><h2>Practice questions</h2><ul><li></li></ul><h2>Revision checklist</h2><ul><li>[ ]</li></ul>',
     tags: Object.freeze([])
   }),
   todo: Object.freeze({
