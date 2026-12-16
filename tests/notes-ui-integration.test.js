@@ -383,7 +383,7 @@ test('Notes drawing surface exposes accessible pen colour and thickness controls
 
 test('Notes provides opt-in Automatic Shapes with pen-only recognition and a reversible original stroke', () => {
   const app = read('src/app.js');
-  const shapes = read('vendor/notecraft/notes-shapes.js');
+  const shapes = read('vendor-notecraft/notes-shapes.js');
   const service = read('src/notes-service.js');
   const languageService = require('../src/language-service');
 
@@ -966,9 +966,9 @@ test('Notes supports a safe, accessible movable and resizable page canvas', () =
 test('Notes adds offline geometric shapes through the existing permission-checked ink service', () => {
   const html = read('src/index.html');
   const app = read('src/app.js');
-  const shapes = read('vendor/notecraft/notes-shapes.js');
+  const shapes = read('vendor-notecraft/notes-shapes.js');
   const languageService = require('../src/language-service');
-  const shapeScript = html.indexOf('src="../vendor/notecraft/notes-shapes.js"');
+  const shapeScript = html.indexOf('src="../vendor-notecraft/notes-shapes.js"');
   const appScript = html.indexOf('src="app.js"');
 
   assert.ok(shapeScript >= 0 && shapeScript < appScript, 'shape geometry must load before app.js');
@@ -1431,7 +1431,7 @@ test('Notes exports a local OneNote notebook through the native writer with an e
 });
 
 test('OneNote helper preserves parsed notebook, section and group file identities', () => {
-  const nativeHelper = read('vendor/onenote/src/main.rs');
+  const nativeHelper = read('vendor-onenote/src/main.rs');
 
   const sectionStart = nativeHelper.indexOf('fn section_value(');
   const groupStart = nativeHelper.indexOf('fn section_entries_value(');
@@ -1564,7 +1564,7 @@ test('Notes displays imported OneNote handwriting through its existing editable 
 
 
 test('Notes reports OneNote inline math when parser tokens lack safe formula positions', () => {
-  const helper = read('vendor/onenote/src/main.rs');
+  const helper = read('vendor-onenote/src/main.rs');
   const guide = read('docs/NOTES_ONENOTE_IMPORT_IMPLEMENTATION.md');
   assert.match(helper, /math_inline_objects\(\)\.len\(\)/);
   assert.match(helper, /inline_math_not_reconstructed/);
@@ -1663,10 +1663,10 @@ test('Notes provides a preview-first local NoteCraft notebook import with valida
   const html = read('src/index.html');
   const main = read('src/main.js');
   const preload = read('src/preload.js');
-  const runtime = read('vendor/notecraft/notes-notecraft-runtime.js');
-  const importRuntime = read('vendor/notecraft/notes-notecraft-import.js');
-  const exportPlanner = read('vendor/notecraft/notes-notecraft-export.js');
-  const exportRuntime = read('vendor/notecraft/notes-notecraft-export-runtime.js');
+  const runtime = read('vendor-notecraft/notes-notecraft-runtime.js');
+  const importRuntime = read('vendor-notecraft/notes-notecraft-import.js');
+  const exportPlanner = read('vendor-notecraft/notes-notecraft-export.js');
+  const exportRuntime = read('vendor-notecraft/notes-notecraft-export-runtime.js');
   const languageService = require('../src/language-service');
   const keys = [
     'notes.importNoteCraft',

@@ -6,7 +6,7 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { writeNoteCraftExport, validateExportPlan } = require('../vendor/notecraft/notes-notecraft-export-runtime');
+const { writeNoteCraftExport, validateExportPlan } = require('../vendor-notecraft/notes-notecraft-export-runtime');
 
 const attachmentBytes = Buffer.from('PDF');
 
