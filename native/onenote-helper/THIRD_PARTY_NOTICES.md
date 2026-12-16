@@ -43,3 +43,8 @@ The Brightdesk adapter is deliberately bounded more tightly than the upstream im
 ## Vendored OneNote compatibility reader (MIT)
 
 The parser under `vendor/brightdesk-onenote-reader` is copied from `AlienTechSoftware/NoteCraft` revision `930c6b3326ac4c809aac272b7b4426acacdc661f`, source path `crates/onenote/src/`. It is dual-licensed upstream under MIT OR Apache-2.0; this build selects MIT. The full required notice is retained at `LICENSES/NOTECRAFT-ONENOTE-MIT.txt`. The crate manifest and crate-level description are adapted; no upstream product UI, logo, theme or artwork is bundled.
+
+
+## Notebook recycle-bin feature design
+
+Brightdesk's notebook-local recycle bin follows the user-facing recovery model in AlienTechSoftware/NoteCraft `crates/store/src/recycle.rs` (MIT-licensed project). The Brightdesk implementation in `src/notes-service.js` is a native JavaScript adaptation to Brightdesk's JSON notebook records and local attachment store; it is not a copied Rust module and does not import NoteCraft application branding or UI. Deleted pages and nested subpages remain in Brightdesk's local notebook data until restored or permanently deleted. Their local attachment files are retained while recycled and removed only during permanent deletion.
