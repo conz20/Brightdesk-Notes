@@ -390,6 +390,13 @@
     "notes.templateReading": "Notes de lecture",
     "notes.templateJournal": "Journal quotidien",
     "notes.templateResearch": "Notes de recherche",
-    "notes.templateCornell": "Notes Cornell"
+    "notes.templateCornell": "Notes Cornell",
+    "notes.templateDottedPaper": "Papier à petits points",
+    "notes.templateDotGridPaper": "Papier à points moyens",
+    "notes.templateTrianglePaper": "Papier à points triangulaires",
+    "notes.templateWarmPaper": "Papier chaud",
+    "notes.templateBluePaper": "Papier bleu",
+    "notes.templateGreenPaper": "Papier vert",
+    "notes.templateLavenderPaper": "Papier lavande"
   }
 }
