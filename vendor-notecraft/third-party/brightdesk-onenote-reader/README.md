@@ -8,6 +8,6 @@ The parser modules are vendored under the local crate name `brightdesk-onenote-r
 - Exact upstream revision: `930c6b3326ac4c809aac272b7b4426acacdc661f`
 - Source directory: `crates/onenote/src/`
 - Selected licence: MIT (upstream offers MIT OR Apache-2.0)
-- Full original notice: `vendor/onenote/LICENSES/NOTECRAFT-ONENOTE-MIT.txt`
+- Full original notice: `vendor-notecraft/LICENSES/NOTECRAFT-ONENOTE-MIT.txt`
 
 The adapter uses this reader only when the primary parser cannot read a selected section or notebook index. It bounds file sizes and notebook paths, reads source files without changing them, and reports omitted content. It is not proof of Microsoft OneNote desktop acceptance.
