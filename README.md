@@ -194,3 +194,7 @@ The portable NoteCraft folder importer, exporter and related feature adaptations
 Microsoft OneNote helper code remains separately under [`vendor-onenote/`](vendor-onenote/), including the OneNote reader/writer, package helper and OneNote-specific licences. The NoteCraft-derived source libraries it uses remain together in `vendor-notecraft/`.
 
 Brightdesk Notes remains the product and owns its customer interface and branding. NoteCraft folder format 0 is draft and unstable; successful internal import/export tests do not replace acceptance against the independent NoteCraft application.
+
+### Start-up repair, 17 December 2026
+
+Brightdesk Notes could not open after the recycle bin and NoteCraft folder changes of 16 and 17 December. The line that starts `reorderNotesNotebook` in `src/app.js` had been removed by accident, and two files in `vendor-notecraft` still loaded `notes-markdown` from their old folder. Both are repaired. Seven tests still fail and are listed in the Brightdesk-suite checkpoint.

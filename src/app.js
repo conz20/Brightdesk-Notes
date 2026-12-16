@@ -1404,7 +1404,7 @@ async function permanentlyDeleteRecycledNotesPage(recycledId) {
   } catch (error) { setStatus(error.message); }
 }
 
-
+function reorderNotesNotebook(direction) {
   const workspace = getNotesWorkspace(), notebook = activeNotesNotebook();
   if (!workspace || !notebook) return;
   try {
