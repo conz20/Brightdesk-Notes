@@ -180,4 +180,10 @@ The `.gitignore` file keeps the locally installed `node_modules/` folder out of 
 
 ## Vendored source
 
-The repository-wide index for third-party source code is [`vendor/README.md`](vendor/README.md). It documents the selected NoteCraft format crates, their pinned upstream revision, purpose, licence notices, exclusions and current implementation location under `native/onenote-helper/vendor/`. The Rust helper keeps those crates beside its Cargo manifest for local path dependencies; the top-level vendor index avoids maintaining a duplicate copy.
+All third-party source code used by the OneNote helper is kept in the repository-root `vendor/` directory:
+
+- `vendor/ideademic-notecraft/` contains the selected OneNote format writer crates and their upstream licence texts, NOTICE and Brightdesk modification record.
+- `vendor/brightdesk-onenote-reader/` contains Brightdesk's adapted, read-only compatibility reader and its provenance.
+- `vendor/BRIGHTDESK-ONEPKG-SOURCE.md` records the source and adaptation of the bounded local CAB extraction support.
+
+The Rust helper builds against these top-level folders through local Cargo path dependencies. The vendor guide is in [`vendor/README.md`](vendor/README.md). Brightdesk Notes remains the product and keeps its own interface and branding; the vendored source does not add NoteCraft branding or a NoteCraft runtime dependency.

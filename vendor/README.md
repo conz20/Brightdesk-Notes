@@ -1,32 +1,35 @@
 # Brightdesk Notes — vendored source
 
-This directory documents third-party source code that Brightdesk Notes includes or adapts. Vendored code is kept in the repository's `main` branch, reviewed and pinned to an upstream revision, and must retain its applicable licence and copyright notices.
+This is the repository's top-level home for third-party source code used or adapted by Brightdesk Notes. These directories live directly on the `main` branch under `vendor/`, alongside `src/`, `native/`, `docs/` and `tests/`.
 
-## NoteCraft source
+## What is here
 
-Brightdesk Notes uses selected format-implementation crates from [Ideademic/NoteCraft](https://github.com/Ideademic/NoteCraft), pinned to upstream commit `3889627fc14df0a5000196b0d495e3192af8da0a` (NoteCraft 0.2.0 source line).
+### `ideademic-notecraft/` — OneNote format writer crates
 
-The source crates currently used by the native OneNote helper are:
+Selected crates from [Ideademic/NoteCraft](https://github.com/Ideademic/NoteCraft), pinned to upstream commit `3889627fc14df0a5000196b0d495e3192af8da0a` (NoteCraft 0.2.0 source line). The source includes the `notecraft-geom`, `notecraft-doc`, `notecraft-onestore` and `notecraft-one` crates used by the Brightdesk Notes native helper to create OneNote-format files.
 
-- `notecraft-doc`
-- `notecraft-one`
-- `notecraft-onestore`
-- `notecraft-geom` (supporting crate)
+The directory retains the upstream MIT and Apache-2.0 licence texts and NOTICE. [`ideademic-notecraft/SOURCE.md`](ideademic-notecraft/SOURCE.md) documents the pinned revision, included and excluded components, Brightdesk modifications and compatibility limits.
 
-**Current source location:** [native/onenote-helper/vendor/ideademic-notecraft](../native/onenote-helper/vendor/ideademic-notecraft/)
+### `brightdesk-onenote-reader/` — secondary OneNote reader
 
-The crates are located beside the Rust helper that builds against them so Cargo can use local path dependencies. This top-level directory is the repository-wide index for vendored sources; it does not duplicate the implementation or create a second copy that could drift out of sync.
+A Brightdesk-adapted, read-only parser copied from [AlienTechSoftware/NoteCraft](https://github.com/AlienTechSoftware/notecraft), pinned to revision `930c6b3326ac4c809aac272b7b4426acacdc661f`. It is used as a secondary local import path when the primary parser cannot read a selected OneNote section or notebook index. Its provenance and selected MIT notice are recorded in the native helper's third-party notices and `native/onenote-helper/LICENSES/NOTECRAFT-ONENOTE-MIT.txt`.
 
-## Purpose and boundaries
+### `BRIGHTDESK-ONEPKG-SOURCE.md` — local package extraction
 
-The selected NoteCraft crates provide reusable OneNote file-format implementation code for Brightdesk Notes' local native helper. They are not a separate Brightdesk product and are not a runtime dependency on the NoteCraft application.
+Records the source and adaptation used for bounded, local CAB extraction from OneNote package files. The Brightdesk adapter and its safeguards remain in `native/onenote-helper/src/package.rs`; this document records source provenance, not a separate runtime component.
 
-Brightdesk Notes remains the product, owns the customer experience and branding, and adapts the selected code for its own OneNote workflow. NoteCraft's desktop/web interface, application shell, CLI, visual branding, logos, fonts, icons, themes and cloud services are not included.
+## How Brightdesk Notes uses these sources
 
-The OneNote writer remains experimental until independent Microsoft OneNote desktop open/save/reopen acceptance has passed. Internal parser round-trips alone do not establish compatibility.
+The Rust helper in `native/onenote-helper/` uses local Cargo path dependencies into the top-level vendor directories. No NoteCraft application process, account, cloud service or network access is required at runtime.
 
-## Licensing and modifications
+Brightdesk Notes owns the customer experience, notebook model, import/export orchestration, validation, staging, integrity checks, warnings and product identity. No NoteCraft desktop or web interface, logo, font, icon, theme, application shell or other visual branding is included.
 
-The vendored source retains its upstream MIT and Apache-2.0 licence texts and NOTICE file in the source directory. See [SOURCE.md](../native/onenote-helper/vendor/ideademic-notecraft/SOURCE.md) for the pinned revision, included and excluded components, Brightdesk modifications and compatibility limitations.
+## Compatibility boundary
 
-Do not remove or rewrite upstream copyright, licence or NOTICE material. Record any further Brightdesk changes in the source documentation and commit history.
+The OneNote writer's internal parser read-back is not proof that Microsoft OneNote desktop accepts the generated files. Independent Microsoft OneNote open/save/reopen testing on the supported desktop platforms remains outstanding. The secondary reader is read-only and may not preserve all layout, metadata or nested hierarchy.
+
+Do not describe either adapter as fully compatible or release-verified until its outstanding independent and platform checks have passed.
+
+## Licensing and maintenance
+
+Retain all upstream copyright, licence and NOTICE files in the corresponding vendor source directory. Keep upstream provenance, pinned revisions and Brightdesk modifications documented. Further changes must be reviewable in Git history and must not add upstream product branding to Brightdesk Notes.
