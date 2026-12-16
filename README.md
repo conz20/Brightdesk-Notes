@@ -66,7 +66,7 @@ These are configured build targets, not confirmation that a package has passed i
 These integrations live in separate, correctly named folders on the default `main` branch:
 
 - `vendor-notecraft/` contains Brightdesk's separate NoteCraft portable-notebook folder integration.
-- `vendor-onenote/` contains the Microsoft OneNote reader, writer and package helper, with its OneNote-only dependencies under `vendor-onenote/third-party/`.
+- `vendor-onenote/` contains the Microsoft OneNote reader, writer and package helper, and its NoteCraft-derived source dependencies consolidated under `vendor-notecraft/third-party/`.
 
 Keep these two integrations separate. Do not combine them into one shared folder or move either to a separate working branch. Some OneNote format crates retain the upstream name `ideademic-notecraft`; those are OneNote implementation dependencies, not the separate portable NoteCraft integration in `vendor-notecraft/`.
 
@@ -191,6 +191,6 @@ The `.gitignore` file keeps the locally installed `node_modules/` folder out of 
 
 The portable NoteCraft folder importer, exporter and related feature adaptations live in [`vendor-notecraft/`](vendor-notecraft/). That folder contains the Brightdesk Notes integration code and its source and compatibility notes.
 
-Microsoft OneNote-specific code is kept separately under [`vendor-onenote/`](vendor-onenote/), including its OneNote-only vendored parsers, file-format crates, licence notices and package-extraction source. OneNote components are not mixed into the NoteCraft folder adapter.
+Microsoft OneNote helper code remains separately under [`vendor-onenote/`](vendor-onenote/), including the OneNote reader/writer, package helper and OneNote-specific licences. The NoteCraft-derived source libraries it uses remain together in `vendor-notecraft/`.
 
 Brightdesk Notes remains the product and owns its customer interface and branding. NoteCraft folder format 0 is draft and unstable; successful internal import/export tests do not replace acceptance against the independent NoteCraft application.

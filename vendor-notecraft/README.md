@@ -1,25 +1,31 @@
-# Brightdesk Notes — NoteCraft integration
+# Brightdesk Notes — NoteCraft sources and integration
 
-This folder contains the NoteCraft portable-notebook integration used by Brightdesk Notes. It is separate from Microsoft OneNote support.
+This is the single repository location for NoteCraft-related integration code, adapted NoteCraft source, provenance records and the corresponding licence notices.
 
-## What is here
+## Portable NoteCraft folder integration
 
-- `notes-notecraft-runtime.js`: safely inspects a selected NoteCraft notebook folder and prepares a local, preview-first import.
-- `notes-notecraft-import.js`: validates the preview and maps supported NoteCraft notebook, group, section, page, metadata and attachment records into the Brightdesk Notes model.
-- `notes-notecraft-export.js`: creates a bounded export plan for the NoteCraft portable folder format.
-- `notes-notecraft-export-runtime.js`: writes the planned folder locally using private staging, integrity checks, cancellation and no-overwrite safeguards.
-- `notes-shapes.js`: Brightdesk's local shape tool and automatic shape-recognition adaptation, including the selected NoteCraft recognition algorithm.
+- `notes-notecraft-runtime.js`: safely inspects a selected portable notebook folder and prepares a local, preview-first import.
+- `notes-notecraft-import.js`: validates the preview and maps supported notebooks, groups, sections, pages, metadata and attachments into the Brightdesk Notes model.
+- `notes-notecraft-export.js`: creates a bounded export plan for the portable folder format.
+- `notes-notecraft-export-runtime.js`: writes the planned folder locally with private staging, integrity checks, cancellation and no-overwrite safeguards.
+- `notes-shapes.js`: Brightdesk's local shape tool and automatic shape-recognition adaptation.
 
-The related regression tests remain under the repository's top-level `tests/` directory. UI and main-process code load these modules from this folder; the installer configuration includes `vendor-notecraft/**`.
+The portable folder format reference is [AlienTechSoftware/NoteCraft](https://github.com/AlienTechSoftware/notecraft), pinned in the adapter profile to commit `fd03158e08450f15862ede653af6d45a93780967`.
 
-## Upstream reference and boundaries
+## NoteCraft-derived sources also used by Microsoft OneNote
 
-The portable folder format implementation is based on the reviewed [AlienTechSoftware/NoteCraft](https://github.com/AlienTechSoftware/notecraft) source reference, pinned in the adapter profile to commit `fd03158e08450f15862ede653af6d45a93780967`. The shape-recognition adaptation records its source file and selected licence in the repository's root `THIRD_PARTY_NOTICES.md`.
+All third-party source taken from a NoteCraft project is kept under `third-party/`, even where the Brightdesk OneNote helper consumes it:
 
-Brightdesk Notes implements its own bounded import/export orchestration around the reviewed format. This folder is not a copy of the complete NoteCraft application: it does not include NoteCraft's app shell, desktop/web UI, brand identity, logos, themes, fonts, cloud services or other unrelated components. Brightdesk Notes remains the product and owns the customer experience.
+- `third-party/brightdesk-onenote-reader/`: Brightdesk-adapted, read-only OneNote parser from AlienTechSoftware/NoteCraft revision `930c6b3326ac4c809aac272b7b4426acacdc661f`. The OneNote helper references this crate through a local Cargo path.
+- `third-party/ideademic-notecraft/`: selected `notecraft-geom`, `notecraft-doc`, `notecraft-onestore` and `notecraft-one` crates from [Ideademic/NoteCraft](https://github.com/Ideademic/NoteCraft), pinned to `3889627fc14df0a5000196b0d495e3192af8da0a`. The OneNote helper uses these for its OneNote file-format implementation.
+- `third-party/BRIGHTDESK-ONEPKG-SOURCE.md`: provenance record for the Brightdesk OneNote cabinet extraction adapter derived from AlienTechSoftware/NoteCraft.
 
-The NoteCraft portable folder format is version 0, draft and unstable, with no embedded version marker. The adapter reports unsupported content and compatibility warnings; its internal round-trip tests do not replace acceptance using independent NoteCraft application builds on supported platforms.
+The OneNote helper and its Brightdesk-owned OneNote protocol/writer remain under `vendor-onenote/`. Its Cargo manifest points to the NoteCraft-derived crates in this folder. Keeping the upstream NoteCraft sources together does not move OneNote functionality into the portable-folder adapter.
 
-## Microsoft OneNote is separate
+## Licences and product identity
 
-Anything that reads, writes, parses or packages Microsoft OneNote files belongs in `vendor-onenote/`, including OneNote-only third-party crates and source notices in `vendor-onenote/third-party/`. In particular, the Ideademic/NoteCraft OneNote format crates are OneNote implementation dependencies; despite their upstream project name, they do not belong in this portable NoteCraft integration folder.
+Original NoteCraft licence texts and notices are preserved under `LICENSES/` and alongside the relevant source under `third-party/`. The repository's root `THIRD_PARTY_NOTICES.md` records the revisions, adaptations and attribution.
+
+Brightdesk Notes remains the product and owns the customer experience. This folder does not include the NoteCraft app shell, desktop/web UI, branding, logos, themes, fonts, cloud services, accounts, telemetry or other unrelated components.
+
+The portable folder format version 0 remains draft and unstable. Internal tests do not replace acceptance against independent NoteCraft application builds. The read-only OneNote parser does not provide a production writer, and the adapted OneNote writer remains subject to independent Microsoft OneNote acceptance testing.
