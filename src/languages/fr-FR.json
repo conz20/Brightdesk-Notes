@@ -371,6 +371,16 @@
     "notes.oneNoteExportCancelling": "Annulation de l’export OneNote et suppression des fichiers temporaires…",
     "notes.oneNoteExportCancelled": "Export OneNote annulé. Les fichiers temporaires ont été supprimés.",
     "notes.oneNoteExportComplete": "Bloc-notes OneNote enregistré dans « {folder} ». Sections : {sections} ; pages : {pages} ; fichiers : {files} ; avertissements de compatibilité : {warnings}.",
-    "notes.oneNoteExportFailed": "Impossible d’exporter le bloc-notes OneNote."
+    "notes.oneNoteExportFailed": "Impossible d’exporter le bloc-notes OneNote.",
+    "notes.recycleBin": "Corbeille",
+    "notes.recycleBinEmpty": "La corbeille est vide.",
+    "notes.restorePage": "Restaurer",
+    "notes.deletePermanently": "Supprimer définitivement",
+    "notes.recycleBinMoveConfirm": "Déplacer cette page et ses sous-pages vers la corbeille ? Vous pourrez les restaurer plus tard.",
+    "notes.recycleBinMoved": "{count} page(s) déplacée(s) vers la corbeille.",
+    "notes.recycleBinRestored": "La page et ses sous-pages ont été restaurées.",
+    "notes.recycleBinConfirmDelete": "Supprimer définitivement cet ensemble de pages et ses pièces jointes ? Cette action est irréversible.",
+    "notes.recycleBinDeleted": "L’ensemble de pages a été supprimé définitivement.",
+    "notes.recycleBinDeletedWithOrphanedFiles": "L’ensemble de pages a été supprimé, mais certains fichiers joints n’ont pas pu être nettoyés."
   }
 }
