@@ -390,6 +390,13 @@
     "notes.templateReading": "Lesenotizen",
     "notes.templateJournal": "Tagebuch",
     "notes.templateResearch": "Forschungsnotizen",
-    "notes.templateCornell": "Cornell-Notizen"
+    "notes.templateCornell": "Cornell-Notizen",
+    "notes.templateDottedPaper": "Punktiertes Papier",
+    "notes.templateDotGridPaper": "Punktrasterpapier",
+    "notes.templateTrianglePaper": "Dreieck-Punktraster",
+    "notes.templateWarmPaper": "Warmes Papier",
+    "notes.templateBluePaper": "Blaues Papier",
+    "notes.templateGreenPaper": "Grünes Papier",
+    "notes.templateLavenderPaper": "Lavendelfarbenes Papier"
   }
 }
