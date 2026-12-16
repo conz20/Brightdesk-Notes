@@ -396,6 +396,13 @@
     "notes.templateReading": "Reading notes",
     "notes.templateJournal": "Daily journal",
     "notes.templateResearch": "Research notes",
-    "notes.templateCornell": "Cornell notes"
+    "notes.templateCornell": "Cornell notes",
+    "notes.templateDottedPaper": "Dotted paper",
+    "notes.templateDotGridPaper": "Dot grid paper",
+    "notes.templateTrianglePaper": "Triangle dot paper",
+    "notes.templateWarmPaper": "Warm paper",
+    "notes.templateBluePaper": "Blue paper",
+    "notes.templateGreenPaper": "Green paper",
+    "notes.templateLavenderPaper": "Lavender paper"
   }
 }
