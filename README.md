@@ -206,3 +206,7 @@ Notebook folder export now accepts pages that keep their original Markdown, incl
 ### Installer tooling
 
 Notes uses electron-builder 26.18.1 and electron-updater 6.8.12, the same versions as the other Brightdesk products. The Windows uninstaller patch expects that version, and `tests/nsis-uninstaller-patch.test.js` fails if the two differ.
+
+### Spelling dictionaries and the network
+
+On Windows and Linux, Electron's built-in spell checker used to download dictionaries from a Google server when the program opened. `src/spellcheck-network.js` stops that. The automatic red underlines therefore no longer appear there. Spelling can be checked only with a dictionary installed through Brightdesk, and no Brightdesk dictionary pack has been released yet. macOS keeps its own spell checker.
