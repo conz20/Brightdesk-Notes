@@ -41,7 +41,7 @@ module.exports = {
   productName: 'Brightdesk ' + appName,
   extraMetadata: { brightdeskAppId: appId, productName: 'Brightdesk ' + appName, desktopName: `org.brightdesk.${appId}.desktop` },
   asar: true,
-  files: ['src/**/*', ...(appId === 'notes' ? ['native/notecraft/**/*'] : []), 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt'],
+  files: ['src/**/*', ...(appId === 'notes' ? ['vendor/notecraft/**/*'] : []), 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt'],
   extraResources: appId === 'notes' ? [getOneNoteHelperResource(process.platform)] : [],
   directories: { output: path.join('release', 'apps', appId) },
   publish: [],

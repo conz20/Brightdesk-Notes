@@ -6,13 +6,13 @@ Brightdesk itself is licensed under the MIT License; see `LICENSE`. This invento
 
 ## Vendored OneNote compatibility reader (MIT)
 
-Brightdesk Notes includes a modified crate manifest and read-only parser copied from [AlienTechSoftware/NoteCraft](https://github.com/AlienTechSoftware/notecraft/tree/930c6b3326ac4c809aac272b7b4426acacdc661f/crates/onenote/src), revision `930c6b3326ac4c809aac272b7b4426acacdc661f`: `bytes.rs`, `error.rs`, `guid.rs`, `ink.rs`, `one.rs`, `packaged.rs`, `props.rs`, `store.rs`, `toc.rs` and included tests. The upstream workspace declares MIT OR Apache-2.0; Brightdesk selects MIT. The parser is read-only; Brightdesk supplies the bounded native adapter and import protocol. The original copyright and MIT permission notice are retained at `native/onenote-helper/LICENSES/NOTECRAFT-ONENOTE-MIT.txt`.
+Brightdesk Notes includes a modified crate manifest and read-only parser copied from [AlienTechSoftware/NoteCraft](https://github.com/AlienTechSoftware/notecraft/tree/930c6b3326ac4c809aac272b7b4426acacdc661f/crates/onenote/src), revision `930c6b3326ac4c809aac272b7b4426acacdc661f`: `bytes.rs`, `error.rs`, `guid.rs`, `ink.rs`, `one.rs`, `packaged.rs`, `props.rs`, `store.rs`, `toc.rs` and included tests. The upstream workspace declares MIT OR Apache-2.0; Brightdesk selects MIT. The parser is read-only; Brightdesk supplies the bounded native adapter and import protocol. The original copyright and MIT permission notice are retained at `vendor/onenote/LICENSES/NOTECRAFT-ONENOTE-MIT.txt`.
 
 No upstream product logos, artwork, themes or user interface are included. This attribution is a legal notice, not customer-facing Brightdesk branding.
 
 ## Adapted source component — NoteCraft Automatic Shapes recogniser
 
-Brightdesk's native/notecraft/notes-shapes.js contains a modified JavaScript adaptation of the geometric hand-drawn-shape recognition approach in [AlienTechSoftware/NoteCraft, crates/ink/src/recognise.rs](https://github.com/AlienTechSoftware/notecraft/blob/fd03158e08450f15862ede653af6d45a93780967/crates/ink/src/recognise.rs), reviewed at commit fd03158e08450f15862ede653af6d45a93780967. The upstream workspace declares MIT OR Apache-2.0; Brightdesk selected the MIT licence for this adaptation. The code has been modified for Brightdesk's normalised canvas coordinates, JavaScript runtime, four-shape scope and local undo snapshot contract. It is not the original Rust module and does not add a NoteCraft runtime or package dependency.
+Brightdesk's vendor/notecraft/notes-shapes.js contains a modified JavaScript adaptation of the geometric hand-drawn-shape recognition approach in [AlienTechSoftware/NoteCraft, crates/ink/src/recognise.rs](https://github.com/AlienTechSoftware/notecraft/blob/fd03158e08450f15862ede653af6d45a93780967/crates/ink/src/recognise.rs), reviewed at commit fd03158e08450f15862ede653af6d45a93780967. The upstream workspace declares MIT OR Apache-2.0; Brightdesk selected the MIT licence for this adaptation. The code has been modified for Brightdesk's normalised canvas coordinates, JavaScript runtime, four-shape scope and local undo snapshot contract. It is not the original Rust module and does not add a NoteCraft runtime or package dependency.
 
 The upstream MIT licence text follows.
 
@@ -13884,7 +13884,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 - Pinned source revision: 3889627fc14df0a5000196b0d495e3192af8da0a
 - Crates adapted: notecraft-geom, notecraft-doc, notecraft-onestore, notecraft-one
 - Licence: MIT OR Apache-2.0 (Brightdesk uses the dual-licensed source under the applicable licence terms).
-- Original licence texts and upstream NOTICE: native/onenote-helper/vendor/ideademic-notecraft/LICENSE-MIT, LICENSE-APACHE, NOTICE.
-- Brightdesk-specific adapter/provenance record: native/onenote-helper/src/onenote_writer.rs and native/onenote-helper/vendor/ideademic-notecraft/SOURCE.md.
+- Original licence texts and upstream NOTICE: vendor/onenote/third-party/ideademic-notecraft/LICENSE-MIT, LICENSE-APACHE, NOTICE.
+- Brightdesk-specific adapter/provenance record: vendor/onenote/src/onenote_writer.rs and vendor/onenote/third-party/ideademic-notecraft/SOURCE.md.
 
 This format-writing library is from Ideademic/NoteCraft; it is not the AlienTechSoftware NoteCraft application used as Brightdesk's feature/integration reference. The upstream project's documentation describes Microsoft OneNote application acceptance as experimental/unverified. Brightdesk's own OneNote desktop acceptance remains outstanding.

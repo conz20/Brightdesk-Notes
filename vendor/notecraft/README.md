@@ -10,7 +10,7 @@ This folder contains the NoteCraft portable-notebook integration used by Brightd
 - `notes-notecraft-export-runtime.js`: writes the planned folder locally using private staging, integrity checks, cancellation and no-overwrite safeguards.
 - `notes-shapes.js`: Brightdesk's local shape tool and automatic shape-recognition adaptation, including the selected NoteCraft recognition algorithm.
 
-The related regression tests remain under the repository's top-level `tests/` directory. UI and main-process code load these modules from this folder; the installer configuration includes `native/notecraft/**`.
+The related regression tests remain under the repository's top-level `tests/` directory. UI and main-process code load these modules from this folder; the installer configuration includes `vendor/notecraft/**`.
 
 ## Upstream reference and boundaries
 
@@ -22,4 +22,4 @@ The NoteCraft portable folder format is version 0, draft and unstable, with no e
 
 ## Microsoft OneNote is separate
 
-Anything that reads, writes, parses or packages Microsoft OneNote files belongs in `native/onenote-helper/`, including OneNote-only third-party crates and source notices in `native/onenote-helper/vendor/`. In particular, the Ideademic/NoteCraft OneNote format crates are OneNote implementation dependencies; despite their upstream project name, they do not belong in this portable NoteCraft integration folder.
+Anything that reads, writes, parses or packages Microsoft OneNote files belongs in `vendor/onenote/`, including OneNote-only third-party crates and source notices in `vendor/onenote/third-party/`. In particular, the Ideademic/NoteCraft OneNote format crates are OneNote implementation dependencies; despite their upstream project name, they do not belong in this portable NoteCraft integration folder.
