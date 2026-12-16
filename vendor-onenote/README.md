@@ -10,7 +10,9 @@ It is a supporting integration for **Brightdesk Notes**. It is not a separate cu
 - `src/main.rs` — helper entry point, request dispatch, OneNote parsing/import flow, response validation and resource limits. It also loads the NoteCraft-derived `.onepkg` package adapter from `../vendor-notecraft/onepkg-package-adapter.rs`.
 - `src/export_protocol.rs` — typed Brightdesk export request/manifest protocol.
 - `src/onenote_writer.rs` — Brightdesk's adapter that maps validated Brightdesk notebook data into OneNote section and notebook files.
+- `LICENSES/MIT.txt` — MIT licence for the Brightdesk-maintained helper package code, matching the repository-root `LICENSE`.
 - `LICENSES/MPL-2.0.txt` — licence text for the separately licensed `onenote_parser` dependency.
+- `LICENSES/README.md` — explains the scope and locations of the applicable licence texts.
 - `THIRD_PARTY_NOTICES.md` — provenance, licence and attribution information for the parser and other components.
 
 ## Relationship to vendor-notecraft
@@ -20,7 +22,7 @@ The two folders have different responsibilities:
 - **`vendor-onenote/` (this folder)** contains the OneNote-specific helper, import/export protocol and Brightdesk OneNote writer.
 - **`vendor-notecraft/`** contains NoteCraft-related integration code, adapted NoteCraft source, provenance records and NoteCraft licence notices. It also contains the NoteCraft-derived OneNote reader, format crates and `.onepkg` CAB extraction adapter used by this helper.
 
-The Rust manifest uses local Cargo path dependencies into `../vendor-notecraft/third-party/`. The OneNote helper loads the CAB adapter from `../vendor-notecraft/onepkg-package-adapter.rs`. Keep NoteCraft-derived source and its notices in `vendor-notecraft/`; do not copy those sources back into this folder.
+The Rust manifest uses local Cargo path dependencies into `../vendor-notecraft/third-party/`. The OneNote helper loads the CAB adapter from `../vendor-notecraft/onepkg-package-adapter.rs`. Keep NoteCraft-derived source and its notices in `vendor-notecraft/`; do not copy those sources or licence files back into this folder.
 
 ## Local processing and safety
 
@@ -61,8 +63,9 @@ See:
 - [OneNote export research](../../docs/ONENOTE_EXPORT_RESEARCH.md)
 - [OneNote export protocol](../../docs/ONENOTE_EXPORT_PROTOCOL_V2.md)
 - [Third-party notices for this helper](THIRD_PARTY_NOTICES.md)
+- [Licences for this helper](LICENSES/README.md)
 - [NoteCraft sources and integration](../vendor-notecraft/README.md)
 
 ## Licensing
 
-The helper's Brightdesk-owned code retains its repository-declared licence. Third-party components retain their own licences and attribution; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the licence files in this folder and `vendor-notecraft/`. Adding this README does not change or relicense any source.
+The helper package declares MIT in `Cargo.toml`; the matching licence text is in `LICENSES/MIT.txt` and at the repository root. Third-party components retain their own licences and attribution. The parser's MPL-2.0 text is in `LICENSES/MPL-2.0.txt`; NoteCraft-derived source and its licence texts remain under `vendor-notecraft/`. See [LICENSES/README.md](LICENSES/README.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the component-by-component mapping. These notices do not change or relicense any source.
