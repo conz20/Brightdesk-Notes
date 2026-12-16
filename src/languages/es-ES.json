@@ -381,6 +381,7 @@
     "notes.recycleBinRestored": "Se han restaurado la página y sus subpáginas.",
     "notes.recycleBinConfirmDelete": "¿Eliminar permanentemente este conjunto de páginas y sus archivos adjuntos? Esta acción no se puede deshacer.",
     "notes.recycleBinDeleted": "El conjunto de páginas se ha eliminado permanentemente.",
-    "notes.recycleBinDeletedWithOrphanedFiles": "Se ha eliminado el conjunto de páginas, pero no se han podido limpiar algunos archivos adjuntos."
+    "notes.recycleBinDeletedWithOrphanedFiles": "Se ha eliminado el conjunto de páginas, pero no se han podido limpiar algunos archivos adjuntos.",
+    "notes.moveToRecycleBin": "Mover a la papelera"
   }
 }
