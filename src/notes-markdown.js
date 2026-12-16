@@ -407,6 +407,25 @@ function renderBlock(node, options = {}, inlineOnly = false) {
   return (node.children || []).map(child => renderBlock(child, options)).join('');
 }
 
+function contentFingerprint(value) {
+  if (typeof value !== 'string') throw new TypeError('Fingerprint content must be text.');
+  let first = 2166136261;
+  let second = 2246822519;
+  let third = 3266489917;
+  let fourth = 668265263;
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    first = Math.imul(first ^ code, 16777619);
+    second = Math.imul(second ^ (code + index), 2246822519);
+    third = Math.imul(third ^ (code ^ (index * 31)), 3266489917);
+    fourth = Math.imul(fourth ^ (code + (first >>> 16)), 668265263);
+  }
+  return value.length.toString(36) + ':' +
+    [first, second, third, fourth]
+      .map(part => (part >>> 0).toString(16).padStart(8, '0'))
+      .join('');
+}
+
 function htmlToMarkdown(html, options = {}) {
   assertMarkdownSize(html, 'HTML content');
   const tree = parseHtmlFragment(html);
@@ -414,7 +433,7 @@ function htmlToMarkdown(html, options = {}) {
   return markdown.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
 }
 
-const api = Object.freeze({ MAX_MARKDOWN_CHARACTERS, markdownToHtml, htmlToMarkdown });
+const api = Object.freeze({ MAX_MARKDOWN_CHARACTERS, markdownToHtml, htmlToMarkdown, contentFingerprint });
 
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 if (typeof window !== 'undefined') window.BrightdeskNotesMarkdown = api;

@@ -8,6 +8,7 @@ const MAX_NOTECRAFT_IMPORT_ATTACHMENTS_PER_PAGE = 20;
 const MAX_NOTECRAFT_IMPORT_PAGES = 20000;
 const MAX_NOTECRAFT_IMPORT_SECTIONS = 500;
 const MAX_NOTECRAFT_IMPORT_GROUPS = 500;
+const MAX_NOTECRAFT_SOURCE_MARKDOWN_PRESERVATION_BYTES = 10 * 1024 * 1024;
 const SUPPORTED_ATTACHMENT_TYPES = Object.freeze({
   pdf: 'application/pdf',
   png: 'image/png',
@@ -49,6 +50,11 @@ function stripMarkdownFrontMatter(source) {
   return text.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/, '').replace(/^\s+/, '');
 }
 
+function originalMarkdownBody(source) {
+  const text = String(source || '').replace(/^\uFEFF/, '');
+  const frontMatter = text.match(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/);
+  return frontMatter ? text.slice(frontMatter[0].length) : text;
+}
 function extractHtmlBody(source) {
   const text = String(source || '').replace(/^\uFEFF/, '');
   const match = text.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i);
@@ -141,7 +147,8 @@ function createNoteCraftImportPlan(preview, options = {}) {
     pages: 0,
     attachmentBytes: 0,
     attachments: 0,
-    skippedAttachments: 0
+    skippedAttachments: 0,
+    markdownSourceBytes: 0
   };
   const mappedColours = Object.freeze({
     purple: '#a45e8c', blue: '#287fa5', teal: '#3c9474',
@@ -237,10 +244,18 @@ function createNoteCraftImportPlan(preview, options = {}) {
       const createdAt = typeof node.createdAt === 'string' && Number.isFinite(Date.parse(node.createdAt)) ? node.createdAt : null;
       const updatedAt = typeof node.updatedAt === 'string' && Number.isFinite(Date.parse(node.updatedAt)) ? node.updatedAt : null;
       const content = pageContent(node);
+      let preservedMarkdownBody;
       if (node.contentFile === 'index.md') {
-        addWarning(warnings, 'markdown_page_converted',
-          'This source Markdown page is rendered into Brightdesk HTML for editing; its original Markdown source syntax is not retained.',
-          sourceRelativePath);
+        const candidateBody = originalMarkdownBody(node.sourceContent);
+        const candidateBytes = new TextEncoder().encode(candidateBody).length;
+        if (state.markdownSourceBytes + candidateBytes <= MAX_NOTECRAFT_SOURCE_MARKDOWN_PRESERVATION_BYTES) {
+          preservedMarkdownBody = candidateBody;
+          state.markdownSourceBytes += candidateBytes;
+        } else {
+          addWarning(warnings, 'markdown_source_not_retained',
+            'This Markdown page was rendered for editing, but its original source was not retained because the notebook reached Brightdesk’s 10 MB Markdown round-trip storage limit.',
+            sourceRelativePath);
+        }
       }
       if (content.length > 10 * 1024 * 1024) {
         throw new Error('The imported source page "' + safeTitle(node.title, 'Untitled page') + '" exceeds Brightdesk’s 10 MB page limit after conversion.');
@@ -284,7 +299,8 @@ function createNoteCraftImportPlan(preview, options = {}) {
           updatedAt,
           order: Number.isSafeInteger(node.order) ? node.order : 0,
           unmappedMetadataKeys: Array.isArray(node.unmappedMetadataKeys) ? node.unmappedMetadataKeys.slice() : [],
-          rawPageMetadata: node.rawPageMetadata || {}
+          rawPageMetadata: node.rawPageMetadata || {},
+          ...(preservedMarkdownBody !== undefined ? { originalMarkdownBody: preservedMarkdownBody } : {})
         }
       };
       pages.push(importedPage);
@@ -426,6 +442,7 @@ function createNoteCraftImportPlan(preview, options = {}) {
       attachments: state.attachments,
       attachmentBytes: state.attachmentBytes,
       skippedAttachments: state.skippedAttachments,
+      markdownSourceBytes: state.markdownSourceBytes,
       warnings: warningsCount
     }),
     warnings,
@@ -440,7 +457,8 @@ const noteCraftImportApi = Object.freeze({
   MAX_NOTECRAFT_IMPORT_ATTACHMENTS_PER_PAGE,
   MAX_NOTECRAFT_IMPORT_PAGES,
   MAX_NOTECRAFT_IMPORT_SECTIONS,
-  MAX_NOTECRAFT_IMPORT_GROUPS
+  MAX_NOTECRAFT_IMPORT_GROUPS,
+  MAX_NOTECRAFT_SOURCE_MARKDOWN_PRESERVATION_BYTES
 });
 
 if (typeof module !== 'undefined' && module.exports) module.exports = noteCraftImportApi;
