@@ -20,7 +20,7 @@ All third-party source taken from a NoteCraft project is kept under `third-party
 - `third-party/ideademic-notecraft/`: selected `notecraft-geom`, `notecraft-doc`, `notecraft-onestore` and `notecraft-one` crates from [Ideademic/NoteCraft](https://github.com/Ideademic/NoteCraft), pinned to `3889627fc14df0a5000196b0d495e3192af8da0a`. The OneNote helper uses these for its OneNote file-format implementation.
 - `third-party/BRIGHTDESK-ONEPKG-SOURCE.md`: provenance record for the Brightdesk OneNote cabinet extraction adapter derived from AlienTechSoftware/NoteCraft.
 
-The OneNote helper and its Brightdesk-owned OneNote protocol/writer remain under `vendor-onenote/`. Its Cargo manifest points to the NoteCraft-derived crates in this folder. Keeping the upstream NoteCraft sources together does not move OneNote functionality into the portable-folder adapter.
+The NoteCraft-derived OneNote CAB extraction adapter is `onepkg-package-adapter.rs`; the native OneNote helper loads it as its `package` module. The OneNote helper, protocol and writer remain under `vendor-onenote/`, and its Cargo manifest points to the NoteCraft-derived crates in this folder. Keeping NoteCraft-derived code together does not move the OneNote reader/writer itself into the portable-folder adapter.
 
 ## Licences and product identity
 

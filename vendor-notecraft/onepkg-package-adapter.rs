@@ -1,6 +1,6 @@
 // Adapted from AlienTechSoftware/NoteCraft crates/import/src/package.rs.
 // Upstream revision reviewed: 930c6b3326ac4c809aac272b7b4426acacdc661f.
-// Original MIT notice: LICENSES/NOTECRAFT-IMPORT-MIT.txt; see THIRD_PARTY_NOTICES.md.
+// Original MIT notice: vendor-notecraft/LICENSES/NOTECRAFT-IMPORT-MIT.txt; see THIRD_PARTY_NOTICES.md.
 //! Bounded extraction of local OneNote CAB packages.
 //! The source algorithm is adapted under MIT; Brightdesk-specific path and size guards apply.
 
