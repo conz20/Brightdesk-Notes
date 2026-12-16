@@ -10,7 +10,7 @@ const {
   prepareNoteCraftImport,
   NOTECRAFT_FORMAT_PROFILE,
   DEFAULT_LIMITS
-} = require('../native/notecraft/notes-notecraft-runtime');
+} = require('../vendor/notecraft/notes-notecraft-runtime');
 
 let sequence = 1;
 function nextId() {

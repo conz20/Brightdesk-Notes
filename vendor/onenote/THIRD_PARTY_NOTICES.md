@@ -21,8 +21,8 @@ The parser's optional `onepkg` feature is not enabled. Brightdesk uses a separat
 - Pinned revision: 3889627fc14df0a5000196b0d495e3192af8da0a
 - Crates: notecraft-geom, notecraft-doc, notecraft-onestore, notecraft-one
 - Licence: MIT OR Apache-2.0
-- Original licence texts and NOTICE: `vendor/ideademic-notecraft/LICENSE-MIT`, `vendor/ideademic-notecraft/LICENSE-APACHE` and `vendor/ideademic-notecraft/NOTICE`.
-- Brightdesk adapter/provenance record: src/onenote_writer.rs and `vendor/ideademic-notecraft/SOURCE.md`
+- Original licence texts and NOTICE: `third-party/ideademic-notecraft/LICENSE-MIT`, `third-party/ideademic-notecraft/LICENSE-APACHE` and `third-party/ideademic-notecraft/NOTICE`.
+- Brightdesk adapter/provenance record: src/onenote_writer.rs and `third-party/ideademic-notecraft/SOURCE.md`
 
 This writer source is separate from the AlienTechSoftware NoteCraft integration. The upstream writer's own documentation says Microsoft OneNote acceptance remains experimental and unverified. Brightdesk's OneNote desktop acceptance is still outstanding.
 
@@ -42,7 +42,7 @@ The Brightdesk adapter is deliberately bounded more tightly than the upstream im
 
 ## Vendored OneNote compatibility reader (MIT)
 
-The parser under the `vendor/brightdesk-onenote-reader/` is copied from `AlienTechSoftware/NoteCraft` revision `930c6b3326ac4c809aac272b7b4426acacdc661f`, source path `crates/onenote/src/`. It is dual-licensed upstream under MIT OR Apache-2.0; this build selects MIT. The full required notice is retained at `LICENSES/NOTECRAFT-ONENOTE-MIT.txt`. The crate manifest and crate-level description are adapted; no upstream product UI, logo, theme or artwork is bundled.
+The parser under the `third-party/brightdesk-onenote-reader/` is copied from `AlienTechSoftware/NoteCraft` revision `930c6b3326ac4c809aac272b7b4426acacdc661f`, source path `crates/onenote/src/`. It is dual-licensed upstream under MIT OR Apache-2.0; this build selects MIT. The full required notice is retained at `LICENSES/NOTECRAFT-ONENOTE-MIT.txt`. The crate manifest and crate-level description are adapted; no upstream product UI, logo, theme or artwork is bundled.
 
 
 ## Notebook recycle-bin feature design

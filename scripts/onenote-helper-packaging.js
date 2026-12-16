@@ -15,7 +15,7 @@ function getOneNoteHelperResource(platform = process.platform, repositoryRoot = 
     throw new TypeError('An absolute repository root is required for OneNote helper packaging.');
   }
   return Object.freeze({
-    from: path.join(repositoryRoot, 'native', 'onenote-helper', 'target', 'release', executable),
+    from: path.join(repositoryRoot, 'vendor', 'onenote', 'target', 'release', executable),
     to: path.posix.join('onenote-helper', executable)
   });
 }

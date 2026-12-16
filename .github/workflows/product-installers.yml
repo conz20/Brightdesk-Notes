@@ -49,12 +49,12 @@ jobs:
           rustup toolchain install 1.100.1 --profile minimal
           rustup component add rustfmt --toolchain 1.100.1
       - name: Generate Cargo.lock
-        run: rustup run 1.100.1 cargo generate-lockfile --manifest-path native/onenote-helper/Cargo.toml
+        run: rustup run 1.100.1 cargo generate-lockfile --manifest-path vendor/onenote/Cargo.toml
       - name: Upload Cargo.lock for all platform jobs
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: brightdesk-onenote-helper-cargo-lock
-          path: native/onenote-helper/Cargo.lock
+          path: vendor/onenote/Cargo.lock
           if-no-files-found: error
           retention-days: 7
 
@@ -77,20 +77,20 @@ jobs:
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: brightdesk-onenote-helper-cargo-lock
-          path: native/onenote-helper
+          path: vendor/onenote
       - name: Install pinned Rust toolchain
         shell: bash
         run: |
           rustup toolchain install 1.100.1 --profile minimal
           rustup component add rustfmt clippy --toolchain 1.100.1
       - name: Check Rust formatting
-        run: rustup run 1.100.1 cargo fmt --manifest-path native/onenote-helper/Cargo.toml -- --check
+        run: rustup run 1.100.1 cargo fmt --manifest-path vendor/onenote/Cargo.toml -- --check
       - name: Check the locked Cargo dependency graph
-        run: rustup run 1.100.1 cargo metadata --manifest-path native/onenote-helper/Cargo.toml --locked --format-version 1 --no-deps
+        run: rustup run 1.100.1 cargo metadata --manifest-path vendor/onenote/Cargo.toml --locked --format-version 1 --no-deps
       - name: Run native helper unit tests
-        run: rustup run 1.100.1 cargo test --manifest-path native/onenote-helper/Cargo.toml --locked
+        run: rustup run 1.100.1 cargo test --manifest-path vendor/onenote/Cargo.toml --locked
       - name: Run Rust Clippy
-        run: rustup run 1.100.1 cargo clippy --manifest-path native/onenote-helper/Cargo.toml --all-targets --locked -- -D warnings
+        run: rustup run 1.100.1 cargo clippy --manifest-path vendor/onenote/Cargo.toml --all-targets --locked -- -D warnings
       - name: Add both macOS Rust targets
         if: matrix.os == 'macos-latest'
         run: |
@@ -99,25 +99,25 @@ jobs:
         if: matrix.os == 'macos-latest'
         shell: bash
         run: |
-          rustup run 1.100.1 cargo build --manifest-path native/onenote-helper/Cargo.toml --release --locked --target aarch64-apple-darwin
-          rustup run 1.100.1 cargo build --manifest-path native/onenote-helper/Cargo.toml --release --locked --target x86_64-apple-darwin
-          mkdir -p native/onenote-helper/target/release
+          rustup run 1.100.1 cargo build --manifest-path vendor/onenote/Cargo.toml --release --locked --target aarch64-apple-darwin
+          rustup run 1.100.1 cargo build --manifest-path vendor/onenote/Cargo.toml --release --locked --target x86_64-apple-darwin
+          mkdir -p vendor/onenote/target/release
           lipo -create \
-            native/onenote-helper/target/aarch64-apple-darwin/release/brightdesk-onenote-helper \
-            native/onenote-helper/target/x86_64-apple-darwin/release/brightdesk-onenote-helper \
-            -output native/onenote-helper/target/release/brightdesk-onenote-helper
-          chmod 755 native/onenote-helper/target/release/brightdesk-onenote-helper
-          lipo -archs native/onenote-helper/target/release/brightdesk-onenote-helper
+            vendor/onenote/target/aarch64-apple-darwin/release/brightdesk-onenote-helper \
+            vendor/onenote/target/x86_64-apple-darwin/release/brightdesk-onenote-helper \
+            -output vendor/onenote/target/release/brightdesk-onenote-helper
+          chmod 755 vendor/onenote/target/release/brightdesk-onenote-helper
+          lipo -archs vendor/onenote/target/release/brightdesk-onenote-helper
       - name: Build Windows and Linux release helper
         if: matrix.os != 'macos-latest'
-        run: rustup run 1.100.1 cargo build --manifest-path native/onenote-helper/Cargo.toml --release --locked
+        run: rustup run 1.100.1 cargo build --manifest-path vendor/onenote/Cargo.toml --release --locked
       - name: Upload platform helper binary
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: brightdesk-onenote-helper-${{ matrix.os }}
           path: |
-            native/onenote-helper/target/release/brightdesk-onenote-helper
-            native/onenote-helper/target/release/brightdesk-onenote-helper.exe
+            vendor/onenote/target/release/brightdesk-onenote-helper
+            vendor/onenote/target/release/brightdesk-onenote-helper.exe
           if-no-files-found: error
           retention-days: 7
 
@@ -145,7 +145,7 @@ jobs:
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: ${{ matrix.helper_artifact }}
-          path: native/onenote-helper/target/release
+          path: vendor/onenote/target/release
       - name: Verify the packaged OneNote helper resource
         run: node scripts/verify-onenote-helper-resource.js
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4

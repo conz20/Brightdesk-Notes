@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const Shapes = require('../native/notecraft/notes-shapes');
+const Shapes = require('../vendor/notecraft/notes-shapes');
 
 const TYPES = ['rectangle', 'ellipse', 'triangle', 'diamond', 'line', 'arrow'];
 

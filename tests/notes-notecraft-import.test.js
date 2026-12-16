@@ -2,12 +2,12 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createNoteCraftExportPlan } = require('../native/notecraft/notes-notecraft-export');
+const { createNoteCraftExportPlan } = require('../vendor/notecraft/notes-notecraft-export');
 const {
   createNoteCraftImportPlan,
   MAX_NOTECRAFT_IMPORT_ATTACHMENT_BYTES,
   MAX_NOTECRAFT_IMPORT_TOTAL_ATTACHMENT_BYTES
-} = require('../native/notecraft/notes-notecraft-import');
+} = require('../vendor/notecraft/notes-notecraft-import');
 
 function page(relativePath, title, contentFile, sourceContent, children = [], attachments = []) {
   return {
