@@ -97,7 +97,7 @@ Pull requests and pushes run one Ubuntu-based product validation job, including 
 
 Use Node.js **26.14.0**.
 
-The current `main` branch pins Electron **45.6.1**, which embeds Node.js **24.23.0**. Electron's bundled runtime is separate from the development runtime. The separate consolidated toolchain update in [Brightdesk Notes PR #51](https://github.com/conz20/Brightdesk-Notes/pull/51) remains a draft and is not treated as merged or verified.
+The current `main` branch pins Electron **45.8.0**, which embeds Node.js **24.24.0**. Electron's bundled runtime is separate from the development runtime. The separate consolidated toolchain update in [Brightdesk Notes PR #51](https://github.com/conz20/Brightdesk-Notes/pull/51) remains a draft and is not treated as merged or verified.
 
     npm ci
     npm start
