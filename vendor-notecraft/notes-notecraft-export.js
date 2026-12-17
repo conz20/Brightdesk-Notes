@@ -314,13 +314,82 @@ function noteCraftColour(record, fallback = null) {
   return BRIGHTDESK_COLOUR_TO_NOTECRAFT[value] || fallback;
 }
 
+// Lists the attributes of every HTML tag, following the order in which a browser reads them.
+// Ordinary writing such as "one = 1" is not inside a tag, so it is never listed.
+function tagAttributes(content) {
+  const attributes = [];
+  const tagStart = /<\/?[a-z][^\s/>]*/gi;
+  const space = /[\s/]/;
+  while (tagStart.exec(content)) {
+    let at = tagStart.lastIndex;
+    while (at < content.length && content[at] !== '>') {
+      if (space.test(content[at])) { at += 1; continue; }
+      let end = at + 1;
+      while (end < content.length && !/[\s/>=]/.test(content[end])) end += 1;
+      const name = content.slice(at, end).toLowerCase();
+      at = end;
+      while (at < content.length && /\s/.test(content[at])) at += 1;
+      let value = '';
+      if (content[at] === '=') {
+        at += 1;
+        while (at < content.length && /\s/.test(content[at])) at += 1;
+        const quote = content[at] === '"' || content[at] === "'" ? content[at] : '';
+        if (quote) {
+          end = content.indexOf(quote, at + 1);
+          if (end < 0) end = content.length;
+          value = content.slice(at + 1, end);
+          at = end + 1;
+        } else {
+          end = at;
+          while (end < content.length && !/[\s>]/.test(content[end])) end += 1;
+          value = content.slice(at, end);
+          at = end;
+        }
+      }
+      attributes.push({ name, value });
+    }
+    tagStart.lastIndex = at;
+  }
+  return attributes;
+}
+
+function decodedAddress(value) {
+  return value
+    .replace(/&#(?:x([0-9a-f]+)|([0-9]+));?/gi, (match, hex, decimal) => {
+      const code = hex ? parseInt(hex, 16) : parseInt(decimal, 10);
+      return code <= 0x10ffff ? String.fromCodePoint(code) : '';
+    })
+    .replace(/&colon;/gi, ':')
+    .replace(/&(?:tab|newline);/gi, '')
+    .replace(/[\u0000-\u0020]+/g, '');
+}
+
+// Returns 'handler' or 'address' when a tag could run code or open an unsafe address, otherwise null.
+// Tags hidden inside attribute values are checked too; deeper nesting than real pages have is refused.
+function unsafeAttribute(content, depth = 0) {
+  if (depth > 8) return 'handler';
+  for (const { name, value } of tagAttributes(content)) {
+    if (/^on[a-z]/.test(name)) return 'handler';
+    const readableText = ['alt', 'title'].includes(name) || name.startsWith('aria-');
+    const scheme = ['style', 'srcset'].includes(name)
+      ? /(?:javascript|vbscript|data|file):/i
+      : /^(?:javascript|vbscript|data|file):/i;
+    if (!readableText && scheme.test(decodedAddress(value))) return 'address';
+    if (/<\/?[a-z]/i.test(value)) {
+      const nested = unsafeAttribute(value, depth + 1);
+      if (nested) return nested;
+    }
+  }
+  return null;
+}
+
 function htmlBody(content, format, sanitizeHtml) {
   if (format === 'text') {
     return '<p>' + escapeHtml(String(content || '')).replace(/\r\n|\r|\n/g, '<br>') + '</p>';
   }
   const safe = sanitizeHtml(String(content || ''));
   if (typeof safe !== 'string') throw new Error('The Notes HTML sanitizer returned an invalid result.');
-  if (/<\s*(?:script|style|iframe|object|embed|svg|math|template|noscript|form|input|button|video|audio|source|meta|link)\b|\son[a-z]+\s*=|(?:javascript|vbscript|data|file):/i.test(safe)) {
+  if (/<\s*(?:script|style|iframe|object|embed|svg|math|template|noscript|form|input|button|video|audio|source|meta|link)\b/i.test(safe) || unsafeAttribute(safe)) {
     throw new Error('The Notes HTML sanitizer left active or unsafe markup in a source export page.');
   }
   const bodyMatch = safe.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i);
@@ -350,9 +419,12 @@ function safeAttachmentName(fileName, used) {
 
 // Returns the reason a page may not be exported, or null. Covers index.html and index.md.
 function unsafePageContent(content, isMarkdown = false) {
-  if (/<\s*(?:script|style|iframe|object|embed|svg|math|template|noscript|form|input|button|video|audio|source|link|base)\b|\s+on[a-z0-9_-]+\s*=|<meta\b[^>]*http-equiv\s*=/i.test(content)) {
+  if (/<\s*(?:script|style|iframe|object|embed|svg|math|template|noscript|form|input|button|video|audio|source|link|base)\b|<meta\b[^>]*http-equiv\s*=/i.test(content)) {
     return 'A source page contains active or unsafe HTML.';
   }
+  const attribute = unsafeAttribute(content);
+  if (attribute === 'handler') return 'A source page contains active or unsafe HTML.';
+  if (attribute === 'address') return 'A NoteCraft page contains an unsafe URL.';
   const urlAttributes = content.matchAll(/\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi);
   for (const attribute of urlAttributes) {
     const value = attribute[1] ?? attribute[2] ?? attribute[3] ?? '';

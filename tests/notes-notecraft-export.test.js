@@ -10,6 +10,7 @@ const { writeNoteCraftExport } = require('../vendor-notecraft/notes-notecraft-ex
 const { inspectNoteCraftNotebook } = require('../vendor-notecraft/notes-notecraft-runtime');
 const {
   createNoteCraftExportPlan,
+  unsafePageContent,
   NOTECRAFT_EXPORT_FORMAT_PROFILE
 } = require('../vendor-notecraft/notes-notecraft-export');
 
@@ -496,4 +497,53 @@ test('the export writer applies its safety checks to Markdown pages', () => {
   assert.throws(() => validateExportPlan(planWith('index.md', '<script>alert(1)</script>')), /active or unsafe HTML/);
   assert.throws(() => validateExportPlan(planWith('index.md', '[x](javascript:alert(1))')), /unsafe URL/);
   assert.throws(() => validateExportPlan(planWith('index.txt', 'plain')), /unsupported filename/);
+});
+
+const planWithPage = content => {
+  const notebook = createNotebook();
+  notebook.sections[0].pages[0].content = content;
+  return createNoteCraftExportPlan(notebook, { sanitizeHtml: value => value });
+};
+
+test('ordinary writing that looks like code can be exported', () => {
+  for (const text of [
+    'If one = 1 and only = 2, then online = yes.',
+    'Metadata: none. Data: 5 rows. Profile: ready. See file: report.',
+    'Use onclick = handler, or javascript: links, with care.'
+  ]) {
+    const html = planWithPage('<p title="data: notes">' + text + '</p>');
+    assert.ok(html.files.some(file => file.kind === 'page' && file.content.includes(text)), text);
+    assert.equal(unsafePageContent('<p>' + text + '</p>'), null, text);
+    assert.equal(unsafePageContent(text, true), null, text);
+  }
+});
+
+test('event handlers and unsafe addresses inside tags are still refused', () => {
+  for (const markup of [
+    '<img src="x" onerror="alert(1)">',
+    '<img src="x"onerror=alert(1)>',
+    '<img/onerror=alert(1) src=x>',
+    '<a " onclick=alert(1)>x</a>',
+    '<p ONCLICK\n=\n"alert(1)">x</p>',
+    '<p title=">" onclick="alert(1)">x</p>',
+    '<textarea><a title="</textarea><img src=x onerror=alert(1)>"></a>',
+    '<!-- <a title=\'--><img src=x onerror=alert(1)>',
+    '<a href="java&#115;cript:alert(1)">x</a>',
+    '<a href="java&Tab;script&colon;alert(1)">x</a>',
+    '<a href=" javascript:alert(1)">x</a>',
+    '<a href="data:text/html,x">x</a>',
+    '<p style="background:url(javascript:alert(1))">x</p>'
+  ]) {
+    assert.throws(() => planWithPage(markup), /active or unsafe markup/, markup);
+    assert.notEqual(unsafePageContent(markup), null, markup);
+    assert.notEqual(unsafePageContent(markup, true), null, markup);
+  }
+});
+
+test('the safety check stays fast on large or deeply nested pages', () => {
+  const started = Date.now();
+  unsafePageContent('<a x="'.repeat(200000));
+  unsafePageContent('<a x='.repeat(200000));
+  assert.notEqual(unsafePageContent('<a/x='.repeat(200000)), null);
+  assert.ok(Date.now() - started < 5000);
 });
