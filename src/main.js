@@ -1,7 +1,9 @@
 const { app, BrowserWindow, Menu, ipcMain, dialog, shell, Notification } = require('electron');
 const { blockSpellCheckDownloads } = require('./spellcheck-network');
+const { keepSavedWorkOnDisk } = require('./storage-durability');
 
 blockSpellCheckDownloads(app);
+keepSavedWorkOnDisk(app);
 const packageConfig = require('../package.json');
 const { APP_SLUGS } = require('./standalone-downloads');
 const path = require('node:path');

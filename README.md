@@ -214,3 +214,7 @@ On Windows and Linux, Electron's built-in spell checker used to download diction
 ### NoteCraft export and ordinary text
 
 The export safety check now looks for event handlers and unsafe addresses inside HTML tags only. Pages with ordinary text such as "one = 1" or "Data: 5 rows" can be exported. Event handlers without a space before them, and addresses disguised with HTML codes, are refused as well.
+
+### Saved work after a sudden stop
+
+`src/storage-durability.js` writes saved work to disk every second. Before this, work shown as saved could be lost if the program was forced to stop within a few seconds. Changes from the last second or so can still be lost.
