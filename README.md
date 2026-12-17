@@ -226,3 +226,9 @@ The program used to refuse to start when the language file on the computer diffe
 ### Installer icon
 
 The Windows, macOS and Linux installers use `src/branding/icons/notes.svg`. Before, they carried the default Electron icon.
+
+### Recent work
+
+The Files page of the Brightdesk Suite lists what was worked on last. For that, `src/recent-work.js` keeps the title and the time of up to 20 changed pieces of work in the folder `Brightdesk Recent Work`, beside this program's own data folder. The work itself is not copied and nothing leaves the computer. Deleted work is taken off the list.
+
+Opening the program while it is already open now shows the open window. Two copies at once could not both save their work.

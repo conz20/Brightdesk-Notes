@@ -2,10 +2,13 @@ const { app, BrowserWindow, Menu, ipcMain, dialog, shell, Notification } = requi
 const { blockSpellCheckDownloads } = require('./spellcheck-network');
 const { keepOfficialLanguageCopy } = require('./language-pack-store');
 const { keepSavedWorkOnDisk } = require('./storage-durability');
+const { keepRecentWork, openOnlyOnce } = require('./recent-work');
 
 blockSpellCheckDownloads(app);
 keepSavedWorkOnDisk(app);
 const packageConfig = require('../package.json');
+openOnlyOnce(app, BrowserWindow);
+keepRecentWork(app, ipcMain, packageConfig.brightdeskAppId);
 const { APP_SLUGS } = require('./standalone-downloads');
 const path = require('node:path');
 const crypto = require('node:crypto');
