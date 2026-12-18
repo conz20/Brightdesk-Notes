@@ -124,7 +124,8 @@
       "target": [
         "nsis"
       ],
-      "artifactName": "Brightdesk-Setup-${version}-${arch}.${ext}"
+      "artifactName": "Brightdesk-Setup-${version}-${arch}.${ext}",
+      "icon": "src/branding/icons/notes.svg"
     },
     "nsis": {
       "oneClick": false,
@@ -140,7 +141,8 @@
         "zip"
       ],
       "category": "public.app-category.productivity",
-      "artifactName": "Brightdesk-${version}-${arch}.${ext}"
+      "artifactName": "Brightdesk-${version}-${arch}.${ext}",
+      "icon": "src/branding/icons/notes.svg"
     },
     "dmg": {
       "sign": false
@@ -152,7 +154,8 @@
       ],
       "category": "Office",
       "artifactName": "brightdesk-${version}-${arch}.${ext}",
-      "syncDesktopName": true
+      "syncDesktopName": true,
+      "icon": "src/branding/icons/notes.svg"
     },
     "appImage": {
       "artifactName": "Brightdesk-${version}-${arch}.${ext}"
