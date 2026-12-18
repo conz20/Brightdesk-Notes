@@ -5,6 +5,7 @@
 
 <p align="center"><img src="src/branding/mark.svg" alt="Brightdesk brand mark" width="82" height="82"><br><strong>Brightdesk</strong></p>
 <p align="center"><img src="src/branding/icons/notes.svg" alt="Brightdesk Notes application icon" width="112" height="112"></p>
+<p align="center"><sub>This original Brightdesk product icon is used by the standalone desktop application and its Windows, macOS and Linux installers. The application can be opened directly or launched from Brightdesk Office Suite.</sub></p>
 
 <p align="center"><strong>Capture notes, pages, sections, lists and ideas.</strong></p>
 
