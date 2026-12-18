@@ -43,6 +43,7 @@
   ];
   let pane = null;
   let date = null;
+  let sections = null;
   let zoom = 100;
 
   /* ---------- commands ---------- */
@@ -389,6 +390,7 @@
     const page = activeNotesPage();
     if (!page) return;
     document.querySelectorAll('#notes-wrap :is(.notes-nav-item, .notes-section-tab)').forEach(item => item.classList.add('bd-side-item'));
+    sections.arrange(getNotesWorkspace(), activeNotesNotebook(), activeNotesSection());
     $('notes-section-group-list').hidden = !(activeNotesNotebook().sectionGroups || []).length;
     const changed = new Date(page.updatedAt || page.createdAt || Date.now());
     date.replaceChildren(
@@ -591,6 +593,44 @@
     pane = frame.addPane(panel);
     buildPane();
     buildColumns(panel);
+    const choose = id => value => {
+      const list = $(id);
+      list.value = value;
+      list.dispatchEvent(new Event('change'));
+    };
+    const organise = () => showPane('organise', 'Organise');
+    const focusName = id => () => {
+      $(id).focus();
+      $(id).select();
+    };
+    sections = window.BrightdeskNotesSectionTabs.start({
+      frame,
+      commands: {
+        newPage: () => void createNotesPage(null, 'blank'),
+        newSubpage: () => press('notes-add-subpage'),
+        newSection: () => void createNotesSection(),
+        newSectionGroup: () => void createNotesSectionGroup(),
+        newNotebook: () => void createNotesNotebook(),
+        openNotebook: () => press('notes-import-notecraft'),
+        renameNotebook: focusName('doc-title'),
+        renameSection: () => void renameNotesSection(),
+        renamePage: focusName('notes-page-title'),
+        movePageUp: () => reorderNotesPage(-1),
+        movePageDown: () => reorderNotesPage(1),
+        deletePage: () => press('notes-delete-page'),
+        colourNotebook: choose('notes-notebook-color'),
+        colourSection: choose('notes-section-color'),
+        organise,
+        email: () => void frame.email(false),
+        search: () => $('notes-search').focus(),
+        toDo: () => checkbox('☐'),
+        important: () => addTag('<b>★&nbsp;</b>'),
+        question: () => addTag('<b>?&nbsp;</b>'),
+        heading1: () => formatNote('formatBlock', 'H1'),
+        heading2: () => formatNote('formatBlock', 'H2'),
+        normal: () => formatNote('formatBlock', 'P')
+      }
+    });
     const editor = $('notes-editor');
     frame.start({
       id: 'notes',
