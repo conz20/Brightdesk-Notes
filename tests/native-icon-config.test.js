@@ -10,8 +10,8 @@ test('normal Windows, macOS and Linux builds use the original Brightdesk product
   const iconPath = 'src/branding/icons/notes.svg';
   const icon = fs.readFileSync(path.join(__dirname, '..', iconPath), 'utf8');
 
-  assert.match(icon, /<svg\\b/);
-  assert.match(icon, /<title\\b/);
+  assert.match(icon, /<svg\b/);
+  assert.match(icon, /<title\b/);
   for (const platform of ['win', 'mac', 'linux']) {
     assert.equal(packageConfig.build[platform].icon, iconPath, platform);
   }
