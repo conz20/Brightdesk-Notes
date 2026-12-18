@@ -1,4 +1,6 @@
-const { app, BrowserWindow, Menu, ipcMain, dialog, shell, Notification } = require('electron');
+const electron = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, dialog, shell, Notification } = electron;
+const { createDesktopFrame } = require('./frame/desktop-frame');
 const { blockSpellCheckDownloads } = require('./spellcheck-network');
 const { keepOfficialLanguageCopy } = require('./language-pack-store');
 const { keepSavedWorkOnDisk } = require('./storage-durability');
@@ -50,12 +52,14 @@ if (standaloneAppId && !supportedStandaloneApps.has(standaloneAppId)) {
 }
 
 function sendUpdateState(state) { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('updates:state', state); }
+const desktopFrame = standaloneAppId === 'notes' ? createDesktopFrame({ electron, productName: 'Brightdesk Notes', accent: '#0b6480' }) : null;
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1440, height: 920, minWidth: 980, minHeight: 680,
-    title: standaloneAppId ? `Brightdesk ${standaloneAppNames[standaloneAppId]}` : 'Brightdesk', backgroundColor: '#f5f6fa',
+    title: standaloneAppId ? `Brightdesk ${standaloneAppNames[standaloneAppId]}` : 'Brightdesk', backgroundColor: '#f5f6fa', ...desktopFrame?.options,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, additionalArguments: standaloneAppId ? [`--brightdesk-app=${standaloneAppId}`] : [] }
   });
+  desktopFrame?.attach(mainWindow);
   mainWindow.loadFile(path.join(__dirname, 'index.html'));
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   mainWindow.webContents.on('will-navigate', event => event.preventDefault());
@@ -651,7 +655,7 @@ ipcMain.handle('file:pdf', async (event, payload) => {
   if (result.canceled || !result.filePath) return { canceled: true };
   const filePath = ensureExtension(result.filePath, 'pdf');
   const pdf = await mainWindow.webContents.printToPDF({ printBackground: true, pageSize: 'A4', margins: { top: 0.55, bottom: 0.55, left: 0.6, right: 0.6 } });
-  await fs.writeFile(filePath, pdf); return { canceled: false, filePath };
+  await fs.writeFile(filePath, pdf); desktopFrame?.rememberPdf(filePath); return { canceled: false, filePath };
 });
 ipcMain.handle('updates:check', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); return checkForUpdates({ force: true }); });
 ipcMain.handle('updates:download', async event => { if (!senderIsMain(event)) throw new Error('Invalid sender.'); if (!autoUpdater) return { ok: false }; await autoUpdater.downloadUpdate(); return { ok: true }; });

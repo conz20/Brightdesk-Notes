@@ -1,0 +1,42 @@
+{
+  "name": "Moonshine Tiny English",
+  "language": "en",
+  "licence": "MIT",
+  "archive": {
+    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-moonshine-tiny-en-int8.tar.bz2",
+    "folder": "sherpa-onnx-moonshine-tiny-en-int8",
+    "sha256": "d5fe6ec4334fef36255b2a4010412cad4c007e33103fec62fb5d17cad88086f2"
+  },
+  "files": [
+    {
+      "name": "preprocess.onnx",
+      "size": 6800738,
+      "sha256": "f33addce61a143460fe753b5ee5b7db255e5140b5b779c065b94f6c83ff0bf4e"
+    },
+    {
+      "name": "encode.int8.onnx",
+      "size": 18249187,
+      "sha256": "8774dfba578de027ec6595c2c654a0836434489bc963a0db124a7f181f571acb"
+    },
+    {
+      "name": "uncached_decode.int8.onnx",
+      "size": 53216096,
+      "sha256": "216737000dd5881a17aa043f6bbd286add33e4c3b0ae257153e2ec15438bdc41"
+    },
+    {
+      "name": "cached_decode.int8.onnx",
+      "size": 45264830,
+      "sha256": "2aff28bba6a03d8dcf5c9feac45462629bae37317442299f28115ad09da773f6"
+    },
+    {
+      "name": "tokens.txt",
+      "size": 436688,
+      "sha256": "1165c2aeb9f72f457a83be2d459a09054f27490acd9b41bd43794dfd25e296ea"
+    },
+    {
+      "name": "LICENSE",
+      "size": 1071,
+      "sha256": "29f60769d1779eb7e196d96b8d2dd471d0263cf8200c79e55c0c00183971ee1b"
+    }
+  ]
+}

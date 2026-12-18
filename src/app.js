@@ -1332,6 +1332,7 @@ function renderNotesWorkspace() {
   renderNotesBacklinks();
   renderNotesVersions();
   renderNotesPermissions();
+  if (window.BrightdeskFrame?.isStarted()) window.BrightdeskProductWindow.arrange();
 }
 function renderNotesRecycleBin(notebook) {
   const host = $('notes-recycle-list');
@@ -1467,8 +1468,8 @@ People who can access the destination notebook may also gain access to this sect
   }
 }
 
-function createNotesNotebook() {
-  const title = prompt('Notebook name', 'My notebook');
+async function createNotesNotebook() {
+  const title = await askNotes('Notebook name', 'My notebook');
   if (title === null) return;
   try {
     const created = window.BrightdeskNotesService.createNotesWorkspace({ ownerId: 'local-owner', notebookTitle: title, pageTitle: 'Welcome' });
@@ -2617,10 +2618,10 @@ async function importNotesJoplinArchive(event) {
   }
 }
 
-function createNotesSectionGroup() {
+async function createNotesSectionGroup() {
   const notebook = activeNotesNotebook();
   if (!notebook) return;
-  const title = prompt('Section group name', 'New group');
+  const title = await askNotes('Section group name', 'New group');
   if (title === null) return;
   try {
     const group = window.BrightdeskNotesService.createSectionGroup(notebook, { title });
@@ -2633,12 +2634,12 @@ function createNotesSectionGroup() {
   } catch (error) { setStatus(error.message); }
 }
 
-function renameNotesSectionGroup() {
+async function renameNotesSectionGroup() {
   const notebook = activeNotesNotebook();
   if (!notebook || !state.notesSectionGroupId) return;
   const group = (notebook.sectionGroups || []).find(item => item.id === state.notesSectionGroupId);
   if (!group) { state.notesSectionGroupId = null; renderNotesWorkspace(); return; }
-  const title = prompt('Section group name', group.title);
+  const title = await askNotes('Section group name', group.title);
   if (title === null) return;
   try {
     window.BrightdeskNotesService.renameSectionGroup(notebook, group.id, title, 'local-owner');
@@ -2662,9 +2663,9 @@ function deleteNotesSectionGroup() {
   } catch (error) { setStatus(error.message); }
 }
 
-function createNotesSection() {
+async function createNotesSection() {
   const notebook = activeNotesNotebook(); if (!notebook) return;
-  const title = prompt('Section name', 'New section'); if (title === null) return;
+  const title = await askNotes('Section name', 'New section'); if (title === null) return;
   try {
     const section = window.BrightdeskNotesService.createSection(notebook, { title, groupId: state.notesSectionGroupId });
     const page = window.BrightdeskNotesService.createPage(notebook, section.id, { title: 'New page' });
@@ -2727,10 +2728,10 @@ function reorderNotesPage(direction) {
   } catch (error) { setStatus(error.message); }
 }
 
-function renameNotesSection() {
+async function renameNotesSection() {
   const notebook = activeNotesNotebook(), section = activeNotesSection();
   if (!notebook || !section) return;
-  const title = prompt('Section name', section.title);
+  const title = await askNotes('Section name', section.title);
   if (title === null) return;
   try {
     window.BrightdeskNotesService.renameSection(notebook, section.id, title, 'local-owner');
@@ -2770,10 +2771,27 @@ function submitNotesPermission(event) {
     persist(); renderNotesWorkspace();
   } catch (error) { $('notes-permission-status').textContent = error.message; }
 }
-function setStatus(message) { $('save-status').textContent = message; }
+function setStatus(message) {
+  if (window.BrightdeskFrame?.isStarted()) window.BrightdeskFrame.showMessage(message);
+  else $('save-status').textContent = message;
+}
 function persist() {
-  try { commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs); setStatus('Saved on this device'); }
-  catch (error) { setStatus('Could not save locally'); console.error(error); }
+  // The separate Brightdesk Notes window has the AutoSave switch. Everywhere else changes are always saved.
+  if (window.BrightdeskFrame?.isStarted()) return window.BrightdeskFrame.changed();
+  return storeDocuments();
+}
+function storeDocuments() {
+  try {
+    commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs);
+    setStatus('Saved on this device');
+    return true;
+  } catch (error) { setStatus('Could not save locally'); console.error(error); return false; }
+}
+// Asks a short question. The desktop system has no prompt box, so the window brings its own.
+function askNotes(question, value = '', lines = 1) {
+  if (!window.BrightdeskFrame?.isStarted()) return Promise.resolve(prompt(question, value));
+  rememberNotesSelection();
+  return window.BrightdeskFrame.ask(question, value, { lines });
 }
 function loadLocal() {
   try {
@@ -3003,8 +3021,8 @@ function ribbonGroup(toolbar, label) {
 }
 function renderRibbonTabs() {
   const tabs = $('ribbon-tabs'); tabs.innerHTML = '';
-  (ribbonTabs[state.app] || ['home']).forEach(tabKey => {
-    const tab = t(`ribbon.${tabKey}`);
+  const productTabs = window.BrightdeskFrame?.isStarted() ? window.BrightdeskProductWindow.tabs : (ribbonTabs[state.app] || ['home']).map(tabKey => [tabKey, t(`ribbon.${tabKey}`)]);
+  productTabs.forEach(([tabKey, tab]) => {
     const button = document.createElement('button'); button.className = 'ribbon-tab'; button.textContent = tab;
     button.setAttribute('role', 'tab'); button.setAttribute('aria-selected', String(state.ribbonTab === tabKey));
     button.classList.toggle('active', state.ribbonTab === tabKey);
@@ -3013,6 +3031,11 @@ function renderRibbonTabs() {
 }
 function renderToolbar() {
   const toolbar = $('toolbar'); toolbar.innerHTML = ''; renderRibbonTabs();
+  if (window.BrightdeskFrame?.isStarted() && state.ribbonTab === 'draw') queueMicrotask(() => window.BrightdeskProductWindow.arrangeDrawTab(toolbar));
+  else if (window.BrightdeskFrame?.isStarted()) {
+    window.BrightdeskProductWindow.renderRibbon(toolbar, state.ribbonTab);
+    return;
+  }
   const label = (key) => t(`common.${key}`);
   const group = (key) => ribbonGroup(toolbar, label(key));
   const addButton = (container, label, action, title = label) => {
@@ -3409,9 +3432,9 @@ function openNotesEquationEditor() {
 function insertNotesEquation() {
   return openNotesEquationEditor();
 }
-function editNotesDiagramSource(sourceNode) {
+async function editNotesDiagramSource(sourceNode) {
   if (!sourceNode || !sourceNode.isConnected) return;
-  const entered = prompt(t('notes.diagramSourcePrompt'), sourceNode.textContent || '');
+  const entered = await askNotes(t('notes.diagramSourcePrompt'), sourceNode.textContent || '', 8);
   if (entered === null) return;
 
   try {
@@ -3427,13 +3450,13 @@ function editNotesDiagramSource(sourceNode) {
 }
 window.BrightdeskNotesEditDiagramSource = editNotesDiagramSource;
 
-function insertNotesDiagram() {
+async function insertNotesDiagram() {
   const example = [
     'flowchart TD',
     'A[Start] --> B[Review]',
     'B --> C[Done]'
   ].join('\n');
-  const entered = prompt(t('notes.diagramSourcePrompt'), example);
+  const entered = await askNotes(t('notes.diagramSourcePrompt'), example, 8);
   if (entered === null) return;
 
   try {
@@ -3839,9 +3862,9 @@ function formatNote(command, value = null) {
   document.execCommand(command, false, value);
   saveActiveNotesPage();
 }
-function insertNotesPageLink() {
+async function insertNotesPageLink() {
   const workspace = getNotesWorkspace();
-  const title = prompt('Enter the exact title of the page you want to link to.');
+  const title = await askNotes('Enter the exact title of the page you want to link to.');
   if (title === null || !title.trim()) return;
   const matches = [];
   workspace.notebooks.forEach(notebook => {
@@ -3874,15 +3897,15 @@ function openNotesInternalPage(pageId) {
   setStatus('This linked page no longer exists.');
   return false;
 }
-function insertNotesLink() {
-  const raw = prompt('Enter a web address or email link (for example, https://example.com)');
+async function insertNotesLink() {
+  const raw = await askNotes('Enter a web address or email link (for example, https://example.com)');
   if (raw === null) return;
   try {
     const url = new URL(raw.trim());
     if (!['https:', 'http:', 'mailto:'].includes(url.protocol) || url.username || url.password || url.href.length > 2048) {
       throw new Error('Only safe web addresses and email links can be added.');
     }
-    const displayText = prompt('Text to display for this link', url.href);
+    const displayText = await askNotes('Text to display for this link', url.href);
     if (displayText === null) return;
     const editor = $('notes-editor'); focusNotesCanvasSelection(editor);
     document.execCommand('insertHTML', false, `<a href="${escapeHtml(url.href)}">${escapeHtml(displayText)}</a>`);
@@ -4779,7 +4802,9 @@ window.brightdesk.onUpdateState?.(updateState => {
     addActionButton(t('common.updateInstall'), () => window.brightdesk.installUpdate(), t('common.updateInstallStarting'));
   }
 });
-loadLocal();$('platform').textContent=`Brightdesk desktop · ${window.brightdesk.platform}`;
+loadLocal();
+if (launchAppId === 'notes') window.BrightdeskProductWindow.start();
+$('platform').textContent=`Brightdesk desktop · ${window.brightdesk.platform}`;
 (async()=>{
   try {
     const version = await window.brightdesk.getVersion();
