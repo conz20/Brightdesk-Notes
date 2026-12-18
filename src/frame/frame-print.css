@@ -1,0 +1,14 @@
+/* Paper and PDF for the shared window: the work only, never the window around it. */
+@page { background: #fff; }
+html, body { height: auto !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; }
+body { display: block !important; }
+body > :not(#bd-print) { display: none !important; }
+#bd-print { box-sizing: border-box; display: block !important; padding-right: 2px; color: #1f1f24; background: #fff; font: 14px/1.5 Inter, system-ui, sans-serif; }
+#bd-print h1 { margin: 0 0 6px; font-size: 25px; font-weight: 600; line-height: 1.25; }
+#bd-print h2 { margin: 18px 0 6px; font-size: 17px; font-weight: 600; break-after: avoid; }
+#bd-print p { margin: 0 0 8px; white-space: pre-wrap; }
+#bd-print ul { margin: 0 0 10px; padding-left: 20px; }
+#bd-print table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+#bd-print :is(th, td) { padding: 6px 8px; border: 1px solid #c9c9d0; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+#bd-print th { background: #f0f0f2; font-weight: 600; }
+#bd-print :is(tr, li) { break-inside: avoid; }

@@ -1,0 +1,141 @@
+// Dictate for the shared Brightdesk window. Sound becomes words on this computer and is never stored or sent.
+(() => {
+  'use strict';
+
+  const { SAMPLE_RATE, createSegmenter, readPhrase } = window.BrightdeskSpeechSegmenter;
+  let session = null;
+
+  const mark = () => document.querySelectorAll('[data-bd-dictate]').forEach(button => button.setAttribute('aria-pressed', String(session !== null)));
+
+  function showPanel() {
+    const { make, icon } = window.BrightdeskFrame;
+    const button = make('button', { type: 'button', title: 'Stop dictating' }, [icon('microphone', 24)]);
+    button.setAttribute('aria-label', 'Stop dictating');
+    button.addEventListener('mousedown', event => event.preventDefault());
+    button.addEventListener('click', () => void stop());
+    const message = make('b', { text: 'Getting ready…' });
+    message.setAttribute('role', 'status');
+    const panel = make('div', { id: 'bd-dictation' }, [button, make('div', {}, [message, make('small', { text: 'English · stays on this computer' })])]);
+    panel.setAttribute('role', 'group');
+    panel.setAttribute('aria-label', 'Dictation');
+    document.body.append(panel);
+    return { panel, message, button };
+  }
+
+  async function openMicrophone(current) {
+    await window.brightdesk.armSpeechMicrophone();
+    try {
+      current.sound = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          channelCount: 1,
+          echoCancellation: true,
+          noiseSuppression: true
+        }
+      });
+    } finally {
+      await window.brightdesk.disarmSpeechMicrophone();
+    }
+    current.context = new AudioContext({ sampleRate: SAMPLE_RATE });
+    await current.context.audioWorklet.addModule('frame/speech-capture-worklet.js');
+    const capture = new AudioWorkletNode(current.context, 'brightdesk-speech-capture', { numberOfOutputs: 0 });
+    capture.port.onmessage = ({ data }) => current.button.style.setProperty('--level', String(Math.min(1, current.segmenter.push(data) * 12)));
+    current.context.createMediaStreamSource(current.sound).connect(capture);
+    current.sound.getAudioTracks()[0].addEventListener('ended', () => void stop('The microphone was disconnected.'));
+  }
+
+  function explain(error) {
+    if (error?.name === 'NotAllowedError') return 'Brightdesk is not allowed to use the microphone. Check this computer’s privacy settings.';
+    if (error?.name === 'NotFoundError') return 'No microphone was found.';
+    if (/speech files are missing/.test(error?.message)) return 'The speech files are missing from this copy.';
+    return 'Dictation could not start.';
+  }
+
+  // type(phrase) receives { text } or { command: 'line' | 'paragraph' }.
+  async function begin(type) {
+    const current = {
+      ...showPanel(),
+      typing: Promise.resolve(),
+      ending: false
+    };
+    session = current;
+    mark();
+    const say = words => {
+      if (!current.ending) current.message.textContent = words;
+    };
+    current.segmenter = createSegmenter({
+      onPhrase: samples => {
+        say('Writing…');
+        // Phrases are typed in the order they were said.
+        current.typing = current.typing
+          .then(() => window.brightdesk.recogniseSpeech(samples))
+          .then(words => {
+            const phrase = readPhrase(words);
+            if (phrase.text || phrase.command) type(phrase);
+            say('Listening…');
+          })
+          .catch(error => {
+            console.warn('A phrase could not be written.', error);
+            say('That was missed. Say it again.');
+          });
+      }
+    });
+    try {
+      await openMicrophone(current);
+      await window.brightdesk.startSpeech();
+      say('Listening…');
+    } catch (error) {
+      console.warn('Dictation could not start.', error);
+      await stop(explain(error));
+    }
+  }
+
+  async function stop(message = 'Dictation stopped') {
+    const current = session;
+    if (!current || current.ending) return;
+    current.ending = true;
+    current.message.textContent = 'Finishing…';
+    current.sound?.getTracks().forEach(track => track.stop());
+    current.segmenter.flush();
+    await current.typing;
+    await current.context?.close();
+    await window.brightdesk.stopSpeech();
+    current.panel.remove();
+    session = null;
+    mark();
+    window.BrightdeskFrame.showMessage(message);
+  }
+
+  // Types into the box the person last clicked, the way a keyboard would.
+  let lastField = null;
+  document.addEventListener('focusin', event => {
+    if (event.target.matches('textarea, input:is([type="text"], [type="search"], :not([type])), [contenteditable="true"]')) lastField = event.target;
+  });
+
+  function typeIntoField({ text, command }) {
+    if (!lastField?.isConnected || lastField.disabled || lastField.readOnly) {
+      window.BrightdeskFrame.showMessage('Click where the words should go, then speak.');
+      return;
+    }
+    if (document.activeElement !== lastField) lastField.focus();
+    if (command) {
+      if (lastField.matches('textarea, [contenteditable="true"]')) document.execCommand('insertText', false, command === 'paragraph' ? '\n\n' : '\n');
+      return;
+    }
+    const before = lastField.isContentEditable ? '' : lastField.value.slice(0, lastField.selectionStart);
+    document.execCommand('insertText', false, before && !/\s$/.test(before) ? ` ${text}` : text);
+  }
+
+  function addTool(container, type = typeIntoField, size = 'large') {
+    const button = window.BrightdeskFrame.tool(container, {
+      icon: 'microphone',
+      caption: 'Dictate',
+      hint: 'Speak and Brightdesk types it, on this computer and without the internet',
+      size,
+      pressed: session !== null,
+      action: () => void (session ? stop() : begin(type))
+    });
+    button.dataset.bdDictate = 'true';
+  }
+
+  window.BrightdeskDictation = Object.freeze({ addTool, stop });
+})();

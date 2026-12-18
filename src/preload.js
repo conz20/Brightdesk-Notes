@@ -9,6 +9,22 @@ contextBridge.exposeInMainWorld('brightdesk', {
   platform: process.platform,
   version: process.env.npm_package_version || '0.1.0',
   getVersion: () => ipcRenderer.invoke('app:version'),
+  setUnsavedChanges: unsaved => ipcRenderer.invoke('window:unsaved', unsaved === true),
+  setTitleBarDark: dark => ipcRenderer.invoke('window:title-bar-dark', dark === true),
+  onFinishClose: finish => ipcRenderer.on('window:finish-close', async (_event, choice) => {
+    let ready = false;
+    try { ready = await finish(choice) === true; } catch (error) { console.error('The file could not be saved before closing.', error); }
+    await ipcRenderer.invoke('window:close-ready', ready);
+  }),
+  useClipboard: command => ipcRenderer.invoke('window:clipboard', command),
+  composeEmail: message => ipcRenderer.invoke('email:compose', message),
+  armSpeechMicrophone: () => window.navigator?.userActivation?.isActive === true
+    ? ipcRenderer.invoke('speech:arm-microphone')
+    : Promise.reject(new Error('Start dictation from a direct user action.')),
+  disarmSpeechMicrophone: () => ipcRenderer.invoke('speech:disarm-microphone'),
+  startSpeech: () => ipcRenderer.invoke('speech:start'),
+  recogniseSpeech: samples => ipcRenderer.invoke('speech:recognise', samples),
+  stopSpeech: () => ipcRenderer.invoke('speech:stop'),
   openFile: () => ipcRenderer.invoke('file:open'),
   exportFile: (payload) => ipcRenderer.invoke('file:export', payload),
   openExternal: (url) => ipcRenderer.invoke('links:open-external', url),

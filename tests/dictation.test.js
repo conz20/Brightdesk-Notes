@@ -1,0 +1,122 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { EventEmitter } = require('node:events');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const { createSegmenter, readPhrase, SAMPLE_RATE } = require('../src/frame/speech-segmenter');
+const { createSpeechService, findSpeechModel } = require('../src/frame/speech-service');
+const { checkModel } = require('../scripts/prepare-speech-model');
+const MODEL = require('../src/frame/speech-model.json');
+const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
+
+const piece = level => Float32Array.from({ length: 1600 }, (_, index) => (index % 2 ? level : -level));
+const speak = (segmenter, level, seconds) => {
+  for (let count = 0; count < seconds * 10; count++) segmenter.push(piece(level));
+};
+
+test('a pause ends a phrase and silence on its own is never sent', () => {
+  const phrases = [];
+  const segmenter = createSegmenter({
+    onPhrase: samples => phrases.push(samples.length / SAMPLE_RATE)
+  });
+  speak(segmenter, 0.001, 3);
+  assert.equal(phrases.length, 0);
+  speak(segmenter, 0.2, 1);
+  speak(segmenter, 0.001, 1);
+  speak(segmenter, 0.2, 2);
+  speak(segmenter, 0.001, 1);
+  assert.equal(phrases.length, 2);
+  assert.ok(phrases[0] > 1.5 && phrases[0] < 2.2, String(phrases[0]));
+});
+
+test('long speech is cut into pieces, a click is ignored and stopping sends what is left', () => {
+  const phrases = [];
+  const segmenter = createSegmenter({
+    onPhrase: samples => phrases.push(samples.length / SAMPLE_RATE)
+  });
+  speak(segmenter, 0.2, 13);
+  assert.equal(phrases.length, 1);
+  assert.ok(phrases[0] <= 12.1);
+  segmenter.flush();
+  assert.equal(phrases.length, 2);
+  speak(segmenter, 0.2, 0.1);
+  speak(segmenter, 0.001, 1);
+  assert.equal(phrases.length, 2);
+});
+
+test('spoken instructions only work on their own', () => {
+  assert.deepEqual(readPhrase(' New line. '), { command: 'line' });
+  assert.deepEqual(readPhrase('New paragraph'), { command: 'paragraph' });
+  assert.deepEqual(readPhrase('Start a new line of  work.'), {
+    text: 'Start a new line of work.'
+  });
+  assert.deepEqual(readPhrase(' ... '), {});
+  assert.deepEqual(readPhrase(null), {});
+});
+
+function fakeModelFolder() {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'notes-speech-'));
+  for (const { name, size } of MODEL.files) {
+    fs.writeFileSync(path.join(folder, name), '');
+    fs.truncateSync(path.join(folder, name), size);
+  }
+  return folder;
+}
+
+test('the speech process answers in order, is stopped with dictation and never hangs', async t => {
+  const folder = fakeModelFolder();
+  t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+  const workers = [];
+  const fork = (script, args) => {
+    const worker = new EventEmitter();
+    worker.kill = () => {
+      worker.killed = true;
+    };
+    worker.postMessage = ({ id, samples }) => {
+      if (worker.silent) return;
+      setImmediate(() => worker.emit('message', samples?.[0] === 9 ? { id, error: 'bad' } : { id, text: samples ? `heard ${samples[0]}` : '' }));
+    };
+    assert.deepEqual(args, [folder]);
+    workers.push(worker);
+    return worker;
+  };
+  const service = createSpeechService({ fork, folders: ['/nowhere', folder] });
+  await assert.rejects(service.recognise(Float32Array.of(1)), /not running/);
+  await service.start();
+  assert.equal(await service.recognise(Float32Array.of(2)), 'heard 2');
+  await assert.rejects(service.recognise(Float32Array.of(9)), /bad/);
+  await assert.rejects(service.recognise([1, 2]), /cannot be used/);
+  await assert.rejects(service.recognise(new Float32Array(16000 * 16)), /cannot be used/);
+  workers[0].silent = true;
+  const unanswered = service.recognise(Float32Array.of(3));
+  service.stop();
+  await assert.rejects(unanswered, /stopped/);
+  assert.equal(workers[0].killed, true);
+  await service.start();
+  workers[1].silent = true;
+  const crashed = service.recognise(Float32Array.of(4));
+  workers[1].emit('exit', 1);
+  await assert.rejects(crashed, /stopped/);
+});
+
+test('missing or changed speech files are refused', async t => {
+  assert.equal(findSpeechModel(['/nowhere']), null);
+  await assert.rejects(createSpeechService({ fork: assert.fail, folders: ['/nowhere'] }).start(), /speech files are missing/);
+  const folder = fakeModelFolder();
+  t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+  assert.throws(() => checkModel(folder), /not the reviewed one/);
+});
+
+test('dictation stays on this computer', () => {
+  for (const file of ['frame-dictation', 'speech-worker', 'speech-service', 'speech-capture-worklet', 'speech-segmenter'].map(name => `src/frame/${name}.js`)) {
+    assert.doesNotMatch(read(file), /https?:|fetch\(|XMLHttpRequest|WebSocket|writeFile|MediaRecorder|localStorage/, file);
+  }
+  assert.equal(JSON.parse(read('package.json')).dependencies['sherpa-onnx'], '2.0.4');
+  assert.match(MODEL.archive.sha256, /^[a-f0-9]{64}$/);
+  assert.match(read('electron-builder.app.config.js'), /NSMicrophoneUsageDescription/);
+  assert.match(read('electron-builder.app.config.js'), /to: 'speech-model'/);
+});

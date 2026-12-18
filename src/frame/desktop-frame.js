@@ -1,0 +1,146 @@
+'use strict';
+
+// The desktop side of the shared Brightdesk window: its title bar, the question before closing, email and dictation.
+const path = require('node:path');
+const { guardUnsavedClose } = require('./unsaved-close-guard');
+const { buildEmailLink } = require('./email-link');
+const { createSpeechService } = require('./speech-service');
+const { canGrantSpeechMediaPermission, canCheckSpeechMediaPermission } = require('./speech-permissions');
+
+const HEIGHT = 40;
+const DARK = { color: '#1f1f22', symbolColor: '#f1f1f4' };
+
+function createDesktopFrame({ electron, productName, accent }) {
+  const { app, dialog, ipcMain, shell, systemPreferences, utilityProcess } = electron;
+  const light = { color: accent, symbolColor: '#ffffff' };
+  let window = null;
+  let guard = null;
+  let closeReady = null;
+  let quitting = false;
+  let microphoneUntil = 0;
+  let lastPdfPath = null;
+
+  const speech = createSpeechService({
+    fork: (script, args) =>
+      utilityProcess.fork(script, args, {
+        serviceName: 'Brightdesk dictation'
+      }),
+    folders: [path.join(process.resourcesPath, 'speech-model'), path.join(__dirname, '..', '..', 'release', 'speech-model')]
+  });
+
+  app.on('before-quit', () => {
+    quitting = true;
+  });
+
+  const handle = (channel, action) =>
+    ipcMain.handle(channel, (event, ...values) => {
+      if (!window || event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame) throw new Error('Invalid sender.');
+      return action(...values);
+    });
+
+  handle('window:unsaved', unsaved => guard.setUnsaved(unsaved === true));
+  handle('window:close-ready', ready => closeReady?.(ready === true));
+  handle('window:title-bar-dark', dark => {
+    if (process.platform !== 'darwin')
+      window.setTitleBarOverlay({
+        ...(dark === true ? DARK : light),
+        height: HEIGHT
+      });
+  });
+  handle('window:clipboard', command => {
+    if (!['cut', 'copy', 'paste'].includes(command)) throw new Error('Unknown clipboard command.');
+    window.webContents[command]();
+  });
+  // Opens the person's own mail program with a new message. Nothing is sent from here.
+  handle('email:compose', async message => {
+    const { link, shortened } = buildEmailLink({
+      subject: message?.subject,
+      body: message?.body
+    });
+    if (message?.showPdf === true && lastPdfPath) shell.showItemInFolder(lastPdfPath);
+    await shell.openExternal(link);
+    return { shortened };
+  });
+  handle('speech:start', () => speech.start());
+  handle('speech:recognise', samples => speech.recognise(samples));
+  handle('speech:stop', () => speech.stop());
+  handle('speech:arm-microphone', async () => {
+    if (process.platform === 'darwin') await systemPreferences.askForMediaAccess('microphone');
+    microphoneUntil = Date.now() + 10_000;
+  });
+  handle('speech:disarm-microphone', () => {
+    microphoneUntil = 0;
+  });
+
+  // The microphone stays blocked except for a few seconds after the person presses Dictate.
+  function guardMicrophone() {
+    const facts = (webContents, permission, details) => ({
+      webContentsIsMain: webContents === window?.webContents,
+      permission,
+      armed: Date.now() < microphoneUntil,
+      isMainFrame: details?.isMainFrame === true,
+      requestingUrl: details?.requestingUrl,
+      expectedUrl: window && !window.isDestroyed() ? window.webContents.getURL() : '',
+      mediaType: details?.mediaType,
+      mediaTypes: details?.mediaTypes
+    });
+    const { session } = window.webContents;
+    session.setPermissionCheckHandler((webContents, permission, _origin, details) => canCheckSpeechMediaPermission(facts(webContents, permission, details)));
+    session.setPermissionRequestHandler((webContents, permission, answer, details) =>
+      answer(canGrantSpeechMediaPermission(facts(webContents, permission, details)))
+    );
+  }
+
+  function finish(choice) {
+    return new Promise(resolve => {
+      const giveUp = setTimeout(() => resolve(false), 10000);
+      closeReady = ready => {
+        clearTimeout(giveUp);
+        closeReady = null;
+        resolve(ready);
+      };
+      window.webContents.send('window:finish-close', choice);
+    });
+  }
+
+  return {
+    options:
+      process.platform === 'darwin'
+        ? {
+            titleBarStyle: 'hidden',
+            titleBarOverlay: { height: HEIGHT },
+            trafficLightPosition: { x: 14, y: 13 }
+          }
+        : {
+            titleBarStyle: 'hidden',
+            titleBarOverlay: { ...light, height: HEIGHT }
+          },
+    attach(opened) {
+      window = opened;
+      guard = guardUnsavedClose({
+        window,
+        productName,
+        showMessageBox: options => dialog.showMessageBox(window, options),
+        finish,
+        onCancelled: () => {
+          quitting = false;
+        },
+        onFinished: () => {
+          if (quitting) app.quit();
+        }
+      });
+      window.webContents.on('render-process-gone', () => guard.setUnsaved(false));
+      window.on('closed', () => {
+        microphoneUntil = 0;
+        speech.stop();
+        window = null;
+      });
+      guardMicrophone();
+    },
+    rememberPdf(filePath) {
+      lastPdfPath = filePath;
+    }
+  };
+}
+
+module.exports = { createDesktopFrame };

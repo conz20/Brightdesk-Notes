@@ -90,7 +90,8 @@
     "jszip": "3.10.2",
     "mammoth": "1.12.2",
     "nspell": "2.1.5",
-    "pptxgenjs": "4.0.1"
+    "pptxgenjs": "4.0.1",
+    "sherpa-onnx": "2.0.4"
   },
   "devDependencies": {
     "electron": "45.8.0",
