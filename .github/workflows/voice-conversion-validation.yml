@@ -41,6 +41,13 @@ jobs:
         run: |
           rustup toolchain install 1.100.1 --profile minimal
           rustup default 1.100.1
+      - name: Build the Notes OneNote helper used by the desktop package
+        run: |
+          cargo generate-lockfile --manifest-path vendor-onenote/Cargo.toml
+          cargo generate-lockfile --manifest-path vendor-notecraft/third-party/brightdesk-onenote-reader/Cargo.toml
+          cargo build --manifest-path vendor-onenote/Cargo.toml --release --all-features --locked
+          test -s vendor-onenote/target/release/brightdesk-onenote-helper
+          chmod +x vendor-onenote/target/release/brightdesk-onenote-helper
       - run: npm ci --no-audit --no-fund
       - run: npm run lock:verify
       - run: npm run verify:licenses
