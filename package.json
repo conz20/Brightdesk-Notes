@@ -92,7 +92,7 @@
     "nspell": "2.1.5",
     "pptxgenjs": "4.0.1",
     "sherpa-onnx": "2.0.4",
-    "@brightdesk/voice": "github:conz20/Brightdesk-Voice#45a59485e9ef2d3bf9302461fa3c6e27dc55c432"
+    "@brightdesk/voice": "github:conz20/Brightdesk-Voice#b949d4db4439918f6ea88acbfca5ebf077a94044"
   },
   "devDependencies": {
     "electron": "45.8.0",
