@@ -1,8 +1,8 @@
 {
   "note": "Copied by Brightdesk-Type-Preview/scripts/sync-to-product.mjs. Do not edit these files here.",
   "sources": {
-    "brightdesk-fonts": "cbd7df1bd77511c71c01f5accfe62d246558f3b2",
-    "brightdesk-type-preview": "68cb52bec2c77e97da644d8d6422fead87ca1ac7"
+    "brightdesk-fonts": "0029a2ebee0a6bbd12d0e4f4276463dcbf33d342",
+    "brightdesk-type-preview": "62e944b1e7d9f4dd733680041104ce6a8b0c1f23"
   },
   "files": {
     "brightdesk-fonts/assets/fonts/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -522,7 +522,7 @@
     "brightdesk-fonts/src/store-location.mjs": "ce973f0137a92c90ef3cee4c03168b37c5e256328a71efcfe9cf33da6821e64e",
     "brightdesk-fonts/src/system-installer.mjs": "eb11be5ecf2e49bc22f1f974abbe7310ad13ac14405b48091fe396a71f97b335",
     "brightdesk-fonts/src/writing-systems.mjs": "3fdec8ae0bd8c7738d77be1ea939151ce291f74fe5a3d7db3949aca20d51aa52",
-    "brightdesk-type-preview/electron/font-styles.mjs": "7eef9474c41f3cfc60a6592b019d7ad3955beecd8be691d5e21a0260ddc2d952",
+    "brightdesk-type-preview/electron/font-styles.mjs": "3fe145b6be68394ed5475ae66f3195ac3c4ffa871a137c59730ccbc2c0415cac",
     "brightdesk-type-preview/electron/fonts-preload.cjs": "2eef1bc4a1ba93c883e7fee1fe923a9543524bf48653c4b81643b02a01543c0d",
     "brightdesk-type-preview/electron/fonts.cjs": "461f714fdef62a62b00682df209f55b81aefd1548b382d2344accd45d83e8482",
     "brightdesk-type-preview/package.json": "86da4f1af27aa0c9809472a794d7cab581791af943c528a995666207169bd669",
@@ -543,6 +543,6 @@
     "brightdesk-type-preview/ui/shared.mjs": "62e4f297033a39a529965dd8e5fb9b5ab8ad6017d04cf4cc4111264c366aea15",
     "brightdesk-type-preview/ui/size-picker.mjs": "c0c6ef859e83fe98b824c67ef4f2b6cbee4c8d4ac34bfc5f067db3ff71a8327b",
     "brightdesk-type-preview/ui/start.mjs": "22ee1d0dce7dcf95c1d9297009b9da454eb0865343c67883241be70c2cb4a19e",
-    "brightdesk-type-preview/ui/styles.mjs": "355e9247ba5403cb82045dc8da9122e1082f768dce30687e604a558d733dcc4f"
+    "brightdesk-type-preview/ui/styles.mjs": "47c84d46ba316d219b9cdb14e788d21edc9121717a08fd79369c6f9f3deb8c0d"
   }
 }
