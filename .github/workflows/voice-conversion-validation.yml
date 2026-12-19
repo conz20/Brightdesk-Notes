@@ -3,6 +3,10 @@ on:
   pull_request:
     branches: [main]
     paths-ignore: ['**/*.md','**/*.mdx']
+  push:
+    branches: [feat/local-voice-conversion-integration]
+    paths-ignore: ['**/*.md','**/*.mdx']
+
 permissions:
   contents: read
 jobs:
