@@ -11,8 +11,13 @@ function fixture() {
   const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-license-test-'));
   const nodeModulesDir = path.join(rootDir, 'node_modules');
   fs.mkdirSync(nodeModulesDir, { recursive: true });
-  fs.writeFileSync(path.join(rootDir, 'package.json'), JSON.stringify({ name: 'brightdesk-suite', version: '0.3.4', license: 'MIT' }));
+  const voiceDependency = 'git+https://github.com/conz20/Brightdesk-Voice.git#4c2bb3d5d3c535bce2f1941eb9548388afac7150';
+  fs.writeFileSync(path.join(rootDir, 'package.json'), JSON.stringify({ name: 'brightdesk-suite', version: '0.3.4', license: 'MIT', dependencies: { '@brightdesk/voice': voiceDependency } }));
   fs.writeFileSync(path.join(rootDir, 'LICENSE'), 'MIT License\nCopyright test\n');
+  const voiceDir = path.join(nodeModulesDir, '@brightdesk', 'voice');
+  fs.mkdirSync(voiceDir, { recursive: true });
+  fs.writeFileSync(path.join(voiceDir, 'package.json'), JSON.stringify({ name: '@brightdesk/voice', version: '0.1.0', license: 'MIT' }));
+  fs.writeFileSync(path.join(voiceDir, 'LICENSE'), 'MIT License\nCopyright Voice\n');
   const dependencyDir = path.join(nodeModulesDir, 'sample-package');
   fs.mkdirSync(dependencyDir, { recursive: true });
   fs.writeFileSync(path.join(dependencyDir, 'package.json'), JSON.stringify({ name: 'sample-package', version: '1.2.3', license: 'BSD-2-Clause' }));
@@ -23,7 +28,7 @@ function fixture() {
 test('MIT Brightdesk and licensed dependencies pass the local verification', () => {
   const paths = fixture();
   const result = auditProject(paths);
-  assert.equal(result.packageCount, 1);
+  assert.equal(result.packageCount, 2);
   assert.match(fs.readFileSync(paths.outputPath, 'utf8'), /sample-package@1\.2\.3/);
   assert.match(fs.readFileSync(paths.outputPath, 'utf8'), /BSD 2-Clause License/);
 });
