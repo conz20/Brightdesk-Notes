@@ -57,9 +57,124 @@ jobs:
           package-manager-cache: false
       - name: Configure the Windows x64 MSVC toolchain
         if: matrix.platform == 'win'
-        uses: ilammy/msvc-dev-cmd@460a772e4cf7358f9f2f23773240813e40e7a894
+        shell: pwsh
+        run: |
+          $vswhere = Join-Path (Join-Path $env:SystemDrive 'Program Files (x86)') 'Microsoft Visual Studio\Installer\vswhere.exe'
+          if (-not (Test-Path $vswhere)) { throw 'Visual Studio vswhere.exe was not found on the Windows runner.' }
+          $installationPath = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $installationPath) { throw 'The Visual Studio C++ x64 build tools are not installed.' }
+          $vcvars = Join-Path $installationPath 'VC\Auxiliary\Build\vcvars64.bat'
+          if (-not (Test-Path $vcvars)) { throw 'vcvars64.bat was not found in the selected Visual Studio installation.' }
+          $cmdLine = 'call "' + $vcvars + '" >nul && set'
+          $environmentLines = & $env:ComSpec /d /c $cmdLine
+          if ($LASTEXITCODE -ne 0) { throw 'vcvars64.bat failed to configure the MSVC x64 environment.' }
+          $compiler = Get-ChildItem (Join-Path $installationPath 'VC\Tools\MSVC') -Directory | Sort-Object Name -Descending | Select-Object -First 1
+          $compilerPath = Join-Path $compiler.FullName 'bin\Hostx64\x64\cl.exe'
+          if (-not (Test-Path $compilerPath)) { throw 'The MSVC x64 compiler cl.exe was not found.' }
+          $allowedNames = '^(PATH|INCLUDE|LIB|LIBPATH|VCINSTALLDIR|VCToolsInstallDir|VCToolsVersion|VSINSTALLDIR|WindowsSdkDir|WindowsSDKVersion|WindowsSDKLibVersion|UniversalCRTSdkDir|UCRTVersion|VisualStudioVersion|VSCMD_ARG_TGT_ARCH|VSCMD_VER)
+      - name: Install Windows CMake and Ninja
+        if: matrix.platform == 'win'
+        shell: pwsh
+        run: choco install cmake ninja --yes --no-progress
+      - name: Install macOS CMake and Ninja
+        if: matrix.platform == 'mac'
+        run: brew install cmake ninja pkg-config
+      - name: Install Linux native audio and build dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends pkg-config libasound2-dev cmake ninja-build
+      - name: Install the pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
-          arch: x64
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+      - name: Build the Notes OneNote helper for the target operating system
+        shell: bash
+        run: |
+          cargo generate-lockfile --manifest-path vendor-onenote/Cargo.toml
+          cargo generate-lockfile --manifest-path vendor-notecraft/third-party/brightdesk-onenote-reader/Cargo.toml
+          cargo build --manifest-path vendor-onenote/Cargo.toml --release --all-features --locked
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            test -s vendor-onenote/target/release/brightdesk-onenote-helper.exe
+          else
+            test -s vendor-onenote/target/release/brightdesk-onenote-helper
+            chmod +x vendor-onenote/target/release/brightdesk-onenote-helper
+          fi
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lock:verify
+      - run: npm run verify:licenses
+      - run: npm test
+      - name: Build Brightdesk Notes with the local RVC CPU runtime
+        run: npm run dist:product:${{ matrix.platform }}
+      - run: npm run verify:voice-native
+      - name: Verify the packaged native voice runtime
+        run: node scripts/verify-native-voice-runtime.js release/apps/notes/${{ matrix.unpacked_dir }}/resources/native-host
+      - name: Verify the Notes ${{ matrix.platform }} installer
+        run: npm run verify:product:${{ matrix.platform }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Brightdesk-Notes-${{ matrix.platform }}-voice-native
+          path: release/apps/notes/**
+          if-no-files-found: error
+          retention-days: 14
+
+          foreach ($line in $environmentLines) {
+            if ($line -match '^([^=]+)=(.*)
+      - name: Install Windows CMake and Ninja
+        if: matrix.platform == 'win'
+        shell: pwsh
+        run: choco install cmake ninja --yes --no-progress
+      - name: Install macOS CMake and Ninja
+        if: matrix.platform == 'mac'
+        run: brew install cmake ninja pkg-config
+      - name: Install Linux native audio and build dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends pkg-config libasound2-dev cmake ninja-build
+      - name: Install the pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+      - name: Build the Notes OneNote helper for the target operating system
+        shell: bash
+        run: |
+          cargo generate-lockfile --manifest-path vendor-onenote/Cargo.toml
+          cargo generate-lockfile --manifest-path vendor-notecraft/third-party/brightdesk-onenote-reader/Cargo.toml
+          cargo build --manifest-path vendor-onenote/Cargo.toml --release --all-features --locked
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            test -s vendor-onenote/target/release/brightdesk-onenote-helper.exe
+          else
+            test -s vendor-onenote/target/release/brightdesk-onenote-helper
+            chmod +x vendor-onenote/target/release/brightdesk-onenote-helper
+          fi
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lock:verify
+      - run: npm run verify:licenses
+      - run: npm test
+      - name: Build Brightdesk Notes with the local RVC CPU runtime
+        run: npm run dist:product:${{ matrix.platform }}
+      - run: npm run verify:voice-native
+      - name: Verify the packaged native voice runtime
+        run: node scripts/verify-native-voice-runtime.js release/apps/notes/${{ matrix.unpacked_dir }}/resources/native-host
+      - name: Verify the Notes ${{ matrix.platform }} installer
+        run: npm run verify:product:${{ matrix.platform }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Brightdesk-Notes-${{ matrix.platform }}-voice-native
+          path: release/apps/notes/**
+          if-no-files-found: error
+          retention-days: 14
+) {
+              $name = $matches[1]
+              $value = $matches[2]
+              if ($name -match $allowedNames) { "$name=$value" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append }
+            }
+          }
+          Write-Host "Configured MSVC x64 compiler: $compilerPath"
+          & $compilerPath /Bv
       - name: Install Windows CMake and Ninja
         if: matrix.platform == 'win'
         shell: pwsh
