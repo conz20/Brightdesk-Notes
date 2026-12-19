@@ -28,7 +28,7 @@ const STYLES = `
 .bd-browser { display: grid; grid-template-columns: 320px minmax(0, 1fr); height: 100%; min-height: 0; }
 .bd-picker { position: relative; width: 220px; background: none; }
 .bd-font-menu[data-kind="size"] { margin-inline-start: 4px; }
-.bd-font-menu { display: inline-block; vertical-align: middle; }
+.bd-font-menu { display: inline-block; flex: none; vertical-align: middle; } /* A crowded toolbar must not squash it. */
 .bd-font-menu .bd-picker { width: 100%; }
 .bd-font-menu .bd-input { min-height: 28px; padding: 3px 8px; }
 /* Products style their own dialogs, so the size and spacing here must win. */
