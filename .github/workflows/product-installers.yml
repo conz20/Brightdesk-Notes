@@ -1,5 +1,17 @@
 name: Build Brightdesk Notes desktop installers
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "vendor-onenote/**"
+      - "vendor-notecraft/**"
+      - "scripts/**"
+      - "tests/**"
+      - "electron-builder.app.config.js"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/product-installers.yml"
   workflow_dispatch:
     inputs:
       build_installers:
@@ -22,7 +34,7 @@ permissions:
   actions: read
 jobs:
   test:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner)
     name: Test Brightdesk Notes
     runs-on: ubuntu-latest
     steps:
@@ -37,7 +49,7 @@ jobs:
       - run: npm run release:preflight
       - run: npm audit --audit-level=high
   rust-lockfile:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true)
     name: Generate the pinned OneNote helper Cargo lockfile
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -59,7 +71,7 @@ jobs:
           retention-days: 7
 
   rust-helper:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true)
     name: Build and test OneNote helper on ${{ matrix.os }}
     needs: rust-lockfile
     strategy:
@@ -123,7 +135,7 @@ jobs:
 
   build:
     name: Build ${{ matrix.platform }} desktop installer
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true)
     needs: [test, rust-helper]
     strategy:
       fail-fast: false
@@ -154,6 +166,8 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run dist:product:${{ matrix.platform }}
+      - name: Launch the native OneNote helper from the packaged app resources
+        run: node scripts/verify-packaged-onenote-helper.js ${{ matrix.platform }}
       - run: npm run verify:product:${{ matrix.platform }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

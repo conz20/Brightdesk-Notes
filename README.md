@@ -90,6 +90,8 @@ The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in
 - Import compatible portable notebook folders through a read-only inspection and preview, then confirm conversion into a separate Brightdesk notebook.
 - Export Brightdesk notebooks to the compatible portable folder format with page content, supported attachments and bounded metadata; existing destination folders are not overwritten.
 - Import local Microsoft OneNote `.one` sections, `.onetoc2` notebook folders and `.onepkg` cabinet notebook packages through the local native helper; export Brightdesk notebooks to `.one`/`.onetoc2` formats.
+
+The OneNote helper is a locally built Rust executable and is intended to run from the installed app's `onenote-helper/` resources directory, outside the ASAR archive. The app-specific installer config must package that helper together with the offline speech-model resources; a duplicate `extraResources` declaration previously allowed one resource list to overwrite the other. The focused packaging PR adds a regression test and a Windows/macOS/Linux packaged-helper launch check. Those checks must pass before this path is described as release-verified.
 - When the primary OneNote parser cannot read a selected section or notebook index, a second read-only compatibility parser can recover supported `.one` content, embedded files and handwriting; it also reads OneDrive/SharePoint revision-store packaging.
 - Exchange notebooks between compatible folder formats and Microsoft OneNote through the Brightdesk Notes model and its adapters. See the [three-way integration blueprint](docs/NOTES_THREE_WAY_INTEGRATION_BLUEPRINT.md) and [current OneNote export implementation notes](docs/ONENOTE_EXPORT_RESEARCH.md).
 
