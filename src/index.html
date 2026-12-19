@@ -2,7 +2,7 @@
 <html lang="en-AU">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; font-src 'self' brightdesk-font:; connect-src 'none'; object-src 'none'; base-uri 'self';">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light" />
   <title>Brightdesk Notes</title>
@@ -349,5 +349,6 @@
   <script src="frame/shortcuts.js"></script>
   <script src="notes-shortcuts.js"></script>
   <script src="app.js"></script>
+  <script type="module" src="vendor/brightdesk-type-preview/ui/font-menu.mjs" data-font-menus="select[aria-label='Text font'], #notes-font-family" data-size-menus="select[aria-label='Text size'], #notes-font-size"></script>
 </body>
 </html>

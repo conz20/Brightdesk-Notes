@@ -6,15 +6,8 @@
   const { make, tool, group, stack, choice, menu, large } = frame;
   const $ = id => document.getElementById(id);
   const press = id => $(id).click();
-  const SIZES = {
-    10: '1',
-    12: '2',
-    14: '3',
-    18: '4',
-    24: '5',
-    36: '6',
-    48: '7'
-  };
+  const SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72];
+  const FONTS = ['Inter', 'Roboto', 'Open Sans', 'IBM Plex Sans', 'Playfair Display', 'Archivo', 'Geist Mono', 'Carter One'];
   const TEXT_COLOURS = [
     ['Automatic', '#202338'],
     ['Red', '#b3261e'],
@@ -45,6 +38,31 @@
   let date = null;
   let sections = null;
   let zoom = 100;
+
+  /* ---------- the font and size at the cursor ---------- */
+  function textLook() {
+    const editor = $('notes-editor');
+    const selection = window.getSelection();
+    const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+    const at = range && editor.contains(range.startContainer) ? range.startContainer : state.notesSelectionRange?.startContainer;
+    const element = at?.nodeType === Node.TEXT_NODE ? at.parentElement : at;
+    const style = getComputedStyle(element?.isConnected ? element : editor);
+    return {
+      font: style.fontFamily.split(',')[0].replace(/["']/g, '').trim(),
+      size: String(Math.round(Number.parseFloat(style.fontSize) * 7.5) / 10)
+    };
+  }
+
+  document.addEventListener('selectionchange', () => {
+    const node = window.getSelection()?.focusNode;
+    if (!node || !$('notes-editor')?.contains(node)) return;
+    const font = document.querySelector('#toolbar select[aria-label="Text font"]');
+    const size = document.querySelector('#toolbar select[aria-label="Text size"]');
+    if (!font || !size) return;
+    const look = textLook();
+    if (font.value !== look.font) font.value = look.font;
+    if (size.value !== look.size) size.value = look.size;
+  });
 
   /* ---------- commands ---------- */
   const showPane = (id, title) => {
@@ -132,16 +150,22 @@
       });
       const rows = stack(group(toolbar, 'Basic text'), 'bd-rows');
       const top = stack(rows, 'bd-row');
+      const look = textLook();
+      const font = choice(top, {
+        caption: 'Text font',
+        width: 150,
+        value: look.font,
+        choices: [...new Set([look.font, ...FONTS])].map(name => [name, name]),
+        pick: value => applyNotesTextStyle('fontName', value)
+      });
       const size = choice(top, {
         caption: 'Text size',
         width: 66,
-        value: state.notesFontSize,
-        choices: Object.keys(SIZES).map(value => [value, value]),
-        pick: value => {
-          state.notesFontSize = value;
-          applyNotesTextStyle('fontSize', SIZES[value]);
-        }
+        value: look.size,
+        choices: [...new Set([look.size, ...SIZES.map(String)])].map(value => [value, value]),
+        pick: value => applyNotesTextStyle('fontSize', `${value}pt`)
       });
+      preserveNotesSelectionOnControl(font);
       preserveNotesSelectionOnControl(size);
       tool(top, {
         icon: 'bullets',

@@ -2918,7 +2918,7 @@ function appLabel(id) { return catalog.find(item => item.id === id)?.name || id;
 function safeNotesInlineColour(value) {
   const text = String(value || '').trim().toLowerCase();
   if (/^#[0-9a-f]{6}$/.test(text)) return text;
-  const match = text.match(/^rgb\\(\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*\\)$/);
+  const match = text.match(/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/);
   if (!match) return '';
   const channels = match.slice(1).map(Number);
   if (channels.some(channel => channel < 0 || channel > 255)) return '';
@@ -2928,19 +2928,27 @@ function safeNotesFontSize(value) {
   const text = String(value || '').trim().toLowerCase();
   const keywords = { 'xx-small': '10px', 'x-small': '12px', small: '14px', medium: '14px', large: '18px', 'x-large': '24px', 'xx-large': '36px' };
   if (keywords[text]) return keywords[text];
-  const match = text.match(/^(\\d{1,2})px$/);
+  const match = text.match(/^(\d{1,2}(?:\.\d)?)(px|pt)$/);
   if (!match) return '';
   const size = Number(match[1]);
-  return size >= 8 && size <= 72 ? `${size}px` : '';
+  return size >= 8 && size <= 72 ? `${size}${match[2]}` : '';
+}
+// Any font on the computer or in Brightdesk's font list, as a plain name.
+const NOTES_FONT_NAME = /^[\p{L}\p{N}][\p{L}\p{N} .&+_-]{0,79}$/u;
+function safeNotesFontFamily(value) {
+  const name = String(value || '').split(',')[0].trim().replace(/^["'](.*)["']$/, '$1');
+  return NOTES_FONT_NAME.test(name) ? name : '';
 }
 function safeNotesSpanStyle(element) {
   const probe = document.createElement('span');
   probe.setAttribute('style', element.getAttribute('style') || '');
   const declarations = [];
   const fontSize = safeNotesFontSize(probe.style.fontSize);
+  const fontFamily = safeNotesFontFamily(probe.style.fontFamily);
   const colour = safeNotesInlineColour(probe.style.color);
   const background = safeNotesInlineColour(probe.style.backgroundColor);
   if (fontSize) declarations.push(`font-size: ${fontSize}`);
+  if (fontFamily) declarations.push(`font-family: "${fontFamily}"`);
   if (colour) declarations.push(`color: ${colour}`);
   if (background) declarations.push(`background-color: ${background}`);
   return declarations.join('; ');
@@ -3000,7 +3008,9 @@ function safeHtml(html, allowCanvasBlocks = false) {
           const span = document.createElement('span');
           const fontSize = fontSizes[child.getAttribute('size') || ''];
           const colour = safeNotesInlineColour(child.getAttribute('color'));
+          const fontFamily = safeNotesFontFamily(child.getAttribute('face'));
           if (fontSize) span.style.fontSize = fontSize;
+          if (fontFamily) span.style.fontFamily = `"${fontFamily}"`;
           if (colour) span.style.color = colour;
           span.append(...child.childNodes);
           child.replaceWith(span);
@@ -3859,11 +3869,32 @@ function applyNotesTextStyle(command, value) {
     setStatus(t('notes.formatSelectionRequired'));
     return false;
   }
+  const sizeInPoints = command === 'fontSize' && safeNotesFontSize(value);
   const cssMode = command !== 'fontSize';
   if (cssMode) document.execCommand('styleWithCSS', false, true);
   let applied = false;
   try {
-    applied = document.execCommand(command, false, value);
+    applied = document.execCommand(command, false, sizeInPoints ? '7' : value);
+    if (applied && sizeInPoints) {
+      // The browser only knows seven sizes, so mark the text with one and then give it the real size.
+      const marked = [...$('notes-editor').querySelectorAll('font[size="7"]')];
+      const spans = marked.map(font => {
+        const span = document.createElement('span');
+        span.style.fontSize = sizeInPoints;
+        span.append(...font.childNodes);
+        // A size chosen earlier inside this text would otherwise win.
+        span.querySelectorAll('[style]').forEach(inner => inner.style.removeProperty('font-size'));
+        font.replaceWith(span);
+        return span;
+      });
+      if (spans.length) {
+        const range = document.createRange();
+        range.setStart(spans[0], 0);
+        range.setEnd(spans.at(-1), spans.at(-1).childNodes.length);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+    }
     if (!applied && command === 'hiliteColor') applied = document.execCommand('backColor', false, value);
   } finally {
     if (cssMode) document.execCommand('styleWithCSS', false, false);
