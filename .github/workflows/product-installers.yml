@@ -48,13 +48,13 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Install pinned Rust toolchain
-        shell: bash
-        run: |
-          rustup toolchain install 1.100.1 --profile minimal
-          rustup component add rustfmt --toolchain 1.100.1
+      - name: Set up pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 1.100.1
+        with:
+          toolchain: 1.100.1
+          components: rustfmt
       - name: Generate Cargo.lock
-        run: rustup run 1.100.1 cargo generate-lockfile --manifest-path vendor-onenote/Cargo.toml
+        run: cargo generate-lockfile --manifest-path vendor-onenote/Cargo.toml
       - name: Upload Cargo.lock for all platform jobs
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -83,19 +83,19 @@ jobs:
         with:
           name: brightdesk-onenote-helper-cargo-lock
           path: vendor-onenote
-      - name: Install pinned Rust toolchain
-        shell: bash
-        run: |
-          rustup toolchain install 1.100.1 --profile minimal
-          rustup component add rustfmt clippy --toolchain 1.100.1
+      - name: Set up pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 1.100.1
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
       - name: Check Rust formatting
-        run: rustup run 1.100.1 cargo fmt --manifest-path vendor-onenote/Cargo.toml -- --check
+        run: cargo fmt --manifest-path vendor-onenote/Cargo.toml -- --check
       - name: Check the locked Cargo dependency graph
-        run: rustup run 1.100.1 cargo metadata --manifest-path vendor-onenote/Cargo.toml --locked --format-version 1 --no-deps
+        run: cargo metadata --manifest-path vendor-onenote/Cargo.toml --locked --format-version 1 --no-deps
       - name: Run native helper unit tests
-        run: rustup run 1.100.1 cargo test --manifest-path vendor-onenote/Cargo.toml --locked
+        run: cargo test --manifest-path vendor-onenote/Cargo.toml --locked
       - name: Run Rust Clippy
-        run: rustup run 1.100.1 cargo clippy --manifest-path vendor-onenote/Cargo.toml --all-targets --locked -- -D warnings
+        run: cargo clippy --manifest-path vendor-onenote/Cargo.toml --all-targets --locked -- -D warnings
       - name: Add both macOS Rust targets
         if: matrix.os == 'macos-latest'
         run: |
