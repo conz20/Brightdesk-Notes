@@ -2,7 +2,7 @@
   "note": "Copied by Brightdesk-Type-Preview/scripts/sync-to-product.mjs. Do not edit these files here.",
   "sources": {
     "brightdesk-fonts": "911e978f1ec0ecf768cb803ceb4a69e89c3b5188",
-    "brightdesk-type-preview": "4bb9219bf842823fdca8d4d25f7394760ef5be87"
+    "brightdesk-type-preview": "4bc152c9aeec3893f4aa9ad8cc1d0f4b18947850"
   },
   "files": {
     "brightdesk-fonts/assets/fonts/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -540,9 +540,9 @@
     "brightdesk-type-preview/ui/font-preview.mjs": "eaa298fc11782c49db6400ee9017533a80f3cd366a6ef72c90efacfd303738ca",
     "brightdesk-type-preview/ui/index.html": "759d45b192da93cae0ee638bccd10c424911a30bacc3a79fd75087b9fb653d79",
     "brightdesk-type-preview/ui/popup.mjs": "762cde1f1c5c318a843ecf293a04d987d1d6a18a31e1b718efd187b0cdf4fcde",
-    "brightdesk-type-preview/ui/shared.mjs": "bd2119ecbc4ec0a2c6ab819e40030497f8121f7d3116d997877240d28983db85",
+    "brightdesk-type-preview/ui/shared.mjs": "65bbfbb55a8729ca3024038fdc76b66f5f849bbed417150bf619c54acde03497",
     "brightdesk-type-preview/ui/size-picker.mjs": "c0c6ef859e83fe98b824c67ef4f2b6cbee4c8d4ac34bfc5f067db3ff71a8327b",
     "brightdesk-type-preview/ui/start.mjs": "22ee1d0dce7dcf95c1d9297009b9da454eb0865343c67883241be70c2cb4a19e",
-    "brightdesk-type-preview/ui/styles.mjs": "e849fba23acd5ac1cd16469c6bb45b6bcf492839418ab4bb066261774004d658"
+    "brightdesk-type-preview/ui/styles.mjs": "a2e5ef56bdfcff66a605c133afd247678a900f019981c63796b0f5a865484367"
   }
 }

@@ -30,9 +30,9 @@ function cloudIcon() {
 }
 
 export function statusBadge(family) {
-  if (family.status === 'download-required') return family.installedOnSystem ? 'Installed' : 'Download';
+  if (family.status === 'download-required') return family.installedOnSystem ? '' : 'Download';
   if (family.status === 'get-from-publisher') return 'Not installed';
-  return family.installedOnSystem ? 'Installed' : 'Ready';
+  return ''; // Ready to use, so there is nothing to point out.
 }
 
 /**
@@ -144,11 +144,11 @@ export function createFontList({ label, loader, onSelect, onActivate, rowHeight 
     const name = el('span', { class: 'bd-list-name', text: family.family });
     const row = el('div', {
       class: 'bd-list-row', role: 'option', id: `${listId}-${index}`,
-      'aria-label': `${family.family}, ${badge}`, 'aria-setsize': items.length, 'aria-posinset': index + 1, 'data-id': family.id,
+      'aria-label': [family.family, badge].filter(Boolean).join(', '), 'aria-setsize': items.length, 'aria-posinset': index + 1, 'data-id': family.id,
       onclick: () => { select(index); onActivate?.(family); }
     }, name, badge === 'Download'
       ? el('span', { class: 'bd-badge', 'data-kind': badge, title: 'Online font. It downloads when you choose it.' }, cloudIcon())
-      : el('span', { class: 'bd-badge', 'data-kind': badge, text: badge }));
+      : badge && el('span', { class: 'bd-badge', 'data-kind': badge, text: badge }));
     row.style.transform = `translateY(${index * rowHeight}px)`;
     row.style.height = `${rowHeight}px`;
     const latinOnly = family.scripts.length === 0 || family.scripts.includes('Latin');
