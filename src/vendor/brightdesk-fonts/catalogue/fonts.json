@@ -1,0 +1,871 @@
+{
+  "schemaVersion": 1,
+  "fonts": [
+    {
+      "id": "inter",
+      "family": "Inter",
+      "version": "4.1",
+      "source": {
+        "name": "Google Fonts official Inter family (google/fonts revision 0b58fb370093f9a9f4ff785d94405710b79de67c; upstream rsms/inter revision 66647c0bbbe41a850d79d9c76fb13add3378940f)",
+        "url": "https://github.com/google/fonts/tree/0b58fb370093f9a9f4ff785d94405710b79de67c/ofl/inter",
+        "retrievedAt": "2026-11-24"
+      },
+      "license": {
+        "spdxId": "OFL-1.1",
+        "textFile": "licenses/inter-OFL.txt",
+        "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
+        "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)",
+        "author": "Rasmus Andersson",
+        "redistributionAllowed": true,
+        "embeddingAllowed": true,
+        "modificationAllowed": true,
+        "reservedFontName": false
+      },
+      "styles": [
+        "Normal Variable",
+        "Italic Variable"
+      ],
+      "scripts": [
+        "African Latin",
+        "Cyrillic",
+        "Cyrillic Extended",
+        "Greek",
+        "Latin",
+        "Latin Extended",
+        "Symbols",
+        "Vietnamese"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/inter/Inter[opsz,wght].ttf",
+          "format": "ttf",
+          "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+          "face": {
+            "id": "inter-variable-normal",
+            "style": "normal",
+            "weight": 400,
+            "italic": false,
+            "oblique": false,
+            "axes": [
+              {
+                "tag": "opsz",
+                "min": 14,
+                "default": 14,
+                "max": 32
+              },
+              {
+                "tag": "wght",
+                "min": 100,
+                "default": 400,
+                "max": 900
+              }
+            ]
+          }
+        },
+        {
+          "path": "assets/fonts/inter/Inter-Italic[opsz,wght].ttf",
+          "format": "ttf",
+          "sha256": "acd98e64795781b2058f07b18475e0ecee2a0fe2b42a49e2f9e37d0d6bf66ce6",
+          "face": {
+            "id": "inter-variable-italic",
+            "style": "italic",
+            "weight": 400,
+            "italic": true,
+            "oblique": false,
+            "axes": [
+              {
+                "tag": "opsz",
+                "min": 14,
+                "default": 14,
+                "max": 32
+              },
+              {
+                "tag": "wght",
+                "min": 100,
+                "default": 400,
+                "max": 900
+              }
+            ]
+          }
+        }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ]
+    },
+    {
+      "id": "roboto",
+      "family": "Roboto",
+      "version": "google-fonts-06bfe0d6",
+      "source": {
+        "name": "Google Fonts official Roboto family (google/fonts revision 06bfe0d62a98375cb09c942fa18e68bd32cff057; upstream googlefonts/roboto-classic revision 91d5d3e5b81efa04a77925cc609fdcdd7ee663d1)",
+        "url": "https://github.com/google/fonts/tree/06bfe0d62a98375cb09c942fa18e68bd32cff057/ofl/roboto",
+        "retrievedAt": "2026-11-24"
+      },
+      "license": {
+        "spdxId": "OFL-1.1",
+        "textFile": "licenses/roboto-OFL.txt",
+        "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
+        "copyright": "Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)",
+        "author": "Christian Robertson, ParaType, Font Bureau",
+        "redistributionAllowed": true,
+        "embeddingAllowed": true,
+        "modificationAllowed": true,
+        "reservedFontName": false
+      },
+      "styles": [
+        "Normal Variable",
+        "Italic Variable"
+      ],
+      "scripts": [
+        "Cyrillic",
+        "Cyrillic Extended",
+        "Greek",
+        "Latin",
+        "Latin Extended",
+        "Vietnamese"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/roboto/Roboto[wdth,wght].ttf",
+          "format": "ttf",
+          "sha256": "d7598e12c5dbef095ff8272cfc55da0250bd07fbdecbac8a530b9b277872a134",
+          "face": {
+            "id": "roboto-variable-normal",
+            "style": "normal",
+            "weight": 400,
+            "italic": false,
+            "oblique": false,
+            "axes": [
+              {
+                "tag": "wght",
+                "min": 100,
+                "default": 400,
+                "max": 900
+              },
+              {
+                "tag": "wdth",
+                "min": 75,
+                "default": 100,
+                "max": 100
+              }
+            ]
+          }
+        },
+        {
+          "path": "assets/fonts/roboto/Roboto-Italic[wdth,wght].ttf",
+          "format": "ttf",
+          "sha256": "9725a847af6b460ffca162ae66d20dad48b01876137947180b42d7dcd7887182",
+          "face": {
+            "id": "roboto-variable-italic",
+            "style": "italic",
+            "weight": 400,
+            "italic": true,
+            "oblique": false,
+            "axes": [
+              {
+                "tag": "wght",
+                "min": 100,
+                "default": 400,
+                "max": 900
+              },
+              {
+                "tag": "wdth",
+                "min": 75,
+                "default": 100,
+                "max": 100
+              }
+            ]
+          }
+        }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ]
+    },
+    {
+      "id": "opensans",
+      "family": "Open Sans",
+      "version": "google-fonts-06bfe0d6",
+      "source": {
+        "name": "Google Fonts official Open Sans family (google/fonts revision 06bfe0d62a98375cb09c942fa18e68bd32cff057; upstream googlefonts/opensans revision bd7e37632246368c60fdcbd374dbf9bad11969b6)",
+        "url": "https://github.com/google/fonts/tree/06bfe0d62a98375cb09c942fa18e68bd32cff057/ofl/opensans",
+        "retrievedAt": "2026-11-24"
+      },
+      "license": {
+        "spdxId": "OFL-1.1",
+        "textFile": "licenses/open-sans-OFL.txt",
+        "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
+        "copyright": "Copyright 2020 The Open Sans Project Authors (https://github.com/googlefonts/opensans)",
+        "author": "Steve Matteson",
+        "redistributionAllowed": true,
+        "embeddingAllowed": true,
+        "modificationAllowed": true,
+        "reservedFontName": false
+      },
+      "styles": [
+        "Normal Variable",
+        "Italic Variable"
+      ],
+      "scripts": [
+        "Cyrillic",
+        "Cyrillic Extended",
+        "Greek",
+        "Hebrew",
+        "Latin",
+        "Latin Extended",
+        "Vietnamese"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/opensans/OpenSans[wdth,wght].ttf",
+          "format": "ttf",
+          "sha256": "36643644f318a812aab2d2ed3bb98f8cf0872527f835fe9398d95fe6b9adb878",
+          "face": {
+            "id": "open-sans-variable-normal",
+            "style": "normal",
+            "weight": 400,
+            "italic": false,
+            "oblique": false,
+            "axes": [
+              {
+                "tag": "wght",
+                "min": 300,
+                "default": 400,
+                "max": 800
+              },
+              {
+                "tag": "wdth",
+                "min": 75,
+                "default": 100,
+                "max": 100
+              }
+            ]
+          }
+        },
+        {
+          "path": "assets/fonts/opensans/OpenSans-Italic[wdth,wght].ttf",
+          "format": "ttf",
+          "sha256": "fe269381e992f32e135801740998544d6235061e37c93ec067ad2be3edd5b17b",
+          "face": {
+            "id": "open-sans-variable-italic",
+            "style": "italic",
+            "weight": 400,
+            "italic": true,
+            "oblique": false,
+            "axes": [
+              {
+                "tag": "wght",
+                "min": 300,
+                "default": 400,
+                "max": 800
+              },
+              {
+                "tag": "wdth",
+                "min": 75,
+                "default": 100,
+                "max": 100
+              }
+            ]
+          }
+        }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ]
+    },
+    {
+      "id": "ibmplexsans",
+      "family": "IBM Plex Sans",
+      "version": "google-fonts-06bfe0d6",
+      "source": {
+        "name": "Google Fonts official IBM Plex Sans family (google/fonts revision 06bfe0d62a98375cb09c942fa18e68bd32cff057; upstream googlefonts/plex revision 3e312890b3b9e47378b30dedfe4196a42151243c)",
+        "url": "https://github.com/google/fonts/tree/06bfe0d62a98375cb09c942fa18e68bd32cff057/ofl/ibmplexsans",
+        "retrievedAt": "2026-11-24"
+      },
+      "license": {
+        "spdxId": "OFL-1.1",
+        "textFile": "licenses/ibm-plex-sans-OFL.txt",
+        "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
+        "copyright": "Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\"",
+        "author": "Mike Abbink, Bold Monday",
+        "redistributionAllowed": true,
+        "embeddingAllowed": true,
+        "modificationAllowed": true,
+        "reservedFontName": true
+      },
+      "styles": [
+        "Normal Variable",
+        "Italic Variable"
+      ],
+      "scripts": [
+        "Cyrillic",
+        "Cyrillic Extended",
+        "Greek",
+        "Latin",
+        "Latin Extended",
+        "Vietnamese"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ibmplexsans/IBMPlexSans[wdth,wght].ttf",
+          "format": "ttf",
+          "sha256": "3b031aa4216174205bd8471f88a49b91f093169e9e87bd5262242bc5967fe2e3",
+          "face": {
+            "id": "ibm-plex-sans-variable-normal",
+            "style": "normal",
+            "weight": 400,
+            "italic": false,
+            "oblique": false,
+            "axes": [
+              {
+                "tag": "wght",
+                "min": 100,
+                "default": 400,
+                "max": 700
+              },
+              {
+                "tag": "wdth",
+                "min": 75,
+                "default": 100,
+                "max": 100
+              }
+            ]
+          }
+        },
+        {
+          "path": "assets/fonts/ibmplexsans/IBMPlexSans-Italic[wdth,wght].ttf",
+          "format": "ttf",
+          "sha256": "0b94c5e981993764db32bf9c610ecc60cbd34ad77ec2f10ba03c64ab75124d8e",
+          "face": {
+            "id": "ibm-plex-sans-variable-italic",
+            "style": "italic",
+            "weight": 400,
+            "italic": true,
+            "oblique": false,
+            "axes": [
+              {
+                "tag": "wght",
+                "min": 100,
+                "default": 400,
+                "max": 700
+              },
+              {
+                "tag": "wdth",
+                "min": 75,
+                "default": 100,
+                "max": 100
+              }
+            ]
+          }
+        }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ]
+    },
+    {
+      "id": "playfairdisplay",
+      "family": "Playfair Display",
+      "version": "google-fonts-06bfe0d6",
+      "source": {
+        "name": "Google Fonts official Playfair Display family (google/fonts revision 06bfe0d62a98375cb09c942fa18e68bd32cff057; upstream aaronbell/Playfair-Display revision e9c6c4f96e929d6b39cf13d8349816c4424e4254)",
+        "url": "https://github.com/google/fonts/tree/06bfe0d62a98375cb09c942fa18e68bd32cff057/ofl/playfairdisplay",
+        "retrievedAt": "2026-11-24"
+      },
+      "license": {
+        "spdxId": "OFL-1.1",
+        "textFile": "licenses/playfair-display-OFL.txt",
+        "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
+        "copyright": "Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name \"Playfair Display\".",
+        "author": "Claus Eggers Sørensen",
+        "redistributionAllowed": true,
+        "embeddingAllowed": true,
+        "modificationAllowed": true,
+        "reservedFontName": true
+      },
+      "styles": [
+        "Normal Variable",
+        "Italic Variable"
+      ],
+      "scripts": [
+        "Cyrillic",
+        "Cyrillic Extended",
+        "Latin",
+        "Latin Extended",
+        "Vietnamese"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/playfairdisplay/PlayfairDisplay[wght].ttf",
+          "format": "ttf",
+          "sha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6",
+          "face": {
+            "id": "playfair-display-variable-normal",
+            "style": "normal",
+            "weight": 400,
+            "italic": false,
+            "oblique": false,
+            "axes": [
+              {
+                "tag": "wght",
+                "min": 400,
+                "default": 400,
+                "max": 900
+              }
+            ]
+          }
+        },
+        {
+          "path": "assets/fonts/playfairdisplay/PlayfairDisplay-Italic[wght].ttf",
+          "format": "ttf",
+          "sha256": "a5e26dc5e2e77fb2803a0bf02fd4f81ee136ec8dea863ccdb0c59a263b21378b",
+          "face": {
+            "id": "playfair-display-variable-italic",
+            "style": "italic",
+            "weight": 400,
+            "italic": true,
+            "oblique": false,
+            "axes": [
+              {
+                "tag": "wght",
+                "min": 400,
+                "default": 400,
+                "max": 900
+              }
+            ]
+          }
+        }
+      ],
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ]
+    },
+    {
+      "id": "archivo",
+      "family": "Archivo",
+      "version": "2.001",
+      "source": {
+        "name": "Archivo font binary copied from ArtCraft v0.41.1 source tag (commit 07ebde1454d4bc99f0d9add90618fb4d871f6b1d); original font copyright retained",
+        "url": "https://github.com/storytold/artcraft/blob/artcraft-v0.41.1/artcraft-native/assets/fonts/Archivo-Variable.ttf",
+        "retrievedAt": "2026-12-14"
+      },
+      "license": {
+        "spdxId": "OFL-1.1",
+        "textFile": "licenses/archivo-OFL.txt",
+        "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
+        "copyright": "Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)",
+        "author": "Hector Gatti (Omnibus-Type)",
+        "redistributionAllowed": true,
+        "embeddingAllowed": true,
+        "modificationAllowed": true,
+        "reservedFontName": false
+      },
+      "styles": [
+        "Normal Variable"
+      ],
+      "scripts": [
+        "Latin",
+        "Latin Extended",
+        "Vietnamese"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/archivo/Archivo-Variable.ttf",
+          "sha256": "0e094a7d3c7c4c25cf1310c4b30014f1dae9332220b1c2c88f4fa996f0b05053",
+          "face": {
+            "id": "archivo-variable-normal",
+            "style": "normal",
+            "weight": 600,
+            "italic": false,
+            "oblique": false,
+            "axes": [
+              {
+                "tag": "wght",
+                "min": 100,
+                "default": 600,
+                "max": 900
+              },
+              {
+                "tag": "wdth",
+                "min": 62,
+                "default": 100,
+                "max": 125
+              }
+            ]
+          },
+          "format": "ttf"
+        }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ]
+    },
+    {
+      "id": "geist-mono",
+      "family": "Geist Mono",
+      "version": "1.701",
+      "source": {
+        "name": "Geist Mono font binary copied from ArtCraft v0.41.1 source tag (commit 07ebde1454d4bc99f0d9add90618fb4d871f6b1d); original font copyright retained",
+        "url": "https://github.com/storytold/artcraft/blob/artcraft-v0.41.1/artcraft-native/assets/fonts/GeistMono-Variable.ttf",
+        "retrievedAt": "2026-12-14"
+      },
+      "license": {
+        "spdxId": "OFL-1.1",
+        "textFile": "licenses/geist-mono-OFL.txt",
+        "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
+        "copyright": "Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)",
+        "author": "Basement.studio, Vercel, Andrés Briganti, Guido Ferreyra, Mateo Zaragoza",
+        "redistributionAllowed": true,
+        "embeddingAllowed": true,
+        "modificationAllowed": true,
+        "reservedFontName": false
+      },
+      "styles": [
+        "Normal Variable"
+      ],
+      "scripts": [
+        "Cyrillic",
+        "Cyrillic Extended",
+        "Latin",
+        "Latin Extended",
+        "Symbols",
+        "Vietnamese"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/geist-mono/GeistMono-Variable.ttf",
+          "sha256": "d00e590b8eb3a59acc329b2d044fd143ae935090b7da33199ebee27cc7de8196",
+          "face": {
+            "id": "geist-mono-variable-normal",
+            "style": "normal",
+            "weight": 400,
+            "italic": false,
+            "oblique": false,
+            "axes": [
+              {
+                "tag": "wght",
+                "min": 100,
+                "default": 400,
+                "max": 900
+              }
+            ]
+          },
+          "format": "ttf"
+        }
+      ],
+      "category": "Monospace",
+      "collections": [
+        "Monospace",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Monospace and Coding"
+      ]
+    },
+    {
+      "id": "carter-one",
+      "family": "Carter One",
+      "version": "1.000",
+      "source": {
+        "name": "Google Fonts official Carter One family (google/fonts@06bfe0d62a98375cb09c942fa18e68bd32cff057; source repository googlefonts/carterone commit 7055fdb03b89cff87481cd41dfee324ab89b5a7d)",
+        "url": "https://github.com/google/fonts/tree/06bfe0d62a98375cb09c942fa18e68bd32cff057/ofl/carterone",
+        "retrievedAt": "2026-12-14"
+      },
+      "license": {
+        "spdxId": "OFL-1.1",
+        "textFile": "licenses/carter-one-OFL.txt",
+        "licenseUrl": "https://openfontlicense.org/open-font-license-official-text/",
+        "copyright": "Copyright (c) 2011, Vernon Adams (vern@newtypography.co.uk), with Reserved Font Name \"Carter\" and \"Carter One\".",
+        "author": "Vernon Adams",
+        "redistributionAllowed": true,
+        "embeddingAllowed": true,
+        "modificationAllowed": true,
+        "reservedFontName": true
+      },
+      "styles": [
+        "Regular"
+      ],
+      "scripts": [
+        "Latin"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/carter-one/CarterOne.ttf",
+          "format": "ttf",
+          "sha256": "9267b32e571924b5977a3bfb068726603a1eecf2af8dadbc4262e943b53959c8",
+          "face": {
+            "id": "carter-one-regular",
+            "style": "normal",
+            "weight": 400,
+            "italic": false,
+            "oblique": false,
+            "axes": []
+          }
+        }
+      ],
+      "category": "Display",
+      "collections": [
+        "Display",
+        "Display and Decorative"
+      ]
+    },
+    {
+      "id": "microsoft-skeena-skeena-indigenous",
+      "family": "Skeena Indigenous",
+      "version": "microsoft-skeena-v1.04",
+      "source": {
+        "name": "Microsoft Skeena Indigenous official release v1.04",
+        "url": "https://github.com/microsoft/Skeena-Indigenous-Typeface/releases/download/v1.04/fonts.zip",
+        "retrievedAt": "2026-11-24"
+      },
+      "license": {
+        "spdxId": "OFL-1.1",
+        "textFile": "licenses/microsoft-skeena/LICENSE.txt",
+        "licenseUrl": "https://github.com/microsoft/Skeena-Indigenous-Typeface/blob/v1.04/LICENSE",
+        "copyright": "© 2020 & 2024 Microsoft Corporation, with Reserved Font Name Skeena.\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttp://scripts.sil.org/OFL\n-----------------------------------------------------------",
+        "author": "Microsoft Corporation; see full original copyright and contributor credits in the retained licence and source documentation.",
+        "redistributionAllowed": true,
+        "embeddingAllowed": true,
+        "modificationAllowed": true,
+        "reservedFontName": true
+      },
+      "styles": [
+        "italic",
+        "normal"
+      ],
+      "scripts": [
+        "Latin",
+        "Latin Extended"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/b84883802e60.ttf",
+          "format": "ttf",
+          "sha256": "b84883802e60d76f823b8f1ed1ae21fa4e47c3ed4cdf1b92fbd13b9a463b1e18",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-b84883802e60",
+            "style": "italic",
+            "weight": 400,
+            "italic": true,
+            "oblique": false,
+            "axes": [
+              {
+                "tag": "wght",
+                "min": 400,
+                "default": 400,
+                "max": 900
+              }
+            ]
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/e71e735334f6.ttf",
+          "format": "ttf",
+          "sha256": "e71e735334f67d7f2318cc2303e9b3498aab625d7516dee6ed74ee2ea15925ee",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-e71e735334f6",
+            "style": "normal",
+            "weight": 400,
+            "italic": false,
+            "oblique": false,
+            "axes": [
+              {
+                "tag": "wght",
+                "min": 400,
+                "default": 400,
+                "max": 900
+              }
+            ]
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/faa9689a8547.ttf",
+          "format": "ttf",
+          "sha256": "faa9689a8547c7a47b48ad9065df9745003560408f44ffb7bad69ea61a17c997",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-faa9689a8547",
+            "style": "italic",
+            "weight": 800,
+            "italic": true,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/8abf36244f4d.ttf",
+          "format": "ttf",
+          "sha256": "8abf36244f4da187381cf68264d3acefe1da518172b004492565135f20b77907",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-8abf36244f4d",
+            "style": "normal",
+            "weight": 400,
+            "italic": false,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/20d06aadc15a.ttf",
+          "format": "ttf",
+          "sha256": "20d06aadc15aa63be269a9ed3ccb22af42d734e97491eb2fcedda6c2a1c41c7f",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-20d06aadc15a",
+            "style": "normal",
+            "weight": 600,
+            "italic": false,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/5099197a6005.ttf",
+          "format": "ttf",
+          "sha256": "5099197a600572f9e58c4753459b981e32d6ec7c32937f4609daf66feb48b382",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-5099197a6005",
+            "style": "normal",
+            "weight": 800,
+            "italic": false,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/6238eb805f9a.ttf",
+          "format": "ttf",
+          "sha256": "6238eb805f9a246a73743e236dc53a99449a73a2f0753dba4bafb2891469463a",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-6238eb805f9a",
+            "style": "italic",
+            "weight": 400,
+            "italic": true,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/b0c5197ab32b.ttf",
+          "format": "ttf",
+          "sha256": "b0c5197ab32baf481df382365e7a0e443b6754973961130bfecd31f6645b786f",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-b0c5197ab32b",
+            "style": "italic",
+            "weight": 600,
+            "italic": true,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/da7468be0295.ttf",
+          "format": "ttf",
+          "sha256": "da7468be02956a3e5658b25e40f2903239f32993d8d66fc1f295b0488072b2e4",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-da7468be0295",
+            "style": "normal",
+            "weight": 700,
+            "italic": false,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/a61704673e24.ttf",
+          "format": "ttf",
+          "sha256": "a61704673e241bc7707baa0df39dad21152821f5fb0686f2641f502ed86d9c18",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-a61704673e24",
+            "style": "normal",
+            "weight": 500,
+            "italic": false,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/19b8816fc376.ttf",
+          "format": "ttf",
+          "sha256": "19b8816fc37607c38dc9998d594ae8ae397160b61ef5004546e61e4e8dc79a28",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-19b8816fc376",
+            "style": "italic",
+            "weight": 700,
+            "italic": true,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/475fdeeb1695.ttf",
+          "format": "ttf",
+          "sha256": "475fdeeb169519d7c762d2327ee76f041149a28e4e35b497d13efbd04a9d2d8e",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-475fdeeb1695",
+            "style": "normal",
+            "weight": 900,
+            "italic": false,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/5fdb097dcd5b.ttf",
+          "format": "ttf",
+          "sha256": "5fdb097dcd5bf111c5c9c31df91d2cb030a788253e1f948f119a847cb8502e79",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-5fdb097dcd5b",
+            "style": "italic",
+            "weight": 900,
+            "italic": true,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/b4ff88710ef2.ttf",
+          "format": "ttf",
+          "sha256": "b4ff88710ef29e7a483614717ddfb8d0b38439b18b673c0a1b31b09bf91efe94",
+          "face": {
+            "id": "microsoft-skeena-skeena-indigenous-b4ff88710ef2",
+            "style": "italic",
+            "weight": 500,
+            "italic": true,
+            "oblique": false,
+            "axes": []
+          }
+        }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ]
+    }
+  ]
+}

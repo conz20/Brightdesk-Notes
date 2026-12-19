@@ -1,0 +1,429 @@
+{
+  "schemaVersion": 1,
+  "families": [
+    {
+      "id": "inter",
+      "family": "Inter",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/inter/Inter[opsz,wght].ttf",
+          "fullName": "Inter Regular",
+          "postScriptName": "Inter-Regular",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/inter/Inter-Italic[opsz,wght].ttf",
+          "fullName": "Inter Italic",
+          "postScriptName": "Inter-Italic",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roboto",
+      "family": "Roboto",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/roboto/Roboto[wdth,wght].ttf",
+          "fullName": "Roboto Regular",
+          "postScriptName": "Roboto-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/roboto/Roboto-Italic[wdth,wght].ttf",
+          "fullName": "Roboto Italic",
+          "postScriptName": "Roboto-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opensans",
+      "family": "Open Sans",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/opensans/OpenSans[wdth,wght].ttf",
+          "fullName": "Open Sans Regular",
+          "postScriptName": "OpenSans-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/opensans/OpenSans-Italic[wdth,wght].ttf",
+          "fullName": "Open Sans Italic",
+          "postScriptName": "OpenSans-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ibmplexsans",
+      "family": "IBM Plex Sans",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [
+        "Plex"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ibmplexsans/IBMPlexSans[wdth,wght].ttf",
+          "fullName": "IBM Plex Sans Regular",
+          "postScriptName": "IBMPlexSans-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ibmplexsans/IBMPlexSans-Italic[wdth,wght].ttf",
+          "fullName": "IBM Plex Sans Italic",
+          "postScriptName": "IBMPlexSans-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "playfairdisplay",
+      "family": "Playfair Display",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [
+        "Playfair Display"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/playfairdisplay/PlayfairDisplay[wght].ttf",
+          "fullName": "Playfair Display Regular",
+          "postScriptName": "PlayfairDisplay-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/playfairdisplay/PlayfairDisplay-Italic[wght].ttf",
+          "fullName": "Playfair Display Italic",
+          "postScriptName": "PlayfairDisplay-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "archivo",
+      "family": "Archivo",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/archivo/Archivo-Variable.ttf",
+          "fullName": "Archivo SemiBold",
+          "postScriptName": "Archivo-SemiBold",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "geist-mono",
+      "family": "Geist Mono",
+      "category": "Monospace",
+      "collections": [
+        "Monospace",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Monospace and Coding"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/geist-mono/GeistMono-Variable.ttf",
+          "fullName": "Geist Mono Regular",
+          "postScriptName": "GeistMono-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carter-one",
+      "family": "Carter One",
+      "category": "Display",
+      "collections": [
+        "Display",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [
+        "Carter",
+        "Carter One"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/carter-one/CarterOne.ttf",
+          "fullName": "Carter One",
+          "postScriptName": "CarterOne",
+          "scripts": [
+            "Latin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "microsoft-skeena-skeena-indigenous",
+      "family": "Skeena Indigenous",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ],
+      "reservedFontNames": [
+        "Skeena"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/b84883802e60.ttf",
+          "fullName": "Skeena Indigenous Italic",
+          "postScriptName": "SkeenaIndigenous-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/e71e735334f6.ttf",
+          "fullName": "Skeena Indigenous Regular",
+          "postScriptName": "SkeenaIndigenous-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/faa9689a8547.ttf",
+          "fullName": "Skeena Indigenous Extra Bold Italic",
+          "postScriptName": "SkeenaIndigenousExtraBold-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/8abf36244f4d.ttf",
+          "fullName": "Skeena Indigenous Regular",
+          "postScriptName": "SkeenaIndigenous-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/20d06aadc15a.ttf",
+          "fullName": "Skeena Indigenous Semibold",
+          "postScriptName": "SkeenaIndigenousSemibold-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/5099197a6005.ttf",
+          "fullName": "Skeena Indigenous Extra Bold",
+          "postScriptName": "SkeenaIndigenousExtraBold-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/6238eb805f9a.ttf",
+          "fullName": "Skeena Indigenous Italic",
+          "postScriptName": "SkeenaIndigenous-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/b0c5197ab32b.ttf",
+          "fullName": "Skeena Indigenous Semibold Italic",
+          "postScriptName": "SkeenaIndigenousSemibold-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/da7468be0295.ttf",
+          "fullName": "Skeena Indigenous Bold",
+          "postScriptName": "SkeenaIndigenous-Bold",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/a61704673e24.ttf",
+          "fullName": "Skeena Indigenous Medium",
+          "postScriptName": "SkeenaIndigenousMedium-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/19b8816fc376.ttf",
+          "fullName": "Skeena Indigenous Bold Italic",
+          "postScriptName": "SkeenaIndigenous-BoldItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/475fdeeb1695.ttf",
+          "fullName": "Skeena Indigenous Black",
+          "postScriptName": "SkeenaIndigenousBlack-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/5fdb097dcd5b.ttf",
+          "fullName": "Skeena Indigenous Black Italic",
+          "postScriptName": "SkeenaIndigenousBlack-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/b4ff88710ef2.ttf",
+          "fullName": "Skeena Indigenous Medium Italic",
+          "postScriptName": "SkeenaIndigenousMedium-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    }
+  ]
+}
