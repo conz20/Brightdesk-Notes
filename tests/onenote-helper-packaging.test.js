@@ -13,7 +13,7 @@ test('selects the correct native helper executable for Windows, macOS and Linux'
   ];
   for (const [platform, filename] of cases) {
     const resource = getOneNoteHelperResource(platform, '/workspace/brightdesk');
-    assert.equal(resource.from, path.join('/workspace/brightdesk', 'vendor', 'onenote', 'target', 'release', filename));
+    assert.equal(resource.from, path.join('/workspace/brightdesk', 'vendor-onenote', 'target', 'release', filename));
     assert.equal(resource.to, path.posix.join('onenote-helper', filename));
   }
 });
@@ -27,3 +27,22 @@ test('requires an absolute repository root for packaging paths', () => {
   assert.throws(() => getOneNoteHelperResource('linux', 'relative/project'), /absolute/i);
 });
 
+
+test('keeps the Notes Rust helper and speech model in the packaged resources', () => {
+  const configPath = require.resolve('../electron-builder.app.config');
+  const previousAppId = process.env.BRIGHTDESK_APP_ID;
+  process.env.BRIGHTDESK_APP_ID = 'notes';
+  delete require.cache[configPath];
+  try {
+    const config = require(configPath);
+    assert.ok(Array.isArray(config.extraResources));
+    assert.ok(config.extraResources.some(resource =>
+      resource.to === path.posix.join('onenote-helper', 'brightdesk-onenote-helper')
+    ));
+    assert.ok(config.extraResources.some(resource => resource.to === 'speech-model'));
+  } finally {
+    if (previousAppId === undefined) delete process.env.BRIGHTDESK_APP_ID;
+    else process.env.BRIGHTDESK_APP_ID = previousAppId;
+    delete require.cache[configPath];
+  }
+});
