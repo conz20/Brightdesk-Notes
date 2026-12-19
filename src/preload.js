@@ -58,6 +58,13 @@ contextBridge.exposeInMainWorld('brightdesk', {
   releaseNoteFiles: files => ipcRenderer.invoke('notes:vault:release-files', files),
   readPictureWords: picture => ipcRenderer.invoke('notes:read-picture', picture),
   readNoteSound: metadata => ipcRenderer.invoke('notes:attachment:sound', metadata),
+  armNotesCamera: () => window.navigator?.userActivation?.isActive === true
+    ? ipcRenderer.invoke('camera:arm')
+    : Promise.reject(new Error('Start a video from a direct user action.')),
+  captureScreens: () => ipcRenderer.invoke('notes:capture-screens'),
+  backUpNotes: (project, daily) => ipcRenderer.invoke('notes:backup:make', project, daily === true),
+  listNoteBackups: () => ipcRenderer.invoke('notes:backup:list'),
+  openNoteBackup: (id, project) => ipcRenderer.invoke('notes:backup:open', id, project),
   saveProject: (project) => ipcRenderer.invoke('project:save', project),
   loadProject: () => ipcRenderer.invoke('project:open'),
   exportPdf: (payload) => ipcRenderer.invoke('file:pdf', payload),

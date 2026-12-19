@@ -276,3 +276,14 @@ Opening the program while it is already open now shows the open window. Two copi
 - **Handwriting to text.** Draw > Ink to text turns pen writing, or only the selected part, into typed text. Undo brings the drawing back. Check the result, because unclear writing can be read wrongly.
 - **All of this works without the internet.** Reading uses the PP-OCRv5 mobile model from PaddleOCR (Apache-2.0) and ONNX Runtime Web (MIT). Both are packed with Notes.
 - **OneNote helper in installers.** The installer settings looked for the OneNote helper in an old folder and then left it out. Both are repaired, and `tests/notes-packaging.test.js` checks it.
+
+### More page tools
+
+- **Screen clipping.** Insert > Screen clipping steps aside, shows a picture of the screen and keeps the part you drag over. Any attached picture can also be shown inside the page.
+- **Video recording.** Insert > Record video records a short video with the camera, about four minutes for one file. The camera opens only after that button is pressed.
+- **Recordings to text.** Write out words, beside a recording in Page details, types what was said. It understands English and uses the speech files that come with Notes.
+- **Spreadsheets in a page.** Insert > Spreadsheet adds a small sheet with formulas. Cells copied from another spreadsheet can be pasted into it.
+- **Insert space and Format Painter.** Insert space pushes the page down from where you drag. Format Painter copies the look of one text to another, and a double-click keeps it on.
+- **Follow-up tasks and Find Tags.** Follow up adds a task for today, tomorrow, this week or next week, with a reminder at nine in the morning. A click on the box ticks a task. Find tags lists every tag and marks late tasks.
+- **Dated backups.** Notes makes one backup on each day it is used and keeps the newest ten on this computer. History > Backups goes back to one, after backing up the notebooks as they are now.
+- **Colour on bold text.** A colour, font or size on bold or italic text is now kept when the page is opened again.
