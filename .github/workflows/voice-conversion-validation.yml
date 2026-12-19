@@ -2,7 +2,21 @@ name: Verify Brightdesk Notes local voice conversion
 on:
   pull_request:
     branches: [main]
-    paths-ignore: ['**/*.md','**/*.mdx']
+    paths:
+      - ".github/workflows/voice-conversion-validation.yml"
+      - "package.json"
+      - "package-lock.json"
+      - "electron-builder*.config.js"
+      - "scripts/prepare-voice-native.js"
+      - "scripts/verify-native-voice-runtime.js"
+      - "scripts/verify-licenses.js"
+      - "src/main.js"
+      - "src/preload.js"
+      - "src/app.js"
+      - "src/index.html"
+      - "tests/license-verification.test.js"
+      - "tests/voice-conversion-integration.test.cjs"
+      - "tests/voice-native-packaging.test.cjs"
   push:
     branches: [feat/local-voice-conversion-integration]
     paths-ignore: ['**/*.md','**/*.mdx']
