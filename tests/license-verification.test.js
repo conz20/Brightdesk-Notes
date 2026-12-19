@@ -11,7 +11,7 @@ function fixture() {
   const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-license-test-'));
   const nodeModulesDir = path.join(rootDir, 'node_modules');
   fs.mkdirSync(nodeModulesDir, { recursive: true });
-  const voiceDependency = 'git+https://github.com/conz20/Brightdesk-Voice.git#2a0e978fd8e9323f7ed982825945d956d5e69b5d';
+  const voiceDependency = 'git+https://github.com/conz20/Brightdesk-Voice.git#2eaf9bc9426aa8e2b3763dc0c75b97f9b1076c84';
   fs.writeFileSync(path.join(rootDir, 'package.json'), JSON.stringify({ name: 'brightdesk-suite', version: '0.3.4', license: 'MIT', dependencies: { '@brightdesk/voice': voiceDependency } }));
   fs.writeFileSync(path.join(rootDir, 'LICENSE'), 'MIT License\nCopyright test\n');
   const voiceDir = path.join(nodeModulesDir, '@brightdesk', 'voice');
