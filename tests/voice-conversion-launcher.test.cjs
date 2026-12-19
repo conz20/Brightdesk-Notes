@@ -12,19 +12,19 @@ const html = fs.readFileSync(path.join(root, 'src', 'index.html'), 'utf8');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
 test('Notes connects the shared local voice manager through its trusted main process', () => {
-  assert.match(main, /createVoiceManagerHost/);
-  assert.match(main, /getMainWindow:\\s*\\(\\)\\s*=>\\s*mainWindow/);
-  assert.match(main, /voiceManager\\?\\.dispose/);
+  assert.ok(main.includes('createVoiceManagerHost'));
+  assert.ok(main.includes('getMainWindow: () => mainWindow'));
+  assert.ok(main.includes('voiceManager?.dispose'));
 });
 
 test('Notes exposes voice manager launch only from an explicit renderer user action', () => {
-  assert.match(preload, /openVoiceConversionManager/);
-  assert.match(preload, /userActivation\\?\\.isActive\\s*!==\\s*true/);
-  assert.match(preload, /brightdesk:voice-conversion:open-manager/);
-  assert.match(preload, /open-voice-conversion/);
-  assert.match(html, /class="top-actions"/);
+  assert.ok(preload.includes('openVoiceConversionManager'));
+  assert.ok(preload.includes('userActivation?.isActive !== true'));
+  assert.ok(preload.includes('brightdesk:voice-conversion:open-manager'));
+  assert.ok(preload.includes('open-voice-conversion'));
+  assert.ok(html.includes('class="top-actions"'));
 });
 
 test('Notes pins the shared Voice infrastructure to a reviewed source commit', () => {
-  assert.match(manifest.dependencies['@brightdesk/voice'], /#7828fbeae7aabbe48d56a3d2184aa619d3716d93$/);
+  assert.ok(manifest.dependencies['@brightdesk/voice'].endsWith('#7828fbeae7aabbe48d56a3d2184aa619d3716d93'));
 });
