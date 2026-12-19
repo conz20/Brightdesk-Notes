@@ -1,5 +1,26 @@
 const cssString = value => `"${value.replace(/[\\"]/g, '\\$&').replace(/[\n\r\f]/g, ' ')}"`;
 
+// Fonts that documents often name but a computer may not have, and the built-in font drawn in their place.
+// The catalogue names an exact-width match for some. These have none, or are not in it. Only the drawing is
+// replaced: the document keeps the name it asked for, and nobody's font file is supplied.
+const STAND_INS = {
+  'Calibri Light': 'Carlito', Georgia: 'Gelasio',
+  Aptos: 'Roboto', 'Aptos Display': 'Roboto', 'Aptos Narrow': 'Carlito', 'Aptos Serif': 'Gelasio', 'Aptos Mono': 'Cousine'
+};
+
+/** The missing families, each as a copy of the built-in family that stands in for it. */
+function standIns(families) {
+  const ready = new Map(families.filter(family => family.status === 'ready').map(family => [family.family, family]));
+  const wanted = { ...STAND_INS };
+  for (const { family, alternative } of families) if (alternative) wanted[family] = alternative;
+  return Object.entries(wanted)
+    .filter(([name, other]) => !ready.has(name) && ready.get(other)?.files.length)
+    .map(([name, other]) => ({ ...ready.get(other), family: name, standIn: true }));
+}
+
+// The real font still comes first, in case it was installed after the list of fonts was read.
+const faceName = (family, { style, weight }) => [family, weight >= 600 && 'Bold', style !== 'normal' && 'Italic'].filter(Boolean).join(' ');
+
 /**
  * One @font-face rule for each file of each font. A browser asks for a file only
  * when text uses it, so an online font costs nothing until then. A copy already
@@ -7,18 +28,18 @@ const cssString = value => `"${value.replace(/[\\"]/g, '\\$&').replace(/[\n\r\f]
  */
 export function createFontStyles(snapshot, scheme) {
   const rules = [];
-  for (const family of snapshot.families) {
+  for (const family of [...snapshot.families, ...standIns(snapshot.families)]) {
     const online = family.status === 'download-required';
     if (family.status !== 'ready' && !online) continue;
     for (const [index, { face, format }] of family.files.entries()) {
-      const fullName = family.fullNames?.[index];
+      const local = family.standIn ? faceName(family.family, face) : online && family.fullNames?.[index];
       const weight = face.axes.find(axis => axis.tag === 'wght');
       const width = face.axes.find(axis => axis.tag === 'wdth');
       const address = `${scheme}://files/${encodeURIComponent(family.id)}/${encodeURIComponent(face.id)}`;
       rules.push(`@font-face{font-family:${cssString(family.family)};font-style:${face.style};` +
         `font-weight:${weight ? `${weight.min} ${weight.max}` : face.weight};` +
         (width ? `font-stretch:${width.min}% ${width.max}%;` : '') +
-        `font-display:swap;src:${online && fullName ? `local(${cssString(fullName)}),` : ''}url("${address}") format("${format === 'otf' ? 'opentype' : 'truetype'}");}`);
+        `font-display:swap;src:${local ? `local(${cssString(local)}),` : ''}url("${address}") format("${format === 'otf' ? 'opentype' : 'truetype'}");}`);
     }
   }
   return rules.join('\n');
