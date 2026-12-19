@@ -23,6 +23,24 @@ test('rejects operating systems outside the supported desktop targets', () => {
   assert.throws(() => getOneNoteHelperResource('android', '/workspace/brightdesk'), /not supported/i);
 });
 
+test('Notes installer retains OneNote helper, speech model and Voice runtime resources', () => {
+  const configPath = require.resolve('../electron-builder.app.config');
+  const previousAppId = process.env.BRIGHTDESK_APP_ID;
+  process.env.BRIGHTDESK_APP_ID = 'notes';
+  delete require.cache[configPath];
+  try {
+    const config = require(configPath);
+    const destinations = config.extraResources.map(resource => resource.to);
+    assert.ok(destinations.some(destination => destination.startsWith('onenote-helper/')));
+    assert.ok(destinations.includes('speech-model'));
+    assert.ok(destinations.includes('native-host'));
+  } finally {
+    if (previousAppId === undefined) delete process.env.BRIGHTDESK_APP_ID;
+    else process.env.BRIGHTDESK_APP_ID = previousAppId;
+    delete require.cache[configPath];
+  }
+});
+
 test('requires an absolute repository root for packaging paths', () => {
   assert.throws(() => getOneNoteHelperResource('linux', 'relative/project'), /absolute/i);
 });
