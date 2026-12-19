@@ -113,8 +113,42 @@
       does: 'Move to the previous part of the window',
       common: 'previousPart'
     },
+    { keys: 'F12', does: 'Save as, or export', common: 'saveAs' },
+    { keys: 'Mod+W', does: 'Close the window', common: 'close' },
+    { keys: 'Alt+`', does: 'Start or stop dictation', common: 'dictate' },
     { keys: 'F1', does: 'Show this list', common: 'list' }
   ];
+
+  // Alt and a letter opens a tab, with the letters people know from other office programs.
+  const TAB_LETTERS = {
+    file: 'F',
+    home: 'H',
+    insert: 'N',
+    create: 'C',
+    design: 'G',
+    layout: 'P',
+    references: 'S',
+    'slide show': 'S',
+    mailings: 'M',
+    formulas: 'M',
+    data: 'A',
+    review: 'R',
+    view: 'W',
+    help: 'Y'
+  };
+  // On a Mac, Option and a letter types a sign, so tabs have no letters there.
+  function tabKeys(names, taken = [], mac = isMac()) {
+    if (mac) return [];
+    const used = new Set(taken.filter(keys => /^Alt\+[A-Z]$/.test(keys)).map(keys => keys.at(-1)));
+    const free = letter => /^[A-Z]$/.test(letter || '') && !used.has(letter);
+    return names.flatMap(name => {
+      const usual = TAB_LETTERS[name.toLowerCase()];
+      const letter = free(usual) ? usual : [...name.toUpperCase()].find(free);
+      if (!letter) return [];
+      used.add(letter);
+      return [{ keys: `Alt+${letter}`, does: `${name} tab`, tab: name }];
+    });
+  }
 
   const STYLES = `
 .bd-keys-button { display: inline-grid; place-items: center; flex: none; width: 30px; height: 28px; margin: 0 4px 0 auto; padding: 0; color: inherit; background: transparent; border: 0; border-radius: 4px; cursor: pointer; }
@@ -153,7 +187,15 @@ html.bd-keys-dark .bd-keys-none { color: #b9b9c3; }
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(STYLES);
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
-    const entries = [...COMMON, ...groups.flatMap(group => group.entries)];
+    const tabNames = () => [...document.querySelectorAll('.bd-file, #pages-file-button, #ribbon-tabs button')].filter(button => button.getClientRects().length);
+    const nameOf = button => button.textContent.trim();
+    const listed = [...COMMON, ...groups.flatMap(group => group.entries)];
+    // Read when a key is pressed, because a window can draw its tabs late or change them.
+    const tabs = () =>
+      tabKeys(
+        [...new Set(tabNames().map(nameOf).filter(Boolean))],
+        listed.flatMap(entry => keysOf(entry))
+      );
     const buttonsNow = () => [...document.querySelectorAll('#toolbar button, .bd-press button')];
     const find = caption => buttonsNow().find(button => captionOf(button) === caption);
 
@@ -232,7 +274,7 @@ html.bd-keys-dark .bd-keys-none { color: #b9b9c3; }
       list.setAttribute('aria-label', 'Shortcuts');
       const draw = () => {
         const words = search.value.trim().toLowerCase();
-        const shown = [...groups, { name: 'Everywhere', entries: COMMON }]
+        const shown = [...groups, { name: 'Open a tab', entries: tabs() }, { name: 'Everywhere', entries: COMMON }]
           .map(group => ({
             ...group,
             entries: group.entries.filter(entry =>
@@ -278,6 +320,13 @@ html.bd-keys-dark .bd-keys-none { color: #b9b9c3; }
       list: open,
       search: () => document.querySelector('.bd-search, input#pages-command-search, #pages-command-search input')?.focus(),
       ribbon: () => (own.hideRibbon ? own.hideRibbon() : document.documentElement.classList.toggle('bd-ribbon-hidden')),
+      saveAs: () => {
+        document.querySelector('.bd-file, #pages-file-button')?.click();
+        const page = id => document.querySelector(`.bd-file-area button[data-page="${id}"]`);
+        (page('saveAs') || page('export'))?.click();
+      },
+      close: () => window.close(),
+      dictate: () => press('Dictate'),
       nextPart: () => movePart(1),
       previousPart: () => movePart(-1)
     };
@@ -296,13 +345,17 @@ html.bd-keys-dark .bd-keys-none { color: #b9b9c3; }
           else own.redo();
           return;
         }
-        const entry = entries.find(
+        const entry = [...listed, ...(event.altKey ? tabs() : [])].find(
           one => !one.builtIn && !(one.notWriting && writing) && keysOf(one).some(keys => matches(event, keys)) && (!one.when || one.when(event))
         );
         if (!entry) return;
         event.preventDefault();
         event.stopImmediatePropagation();
         if (entry.common) common[entry.common]();
+        else if (entry.tab)
+          tabNames()
+            .find(button => nameOf(button) === entry.tab)
+            ?.click();
         else if (entry.press) press(entry.press);
         else void entry.run(event);
       },
@@ -310,7 +363,7 @@ html.bd-keys-dark .bd-keys-none { color: #b9b9c3; }
     );
 
     // Each button shows its keys, the way the rest of its hint is shown.
-    const named = new Map(entries.filter(entry => entry.press).flatMap(entry => [entry.press].flat().map(caption => [caption, keysOf(entry)[0]])));
+    const named = new Map(listed.filter(entry => entry.press).flatMap(entry => [entry.press].flat().map(caption => [caption, keysOf(entry)[0]])));
     const hint = () =>
       buttonsNow().forEach(button => {
         const keys = named.get(captionOf(button));
@@ -350,5 +403,5 @@ html.bd-keys-dark .bd-keys-none { color: #b9b9c3; }
     });
   }
 
-  return Object.freeze({ begin, COMMON, parse, matches, label, clashes, start });
+  return Object.freeze({ begin, COMMON, tabKeys, parse, matches, label, clashes, start });
 });

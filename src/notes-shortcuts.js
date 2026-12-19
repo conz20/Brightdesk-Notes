@@ -35,6 +35,12 @@
     );
     pages[now + by]?.click();
   }
+  const endPage = last => [...document.querySelectorAll('#notes-page-list .notes-nav-item')].at(last ? -1 : 0)?.click();
+  function section(by) {
+    const tabs = [...document.querySelectorAll('.notes-top-tab')];
+    const now = tabs.findIndex(tab => tab.hasAttribute('aria-current'));
+    tabs[(now + by + tabs.length) % tabs.length]?.click();
+  }
 
   const groups = [
     {
@@ -61,6 +67,9 @@
         { keys: 'Mod+Alt+1', does: 'Heading 1', press: 'Heading 1' },
         { keys: 'Mod+Alt+2', does: 'Heading 2', press: 'Heading 2' },
         { keys: 'Mod+Alt+3', does: 'Heading 3', run: () => formatNote('formatBlock', 'H3') },
+        { keys: 'Mod+Alt+4', does: 'Heading 4', run: () => formatNote('formatBlock', 'H4') },
+        { keys: 'Mod+Alt+5', does: 'Heading 5', run: () => formatNote('formatBlock', 'H5') },
+        { keys: 'Mod+Alt+6', does: 'Heading 6', run: () => formatNote('formatBlock', 'H6') },
         { keys: 'Mod+Shift+N', does: 'Normal', press: 'Normal' },
         { keys: 'Mod+1', does: 'To Do tag', press: 'To Do' },
         { keys: 'Mod+2', does: 'Important tag', press: 'Important' },
@@ -85,6 +94,10 @@
         { keys: 'Mod+T', does: 'New section', builtIn: true },
         { keys: 'Mod+PageDown', does: 'Next page', run: () => step(1) },
         { keys: 'Mod+PageUp', does: 'Previous page', run: () => step(-1) },
+        { keys: 'Alt+Home', does: 'First page', run: () => endPage(false) },
+        { keys: 'Alt+End', does: 'Last page', run: () => endPage(true) },
+        { keys: 'Ctrl+Tab', does: 'Next section', run: () => section(1) },
+        { keys: 'Ctrl+Shift+Tab', does: 'Previous section', run: () => section(-1) },
         { keys: 'Alt+Shift+ArrowUp', does: 'Move this page up', run: () => reorderNotesPage(-1) },
         { keys: 'Alt+Shift+ArrowDown', does: 'Move this page down', run: () => reorderNotesPage(1) },
         { keys: 'Mod+Shift+T', does: 'Page title', run: title }
@@ -98,7 +111,9 @@
         { keys: 'F7', does: 'Spell check', press: 'Spell check' },
         { keys: 'Mod+Shift+E', does: 'Email this page', builtIn: true },
         { keys: 'F11', does: 'Only the page', run: () => $('notes-wrap').classList.toggle('notes-only-page') },
-        { keys: 'Mod+0', does: 'Zoom to 100%', press: '100%' }
+        { keys: 'Mod+0', does: 'Zoom to 100%', press: '100%' },
+        { keys: ['Mod++', 'Mod+='], does: 'Zoom in', press: 'Zoom in' },
+        { keys: 'Mod+-', does: 'Zoom out', press: 'Zoom out' }
       ]
     }
   ];

@@ -85,6 +85,18 @@ test('the list for this product has no clashes and every line can be used', () =
   }
 });
 
+test('Alt and a letter opens each tab, and no letter is used twice', () => {
+  const keys = (...names) => shortcuts.tabKeys(names, ['Alt+Q'], false).map(entry => entry.keys);
+  assert.deepEqual(keys('File', 'Home', 'Insert', 'View', 'Help'), ['Alt+F', 'Alt+H', 'Alt+N', 'Alt+W', 'Alt+Y']);
+  assert.deepEqual(keys('Formulas', 'Mailings'), ['Alt+M', 'Alt+A']);
+  assert.deepEqual(keys('Quick'), ['Alt+U']);
+  assert.deepEqual(
+    shortcuts.tabKeys(['Insert'], ['Alt+N'], false).map(entry => entry.keys),
+    ['Alt+I']
+  );
+  assert.deepEqual(shortcuts.tabKeys(['Home'], [], true), []);
+});
+
 test('the window loads the shared part before the list for this product', () => {
   const html = fs.readFileSync(path.join(source, 'index.html'), 'utf8');
   const shared = html.indexOf('frame/shortcuts.js');
