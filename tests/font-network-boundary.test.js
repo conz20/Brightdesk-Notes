@@ -174,3 +174,16 @@ test("a font download contacts only the approved address and sends nothing about
     assert.equal(options.method, undefined);
   }
 });
+
+test("an online font can be used without keeping it, and only when the connection allows", async (t) => {
+  const { fonts, connection, font, status, stored } = await library(t);
+  connection.state = "off";
+  await assert.rejects(fonts.useFace("ofl-testsans", "ofl-testsans-regular"), {
+    code: "FONT_OFFLINE",
+  });
+  connection.state = "on";
+  const bytes = await fonts.useFace("ofl-testsans", "ofl-testsans-regular");
+  assert.equal(digest(bytes), digest(font));
+  assert.deepEqual(await stored(), [], "nothing is kept on the computer");
+  assert.equal(await status(), "download-required");
+});

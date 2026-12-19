@@ -1,18 +1,24 @@
 const cssString = value => `"${value.replace(/[\\"]/g, '\\$&').replace(/[\n\r\f]/g, ' ')}"`;
 
-/** One @font-face rule for each file of each font that is ready to use. */
+/**
+ * One @font-face rule for each file of each font. A browser asks for a file only
+ * when text uses it, so an online font costs nothing until then. A copy already
+ * installed on the computer is used before anything is loaded.
+ */
 export function createFontStyles(snapshot, scheme) {
   const rules = [];
   for (const family of snapshot.families) {
-    if (family.status !== 'ready') continue;
-    for (const { face, format } of family.files) {
+    const online = family.status === 'download-required';
+    if (family.status !== 'ready' && !online) continue;
+    for (const [index, { face, format }] of family.files.entries()) {
+      const fullName = family.fullNames?.[index];
       const weight = face.axes.find(axis => axis.tag === 'wght');
       const width = face.axes.find(axis => axis.tag === 'wdth');
       const address = `${scheme}://files/${encodeURIComponent(family.id)}/${encodeURIComponent(face.id)}`;
       rules.push(`@font-face{font-family:${cssString(family.family)};font-style:${face.style};` +
         `font-weight:${weight ? `${weight.min} ${weight.max}` : face.weight};` +
         (width ? `font-stretch:${width.min}% ${width.max}%;` : '') +
-        `font-display:swap;src:url("${address}") format("${format === 'otf' ? 'opentype' : 'truetype'}");}`);
+        `font-display:swap;src:${online && fullName ? `local(${cssString(fullName)}),` : ''}url("${address}") format("${format === 'otf' ? 'opentype' : 'truetype'}");}`);
     }
   }
   return rules.join('\n');

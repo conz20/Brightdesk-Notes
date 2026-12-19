@@ -17,7 +17,7 @@ export function el(tag, properties = {}, ...children) {
 
 const SVG = 'http://www.w3.org/2000/svg';
 
-/** A cloud with a down arrow: this font is online and downloads when it is chosen. */
+/** A cloud with a down arrow: this font is online. Click the cloud to download it. */
 function cloudIcon() {
   const icon = document.createElementNS(SVG, 'svg');
   icon.setAttribute('class', 'bd-cloud');
@@ -30,7 +30,7 @@ function cloudIcon() {
 }
 
 export function statusBadge(family) {
-  if (family.status === 'download-required') return family.installedOnSystem ? '' : 'Download';
+  if (family.status === 'download-required') return family.installedOnSystem ? '' : 'Online';
   if (family.status === 'get-from-publisher') return 'Not installed';
   return ''; // Ready to use, so there is nothing to point out.
 }
@@ -106,7 +106,7 @@ let nextListId = 0;
  * An accessible list that only draws the rows on screen, so thousands of fonts
  * scroll smoothly. Rows are drawn in their own typeface once it is available.
  */
-export function createFontList({ label, loader, onSelect, onActivate, rowHeight = 44 }) {
+export function createFontList({ label, loader, onSelect, onActivate, onDownload, rowHeight = 44 }) {
   const listId = `bd-font-list-${nextListId += 1}`;
   let items = [];
   let active = -1;
@@ -146,13 +146,16 @@ export function createFontList({ label, loader, onSelect, onActivate, rowHeight 
       class: 'bd-list-row', role: 'option', id: `${listId}-${index}`,
       'aria-label': [family.family, badge].filter(Boolean).join(', '), 'aria-setsize': items.length, 'aria-posinset': index + 1, 'data-id': family.id,
       onclick: () => { select(index); onActivate?.(family); }
-    }, name, badge === 'Download'
-      ? el('span', { class: 'bd-badge', 'data-kind': badge, title: 'Online font. It downloads when you choose it.' }, cloudIcon())
+    }, name, badge === 'Online'
+      ? el('span', {
+        class: 'bd-badge bd-cloud-box', 'data-kind': badge, title: onDownload ? 'Download to use offline' : 'Online font',
+        onclick: onDownload && (event => { event.stopPropagation(); onDownload(family, event.currentTarget); })
+      }, cloudIcon())
       : badge && el('span', { class: 'bd-badge', 'data-kind': badge, text: badge }));
     row.style.transform = `translateY(${index * rowHeight}px)`;
     row.style.height = `${rowHeight}px`;
     const latinOnly = family.scripts.length === 0 || family.scripts.includes('Latin');
-    if (latinOnly && family.category !== 'Symbols' && badge !== 'Download' && badge !== 'Not installed') {
+    if (latinOnly && family.category !== 'Symbols' && !badge) {
       loader.prepare({ family, text: family.family }).then(preview => {
         if (row.isConnected) applyPreview(name, preview);
       }, () => { row.dataset.fontError = 'true'; });
@@ -192,13 +195,15 @@ export function createFontList({ label, loader, onSelect, onActivate, rowHeight 
     listId,
     handleKey,
     /** Replace the rows, keeping the selected family when it is still listed. */
-    setItems(next, selectedId) {
+    setItems(next, selectedId, { keepPlace = false } = {}) {
+      const place = root.scrollTop;
       items = next;
       active = next.findIndex(item => item.id === selectedId);
       for (const row of rows.values()) row.remove();
       rows.clear();
       spacer.style.height = `${next.length * rowHeight}px`;
-      if (active >= 0) select(active, false);
+      if (keepPlace) root.scrollTop = place;
+      else if (active >= 0) select(active, false);
       else root.scrollTop = 0;
       draw();
     }

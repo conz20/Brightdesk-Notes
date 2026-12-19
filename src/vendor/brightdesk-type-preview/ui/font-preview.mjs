@@ -35,8 +35,8 @@ export async function mountFontPreview(root, { bridge, onUse, value }) {
   });
   const availability = el('select', { class: 'bd-input', 'aria-label': 'Availability', onchange: () => { state.availability = availability.value; refreshList(); } },
     option(['all', 'All fonts']),
-    el('optgroup', { label: 'Offline' }, [['ready', 'Ready to use'], ['installed', 'On this computer']].map(option)),
-    el('optgroup', { label: 'Online' }, option(['download', 'Can be downloaded'])));
+    el('optgroup', { label: 'Offline' }, [['ready', 'Installed'], ['installed', 'In all programs on this computer']].map(option)),
+    el('optgroup', { label: 'Online' }, option(['download', 'Online fonts'])));
   const category = el('select', { class: 'bd-input', 'aria-label': 'Category', onchange: () => { state.category = category.value; refreshList(); } });
   const language = el('select', { class: 'bd-input bd-wide', 'aria-label': 'Language', onchange: () => { state.language = language.value; refreshList(); renderFamily(); } });
   const updates = bridge.refreshCatalogue && el('button', { class: 'bd-button bd-quiet', type: 'button', text: 'Check for new fonts', onclick: () => act('Checking for new fonts…', async () => {
@@ -84,7 +84,7 @@ export async function mountFontPreview(root, { bridge, onUse, value }) {
     connection.dataset.online = String(online);
     connection.textContent = online
       ? `Online. ${offline} fonts also work offline.`
-      : `Offline. ${offline} fonts are ready to use.`;
+      : `Offline. ${offline} fonts are installed and work now.`;
     if (updates) updates.disabled = !navigator.onLine;
   }
 
@@ -153,11 +153,15 @@ export async function mountFontPreview(root, { bridge, onUse, value }) {
     const inCompare = state.compare.includes(family.id);
     actions.replaceChildren(...[
       onUse && canPreview(family) && button('Use this font', () => onUse(family), 'bd-primary'),
+      onUse && bridge.useOnline && family.status === 'download-required' && !canPreview(family) && button('Use online', () => {
+        let failed = false;
+        return act(`Loading ${family.family}…`, () => bridge.useOnline(family).catch(error => { failed = true; throw error; })).then(() => { if (!failed) onUse(family); });
+      }, '', true),
       family.status === 'download-required' && bridge.download && button(`Download (${megabytes(family.downloadBytes)})`, () => act(`Downloading ${family.family}…`, async () => {
         await bridge.download(family.id, ({ receivedBytes, totalBytes }) => {
           notice.textContent = `Downloading ${family.family}… ${Math.min(100, Math.round(receivedBytes / totalBytes * 100))}%`;
         });
-        return `${family.family} is ready to use in Brightdesk, online or offline.`;
+        return `${family.family} is installed. It works online and offline.`;
       }), 'bd-primary', true),
       family.status === 'get-from-publisher' && bridge.openPublisherPage && button(`Get it from ${family.source.name}`, () => act('', () => bridge.openPublisherPage(family.id)), 'bd-primary', true),
       canPreview(family) && button(inCompare ? 'Remove from compare' : 'Add to compare', () => {
@@ -167,9 +171,9 @@ export async function mountFontPreview(root, { bridge, onUse, value }) {
         renderActions();
         draw();
       }),
-      family.status === 'ready' && family.files.length > 0 && !family.installedOnSystem && bridge.install && button('Install on this computer', () => act(`Installing ${family.family}…`, async () => {
+      family.status === 'ready' && family.files.length > 0 && !family.installedOnSystem && bridge.install && button('Use in other programs', () => act(`Adding ${family.family} to this computer…`, async () => {
         await bridge.install(family.id);
-        return `${family.family} is installed. Other programs may need to be reopened to see it.`;
+        return `${family.family} now works in other programs too. They may need to be reopened to see it.`;
       })),
       downloaded && bridge.remove && button('Remove download', () => act(`Removing ${family.family}…`, async () => {
         loader.forget(family);
@@ -280,7 +284,7 @@ export async function mountFontPreview(root, { bridge, onUse, value }) {
     }
     if (!canPreview(family)) {
       const help = family.status === 'download-required'
-        ? (bridge.download && !navigator.onLine ? 'This font is in the online catalogue. Connect to the internet to download it, then it will work offline too.' : bridge.download ? 'Download this font to preview it. It stays inside Brightdesk and is not installed on your computer unless you choose to.' : 'Open Brightdesk to download and preview this font.')
+        ? (bridge.download && !navigator.onLine ? 'This is an online font. Connect to the internet to use or download it. Once downloaded, it works offline too.' : bridge.download ? `Download this font to preview it and use it offline.${onUse && bridge.useOnline ? ' You can also use it online without downloading it, but it takes a moment to load each time.' : ''}` : 'Open Brightdesk to download and preview this font.')
         : `${family.family} belongs to ${family.source.name}, so Brightdesk cannot supply it. Once it is installed on this computer it will appear here.${family.alternative ? ` ${family.alternative} is a free font with matching letter widths.` : ''}`;
       return [el('p', { class: 'bd-empty', text: help })];
     }

@@ -78,6 +78,16 @@ export function createFontStore({ rootDir, fetchImpl = globalThis.fetch, timeout
     }
   }
 
+  /** Fetch one font file from its official source and check it before anyone can use it. */
+  async function fetchFile(family, file, { signal, onBytes } = {}) {
+    officialSourceFor(file.url);
+    const bytes = await fetchBytes(fetchImpl, file.url, { maxBytes: file.size, signal, timeoutMs, onBytes });
+    if (bytes.length !== file.size || sha256(bytes) !== file.sha256) {
+      throw fontError(`${family.family} did not match its checksum and was rejected.`, 'FONT_INTEGRITY');
+    }
+    return bytes;
+  }
+
   async function writeFamily(family, { signal, onProgress }) {
     const totalBytes = family.files.reduce((sum, file) => sum + file.size, 0);
     let receivedBytes = 0;
@@ -93,14 +103,9 @@ export function createFontStore({ rootDir, fetchImpl = globalThis.fetch, timeout
       await fs.writeFile(path.join(staging, LICENCE), licence);
 
       for (const file of family.files) {
-        officialSourceFor(file.url);
-        const bytes = await fetchBytes(fetchImpl, file.url, {
-          maxBytes: file.size, signal, timeoutMs,
-          onBytes: count => { receivedBytes += count; onProgress?.({ id: family.id, receivedBytes, totalBytes }); }
+        const bytes = await fetchFile(family, file, {
+          signal, onBytes: count => { receivedBytes += count; onProgress?.({ id: family.id, receivedBytes, totalBytes }); }
         });
-        if (bytes.length !== file.size || sha256(bytes) !== file.sha256) {
-          throw fontError(`${family.family} did not match its checksum and was rejected.`, 'FONT_INTEGRITY');
-        }
         await fs.writeFile(path.join(staging, faceFileName(file)), bytes);
       }
       const record = { ...structuredClone(family), schemaVersion: 1, downloadedAt: new Date().toISOString() };
@@ -138,6 +143,7 @@ export function createFontStore({ rootDir, fetchImpl = globalThis.fetch, timeout
     rootDir,
     get,
     readFace,
+    fetchFile,
 
     /** List complete downloaded families. Works offline. */
     async list() {

@@ -54,6 +54,9 @@ const STYLES = `
   .bd-list-row[aria-selected="true"] { background: var(--bd-accent-soft); box-shadow: inset 3px 0 var(--bd-accent); }
   .bd-list-name { overflow: hidden; font-size: 17px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
   .bd-badge { flex: none; color: var(--bd-muted); font-size: 12px; }
+  .bd-cloud-box { display: grid; place-items: center; align-self: center; width: 34px; height: 30px; margin-inline-end: -6px; border-radius: 4px; cursor: pointer; }
+  .bd-cloud-box:hover { color: var(--bd-accent); background: var(--bd-accent-soft); }
+  .bd-cloud-box[data-busy] { opacity: .45; cursor: progress; }
   .bd-cloud { display: block; width: 22px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
   .bd-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; padding: 20px 24px; overflow: auto; }
   .bd-header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 12px; }

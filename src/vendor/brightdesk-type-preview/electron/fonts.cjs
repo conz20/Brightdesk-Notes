@@ -5,8 +5,9 @@
  *
  *   require('./vendor/brightdesk-type-preview/electron/fonts.cjs').installFonts(electron);
  *
- * Every ready font then works by name in every window of the product, on
- * screen, in print and in PDF files. Nothing is loaded until it is used.
+ * Every font then works by name in every window of the product, on screen, in
+ * print and in PDF files. Nothing is loaded until it is used. Online fonts load
+ * from their official source, are checked, and are not kept unless downloaded.
  */
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -88,6 +89,14 @@ function installFonts(electron, {
     };
   }
 
+  // A page never asks again for a font that failed, so give it fresh rules.
+  let missed = false;
+  host.retryOnline = async () => {
+    if (!missed) return;
+    missed = false;
+    await fontsChanged();
+  };
+
   app.on('web-contents-created', (_event, contents) => {
     const { id } = contents;
     contents.on('dom-ready', () => {
@@ -107,9 +116,10 @@ function installFonts(electron, {
     protocol.handle(SCHEME, async request => {
       try {
         const [id, faceId] = new URL(request.url).pathname.slice(1).split('/').map(decodeURIComponent);
-        const bytes = await library.readFace(id, faceId);
+        const bytes = await library.useFace(id, faceId);
         return new Response(bytes, { headers: { 'content-type': 'application/octet-stream', 'access-control-allow-origin': '*', 'cache-control': 'no-cache' } });
       } catch (error) {
+        missed = true;
         warn(error);
         return new Response(null, { status: 404 });
       }

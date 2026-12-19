@@ -1,8 +1,8 @@
 {
   "note": "Copied by Brightdesk-Type-Preview/scripts/sync-to-product.mjs. Do not edit these files here.",
   "sources": {
-    "brightdesk-fonts": "911e978f1ec0ecf768cb803ceb4a69e89c3b5188",
-    "brightdesk-type-preview": "4bc152c9aeec3893f4aa9ad8cc1d0f4b18947850"
+    "brightdesk-fonts": "cbd7df1bd77511c71c01f5accfe62d246558f3b2",
+    "brightdesk-type-preview": "036dc229cc86ea526c3ed865b41d06b3040262e8"
   },
   "files": {
     "brightdesk-fonts/assets/fonts/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -516,18 +516,18 @@
     "brightdesk-fonts/licenses/roboto-OFL.txt": "061402327a96aadb0bfb694a960ed289ecd38d383e396243831ab81feb109c41",
     "brightdesk-fonts/package.json": "772d6c2fe410330b94716d828ccf444c3a98053b1d2fac81652e10112868c6db",
     "brightdesk-fonts/src/download-index.mjs": "4170fa3280d0eccab6ebb190fb8c863f3d30698172026140b0d2ba7a370f3825",
-    "brightdesk-fonts/src/font-store.mjs": "81d6bfceffeb3b28689671a07ed408136c3a9fbbbcbf701aedb58ed6a3cc25a4",
-    "brightdesk-fonts/src/index.mjs": "8937d2382ca68eb2dbfc8eb0aff5cf42648a7aeb465876d6e20cfbf2376f9b94",
+    "brightdesk-fonts/src/font-store.mjs": "58efbddede6d99aff6c5776da330f4866fd8ff73ef158d7fa2fea50d3c344021",
+    "brightdesk-fonts/src/index.mjs": "bbefcbe67eb4c1a2a6a9cbbe834b37b1350c3f30d8664ac8392665492ec5efa5",
     "brightdesk-fonts/src/official-sources.mjs": "51ccaa74be4657ccb246906ac6cd66f5788d2ce5470157a89690e40b232bda4b",
     "brightdesk-fonts/src/store-location.mjs": "ce973f0137a92c90ef3cee4c03168b37c5e256328a71efcfe9cf33da6821e64e",
     "brightdesk-fonts/src/system-installer.mjs": "eb11be5ecf2e49bc22f1f974abbe7310ad13ac14405b48091fe396a71f97b335",
     "brightdesk-fonts/src/writing-systems.mjs": "3fdec8ae0bd8c7738d77be1ea939151ce291f74fe5a3d7db3949aca20d51aa52",
-    "brightdesk-type-preview/electron/font-styles.mjs": "6a704e38871a4489cc5d5e6507fba596ad863eeda9c6b59f83fc5e9aa2e281f5",
-    "brightdesk-type-preview/electron/fonts-preload.cjs": "1f7c3ea18b5043940700f8d708a26e2e7b47d3e7babbe0f877924788f798ade5",
-    "brightdesk-type-preview/electron/fonts.cjs": "91dea82a08e4b881a15837e3f228e230655d7c632ae352f5a22ff9cc5b671153",
+    "brightdesk-type-preview/electron/font-styles.mjs": "7eef9474c41f3cfc60a6592b019d7ad3955beecd8be691d5e21a0260ddc2d952",
+    "brightdesk-type-preview/electron/fonts-preload.cjs": "2eef1bc4a1ba93c883e7fee1fe923a9543524bf48653c4b81643b02a01543c0d",
+    "brightdesk-type-preview/electron/fonts.cjs": "461f714fdef62a62b00682df209f55b81aefd1548b382d2344accd45d83e8482",
     "brightdesk-type-preview/package.json": "86da4f1af27aa0c9809472a794d7cab581791af943c528a995666207169bd669",
     "brightdesk-type-preview/src/font-catalogue.mjs": "4a7f5db9931e4caac0c4ca811fec1eac6e8d5de1c6daf0eb1d775845df3c9ea4",
-    "brightdesk-type-preview/src/host.mjs": "64d703bbdd310152e54aa8b819f5b8c426458cc1f98d09064076ba9f6dfe1b2a",
+    "brightdesk-type-preview/src/host.mjs": "5b43e6526570968df903eccaead8840909bc1e71595fa34d0dc86ee38119b96c",
     "brightdesk-type-preview/src/index.mjs": "5e919e413d65c078b0b6ca381a4773f0f96814de6c2f3178497de002a6086328",
     "brightdesk-type-preview/src/library.mjs": "5b21d52310da8f902a729a97937585e5fa0b5a50212847241f30d3c5e323499a",
     "brightdesk-type-preview/src/native-system-fonts.mjs": "010e18d36ba170e6bf7be25970fe8a4a2d7cc4128aebd523cbee917127ab000f",
@@ -535,14 +535,14 @@
     "brightdesk-type-preview/src/standalone.mjs": "98ec2c2c834d72d3f6ac5e2bcf6a28b75b6c0576827607606869513569c869d1",
     "brightdesk-type-preview/src/system-fonts.mjs": "8cbf238c83a9abc841718e08c9fe89ac0b4353c6295e97a52d62ef7cdc4dfed5",
     "brightdesk-type-preview/ui/document-text.js": "e123b8830fdf49755fd97abd03f1b20bf94296a763c91465e9278bb83a58f8ef",
-    "brightdesk-type-preview/ui/font-menu.mjs": "585a162c82819d10cca52dd7ea17b3a883c75755db54772b8a5d2c5a490df659",
-    "brightdesk-type-preview/ui/font-picker.mjs": "12c53366833f748851e882be3b9bbd2c3589898146d6ba921b9ab14b6f99d67a",
-    "brightdesk-type-preview/ui/font-preview.mjs": "eaa298fc11782c49db6400ee9017533a80f3cd366a6ef72c90efacfd303738ca",
+    "brightdesk-type-preview/ui/font-menu.mjs": "efffb77ac44ddda7ae3dc8a3adb724712dda26aab3383c6d6db216353b60936e",
+    "brightdesk-type-preview/ui/font-picker.mjs": "3de9bbf781f6ce3ae5a83bdd8ff57a1276afda7144544d33ed77bc04674ea529",
+    "brightdesk-type-preview/ui/font-preview.mjs": "8b8030d0b46b960ac804480cb47ce368ef9a58909efc26f208c20df621f0c948",
     "brightdesk-type-preview/ui/index.html": "759d45b192da93cae0ee638bccd10c424911a30bacc3a79fd75087b9fb653d79",
     "brightdesk-type-preview/ui/popup.mjs": "762cde1f1c5c318a843ecf293a04d987d1d6a18a31e1b718efd187b0cdf4fcde",
-    "brightdesk-type-preview/ui/shared.mjs": "65bbfbb55a8729ca3024038fdc76b66f5f849bbed417150bf619c54acde03497",
+    "brightdesk-type-preview/ui/shared.mjs": "62e4f297033a39a529965dd8e5fb9b5ab8ad6017d04cf4cc4111264c366aea15",
     "brightdesk-type-preview/ui/size-picker.mjs": "c0c6ef859e83fe98b824c67ef4f2b6cbee4c8d4ac34bfc5f067db3ff71a8327b",
     "brightdesk-type-preview/ui/start.mjs": "22ee1d0dce7dcf95c1d9297009b9da454eb0865343c67883241be70c2cb4a19e",
-    "brightdesk-type-preview/ui/styles.mjs": "a2e5ef56bdfcff66a605c133afd247678a900f019981c63796b0f5a865484367"
+    "brightdesk-type-preview/ui/styles.mjs": "9f1ee752a4df3122351bb25b1aa45b2ef984507bc445cfe027aab68c1a00e13b"
   }
 }

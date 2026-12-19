@@ -4,7 +4,7 @@
  * only ever reaches these named operations, never a file path or an address.
  */
 const CHANNEL = 'brightdesk-fonts';
-const OPERATIONS = ['getLibrary', 'loadFace', 'download', 'remove', 'install', 'uninstall', 'refreshCatalogue', 'openPublisherPage', 'getLicense'];
+const OPERATIONS = ['getLibrary', 'loadFace', 'download', 'remove', 'install', 'uninstall', 'refreshCatalogue', 'openPublisherPage', 'getLicense', 'retryOnline'];
 const PUBLISHER_HOSTS = new Set(['www.microsoft.com', 'learn.microsoft.com']);
 
 /**
@@ -46,6 +46,8 @@ export function createPreviewHost({ library, discover, openExternal, onWarning =
     },
     refreshCatalogue: () => library.refreshCatalogue(),
     getLicense: id => library.licenseText(id),
+    /** Replaced by applications that use online fonts without downloading them. */
+    retryOnline: async () => {},
     async openPublisherPage(id) {
       const family = (await getLibrary()).families.find(item => item.id === id);
       const url = new URL(family?.source?.url ?? 'about:blank');

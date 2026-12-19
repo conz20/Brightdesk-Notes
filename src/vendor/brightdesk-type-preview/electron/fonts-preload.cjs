@@ -3,7 +3,7 @@
 // possible. `ui/font-menu.mjs` turns it into the bridge the interface uses.
 const { contextBridge, ipcRenderer } = require('electron');
 
-const OPERATIONS = new Set(['getLibrary', 'loadFace', 'download', 'remove', 'install', 'uninstall', 'refreshCatalogue', 'openPublisherPage', 'getLicense']);
+const OPERATIONS = new Set(['getLibrary', 'loadFace', 'download', 'remove', 'install', 'uninstall', 'refreshCatalogue', 'openPublisherPage', 'getLicense', 'retryOnline']);
 
 if (location.protocol === 'file:') {
   contextBridge.exposeInMainWorld('brightdeskFonts', {

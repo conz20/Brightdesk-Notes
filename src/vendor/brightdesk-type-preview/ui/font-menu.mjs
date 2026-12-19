@@ -45,6 +45,16 @@ function createBridge({ call, onProgress }) {
       library = undefined;
     }
   };
+  // The font rules already name every online font, so asking the page for one loads it.
+  bridge.useOnline = async ({ family }) => {
+    const failed = () => new Error(`${family} could not be loaded. Check the internet connection and try again.`);
+    const load = () => document.fonts.load(`16px "${family.replace(/[\\"]/g, '\\$&')}"`).catch(() => []);
+    if ((await load()).length) return;
+    await run('retryOnline')();
+    if (!(await load()).length) throw failed();
+  };
+  // Text that could not get its font while offline gets it when the connection returns.
+  addEventListener('online', () => { run('retryOnline')().catch(() => {}); });
   return bridge;
 }
 

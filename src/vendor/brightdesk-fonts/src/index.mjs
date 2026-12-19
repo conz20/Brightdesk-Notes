@@ -17,6 +17,7 @@ export { OFFICIAL_FONT_SOURCES, officialSourceFor } from './official-sources.mjs
 export const LIBRARY_CONTRACT = 'brightdesk-font-library';
 export const LIBRARY_CONTRACT_VERSION = 1;
 export const CATALOGUE_UPDATE_URL = 'https://raw.githubusercontent.com/conz20/Brightdesk-Fonts/main/catalogue/download-index.json';
+const MAX_ONLINE_FACES = 40;
 const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 const readJson = async file => JSON.parse(await fs.readFile(file, 'utf8'));
@@ -47,7 +48,9 @@ function catalogueEntry(font, distribution, status) {
     license: { spdxId: font.license.spdxId, url: font.license.licenseUrl, copyright: font.license.copyright, author: font.license.author },
     source: { name: font.source.name, url: font.source.url },
     alternative: null,
-    files: font.files.map(previewFile)
+    files: font.files.map(previewFile),
+    // So a copy already installed on the computer can be used before anything is loaded.
+    ...(status === 'download-required' ? { fullNames: font.files.map(file => file.fullName) } : {})
   };
 }
 
@@ -66,6 +69,8 @@ export function createFontLibrary({
 } = {}) {
   const packageFile = relative => path.join(packageRoot, ...relative.split('/'));
   let shipped;
+  // Fonts used online without downloading them. They are forgotten when the product closes.
+  const online = new Map();
 
   function loadShipped() {
     shipped ??= Promise.all([
@@ -174,6 +179,26 @@ export function createFontLibrary({
       const file = font.files.find(item => item.face.id === faceId);
       if (!file) throw unknownFont();
       return bundledBytes(file);
+    },
+
+    /**
+     * A face to use now. A font that is not on this computer is loaded from its
+     * official source, checked like a download and kept in memory only.
+     */
+    async useFace(id, faceId) {
+      const { families } = await currentIndex();
+      const family = !(await bundledFont(id)) && !(await store.get(id)) && families.find(item => item.id === id);
+      if (!family) return this.readFace(id, faceId);
+      const file = family.files.find(item => item.face.id === faceId);
+      if (!file) throw unknownFont();
+      const key = `${id}/${file.sha256}`;
+      if (!online.has(key)) {
+        const task = store.fetchFile(family, file);
+        online.set(key, task);
+        task.catch(() => online.delete(key)); // It can be tried again once the connection is back.
+        while (online.size > MAX_ONLINE_FACES) online.delete(online.keys().next().value);
+      }
+      return online.get(key);
     },
 
     installToSystem: async id => installer.install(await facePaths(id)),
