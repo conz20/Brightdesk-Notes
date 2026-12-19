@@ -251,3 +251,8 @@ The Windows, macOS and Linux installers use `src/branding/icons/notes.svg`. Befo
 The Files page of the Brightdesk Suite lists what was worked on last. For that, `src/recent-work.js` keeps the title and the time of up to 20 changed pieces of work in the folder `Brightdesk Recent Work`, beside this program's own data folder. The work itself is not copied and nothing leaves the computer. Deleted work is taken off the list.
 
 Opening the program while it is already open now shows the open window. Two copies at once could not both save their work.
+
+
+## Local voice conversion
+
+This product connects to the shared Brightdesk Voice local voice-conversion manager. Voice conversion is separate from dictation and is available only when the shared native runtime and a user-approved local model are installed. The manager requires explicit confirmation of model licence rights and source-voice permission. No voice model weights are bundled and no microphone audio is uploaded. The integration is under review and is not release-enabled until the native runtime and installer checks pass.
