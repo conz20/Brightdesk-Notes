@@ -256,3 +256,5 @@ Opening the program while it is already open now shows the open window. Two copi
 ## Local voice conversion
 
 This product connects to the shared Brightdesk Voice local voice-conversion manager. Voice conversion is separate from dictation and is available only when the shared native runtime and a user-approved local model are installed. The manager requires explicit confirmation of model licence rights and source-voice permission. No voice model weights are bundled and no microphone audio is uploaded. The integration is under review and is not release-enabled until the native runtime and installer checks pass.
+
+The desktop installer build now stages the shared native voice-conversion runtime from the pinned Brightdesk Voice source. The build creates the oneDNN CPU SDK in THREADPOOL mode, compiles the native host, and packages the matching runtime library and licence notices in `resources/native-host`. This is build-time compilation only; the installed app processes audio locally and does not download models. Actual microphone/speaker acceptance and final platform installer verification remain required before release.
