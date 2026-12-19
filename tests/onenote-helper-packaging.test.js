@@ -53,3 +53,17 @@ test('packaged Notes preserves both the native OneNote helper and speech resourc
     : 'brightdesk-onenote-helper');
   assert.ok(speech, 'The offline speech model resources must remain packaged.');
 });
+
+test('pull-request packaging verifies the native OneNote helper from each built app bundle', () => {
+  const fs = require('node:fs');
+  const root = path.resolve(__dirname, '..');
+  const workflow = fs.readFileSync(path.join(root, '.github', 'workflows', 'product-installers.yml'), 'utf8');
+  const verifier = fs.readFileSync(path.join(root, 'scripts', 'verify-packaged-onenote-helper.js'), 'utf8');
+
+  assert.ok(workflow.includes('pull_request:'));
+  assert.ok(workflow.includes('node scripts/verify-packaged-onenote-helper.js ${{ matrix.platform }}'));
+  assert.ok(verifier.includes('app.asar.unpacked') === false);
+  assert.ok(verifier.includes('onenote-helper'));
+  assert.ok(verifier.includes('spawnSync'));
+  assert.ok(verifier.includes('status'));
+});
