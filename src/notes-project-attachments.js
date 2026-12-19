@@ -2,8 +2,10 @@
 
 function forEachProjectNoteAttachment(project, callback) {
   if (typeof callback !== 'function') throw new TypeError('An attachment callback is required.');
-  const notebooks = project?.docs?.notes?.notebooks || [];
-  if (!Array.isArray(notebooks)) throw new Error('The project Notes notebook collection is invalid.');
+  const open = project?.docs?.notes?.notebooks || [];
+  if (!Array.isArray(open)) throw new Error('The project Notes notebook collection is invalid.');
+  // A deleted notebook can still be restored, so its files are still needed.
+  const notebooks = [...open, ...(project?.docs?.notes?.deletedNotebooks || []).map(entry => entry?.notebook)];
   const seen = new Set();
   const visitPage = (page, notebook, location) => {
     if (!page || typeof page !== 'object' || Array.isArray(page)) {

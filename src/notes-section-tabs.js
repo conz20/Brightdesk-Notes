@@ -72,7 +72,8 @@ html.bd-notes .notes-top-add:hover { background: var(--bd-hover); }
           caption: 'Notebook colour',
           pick: () => colourChoices(event, 'Notebook colour', 'notes-notebook-color', commands.colourNotebook)
         },
-        { caption: 'Open a notebook folder…', pick: commands.openNotebook }
+        { caption: 'Open a notebook folder…', pick: commands.openNotebook },
+        { caption: 'Delete notebook', pick: commands.deleteNotebook }
       ],
       section: event => [
         { caption: 'New page  (Ctrl+N)', pick: commands.newPage },
@@ -82,7 +83,8 @@ html.bd-notes .notes-top-add:hover { background: var(--bd-hover); }
           pick: () => colourChoices(event, 'Section colour', 'notes-section-color', commands.colourSection)
         },
         { caption: 'New section', pick: commands.newSection },
-        { caption: 'Move section…', pick: commands.organise }
+        { caption: 'Move section…', pick: commands.organise },
+        { caption: 'Delete section', pick: commands.deleteSection }
       ],
       page: () => [
         { caption: 'New page  (Ctrl+N)', pick: commands.newPage },
