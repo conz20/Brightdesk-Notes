@@ -27,7 +27,7 @@ test('Notes exposes voice manager launch only from an explicit renderer user act
 });
 
 test('Notes pins the shared Voice infrastructure to a reviewed source commit', () => {
-  assert.ok(manifest.dependencies['@brightdesk/voice'].endsWith('#242aa25f1d1f4b0095bee1d64665b9bb0565f111'));
+  assert.ok(manifest.dependencies['@brightdesk/voice'].endsWith('#dba346cb00b9458cceb9735fea2d181a4b059301'));
 });
 
 test('Notes stages the trusted native runtime outside the renderer archive', () => {
