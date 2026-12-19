@@ -17,3 +17,6 @@ After implementing this product's offline-first behaviour:
 - If you cannot update the Suite repository, provide the complete evidence and proposed tracker-row update in your handoff, and leave the product status as **Not yet evidenced**.
 
 The central tracker is the portfolio status authority. A local test report does not automatically mean the overall product is verified.
+
+
+Use the Suite's repeatable [offline-first test execution matrix](https://github.com/conz20/Brightdesk-suite/blob/docs/offline-first-contract-2026-12-19/docs/architecture/OFFLINE_FIRST_TEST_EXECUTION_MATRIX.md) for test IDs OF-001 through OF-013. Execute the procedures against the working product; do not treat this matrix or passing unrelated CI as test evidence.
