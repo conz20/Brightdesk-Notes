@@ -80,7 +80,8 @@
     "dist:product:mac": "node scripts/build-app.js notes mac",
     "verify:product:mac": "node scripts/verify-standalone-apps.js mac release/apps notes",
     "dist:product:linux": "node scripts/build-app.js notes linux",
-    "verify:product:linux": "node scripts/verify-standalone-apps.js linux release/apps notes"
+    "verify:product:linux": "node scripts/verify-standalone-apps.js linux release/apps notes",
+    "verify:voice-native": "node scripts/verify-native-voice-runtime.js"
   },
   "dependencies": {
     "docx": "9.16.2",
@@ -91,7 +92,8 @@
     "mammoth": "1.12.2",
     "nspell": "2.1.5",
     "pptxgenjs": "4.0.1",
-    "sherpa-onnx": "2.0.4"
+    "sherpa-onnx": "2.0.4",
+    "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#4c2bb3d5d3c535bce2f1941eb9548388afac7150"
   },
   "devDependencies": {
     "electron": "45.8.0",
