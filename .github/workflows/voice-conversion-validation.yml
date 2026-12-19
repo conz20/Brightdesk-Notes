@@ -1,0 +1,41 @@
+name: Verify Brightdesk Notes local voice conversion
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore: ['**/*.md','**/*.mdx']
+permissions:
+  contents: read
+jobs:
+  linux-native-voice:
+    name: Build and verify the Linux Notes native voice runtime
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.14.0
+          cache: npm
+      - name: Install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends pkg-config libasound2-dev cmake ninja-build
+      - name: Install pinned Rust toolchain
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lock:verify
+      - run: npm run verify:licenses
+      - run: npm test
+      - name: Build Notes with the local RVC CPU runtime
+        run: npm run dist:desktop:linux
+      - run: npm run verify:voice-native
+      - name: Verify native resources inside the unpacked application
+        run: node scripts/verify-native-voice-runtime.js release/apps/notes/linux-unpacked/resources/native-host
+      - run: npm run verify:desktop:linux
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Brightdesk-Notes-linux-voice-native
+          path: release/apps/notes/**
+          if-no-files-found: error
+          retention-days: 14
