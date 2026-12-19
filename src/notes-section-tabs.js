@@ -83,6 +83,7 @@ html.bd-notes .notes-top-add:hover { background: var(--bd-hover); }
           pick: () => colourChoices(event, 'Section colour', 'notes-section-color', commands.colourSection)
         },
         { caption: 'New section', pick: commands.newSection },
+        { caption: 'Password…', pick: commands.password },
         { caption: 'Move section…', pick: commands.organise },
         { caption: 'Delete section', pick: commands.deleteSection }
       ],
@@ -147,6 +148,10 @@ html.bd-notes .notes-top-add:hover { background: var(--bd-hover); }
         });
         tab.style.setProperty('--section', colour);
         if (section === openSection) tab.setAttribute('aria-current', 'page');
+        if (section.protection) {
+          tab.prepend(icon('lock', 13));
+          tab.setAttribute('aria-label', `${section.title}, has a password`);
+        }
         tab.addEventListener('click', () => list[index].click());
         tab.addEventListener('dblclick', commands.renameSection);
         return tab;

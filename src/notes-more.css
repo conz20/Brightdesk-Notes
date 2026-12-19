@@ -1,0 +1,29 @@
+/* Protected sections, sound recordings and words in pictures */
+html.bd-notes .notes-lock-screen:not([hidden]) { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 340px; padding: 30px; color: var(--bd-ink2); text-align: center; }
+html.bd-notes .notes-lock-screen > svg { color: var(--bd-accent2); }
+html.bd-notes .notes-lock-screen h2 { margin: 4px 0 0; color: var(--bd-ink2); font-size: 22px; font-weight: 600; }
+html.bd-notes .notes-lock-screen p { margin: 0; color: var(--bd-quiet); }
+html.bd-notes .notes-lock-screen form { display: flex; flex-direction: column; gap: 9px; width: 280px; margin-top: 10px; text-align: left; }
+html.bd-notes .notes-lock-screen .bd-problem { min-height: 18px; color: var(--bd-ink2); font-size: 13px; }
+html.bd-notes .notes-lock-screen button { height: 34px; color: #fff; background: #0b6480; border: 0; border-radius: 5px; font: inherit; font-weight: 600; cursor: pointer; }
+html.bd-notes .notes-lock-screen button:disabled { opacity: .6; }
+html.bd-notes .notes-password-field { display: flex; flex-direction: column; gap: 5px; color: var(--bd-ink2); font-size: 13px; }
+html.bd-notes .notes-password-field input { box-sizing: border-box; width: 100%; height: 34px; padding: 0 9px; color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-track); border-radius: 5px; font: inherit; }
+html.bd-notes .bd-dialog .notes-password-field { margin: 0 0 10px; }
+html.bd-notes .is-locked-section .notes-editor-panel > :not(.notes-top-tabs, .notes-lock-screen) { display: none !important; }
+html.bd-notes .is-locked-section .notes-pages > :not(.notes-recycle-panel, #notes-page-list:has(.notes-search-summary)) { visibility: hidden; }
+html.bd-notes .is-locked-section > .bd-pane { display: none; }
+html.bd-notes .notes-window.is-locked-section.has-pane { grid-template-columns: 214px 204px minmax(0, 1fr); }
+html.bd-notes .notes-top-tab > svg { margin-right: 5px; vertical-align: -2px; }
+html.bd-notes .notes-recorder { position: fixed; z-index: 40; bottom: 24px; left: 50%; display: flex; align-items: center; gap: 12px; padding: 9px 12px 9px 16px; color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 12px; box-shadow: 0 8px 26px rgb(0 0 0 / 22%); transform: translateX(-50%); }
+html.bd-notes .notes-recorder b { display: block; font-size: 16px; font-variant-numeric: tabular-nums; }
+html.bd-notes .notes-recorder small { color: var(--bd-quiet); font-size: 12px; }
+html.bd-notes .notes-recorder button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; color: var(--bd-ink2); background: var(--bd-hover); border: 0; border-radius: 50%; cursor: pointer; }
+html.bd-notes .notes-recorder-light { width: 11px; height: 11px; background: #d13438; border-radius: 50%; }
+html.bd-notes .notes-window .notes-attachment-item audio { width: 100%; height: 38px; }
+html.bd-notes .notes-window .notes-attachment-row { flex-wrap: wrap; gap: 4px 12px; color: var(--bd-ink2); background: var(--bd-field); border-color: var(--bd-rule); }
+html.bd-notes .notes-window .notes-attachment-details { flex: 1 0 100%; }
+html.bd-notes .notes-window .notes-attachment-details strong { color: var(--bd-ink2); font-size: 13px; }
+html.bd-notes .notes-window .notes-attachment-details small { color: var(--bd-quiet); font-size: 12px; }
+html.bd-notes .notes-window .notes-attachment-row button { padding: 2px 0; color: var(--bd-accent2); font-size: 12.5px; }
+.notes-copy-words { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; }

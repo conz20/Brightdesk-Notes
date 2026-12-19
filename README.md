@@ -266,3 +266,13 @@ The Windows, macOS and Linux installers use `src/branding/icons/notes.svg`. Befo
 The Files page of the Brightdesk Suite lists what was worked on last. For that, `src/recent-work.js` keeps the title and the time of up to 20 changed pieces of work in the folder `Brightdesk Recent Work`, beside this program's own data folder. The work itself is not copied and nothing leaves the computer. Deleted work is taken off the list.
 
 Opening the program while it is already open now shows the open window. Two copies at once could not both save their work.
+
+
+### Passwords, sound, words in pictures and handwriting
+
+- **Password-protected sections.** Review > Password encrypts the pages and files of a section on this computer (AES-256, with a key opened by the password). Saved work and project copies hold only the locked form. A section locks again with Lock all (Ctrl+Alt+L), after ten minutes without use and when Notes closes. A forgotten password cannot be recovered. Pages deleted from a protected section are deleted for good, because the recycle bin has no password.
+- **Sound recording.** Insert > Record sound records into the open page, with pause and stop. The recording is a file of the page and plays in Page details. One recording can be about 50 minutes long.
+- **Words in pictures.** Notes reads the words in attached PNG, JPEG, GIF and WebP pictures, so search finds them, and Copy words copies them. Reading works best with English.
+- **Handwriting to text.** Draw > Ink to text turns pen writing, or only the selected part, into typed text. Undo brings the drawing back. Check the result, because unclear writing can be read wrongly.
+- **All of this works without the internet.** Reading uses the PP-OCRv5 mobile model from PaddleOCR (Apache-2.0) and ONNX Runtime Web (MIT). Both are packed with Notes.
+- **OneNote helper in installers.** The installer settings looked for the OneNote helper in an old folder and then left it out. Both are repaired, and `tests/notes-packaging.test.js` checks it.

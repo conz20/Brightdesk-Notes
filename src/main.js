@@ -23,7 +23,9 @@ const { DictionaryService } = require('./dictionary-service');
 const { getUpdaterPreferences } = require('./update-policy');
 const { validateExternalLink } = require('./link-security');
 const { createNotesAttachmentStore } = require('./notes-attachment-store');
-const { forEachProjectNoteAttachment } = require('./notes-project-attachments');
+const { forEachProjectNoteAttachment, forEachProtectedNoteFile } = require('./notes-project-attachments');
+const { createNotesVault } = require('./notes-vault');
+const { connectNotesDesktop } = require('./notes-desktop');
 const { createNotesReminderScheduler } = require('./notes-reminders');
 const { inspectOneNoteFile } = require('./notes-onenote-runtime');
 const { prepareNoteCraftImport } = require('../vendor-notecraft/notes-notecraft-runtime');
@@ -80,15 +82,19 @@ function getNotesReminderScheduler() {
   return notesReminderScheduler;
 }
 
+const notesVault = createNotesVault();
 let notesAttachmentStore;
 function getNotesAttachmentStore() {
   if (!notesAttachmentStore) {
     notesAttachmentStore = createNotesAttachmentStore({
-      baseDirectory: path.join(app.getPath('userData'), 'notes-attachments')
+      baseDirectory: path.join(app.getPath('userData'), 'notes-attachments'),
+      vault: notesVault
     });
   }
   return notesAttachmentStore;
 }
+
+const notesDesktop = connectNotesDesktop({ electron, isMain: senderIsMain, vault: notesVault, getStore: getNotesAttachmentStore });
 
 const BLOCKED_ATTACHMENT_OPEN_EXTENSIONS = new Set([
   '.exe','.com','.bat','.cmd','.ps1','.sh','.bash','.zsh','.app','.dmg','.pkg','.msi',
@@ -110,6 +116,13 @@ async function addAttachmentDataToProject(project) {
     }
     attachment.dataBase64 = await store.exportBase64(attachment);
   }
+  const locked = [];
+  forEachProtectedNoteFile(copy, (file, protection) => locked.push([file, protection]));
+  for (const [file, protection] of locked) {
+    file.dataBase64 = await store.exportSealed(file, protection);
+    totalBytes += file.dataBase64.length * 0.75;
+    if (totalBytes > 25 * 1024 * 1024) throw new Error('Attachments in one Brightdesk project are limited to 25 MB total.');
+  }
   return copy;
 }
 
@@ -117,7 +130,9 @@ async function restoreProjectAttachmentData(project) {
   const copy = JSON.parse(JSON.stringify(project));
   const attachments = [];
   forEachProjectNoteAttachment(copy, attachment => attachments.push(attachment));
-  if (!attachments.length) return copy;
+  const locked = [];
+  forEachProtectedNoteFile(copy, file => locked.push(file));
+  if (!attachments.length && !locked.length) return copy;
   const store = getNotesAttachmentStore();
   const restoredFiles = [];
   let totalBytes = 0;
@@ -134,6 +149,10 @@ async function restoreProjectAttachmentData(project) {
       restoredFiles.push(metadata);
       Object.keys(attachment).forEach(key => delete attachment[key]);
       Object.assign(attachment, metadata);
+    }
+    for (const file of locked) {
+      if (await store.importSealed(file, file.dataBase64)) restoredFiles.push({ id: file.id, fileName: file.fileName });
+      delete file.dataBase64;
     }
     return copy;
   } catch (error) {
@@ -593,7 +612,7 @@ ipcMain.handle('notes:attachment:open', async (event, metadata) => {
   if (BLOCKED_ATTACHMENT_OPEN_EXTENSIONS.has(extension)) {
     throw new Error('This file type is stored as an attachment but cannot be opened directly from Notes.');
   }
-  const filePath = await getNotesAttachmentStore().resolvePath(metadata);
+  const filePath = await notesDesktop.pathToOpen(metadata);
   const error = await shell.openPath(filePath);
   if (error) throw new Error(error);
   return { opened: true };

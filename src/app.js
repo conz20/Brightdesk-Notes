@@ -451,6 +451,25 @@ function renderNotesAttachments() {
       item.append(row);
     }
 
+    const addMore = (caption, action) => {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'notes-attachment-open'; button.textContent = caption;
+      button.setAttribute('aria-label', `${caption}: ${attachment.fileName}`);
+      button.addEventListener('click', () => action(button));
+      row.append(button);
+    };
+    if (window.BrightdeskNotesWords.isPicture(attachment)) {
+      addMore('Copy words', () => void window.BrightdeskNotesWords.copyWords(attachment));
+    } else if (window.BrightdeskNotesRecorder.isSound(attachment)) {
+      addMore('Play', async button => {
+        button.disabled = true;
+        try {
+          const player = await window.BrightdeskNotesRecorder.open(attachment);
+          button.remove(); item.append(player); await player.play();
+        } catch(error) { button.disabled = false; setStatus(`Could not play the sound: ${error.message}`); }
+      });
+    }
+
     const open = document.createElement('button'); open.type = 'button'; open.className = 'notes-attachment-open'; open.textContent = 'Open';
     open.addEventListener('click',async()=>{
       try { await window.brightdesk.openNoteAttachment(attachment); }
@@ -468,6 +487,7 @@ function renderNotesAttachments() {
   });
 }
 async function attachNotesFile() {
+  if (window.BrightdeskNotesLock.refuse()) return;
   const workspace = getNotesWorkspace(), notebook = activeNotesNotebook(), page = activeNotesPage();
   if (!notebook || !page) return;
   const notebookId = notebook.id, pageId = page.id;
@@ -488,6 +508,7 @@ async function attachNotesFile() {
     targetPage.attachments.push(metadata);
     persist();
     if (activeNotesPage()?.id === pageId) renderNotesAttachments();
+    if (window.BrightdeskNotesWords.isPicture(metadata)) void window.BrightdeskNotesWords.readAll();
   } catch(error) { setStatus(`Could not attach file: ${error.message}`); }
 }
 function renderNotesPermissions() {
@@ -1063,6 +1084,7 @@ async function performNotesSearch(needle, requestId) {
   const attachmentCandidates = [];
   let unreadableAttachments = 0;
   let notSearchedAttachments = 0;
+  let unreadPictures = 0;
 
   const addResult = (notebook, section, page, attachmentName = null) => {
     let result = resultsByPage.get(page.id);
@@ -1088,6 +1110,14 @@ async function performNotesSearch(needle, requestId) {
           return;
         }
         (page.attachments || []).forEach(attachment => {
+          if (window.BrightdeskNotesWords.isPicture(attachment)) {
+            if (typeof attachment.words !== 'string') unreadPictures += 1;
+            else if (attachment.words.toLocaleLowerCase().includes(needle)) {
+              addResult(notebook, section, page, attachment.fileName)
+                .attachmentMatches.push({ fileName: attachment.fileName, snippet: createNotesSearchSnippet(attachment.words, needle) });
+            }
+            return;
+          }
           if (!/\.(?:txt|md|csv|json)$/i.test(String(attachment.fileName || ''))) return;
           if (!Number.isSafeInteger(attachment.sizeBytes) || attachment.sizeBytes < 0 ||
               attachment.sizeBytes > MAX_SEARCHABLE_ATTACHMENT_BYTES) {
@@ -1190,6 +1220,19 @@ async function performNotesSearch(needle, requestId) {
     const note = document.createElement('small');
     note.className = 'notes-search-summary';
     note.textContent = 'Showing the first 100 matches. Refine your search to see more.';
+    host.append(note);
+  }
+  if (unreadPictures) {
+    const note = document.createElement('small');
+    note.className = 'notes-search-summary';
+    note.textContent = `${unreadPictures} ${unreadPictures === 1 ? 'picture was' : 'pictures were'} not read yet. More results may follow.`;
+    host.append(note);
+    void window.BrightdeskNotesWords.readAll();
+  }
+  if (workspace.notebooks.some(notebook => notebook.sections.some(window.BrightdeskNotesLock.isLocked))) {
+    const note = document.createElement('small');
+    note.className = 'notes-search-summary';
+    note.textContent = 'Locked sections were not searched.';
     host.append(note);
   }
   if (notSearchedAttachments) {
@@ -1454,14 +1497,18 @@ async function removeNotesAttachmentFiles(attachments) {
 
 async function deleteNotesSection() {
   const notebook = activeNotesNotebook(), section = activeNotesSection();
-  if (!notebook || !section) return;
-  if (!confirm(`Delete the section “${section.title}”? Its pages go to the recycle bin, and restoring one brings the section back.`)) return;
+  if (!notebook || !section || window.BrightdeskNotesLock.refuse()) return;
+  const forGood = Boolean(section.protection);
+  if (!confirm(`Delete the section “${section.title}”? ${forGood ? 'It has a password, so its pages are deleted for good. They do not go to the recycle bin.' : 'Its pages go to the recycle bin, and restoring one brings the section back.'}`)) return;
   try {
     saveActiveNotesPage();
-    const result = window.BrightdeskNotesService.recycleSection(notebook, section.id, 'local-owner');
+    const result = forGood
+      ? window.BrightdeskNotesService.deleteProtectedSection(notebook, section.id, 'local-owner')
+      : window.BrightdeskNotesService.recycleSection(notebook, section.id, 'local-owner');
     openNotesNotebook(notebook);
     await syncNotesReminders();
-    setStatus(`${result.title} deleted. ${result.pageCount} ${result.pageCount === 1 ? 'page is' : 'pages are'} in the recycle bin.`);
+    if (forGood) await removeNotesAttachmentFiles(result.attachments);
+    setStatus(forGood ? `${section.title} is deleted.` : `${result.title} deleted. ${result.pageCount} ${result.pageCount === 1 ? 'page is' : 'pages are'} in the recycle bin.`);
   } catch (error) { alert(error.message); }
 }
 
@@ -1471,6 +1518,8 @@ async function deleteNotesNotebook() {
   if (!confirm(`Delete the notebook “${notebook.title}”? You can restore it from the recycle bin.`)) return;
   try {
     saveActiveNotesPage();
+    // Open protected sections are locked first, so the recycle bin never holds their pages.
+    await window.BrightdeskNotesLock.lockNotebook(notebook);
     const workspace = getNotesWorkspace();
     window.BrightdeskNotesService.recycleNotebook(workspace, notebook.id, 'local-owner');
     openNotesNotebook(workspace.notebooks[0]);
@@ -2767,6 +2816,7 @@ function createNotesPage(parentPageId = null, templateId = 'blank') {
   const notebook = activeNotesNotebook(); let section = activeNotesSection();
   if (!notebook) return;
   if (!section) { createNotesSection(); section = activeNotesSection(); }
+  if (window.BrightdeskNotesLock.refuse()) return;
   const template = window.BrightdeskNotesPageTemplates.getPageTemplate(parentPageId ? 'blank' : templateId);
   const page = window.BrightdeskNotesService.createPage(notebook, section.id, {
     title: parentPageId ? 'New subpage' : template.title,
@@ -2781,13 +2831,17 @@ function createNotesPage(parentPageId = null, templateId = 'blank') {
   persist(); renderNotesWorkspace(); $('notes-page-title').focus(); $('notes-page-title').select();
 }
 
-function moveNotesPage() {
+async function moveNotesPage() {
   const notebook = activeNotesNotebook(), sourceSection = activeNotesSection(), page = activeNotesPage();
   const targetSectionId = $('notes-move-page-section').value;
   const targetParentPageId = $('notes-move-page-parent').value || null;
   if (!notebook || !sourceSection || !page || !targetSectionId) return;
   try {
     saveActiveNotesPage();
+    if (sourceSection.protection && targetSectionId !== sourceSection.id && !window.BrightdeskNotesLock.isLocked(sourceSection)) {
+      // Files that leave a protected section must open without its password. Those that stay are locked again with the next save.
+      await window.BrightdeskNotesLock.releaseFiles(sourceSection.pages.flatMap(item => item.attachments || []));
+    }
     const result = window.BrightdeskNotesService.movePage(notebook, page.id, targetSectionId, targetParentPageId, 'local-owner');
     const workspace = getNotesWorkspace();
     workspace.activeSectionId = result.targetSection.id;
@@ -2830,11 +2884,14 @@ async function renameNotesSection() {
 }
 async function deleteNotesPage() {
   const notebook = activeNotesNotebook(), section = activeNotesSection(), page = activeNotesPage();
-  if (!notebook || !section || !page) return;
-  if (!confirm(t('notes.recycleBinMoveConfirm'))) return;
+  if (!notebook || !section || !page || window.BrightdeskNotesLock.refuse()) return;
+  const forGood = Boolean(section.protection);
+  if (!confirm(forGood ? 'This section has a password, so this page and the pages under it are deleted for good. They do not go to the recycle bin.' : t('notes.recycleBinMoveConfirm'))) return;
   try {
     saveActiveNotesPage();
-    const result = window.BrightdeskNotesService.recyclePage(notebook, page.id, 'local-owner');
+    const result = forGood
+      ? window.BrightdeskNotesService.deleteProtectedPage(notebook, page.id, 'local-owner')
+      : window.BrightdeskNotesService.recyclePage(notebook, page.id, 'local-owner');
     if (!section.pages.length) {
       const replacement = window.BrightdeskNotesService.createPage(notebook, section.id, { title: 'New page' });
       getNotesWorkspace().activePageId = replacement.id;
@@ -2844,7 +2901,8 @@ async function deleteNotesPage() {
     persist();
     renderNotesWorkspace();
     await syncNotesReminders();
-    setStatus(t('notes.recycleBinMoved').replace('{count}', String(result.pageCount)));
+    if (forGood) await removeNotesAttachmentFiles(result.attachments);
+    setStatus(forGood ? 'The page is deleted' : t('notes.recycleBinMoved').replace('{count}', String(result.pageCount)));
   } catch (error) { alert(error.message); }
 }
 function submitNotesPermission(event) {
@@ -2872,7 +2930,8 @@ function persist() {
 }
 function storeDocuments() {
   try {
-    commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs);
+    commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', window.BrightdeskNotesLock.saved(state.docs));
+    window.BrightdeskNotesLock.sealFiles();
     setStatus('Saved on this device');
     return true;
   } catch (error) { setStatus('Could not save locally'); console.error(error); return false; }
@@ -4688,6 +4747,7 @@ function importProject(data){
   if (launchAppId && data?.kind && data.kind !== launchAppId) throw new Error(`This Brightdesk ${appLabel(launchAppId)} installation opens ${appLabel(launchAppId)} files only.`);
   if(data?.docs && typeof data.docs === 'object'){
     state.docs={...clone(defaults),...data.docs};
+    window.BrightdeskNotesLock.forget();
     state.docs.notes = window.BrightdeskNotesService.migrateNotesDocument(state.docs.notes, { ownerId: 'local-owner' });
     for (const id of Object.keys(configs)) if (!state.docs[id] || typeof state.docs[id] !== 'object') state.docs[id] = clone(defaults[id]);
     const preferred = configs[state.app] ? state.app : 'pages';
@@ -4706,7 +4766,7 @@ function importProject(data){
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 async function openFile(){try{const data=await window.brightdesk.openFile();if(!data)return;importProject(data);persist();render();if(state.app==='notes')await syncNotesReminders();setStatus('File opened');}catch(error){alert(`Could not open file: ${error.message}`);}}
-async function saveProject(){try{const result=await window.brightdesk.saveProject({title:$('doc-title').value,docs:state.docs});if(!result?.canceled)setStatus('Project saved');}catch(error){alert(`Could not save project: ${error.message}`);}}
+async function saveProject(){try{const result=await window.brightdesk.saveProject({title:$('doc-title').value,docs:window.BrightdeskNotesLock.saved(state.docs)});if(!result?.canceled)setStatus('Project saved');}catch(error){alert(`Could not save project: ${error.message}`);}}
 function setApp(app){if((launchAppId && app !== launchAppId) || !(configs[app] || genericConfigs[app]) || !installedApp(app))return;state.app=app;state.view='workspace';state.ribbonTab='home';render();persist();if(app==='notes')syncNotesReminders();}
 
 document.querySelectorAll('.nav[data-app]').forEach(btn=>btn.addEventListener('click',()=>setApp(btn.dataset.app)));

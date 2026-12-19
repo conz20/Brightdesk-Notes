@@ -305,6 +305,7 @@
       large(files, 'emailFile', 'File', () => press('notes-attach-file'), {
         hint: 'Attach a file to this page'
       });
+      window.BrightdeskNotesRecorder.addTool(group(toolbar, 'Recording'));
       const links = group(toolbar, 'Links');
       large(links, 'link', 'Link', () => void insertNotesLink());
       large(links, 'contents', 'Page link', () => void insertNotesPageLink());
@@ -368,6 +369,7 @@
       large(details, 'people', 'Access', () => showPane('access', 'Access'), {
         hint: 'Who should have access when you choose to share'
       });
+      window.BrightdeskNotesLock.addTools(toolbar);
       const share = group(toolbar, 'Email');
       large(share, 'email', 'Email page', () => void frame.email(false));
       large(share, 'emailFile', 'Email as PDF', () => void frame.email(true));
@@ -393,12 +395,13 @@
 
   // The drawing tools already existed, so they are kept and only given the new look.
   function arrangeDrawTab(toolbar) {
+    window.BrightdeskNotesWords.addTools(toolbar);
     toolbar.querySelectorAll('.ribbon-group').forEach(box => box.classList.add('bd-group'));
     toolbar.querySelectorAll('.ribbon-group-label').forEach(label => {
       label.classList.add('bd-group-label');
       if (label.textContent === 'common.tools') label.textContent = 'Tools';
     });
-    toolbar.querySelectorAll('.tool').forEach(button => {
+    toolbar.querySelectorAll('.tool:not(.bd-tool)').forEach(button => {
       const caption = button.textContent;
       const shape = SHAPES.find(([, name]) => name === caption)?.[0];
       const icon =
@@ -436,7 +439,15 @@
     // New pages are plain paper, so they follow light and dark. A colour the person chose stays.
     $('notes-editor').classList.toggle('is-plain', (page.backgroundColor || '#ffffff') === '#ffffff');
     document.querySelector('.notes-editor-panel').classList.toggle('is-drawing', state.notesInkOpen === true);
+    window.BrightdeskNotesLock.arrange();
     if (state.ribbonTab === 'view') renderToolbar();
+  }
+
+  // Adds lines below what is already on the page, wherever the cursor is.
+  function addLine(text) {
+    const place = notesCanvasBlocks().at(-1)?.querySelector('[contenteditable="true"]') || $('notes-editor');
+    place.append(...text.split('\n').map(line => make('p', { text: line })));
+    saveActiveNotesPage();
   }
 
   function placeCaretAtEnd() {
@@ -591,6 +602,7 @@
     };
     try {
       return sections
+        .filter(section => !window.BrightdeskNotesLock.isLocked(section))
         .flatMap(section => section.pages.map(page => [section.id, page.id]))
         .map(([sectionId, pageId], index) => {
           show(sectionId, pageId);
@@ -634,8 +646,8 @@
   }
 
   // Looking at another page is not a change to save.
-  const PLACES = new Set(['activeNotebookId', 'activeSectionId', 'activePageId', 'updatedAt', 'text']);
-  const read = () => JSON.stringify(state.docs, (key, value) => (PLACES.has(key) ? undefined : value));
+  const PLACES = new Set(['activeNotebookId', 'activeSectionId', 'activePageId', 'updatedAt', 'text', 'words']);
+  const read = () => JSON.stringify(window.BrightdeskNotesLock.saved(state.docs), (key, value) => (PLACES.has(key) ? undefined : value));
 
   function start() {
     const panel = $('notes-wrap');
@@ -674,6 +686,7 @@
         colourNotebook: choose('notes-notebook-color'),
         colourSection: choose('notes-section-color'),
         organise,
+        password: window.BrightdeskNotesLock.setPassword,
         email: () => void frame.email(false),
         search: () => $('notes-search').focus(),
         toDo: () => checkbox('☐'),
@@ -731,6 +744,8 @@
           placeCaretAtEnd();
         }
       },
+      isBusy: window.BrightdeskNotesRecorder.isOn,
+      finishWork: () => window.BrightdeskNotesRecorder.stop(),
       subject: () => $('notes-page-title').value || 'Note',
       emailText: words,
       printed,
@@ -742,6 +757,8 @@
       },
       renderRibbon: () => renderToolbar()
     });
+    window.BrightdeskNotesLock.start();
+    window.BrightdeskNotesWords.start();
     // Undo and Redo in the page use the same steps as the buttons, so they never disagree.
     editor.addEventListener('keydown', event => {
       const key = event.key.toLowerCase();
@@ -756,6 +773,8 @@
     start,
     arrange,
     arrangeDrawTab,
+    addLine,
+    showDetails: () => showPane('details', 'Page details'),
     tabs: [
       ['home', 'Home'],
       ['insert', 'Insert'],
