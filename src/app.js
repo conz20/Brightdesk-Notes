@@ -1338,9 +1338,10 @@ function renderNotesRecycleBin(notebook) {
   const host = $('notes-recycle-list');
   const count = $('notes-recycle-count');
   const entries = window.BrightdeskNotesService.listRecycledPages(notebook);
-  count.textContent = String(entries.length);
-  host.replaceChildren();
-  if (!entries.length) {
+  const notebooks = window.BrightdeskNotesService.listRecycledNotebooks(getNotesWorkspace());
+  count.textContent = String(entries.length + notebooks.length);
+  host.replaceChildren(...notebooks.map(drawDeletedNotesNotebook));
+  if (!entries.length && !notebooks.length) {
     const empty = document.createElement('p');
     empty.className = 'notes-recycle-empty';
     empty.textContent = t('notes.recycleBinEmpty');
@@ -1387,6 +1388,95 @@ function renderNotesRecycleBin(notebook) {
     row.append(details, actions);
     host.append(row);
   });
+}
+
+function drawDeletedNotesNotebook(entry) {
+  const row = document.createElement('article');
+  row.className = 'notes-recycle-item';
+  const details = document.createElement('div');
+  details.className = 'notes-recycle-item-details';
+  const title = document.createElement('strong');
+  title.textContent = entry.title;
+  const meta = document.createElement('small');
+  meta.textContent = `Notebook · ${entry.pageCount} ${entry.pageCount === 1 ? 'page' : 'pages'} · ${new Date(entry.deletedAt).toLocaleString()}`;
+  details.append(title, meta);
+  const actions = document.createElement('div');
+  actions.className = 'notes-recycle-actions';
+  const restore = document.createElement('button');
+  restore.type = 'button';
+  restore.className = 'secondary';
+  restore.textContent = 'Restore notebook';
+  restore.addEventListener('click', () => {
+    try {
+      const notebook = window.BrightdeskNotesService.restoreRecycledNotebook(getNotesWorkspace(), entry.id, 'local-owner');
+      openNotesNotebook(notebook);
+      setStatus(`${notebook.title} restored.`);
+    } catch (error) { setStatus(error.message); }
+  });
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'secondary danger';
+  remove.textContent = t('notes.deletePermanently');
+  remove.addEventListener('click', async () => {
+    if (!confirm(`Permanently delete the notebook “${entry.title}”, all its pages and their attachments? This cannot be undone.`)) return;
+    try {
+      const removed = window.BrightdeskNotesService.permanentlyDeleteRecycledNotebook(getNotesWorkspace(), entry.id, 'local-owner');
+      persist();
+      renderNotesWorkspace();
+      const kept = await removeNotesAttachmentFiles(removed.attachments);
+      setStatus(kept ? 'Notebook deleted, but some attachment files could not be cleaned up.' : 'Notebook permanently deleted.');
+    } catch (error) { setStatus(error.message); }
+  });
+  actions.append(restore, remove);
+  row.append(details, actions);
+  return row;
+}
+
+function openNotesNotebook(notebook) {
+  const workspace = getNotesWorkspace(), section = notebook.sections[0];
+  state.notesSectionGroupId = section.groupId || null;
+  workspace.activeNotebookId = notebook.id;
+  workspace.activeSectionId = section.id;
+  workspace.activePageId = section.pages[0]?.id || null;
+  persist();
+  renderNotesWorkspace();
+}
+
+// Says how many files could not be removed.
+async function removeNotesAttachmentFiles(attachments) {
+  let failures = 0;
+  for (const attachment of attachments) {
+    try { await window.brightdesk.removeNoteAttachment(attachment); }
+    catch (error) { failures++; console.warn('A recycled Notes attachment could not be cleaned up.', error); }
+  }
+  return failures;
+}
+
+async function deleteNotesSection() {
+  const notebook = activeNotesNotebook(), section = activeNotesSection();
+  if (!notebook || !section) return;
+  if (!confirm(`Delete the section “${section.title}”? Its pages go to the recycle bin, and restoring one brings the section back.`)) return;
+  try {
+    saveActiveNotesPage();
+    const result = window.BrightdeskNotesService.recycleSection(notebook, section.id, 'local-owner');
+    openNotesNotebook(notebook);
+    await syncNotesReminders();
+    setStatus(`${result.title} deleted. ${result.pageCount} ${result.pageCount === 1 ? 'page is' : 'pages are'} in the recycle bin.`);
+  } catch (error) { alert(error.message); }
+}
+
+async function deleteNotesNotebook() {
+  const notebook = activeNotesNotebook();
+  if (!notebook) return;
+  if (!confirm(`Delete the notebook “${notebook.title}”? You can restore it from the recycle bin.`)) return;
+  try {
+    saveActiveNotesPage();
+    const workspace = getNotesWorkspace();
+    window.BrightdeskNotesService.recycleNotebook(workspace, notebook.id, 'local-owner');
+    openNotesNotebook(workspace.notebooks[0]);
+    await syncNotesReminders();
+    setStatus(`${notebook.title} is in the recycle bin.`);
+  } catch (error) { alert(error.message); }
 }
 
 async function permanentlyDeleteRecycledNotesPage(recycledId) {

@@ -8,6 +8,7 @@ const VALID_RESOURCE_TYPES = new Set(['notebook', 'section', 'page']);
 const MAX_TITLE_LENGTH = 200;
 const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 const MAX_RECYCLE_BIN_ITEMS = 500;
+const MAX_DELETED_NOTEBOOKS = 50;
 const INK_TOOLS = Object.freeze(['pen', 'highlighter']);
 const PAGE_BACKGROUNDS = Object.freeze(['#ffffff', '#f6f8fb', '#fff8e8', '#edf6ff', '#eef8f0', '#f7f0ff']);
 const PAGE_BACKGROUND_PATTERNS = Object.freeze(['none', 'dots-small', 'dots-medium', 'dots-large', 'dots-triangle']);
@@ -103,6 +104,23 @@ function createNotesWorkspace({ ownerId, notebookTitle = 'My notebook', sectionT
   };
 }
 
+function isExactTime(value) {
+  return typeof value === 'string' && Number.isFinite(Date.parse(value)) && new Date(value).toISOString() === value;
+}
+
+// A deleted notebook has to be as sound as an open one, or it could not be restored.
+function validateDeletedNotebooks(document) {
+  const deleted = document.deletedNotebooks;
+  if (deleted === undefined) return;
+  if (!Array.isArray(deleted) || deleted.length > MAX_DELETED_NOTEBOOKS) throw new Error('The deleted notebook collection is invalid.');
+  for (const entry of deleted) {
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry) || !entry.notebook || !isExactTime(entry.deletedAt)) {
+      throw new Error('A deleted notebook is invalid.');
+    }
+  }
+  if (deleted.length) validateNotesDocument({ schemaVersion: SCHEMA_VERSION, notebooks: deleted.map(entry => entry.notebook) });
+}
+
 function validateNotesDocument(document) {
   if (!document || typeof document !== 'object' || Array.isArray(document)) {
     throw new Error('The Notes document is invalid.');
@@ -114,6 +132,8 @@ function validateNotesDocument(document) {
   }
   if (document.schemaVersion !== SCHEMA_VERSION) throw new Error('Unsupported Notes schema version.');
   if (document.notebooks.length < 1 || document.notebooks.length > 200) throw new Error('The notebook collection has an invalid size.');
+
+  validateDeletedNotebooks(document);
 
   const identifiers = new Set();
   let totalPages = 0;
@@ -1122,6 +1142,66 @@ function recyclePage(notebook, pageId, actorId, options = {}) {
   return { id: entry.id, title: entry.title, deletedAt: entry.deletedAt, originalSectionId: entry.originalSectionId, originalSectionTitle: entry.originalSectionTitle, pageCount: entry.pages.length };
 }
 
+// A section is deleted by sending its pages to the recycle bin, so every page can still be restored.
+function recycleSection(notebook, sectionId, actorId, options = {}) {
+  const section = findSection(notebook, sectionId);
+  if (!section) throw new Error('The target section could not be found.');
+  if (!can(notebook, actorId, 'edit', { type: 'section', id: sectionId })) throw new Error('You do not have permission to delete this section.');
+  if (notebook.sections.length < 2) throw new Error('A notebook needs at least one section.');
+  const roots = section.pages.filter(page => !page.parentPageId);
+  if ((notebook.recycleBin || []).length + roots.length > MAX_RECYCLE_BIN_ITEMS) {
+    throw new Error('The recycle bin does not have room for every page in this section. Permanently delete some items first.');
+  }
+  if (section.pages.some(page => !can(notebook, actorId, 'edit', { type: 'page', id: page.id }))) {
+    throw new Error('You do not have permission to delete every page in this section.');
+  }
+  const pageCount = section.pages.length;
+  for (const root of roots) recyclePage(notebook, root.id, actorId, options);
+  notebook.sections = notebook.sections.filter(item => item.id !== sectionId);
+  notebook.sections.forEach((item, index) => { item.order = index; });
+  notebook.updatedAt = readOptions(options).now();
+  return { id: sectionId, title: section.title, pageCount };
+}
+
+function recycleNotebook(workspace, notebookId, actorId, options = {}) {
+  const index = workspace.notebooks.findIndex(item => item.id === notebookId);
+  if (index < 0) throw new Error('The target notebook could not be found.');
+  assertOwner(workspace.notebooks[index], actorId);
+  if (workspace.notebooks.length < 2) throw new Error('Notes needs at least one notebook.');
+  const deleted = workspace.deletedNotebooks || [];
+  if (deleted.length >= MAX_DELETED_NOTEBOOKS) throw new Error('Too many deleted notebooks are being kept. Permanently delete one first.');
+  const [notebook] = workspace.notebooks.splice(index, 1);
+  workspace.deletedNotebooks = [{ deletedAt: readOptions(options).now(), notebook }, ...deleted];
+  return { id: notebook.id, title: notebook.title };
+}
+
+function listRecycledNotebooks(workspace) {
+  return (workspace.deletedNotebooks || []).map(({ deletedAt, notebook }) => ({
+    id: notebook.id, title: notebook.title, deletedAt,
+    pageCount: notebook.sections.reduce((total, section) => total + section.pages.length, 0)
+  }));
+}
+
+function takeRecycledNotebook(workspace, notebookId, actorId) {
+  const index = (workspace.deletedNotebooks || []).findIndex(entry => entry.notebook.id === notebookId);
+  if (index < 0) throw new Error('The deleted notebook could not be found.');
+  assertOwner(workspace.deletedNotebooks[index].notebook, actorId);
+  return workspace.deletedNotebooks.splice(index, 1)[0].notebook;
+}
+
+function restoreRecycledNotebook(workspace, notebookId, actorId) {
+  if (workspace.notebooks.length >= 200) throw new Error('Notes already has 200 notebooks. Delete one before restoring another.');
+  const notebook = takeRecycledNotebook(workspace, notebookId, actorId);
+  workspace.notebooks.push(notebook);
+  return notebook;
+}
+
+function permanentlyDeleteRecycledNotebook(workspace, notebookId, actorId) {
+  const notebook = takeRecycledNotebook(workspace, notebookId, actorId);
+  const pages = [...notebook.sections.flatMap(section => section.pages), ...(notebook.recycleBin || []).flatMap(entry => entry.pages)];
+  return { id: notebook.id, title: notebook.title, pageCount: pages.length, attachments: pages.flatMap(page => page.attachments || []) };
+}
+
 function listRecycledPages(notebook) {
   if (!notebook || (notebook.recycleBin !== undefined && !Array.isArray(notebook.recycleBin))) throw new Error('The notebook recycle bin is invalid.');
   return (notebook.recycleBin || []).filter(item => item && item.kind === 'page' && Array.isArray(item.pages))
@@ -1135,8 +1215,12 @@ function restoreRecycledPage(notebook, recycledId, actorId, options = {}) {
   const index = recycleBin.findIndex(item => item.id === recycledId && item.kind === 'page');
   if (index < 0) throw new Error('The recycled page could not be found.');
   const entry = recycleBin[index];
-  const section = findSection(notebook, entry.originalSectionId);
-  if (!section) throw new Error('The original section no longer exists. Create or choose a destination before restoring this page tree.');
+  let section = findSection(notebook, entry.originalSectionId);
+  if (!section) {
+    // The section was deleted too, so it comes back with its page. Nothing is added until the checks below would pass.
+    if (notebook.sections.length >= 500) throw new Error('This notebook already has 500 sections. Delete one before restoring this page.');
+    section = createSection(notebook, { title: entry.originalSectionTitle }, { ...options, createId: () => entry.originalSectionId });
+  }
   if (!can(notebook, actorId, 'edit', { type: 'section', id: section.id })) throw new Error('You do not have permission to restore pages into the original section.');
   const liveIds = new Set(notebook.sections.flatMap(item => item.pages.map(page => page.id)));
   if (entry.pages.some(page => liveIds.has(page.id))) throw new Error('A page in this recycled tree already exists in the notebook.');
@@ -1327,6 +1411,11 @@ const NotesServiceApi = {
   listRecycledPages,
   restoreRecycledPage,
   permanentlyDeleteRecycledPage,
+  recycleSection,
+  recycleNotebook,
+  listRecycledNotebooks,
+  restoreRecycledNotebook,
+  permanentlyDeleteRecycledNotebook,
   getPage,
   getEffectiveRole,
   can,

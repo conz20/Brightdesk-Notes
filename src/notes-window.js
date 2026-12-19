@@ -618,6 +618,8 @@
         movePageUp: () => reorderNotesPage(-1),
         movePageDown: () => reorderNotesPage(1),
         deletePage: () => press('notes-delete-page'),
+        deleteSection: () => void deleteNotesSection(),
+        deleteNotebook: () => void deleteNotesNotebook(),
         colourNotebook: choose('notes-notebook-color'),
         colourSection: choose('notes-section-color'),
         organise,
