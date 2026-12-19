@@ -6,6 +6,12 @@ const supportedApps = new Set(['pages', 'sheets', 'slides', 'notes', 'database',
 
 contextBridge.exposeInMainWorld('brightdesk', {
   launchAppId: supportedApps.has(launchAppId) ? launchAppId : null,
+  openVoiceConversionManager: () => {
+    if (typeof window === 'undefined' || window.navigator?.userActivation?.isActive !== true) {
+      return Promise.reject(new Error('Open voice conversion from a direct user action.'));
+    }
+    return ipcRenderer.invoke('brightdesk:voice-conversion:open-manager');
+  },
   platform: process.platform,
   version: process.env.npm_package_version || '0.1.0',
   getVersion: () => ipcRenderer.invoke('app:version'),
@@ -62,4 +68,21 @@ contextBridge.exposeInMainWorld('brightdesk', {
   listDictionaries: () => ipcRenderer.invoke('dictionaries:list'),
   listDictionaryCatalogue: () => ipcRenderer.invoke('dictionaries:catalog'),
   checkSpelling: (payload) => ipcRenderer.invoke('dictionaries:check', payload)
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  const actions = document.querySelector('.top-actions');
+  if (!actions || document.getElementById('open-voice-conversion')) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.id = 'open-voice-conversion';
+  button.className = 'secondary';
+  button.textContent = 'Voice conversion';
+  button.addEventListener('click', () => {
+    if (window.navigator?.userActivation?.isActive !== true) return;
+    ipcRenderer.invoke('brightdesk:voice-conversion:open-manager').catch(() => {
+      button.textContent = 'Voice conversion unavailable';
+    });
+  });
+  actions.append(button);
 });
