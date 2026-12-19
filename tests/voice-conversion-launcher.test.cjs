@@ -10,6 +10,7 @@ const main = fs.readFileSync(path.join(root, 'src', 'main.js'), 'utf8');
 const preload = fs.readFileSync(path.join(root, 'src', 'preload.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'src', 'index.html'), 'utf8');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const builder = fs.readFileSync(path.join(root, 'electron-builder.app.config.js'), 'utf8');
 
 test('Notes connects the shared local voice manager through its trusted main process', () => {
   assert.ok(main.includes('createVoiceManagerHost'));
@@ -26,5 +27,11 @@ test('Notes exposes voice manager launch only from an explicit renderer user act
 });
 
 test('Notes pins the shared Voice infrastructure to a reviewed source commit', () => {
-  assert.ok(manifest.dependencies['@brightdesk/voice'].endsWith('#7828fbeae7aabbe48d56a3d2184aa619d3716d93'));
+  assert.ok(manifest.dependencies['@brightdesk/voice'].endsWith('#242aa25f1d1f4b0095bee1d64665b9bb0565f111'));
+});
+
+test('Notes stages the trusted native runtime outside the renderer archive', () => {
+  assert.ok(builder.includes("@brightdesk/voice/prepare-native-host"));
+  assert.ok(builder.includes("release/voice-runtime"));
+  assert.ok(builder.includes("to: 'native-host'"));
 });
