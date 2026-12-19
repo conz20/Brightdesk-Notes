@@ -647,7 +647,7 @@ test('resolves packaged and development helper paths for all desktop platforms',
       platform
     });
     assert.equal(path.basename(packaged), platform === 'win32' ? 'brightdesk-onenote-helper.exe' : 'brightdesk-onenote-helper');
-    assert.equal(development.includes(path.join('vendor', 'onenote', 'target', 'release')), true);
+    assert.equal(development.includes(path.join('vendor-onenote', 'target', 'release')), true);
   }
 });
 
