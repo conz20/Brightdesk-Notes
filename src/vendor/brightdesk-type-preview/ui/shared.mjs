@@ -15,6 +15,20 @@ export function el(tag, properties = {}, ...children) {
   return node;
 }
 
+const SVG = 'http://www.w3.org/2000/svg';
+
+/** A cloud with a down arrow: this font is online and downloads when it is chosen. */
+function cloudIcon() {
+  const icon = document.createElementNS(SVG, 'svg');
+  icon.setAttribute('class', 'bd-cloud');
+  icon.setAttribute('viewBox', '0 0 20 18');
+  icon.setAttribute('aria-hidden', 'true');
+  const line = document.createElementNS(SVG, 'path');
+  line.setAttribute('d', 'M5.8 11.6H5a3.6 3.6 0 0 1-.5-7.2 5.4 5.4 0 0 1 10.4-.4 3.8 3.8 0 0 1 .3 7.6h-1M10 8v8.6M6.9 13.6l3.1 3.1 3.1-3.1');
+  icon.append(line);
+  return icon;
+}
+
 export function statusBadge(family) {
   if (family.status === 'download-required') return family.installedOnSystem ? 'Installed' : 'Download';
   if (family.status === 'get-from-publisher') return 'Not installed';
@@ -132,7 +146,9 @@ export function createFontList({ label, loader, onSelect, onActivate, rowHeight 
       class: 'bd-list-row', role: 'option', id: `${listId}-${index}`,
       'aria-label': `${family.family}, ${badge}`, 'aria-setsize': items.length, 'aria-posinset': index + 1, 'data-id': family.id,
       onclick: () => { select(index); onActivate?.(family); }
-    }, name, el('span', { class: 'bd-badge', 'data-kind': badge, text: badge }));
+    }, name, badge === 'Download'
+      ? el('span', { class: 'bd-badge', 'data-kind': badge, title: 'Online font. It downloads when you choose it.' }, cloudIcon())
+      : el('span', { class: 'bd-badge', 'data-kind': badge, text: badge }));
     row.style.transform = `translateY(${index * rowHeight}px)`;
     row.style.height = `${rowHeight}px`;
     const latinOnly = family.scripts.length === 0 || family.scripts.includes('Latin');

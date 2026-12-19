@@ -55,6 +55,7 @@ const STYLES = `
   .bd-list-name { overflow: hidden; font-size: 17px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
   .bd-badge { flex: none; color: var(--bd-muted); font-size: 12px; }
   .bd-badge[data-kind="Ready"], .bd-badge[data-kind="Installed"] { color: var(--bd-accent); }
+  .bd-cloud { display: block; width: 22px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
   .bd-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; min-height: 0; padding: 20px 24px; overflow: auto; }
   .bd-header { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 12px; }
   .bd-title { margin: 0; font-size: 24px; line-height: 1.2; overflow-wrap: anywhere; }

@@ -127,7 +127,7 @@ test("the full font list and the included fonts work with no connection and make
   const { families } = await fonts.snapshot();
   assert.ok(families.length > 1900);
   const included = families.filter((item) => item.distribution === "bundled");
-  assert.equal(included.length, 9);
+  assert.ok(included.length >= 100, `${included.length} fonts are built in`);
   for (const family of included)
     assert.ok(
       (await fonts.readFace(family.id, family.files[0].face.id)).length > 1000,

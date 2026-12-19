@@ -23,9 +23,10 @@
     "import:release-0.1.0:dry-run": "node scripts/import-release-0.1.0.mjs --dry-run",
     "verify:release-generated": "node scripts/verify-font-catalogue.mjs --root generated/google-fonts-0.1.0 && node scripts/create-font-package-manifest.mjs --verify --root generated/google-fonts-0.1.0",
     "generate:font-face-details": "node scripts/create-font-face-details.mjs",
-    "check:library": "node --check src/official-sources.mjs && node --check src/download-index.mjs && node --check src/writing-systems.mjs && node --check src/store-location.mjs && node --check src/font-store.mjs && node --check src/system-installer.mjs && node --check src/index.mjs && node --check bin/brightdesk-fonts.mjs && node --check scripts/build-download-index.mjs && node --check scripts/import-free-fonts.mjs && node --check scripts/bundle-skeena.mjs",
+    "check:library": "node --check src/official-sources.mjs && node --check src/download-index.mjs && node --check src/writing-systems.mjs && node --check src/store-location.mjs && node --check src/font-store.mjs && node --check src/system-installer.mjs && node --check src/index.mjs && node --check bin/brightdesk-fonts.mjs && node --check scripts/build-download-index.mjs && node --check scripts/import-free-fonts.mjs && node --check scripts/bundle-skeena.mjs && node --check scripts/bundle-standard-fonts.mjs",
     "test:library": "node --test test/font-library.test.mjs",
     "test:live": "node --test test/live/real-download.mjs",
+    "bundle:standard-fonts": "node scripts/bundle-standard-fonts.mjs",
     "import:free-fonts": "node scripts/import-free-fonts.mjs",
     "build:download-index": "node scripts/build-download-index.mjs"
   },

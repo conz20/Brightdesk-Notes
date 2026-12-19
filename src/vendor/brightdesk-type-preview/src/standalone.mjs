@@ -10,14 +10,25 @@ const inlineJson = value => JSON.stringify(value).replace(/</g, '\\u003c');
 
 /**
  * Build one self-contained HTML file. It opens by double-clicking, needs no
- * server or internet, and can preview every font that was ready when made.
+ * server or internet, and can preview the fonts that fit in `maxFontBytes`.
  */
-export async function createStandalonePage({ library, systemFonts = null }) {
+export async function createStandalonePage({ library, systemFonts = null, maxFontBytes = 24_000_000 }) {
   const snapshot = await library.snapshot({ systemFonts });
   const faces = {};
-  for (const family of snapshot.families) {
-    if (family.status !== 'ready') continue;
-    for (const { face } of family.files) faces[`${family.id}/${face.id}`] = base64(await library.readFace(family.id, face.id));
+  let room = maxFontBytes;
+  const packed = await Promise.all(snapshot.families.filter(family => family.status === 'ready' && family.files.length).map(async family => {
+    const files = await Promise.all(family.files.map(async ({ face }) => [`${family.id}/${face.id}`, await library.readFace(family.id, face.id)]));
+    return { family, files, bytes: files.reduce((sum, [, data]) => sum + data.length, 0) };
+  }));
+  // Fonts the person downloaded come first, then the smallest, so the page stays easy to open and send.
+  packed.sort((a, b) => (a.family.distribution === 'bundled') - (b.family.distribution === 'bundled') || a.bytes - b.bytes);
+  for (const { family, files, bytes } of packed) {
+    if (bytes > room) {
+      Object.assign(family, { status: 'download-required', downloadBytes: bytes });
+      continue;
+    }
+    room -= bytes;
+    for (const [key, data] of files) faces[key] = base64(data);
   }
   // Give each module a bare name, because files opened directly cannot import
   // one another by relative path.
