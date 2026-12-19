@@ -3,7 +3,7 @@ const normaliseGitUrl = value => value.replace(/^git\+ssh:\/\/git@github\.com\//
 
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),test=require('node:test');
 const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),pkg=JSON.parse(read('package.json')),lock=JSON.parse(read('package-lock.json'));
-const rev='2eaf9bc9426aa8e2b3763dc0c75b97f9b1076c84',dep=`git+https://github.com/conz20/Brightdesk-Voice.git#${rev}`;
+const rev='d0258482f1072e66358147e691bf5e8b70fc5ad2',dep=`git+https://github.com/conz20/Brightdesk-Voice.git#${rev}`;
 test('Notes pins the immutable shared Brightdesk Voice package',()=>{assert.equal(normaliseGitUrl(pkg.dependencies['@brightdesk/voice']), dep);assert.equal(normaliseGitUrl(lock.packages[''].dependencies['@brightdesk/voice']), dep);assert.equal(normaliseGitUrl(lock.packages['node_modules/@brightdesk/voice'].resolved), dep);});
 test('Electron main creates and disposes its local voice manager',()=>{const m=read('src/main.js');assert.match(m,/require\('@brightdesk\/voice\/electron\/voice-manager'\)/);assert.match(m,/createVoiceManagerHost\(/);assert.match(m,/voiceManagerHost\?\.dispose\(\)/);});
 test('preload exposes the fixed manager launcher',()=>assert.match(read('src/preload.js'),/openVoiceConversion:\s*\(\)\s*=>\s*ipcRenderer\.invoke\('brightdesk:voice-conversion:open-manager'\)/));
