@@ -94,7 +94,7 @@ function getNotesAttachmentStore() {
   return notesAttachmentStore;
 }
 
-const notesDesktop = connectNotesDesktop({ electron, isMain: senderIsMain, vault: notesVault, getStore: getNotesAttachmentStore });
+const notesDesktop = connectNotesDesktop({ electron, isMain: senderIsMain, vault: notesVault, getStore: getNotesAttachmentStore, getWindow: () => mainWindow });
 
 const BLOCKED_ATTACHMENT_OPEN_EXTENSIONS = new Set([
   '.exe','.com','.bat','.cmd','.ps1','.sh','.bash','.zsh','.app','.dmg','.pkg','.msi',

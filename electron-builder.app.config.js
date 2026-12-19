@@ -71,7 +71,7 @@ module.exports = {
     icon: 'src/branding/icons/notes.svg',
     target: ['dmg', 'pkg', 'zip'],
     category: 'public.app-category.productivity',
-    extendInfo: { NSMicrophoneUsageDescription: 'Brightdesk uses the microphone only when you press Dictate or Record sound.' },
+    extendInfo: { NSMicrophoneUsageDescription: 'Brightdesk uses the microphone only when you press Dictate, Record sound or Record video.', NSCameraUsageDescription: 'Brightdesk uses the camera only when you press Record video.' },
     artifactName: 'Brightdesk-' + appSlug + '-${version}-${arch}.${ext}'
   },
   pkg: {

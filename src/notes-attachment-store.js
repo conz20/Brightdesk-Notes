@@ -32,6 +32,7 @@ const MIME_TYPES = Object.freeze({
   '.ogg': 'audio/ogg'
 });
 const SOUND_MIME_TYPES = Object.freeze({
+  '.mp4': 'video/mp4',
   '.webm': 'audio/webm',
   '.mp3': 'audio/mpeg',
   '.m4a': 'audio/mp4',
@@ -78,6 +79,12 @@ function safeFileName(value) {
 function safeExtension(fileName) {
   const ext = path.extname(fileName).toLowerCase();
   return /^\.[a-z0-9]{1,10}$/.test(ext) ? ext : '';
+}
+
+// Recordings share one kind of file. Only those with pictures name a picture format near the start.
+function kindOf(extension, bytes) {
+  if (extension === '.webm' && /V_(?:VP8|VP9|AV1)/.test(bytes.subarray(0, 4096).toString('latin1'))) return 'video/webm';
+  return MIME_TYPES[extension] || SOUND_MIME_TYPES[extension] || 'application/octet-stream';
 }
 
 function hashBuffer(buffer) {
@@ -262,10 +269,19 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     };
   }
 
+  // A backup gives its files back under the numbers the pages know them by.
+  async function putBack(name, bytes) {
+    const id = name.slice(0, 36);
+    const target = attachmentPath({ id, fileName: `file${name.slice(36)}` });
+    await ensureRoot();
+    await replaceFile(target, bytes);
+  }
+
   async function readSound(metadata) {
-    const mimeType = SOUND_MIME_TYPES[safeExtension(safeFileName(metadata?.fileName))];
-    if (!mimeType) throw new Error('This file is not a sound that Notes can play.');
-    return { mimeType, dataBase64: await exportBase64(metadata) };
+    const extension = safeExtension(safeFileName(metadata?.fileName));
+    if (!SOUND_MIME_TYPES[extension]) throw new Error('This file is not a sound that Notes can play.');
+    const dataBase64 = await exportBase64(metadata);
+    return { mimeType: kindOf(extension, Buffer.from(dataBase64.slice(0, 8192), 'base64')), dataBase64 };
   }
 
   async function importBytes(fileNameValue, inputBytes) {
@@ -287,7 +303,7 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     return {
       id,
       fileName,
-      mimeType: MIME_TYPES[extension] || 'application/octet-stream',
+      mimeType: kindOf(extension, buffer),
       sizeBytes: buffer.length,
       sha256: hashBuffer(buffer),
       createdAt: new Date().toISOString()
@@ -348,6 +364,7 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     releaseFile,
     exportSealed,
     importSealed,
+    putBack,
     readSound,
     exportBase64,
     readImagePreview,

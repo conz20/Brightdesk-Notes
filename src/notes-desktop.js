@@ -5,9 +5,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { createReadingService } = require('./notes-reading-service');
+const { createNotesBackups } = require('./notes-backups');
 
-function connectNotesDesktop({ electron, isMain, vault, getStore }) {
-  const { app, ipcMain, utilityProcess } = electron;
+function connectNotesDesktop({ electron, isMain, vault, getStore, getWindow }) {
+  const { app, ipcMain, utilityProcess, desktopCapturer, screen, systemPreferences } = electron;
   let copies = null;
 
   const reading = createReadingService({
@@ -42,6 +43,38 @@ function connectNotesDesktop({ electron, isMain, vault, getStore }) {
   handle('notes:vault:release-files', files => forEachFile(files, file => getStore().releaseFile(file)));
   handle('notes:read-picture', picture => reading.read(picture));
   handle('notes:attachment:sound', metadata => getStore().readSound(metadata));
+
+  let backups = null;
+  const backupsHere = () => (backups ||= createNotesBackups({ folder: path.join(app.getPath('userData'), 'notes-backups'), getStore }));
+  handle('notes:backup:make', (project, daily) => (daily ? backupsHere().daily(project) : backupsHere().make(project)));
+  handle('notes:backup:list', () => backupsHere().list());
+  handle('notes:backup:open', async (id, project) => {
+    // Read first: making the copy of now can push the oldest backup out, and that may be the one that was asked for.
+    const notes = await backupsHere().open(id, () => backupsHere().make(project));
+    return notes;
+  });
+
+  // Notes steps aside for a moment, takes one picture of each screen and comes back.
+  handle('notes:capture-screens', async () => {
+    if (process.platform === 'darwin' && systemPreferences.getMediaAccessStatus('screen') === 'denied') {
+      throw new Error('Brightdesk is not allowed to see the screen. Allow it in System Settings under Privacy and Security, Screen Recording.');
+    }
+    const window = getWindow();
+    const displays = screen.getAllDisplays();
+    const side = pick => Math.max(...displays.map(display => Math.round(display.size[pick] * display.scaleFactor)));
+    window.hide();
+    try {
+      await new Promise(resolve => setTimeout(resolve, 350));
+      const sources = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: side('width'), height: side('height') } });
+      const screens = sources
+        .filter(({ thumbnail }) => !thumbnail.isEmpty())
+        .map(({ name, thumbnail }) => ({ name, dataBase64: thumbnail.toPNG().toString('base64') }));
+      if (!screens.length) throw new Error('This computer did not give a picture of the screen.');
+      return screens;
+    } finally {
+      window.show();
+    }
+  });
 
   // Saving happens in one step, so this one answer is waited for. It takes a few thousandths of a second.
   ipcMain.on('notes:vault:seal', (event, protection, text) => {
