@@ -28,11 +28,11 @@ jobs:
       - run: npm run verify:licenses
       - run: npm test
       - name: Build Notes with the local RVC CPU runtime
-        run: npm run dist:desktop:linux
+        run: npm run dist:product:linux
       - run: npm run verify:voice-native
       - name: Verify native resources inside the unpacked application
         run: node scripts/verify-native-voice-runtime.js release/apps/notes/linux-unpacked/resources/native-host
-      - run: npm run verify:desktop:linux
+      - run: npm run verify:product:linux
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: Brightdesk-Notes-linux-voice-native
