@@ -54,11 +54,16 @@ These are configured build targets, not confirmation that a package has passed i
 - Turn AutoSave on or off at the top left. When it is off, changes wait for Save, the title bar shows "Not saved", and closing asks whether to save.
 - Undo and Redo take back any change, one step at a time.
 - Dictate in English into any text box. Speech becomes text on this computer, with no internet, and no sound is kept.
+- Use File for New, Open, Info, Save, Save as, Print, Share, Export and Options.
+- Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
+- Print the current page, section or notebook. Each page starts on new paper.
 - Email your work as text, or save a PDF to attach. Notes opens your own email program; you choose who it goes to and press Send.
 - Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux.
 - Open a section from the coloured tabs above the page. Right-click a notebook, section or page for its menu: new, rename, colour, move, email and delete.
 - Delete a section or a notebook from its right-click menu. Both go to the recycle bin with their pages, and can be restored or removed for good there. The bin keeps up to 50 notebooks.
 - Use OneNote's shortcuts: Ctrl+N new page, Ctrl+T new section, Ctrl+E search, Ctrl+1, 2 and 3 for To Do, Important and Question, Ctrl+Alt+1 and 2 for headings, Ctrl+Shift+N for normal text and Ctrl+Shift+E to email the page. On a Mac, use Command instead of Ctrl.
+
+The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in `src/frame/pdfjs/` with its licence. Printing has been checked up to the point where the job is handed to the computer. It has not been tried with a real printer on Windows, macOS or Linux. On a Mac, separate page ranges are sent as separate jobs, because macOS takes one range per job.
 
 `src/frame/` holds the window shared by the Brightdesk products, and `src/notes-window.js` holds the parts that belong to Notes. Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model, which `scripts/prepare-speech-model.js` fetches and checks when Notes is packaged; Notes itself never downloads it. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
 

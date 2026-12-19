@@ -1,0 +1,11 @@
+{
+  "name": "pdfjs-dist",
+  "version": "6.5.438",
+  "source": "https://www.npmjs.com/package/pdfjs-dist",
+  "licence": "Apache-2.0",
+  "changes": "none",
+  "files": {
+    "pdf.min.mjs": "/WiBJssf6ldE//ANZJUX+4cUV5Hnr9jL7pddDrXD",
+    "pdf.worker.min.mjs": "8IC+z+jK6Isy+pdJkwooWZKNJEZixiwEsKbaoPRQ"
+  }
+}

@@ -552,7 +552,34 @@
       .trim();
   };
 
+  let printScope = null;
+
+  // A section or a notebook is drawn page by page, exactly as each page looks when it is open.
   function printed() {
+    if (printScope !== 'section' && printScope !== 'notebook') return printedPage();
+    const workspace = getNotesWorkspace();
+    const { activeSectionId, activePageId } = workspace;
+    const sections = printScope === 'section' ? [activeNotesSection()] : activeNotesNotebook().sections;
+    const show = (sectionId, pageId) => {
+      workspace.activeSectionId = sectionId;
+      workspace.activePageId = pageId;
+      renderNotesWorkspace();
+    };
+    try {
+      return sections
+        .flatMap(section => section.pages.map(page => [section.id, page.id]))
+        .map(([sectionId, pageId], index) => {
+          show(sectionId, pageId);
+          const paper = make('section', {}, printedPage());
+          if (index) paper.style.breakBefore = 'page';
+          return paper;
+        });
+    } finally {
+      show(activeSectionId, activePageId);
+    }
+  }
+
+  function printedPage() {
     const copy = $('notes-editor').cloneNode(true);
     copy.removeAttribute('id');
     copy.removeAttribute('contenteditable');
@@ -638,16 +665,36 @@
       id: 'notes',
       searchBox: 'notes-search',
       exportCaption: 'Save this page as a file…',
-      fileItems: [
-        ['Open a OneNote notebook…', 'notes-import-onenote'],
-        ['Preview the OneNote copy', 'notes-preview-onenote-export'],
-        ['Save a copy for OneNote…', 'notes-export-onenote'],
-        ['Open a notebook folder…', 'notes-import-notecraft'],
-        ['Save as a notebook folder…', 'notes-export-notecraft'],
-        ['Open a Joplin notebook…', 'notes-import-joplin'],
-        ['Open a text or Markdown file…', 'notes-import-markdown'],
-        ['Save this page as Markdown…', 'notes-export-markdown']
-      ].map(([caption, id]) => ({ caption, pick: () => press(id) })),
+      openItems: [
+        ['OneNote notebook', 'Bring in a notebook from OneNote', 'notes-import-onenote'],
+        ['Notebook folder', 'Open a notebook saved as a folder', 'notes-import-notecraft'],
+        ['Joplin notebook', 'Bring in a notebook from Joplin', 'notes-import-joplin'],
+        ['Text or Markdown file', 'Make a page from a text file', 'notes-import-markdown']
+      ].map(([caption, note, id]) => ({ caption, note, pick: () => press(id) })),
+      exportItems: [
+        ['Markdown page', 'Saves this page as a Markdown file.', 'notes-export-markdown'],
+        ['Notebook folder', 'Saves the whole notebook as a folder of pages and files.', 'notes-export-notecraft'],
+        ['Copy for OneNote', 'Makes a copy of the notebook that OneNote can open.', 'notes-export-onenote'],
+        ['Preview the OneNote copy', 'Shows what the copy will look like before it is made.', 'notes-preview-onenote-export']
+      ].map(([caption, about, id]) => ({ caption, about, drawing: 'file', pick: () => press(id) })),
+      create: [
+        { caption: 'New page', pick: () => void createNotesPage(null, 'blank') },
+        { caption: 'New section', drawing: 'pages', pick: () => void createNotesSection() },
+        { caption: 'New notebook', drawing: 'notesPage', pick: () => void createNotesNotebook() }
+      ],
+      scopes: [
+        { id: 'page', caption: 'Print current page', note: 'Only the page that is open', drawing: 'onePage' },
+        { id: 'section', caption: 'Print current section', note: 'Every page in this section' },
+        { id: 'notebook', caption: 'Print current notebook', note: 'Every section in this notebook' }
+      ],
+      chooseScope: id => {
+        printScope = id;
+      },
+      facts: () => [
+        ['Notebook', activeNotesNotebook()?.title || ''],
+        ['Section', activeNotesSection()?.title || ''],
+        ['Pages in this notebook', String(activeNotesNotebook()?.sections.reduce((sum, section) => sum + section.pages.length, 0) || 0)]
+      ],
       read,
       snapshot: () => JSON.stringify(state.docs),
       write: storeDocuments,

@@ -4,6 +4,7 @@
 const path = require('node:path');
 const { guardUnsavedClose } = require('./unsaved-close-guard');
 const { buildEmailLink } = require('./email-link');
+const { createPrintService } = require('./print-service');
 const { createSpeechService } = require('./speech-service');
 const { canGrantSpeechMediaPermission, canCheckSpeechMediaPermission } = require('./speech-permissions');
 
@@ -60,6 +61,14 @@ function createDesktopFrame({ electron, productName, accent }) {
     if (message?.showPdf === true && lastPdfPath) shell.showItemInFolder(lastPdfPath);
     await shell.openExternal(link);
     return { shortened };
+  });
+  createPrintService({
+    handle,
+    getWindow: () => window,
+    showSaveDialog: options => dialog.showSaveDialog(window, options),
+    rememberPdf: filePath => {
+      lastPdfPath = filePath;
+    }
   });
   handle('speech:start', () => speech.start());
   handle('speech:recognise', samples => speech.recognise(samples));
