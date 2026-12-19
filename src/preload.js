@@ -17,6 +17,11 @@ contextBridge.exposeInMainWorld('brightdesk', {
     await ipcRenderer.invoke('window:close-ready', ready);
   }),
   useClipboard: command => ipcRenderer.invoke('window:clipboard', command),
+  listPrinters: () => ipcRenderer.invoke('print:printers'),
+  printPreview: choices => ipcRenderer.invoke('print:preview', choices),
+  printDocument: (choices, pages, count) => ipcRenderer.invoke('print:send', choices, pages, count),
+  printWithSystem: choices => ipcRenderer.invoke('print:system', choices),
+  savePrintedPdf: (choices, pages, count, title) => ipcRenderer.invoke('print:save-pdf', choices, pages, count, title),
   composeEmail: message => ipcRenderer.invoke('email:compose', message),
   armSpeechMicrophone: () => window.navigator?.userActivation?.isActive === true
     ? ipcRenderer.invoke('speech:arm-microphone')

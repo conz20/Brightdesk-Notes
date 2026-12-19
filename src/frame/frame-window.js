@@ -16,6 +16,8 @@
   let autosave = null;
   let saveWord = '';
   let saveWordTimer = null;
+  let notSaved = false;
+  let fileArea = null;
   let history = null;
 
   function make(tag, { text, ...properties } = {}, children = []) {
@@ -57,6 +59,7 @@
   function showSaveState({ enabled, unsaved, failed }) {
     $('bd-autosave').setAttribute('aria-checked', String(enabled));
     $('bd-autosave-word').textContent = enabled ? 'On' : 'Off';
+    notSaved = unsaved;
     saveWord = failed ? 'Could not save locally' : unsaved ? 'Not saved' : 'Saved on this device';
     $('save-status').textContent = saveWord;
     void window.brightdesk.setUnsavedChanges(unsaved).catch(error => console.warn('The close reminder could not be updated.', error));
@@ -286,20 +289,22 @@
   const exportItem = () =>
     product.exportCaption ? [{ caption: product.exportCaption, pick: () => (product.exportFile ? product.exportFile() : $('export-button').click()) }] : [];
 
-  function openFileMenu(button) {
-    const files = product.files !== false;
-    menu(button, 'File', [
-      ...(files ? [{ caption: 'Open…', pick: () => $('open-button').click() }] : []),
-      { caption: 'Save', pick: () => save() },
-      ...(files ? [{ caption: 'Save a copy as a project…', pick: () => $('save-project').click() }] : []),
-      ...exportItem(),
-      ...(product.fileItems || []),
-      { caption: 'Save as PDF…', pick: () => void savePdf() },
-      { caption: 'Email as text', pick: () => void email(false) },
-      { caption: 'Email as PDF', pick: () => void email(true) },
-      { caption: 'Languages', pick: () => $('manage-languages').click() },
-      { caption: 'Check for updates', pick: () => $('updates-button').click() }
-    ]);
+  // With AutoSave off, work that is not saved is never replaced without asking.
+  async function finishWork() {
+    if (!notSaved) return true;
+    const agreed = await new Promise(resolve => {
+      let answer = false;
+      const box = dialog({
+        title: 'Save your changes first?',
+        content: [make('p', { text: 'This document has changes that are not saved yet.' })],
+        action: 'Save and go on',
+        onAction: () => {
+          answer = true;
+        }
+      });
+      box.addEventListener('close', () => resolve(answer));
+    });
+    return agreed && save();
   }
 
   function openShareMenu(button) {
@@ -447,8 +452,20 @@
       className: 'bd-file',
       text: 'File'
     });
-    file.setAttribute('aria-haspopup', 'true');
-    file.addEventListener('click', () => openFileMenu(file));
+    fileArea = window.BrightdeskFileArea.forWindow(product, {
+      name: product.productName || 'Brightdesk Notes',
+      subject: subject,
+      saveWord: () => saveWord,
+      showMessage,
+      finishWork,
+      changed: () => window.BrightdeskFrame.changed(),
+      save,
+      savePdf: savePdf,
+      email,
+      themes: THEMES.map(([id, caption]) => ({ caption, current: () => currentTheme() === id, pick: () => setTheme(id) })),
+      behind: () => [...document.querySelector('.main').children].filter(part => part !== topbar)
+    });
+    file.addEventListener('click', () => fileArea.open());
     const share = make('button', { type: 'button', className: 'bd-share' }, [icon('share', 15), 'Share']);
     share.setAttribute('aria-haspopup', 'true');
     share.addEventListener('click', () => openShareMenu(share));
