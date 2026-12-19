@@ -62,7 +62,14 @@
     notSaved = unsaved;
     saveWord = failed ? 'Could not save locally' : unsaved ? 'Not saved' : 'Saved on this device';
     $('save-status').textContent = saveWord;
-    void window.brightdesk.setUnsavedChanges(unsaved).catch(error => console.warn('The close reminder could not be updated.', error));
+    remindOnClose();
+  }
+
+  // Work that is still going on, such as a recording, also asks for a moment before the window closes.
+  function remindOnClose() {
+    void window.brightdesk
+      .setUnsavedChanges(notSaved || product.isBusy?.() === true)
+      .catch(error => console.warn('The close reminder could not be updated.', error));
   }
 
   // Short messages share the place of the save state, so the save state comes back after a moment.
@@ -502,7 +509,11 @@
       onChange: showSaveState
     });
     showSaveState({ enabled: on, unsaved: false, failed: false });
-    window.brightdesk.onFinishClose(choice => choice !== 'save' || save());
+    window.brightdesk.onFinishClose(async choice => {
+      if (choice !== 'save') return true;
+      await product.finishWork?.();
+      return save();
+    });
     document.addEventListener('keydown', event => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
         event.preventDefault();
@@ -628,6 +639,8 @@
       history?.note();
       return autosave.change();
     },
-    markStored: () => autosave.markStored()
+    markStored: () => autosave.markStored(),
+    forgetHistory: () => history?.forget(),
+    remindOnClose
   });
 })();

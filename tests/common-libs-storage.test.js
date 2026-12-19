@@ -15,7 +15,9 @@ const loadStorage = () => require(helperPath);
 test('vendored JSON storage file matches the pinned Common-Libs Git blob', () => {
   const source = fs.readFileSync(helperPath);
   const header = Buffer.from('blob ' + source.length + '\0');
-  const actual = createHash('sha1').update(Buffer.concat([header, source])).digest('hex');
+  const actual = createHash('sha1')
+    .update(Buffer.concat([header, source]))
+    .digest('hex');
   assert.equal(actual, expectedGitBlobSha);
 });
 
@@ -45,7 +47,7 @@ test('renderer uses the shared adapter without changing established storage keys
   assert.match(app, /commonJsonStorage\.cloneJsonValue/);
   assert.match(app, /commonJsonStorage\.readJsonValue\(localStorage,\s*['"]brightdesk-docs-v3['"]/);
   assert.match(app, /fallbackKeys:\s*\[['"]brightdesk-docs-v2['"]\]/);
-  assert.match(app, /commonJsonStorage\.writeJsonValue\(localStorage,\s*['"]brightdesk-docs-v3['"],\s*state\.docs\)/);
+  assert.match(app, /commonJsonStorage\.writeJsonValue\(localStorage,\s*['"]brightdesk-docs-v3['"],\s*window\.BrightdeskNotesLock\.saved\(state\.docs\)\)/);
   assert.match(app, /commonJsonStorage\.readJsonValue\(localStorage,\s*['"]brightdesk-app-setup-v1['"]/);
   assert.match(app, /commonJsonStorage\.writeJsonValue\(localStorage,\s*['"]brightdesk-app-setup-v1['"],/);
 });
@@ -54,8 +56,12 @@ test('legacy documents remain readable and are saved under the current local key
   const api = loadStorage();
   const values = new Map([['brightdesk-docs-v2', JSON.stringify({ pages: { title: 'Existing local document' } })]]);
   const storage = {
-    getItem(key) { return values.has(key) ? values.get(key) : null; },
-    setItem(key, value) { values.set(key, String(value)); }
+    getItem(key) {
+      return values.has(key) ? values.get(key) : null;
+    },
+    setItem(key, value) {
+      values.set(key, String(value));
+    }
   };
   const loaded = api.readJsonValue(storage, 'brightdesk-docs-v3', {
     fallbackKeys: ['brightdesk-docs-v2'],
@@ -71,7 +77,11 @@ test('malformed local JSON fails closed without deleting the stored bytes', () =
   const api = loadStorage();
   const raw = '{bad json';
   const values = new Map([['brightdesk-docs-v3', raw]]);
-  const storage = { getItem(key) { return values.has(key) ? values.get(key) : null; } };
+  const storage = {
+    getItem(key) {
+      return values.has(key) ? values.get(key) : null;
+    }
+  };
   assert.throws(() => api.readJsonValue(storage, 'brightdesk-docs-v3'), /Invalid JSON stored under key brightdesk-docs-v3/);
   assert.equal(values.get('brightdesk-docs-v3'), raw);
 });

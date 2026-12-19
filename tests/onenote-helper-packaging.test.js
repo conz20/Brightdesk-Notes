@@ -13,7 +13,7 @@ test('selects the correct native helper executable for Windows, macOS and Linux'
   ];
   for (const [platform, filename] of cases) {
     const resource = getOneNoteHelperResource(platform, '/workspace/brightdesk');
-    assert.equal(resource.from, path.join('/workspace/brightdesk', 'vendor', 'onenote', 'target', 'release', filename));
+    assert.equal(resource.from, path.join('/workspace/brightdesk', 'vendor-onenote', 'target', 'release', filename));
     assert.equal(resource.to, path.posix.join('onenote-helper', filename));
   }
 });
@@ -26,4 +26,3 @@ test('rejects operating systems outside the supported desktop targets', () => {
 test('requires an absolute repository root for packaging paths', () => {
   assert.throws(() => getOneNoteHelperResource('linux', 'relative/project'), /absolute/i);
 });
-

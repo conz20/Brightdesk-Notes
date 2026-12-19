@@ -41,8 +41,17 @@
       return true;
     }
 
+    // Earlier steps can hold pages that were locked since then, so they can be thrown away.
+    function forget() {
+      past.length = 0;
+      future.length = 0;
+      known = read();
+      shown = snapshot();
+    }
+
     return Object.freeze({
       note,
+      forget,
       undo: () => step(past, future),
       redo: () => step(future, past)
     });

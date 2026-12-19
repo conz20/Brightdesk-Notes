@@ -100,7 +100,8 @@
         { keys: 'Ctrl+Shift+Tab', does: 'Previous section', run: () => section(-1) },
         { keys: 'Alt+Shift+ArrowUp', does: 'Move this page up', run: () => reorderNotesPage(-1) },
         { keys: 'Alt+Shift+ArrowDown', does: 'Move this page down', run: () => reorderNotesPage(1) },
-        { keys: 'Mod+Shift+T', does: 'Page title', run: title }
+        { keys: 'Mod+Shift+T', does: 'Page title', run: title },
+        { keys: 'Mod+Alt+L', does: 'Lock every protected section', run: () => void window.BrightdeskNotesLock.lockAll() }
       ]
     },
     {

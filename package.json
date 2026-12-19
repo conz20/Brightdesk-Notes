@@ -90,6 +90,8 @@
     "jszip": "3.10.2",
     "mammoth": "1.12.2",
     "nspell": "2.1.5",
+    "onnxruntime-web": "1.31.1",
+    "pdfmarkdown-ppocrv5-models": "1.0.0",
     "pptxgenjs": "4.0.1",
     "sherpa-onnx": "2.0.4"
   },
