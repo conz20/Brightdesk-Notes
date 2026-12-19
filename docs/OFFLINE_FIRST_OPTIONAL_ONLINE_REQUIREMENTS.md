@@ -28,6 +28,7 @@ The following must work with network access physically disabled and on a clean i
 - Importing, validating, processing and exporting supported local files using installed product capabilities.
 - Using bundled or already-installed fonts, dictionaries, spelling data, locale data and other resource packs.
 - Where a product provides speech, dictation, transcription or another on-device language feature, using its supported local model and runtime fully offline. Model files and runtime dependencies must ship locally with the product; microphone audio and recognised text must remain on-device.
+- Where a product provides speech, dictation, transcription or another on-device language feature, using its supported local model and runtime fully offline. Model files and runtime dependencies must ship locally with the product; microphone audio and recognised text must remain on-device.
 - Using local calculations, local indexing, local media handling and other processing that the product advertises as available.
 - Opening the product directly from its own installed desktop entry. The Suite is not needed for the product to open or keep working.
 
