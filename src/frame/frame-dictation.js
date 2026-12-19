@@ -135,6 +135,17 @@
       action: () => void (session ? stop() : begin(type))
     });
     button.dataset.bdDictate = 'true';
+    if (typeof window.brightdesk.openVoiceConversionManager === 'function') {
+      const conversion = window.BrightdeskFrame.tool(container, {
+        icon: 'microphone',
+        caption: 'Voice conversion',
+        hint: 'Convert live audio with a locally approved voice model on this computer',
+        size: 'large',
+        action: () => void window.brightdesk.openVoiceConversionManager()
+          .catch(() => window.BrightdeskFrame.showMessage('Voice conversion could not be opened.'))
+      });
+      conversion.dataset.bdVoiceConversion = 'true';
+    }
   }
 
   window.BrightdeskDictation = Object.freeze({ addTool, stop });
