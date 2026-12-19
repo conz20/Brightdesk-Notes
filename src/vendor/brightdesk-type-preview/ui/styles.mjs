@@ -32,9 +32,9 @@ const STYLES = `
 .bd-font-menu .bd-picker { width: 100%; }
 .bd-font-menu .bd-input { min-height: 28px; padding: 3px 8px; }
 /* Products style their own dialogs, so the size and spacing here must win. */
-.bd-dialog { width: min(1180px, 94vw) !important; height: min(780px, 90vh) !important; max-width: none !important; max-height: none !important; margin: auto !important; padding: 0 !important; color: var(--bd-text); background: var(--bd-surface); border: 1px solid var(--bd-line); border-radius: 6px; overflow: hidden; }
-.bd-dialog[open] { display: flex; flex-direction: column; }
-.bd-dialog::backdrop { background: rgb(0 0 0 / 45%); }
+.bd-type.bd-dialog { width: min(1180px, 94vw) !important; height: min(780px, 90vh) !important; max-width: none !important; max-height: none !important; margin: auto !important; padding: 0 !important; color: var(--bd-text); background: var(--bd-surface); border: 1px solid var(--bd-line); border-radius: 6px; overflow: hidden; }
+.bd-type.bd-dialog[open] { display: flex; flex-direction: column; }
+.bd-type.bd-dialog::backdrop { background: rgb(0 0 0 / 45%); }
 
 /* The unused ID gives these rules enough weight to keep their look inside any product. */
 :is(.bd-type, #brightdesk-type) {
