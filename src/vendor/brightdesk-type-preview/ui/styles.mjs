@@ -46,7 +46,7 @@ const STYLES = `
   .bd-connection { margin: 0; color: var(--bd-muted); }
   .bd-connection::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 8px; border: 2px solid var(--bd-muted); border-radius: 50%; }
   .bd-connection[data-online="true"]::before { background: var(--bd-accent); border-color: var(--bd-accent); }
-  .bd-input { width: 100%; min-height: 34px; padding: 6px 10px; color: var(--bd-text); background: var(--bd-surface); border: 1px solid var(--bd-line); border-radius: 4px; font: inherit; }
+  .bd-input { width: 100%; min-width: 0; max-width: none; margin: 0; min-height: 34px; padding: 6px 10px; color: var(--bd-text); background: var(--bd-surface); border: 1px solid var(--bd-line); border-radius: 4px; font: inherit; }
   .bd-list { position: relative; flex: 1; min-height: 120px; overflow-y: auto; background: var(--bd-surface); border: 1px solid var(--bd-line); border-radius: 4px; }
   .bd-list-space { position: relative; overflow: hidden; }
   .bd-list-row { position: absolute; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 10px; cursor: default; }
