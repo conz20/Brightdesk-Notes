@@ -1,0 +1,6002 @@
+{
+  "schemaVersion": 1,
+  "families": [
+    {
+      "id": "inter",
+      "family": "Inter",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/inter/Inter[opsz,wght].ttf",
+          "fullName": "Inter Regular",
+          "postScriptName": "Inter-Regular",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/inter/Inter-Italic[opsz,wght].ttf",
+          "fullName": "Inter Italic",
+          "postScriptName": "Inter-Italic",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roboto",
+      "family": "Roboto",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/roboto/Roboto[wdth,wght].ttf",
+          "fullName": "Roboto Regular",
+          "postScriptName": "Roboto-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/roboto/Roboto-Italic[wdth,wght].ttf",
+          "fullName": "Roboto Italic",
+          "postScriptName": "Roboto-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opensans",
+      "family": "Open Sans",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/opensans/OpenSans[wdth,wght].ttf",
+          "fullName": "Open Sans Regular",
+          "postScriptName": "OpenSans-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/opensans/OpenSans-Italic[wdth,wght].ttf",
+          "fullName": "Open Sans Italic",
+          "postScriptName": "OpenSans-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ibmplexsans",
+      "family": "IBM Plex Sans",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [
+        "Plex"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ibmplexsans/IBMPlexSans[wdth,wght].ttf",
+          "fullName": "IBM Plex Sans Regular",
+          "postScriptName": "IBMPlexSans-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ibmplexsans/IBMPlexSans-Italic[wdth,wght].ttf",
+          "fullName": "IBM Plex Sans Italic",
+          "postScriptName": "IBMPlexSans-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "playfairdisplay",
+      "family": "Playfair Display",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [
+        "Playfair Display"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/playfairdisplay/PlayfairDisplay[wght].ttf",
+          "fullName": "Playfair Display Regular",
+          "postScriptName": "PlayfairDisplay-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/playfairdisplay/PlayfairDisplay-Italic[wght].ttf",
+          "fullName": "Playfair Display Italic",
+          "postScriptName": "PlayfairDisplay-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "archivo",
+      "family": "Archivo",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/archivo/Archivo-Variable.ttf",
+          "fullName": "Archivo SemiBold",
+          "postScriptName": "Archivo-SemiBold",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "geist-mono",
+      "family": "Geist Mono",
+      "category": "Monospace",
+      "collections": [
+        "Monospace",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Monospace and Coding"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/geist-mono/GeistMono-Variable.ttf",
+          "fullName": "Geist Mono Regular",
+          "postScriptName": "GeistMono-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carter-one",
+      "family": "Carter One",
+      "category": "Display",
+      "collections": [
+        "Display",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [
+        "Carter",
+        "Carter One"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/carter-one/CarterOne.ttf",
+          "fullName": "Carter One",
+          "postScriptName": "CarterOne",
+          "scripts": [
+            "Latin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "microsoft-skeena-skeena-indigenous",
+      "family": "Skeena Indigenous",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ],
+      "reservedFontNames": [
+        "Skeena"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/b84883802e60.ttf",
+          "fullName": "Skeena Indigenous Italic",
+          "postScriptName": "SkeenaIndigenous-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/e71e735334f6.ttf",
+          "fullName": "Skeena Indigenous Regular",
+          "postScriptName": "SkeenaIndigenous-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/faa9689a8547.ttf",
+          "fullName": "Skeena Indigenous Extra Bold Italic",
+          "postScriptName": "SkeenaIndigenousExtraBold-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/8abf36244f4d.ttf",
+          "fullName": "Skeena Indigenous Regular",
+          "postScriptName": "SkeenaIndigenous-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/20d06aadc15a.ttf",
+          "fullName": "Skeena Indigenous Semibold",
+          "postScriptName": "SkeenaIndigenousSemibold-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/5099197a6005.ttf",
+          "fullName": "Skeena Indigenous Extra Bold",
+          "postScriptName": "SkeenaIndigenousExtraBold-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/6238eb805f9a.ttf",
+          "fullName": "Skeena Indigenous Italic",
+          "postScriptName": "SkeenaIndigenous-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/b0c5197ab32b.ttf",
+          "fullName": "Skeena Indigenous Semibold Italic",
+          "postScriptName": "SkeenaIndigenousSemibold-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/da7468be0295.ttf",
+          "fullName": "Skeena Indigenous Bold",
+          "postScriptName": "SkeenaIndigenous-Bold",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/a61704673e24.ttf",
+          "fullName": "Skeena Indigenous Medium",
+          "postScriptName": "SkeenaIndigenousMedium-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/19b8816fc376.ttf",
+          "fullName": "Skeena Indigenous Bold Italic",
+          "postScriptName": "SkeenaIndigenous-BoldItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/475fdeeb1695.ttf",
+          "fullName": "Skeena Indigenous Black",
+          "postScriptName": "SkeenaIndigenousBlack-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/5fdb097dcd5b.ttf",
+          "fullName": "Skeena Indigenous Black Italic",
+          "postScriptName": "SkeenaIndigenousBlack-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-skeena/skeena-indigenous/b4ff88710ef2.ttf",
+          "fullName": "Skeena Indigenous Medium Italic",
+          "postScriptName": "SkeenaIndigenousMedium-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-carlito",
+      "family": "Carlito",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "International and Script-specific",
+        "Microsoft Compatibility"
+      ],
+      "reservedFontNames": [
+        "Carlito"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/carlito/Carlito-Bold.ttf",
+          "fullName": "Carlito Bold",
+          "postScriptName": "Carlito-Bold",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/carlito/Carlito-BoldItalic.ttf",
+          "fullName": "Carlito Bold Italic",
+          "postScriptName": "Carlito-BoldItalic",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/carlito/Carlito-Italic.ttf",
+          "fullName": "Carlito Italic",
+          "postScriptName": "Carlito-Italic",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/carlito/Carlito-Regular.ttf",
+          "fullName": "Carlito Regular",
+          "postScriptName": "Carlito-Regular",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-caladea",
+      "family": "Caladea",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Microsoft Compatibility"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/caladea/Caladea-Bold.ttf",
+          "fullName": "Caladea Bold",
+          "postScriptName": "Caladea-Bold",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/caladea/Caladea-BoldItalic.ttf",
+          "fullName": "Caladea Bold Italic",
+          "postScriptName": "Caladea-BoldItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/caladea/Caladea-Italic.ttf",
+          "fullName": "Caladea Italic",
+          "postScriptName": "Caladea-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/caladea/Caladea-Regular.ttf",
+          "fullName": "Caladea Regular",
+          "postScriptName": "Caladea-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-arimo",
+      "family": "Arimo",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji",
+        "Microsoft Compatibility"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/arimo/Arimo-Italic[wght].ttf",
+          "fullName": "Arimo Italic",
+          "postScriptName": "Arimo-Italic",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/arimo/Arimo[wght].ttf",
+          "fullName": "Arimo Regular",
+          "postScriptName": "Arimo-Regular",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-tinos",
+      "family": "Tinos",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/tinos/Tinos-Bold.ttf",
+          "fullName": "Tinos Bold",
+          "postScriptName": "Tinos-Bold",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/tinos/Tinos-BoldItalic.ttf",
+          "fullName": "Tinos Bold Italic",
+          "postScriptName": "Tinos-BoldItalic",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/tinos/Tinos-Italic.ttf",
+          "fullName": "Tinos Italic",
+          "postScriptName": "Tinos-Italic",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/tinos/Tinos-Regular.ttf",
+          "fullName": "Tinos Regular",
+          "postScriptName": "Tinos-Regular",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-cousine",
+      "family": "Cousine",
+      "category": "Monospace",
+      "collections": [
+        "Monospace",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji",
+        "Monospace and Coding",
+        "Microsoft Compatibility"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/cousine/Cousine-Bold.ttf",
+          "fullName": "Cousine Bold",
+          "postScriptName": "Cousine-Bold",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/cousine/Cousine-BoldItalic.ttf",
+          "fullName": "Cousine Bold Italic",
+          "postScriptName": "Cousine-BoldItalic",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/cousine/Cousine-Italic.ttf",
+          "fullName": "Cousine Italic",
+          "postScriptName": "Cousine-Italic",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/cousine/Cousine-Regular.ttf",
+          "fullName": "Cousine Regular",
+          "postScriptName": "Cousine-Regular",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-gelasio",
+      "family": "Gelasio",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/gelasio/Gelasio-Italic[wght].ttf",
+          "fullName": "Gelasio Italic",
+          "postScriptName": "Gelasio-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/gelasio/Gelasio[wght].ttf",
+          "fullName": "Gelasio Regular",
+          "postScriptName": "Gelasio-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-montserrat",
+      "family": "Montserrat",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/montserrat/Montserrat-Italic[wght].ttf",
+          "fullName": "Montserrat Thin Italic",
+          "postScriptName": "Montserrat-ThinItalic",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/montserrat/Montserrat[wght].ttf",
+          "fullName": "Montserrat Thin",
+          "postScriptName": "Montserrat-Thin",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-poppins",
+      "family": "Poppins",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/poppins/Poppins-Black.ttf",
+          "fullName": "Poppins Black",
+          "postScriptName": "Poppins-Black",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/poppins/Poppins-BlackItalic.ttf",
+          "fullName": "Poppins Black Italic",
+          "postScriptName": "Poppins-BlackItalic",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/poppins/Poppins-Bold.ttf",
+          "fullName": "Poppins Bold",
+          "postScriptName": "Poppins-Bold",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/poppins/Poppins-BoldItalic.ttf",
+          "fullName": "Poppins Bold Italic",
+          "postScriptName": "Poppins-BoldItalic",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/poppins/Poppins-ExtraBold.ttf",
+          "fullName": "Poppins ExtraBold",
+          "postScriptName": "Poppins-ExtraBold",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/poppins/Poppins-ExtraBoldItalic.ttf",
+          "fullName": "Poppins ExtraBold Italic",
+          "postScriptName": "Poppins-ExtraBoldItalic",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/poppins/Poppins-ExtraLight.ttf",
+          "fullName": "Poppins ExtraLight",
+          "postScriptName": "Poppins-ExtraLight",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/poppins/Poppins-ExtraLightItalic.ttf",
+          "fullName": "Poppins ExtraLight Italic",
+          "postScriptName": "Poppins-ExtraLightItalic",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/poppins/Poppins-Italic.ttf",
+          "fullName": "Poppins Italic",
+          "postScriptName": "Poppins-Italic",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/poppins/Poppins-Light.ttf",
+          "fullName": "Poppins Light",
+          "postScriptName": "Poppins-Light",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/poppins/Poppins-LightItalic.ttf",
+          "fullName": "Poppins Light Italic",
+          "postScriptName": "Poppins-LightItalic",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/poppins/Poppins-Medium.ttf",
+          "fullName": "Poppins Medium",
+          "postScriptName": "Poppins-Medium",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/poppins/Poppins-MediumItalic.ttf",
+          "fullName": "Poppins Medium Italic",
+          "postScriptName": "Poppins-MediumItalic",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/poppins/Poppins-Regular.ttf",
+          "fullName": "Poppins Regular",
+          "postScriptName": "Poppins-Regular",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/poppins/Poppins-SemiBold.ttf",
+          "fullName": "Poppins SemiBold",
+          "postScriptName": "Poppins-SemiBold",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/poppins/Poppins-SemiBoldItalic.ttf",
+          "fullName": "Poppins SemiBold Italic",
+          "postScriptName": "Poppins-SemiBoldItalic",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/poppins/Poppins-Thin.ttf",
+          "fullName": "Poppins Thin",
+          "postScriptName": "Poppins-Thin",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/poppins/Poppins-ThinItalic.ttf",
+          "fullName": "Poppins Thin Italic",
+          "postScriptName": "Poppins-ThinItalic",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-raleway",
+      "family": "Raleway",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [
+        "Raleway"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/raleway/Raleway-Italic[wght].ttf",
+          "fullName": "Raleway Thin Italic",
+          "postScriptName": "Raleway-ThinItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/raleway/Raleway[wght].ttf",
+          "fullName": "Raleway Thin",
+          "postScriptName": "Raleway-Thin",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-oswald",
+      "family": "Oswald",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/oswald/Oswald[wght].ttf",
+          "fullName": "Oswald Regular",
+          "postScriptName": "Oswald-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-nunito",
+      "family": "Nunito",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/nunito/Nunito-Italic[wght].ttf",
+          "fullName": "Nunito ExtraLight Italic",
+          "postScriptName": "Nunito-ExtraLightItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/nunito/Nunito[wght].ttf",
+          "fullName": "Nunito ExtraLight",
+          "postScriptName": "Nunito-ExtraLight",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-nunitosans",
+      "family": "Nunito Sans",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/nunitosans/NunitoSans-Italic[YTLC,opsz,wdth,wght].ttf",
+          "fullName": "Nunito Sans 12pt ExtraLight Italic",
+          "postScriptName": "NunitoSans-12ptExtraLightItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/nunitosans/NunitoSans[YTLC,opsz,wdth,wght].ttf",
+          "fullName": "Nunito Sans 12pt ExtraLight",
+          "postScriptName": "NunitoSans-12ptExtraLight",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-worksans",
+      "family": "Work Sans",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/worksans/WorkSans-Italic[wght].ttf",
+          "fullName": "Work Sans Italic",
+          "postScriptName": "WorkSans-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/worksans/WorkSans[wght].ttf",
+          "fullName": "Work Sans Regular",
+          "postScriptName": "WorkSans-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-rubik",
+      "family": "Rubik",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/rubik/Rubik-Italic[wght].ttf",
+          "fullName": "Rubik Light Italic",
+          "postScriptName": "Rubik-LightItalic",
+          "scripts": [
+            "Arabic",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Hebrew",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/rubik/Rubik[wght].ttf",
+          "fullName": "Rubik Light",
+          "postScriptName": "Rubik-Light",
+          "scripts": [
+            "Arabic",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Hebrew",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-ptsans",
+      "family": "PT Sans",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [
+        "PT Sans",
+        "ParaType"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/ptsans/PT_Sans-Web-Bold.ttf",
+          "fullName": "PT Sans Bold",
+          "postScriptName": "PTSans-Bold",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ptsans/PT_Sans-Web-BoldItalic.ttf",
+          "fullName": "PT Sans Bold Italic",
+          "postScriptName": "PTSans-BoldItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ptsans/PT_Sans-Web-Italic.ttf",
+          "fullName": "PT Sans Italic",
+          "postScriptName": "PTSans-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ptsans/PT_Sans-Web-Regular.ttf",
+          "fullName": "PT Sans",
+          "postScriptName": "PTSans-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-dmsans",
+      "family": "DM Sans",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/dmsans/DMSans-Italic[opsz,wght].ttf",
+          "fullName": "DM Sans 9pt Italic",
+          "postScriptName": "DMSans-9ptItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/dmsans/DMSans[opsz,wght].ttf",
+          "fullName": "DM Sans 9pt Regular",
+          "postScriptName": "DMSans-9ptRegular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-manrope",
+      "family": "Manrope",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/manrope/Manrope[wght].ttf",
+          "fullName": "Manrope ExtraLight",
+          "postScriptName": "Manrope-ExtraLight",
+          "scripts": [
+            "Cyrillic",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-mulish",
+      "family": "Mulish",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/mulish/Mulish-Italic[wght].ttf",
+          "fullName": "Mulish ExtraLight Italic",
+          "postScriptName": "Mulish-ExtraLightItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/mulish/Mulish[wght].ttf",
+          "fullName": "Mulish ExtraLight",
+          "postScriptName": "Mulish-ExtraLight",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-quicksand",
+      "family": "Quicksand",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [
+        "Quicksand"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/quicksand/Quicksand[wght].ttf",
+          "fullName": "Quicksand Light",
+          "postScriptName": "Quicksand-Light",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-karla",
+      "family": "Karla",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/karla/Karla-Italic[wght].ttf",
+          "fullName": "Karla Italic",
+          "postScriptName": "Karla-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/karla/Karla[wght].ttf",
+          "fullName": "Karla Regular",
+          "postScriptName": "Karla-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-barlow",
+      "family": "Barlow",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/barlow/Barlow-Black.ttf",
+          "fullName": "Barlow Black",
+          "postScriptName": "Barlow-Black",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/barlow/Barlow-BlackItalic.ttf",
+          "fullName": "Barlow Black Italic",
+          "postScriptName": "Barlow-BlackItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/barlow/Barlow-Bold.ttf",
+          "fullName": "Barlow Bold",
+          "postScriptName": "Barlow-Bold",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/barlow/Barlow-BoldItalic.ttf",
+          "fullName": "Barlow Bold Italic",
+          "postScriptName": "Barlow-BoldItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/barlow/Barlow-ExtraBold.ttf",
+          "fullName": "Barlow ExtraBold",
+          "postScriptName": "Barlow-ExtraBold",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/barlow/Barlow-ExtraBoldItalic.ttf",
+          "fullName": "Barlow ExtraBold Italic",
+          "postScriptName": "Barlow-ExtraBoldItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/barlow/Barlow-ExtraLight.ttf",
+          "fullName": "Barlow ExtraLight",
+          "postScriptName": "Barlow-ExtraLight",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/barlow/Barlow-ExtraLightItalic.ttf",
+          "fullName": "Barlow ExtraLight Italic",
+          "postScriptName": "Barlow-ExtraLightItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/barlow/Barlow-Italic.ttf",
+          "fullName": "Barlow Italic",
+          "postScriptName": "Barlow-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/barlow/Barlow-Light.ttf",
+          "fullName": "Barlow Light",
+          "postScriptName": "Barlow-Light",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/barlow/Barlow-LightItalic.ttf",
+          "fullName": "Barlow Light Italic",
+          "postScriptName": "Barlow-LightItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/barlow/Barlow-Medium.ttf",
+          "fullName": "Barlow Medium",
+          "postScriptName": "Barlow-Medium",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/barlow/Barlow-MediumItalic.ttf",
+          "fullName": "Barlow Medium Italic",
+          "postScriptName": "Barlow-MediumItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/barlow/Barlow-Regular.ttf",
+          "fullName": "Barlow Regular",
+          "postScriptName": "Barlow-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/barlow/Barlow-SemiBold.ttf",
+          "fullName": "Barlow SemiBold",
+          "postScriptName": "Barlow-SemiBold",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/barlow/Barlow-SemiBoldItalic.ttf",
+          "fullName": "Barlow SemiBold Italic",
+          "postScriptName": "Barlow-SemiBoldItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/barlow/Barlow-Thin.ttf",
+          "fullName": "Barlow Thin",
+          "postScriptName": "Barlow-Thin",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/barlow/Barlow-ThinItalic.ttf",
+          "fullName": "Barlow Thin Italic",
+          "postScriptName": "Barlow-ThinItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-librefranklin",
+      "family": "Libre Franklin",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/librefranklin/LibreFranklin-Italic[wght].ttf",
+          "fullName": "Libre Franklin Thin Italic",
+          "postScriptName": "LibreFranklin-ThinItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/librefranklin/LibreFranklin[wght].ttf",
+          "fullName": "Libre Franklin Thin",
+          "postScriptName": "LibreFranklin-Thin",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-publicsans",
+      "family": "Public Sans",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/publicsans/PublicSans-Italic[wght].ttf",
+          "fullName": "Public Sans Thin Italic",
+          "postScriptName": "PublicSans-ThinItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/publicsans/PublicSans[wght].ttf",
+          "fullName": "Public Sans Thin",
+          "postScriptName": "PublicSans-Thin",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-figtree",
+      "family": "Figtree",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/figtree/Figtree-Italic[wght].ttf",
+          "fullName": "Figtree Light Italic",
+          "postScriptName": "Figtree-LightItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/figtree/Figtree[wght].ttf",
+          "fullName": "Figtree Light",
+          "postScriptName": "Figtree-Light",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-outfit",
+      "family": "Outfit",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/outfit/Outfit[wght].ttf",
+          "fullName": "Outfit Thin",
+          "postScriptName": "Outfit-Thin",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-plusjakartasans",
+      "family": "Plus Jakarta Sans",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/plusjakartasans/PlusJakartaSans-Italic[wght].ttf",
+          "fullName": "Plus Jakarta Sans Italic",
+          "postScriptName": "PlusJakartaSans-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/plusjakartasans/PlusJakartaSans[wght].ttf",
+          "fullName": "Plus Jakarta Sans Regular",
+          "postScriptName": "PlusJakartaSans-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-sourcesans3",
+      "family": "Source Sans 3",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ],
+      "reservedFontNames": [
+        "Source"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/sourcesans3/SourceSans3-Italic[wght].ttf",
+          "fullName": "Source Sans 3 Italic",
+          "postScriptName": "SourceSans3-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/sourcesans3/SourceSans3[wght].ttf",
+          "fullName": "Source Sans 3",
+          "postScriptName": "SourceSans3-Roman",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-robotocondensed",
+      "family": "Roboto Condensed",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/robotocondensed/RobotoCondensed-Italic[wght].ttf",
+          "fullName": "Roboto Condensed Italic",
+          "postScriptName": "RobotoCondensed-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/robotocondensed/RobotoCondensed[wght].ttf",
+          "fullName": "Roboto Condensed Regular",
+          "postScriptName": "RobotoCondensed-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-archivonarrow",
+      "family": "Archivo Narrow",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/archivonarrow/ArchivoNarrow-Italic[wght].ttf",
+          "fullName": "Archivo Narrow Italic",
+          "postScriptName": "ArchivoNarrow-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/archivonarrow/ArchivoNarrow[wght].ttf",
+          "fullName": "Archivo Narrow Regular",
+          "postScriptName": "ArchivoNarrow-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-josefinsans",
+      "family": "Josefin Sans",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [
+        "Josefin Sans"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/josefinsans/JosefinSans-Italic[wght].ttf",
+          "fullName": "Josefin Sans Thin Italic",
+          "postScriptName": "JosefinSans-ThinItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/josefinsans/JosefinSans[wght].ttf",
+          "fullName": "Josefin Sans Thin",
+          "postScriptName": "JosefinSans-Thin",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-leaguespartan",
+      "family": "League Spartan",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/leaguespartan/LeagueSpartan[wght].ttf",
+          "fullName": "League Spartan Thin",
+          "postScriptName": "LeagueSpartan-Thin",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-spacegrotesk",
+      "family": "Space Grotesk",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/spacegrotesk/SpaceGrotesk[wght].ttf",
+          "fullName": "Space Grotesk Light",
+          "postScriptName": "SpaceGrotesk-Light",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-bebasneue",
+      "family": "Bebas Neue",
+      "category": "Display",
+      "collections": [
+        "Display",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/bebasneue/BebasNeue-Regular.ttf",
+          "fullName": "Bebas Neue Regular",
+          "postScriptName": "BebasNeue-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-anton",
+      "family": "Anton",
+      "category": "Display",
+      "collections": [
+        "Display",
+        "International and Script-specific",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/anton/Anton-Regular.ttf",
+          "fullName": "Anton Regular",
+          "postScriptName": "Anton-Regular",
+          "scripts": [
+            "African Latin",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-lexend",
+      "family": "Lexend",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [
+        "RevReading Lexend"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/lexend/Lexend[wght].ttf",
+          "fullName": "Lexend Regular",
+          "postScriptName": "Lexend-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-atkinsonhyperlegible",
+      "family": "Atkinson Hyperlegible",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/atkinsonhyperlegible/AtkinsonHyperlegible-Bold.ttf",
+          "fullName": "Atkinson Hyperlegible Bold",
+          "postScriptName": "AtkinsonHyperlegible-Bold",
+          "scripts": [
+            "Latin"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/atkinsonhyperlegible/AtkinsonHyperlegible-BoldItalic.ttf",
+          "fullName": "Atkinson Hyperlegible Bold Italic",
+          "postScriptName": "AtkinsonHyperlegible-BoldItalic",
+          "scripts": [
+            "Latin"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/atkinsonhyperlegible/AtkinsonHyperlegible-Italic.ttf",
+          "fullName": "Atkinson Hyperlegible Italic",
+          "postScriptName": "AtkinsonHyperlegible-Italic",
+          "scripts": [
+            "Latin"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/atkinsonhyperlegible/AtkinsonHyperlegible-Regular.ttf",
+          "fullName": "Atkinson Hyperlegible Regular",
+          "postScriptName": "AtkinsonHyperlegible-Regular",
+          "scripts": [
+            "Latin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-atkinsonhyperlegiblenext",
+      "family": "Atkinson Hyperlegible Next",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/atkinsonhyperlegiblenext/AtkinsonHyperlegibleNext-Italic[wght].ttf",
+          "fullName": "Atkinson Hyperlegible Next Italic",
+          "postScriptName": "AtkinsonHyperlegibleNext-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/atkinsonhyperlegiblenext/AtkinsonHyperlegibleNext[wght].ttf",
+          "fullName": "Atkinson Hyperlegible Next Regular",
+          "postScriptName": "AtkinsonHyperlegibleNext-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-andika",
+      "family": "Andika",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [
+        "Andika",
+        "SIL"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/andika/Andika-Bold.ttf",
+          "fullName": "Andika Bold",
+          "postScriptName": "Andika-Bold",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/andika/Andika-BoldItalic.ttf",
+          "fullName": "Andika Bold Italic",
+          "postScriptName": "Andika-BoldItalic",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/andika/Andika-Italic.ttf",
+          "fullName": "Andika Italic",
+          "postScriptName": "Andika-Italic",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/andika/Andika-Regular.ttf",
+          "fullName": "Andika",
+          "postScriptName": "Andika",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-comicneue",
+      "family": "Comic Neue",
+      "category": "Handwriting",
+      "collections": [
+        "Handwriting",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/comicneue/ComicNeue-Bold.ttf",
+          "fullName": "Comic Neue Bold",
+          "postScriptName": "ComicNeue-Bold",
+          "scripts": [
+            "Latin"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/comicneue/ComicNeue-BoldItalic.ttf",
+          "fullName": "Comic Neue Bold Italic",
+          "postScriptName": "ComicNeue-BoldItalic",
+          "scripts": [
+            "Latin"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/comicneue/ComicNeue-Italic.ttf",
+          "fullName": "Comic Neue Italic",
+          "postScriptName": "ComicNeue-Italic",
+          "scripts": [
+            "Latin"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/comicneue/ComicNeue-Light.ttf",
+          "fullName": "Comic Neue Light",
+          "postScriptName": "ComicNeue-Light",
+          "scripts": [
+            "Latin"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/comicneue/ComicNeue-LightItalic.ttf",
+          "fullName": "Comic Neue Light Italic",
+          "postScriptName": "ComicNeue-LightItalic",
+          "scripts": [
+            "Latin"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/comicneue/ComicNeue-Regular.ttf",
+          "fullName": "Comic Neue Regular",
+          "postScriptName": "ComicNeue-Regular",
+          "scripts": [
+            "Latin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-comicrelief",
+      "family": "Comic Relief",
+      "category": "Display",
+      "collections": [
+        "Display",
+        "International and Script-specific",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/comicrelief/ComicRelief-Bold.ttf",
+          "fullName": "Comic Relief Bold",
+          "postScriptName": "ComicRelief-Bold",
+          "scripts": [
+            "Cyrillic",
+            "Greek",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/comicrelief/ComicRelief-Regular.ttf",
+          "fullName": "Comic Relief Regular",
+          "postScriptName": "ComicRelief-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Greek",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-ptserif",
+      "family": "PT Serif",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [
+        "PT Sans",
+        "PT Serif",
+        "ParaType"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/ptserif/PT_Serif-Web-Bold.ttf",
+          "fullName": "PT Serif Bold",
+          "postScriptName": "PTSerif-Bold",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ptserif/PT_Serif-Web-BoldItalic.ttf",
+          "fullName": "PT Serif Bold Italic",
+          "postScriptName": "PTSerif-BoldItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ptserif/PT_Serif-Web-Italic.ttf",
+          "fullName": "PT Serif Italic",
+          "postScriptName": "PTSerif-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ptserif/PT_Serif-Web-Regular.ttf",
+          "fullName": "PT Serif",
+          "postScriptName": "PTSerif-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-lora",
+      "family": "Lora",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [
+        "Lora"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/lora/Lora-Italic[wght].ttf",
+          "fullName": "Lora Italic",
+          "postScriptName": "Lora-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/lora/Lora[wght].ttf",
+          "fullName": "Lora Regular",
+          "postScriptName": "Lora-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-crimsonpro",
+      "family": "Crimson Pro",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/crimsonpro/CrimsonPro-Italic[wght].ttf",
+          "fullName": "Crimson Pro Italic",
+          "postScriptName": "CrimsonPro-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/crimsonpro/CrimsonPro[wght].ttf",
+          "fullName": "Crimson Pro Regular",
+          "postScriptName": "CrimsonPro-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-crimsontext",
+      "family": "Crimson Text",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/crimsontext/CrimsonText-Bold.ttf",
+          "fullName": "Crimson Text Bold",
+          "postScriptName": "CrimsonText-Bold",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/crimsontext/CrimsonText-BoldItalic.ttf",
+          "fullName": "Crimson Text Bold Italic",
+          "postScriptName": "CrimsonText-BoldItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/crimsontext/CrimsonText-Italic.ttf",
+          "fullName": "Crimson Text Italic",
+          "postScriptName": "CrimsonText-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/crimsontext/CrimsonText-Regular.ttf",
+          "fullName": "Crimson Text Regular",
+          "postScriptName": "CrimsonText-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/crimsontext/CrimsonText-SemiBold.ttf",
+          "fullName": "Crimson Text SemiBold",
+          "postScriptName": "CrimsonText-SemiBold",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/crimsontext/CrimsonText-SemiBoldItalic.ttf",
+          "fullName": "Crimson Text SemiBold Italic",
+          "postScriptName": "CrimsonText-SemiBoldItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-ebgaramond",
+      "family": "EB Garamond",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/ebgaramond/EBGaramond-Italic[wght].ttf",
+          "fullName": "EB Garamond Italic",
+          "postScriptName": "EBGaramond-Italic",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ebgaramond/EBGaramond[wght].ttf",
+          "fullName": "EB Garamond Regular",
+          "postScriptName": "EBGaramond-Regular",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-cormorantgaramond",
+      "family": "Cormorant Garamond",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/cormorantgaramond/CormorantGaramond-Italic[wght].ttf",
+          "fullName": "Cormorant Garamond Light Italic",
+          "postScriptName": "CormorantGaramond-LightItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/cormorantgaramond/CormorantGaramond[wght].ttf",
+          "fullName": "Cormorant Garamond Light",
+          "postScriptName": "CormorantGaramond-Light",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-librebaskerville",
+      "family": "Libre Baskerville",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts"
+      ],
+      "reservedFontNames": [
+        "Libre Baskerville"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/librebaskerville/LibreBaskerville-Italic[wght].ttf",
+          "fullName": "Libre Baskerville Italic",
+          "postScriptName": "LibreBaskerville-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/librebaskerville/LibreBaskerville[wght].ttf",
+          "fullName": "Libre Baskerville Regular",
+          "postScriptName": "LibreBaskerville-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-librecaslontext",
+      "family": "Libre Caslon Text",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/librecaslontext/LibreCaslonText-Italic[wght].ttf",
+          "fullName": "Libre Caslon Text Italic",
+          "postScriptName": "LibreCaslonText-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/librecaslontext/LibreCaslonText[wght].ttf",
+          "fullName": "Libre Caslon Text Regular",
+          "postScriptName": "LibreCaslonText-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-bitter",
+      "family": "Bitter",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [
+        "Bitter Pro"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/bitter/Bitter-Italic[wght].ttf",
+          "fullName": "Bitter Thin Italic",
+          "postScriptName": "Bitter-ThinItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/bitter/Bitter[wght].ttf",
+          "fullName": "Bitter Thin",
+          "postScriptName": "Bitter-Thin",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-sourceserif4",
+      "family": "Source Serif 4",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/sourceserif4/SourceSerif4-Italic[opsz,wght].ttf",
+          "fullName": "Source Serif 4 Italic",
+          "postScriptName": "SourceSerif4Italic-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/sourceserif4/SourceSerif4[opsz,wght].ttf",
+          "fullName": "Source Serif 4 Regular",
+          "postScriptName": "SourceSerif4Roman-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-cardo",
+      "family": "Cardo",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/cardo/Cardo-Bold.ttf",
+          "fullName": "Cardo Bold",
+          "postScriptName": "Cardo-Bold",
+          "scripts": [
+            "Gothic",
+            "Greek",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Runic",
+            "Symbols"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/cardo/Cardo-Italic.ttf",
+          "fullName": "Cardo Italic",
+          "postScriptName": "Cardo-Italic",
+          "scripts": [
+            "Gothic",
+            "Greek",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Runic",
+            "Symbols"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/cardo/Cardo-Regular.ttf",
+          "fullName": "Cardo",
+          "postScriptName": "Cardo-Regular",
+          "scripts": [
+            "Gothic",
+            "Greek",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Runic",
+            "Symbols"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-oldstandardtt",
+      "family": "Old Standard TT",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/oldstandardtt/OldStandard-Bold.ttf",
+          "fullName": "Old Standard TT Bold",
+          "postScriptName": "OldStandardTT-Bold",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/oldstandardtt/OldStandard-Italic.ttf",
+          "fullName": "Old Standard TT Italic",
+          "postScriptName": "OldStandardTT-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/oldstandardtt/OldStandard-Regular.ttf",
+          "fullName": "Old Standard TT Regular",
+          "postScriptName": "OldStandardTT-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-vollkorn",
+      "family": "Vollkorn",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/vollkorn/Vollkorn-Italic[wght].ttf",
+          "fullName": "Vollkorn Italic",
+          "postScriptName": "Vollkorn-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Mathematical Symbols",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/vollkorn/Vollkorn[wght].ttf",
+          "fullName": "Vollkorn Regular",
+          "postScriptName": "Vollkorn-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Mathematical Symbols",
+            "Symbols",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-alegreya",
+      "family": "Alegreya",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/alegreya/Alegreya-Italic[wght].ttf",
+          "fullName": "Alegreya Italic",
+          "postScriptName": "Alegreya-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/alegreya/Alegreya[wght].ttf",
+          "fullName": "Alegreya Regular",
+          "postScriptName": "Alegreya-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "apache-robotoslab",
+      "family": "Roboto Slab",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/apache/robotoslab/RobotoSlab[wght].ttf",
+          "fullName": "Roboto Slab Regular",
+          "postScriptName": "RobotoSlab-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-ibmplexserif",
+      "family": "IBM Plex Serif",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [
+        "Plex"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/ibmplexserif/IBMPlexSerif-Bold.ttf",
+          "fullName": "IBM Plex Serif Bold",
+          "postScriptName": "IBMPlexSerif-Bold",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexserif/IBMPlexSerif-BoldItalic.ttf",
+          "fullName": "IBM Plex Serif Bold Italic",
+          "postScriptName": "IBMPlexSerif-BoldItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexserif/IBMPlexSerif-ExtraLight.ttf",
+          "fullName": "IBM Plex Serif ExtraLight",
+          "postScriptName": "IBMPlexSerif-ExtraLight",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexserif/IBMPlexSerif-ExtraLightItalic.ttf",
+          "fullName": "IBM Plex Serif ExtraLight Italic",
+          "postScriptName": "IBMPlexSerif-ExtraLightItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexserif/IBMPlexSerif-Italic.ttf",
+          "fullName": "IBM Plex Serif Italic",
+          "postScriptName": "IBMPlexSerif-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexserif/IBMPlexSerif-Light.ttf",
+          "fullName": "IBM Plex Serif Light",
+          "postScriptName": "IBMPlexSerif-Light",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexserif/IBMPlexSerif-LightItalic.ttf",
+          "fullName": "IBM Plex Serif Light Italic",
+          "postScriptName": "IBMPlexSerif-LightItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexserif/IBMPlexSerif-Medium.ttf",
+          "fullName": "IBM Plex Serif Medium",
+          "postScriptName": "IBMPlexSerif-Medium",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexserif/IBMPlexSerif-MediumItalic.ttf",
+          "fullName": "IBM Plex Serif Medium Italic",
+          "postScriptName": "IBMPlexSerif-MediumItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexserif/IBMPlexSerif-Regular.ttf",
+          "fullName": "IBM Plex Serif Regular",
+          "postScriptName": "IBMPlexSerif-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexserif/IBMPlexSerif-SemiBold.ttf",
+          "fullName": "IBM Plex Serif SemiBold",
+          "postScriptName": "IBMPlexSerif-SemiBold",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexserif/IBMPlexSerif-SemiBoldItalic.ttf",
+          "fullName": "IBM Plex Serif SemiBold Italic",
+          "postScriptName": "IBMPlexSerif-SemiBoldItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexserif/IBMPlexSerif-Thin.ttf",
+          "fullName": "IBM Plex Serif Thin",
+          "postScriptName": "IBMPlexSerif-Thin",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexserif/IBMPlexSerif-ThinItalic.ttf",
+          "fullName": "IBM Plex Serif Thin Italic",
+          "postScriptName": "IBMPlexSerif-ThinItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-stixtwotext",
+      "family": "STIX Two Text",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [
+        "TM Math"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/stixtwotext/STIXTwoText-Italic[wght].ttf",
+          "fullName": "STIX Two Text Italic",
+          "postScriptName": "STIXTwoText-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/stixtwotext/STIXTwoText[wght].ttf",
+          "fullName": "STIX Two Text",
+          "postScriptName": "STIXTwoText",
+          "scripts": [
+            "Cyrillic",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-dmserifdisplay",
+      "family": "DM Serif Display",
+      "category": "Serif",
+      "collections": [
+        "Serif"
+      ],
+      "reservedFontNames": [
+        "Source"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/dmserifdisplay/DMSerifDisplay-Italic.ttf",
+          "fullName": "DM Serif Display Italic",
+          "postScriptName": "DMSerifDisplay-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/dmserifdisplay/DMSerifDisplay-Regular.ttf",
+          "fullName": "DM Serif Display Regular",
+          "postScriptName": "DMSerifDisplay-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "microsoft-cascadia-code",
+      "family": "Cascadia Code",
+      "category": "Monospace",
+      "collections": [
+        "Monospace",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji",
+        "Monospace and Coding"
+      ],
+      "reservedFontNames": [
+        "Cascadia Code"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/microsoft/cascadia-code/CascadiaCode_VTT.ttf",
+          "fullName": "Cascadia Code Regular",
+          "postScriptName": "CascadiaCode-Regular",
+          "scripts": [
+            "Arabic",
+            "Arabic Extended",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft/cascadia-code/CascadiaCodeItalic_VTT.ttf",
+          "fullName": "Cascadia Code Italic",
+          "postScriptName": "CascadiaCode-Italic",
+          "scripts": [
+            "Arabic",
+            "Arabic Extended",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-cascadiamono",
+      "family": "Cascadia Mono",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ],
+      "reservedFontNames": [
+        "Cascadia Code"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/cascadiamono/CascadiaMono-Italic[wght].ttf",
+          "fullName": "Cascadia Mono Italic",
+          "postScriptName": "CascadiaMono-Italic",
+          "scripts": [
+            "Arabic",
+            "Arabic Extended",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/cascadiamono/CascadiaMono[wght].ttf",
+          "fullName": "Cascadia Mono Regular",
+          "postScriptName": "CascadiaMono-Regular",
+          "scripts": [
+            "Arabic",
+            "Arabic Extended",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Hebrew",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-sourcecodepro",
+      "family": "Source Code Pro",
+      "category": "Monospace",
+      "collections": [
+        "Monospace",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji",
+        "Monospace and Coding"
+      ],
+      "reservedFontNames": [
+        "Source"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/sourcecodepro/SourceCodePro-Italic[wght].ttf",
+          "fullName": "Source Code Pro ExtraLight Italic",
+          "postScriptName": "SourceCodePro-ExtraLightItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/sourcecodepro/SourceCodePro[wght].ttf",
+          "fullName": "Source Code Pro ExtraLight Regular",
+          "postScriptName": "SourceCodePro-ExtraLight",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-robotomono",
+      "family": "Roboto Mono",
+      "category": "Monospace",
+      "collections": [
+        "Monospace",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Monospace and Coding"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/robotomono/RobotoMono-Italic[wght].ttf",
+          "fullName": "Roboto Mono Italic",
+          "postScriptName": "RobotoMono-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/robotomono/RobotoMono[wght].ttf",
+          "fullName": "Roboto Mono Regular",
+          "postScriptName": "RobotoMono-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-ibmplexmono",
+      "family": "IBM Plex Mono",
+      "category": "Monospace",
+      "collections": [
+        "Monospace",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji",
+        "Monospace and Coding"
+      ],
+      "reservedFontNames": [
+        "Plex"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/ibmplexmono/IBMPlexMono-Bold.ttf",
+          "fullName": "IBM Plex Mono Bold",
+          "postScriptName": "IBMPlexMono-Bold",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexmono/IBMPlexMono-BoldItalic.ttf",
+          "fullName": "IBM Plex Mono Bold Italic",
+          "postScriptName": "IBMPlexMono-BoldItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexmono/IBMPlexMono-ExtraLight.ttf",
+          "fullName": "IBM Plex Mono ExtraLight",
+          "postScriptName": "IBMPlexMono-ExtraLight",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexmono/IBMPlexMono-ExtraLightItalic.ttf",
+          "fullName": "IBM Plex Mono ExtraLight Italic",
+          "postScriptName": "IBMPlexMono-ExtraLightItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexmono/IBMPlexMono-Italic.ttf",
+          "fullName": "IBM Plex Mono Italic",
+          "postScriptName": "IBMPlexMono-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexmono/IBMPlexMono-Light.ttf",
+          "fullName": "IBM Plex Mono Light",
+          "postScriptName": "IBMPlexMono-Light",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexmono/IBMPlexMono-LightItalic.ttf",
+          "fullName": "IBM Plex Mono Light Italic",
+          "postScriptName": "IBMPlexMono-LightItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexmono/IBMPlexMono-Medium.ttf",
+          "fullName": "IBM Plex Mono Medium",
+          "postScriptName": "IBMPlexMono-Medium",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexmono/IBMPlexMono-MediumItalic.ttf",
+          "fullName": "IBM Plex Mono Medium Italic",
+          "postScriptName": "IBMPlexMono-MediumItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexmono/IBMPlexMono-Regular.ttf",
+          "fullName": "IBM Plex Mono Regular",
+          "postScriptName": "IBMPlexMono-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexmono/IBMPlexMono-SemiBold.ttf",
+          "fullName": "IBM Plex Mono SemiBold",
+          "postScriptName": "IBMPlexMono-SemiBold",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexmono/IBMPlexMono-SemiBoldItalic.ttf",
+          "fullName": "IBM Plex Mono SemiBold Italic",
+          "postScriptName": "IBMPlexMono-SemiBoldItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexmono/IBMPlexMono-Thin.ttf",
+          "fullName": "IBM Plex Mono Thin",
+          "postScriptName": "IBMPlexMono-Thin",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/ibmplexmono/IBMPlexMono-ThinItalic.ttf",
+          "fullName": "IBM Plex Mono Thin Italic",
+          "postScriptName": "IBMPlexMono-ThinItalic",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-jetbrainsmono",
+      "family": "JetBrains Mono",
+      "category": "Monospace",
+      "collections": [
+        "Monospace",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji",
+        "Monospace and Coding"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/jetbrainsmono/JetBrainsMono-Italic[wght].ttf",
+          "fullName": "JetBrains Mono Italic",
+          "postScriptName": "JetBrainsMono-Italic",
+          "scripts": [
+            "Cyrillic",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/jetbrainsmono/JetBrainsMono[wght].ttf",
+          "fullName": "JetBrains Mono Regular",
+          "postScriptName": "JetBrainsMono-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Symbols",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-firacode",
+      "family": "Fira Code",
+      "category": "Monospace",
+      "collections": [
+        "Monospace",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji",
+        "Monospace and Coding"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/firacode/FiraCode[wght].ttf",
+          "fullName": "Fira Code Light",
+          "postScriptName": "FiraCode-Light",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Mathematical Symbols",
+            "Symbols"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-spacemono",
+      "family": "Space Mono",
+      "category": "Monospace",
+      "collections": [
+        "Monospace",
+        "International and Script-specific",
+        "Monospace and Coding"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/spacemono/SpaceMono-Bold.ttf",
+          "fullName": "Space Mono Bold",
+          "postScriptName": "SpaceMono-Bold",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/spacemono/SpaceMono-BoldItalic.ttf",
+          "fullName": "Space Mono Bold Italic",
+          "postScriptName": "SpaceMono-BoldItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/spacemono/SpaceMono-Italic.ttf",
+          "fullName": "Space Mono Italic",
+          "postScriptName": "SpaceMono-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/spacemono/SpaceMono-Regular.ttf",
+          "fullName": "Space Mono Regular",
+          "postScriptName": "SpaceMono-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-courierprime",
+      "family": "Courier Prime",
+      "category": "Monospace",
+      "collections": [
+        "Monospace",
+        "Monospace and Coding"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/courierprime/CourierPrime-Bold.ttf",
+          "fullName": "Courier Prime Bold",
+          "postScriptName": "CourierPrime-Bold",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/courierprime/CourierPrime-BoldItalic.ttf",
+          "fullName": "Courier Prime Bold Italic",
+          "postScriptName": "CourierPrime-BoldItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/courierprime/CourierPrime-Italic.ttf",
+          "fullName": "Courier Prime Italic",
+          "postScriptName": "CourierPrime-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/courierprime/CourierPrime-Regular.ttf",
+          "fullName": "Courier Prime Regular",
+          "postScriptName": "CourierPrime-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-ptmono",
+      "family": "PT Mono",
+      "category": "Monospace",
+      "collections": [
+        "Monospace",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji",
+        "Monospace and Coding"
+      ],
+      "reservedFontNames": [
+        "PT Sans",
+        "PT Serif",
+        "PT Mono",
+        "ParaType"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/ptmono/PTM55FT.ttf",
+          "fullName": "PT Mono",
+          "postScriptName": "PTMono-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Symbols"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-pacifico",
+      "family": "Pacifico",
+      "category": "Handwriting",
+      "collections": [
+        "Handwriting",
+        "International and Script-specific",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/pacifico/Pacifico-Regular.ttf",
+          "fullName": "Pacifico Regular",
+          "postScriptName": "Pacifico-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-dancingscript",
+      "family": "Dancing Script",
+      "category": "Handwriting",
+      "collections": [
+        "Handwriting",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [
+        "Dancing Script"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/dancingscript/DancingScript[wght].ttf",
+          "fullName": "Dancing Script Regular",
+          "postScriptName": "DancingScript-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-caveat",
+      "family": "Caveat",
+      "category": "Handwriting",
+      "collections": [
+        "Handwriting",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/caveat/Caveat[wght].ttf",
+          "fullName": "Caveat Regular",
+          "postScriptName": "Caveat-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-greatvibes",
+      "family": "Great Vibes",
+      "category": "Handwriting",
+      "collections": [
+        "Handwriting",
+        "International and Script-specific",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/greatvibes/GreatVibes-Regular.ttf",
+          "fullName": "Great Vibes Regular",
+          "postScriptName": "GreatVibes-Regular",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "apache-satisfy",
+      "family": "Satisfy",
+      "category": "Handwriting",
+      "collections": [
+        "Handwriting",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/apache/satisfy/Satisfy-Regular.ttf",
+          "fullName": "Satisfy Regular",
+          "postScriptName": "Satisfy-Regular",
+          "scripts": [
+            "Latin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-lobster",
+      "family": "Lobster",
+      "category": "Display",
+      "collections": [
+        "Display",
+        "International and Script-specific",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [
+        "Lobster"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/lobster/Lobster-Regular.ttf",
+          "fullName": "Lobster Regular",
+          "postScriptName": "Lobster-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "apache-permanentmarker",
+      "family": "Permanent Marker",
+      "category": "Handwriting",
+      "collections": [
+        "Handwriting",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/apache/permanentmarker/PermanentMarker-Regular.ttf",
+          "fullName": "Permanent Marker Regular",
+          "postScriptName": "PermanentMarker-Regular",
+          "scripts": [
+            "Latin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-indieflower",
+      "family": "Indie Flower",
+      "category": "Handwriting",
+      "collections": [
+        "Handwriting",
+        "International and Script-specific",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/indieflower/IndieFlower-Regular.ttf",
+          "fullName": "Indie Flower Regular",
+          "postScriptName": "IndieFlower-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-patrickhand",
+      "family": "Patrick Hand",
+      "category": "Handwriting",
+      "collections": [
+        "Handwriting",
+        "International and Script-specific",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/patrickhand/PatrickHand-Regular.ttf",
+          "fullName": "Patrick Hand",
+          "postScriptName": "PatrickHand-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-kalam",
+      "family": "Kalam",
+      "category": "Handwriting",
+      "collections": [
+        "Handwriting",
+        "International and Script-specific",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/kalam/Kalam-Bold.ttf",
+          "fullName": "Kalam Bold",
+          "postScriptName": "Kalam-Bold",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/kalam/Kalam-Light.ttf",
+          "fullName": "Kalam Light",
+          "postScriptName": "Kalam-Light",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/kalam/Kalam-Regular.ttf",
+          "fullName": "Kalam",
+          "postScriptName": "Kalam-Regular",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-sacramento",
+      "family": "Sacramento",
+      "category": "Handwriting",
+      "collections": [
+        "Handwriting",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [
+        "Sacramento"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/sacramento/Sacramento-Regular.ttf",
+          "fullName": "Sacramento",
+          "postScriptName": "Sacramento-Regular",
+          "scripts": [
+            "Latin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-abrilfatface",
+      "family": "Abril Fatface",
+      "category": "Display",
+      "collections": [
+        "Display",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [
+        "Abril",
+        "Abril Fatface"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/abrilfatface/AbrilFatface-Regular.ttf",
+          "fullName": "Abril Fatface",
+          "postScriptName": "AbrilFatface-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-cinzel",
+      "family": "Cinzel",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/cinzel/Cinzel[wght].ttf",
+          "fullName": "Cinzel Regular",
+          "postScriptName": "Cinzel-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-alfaslabone",
+      "family": "Alfa Slab One",
+      "category": "Display",
+      "collections": [
+        "Display",
+        "International and Script-specific",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [
+        "Alfa Slab"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/alfaslabone/AlfaSlabOne-Regular.ttf",
+          "fullName": "Alfa Slab One Regular",
+          "postScriptName": "AlfaSlabOne-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-righteous",
+      "family": "Righteous",
+      "category": "Display",
+      "collections": [
+        "Display",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [
+        "Righteous"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/righteous/Righteous-Regular.ttf",
+          "fullName": "Righteous",
+          "postScriptName": "Righteous-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-fredoka",
+      "family": "Fredoka",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/fredoka/Fredoka[wdth,wght].ttf",
+          "fullName": "Fredoka Light",
+          "postScriptName": "Fredoka-Light",
+          "scripts": [
+            "Hebrew",
+            "Latin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-baloo2",
+      "family": "Baloo 2",
+      "category": "Display",
+      "collections": [
+        "Display",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/baloo2/Baloo2[wght].ttf",
+          "fullName": "Baloo 2 Regular",
+          "postScriptName": "Baloo2-Regular",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-bangers",
+      "family": "Bangers",
+      "category": "Display",
+      "collections": [
+        "Display",
+        "International and Script-specific",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/bangers/Bangers-Regular.ttf",
+          "fullName": "Bangers Regular",
+          "postScriptName": "Bangers-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "apache-specialelite",
+      "family": "Special Elite",
+      "category": "Display",
+      "collections": [
+        "Display",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/apache/specialelite/SpecialElite-Regular.ttf",
+          "fullName": "Special Elite Regular",
+          "postScriptName": "SpecialElite-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-pressstart2p",
+      "family": "Press Start 2P",
+      "category": "Display",
+      "collections": [
+        "Display",
+        "International and Script-specific",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [
+        "Press Start 2P"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/pressstart2p/PressStart2P-Regular.ttf",
+          "fullName": "Press Start 2P Regular",
+          "postScriptName": "PressStart2P-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosans",
+      "family": "Noto Sans",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosans/NotoSans-Italic[wdth,wght].ttf",
+          "fullName": "Noto Sans Italic",
+          "postScriptName": "NotoSans-Italic",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Devanagari",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/notosans/NotoSans[wdth,wght].ttf",
+          "fullName": "Noto Sans Regular",
+          "postScriptName": "NotoSans-Regular",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Devanagari",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notoserif",
+      "family": "Noto Serif",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notoserif/NotoSerif-Italic[wdth,wght].ttf",
+          "fullName": "Noto Serif Italic",
+          "postScriptName": "NotoSerif-Italic",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/notoserif/NotoSerif[wdth,wght].ttf",
+          "fullName": "Noto Serif Regular",
+          "postScriptName": "NotoSerif-Regular",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansmono",
+      "family": "Noto Sans Mono",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansmono/NotoSansMono[wdth,wght].ttf",
+          "fullName": "Noto Sans Mono Regular",
+          "postScriptName": "NotoSansMono-Regular",
+          "scripts": [
+            "African Latin",
+            "Cyrillic",
+            "Cyrillic Extended",
+            "Greek",
+            "Latin",
+            "Latin Extended",
+            "Mathematical Symbols",
+            "Symbols",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansarabic",
+      "family": "Noto Sans Arabic",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansarabic/NotoSansArabic[wdth,wght].ttf",
+          "fullName": "Noto Sans Arabic Regular",
+          "postScriptName": "NotoSansArabic-Regular",
+          "scripts": [
+            "Arabic",
+            "Arabic Extended",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notonaskharabic",
+      "family": "Noto Naskh Arabic",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notonaskharabic/NotoNaskhArabic[wght].ttf",
+          "fullName": "Noto Naskh Arabic Regular",
+          "postScriptName": "NotoNaskhArabic-Regular",
+          "scripts": [
+            "Arabic",
+            "Arabic Extended",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notonastaliqurdu",
+      "family": "Noto Nastaliq Urdu",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notonastaliqurdu/NotoNastaliqUrdu[wght].ttf",
+          "fullName": "Noto Nastaliq Urdu Regular",
+          "postScriptName": "NotoNastaliqUrdu-Regular",
+          "scripts": [
+            "Arabic",
+            "Arabic Extended",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-amiri",
+      "family": "Amiri",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/amiri/Amiri-Bold.ttf",
+          "fullName": "Amiri Bold",
+          "postScriptName": "Amiri-Bold",
+          "scripts": [
+            "Arabic",
+            "Arabic Extended",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/amiri/Amiri-BoldItalic.ttf",
+          "fullName": "Amiri Bold Italic",
+          "postScriptName": "Amiri-BoldItalic",
+          "scripts": [
+            "Arabic",
+            "Arabic Extended",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/amiri/Amiri-Italic.ttf",
+          "fullName": "Amiri Italic",
+          "postScriptName": "Amiri-Italic",
+          "scripts": [
+            "Arabic",
+            "Arabic Extended",
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/amiri/Amiri-Regular.ttf",
+          "fullName": "Amiri Regular",
+          "postScriptName": "Amiri-Regular",
+          "scripts": [
+            "Arabic",
+            "Arabic Extended",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-cairo",
+      "family": "Cairo",
+      "category": "Display",
+      "collections": [
+        "Display",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Display and Decorative"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/cairo/Cairo[slnt,wght].ttf",
+          "fullName": "Cairo Regular",
+          "postScriptName": "Cairo-Regular",
+          "scripts": [
+            "Arabic",
+            "Arabic Extended",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanshebrew",
+      "family": "Noto Sans Hebrew",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanshebrew/NotoSansHebrew[wdth,wght].ttf",
+          "fullName": "Noto Sans Hebrew Thin",
+          "postScriptName": "NotoSansHebrew-Thin",
+          "scripts": [
+            "Hebrew",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notoserifhebrew",
+      "family": "Noto Serif Hebrew",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notoserifhebrew/NotoSerifHebrew[wdth,wght].ttf",
+          "fullName": "Noto Serif Hebrew Regular",
+          "postScriptName": "NotoSerifHebrew-Regular",
+          "scripts": [
+            "Hebrew",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansdevanagari",
+      "family": "Noto Sans Devanagari",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansdevanagari/NotoSansDevanagari[wdth,wght].ttf",
+          "fullName": "Noto Sans Devanagari Regular",
+          "postScriptName": "NotoSansDevanagari-Regular",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notoserifdevanagari",
+      "family": "Noto Serif Devanagari",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notoserifdevanagari/NotoSerifDevanagari[wdth,wght].ttf",
+          "fullName": "Noto Serif Devanagari Regular",
+          "postScriptName": "NotoSerifDevanagari-Regular",
+          "scripts": [
+            "Devanagari",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansbengali",
+      "family": "Noto Sans Bengali",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansbengali/NotoSansBengali[wdth,wght].ttf",
+          "fullName": "Noto Sans Bengali Regular",
+          "postScriptName": "NotoSansBengali-Regular",
+          "scripts": [
+            "Bengali",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansgurmukhi",
+      "family": "Noto Sans Gurmukhi",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansgurmukhi/NotoSansGurmukhi[wdth,wght].ttf",
+          "fullName": "Noto Sans Gurmukhi Regular",
+          "postScriptName": "NotoSansGurmukhi-Regular",
+          "scripts": [
+            "Gurmukhi",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansgujarati",
+      "family": "Noto Sans Gujarati",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansgujarati/NotoSansGujarati[wdth,wght].ttf",
+          "fullName": "Noto Sans Gujarati Regular",
+          "postScriptName": "NotoSansGujarati-Regular",
+          "scripts": [
+            "Gujarati",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansoriya",
+      "family": "Noto Sans Oriya",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansoriya/NotoSansOriya[wdth,wght].ttf",
+          "fullName": "Noto Sans Oriya Regular",
+          "postScriptName": "NotoSansOriya-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Oriya"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanstamil",
+      "family": "Noto Sans Tamil",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanstamil/NotoSansTamil[wdth,wght].ttf",
+          "fullName": "Noto Sans Tamil Regular",
+          "postScriptName": "NotoSansTamil-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Tamil"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanstelugu",
+      "family": "Noto Sans Telugu",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanstelugu/NotoSansTelugu[wdth,wght].ttf",
+          "fullName": "Noto Sans Telugu Regular",
+          "postScriptName": "NotoSansTelugu-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Telugu"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanskannada",
+      "family": "Noto Sans Kannada",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanskannada/NotoSansKannada[wdth,wght].ttf",
+          "fullName": "Noto Sans Kannada Regular",
+          "postScriptName": "NotoSansKannada-Regular",
+          "scripts": [
+            "Kannada",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansmalayalam",
+      "family": "Noto Sans Malayalam",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansmalayalam/NotoSansMalayalam[wdth,wght].ttf",
+          "fullName": "Noto Sans Malayalam Regular",
+          "postScriptName": "NotoSansMalayalam-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Malayalam"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanssinhala",
+      "family": "Noto Sans Sinhala",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanssinhala/NotoSansSinhala[wdth,wght].ttf",
+          "fullName": "Noto Sans Sinhala Regular",
+          "postScriptName": "NotoSansSinhala-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Sinhala"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansthai",
+      "family": "Noto Sans Thai",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansthai/NotoSansThai[wdth,wght].ttf",
+          "fullName": "Noto Sans Thai Regular",
+          "postScriptName": "NotoSansThai-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Thai"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-sarabun",
+      "family": "Sarabun",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/sarabun/Sarabun-Bold.ttf",
+          "fullName": "Sarabun Bold",
+          "postScriptName": "Sarabun-Bold",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Thai",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/sarabun/Sarabun-BoldItalic.ttf",
+          "fullName": "Sarabun Bold Italic",
+          "postScriptName": "Sarabun-BoldItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Thai",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/sarabun/Sarabun-ExtraBold.ttf",
+          "fullName": "Sarabun ExtraBold",
+          "postScriptName": "Sarabun-ExtraBold",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Thai",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/sarabun/Sarabun-ExtraBoldItalic.ttf",
+          "fullName": "Sarabun ExtraBold Italic",
+          "postScriptName": "Sarabun-ExtraBoldItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Thai",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/sarabun/Sarabun-ExtraLight.ttf",
+          "fullName": "Sarabun ExtraLight",
+          "postScriptName": "Sarabun-ExtraLight",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Thai",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/sarabun/Sarabun-ExtraLightItalic.ttf",
+          "fullName": "Sarabun ExtraLight Italic",
+          "postScriptName": "Sarabun-ExtraLightItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Thai",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/sarabun/Sarabun-Italic.ttf",
+          "fullName": "Sarabun Italic",
+          "postScriptName": "Sarabun-Italic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Thai",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/sarabun/Sarabun-Light.ttf",
+          "fullName": "Sarabun Light",
+          "postScriptName": "Sarabun-Light",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Thai",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/sarabun/Sarabun-LightItalic.ttf",
+          "fullName": "Sarabun Light Italic",
+          "postScriptName": "Sarabun-LightItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Thai",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/sarabun/Sarabun-Medium.ttf",
+          "fullName": "Sarabun Medium",
+          "postScriptName": "Sarabun-Medium",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Thai",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/sarabun/Sarabun-MediumItalic.ttf",
+          "fullName": "Sarabun Medium Italic",
+          "postScriptName": "Sarabun-MediumItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Thai",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/sarabun/Sarabun-Regular.ttf",
+          "fullName": "Sarabun Regular",
+          "postScriptName": "Sarabun-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Thai",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/sarabun/Sarabun-SemiBold.ttf",
+          "fullName": "Sarabun SemiBold",
+          "postScriptName": "Sarabun-SemiBold",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Thai",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/sarabun/Sarabun-SemiBoldItalic.ttf",
+          "fullName": "Sarabun SemiBold Italic",
+          "postScriptName": "Sarabun-SemiBoldItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Thai",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/sarabun/Sarabun-Thin.ttf",
+          "fullName": "Sarabun Thin",
+          "postScriptName": "Sarabun-Thin",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Thai",
+            "Vietnamese"
+          ]
+        },
+        {
+          "path": "assets/fonts/ofl/sarabun/Sarabun-ThinItalic.ttf",
+          "fullName": "Sarabun Thin Italic",
+          "postScriptName": "Sarabun-ThinItalic",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Thai",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanslao",
+      "family": "Noto Sans Lao",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanslao/NotoSansLao[wdth,wght].ttf",
+          "fullName": "Noto Sans Lao Regular",
+          "postScriptName": "NotoSansLao-Regular",
+          "scripts": [
+            "Lao",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanskhmer",
+      "family": "Noto Sans Khmer",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanskhmer/NotoSansKhmer[wdth,wght].ttf",
+          "fullName": "Noto Sans Khmer Regular",
+          "postScriptName": "NotoSansKhmer-Regular",
+          "scripts": [
+            "Khmer",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansmyanmar",
+      "family": "Noto Sans Myanmar",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansmyanmar/NotoSansMyanmar[wdth,wght].ttf",
+          "fullName": "Noto Sans Myanmar Regular",
+          "postScriptName": "NotoSansMyanmar-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Myanmar"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansethiopic",
+      "family": "Noto Sans Ethiopic",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansethiopic/NotoSansEthiopic[wdth,wght].ttf",
+          "fullName": "Noto Sans Ethiopic Regular",
+          "postScriptName": "NotoSansEthiopic-Regular",
+          "scripts": [
+            "Ethiopic",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansarmenian",
+      "family": "Noto Sans Armenian",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansarmenian/NotoSansArmenian[wdth,wght].ttf",
+          "fullName": "Noto Sans Armenian Regular",
+          "postScriptName": "NotoSansArmenian-Regular",
+          "scripts": [
+            "Armenian",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansgeorgian",
+      "family": "Noto Sans Georgian",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Condensed and Expanded",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansgeorgian/NotoSansGeorgian[wdth,wght].ttf",
+          "fullName": "Noto Sans Georgian Regular",
+          "postScriptName": "NotoSansGeorgian-Regular",
+          "scripts": [
+            "Georgian",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notoseriftibetan",
+      "family": "Noto Serif Tibetan",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notoseriftibetan/NotoSerifTibetan[wght].ttf",
+          "fullName": "Noto Serif Tibetan Regular",
+          "postScriptName": "NotoSerifTibetan-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Tibetan"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansthaana",
+      "family": "Noto Sans Thaana",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansthaana/NotoSansThaana[wght].ttf",
+          "fullName": "Noto Sans Thaana Regular",
+          "postScriptName": "NotoSansThaana-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Thaana"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanscherokee",
+      "family": "Noto Sans Cherokee",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanscherokee/NotoSansCherokee[wght].ttf",
+          "fullName": "Noto Sans Cherokee Regular",
+          "postScriptName": "NotoSansCherokee-Regular",
+          "scripts": [
+            "Cherokee",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansmongolian",
+      "family": "Noto Sans Mongolian",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansmongolian/NotoSansMongolian-Regular.ttf",
+          "fullName": "Noto Sans Mongolian Regular",
+          "postScriptName": "NotoSansMongolian-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Mongolian"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanscanadianaboriginal",
+      "family": "Noto Sans Canadian Aboriginal",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanscanadianaboriginal/NotoSansCanadianAboriginal[wght].ttf",
+          "fullName": "Noto Sans Canadian Aboriginal Regular",
+          "postScriptName": "NotoSansCanadianAboriginal-Regular",
+          "scripts": [
+            "Canadian Aboriginal",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanstifinagh",
+      "family": "Noto Sans Tifinagh",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanstifinagh/NotoSansTifinagh-Regular.ttf",
+          "fullName": "Noto Sans Tifinagh Regular",
+          "postScriptName": "NotoSansTifinagh-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Tifinagh"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansnko",
+      "family": "Noto Sans NKo",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansnko/NotoSansNKo-Regular.ttf",
+          "fullName": "Noto Sans NKo Regular",
+          "postScriptName": "NotoSansNKo-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "N'Ko"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notoserifbalinese",
+      "family": "Noto Serif Balinese",
+      "category": "Serif",
+      "collections": [
+        "Serif",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notoserifbalinese/NotoSerifBalinese-Regular.ttf",
+          "fullName": "Noto Serif Balinese Regular",
+          "postScriptName": "NotoSerifBalinese-Regular",
+          "scripts": [
+            "Balinese",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanschakma",
+      "family": "Noto Sans Chakma",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanschakma/NotoSansChakma-Regular.ttf",
+          "fullName": "Noto Sans Chakma Regular",
+          "postScriptName": "NotoSansChakma-Regular",
+          "scripts": [
+            "Chakma",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanscham",
+      "family": "Noto Sans Cham",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanscham/NotoSansCham[wght].ttf",
+          "fullName": "Noto Sans Cham Regular",
+          "postScriptName": "NotoSansCham-Regular",
+          "scripts": [
+            "Cham",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansadlam",
+      "family": "Noto Sans Adlam",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansadlam/NotoSansAdlam[wght].ttf",
+          "fullName": "Noto Sans Adlam Regular",
+          "postScriptName": "NotoSansAdlam-Regular",
+          "scripts": [
+            "Adlam",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansjavanese",
+      "family": "Noto Sans Javanese",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansjavanese/NotoSansJavanese[wght].ttf",
+          "fullName": "Noto Sans Javanese Regular",
+          "postScriptName": "NotoSansJavanese-Regular",
+          "scripts": [
+            "Javanese",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanslepcha",
+      "family": "Noto Sans Lepcha",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanslepcha/NotoSansLepcha-Regular.ttf",
+          "fullName": "Noto Sans Lepcha Regular",
+          "postScriptName": "NotoSansLepcha-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Lepcha"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanslimbu",
+      "family": "Noto Sans Limbu",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanslimbu/NotoSansLimbu-Regular.ttf",
+          "fullName": "Noto Sans Limbu Regular",
+          "postScriptName": "NotoSansLimbu-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Limbu"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanslisu",
+      "family": "Noto Sans Lisu",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanslisu/NotoSansLisu[wght].ttf",
+          "fullName": "Noto Sans Lisu Regular",
+          "postScriptName": "NotoSansLisu-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Lisu"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansmeeteimayek",
+      "family": "Noto Sans Meetei Mayek",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansmeeteimayek/NotoSansMeeteiMayek[wght].ttf",
+          "fullName": "Noto Sans Meetei Mayek Regular",
+          "postScriptName": "NotoSansMeeteiMayek-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Meetei Mayek"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanstaitham",
+      "family": "Noto Sans Tai Tham",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanstaitham/NotoSansTaiTham[wght].ttf",
+          "fullName": "Noto Sans Tai Tham Regular",
+          "postScriptName": "NotoSansTaiTham-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Tai Tham"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansosage",
+      "family": "Noto Sans Osage",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansosage/NotoSansOsage-Regular.ttf",
+          "fullName": "Noto Sans Osage Regular",
+          "postScriptName": "NotoSansOsage-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Osage"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanshanifirohingya",
+      "family": "Noto Sans Hanifi Rohingya",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanshanifirohingya/NotoSansHanifiRohingya[wght].ttf",
+          "fullName": "Noto Sans Hanifi Rohingya Regular",
+          "postScriptName": "NotoSansHanifiRohingya-Regular",
+          "scripts": [
+            "Hanifi Rohingya",
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansolchiki",
+      "family": "Noto Sans Ol Chiki",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansolchiki/NotoSansOlChiki[wght].ttf",
+          "fullName": "Noto Sans Ol Chiki Regular",
+          "postScriptName": "NotoSansOlChiki-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Ol Chiki"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanssundanese",
+      "family": "Noto Sans Sundanese",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanssundanese/NotoSansSundanese[wght].ttf",
+          "fullName": "Noto Sans Sundanese Regular",
+          "postScriptName": "NotoSansSundanese-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Sundanese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanssyriac",
+      "family": "Noto Sans Syriac",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanssyriac/NotoSansSyriac[wght].ttf",
+          "fullName": "Noto Sans Syriac Regular",
+          "postScriptName": "NotoSansSyriac-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Syriac"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansnewtailue",
+      "family": "Noto Sans New Tai Lue",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansnewtailue/NotoSansNewTaiLue[wght].ttf",
+          "fullName": "Noto Sans New Tai Lue Regular",
+          "postScriptName": "NotoSansNewTaiLue-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "New Tai Lue"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanstaile",
+      "family": "Noto Sans Tai Le",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanstaile/NotoSansTaiLe-Regular.ttf",
+          "fullName": "Noto Sans Tai Le Regular",
+          "postScriptName": "NotoSansTaiLe-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Tai Le"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansvai",
+      "family": "Noto Sans Vai",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansvai/NotoSansVai-Regular.ttf",
+          "fullName": "Noto Sans Vai Regular",
+          "postScriptName": "NotoSansVai-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Vai"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-nuosusil",
+      "family": "Nuosu SIL",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "International and Script-specific"
+      ],
+      "reservedFontNames": [
+        "Nuosu",
+        "SIL"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/nuosusil/NuosuSIL-Regular.ttf",
+          "fullName": "Nuosu SIL",
+          "postScriptName": "NuosuSIL-Regular",
+          "scripts": [
+            "Latin",
+            "Yi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanssc",
+      "family": "Noto Sans SC",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ],
+      "reservedFontNames": [
+        "Source"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanssc/NotoSansSC[wght].ttf",
+          "fullName": "Noto Sans SC Thin",
+          "postScriptName": "NotoSansSC-Thin",
+          "scripts": [
+            "Bopomofo",
+            "Cyrillic",
+            "Greek",
+            "Han",
+            "Hiragana",
+            "Katakana",
+            "Latin",
+            "Mathematical Symbols",
+            "Simplified Han",
+            "Symbols",
+            "Traditional Han",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanstc",
+      "family": "Noto Sans TC",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ],
+      "reservedFontNames": [
+        "Source"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanstc/NotoSansTC[wght].ttf",
+          "fullName": "Noto Sans TC Thin",
+          "postScriptName": "NotoSansTC-Thin",
+          "scripts": [
+            "Bopomofo",
+            "Cyrillic",
+            "Greek",
+            "Han",
+            "Hiragana",
+            "Katakana",
+            "Latin",
+            "Mathematical Symbols",
+            "Symbols",
+            "Traditional Han",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansjp",
+      "family": "Noto Sans JP",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ],
+      "reservedFontNames": [
+        "Source"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansjp/NotoSansJP[wght].ttf",
+          "fullName": "Noto Sans JP Thin",
+          "postScriptName": "NotoSansJP-Thin",
+          "scripts": [
+            "Bopomofo",
+            "Cyrillic",
+            "Greek",
+            "Han",
+            "Hiragana",
+            "Katakana",
+            "Latin",
+            "Mathematical Symbols",
+            "Symbols",
+            "Traditional Han",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanskr",
+      "family": "Noto Sans KR",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ],
+      "reservedFontNames": [
+        "Source"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanskr/NotoSansKR[wght].ttf",
+          "fullName": "Noto Sans KR Thin",
+          "postScriptName": "NotoSansKR-Thin",
+          "scripts": [
+            "Bopomofo",
+            "Cyrillic",
+            "Greek",
+            "Han",
+            "Hangul",
+            "Hiragana",
+            "Katakana",
+            "Latin",
+            "Mathematical Symbols",
+            "Symbols",
+            "Traditional Han",
+            "Vietnamese"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanssymbols",
+      "family": "Noto Sans Symbols",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Symbols, Icons and Emoji"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanssymbols/NotoSansSymbols[wght].ttf",
+          "fullName": "Noto Sans Symbols Regular",
+          "postScriptName": "NotoSansSymbols-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Symbols"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosanssymbols2",
+      "family": "Noto Sans Symbols 2",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Symbols, Icons and Emoji"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosanssymbols2/NotoSansSymbols2-Regular.ttf",
+          "fullName": "Noto Sans Symbols 2 Regular",
+          "postScriptName": "NotoSansSymbols2-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended",
+            "Symbols"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notosansmath",
+      "family": "Noto Sans Math",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "International and Script-specific",
+        "Symbols, Icons and Emoji"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notosansmath/NotoSansMath-Regular.ttf",
+          "fullName": "Noto Sans Math Regular",
+          "postScriptName": "NotoSansMath-Regular",
+          "scripts": [
+            "Cyrillic",
+            "Greek",
+            "Latin",
+            "Mathematical Symbols",
+            "Symbols"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ofl-notoemoji",
+      "family": "Noto Emoji",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Variable Fonts",
+        "Symbols, Icons and Emoji"
+      ],
+      "reservedFontNames": [],
+      "files": [
+        {
+          "path": "assets/fonts/ofl/notoemoji/NotoEmoji[wght].ttf",
+          "fullName": "Noto Emoji Regular",
+          "postScriptName": "NotoEmoji-Regular",
+          "scripts": [
+            "Symbols"
+          ]
+        }
+      ]
+    }
+  ]
+}

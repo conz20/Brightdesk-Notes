@@ -1,0 +1,31 @@
+{
+  "name": "brightdesk-type-preview",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local font browsing, font picking and typography preview for Brightdesk.",
+  "engines": {
+    "node": "26.14.0"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./ui/*": "./ui/*",
+    "./electron": "./electron/fonts.cjs"
+  },
+  "scripts": {
+    "check:node": "node scripts/check-node-version.mjs",
+    "check": "node --check src/preview-model.mjs && node --check src/system-fonts.mjs && node --check src/index.mjs && node --check src/native-system-fonts.mjs && node --check src/font-catalogue.mjs && node --check src/library.mjs && node --check src/host.mjs && node --check src/standalone.mjs && node --check bin/brightdesk-type-preview.mjs && node --check ui/styles.mjs && node --check ui/shared.mjs && node --check ui/font-preview.mjs && node --check ui/font-picker.mjs && node --check ui/start.mjs && node --check ui/font-menu.mjs && node --check ui/popup.mjs && node --check ui/size-picker.mjs && node --check ui/document-text.js && node --check electron/fonts.cjs && node --check electron/fonts-preload.cjs && node --check electron/font-styles.mjs",
+    "test": "node --test test/preview-model.test.mjs test/system-fonts.test.mjs test/native-system-fonts.test.mjs test/workflow-policy.test.mjs test/font-catalogue.test.mjs test/library.test.mjs test/font-styles.test.mjs",
+    "verify": "npm run check:node && npm run check && npm test",
+    "native:test:macos": "node --test native/macos-font-discovery/test/collector.test.mjs",
+    "native:build:macos": "swift build -c release --package-path native/macos-font-discovery --product brightdesk-font-discovery",
+    "native:test:linux": "make -C native/linux-font-discovery test",
+    "native:build:linux": "make -C native/linux-font-discovery all",
+    "native:build:windows": "cmake -S native/windows-font-discovery -B native/windows-font-discovery/build -A x64 && cmake --build native/windows-font-discovery/build --config Release",
+    "native:test:windows": "npm run native:build:windows && node --test native/windows-font-discovery/test/collector.test.mjs",
+    "test:browser": "node --test test/browser/linux-variable-fonts.test.mjs test/browser/preview.browser.test.mjs"
+  },
+  "bin": {
+    "brightdesk-type-preview": "./bin/brightdesk-type-preview.mjs"
+  }
+}

@@ -27,7 +27,6 @@ test('requires an absolute repository root for packaging paths', () => {
   assert.throws(() => getOneNoteHelperResource('linux', 'relative/project'), /absolute/i);
 });
 
-
 test('keeps the Notes Rust helper and speech model in the packaged resources', () => {
   const configPath = require.resolve('../electron-builder.app.config');
   const previousAppId = process.env.BRIGHTDESK_APP_ID;

@@ -12,8 +12,7 @@ function forEachProjectNoteAttachment(project, callback) {
       throw new Error('A Notes page is invalid while preparing project attachment data.');
     }
     for (const attachment of page.attachments || []) {
-      if (!attachment || typeof attachment !== 'object' || Array.isArray(attachment) ||
-          typeof attachment.id !== 'string' || !attachment.id.trim()) {
+      if (!attachment || typeof attachment !== 'object' || Array.isArray(attachment) || typeof attachment.id !== 'string' || !attachment.id.trim()) {
         throw new Error('A Notes attachment has an invalid ID while preparing project attachment data.');
       }
       if (seen.has(attachment.id)) throw new Error('The project contains a duplicate Notes attachment ID.');
@@ -40,4 +39,13 @@ function forEachProjectNoteAttachment(project, callback) {
   }
 }
 
-module.exports = { forEachProjectNoteAttachment };
+// Files of protected sections travel in their locked form. callback(file, protection) sees each one once.
+function forEachProtectedNoteFile(project, callback) {
+  const notes = project?.docs?.notes;
+  const notebooks = [...(notes?.notebooks || []), ...(notes?.deletedNotebooks || []).map(entry => entry?.notebook)];
+  for (const notebook of notebooks) {
+    for (const { protection } of notebook?.sections || []) (protection?.files || []).forEach(file => callback(file, protection));
+  }
+}
+
+module.exports = { forEachProjectNoteAttachment, forEachProtectedNoteFile };

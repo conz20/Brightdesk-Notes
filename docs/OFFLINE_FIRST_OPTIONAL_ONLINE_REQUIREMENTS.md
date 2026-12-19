@@ -58,8 +58,9 @@ Customer-facing product runtime network access is limited to these purposes:
 | --- | --- | --- |
 | Official Brightdesk update check | Contact official Brightdesk update locations to check whether an approved update exists. Any download/install must follow the existing approved update and integrity process. | Upload documents, usage history, identifiers, settings or diagnostics; block startup or saving. |
 | Approved official language resources | Let the customer obtain an approved language, spelling or localisation resource from an official Brightdesk-controlled location. Verify provenance and integrity, install it locally and make it usable offline thereafter. | Download from arbitrary hosts, send customer text for translation or upload documents, notes or typed content. |
+| Free font a customer chooses | Load a font only when the customer picks it or opens their own work that uses it, download one only when they click its cloud, and check for new fonts only when they ask. Use only the addresses in the Brightdesk-Fonts catalogue, refuse redirects, check the size and SHA-256 of every file, then use it completely or not at all. A downloaded font works offline afterwards. A font used online without downloading is kept in memory only and loads again next time. Approved by the project owner on 20 December 2026. | Load fonts just because the product opened; use any other address; supply Microsoft's proprietary fonts; make editing, saving or opening wait for a font; send any customer content. |
 
-This is a strict allowlist. No other customer-runtime network operation is authorised by this contract. Do not add third-party APIs, remote AI, remote fonts, content delivery for essential UI, external search, cloud databases, telemetry, analytics, advertising, crash reporting, remote logging or usage tracking.
+This is a strict allowlist. No other customer-runtime network operation is authorised by this contract. Do not add third-party APIs, remote AI, remote fonts other than the customer-chosen downloads in the table above, content delivery for essential UI, external search, cloud databases, telemetry, analytics, advertising, crash reporting, remote logging or usage tracking.
 
 Resource retrieval must use the approved Brightdesk resource-delivery and integrity mechanism. Check the exact source, manifest/signature or approved hash, size limits and resource version before installation. Stage to a temporary local location, validate completely, then install atomically. A failed or interrupted download must leave the previously installed resource intact.
 
@@ -102,7 +103,7 @@ A product may have a feature that is not listed here, but its ordinary local equ
 
 ## 7. Required implementation approach
 
-Before making changes, the implementation agent must inspect the product's current startup path, persistence layer, file/resource loading, update checks, language-resource handling, network libraries and existing tests. Record every runtime network call and classify it as either one of the two permitted operations or an unauthorised dependency to remove or replace.
+Before making changes, the implementation agent must inspect the product's current startup path, persistence layer, file/resource loading, update checks, language-resource handling, network libraries and existing tests. Record every runtime network call and classify it as either one of the three permitted operations or an unauthorised dependency to remove or replace.
 
 Then:
 
@@ -148,7 +149,7 @@ Run the product-specific checks in section 6 with networking disabled. Include l
 
 ### F. Network and privacy boundary
 - Instrument or block outbound requests during tests.
-- Verify the only attempted runtime destinations are the official Brightdesk update and approved official language-resource locations.
+- Verify the only attempted runtime destinations are the official Brightdesk update locations, the approved official language-resource locations and, only after a customer chooses a font or asks for new ones, the addresses in the Brightdesk-Fonts catalogue.
 - Verify ordinary document, spreadsheet, slide, note, record, response, task and workspace content is never sent.
 - Verify no telemetry, analytics, advertising, crash upload, cloud sync, account or remote-AI request is made.
 - Verify the product does not fail when all non-allowlisted network destinations are blocked.
@@ -170,7 +171,7 @@ A product meets this contract only when:
 - Local saves, reopen, recovery and migrations pass.
 - Loss of connection does not interrupt or lose local work.
 - Reconnection restores only the approved optional features.
-- Runtime network access is restricted to the two approved purposes.
+- Runtime network access is restricted to the three approved purposes.
 - No customer content leaves the device.
 - Installed resources work offline.
 - Windows, macOS and Linux evidence is recorded, with any untested platform clearly marked outstanding.
