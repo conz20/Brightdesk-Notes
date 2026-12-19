@@ -1,21 +1,22 @@
 # Brightdesk Notes — Offline-First and Rust Implementation Status
 
-**Repository:** `Brightdesk-Notes`  
+**Repository:** Brightdesk-Notes  
 **Scope:** This standalone application only. Brightdesk Suite is separate.  
 **Current overall state:** **Not yet evidenced**.
 
 ## Rust native support inventory
 
-No Rust Cargo workspace or `src/rust-engine.js` wrapper is currently present on main. Existing JavaScript notebook, note, attachment and search services remain the current implementation.
+A Rust helper already exists at vendor-onenote, with a separate OneNote parser/reader integration under vendor-notecraft/third-party. It provides local OneNote import/format processing and is configured for native helper packaging. The helper has Rust source, a pinned parser dependency and licence notices. However, the repository audit says a committed locked Cargo dependency graph and exact-head native compile/installer acceptance were still outstanding. Treat it as existing Rust functionality whose **build, packaging and runtime acceptance are not yet verified**, not as proof that the everyday notebook experience is backed by Rust.
 
-**Candidate workload to profile:** Profile full-notebook local text indexing/search preparation, large page/section operations and attachment metadata/content preflight. Keep all text and attachment processing local; only add Rust after measuring the real workload.
+**Candidate workload:** local OneNote .one/.onetoc2 parsing and bounded attachment/content analysis. Reuse the existing helper and parser; do not add a second Rust engine for the same data path. Any new Rust work must be an isolated, measured local notebook/search/attachment workload with equivalent JavaScript fallback.
 
 Required outcome:
-- Add a small Rust N-API component only if benchmarks show a meaningful benefit for local notebook/search or attachment operations.
-- Keep existing JavaScript notebook and attachment service semantics as the compatibility baseline.
-- Keep an equivalent JavaScript fallback and make native packaging/loading explicit in release tests.
-- Rust processing must remain local, bounded, deterministic and network-free.
-- Benchmark using synthetic or properly licensed local notebook fixtures; never upload or log real customer note content.
+- Generate and commit a reproducible locked Cargo dependency graph for the existing helper, subject to repository toolchain and licence rules.
+- Build/package the helper for Windows, universal macOS and Linux and verify the installed Notes app invokes it using the existing bounded local protocol.
+- The helper may only access user-selected staged files beneath its staging root; no network, shell execution or access outside the approved staging root.
+- Preserve the Notes model, local storage and import validation; no remote sync/sharing/AI is part of this task.
+- Benchmark any new Rust processing against the existing JavaScript path with synthetic or legally usable fixtures.
+- Keep the JavaScript notebook/editor path usable if native helper loading or parsing fails.
 
 ## Offline-first acceptance record
 
@@ -23,8 +24,8 @@ Required outcome:
 | --- | --- | --- |
 | Clean offline installation and first launch | Not yet evidenced | Outstanding |
 | Create, edit, organise, save, close and reopen notebooks | Not yet evidenced | Outstanding |
-| Product workflow: notebooks, section groups, sections, pages/subpages, local search and attachments offline | Not yet evidenced | Outstanding |
-| Local import/export and attachment processing | Not yet evidenced | Outstanding |
+| Notebooks, sections, pages/subpages, local search and attachments offline | Not yet evidenced | Outstanding |
+| Local OneNote import/export and attachment processing | Not yet evidenced | Outstanding |
 | Interrupted-save and recovery/version restore | Not yet evidenced | Outstanding |
 | Local workflow continues during loss of connectivity | Not yet evidenced | Outstanding |
 | Optional update/language-resource failure affects only that feature | Not yet evidenced | Outstanding |
@@ -33,14 +34,15 @@ Required outcome:
 | No note text, attachment contents, filenames or paths leave the device | Not yet evidenced | Outstanding |
 | Installed fonts/dictionaries/language resources work offline | Not yet evidenced | Outstanding |
 | Notebook migrations and backups preserve existing data offline | Not yet evidenced | Outstanding |
-| Rust native operation, JS parity/fallback and actual notebook/search call site | Not yet evidenced | Outstanding |
-| Rust format, Clippy, Cargo tests and Node/N-API integration tests | Not yet evidenced | Outstanding |
-| Windows packaged runtime verification | Not yet evidenced | Outstanding |
-| macOS packaged runtime verification | Not yet evidenced | Outstanding |
-| Linux packaged runtime verification | Not yet evidenced | Outstanding |
+| Existing Rust OneNote helper builds and works from the packaged Notes app | Not yet evidenced | Outstanding |
+| Helper staging-root, protocol and no-network security checks | Not yet evidenced | Outstanding |
+| Rust format, Clippy, Cargo tests and native helper integration tests | Not yet evidenced | Outstanding |
+| Windows packaged helper verification | Not yet evidenced | Outstanding |
+| macOS universal packaged helper verification | Not yet evidenced | Outstanding |
+| Linux packaged helper verification | Not yet evidenced | Outstanding |
 
 ## Evidence format
 
-Record repository, full commit SHA, build/version, OS/version/architecture, network isolation method, test procedure, result, benchmark and CI/report link. Use synthetic data and keep personal notes, attachment content and private paths out of logs.
+Record repository, full commit SHA, build/version, OS/version/architecture, network isolation method, test procedure, result, benchmark and CI/report link. Use synthetic data; keep personal notes, attachment content and private paths out of logs.
 
-No feature may be marked complete solely because its design or documentation exists.
+No feature may be marked complete solely because its design, parser source, or documentation exists.
