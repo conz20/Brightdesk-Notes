@@ -50,6 +50,9 @@ test('dependencies with no licence metadata or licence file are rejected', () =>
 
 test('Brightdesk project licence must remain explicitly MIT', () => {
   const paths = fixture();
-  fs.writeFileSync(path.join(paths.rootDir, 'package.json'), JSON.stringify({ name: 'brightdesk-suite', version: '0.3.4', license: 'UNLICENSED', dependencies: { '@brightdesk/voice': voiceDependency } }));
+  const manifestPath = path.join(paths.rootDir, 'package.json');
+  const rootManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  rootManifest.license = 'UNLICENSED';
+  fs.writeFileSync(manifestPath, JSON.stringify(rootManifest));
   assert.throws(() => auditProject(paths), /must keep its declared MIT licence/);
 });
