@@ -1,4 +1,5 @@
 name: Verify Brightdesk Notes local voice conversion
+
 on:
   pull_request:
     branches: [main]
@@ -10,6 +11,7 @@ on:
       - "scripts/prepare-voice-native.js"
       - "scripts/verify-native-voice-runtime.js"
       - "scripts/verify-licenses.js"
+      - "scripts/build-app.js"
       - "src/main.js"
       - "src/preload.js"
       - "src/app.js"
@@ -23,44 +25,84 @@ on:
 
 permissions:
   contents: read
+
 jobs:
-  linux-native-voice:
-    name: Build and verify the Linux Notes native voice runtime
-    runs-on: ubuntu-latest
+  platform-native-voice:
+    name: Build and verify ${{ matrix.platform_label }} Brightdesk Notes native voice runtime
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: win
+            platform_label: Windows x64
+            runner: windows-latest
+            unpacked_dir: win-unpacked
+          - platform: mac
+            platform_label: macOS universal2
+            runner: macos-latest
+            unpacked_dir: mac-universal
+          - platform: linux
+            platform_label: Linux x64
+            runner: ubuntu-latest
+            unpacked_dir: linux-unpacked
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26.14.0
-          cache: npm
-      - name: Install native build dependencies
+          package-manager-cache: false
+      - name: Configure the Windows x64 MSVC toolchain
+        if: matrix.platform == 'win'
+        uses: ilammy/msvc-dev-cmd@460a772e4cf7358f9f2f23773240813e40e7a894
+        with:
+          arch: x64
+      - name: Install Windows CMake and Ninja
+        if: matrix.platform == 'win'
+        shell: pwsh
+        run: choco install cmake ninja --yes --no-progress
+      - name: Install macOS CMake and Ninja
+        if: matrix.platform == 'mac'
+        run: brew install cmake ninja pkg-config
+      - name: Install Linux native audio and build dependencies
+        if: matrix.platform == 'linux'
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends pkg-config libasound2-dev cmake ninja-build
-      - name: Install pinned Rust toolchain
-        run: |
-          rustup toolchain install 1.100.1 --profile minimal
-          rustup default 1.100.1
-      - name: Build the Notes OneNote helper used by the desktop package
+      - name: Install the pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+      - name: Build the Notes OneNote helper for the target operating system
+        shell: bash
         run: |
           cargo generate-lockfile --manifest-path vendor-onenote/Cargo.toml
           cargo generate-lockfile --manifest-path vendor-notecraft/third-party/brightdesk-onenote-reader/Cargo.toml
           cargo build --manifest-path vendor-onenote/Cargo.toml --release --all-features --locked
-          test -s vendor-onenote/target/release/brightdesk-onenote-helper
-          chmod +x vendor-onenote/target/release/brightdesk-onenote-helper
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            test -s vendor-onenote/target/release/brightdesk-onenote-helper.exe
+          else
+            test -s vendor-onenote/target/release/brightdesk-onenote-helper
+            chmod +x vendor-onenote/target/release/brightdesk-onenote-helper
+          fi
       - run: npm ci --no-audit --no-fund
       - run: npm run lock:verify
       - run: npm run verify:licenses
       - run: npm test
-      - name: Build Notes with the local RVC CPU runtime
-        run: npm run dist:product:linux
+      - name: Build Brightdesk Notes with the local RVC CPU runtime
+        run: npm run dist:product:${{ matrix.platform }}
       - run: npm run verify:voice-native
-      - name: Verify native resources inside the unpacked application
-        run: node scripts/verify-native-voice-runtime.js release/apps/notes/linux-unpacked/resources/native-host
-      - run: npm run verify:product:linux
+      - name: Verify the packaged native voice runtime
+        run: node scripts/verify-native-voice-runtime.js release/apps/notes/${{ matrix.unpacked_dir }}/resources/native-host
+      - name: Verify the Notes ${{ matrix.platform }} installer
+        run: npm run verify:product:${{ matrix.platform }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Brightdesk-Notes-linux-voice-native
+          name: Brightdesk-Notes-${{ matrix.platform }}-voice-native
           path: release/apps/notes/**
           if-no-files-found: error
           retention-days: 14
