@@ -635,6 +635,8 @@
     printTable,
     savePdf,
     isStarted: () => product !== null,
+    // The New page, with the pictures of all templates.
+    openNew: () => fileArea.open('new'),
     changed: () => {
       history?.note();
       return autosave.change();

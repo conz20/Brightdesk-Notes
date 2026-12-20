@@ -113,7 +113,12 @@ function listPageTemplates() {
   }));
 }
 
+// The pages of the New page are kept in a file of their own.
+const ready = typeof module !== 'undefined' && module.exports ? require('./notes-ready-pages') : window.BrightdeskNotesReadyPages;
+
 function getPageTemplate(templateId = 'blank') {
+  const page = typeof templateId === 'string' && ready.get(templateId);
+  if (page) return page;
   if (typeof templateId !== 'string' || !Object.prototype.hasOwnProperty.call(PAGE_TEMPLATES, templateId)) {
     throw new Error('Unknown page template.');
   }

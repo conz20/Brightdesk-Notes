@@ -808,6 +808,11 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
     };
     const rows = children => make('div', { className: 'bd-file-rows' }, children);
 
+    // Pictures of the ready-made work this product comes with.
+    const gallery =
+      product.templates &&
+      window.BrightdeskTemplateGallery.create({ ...product.templates, open: (id, choice) => then(() => product.templates.open(id, choice))() }, { area });
+
     const newTiles = () =>
       make(
         'div',
@@ -882,8 +887,15 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
     }
 
     const pages = {
-      home: () => page(product.name, product.create && newTiles(), product.recent && make('h2', { text: 'Recent' }), product.recent && recentRows()),
-      new: () => page('New', newTiles()),
+      home: () =>
+        page(
+          product.name,
+          product.create && newTiles(),
+          gallery?.few(() => show('new')),
+          product.recent && make('h2', { text: 'Recent' }),
+          product.recent && recentRows()
+        ),
+      new: () => page('New', newTiles(), gallery?.full()),
       open: () =>
         page(
           'Open',
@@ -1034,7 +1046,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
     document.addEventListener(
       'keydown',
       event => {
-        if (event.key === 'Escape' && !area.hidden && !document.querySelector('.bd-print-menu')) {
+        if (event.key === 'Escape' && !area.hidden && !document.querySelector('.bd-print-menu, .bd-tpl-look')) {
           event.preventDefault();
           event.stopPropagation();
           close();
@@ -1050,7 +1062,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       },
       true
     );
-    return Object.freeze({ open, close, isOpen: () => !area.hidden });
+    return Object.freeze({ open, close, isOpen: () => !area.hidden, showTemplate: id => gallery?.look(id) });
   }
 
   // Fits the File area to the shared window, so each product only says what it can do.
@@ -1104,6 +1116,10 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       saveWord: tools.saveWord,
       facts: product.facts,
       create: product.create || (own && [{ caption: own.caption, pick: () => replace(own.blank) }]),
+      templates: product.templates && {
+        ...product.templates,
+        open: own ? (id, choice) => replace(async () => own.restore(JSON.stringify(await product.templates.build(id, choice)))) : product.templates.open
+      },
       recent: own && {
         list: shelf.list,
         open: id =>
