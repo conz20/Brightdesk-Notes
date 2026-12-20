@@ -6,15 +6,14 @@
 
 use serde::Deserialize;
 use serde_json::Value;
-use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 use std::collections::{HashMap, HashSet};
+use time::{OffsetDateTime, format_description::well_known::Rfc3339};
 use uuid::Uuid;
 
 pub const EXPORT_PROTOCOL_VERSION: u64 = 2;
 pub const MAX_EXPORT_REQUEST_BYTES: usize = 4 * 1024;
 pub const MAX_EXPORT_MANIFEST_BYTES: usize = 20 * 1024 * 1024;
 pub const EXPORT_MANIFEST_RELATIVE_PATH: &str = "__brightdesk_export/request.json";
-pub const EXPORT_OUTPUT_RELATIVE_PATH: &str = "__brightdesk_export/output";
 
 const MAX_GROUPS: usize = 500;
 const MAX_SECTIONS: usize = 500;
@@ -172,9 +171,7 @@ pub struct ExportWarning {
     pub message: String,
 }
 
-pub fn parse_export_request_bytes(
-    bytes: &[u8],
-) -> Result<ExportRequest, ExportProtocolError> {
+pub fn parse_export_request_bytes(bytes: &[u8]) -> Result<ExportRequest, ExportProtocolError> {
     if bytes.is_empty() || bytes.len() > MAX_EXPORT_REQUEST_BYTES {
         return Err(ExportProtocolError::new(
             "invalid_export_request",
@@ -202,11 +199,7 @@ pub fn parse_export_request_bytes(
         ));
     }
 
-    if object
-        .get("protocolVersion")
-        .and_then(Value::as_u64)
-        != Some(EXPORT_PROTOCOL_VERSION)
-    {
+    if object.get("protocolVersion").and_then(Value::as_u64) != Some(EXPORT_PROTOCOL_VERSION) {
         return Err(ExportProtocolError::new(
             "unsupported_export_protocol",
             "The OneNote export protocol version is not supported.",
@@ -248,9 +241,7 @@ pub fn parse_export_request_bytes(
     })
 }
 
-pub fn parse_export_manifest_bytes(
-    bytes: &[u8],
-) -> Result<ExportManifest, ExportProtocolError> {
+pub fn parse_export_manifest_bytes(bytes: &[u8]) -> Result<ExportManifest, ExportProtocolError> {
     if bytes.is_empty() || bytes.len() > MAX_EXPORT_MANIFEST_BYTES {
         return Err(ExportProtocolError::new(
             "invalid_export_manifest",
@@ -278,14 +269,11 @@ fn valid_text(value: &str, maximum: usize, allow_empty: bool) -> bool {
     value.chars().count() <= maximum
         && (allow_empty || !value.trim().is_empty())
         && !value.chars().any(|character| {
-            (character.is_control() && character != '\n' && character != '\r' && character != '\t')
+            character.is_control() && character != '\n' && character != '\r' && character != '\t'
         })
 }
 
-fn register_export_id(
-    ids: &mut HashSet<String>,
-    value: &str,
-) -> Result<(), ExportProtocolError> {
+fn register_export_id(ids: &mut HashSet<String>, value: &str) -> Result<(), ExportProtocolError> {
     if !valid_uuid_v4(value)
         || value != value.to_ascii_lowercase()
         || !ids.insert(value.to_ascii_lowercase())
@@ -308,10 +296,7 @@ fn validate_source_id(value: &str) -> Result<(), ExportProtocolError> {
     Ok(())
 }
 
-fn register_source_id(
-    ids: &mut HashSet<String>,
-    value: &str,
-) -> Result<(), ExportProtocolError> {
+fn register_source_id(ids: &mut HashSet<String>, value: &str) -> Result<(), ExportProtocolError> {
     validate_source_id(value)?;
     if !ids.insert(value.to_lowercase()) {
         return Err(ExportProtocolError::new(
@@ -330,7 +315,8 @@ fn validate_timestamp(value: &Option<String>) -> Result<(), ExportProtocolError>
                 "A notebook, section or page timestamp is not valid RFC 3339 text.",
             )
         })?;
-        if timestamp.len() > 40 || !timestamp.ends_with('Z') || parsed.offset().whole_seconds() != 0 {
+        if timestamp.len() > 40 || !timestamp.ends_with('Z') || parsed.offset().whole_seconds() != 0
+        {
             return Err(ExportProtocolError::new(
                 "invalid_export_manifest",
                 "A notebook, section or page timestamp must be normalised UTC text.",
@@ -365,9 +351,7 @@ fn valid_link(value: &str) -> bool {
             || value.starts_with("mailto:"))
 }
 
-pub fn validate_export_manifest(
-    manifest: &ExportManifest,
-) -> Result<(), ExportProtocolError> {
+pub fn validate_export_manifest(manifest: &ExportManifest) -> Result<(), ExportProtocolError> {
     if manifest.schema_version != 1
         || manifest.format_profile.id != "microsoft-onenote-desktop"
         || manifest.format_profile.ms_onestore_revision != "13.3"
@@ -446,13 +430,13 @@ pub fn validate_export_manifest(
         }
         validate_timestamp(&section.created_at)?;
         validate_timestamp(&section.updated_at)?;
-        if let Some(group_id) = section.group_id.as_deref() {
-            if !group_ids.contains(group_id) {
-                return Err(ExportProtocolError::new(
-                    "invalid_export_manifest",
-                    "A section refers to a missing section group.",
-                ));
-            }
+        if let Some(group_id) = section.group_id.as_deref()
+            && !group_ids.contains(group_id)
+        {
+            return Err(ExportProtocolError::new(
+                "invalid_export_manifest",
+                "A section refers to a missing section group.",
+            ));
         }
 
         for page in &section.pages {
@@ -538,7 +522,7 @@ pub fn validate_export_manifest(
         ));
     }
 
-    for (_, (child_section, page_level, parent_id, _)) in &page_levels {
+    for (child_section, page_level, parent_id, _) in page_levels.values() {
         if let Some(parent_id) = parent_id {
             let Some((parent_section, parent_level, _, _)) = page_levels.get(parent_id) else {
                 return Err(ExportProtocolError::new(
@@ -563,7 +547,8 @@ pub fn validate_export_manifest(
     for attachment in &manifest.attachments {
         register_export_id(&mut export_ids, &attachment.export_id)?;
         register_source_id(&mut source_ids, &attachment.source_id)?;
-        if !valid_uuid_v4(&attachment.source_id) || attachment.source_id != attachment.source_id.to_ascii_lowercase()
+        if !valid_uuid_v4(&attachment.source_id)
+            || attachment.source_id != attachment.source_id.to_ascii_lowercase()
             || !attachment_sources.insert(attachment.source_id.clone())
             || !attachment_ids.insert(attachment.export_id.clone())
             || !valid_text(&attachment.file_name, 255, false)
@@ -613,7 +598,10 @@ pub fn validate_export_manifest(
                 "An attachment refers to a missing source page.",
             ));
         }
-        attachment_page_map.insert(attachment.export_id.clone(), attachment.page_source_id.clone());
+        attachment_page_map.insert(
+            attachment.export_id.clone(),
+            attachment.page_source_id.clone(),
+        );
     }
 
     let mut used_attachments = HashSet::new();
@@ -644,9 +632,18 @@ pub fn validate_export_manifest(
         if !["notebook", "section", "page"].contains(&warning.scope.as_str())
             || !valid_text(&warning.code, 128, false)
             || !valid_text(&warning.message, 2_000, false)
-            || warning.page_id.as_deref().is_some_and(|value| value.len() > MAX_SOURCE_ID_CHARS)
-            || warning.page_title.as_deref().is_some_and(|value| value.len() > MAX_TITLE_CHARS)
-            || warning.section_id.as_deref().is_some_and(|value| value.len() > MAX_SOURCE_ID_CHARS)
+            || warning
+                .page_id
+                .as_deref()
+                .is_some_and(|value| value.len() > MAX_SOURCE_ID_CHARS)
+            || warning
+                .page_title
+                .as_deref()
+                .is_some_and(|value| value.len() > MAX_TITLE_CHARS)
+            || warning
+                .section_id
+                .as_deref()
+                .is_some_and(|value| value.len() > MAX_SOURCE_ID_CHARS)
         {
             return Err(ExportProtocolError::new(
                 "invalid_export_manifest",
@@ -664,7 +661,8 @@ mod tests {
 
     const VALID_REQUEST: &[u8] = br#"{"protocolVersion":2,"operation":"validate-export-manifest","manifestPath":"__brightdesk_export/request.json"}"#;
 
-    const VALID_MANIFEST: &[u8] = include_bytes!("../../tests/fixtures/onenote-export-manifest-v1.json");
+    const VALID_MANIFEST: &[u8] =
+        include_bytes!("../../tests/fixtures/onenote-export-manifest-v1.json");
 
     #[test]
     fn accepts_the_version_two_manifest_validation_envelope() {
@@ -689,7 +687,8 @@ mod tests {
     #[test]
     fn accepts_the_version_two_notebook_export_envelope() {
         let bytes = br#"{ "protocolVersion": 2, "operation": "export-notebook", "manifestPath": "__brightdesk_export/request.json" }"#;
-        let request = parse_export_request_bytes(bytes).expect("valid v2 export request should parse");
+        let request =
+            parse_export_request_bytes(bytes).expect("valid v2 export request should parse");
         assert_eq!(request.operation, ExportOperation::ExportNotebook);
         assert_eq!(request.manifest_path, EXPORT_MANIFEST_RELATIVE_PATH);
     }
@@ -760,7 +759,7 @@ mod tests {
     fn parses_a_valid_typed_export_manifest() {
         let manifest = parse_export_manifest_bytes(VALID_MANIFEST)
             .expect("the typed notebook export manifest should parse");
-        assert_eq!(manifest.notebook.title, "Research");
+        assert_eq!(manifest.notebook.title, "Research notebook");
         assert_eq!(manifest.sections[0].pages[0].page_level, 1);
     }
 
@@ -768,7 +767,10 @@ mod tests {
     fn rejects_unknown_manifest_fields() {
         let value: Value = serde_json::from_slice(VALID_MANIFEST).unwrap();
         let mut object = value.as_object().unwrap().clone();
-        object.insert("destinationPath".to_owned(), Value::String("../../outside".to_owned()));
+        object.insert(
+            "destinationPath".to_owned(),
+            Value::String("../../outside".to_owned()),
+        );
         let bytes = serde_json::to_vec(&Value::Object(object)).unwrap();
 
         assert_eq!(
@@ -810,9 +812,9 @@ mod tests {
         let value: Value = serde_json::from_slice(VALID_MANIFEST).unwrap();
         let mut value = value;
         let attachment = serde_json::json!({
-            "exportId":"10000000-0000-4000-8000-000000000004",
+            "exportId":"10000000-0000-4000-8000-000000000099",
             "sourceId":"11111111-1111-4111-8111-111111111111",
-            "pageSourceId":"brightdesk-page",
+            "pageSourceId":"brightdesk-page-root",
             "fileName":"image.png",
             "mimeType":"image/png",
             "sizeBytes":4,
@@ -821,7 +823,7 @@ mod tests {
         });
         value["attachments"] = serde_json::json!([attachment]);
         value["sections"][0]["pages"][0]["attachmentIds"] =
-            serde_json::json!(["10000000-0000-4000-8000-000000000004"]);
+            serde_json::json!(["10000000-0000-4000-8000-000000000099"]);
         let bytes = serde_json::to_vec(&value).unwrap();
 
         assert_eq!(
@@ -830,13 +832,11 @@ mod tests {
         );
     }
 
-
     #[test]
     fn rejects_duplicate_source_ids_across_notebook_and_section() {
         let value: Value = serde_json::from_slice(VALID_MANIFEST).unwrap();
         let mut value = value;
-        value["sections"][0]["sourceId"] =
-            value["notebook"]["sourceId"].clone();
+        value["sections"][0]["sourceId"] = value["notebook"]["sourceId"].clone();
         let bytes = serde_json::to_vec(&value).unwrap();
 
         assert_eq!(
