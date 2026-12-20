@@ -12,6 +12,7 @@
     "node": "26.14.0"
   },
   "scripts": {
+    "templates:pictures": "electron scripts/take-template-pictures.js",
     "check:node": "node scripts/check-node26.js",
     "start": "electron .",
     "test": "node --test",
