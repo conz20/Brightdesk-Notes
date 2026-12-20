@@ -268,6 +268,10 @@ The Files page of the Brightdesk Suite lists what was worked on last. For that, 
 Opening the program while it is already open now shows the open window. Two copies at once could not both save their work.
 
 
+### Mac microphone and camera permission
+
+A signed Mac build blocks the microphone and camera unless the installer declares them. `installer/entitlements.mac.plist` now does, so dictation and local voice conversion can ask for permission once the installers are signed. This has not been tested in a signed build, because signing credentials are not set up yet.
+
 ## Local voice conversion
 
 Brightdesk Notes opens the shared Brightdesk Voice conversion manager from its own Electron shell. The manager imports compatible local VFRM model packages, records the user's licence and source-voice permission confirmations on this device, selects input/output devices, and starts or stops the native local conversion session. Dictation remains a separate speech-to-text feature.
