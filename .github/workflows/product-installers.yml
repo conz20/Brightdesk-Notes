@@ -146,6 +146,9 @@ jobs:
         with:
           name: ${{ matrix.helper_artifact }}
           path: vendor-onenote/target/release
+      - name: Restore the helper's executable permission
+        if: matrix.platform != 'win'
+        run: chmod 755 vendor-onenote/target/release/brightdesk-onenote-helper
       - name: Verify the packaged OneNote helper resource
         run: node scripts/verify-onenote-helper-resource.js
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
