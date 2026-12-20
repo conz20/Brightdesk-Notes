@@ -153,6 +153,11 @@ jobs:
           node-version: 26.14.0
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - name: Install Linux audio build headers
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends pkg-config libasound2-dev
       - run: npm run dist:product:${{ matrix.platform }}
       - run: npm run verify:product:${{ matrix.platform }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
