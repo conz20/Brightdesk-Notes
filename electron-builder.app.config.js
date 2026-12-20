@@ -78,7 +78,9 @@ module.exports = {
     license: 'TERMS_AND_CONDITIONS.txt',
     welcome: 'installer/mac-welcome.txt',
     conclusion: 'installer/mac-conclusion.txt',
-    installLocation: '/Applications'
+    installLocation: '/Applications',
+    // Otherwise macOS may put it over a copy it finds elsewhere, such as in Downloads, and leave Applications empty.
+    isRelocatable: false
   },
   linux: {
     icon: 'src/branding/icons/notes.svg',
