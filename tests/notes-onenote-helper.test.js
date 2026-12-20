@@ -311,10 +311,12 @@ test('launches the helper without a shell and sends only a versioned relative-pa
     });
     assert.equal(fake.capture.executable, path.join(root, 'brightdesk-onenote-helper'));
     assert.deepEqual(fake.capture.args, []);
+    const realRoot = await fs.realpath(root);
     assert.equal(fake.capture.spawnOptions.shell, false);
-    assert.equal(fake.capture.spawnOptions.cwd, root);
+    assert.equal(fake.capture.spawnOptions.cwd, realRoot);
     assert.equal(fake.capture.spawnOptions.windowsHide, true);
     assert.equal(fake.capture.request.includes(root), false);
+    assert.equal(fake.capture.request.includes(realRoot), false);
     assert.equal(result.result.kind, 'section');
     assert.deepEqual(result.result.attachments, []);
     assert.deepEqual(result.result.entries.map(entry => entry.title), ['My section']);
