@@ -38,15 +38,15 @@ jobs:
           - platform: win
             platform_label: Windows x64
             runner: windows-latest
-            unpacked_dir: win-unpacked
+            resources_dir: win-unpacked/resources
           - platform: mac
             platform_label: macOS universal2
             runner: macos-latest
-            unpacked_dir: mac-universal
+            resources_dir: mac-universal/Brightdesk Notes.app/Contents/Resources
           - platform: linux
             platform_label: Linux x64
             runner: ubuntu-latest
-            unpacked_dir: linux-unpacked
+            resources_dir: linux-unpacked/resources
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -80,7 +80,7 @@ jobs:
             }
           }
           Write-Host "Configured MSVC x64 compiler: $compilerPath"
-          & $compilerPath /Bv
+          Write-Host "Compiler version: $((Get-Item $compilerPath).VersionInfo.FileVersion)"
       - name: Install Windows CMake and Ninja
         if: matrix.platform == 'win'
         shell: pwsh
@@ -118,7 +118,7 @@ jobs:
         run: npm run dist:product:${{ matrix.platform }}
       - run: npm run verify:voice-native
       - name: Verify the packaged native voice runtime
-        run: node scripts/verify-native-voice-runtime.js release/apps/notes/${{ matrix.unpacked_dir }}/resources/native-host
+        run: node scripts/verify-native-voice-runtime.js "release/apps/notes/${{ matrix.resources_dir }}/native-host"
       - name: Verify the Notes ${{ matrix.platform }} installer
         run: npm run verify:product:${{ matrix.platform }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
