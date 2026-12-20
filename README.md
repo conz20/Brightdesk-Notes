@@ -8,11 +8,11 @@
 
 <p align="center"><strong>Capture notes, pages, sections, lists and ideas.</strong></p>
 
-<p align="center"><a href="https://raw.githubusercontent.com/conz20/Brightdesk-Notes/main/src/branding/previews/notes.svg"><img src="src/branding/previews/notes.svg" alt="Brightdesk Notes interface design" width="100%"></a></p>
+<p align="center"><a href="https://raw.githubusercontent.com/conz20/Brightdesk-Notes/main/src/branding/previews/notes.svg"><img src="src/branding/previews/notes.svg" alt="Brightdesk Notes window with sample content" width="100%"></a></p>
 
-<p align="center"><sub>Select the interface image to open the full-size design.</sub></p>
+<p align="center"><sub>Select the picture to open it full size.</sub></p>
 
-> **Interface design artwork — not a screenshot.** This image shows the intended Brightdesk interface. It is not a capture from the running desktop build. A genuine product screenshot will be added after the current desktop build has been launched and its primary workflow verified.
+> **Drawn from the real product.** This is a vector drawing of the Brightdesk Notes window as it was on 20 December 2026, running from source on Linux with made-up sample content. It is not a verified screenshot of an installed copy.
 
 Brightdesk Notes is a dedicated desktop application within the independent Brightdesk Office Suite. It uses the shared Brightdesk design language and opens directly into Notes.
 
@@ -31,6 +31,19 @@ The shared motion stylesheet now animates the entry of the document and product 
 This product bundles the canonical Brightdesk motion stylesheet locally at `src/motion.css`, loaded after `src/design-system.css`. Existing product controls use the shared fast timing and standard easing tokens (120 ms); the shared scale also defines 180 ms and 260 ms transitions. Reusable surface, interactive-control, overlay, progress and loading-indicator primitives are available for product-owned components.
 
 The stylesheet is packaged with the desktop product and does not load from GitHub or another network service at runtime. The `prefers-reduced-motion: reduce` setting disables the shared transitions and spinner animation. Motion does not replace keyboard focus, accessibility semantics or component-specific state handling.
+
+## Fonts and text sizes
+
+The Font and Font size boxes are drop-down lists you can scroll through or type in. Select some text in a note, then choose its font and size from the Home ribbon. The boxes show the font and size at the cursor.
+
+- The list holds about 2,070 free fonts: Google Fonts, Microsoft's open fonts, and fonts from SIL Global, Noto and other publishers. Fonts already on the computer appear too, including Aptos and other Microsoft fonts. Brightdesk never copies or supplies Microsoft's proprietary fonts. When a file asks for Calibri, Cambria, Arial, Times New Roman, Courier New, Georgia or Aptos and the computer does not have it, a built-in free font is drawn instead and the file keeps the name.
+- Type the name of a language, in English or as its speakers write it, to see the fonts that suit it. More than 120 languages are listed.
+- 160 font families are built in and work offline straight away, with at least one for every language in the list. They include free fonts with the same letter widths as Calibri, Cambria, Arial, Times New Roman, Courier New and Georgia.
+- A cloud with a down arrow marks a font that is online. Choose its name to use it straight away while connected; it takes a moment to load each time. Click the cloud to download it: the cloud goes, and the font then also works offline in every Brightdesk product.
+- **More fonts…** opens a larger view to preview, compare and install fonts.
+- Windows that ask for a name or an answer have their normal size and spacing again. The font window no longer changes them.
+
+The shared code in `src/vendor/brightdesk-fonts` and `src/vendor/brightdesk-type-preview` is copied from those repositories. `src/vendor/fonts-vendored.json` records the exact versions. Change it there, not here.
 
 ## Cross-platform consistency
 
@@ -134,7 +147,7 @@ Use win on Windows or linux on Linux instead of mac.
 
 - src/ — Brightdesk desktop renderer and product modules.
 - `src/branding/icons/notes.svg` — original Brightdesk Notes application icon.
-- `src/branding/previews/notes.svg` — workspace interface design.
+- `src/branding/previews/notes.svg` — vector drawing of the real window.
 - scripts/ — build and release verification tools.
 - tests/ — automated product and shared-engine tests.
 
@@ -169,7 +182,7 @@ The checked-in copy is loaded locally before the renderer. It is not fetched fro
 
 ## Customer network policy
 
-Once installed, this product uses the internet only to check for, download and install official Brightdesk updates. The product does not provide separate in-product installer downloads, customer accounts, passwords, profiles, subscriptions, cloud storage or online services. Normal product work remains local and available offline. Initial installer distribution takes place outside the running product. Spelling checks run locally. Already-installed, integrity-verified dictionaries remain available offline. Entries that are not included in this build are catalogue information only and cannot be downloaded in-product. Future dictionary pack discovery, download and updates must use verified official Brightdesk resources; automatic hybrid fallback and the complete pack catalogue are still pending for this product.
+Once installed, this product uses the internet for two things: to check for, download and install official Brightdesk updates, and to load or download a free font marked with a cloud and arrow when you choose it or open your own work that uses it. Fonts come from the publisher's public files, no account is needed, and nothing you write is sent. The product does not provide separate in-product installer downloads, customer accounts, passwords, profiles, subscriptions, cloud storage or online services. Normal product work remains local and available offline. Initial installer distribution takes place outside the running product. Spelling checks run locally. Already-installed, integrity-verified dictionaries remain available offline. Entries that are not included in this build are catalogue information only and cannot be downloaded in-product. Future dictionary pack discovery, download and updates must use verified official Brightdesk resources; automatic hybrid fallback and the complete pack catalogue are still pending for this product.
 
 
 ## Shared local JSON storage
@@ -262,3 +275,23 @@ Brightdesk Notes opens the shared Brightdesk Voice conversion manager from its o
 The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOOL runtime and packages them as native resources alongside existing Notes assets. No model weights or voice samples are bundled. Imported model assets have their own licences and consent requirements.
 
 **Rollout status:** this integration is on a draft feature branch and is not in a released installer. Exact native build, local-model test and Windows/macOS/Linux installer checks must pass before release. The shared engine is tracked in [Brightdesk Voice PR #68](https://github.com/conz20/Brightdesk-Voice/pull/68).
+
+### Passwords, sound, words in pictures and handwriting
+
+- **Password-protected sections.** Review > Password encrypts the pages and files of a section on this computer (AES-256, with a key opened by the password). Saved work and project copies hold only the locked form. A section locks again with Lock all (Ctrl+Alt+L), after ten minutes without use and when Notes closes. A forgotten password cannot be recovered. Pages deleted from a protected section are deleted for good, because the recycle bin has no password.
+- **Sound recording.** Insert > Record sound records into the open page, with pause and stop. The recording is a file of the page and plays in Page details. One recording can be about 50 minutes long.
+- **Words in pictures.** Notes reads the words in attached PNG, JPEG, GIF and WebP pictures, so search finds them, and Copy words copies them. Reading works best with English.
+- **Handwriting to text.** Draw > Ink to text turns pen writing, or only the selected part, into typed text. Undo brings the drawing back. Check the result, because unclear writing can be read wrongly.
+- **All of this works without the internet.** Reading uses the PP-OCRv5 mobile model from PaddleOCR (Apache-2.0) and ONNX Runtime Web (MIT). Both are packed with Notes.
+- **OneNote helper in installers.** The installer settings looked for the OneNote helper in an old folder and then left it out. Both are repaired, and `tests/notes-packaging.test.js` checks it.
+
+### More page tools
+
+- **Screen clipping.** Insert > Screen clipping steps aside, shows a picture of the screen and keeps the part you drag over. Any attached picture can also be shown inside the page.
+- **Video recording.** Insert > Record video records a short video with the camera, about four minutes for one file. The camera opens only after that button is pressed.
+- **Recordings to text.** Write out words, beside a recording in Page details, types what was said. It understands English and uses the speech files that come with Notes.
+- **Spreadsheets in a page.** Insert > Spreadsheet adds a small sheet with formulas. Cells copied from another spreadsheet can be pasted into it.
+- **Insert space and Format Painter.** Insert space pushes the page down from where you drag. Format Painter copies the look of one text to another, and a double-click keeps it on.
+- **Follow-up tasks and Find Tags.** Follow up adds a task for today, tomorrow, this week or next week, with a reminder at nine in the morning. A click on the box ticks a task. Find tags lists every tag and marks late tasks.
+- **Dated backups.** Notes makes one backup on each day it is used and keeps the newest ten on this computer. History > Backups goes back to one, after backing up the notebooks as they are now.
+- **Colour on bold text.** A colour, font or size on bold or italic text is now kept when the page is opened again.

@@ -33,6 +33,12 @@ if (!appNames[appId]) {
   throw new Error('Set BRIGHTDESK_APP_ID to one of: pages, sheets, slides, notes, database, forms, lists, planner, todo, loop.');
 }
 
+// The reading runtime comes with many builds for web pages. Only the files that Notes uses are packed.
+const readingFiles = [
+  '!node_modules/onnxruntime-web/{lib,docs,types}/**',
+  '!node_modules/onnxruntime-web/dist/!(ort.wasm.min.js|ort.node.min.js|ort-wasm-simd-threaded.mjs|ort-wasm-simd-threaded.wasm)'
+];
+
 const appName = appNames[appId];
 const appSlug = appSlugs[appId];
 
@@ -41,12 +47,7 @@ module.exports = {
   productName: 'Brightdesk ' + appName,
   extraMetadata: { brightdeskAppId: appId, productName: 'Brightdesk ' + appName, desktopName: `org.brightdesk.${appId}.desktop` },
   asar: true,
-  files: ['src/**/*', ...(appId === 'notes' ? ['vendor-notecraft/**/*'] : []), 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt'],
-  extraResources: [
-    ...(appId === 'notes' ? [getOneNoteHelperResource(process.platform)] : []),
-    { from: 'release/speech-model', to: 'speech-model', filter: ['**/*'] },
-    { from: 'release/voice-native-host', to: 'native-host', filter: ['**/*'] }
-  ],
+  files: ['src/**/*', ...(appId === 'notes' ? ['vendor-notecraft/**/*'] : []), 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt', ...readingFiles],
   directories: { output: path.join('release', 'apps', appId) },
   beforePack: async () => {
     await require('./scripts/prepare-speech-model').prepareSpeechModel();
@@ -55,7 +56,11 @@ module.exports = {
     await prepareNativeHost({ destinationDirectory: directory });
     require('./scripts/verify-native-voice-runtime').verifyNativeVoiceRuntime({directory,platform:process.platform});
   },
-
+  extraResources: [
+    ...(appId === 'notes' ? [getOneNoteHelperResource(process.platform)] : []),
+    { from: 'release/speech-model', to: 'speech-model', filter: ['**/*'] },
+    { from: 'release/voice-native-host', to: 'native-host', filter: ['**/*'] }
+  ],
   publish: [],
   win: {
     icon: 'src/branding/icons/notes.svg',
@@ -73,7 +78,7 @@ module.exports = {
     icon: 'src/branding/icons/notes.svg',
     target: ['dmg', 'pkg', 'zip'],
     category: 'public.app-category.productivity',
-    extendInfo: { NSMicrophoneUsageDescription: 'Brightdesk accesses the microphone only after you explicitly start dictation or local voice conversion.' },
+    extendInfo: { NSMicrophoneUsageDescription: 'Brightdesk uses the microphone only when you press Dictate, Record sound or Record video, or start local voice conversion.', NSCameraUsageDescription: 'Brightdesk uses the camera only when you press Record video.' },
     artifactName: 'Brightdesk-' + appSlug + '-${version}-${arch}.${ext}'
   },
   pkg: {

@@ -19,6 +19,7 @@ function createDesktopFrame({ electron, productName, accent }) {
   let closeReady = null;
   let quitting = false;
   let microphoneUntil = 0;
+  let cameraUntil = 0;
   let lastPdfPath = null;
 
   const speech = createSpeechService({
@@ -77,8 +78,13 @@ function createDesktopFrame({ electron, productName, accent }) {
     if (process.platform === 'darwin') await systemPreferences.askForMediaAccess('microphone');
     microphoneUntil = Date.now() + 10_000;
   });
+  handle('camera:arm', async () => {
+    if (process.platform === 'darwin') await systemPreferences.askForMediaAccess('camera');
+    cameraUntil = Date.now() + 10_000;
+  });
   handle('speech:disarm-microphone', () => {
     microphoneUntil = 0;
+    cameraUntil = 0;
   });
 
   // The microphone stays blocked except for a few seconds after the person presses Dictate.
@@ -87,6 +93,7 @@ function createDesktopFrame({ electron, productName, accent }) {
       webContentsIsMain: webContents === window?.webContents,
       permission,
       armed: Date.now() < microphoneUntil,
+      cameraArmed: Date.now() < cameraUntil,
       isMainFrame: details?.isMainFrame === true,
       requestingUrl: details?.requestingUrl,
       expectedUrl: window && !window.isDestroyed() ? window.webContents.getURL() : '',
@@ -141,6 +148,7 @@ function createDesktopFrame({ electron, productName, accent }) {
       window.webContents.on('render-process-gone', () => guard.setUnsaved(false));
       window.on('closed', () => {
         microphoneUntil = 0;
+        cameraUntil = 0;
         speech.stop();
         window = null;
       });

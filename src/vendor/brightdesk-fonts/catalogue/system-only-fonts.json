@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "notice": "Names and official links only. Brightdesk never copies, bundles or downloads these font files.",
+  "families": [
+    {
+      "id": "microsoft-aptos",
+      "family": "Aptos",
+      "category": "Sans Serif",
+      "publisher": "Microsoft",
+      "officialUrl": "https://www.microsoft.com/en-us/download/details.aspx?id=106087",
+      "licenseUrl": "https://learn.microsoft.com/en-us/typography/fonts/font-faq",
+      "alternative": null
+    },
+    {
+      "id": "microsoft-aptos-display",
+      "family": "Aptos Display",
+      "category": "Sans Serif",
+      "publisher": "Microsoft",
+      "officialUrl": "https://www.microsoft.com/en-us/download/details.aspx?id=106087",
+      "licenseUrl": "https://learn.microsoft.com/en-us/typography/fonts/font-faq",
+      "alternative": null
+    },
+    {
+      "id": "microsoft-aptos-mono",
+      "family": "Aptos Mono",
+      "category": "Monospace",
+      "publisher": "Microsoft",
+      "officialUrl": "https://www.microsoft.com/en-us/download/details.aspx?id=106087",
+      "licenseUrl": "https://learn.microsoft.com/en-us/typography/fonts/font-faq",
+      "alternative": null
+    },
+    {
+      "id": "microsoft-aptos-narrow",
+      "family": "Aptos Narrow",
+      "category": "Sans Serif",
+      "publisher": "Microsoft",
+      "officialUrl": "https://www.microsoft.com/en-us/download/details.aspx?id=106087",
+      "licenseUrl": "https://learn.microsoft.com/en-us/typography/fonts/font-faq",
+      "alternative": null
+    },
+    {
+      "id": "microsoft-aptos-serif",
+      "family": "Aptos Serif",
+      "category": "Serif",
+      "publisher": "Microsoft",
+      "officialUrl": "https://www.microsoft.com/en-us/download/details.aspx?id=106087",
+      "licenseUrl": "https://learn.microsoft.com/en-us/typography/fonts/font-faq",
+      "alternative": null
+    },
+    {
+      "id": "microsoft-calibri",
+      "family": "Calibri",
+      "category": "Sans Serif",
+      "publisher": "Microsoft",
+      "officialUrl": "https://learn.microsoft.com/en-us/typography/font-list/calibri",
+      "licenseUrl": "https://learn.microsoft.com/en-us/typography/fonts/font-faq",
+      "alternative": "Carlito"
+    },
+    {
+      "id": "microsoft-cambria",
+      "family": "Cambria",
+      "category": "Serif",
+      "publisher": "Microsoft",
+      "officialUrl": "https://learn.microsoft.com/en-us/typography/font-list/cambria",
+      "licenseUrl": "https://learn.microsoft.com/en-us/typography/fonts/font-faq",
+      "alternative": "Caladea"
+    },
+    {
+      "id": "microsoft-arial",
+      "family": "Arial",
+      "category": "Sans Serif",
+      "publisher": "Microsoft",
+      "officialUrl": "https://learn.microsoft.com/en-us/typography/font-list/arial",
+      "licenseUrl": "https://learn.microsoft.com/en-us/typography/fonts/font-faq",
+      "alternative": "Arimo"
+    },
+    {
+      "id": "microsoft-times-new-roman",
+      "family": "Times New Roman",
+      "category": "Serif",
+      "publisher": "Microsoft",
+      "officialUrl": "https://learn.microsoft.com/en-us/typography/font-list/times-new-roman",
+      "licenseUrl": "https://learn.microsoft.com/en-us/typography/fonts/font-faq",
+      "alternative": "Tinos"
+    },
+    {
+      "id": "microsoft-courier-new",
+      "family": "Courier New",
+      "category": "Monospace",
+      "publisher": "Microsoft",
+      "officialUrl": "https://learn.microsoft.com/en-us/typography/font-list/courier-new",
+      "licenseUrl": "https://learn.microsoft.com/en-us/typography/fonts/font-faq",
+      "alternative": "Cousine"
+    }
+  ]
+}

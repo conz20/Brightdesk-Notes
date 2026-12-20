@@ -2,7 +2,7 @@
 <html lang="en-AU">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; media-src data:; font-src 'self' brightdesk-font:; connect-src 'none'; object-src 'none'; base-uri 'self';">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light" />
   <title>Brightdesk Notes</title>
@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="motion.css" />
   <link rel="stylesheet" href="frame/frame-window.css" media="screen" />
   <link rel="stylesheet" href="notes-window.css" media="screen" />
+  <link rel="stylesheet" href="notes-more.css" media="screen" />
   <link rel="stylesheet" href="frame/frame-print.css" media="print" />
 </head>
 <body>
@@ -326,6 +327,9 @@
   <script src="i18n.js"></script>
   <script src="vendor/brightdesk-common-libs/json-storage.js"></script>
   <script src="notes-service.js"></script>
+  <script src="notes-protection.js"></script>
+  <script src="notes-tags.js"></script>
+  <script src="notes-parts.js"></script>
   <script src="notes-onenote-import.js"></script>
   <script src="notes-onenote-export.js"></script>
   <script src="notes-joplin-import.js"></script>
@@ -348,9 +352,15 @@
   <script src="frame/speech-segmenter.js"></script>
   <script src="frame/frame-dictation.js"></script>
   <script src="notes-section-tabs.js"></script>
+  <script src="notes-lock-window.js"></script>
+  <script src="notes-recorder.js"></script>
+  <script src="notes-words-window.js"></script>
+  <script src="notes-parts-window.js"></script>
+  <script src="notes-tools-window.js"></script>
   <script src="notes-window.js"></script>
   <script src="frame/shortcuts.js"></script>
   <script src="notes-shortcuts.js"></script>
   <script src="app.js"></script>
+  <script type="module" src="vendor/brightdesk-type-preview/ui/font-menu.mjs" data-font-menus="select[aria-label='Text font'], #notes-font-family" data-size-menus="select[aria-label='Text size'], #notes-font-size"></script>
 </body>
 </html>

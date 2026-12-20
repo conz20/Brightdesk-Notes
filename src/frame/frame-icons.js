@@ -4,6 +4,15 @@
 
   const ICON_PATHS = Object.freeze({
     save: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',
+    lock: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3M12 14.500v2',
+    lockAll: 'M4 13h9v7H4zM6 13v-2a2.500 2.500 0 0 1 5 0v2M16 17h4v-7h-9M13 7a2.500 2.500 0 0 1 5 0v3',
+    record: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M12 11v2M11 12h2',
+    pause: 'M8 6v12M16 6v12',
+    sheet: 'M4 4h16v16H4zM4 9h16M9 4v16M12.500 14.500h4M14.500 12.500v4',
+    clip: 'M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 9h8v6H8z',
+    camera: 'M3 7h12v10H3zM15 11l6-3v8l-6-3',
+    space: 'M4 4h16M4 20h16M12 7v10M9.500 9.500 12 7l2.500 2.500M9.500 14.500 12 17l2.500-2.500',
+    inkText: 'M3 17c2-9 5-9 5-4s2 4 4-1M14 6h7M17.500 6v12M15.500 18h4',
     undo: 'M9 7 4 12l5 5M4 12h10a6 6 0 0 1 6 6',
     redo: 'm15 7 5 5-5 5M20 12H10a6 6 0 0 0-6 6',
     bullets: 'M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01',

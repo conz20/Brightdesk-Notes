@@ -10,13 +10,34 @@ const MAX_TEXT_PREVIEW_CHARS = 20_000;
 const SEARCHABLE_TEXT_EXTENSIONS = new Set(['.txt', '.md', '.csv', '.json']);
 const SAFE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const MIME_TYPES = Object.freeze({
-  '.txt': 'text/plain', '.md': 'text/markdown', '.html': 'text/html',
-  '.pdf': 'application/pdf', '.png': 'image/png', '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp',
-  '.svg': 'image/svg+xml', '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.txt': 'text/plain',
+  '.md': 'text/markdown',
+  '.html': 'text/html',
+  '.pdf': 'application/pdf',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-  '.csv': 'text/csv', '.json': 'application/json'
+  '.csv': 'text/csv',
+  '.json': 'application/json',
+  '.webm': 'audio/webm',
+  '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
+  '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg'
+});
+const SOUND_MIME_TYPES = Object.freeze({
+  '.mp4': 'video/mp4',
+  '.webm': 'audio/webm',
+  '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4',
+  '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg'
 });
 const IMAGE_PREVIEW_MIME_TYPES = Object.freeze({
   '.png': 'image/png',
@@ -39,9 +60,7 @@ function hasValidImageSignature(buffer, extension) {
     return buffer.length >= 6 && (signature === 'GIF87a' || signature === 'GIF89a');
   }
   if (extension === '.webp') {
-    return buffer.length >= 12 &&
-      buffer.subarray(0, 4).toString('ascii') === 'RIFF' &&
-      buffer.subarray(8, 12).toString('ascii') === 'WEBP';
+    return buffer.length >= 12 && buffer.subarray(0, 4).toString('ascii') === 'RIFF' && buffer.subarray(8, 12).toString('ascii') === 'WEBP';
   }
   return false;
 }
@@ -62,11 +81,20 @@ function safeExtension(fileName) {
   return /^\.[a-z0-9]{1,10}$/.test(ext) ? ext : '';
 }
 
+// Recordings share one kind of file. Only those with pictures name a picture format near the start.
+function kindOf(extension, bytes) {
+  if (extension === '.webm' && /V_(?:VP8|VP9|AV1)/.test(bytes.subarray(0, 4096).toString('latin1'))) return 'video/webm';
+  return MIME_TYPES[extension] || SOUND_MIME_TYPES[extension] || 'application/octet-stream';
+}
+
 function hashBuffer(buffer) {
   return crypto.createHash('sha256').update(buffer).digest('hex');
 }
 
-function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAULT_MAX_ATTACHMENT_BYTES } = {}) {
+// Without a vault every file is an ordinary file.
+const OPEN_VAULT = { openBytes: bytes => bytes, isSealed: () => false };
+
+function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAULT_MAX_ATTACHMENT_BYTES, vault = OPEN_VAULT } = {}) {
   if (typeof baseDirectory !== 'string' || !baseDirectory.trim()) {
     throw new Error('A local attachment storage directory is required.');
   }
@@ -119,9 +147,51 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     return target;
   }
 
-  async function exportBase64(metadata) {
+  // A file in a protected section is locked on the disk and opened only in memory.
+  async function readStored(metadata) {
+    return vault.openBytes(await fs.readFile(await resolvePath(metadata)));
+  }
+
+  // The new form is written beside the old one first, so a sudden stop never leaves half a file.
+  async function replaceFile(target, bytes) {
+    const beside = `${target}.new`;
+    await fs.writeFile(beside, bytes, { mode: 0o600 });
+    await fs.rename(beside, target);
+  }
+
+  async function sealFile(metadata, protection) {
     const target = await resolvePath(metadata);
-    const buffer = await fs.readFile(target);
+    const bytes = await fs.readFile(target);
+    if (!vault.isSealed(bytes)) await replaceFile(target, vault.sealBytes(protection, bytes));
+  }
+
+  async function releaseFile(metadata) {
+    const target = await resolvePath(metadata);
+    const bytes = await fs.readFile(target);
+    if (vault.isSealed(bytes)) await replaceFile(target, vault.openBytes(bytes));
+  }
+
+  async function exportSealed(metadata, protection) {
+    const bytes = await fs.readFile(await resolvePath(metadata));
+    return (vault.isSealed(bytes) ? bytes : vault.sealBytes(protection, bytes)).toString('base64');
+  }
+
+  // A locked file keeps its number, because the locked pages point to it. A file that is already here stays as it is.
+  async function importSealed(metadata, base64) {
+    const bytes = Buffer.from(String(base64 || ''), 'base64');
+    if (!vault.isSealed(bytes) || bytes.length > maxAttachmentBytes + 1024) throw new Error('A locked attachment in this project is damaged.');
+    await ensureRoot();
+    try {
+      await fs.writeFile(attachmentPath(metadata), bytes, { flag: 'wx', mode: 0o600 });
+      return true;
+    } catch (error) {
+      if (error.code === 'EEXIST') return false;
+      throw error;
+    }
+  }
+
+  async function exportBase64(metadata) {
+    const buffer = await readStored(metadata);
     if (buffer.length !== metadata.sizeBytes || hashBuffer(buffer) !== metadata.sha256) {
       throw new Error('The stored attachment failed its integrity check.');
     }
@@ -142,8 +212,7 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
       throw new Error('The text attachment checksum metadata is invalid.');
     }
 
-    const target = await resolvePath(metadata);
-    const buffer = await fs.readFile(target);
+    const buffer = await readStored(metadata);
     if (buffer.length !== metadata.sizeBytes || hashBuffer(buffer) !== metadata.sha256.toLowerCase()) {
       throw new Error('The stored attachment failed its integrity check.');
     }
@@ -185,8 +254,7 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
       throw new Error('The image preview size metadata is invalid or exceeds the attachment limit.');
     }
 
-    const target = await resolvePath(metadata);
-    const buffer = await fs.readFile(target);
+    const buffer = await readStored(metadata);
     if (buffer.length !== metadata.sizeBytes || hashBuffer(buffer) !== metadata.sha256) {
       throw new Error('The stored attachment failed its integrity check.');
     }
@@ -199,6 +267,21 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
       dataBase64: buffer.toString('base64'),
       sizeBytes: buffer.length
     };
+  }
+
+  // A backup gives its files back under the numbers the pages know them by.
+  async function putBack(name, bytes) {
+    const id = name.slice(0, 36);
+    const target = attachmentPath({ id, fileName: `file${name.slice(36)}` });
+    await ensureRoot();
+    await replaceFile(target, bytes);
+  }
+
+  async function readSound(metadata) {
+    const extension = safeExtension(safeFileName(metadata?.fileName));
+    if (!SOUND_MIME_TYPES[extension]) throw new Error('This file is not a sound that Notes can play.');
+    const dataBase64 = await exportBase64(metadata);
+    return { mimeType: kindOf(extension, Buffer.from(dataBase64.slice(0, 8192), 'base64')), dataBase64 };
   }
 
   async function importBytes(fileNameValue, inputBytes) {
@@ -220,7 +303,7 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     return {
       id,
       fileName,
-      mimeType: MIME_TYPES[extension] || 'application/octet-stream',
+      mimeType: kindOf(extension, buffer),
       sizeBytes: buffer.length,
       sha256: hashBuffer(buffer),
       createdAt: new Date().toISOString()
@@ -229,8 +312,13 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
 
   async function importBase64(metadata, base64) {
     const fileName = safeFileName(metadata?.fileName);
-    if (typeof base64 !== 'string' || !base64 || base64.length > Math.ceil(maxAttachmentBytes / 3) * 4 + 4 ||
-        base64.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(base64)) {
+    if (
+      typeof base64 !== 'string' ||
+      !base64 ||
+      base64.length > Math.ceil(maxAttachmentBytes / 3) * 4 + 4 ||
+      base64.length % 4 !== 0 ||
+      !/^[A-Za-z0-9+/]*={0,2}$/.test(base64)
+    ) {
       throw new Error('The attachment backup is not valid base64 data.');
     }
     const buffer = Buffer.from(base64, 'base64');
@@ -250,9 +338,8 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     return {
       id,
       fileName,
-      mimeType: typeof metadata.mimeType === 'string' && metadata.mimeType.length <= 127
-        ? metadata.mimeType
-        : (MIME_TYPES[extension] || 'application/octet-stream'),
+      mimeType:
+        typeof metadata.mimeType === 'string' && metadata.mimeType.length <= 127 ? metadata.mimeType : MIME_TYPES[extension] || 'application/octet-stream',
       sizeBytes: buffer.length,
       sha256: digest,
       createdAt: new Date().toISOString()
@@ -261,14 +348,32 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
 
   async function removeFile(metadata) {
     const target = attachmentPath(metadata);
-    try { await fs.unlink(target); return true; }
-    catch (error) {
+    try {
+      await fs.unlink(target);
+      return true;
+    } catch (error) {
       if (error.code === 'ENOENT') return false;
       throw error;
     }
   }
 
-  return Object.freeze({ addFile, resolvePath, exportBase64, readImagePreview, readTextForSearch, readTextPreview, importBase64, importBytes, removeFile });
+  return Object.freeze({
+    addFile,
+    resolvePath,
+    sealFile,
+    releaseFile,
+    exportSealed,
+    importSealed,
+    putBack,
+    readSound,
+    exportBase64,
+    readImagePreview,
+    readTextForSearch,
+    readTextPreview,
+    importBase64,
+    importBytes,
+    removeFile
+  });
 }
 
 module.exports = { createNotesAttachmentStore, DEFAULT_MAX_ATTACHMENT_BYTES, MAX_TEXT_PREVIEW_CHARS };

@@ -117,6 +117,9 @@ function collectNotesReminders() {
       }
     }
   }
+  for (const notebook of getNotesWorkspace().notebooks) {
+    for (const section of notebook.sections) for (const page of section.pages) reminders.push(...window.BrightdeskNotesTags.reminders(page, notebook.title));
+  }
   return reminders;
 }
 async function syncNotesReminders(showStatus = false) {
@@ -451,6 +454,27 @@ function renderNotesAttachments() {
       item.append(row);
     }
 
+    const addMore = (caption, action) => {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'notes-attachment-open'; button.textContent = caption;
+      button.setAttribute('aria-label', `${caption}: ${attachment.fileName}`);
+      button.addEventListener('click', () => action(button));
+      row.append(button);
+    };
+    if (window.BrightdeskNotesWords.isPicture(attachment)) {
+      addMore('Copy words', () => void window.BrightdeskNotesWords.copyWords(attachment));
+      addMore('Show on page', () => { if (!window.BrightdeskNotesLock.refuse()) window.BrightdeskNotesPartsWindow.insertFile('picture', attachment); });
+    } else if (window.BrightdeskNotesRecorder.isSound(attachment)) {
+      addMore('Play', async button => {
+        button.disabled = true;
+        try {
+          const player = await window.BrightdeskNotesRecorder.open(attachment);
+          button.remove(); item.append(player); await player.play();
+        } catch(error) { button.disabled = false; setStatus(`Could not play the sound: ${error.message}`); }
+      });
+      addMore('Write out words', () => void window.BrightdeskNotesTools.writeOut(attachment));
+    }
+
     const open = document.createElement('button'); open.type = 'button'; open.className = 'notes-attachment-open'; open.textContent = 'Open';
     open.addEventListener('click',async()=>{
       try { await window.brightdesk.openNoteAttachment(attachment); }
@@ -468,6 +492,7 @@ function renderNotesAttachments() {
   });
 }
 async function attachNotesFile() {
+  if (window.BrightdeskNotesLock.refuse()) return;
   const workspace = getNotesWorkspace(), notebook = activeNotesNotebook(), page = activeNotesPage();
   if (!notebook || !page) return;
   const notebookId = notebook.id, pageId = page.id;
@@ -488,6 +513,7 @@ async function attachNotesFile() {
     targetPage.attachments.push(metadata);
     persist();
     if (activeNotesPage()?.id === pageId) renderNotesAttachments();
+    if (window.BrightdeskNotesWords.isPicture(metadata)) void window.BrightdeskNotesWords.readAll();
   } catch(error) { setStatus(`Could not attach file: ${error.message}`); }
 }
 function renderNotesPermissions() {
@@ -1063,6 +1089,7 @@ async function performNotesSearch(needle, requestId) {
   const attachmentCandidates = [];
   let unreadableAttachments = 0;
   let notSearchedAttachments = 0;
+  let unreadPictures = 0;
 
   const addResult = (notebook, section, page, attachmentName = null) => {
     let result = resultsByPage.get(page.id);
@@ -1088,6 +1115,14 @@ async function performNotesSearch(needle, requestId) {
           return;
         }
         (page.attachments || []).forEach(attachment => {
+          if (window.BrightdeskNotesWords.isPicture(attachment)) {
+            if (typeof attachment.words !== 'string') unreadPictures += 1;
+            else if (attachment.words.toLocaleLowerCase().includes(needle)) {
+              addResult(notebook, section, page, attachment.fileName)
+                .attachmentMatches.push({ fileName: attachment.fileName, snippet: createNotesSearchSnippet(attachment.words, needle) });
+            }
+            return;
+          }
           if (!/\.(?:txt|md|csv|json)$/i.test(String(attachment.fileName || ''))) return;
           if (!Number.isSafeInteger(attachment.sizeBytes) || attachment.sizeBytes < 0 ||
               attachment.sizeBytes > MAX_SEARCHABLE_ATTACHMENT_BYTES) {
@@ -1192,6 +1227,19 @@ async function performNotesSearch(needle, requestId) {
     note.textContent = 'Showing the first 100 matches. Refine your search to see more.';
     host.append(note);
   }
+  if (unreadPictures) {
+    const note = document.createElement('small');
+    note.className = 'notes-search-summary';
+    note.textContent = `${unreadPictures} ${unreadPictures === 1 ? 'picture was' : 'pictures were'} not read yet. More results may follow.`;
+    host.append(note);
+    void window.BrightdeskNotesWords.readAll();
+  }
+  if (workspace.notebooks.some(notebook => notebook.sections.some(window.BrightdeskNotesLock.isLocked))) {
+    const note = document.createElement('small');
+    note.className = 'notes-search-summary';
+    note.textContent = 'Locked sections were not searched.';
+    host.append(note);
+  }
   if (notSearchedAttachments) {
     const note = document.createElement('small');
     note.className = 'notes-search-summary';
@@ -1217,6 +1265,7 @@ function renderNotesWorkspace() {
   $('notes-editor').innerHTML = page.format === 'html' ? safeHtml(page.content, true) : (page.content ? `<p>${escapeHtml(page.content).replace(/\n/g, '<br>')}</p>` : '');
   activateNotesCanvasBlocks($('notes-editor'));
   window.BrightdeskNotesDiagrams.renderStoredDiagrams($('notes-editor'), t('notes.editDiagramSource'));
+  window.BrightdeskNotesPartsWindow.draw($('notes-editor'));
   $('notes-editor').style.backgroundColor = page.backgroundColor || '#ffffff';
   $('notes-editor').dataset.backgroundPattern = page.backgroundPattern || 'none';
   $('notes-page-background').value = page.backgroundColor || '#ffffff';
@@ -1454,14 +1503,18 @@ async function removeNotesAttachmentFiles(attachments) {
 
 async function deleteNotesSection() {
   const notebook = activeNotesNotebook(), section = activeNotesSection();
-  if (!notebook || !section) return;
-  if (!confirm(`Delete the section “${section.title}”? Its pages go to the recycle bin, and restoring one brings the section back.`)) return;
+  if (!notebook || !section || window.BrightdeskNotesLock.refuse()) return;
+  const forGood = Boolean(section.protection);
+  if (!confirm(`Delete the section “${section.title}”? ${forGood ? 'It has a password, so its pages are deleted for good. They do not go to the recycle bin.' : 'Its pages go to the recycle bin, and restoring one brings the section back.'}`)) return;
   try {
     saveActiveNotesPage();
-    const result = window.BrightdeskNotesService.recycleSection(notebook, section.id, 'local-owner');
+    const result = forGood
+      ? window.BrightdeskNotesService.deleteProtectedSection(notebook, section.id, 'local-owner')
+      : window.BrightdeskNotesService.recycleSection(notebook, section.id, 'local-owner');
     openNotesNotebook(notebook);
     await syncNotesReminders();
-    setStatus(`${result.title} deleted. ${result.pageCount} ${result.pageCount === 1 ? 'page is' : 'pages are'} in the recycle bin.`);
+    if (forGood) await removeNotesAttachmentFiles(result.attachments);
+    setStatus(forGood ? `${section.title} is deleted.` : `${result.title} deleted. ${result.pageCount} ${result.pageCount === 1 ? 'page is' : 'pages are'} in the recycle bin.`);
   } catch (error) { alert(error.message); }
 }
 
@@ -1471,6 +1524,8 @@ async function deleteNotesNotebook() {
   if (!confirm(`Delete the notebook “${notebook.title}”? You can restore it from the recycle bin.`)) return;
   try {
     saveActiveNotesPage();
+    // Open protected sections are locked first, so the recycle bin never holds their pages.
+    await window.BrightdeskNotesLock.lockNotebook(notebook);
     const workspace = getNotesWorkspace();
     window.BrightdeskNotesService.recycleNotebook(workspace, notebook.id, 'local-owner');
     openNotesNotebook(workspace.notebooks[0]);
@@ -2767,6 +2822,7 @@ function createNotesPage(parentPageId = null, templateId = 'blank') {
   const notebook = activeNotesNotebook(); let section = activeNotesSection();
   if (!notebook) return;
   if (!section) { createNotesSection(); section = activeNotesSection(); }
+  if (window.BrightdeskNotesLock.refuse()) return;
   const template = window.BrightdeskNotesPageTemplates.getPageTemplate(parentPageId ? 'blank' : templateId);
   const page = window.BrightdeskNotesService.createPage(notebook, section.id, {
     title: parentPageId ? 'New subpage' : template.title,
@@ -2781,13 +2837,17 @@ function createNotesPage(parentPageId = null, templateId = 'blank') {
   persist(); renderNotesWorkspace(); $('notes-page-title').focus(); $('notes-page-title').select();
 }
 
-function moveNotesPage() {
+async function moveNotesPage() {
   const notebook = activeNotesNotebook(), sourceSection = activeNotesSection(), page = activeNotesPage();
   const targetSectionId = $('notes-move-page-section').value;
   const targetParentPageId = $('notes-move-page-parent').value || null;
   if (!notebook || !sourceSection || !page || !targetSectionId) return;
   try {
     saveActiveNotesPage();
+    if (sourceSection.protection && targetSectionId !== sourceSection.id && !window.BrightdeskNotesLock.isLocked(sourceSection)) {
+      // Files that leave a protected section must open without its password. Those that stay are locked again with the next save.
+      await window.BrightdeskNotesLock.releaseFiles(sourceSection.pages.flatMap(item => item.attachments || []));
+    }
     const result = window.BrightdeskNotesService.movePage(notebook, page.id, targetSectionId, targetParentPageId, 'local-owner');
     const workspace = getNotesWorkspace();
     workspace.activeSectionId = result.targetSection.id;
@@ -2830,11 +2890,14 @@ async function renameNotesSection() {
 }
 async function deleteNotesPage() {
   const notebook = activeNotesNotebook(), section = activeNotesSection(), page = activeNotesPage();
-  if (!notebook || !section || !page) return;
-  if (!confirm(t('notes.recycleBinMoveConfirm'))) return;
+  if (!notebook || !section || !page || window.BrightdeskNotesLock.refuse()) return;
+  const forGood = Boolean(section.protection);
+  if (!confirm(forGood ? 'This section has a password, so this page and the pages under it are deleted for good. They do not go to the recycle bin.' : t('notes.recycleBinMoveConfirm'))) return;
   try {
     saveActiveNotesPage();
-    const result = window.BrightdeskNotesService.recyclePage(notebook, page.id, 'local-owner');
+    const result = forGood
+      ? window.BrightdeskNotesService.deleteProtectedPage(notebook, page.id, 'local-owner')
+      : window.BrightdeskNotesService.recyclePage(notebook, page.id, 'local-owner');
     if (!section.pages.length) {
       const replacement = window.BrightdeskNotesService.createPage(notebook, section.id, { title: 'New page' });
       getNotesWorkspace().activePageId = replacement.id;
@@ -2844,7 +2907,8 @@ async function deleteNotesPage() {
     persist();
     renderNotesWorkspace();
     await syncNotesReminders();
-    setStatus(t('notes.recycleBinMoved').replace('{count}', String(result.pageCount)));
+    if (forGood) await removeNotesAttachmentFiles(result.attachments);
+    setStatus(forGood ? 'The page is deleted' : t('notes.recycleBinMoved').replace('{count}', String(result.pageCount)));
   } catch (error) { alert(error.message); }
 }
 function submitNotesPermission(event) {
@@ -2872,7 +2936,8 @@ function persist() {
 }
 function storeDocuments() {
   try {
-    commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', state.docs);
+    commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-docs-v3', window.BrightdeskNotesLock.saved(state.docs));
+    window.BrightdeskNotesLock.sealFiles();
     setStatus('Saved on this device');
     return true;
   } catch (error) { setStatus('Could not save locally'); console.error(error); return false; }
@@ -2918,7 +2983,7 @@ function appLabel(id) { return catalog.find(item => item.id === id)?.name || id;
 function safeNotesInlineColour(value) {
   const text = String(value || '').trim().toLowerCase();
   if (/^#[0-9a-f]{6}$/.test(text)) return text;
-  const match = text.match(/^rgb\\(\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*,\\s*(\\d{1,3})\\s*\\)$/);
+  const match = text.match(/^rgb\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\)$/);
   if (!match) return '';
   const channels = match.slice(1).map(Number);
   if (channels.some(channel => channel < 0 || channel > 255)) return '';
@@ -2928,19 +2993,27 @@ function safeNotesFontSize(value) {
   const text = String(value || '').trim().toLowerCase();
   const keywords = { 'xx-small': '10px', 'x-small': '12px', small: '14px', medium: '14px', large: '18px', 'x-large': '24px', 'xx-large': '36px' };
   if (keywords[text]) return keywords[text];
-  const match = text.match(/^(\\d{1,2})px$/);
+  const match = text.match(/^(\d{1,2}(?:\.\d)?)(px|pt)$/);
   if (!match) return '';
   const size = Number(match[1]);
-  return size >= 8 && size <= 72 ? `${size}px` : '';
+  return size >= 8 && size <= 72 ? `${size}${match[2]}` : '';
+}
+// Any font on the computer or in Brightdesk's font list, as a plain name.
+const NOTES_FONT_NAME = /^[\p{L}\p{N}][\p{L}\p{N} .&+_-]{0,79}$/u;
+function safeNotesFontFamily(value) {
+  const name = String(value || '').split(',')[0].trim().replace(/^["'](.*)["']$/, '$1');
+  return NOTES_FONT_NAME.test(name) ? name : '';
 }
 function safeNotesSpanStyle(element) {
   const probe = document.createElement('span');
   probe.setAttribute('style', element.getAttribute('style') || '');
   const declarations = [];
   const fontSize = safeNotesFontSize(probe.style.fontSize);
+  const fontFamily = safeNotesFontFamily(probe.style.fontFamily);
   const colour = safeNotesInlineColour(probe.style.color);
   const background = safeNotesInlineColour(probe.style.backgroundColor);
   if (fontSize) declarations.push(`font-size: ${fontSize}`);
+  if (fontFamily) declarations.push(`font-family: "${fontFamily}"`);
   if (colour) declarations.push(`color: ${colour}`);
   if (background) declarations.push(`background-color: ${background}`);
   return declarations.join('; ');
@@ -3000,7 +3073,9 @@ function safeHtml(html, allowCanvasBlocks = false) {
           const span = document.createElement('span');
           const fontSize = fontSizes[child.getAttribute('size') || ''];
           const colour = safeNotesInlineColour(child.getAttribute('color'));
+          const fontFamily = safeNotesFontFamily(child.getAttribute('face'));
           if (fontSize) span.style.fontSize = fontSize;
+          if (fontFamily) span.style.fontFamily = `"${fontFamily}"`;
           if (colour) span.style.color = colour;
           span.append(...child.childNodes);
           child.replaceWith(span);
@@ -3061,6 +3136,7 @@ function safeHtml(html, allowCanvasBlocks = false) {
           }
           const blockTags = new Set(['P', 'DIV', 'H1', 'H2', 'H3', 'LI', 'BLOCKQUOTE', 'TD', 'TH']);
           const blockStyle = blockTags.has(child.tagName) && !isCanvasBlock ? safeNotesBlockStyle(child) : '';
+          const inlineStyle = ['B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'DEL', 'SUB', 'SUP'].includes(child.tagName) ? safeNotesSpanStyle(child) : '';
           if (isCanvasBlock) {
             canvasBlockCount += 1;
             const rect = window.BrightdeskNotesCanvas.normaliseRect({
@@ -3073,6 +3149,14 @@ function safeHtml(html, allowCanvasBlocks = false) {
             child.setAttribute('class', 'notes-canvas-block');
             child.setAttribute('data-notes-canvas-block', '1');
             Object.entries(rect).forEach(([key, value]) => child.setAttribute('data-' + key, String(value)));
+          } else if (allowCanvasBlocks && child.tagName === 'PRE' && child.hasAttribute('data-notes-part') &&
+              [...child.childNodes].every(item => item.nodeType === Node.TEXT_NODE) &&
+              window.BrightdeskNotesParts.isSound(child.getAttribute('data-notes-part'), child.textContent)) {
+            const kind = child.getAttribute('data-notes-part');
+            [...child.attributes].forEach(attr => child.removeAttribute(attr.name));
+            child.setAttribute('class', 'notes-part');
+            child.setAttribute('data-notes-part', kind);
+            child.setAttribute('contenteditable', 'false');
           } else if (isNotesDiagramSource) {
             [...child.attributes].forEach(attr => child.removeAttribute(attr.name));
             child.setAttribute('class', 'notes-diagram-source');
@@ -3085,6 +3169,13 @@ function safeHtml(html, allowCanvasBlocks = false) {
               if (!isSpan) child.removeAttribute(attr.name);
             });
             if (blockStyle) child.setAttribute('style', blockStyle);
+            if (inlineStyle) {
+              // A colour or font that the browser put on bold or italic text moves to a span inside it, where it is kept.
+              const span = document.createElement('span');
+              span.setAttribute('style', inlineStyle);
+              span.append(...child.childNodes);
+              child.append(span);
+            }
           }
         }
         walk(child);
@@ -3859,11 +3950,32 @@ function applyNotesTextStyle(command, value) {
     setStatus(t('notes.formatSelectionRequired'));
     return false;
   }
+  const sizeInPoints = command === 'fontSize' && safeNotesFontSize(value);
   const cssMode = command !== 'fontSize';
   if (cssMode) document.execCommand('styleWithCSS', false, true);
   let applied = false;
   try {
-    applied = document.execCommand(command, false, value);
+    applied = document.execCommand(command, false, sizeInPoints ? '7' : value);
+    if (applied && sizeInPoints) {
+      // The browser only knows seven sizes, so mark the text with one and then give it the real size.
+      const marked = [...$('notes-editor').querySelectorAll('font[size="7"]')];
+      const spans = marked.map(font => {
+        const span = document.createElement('span');
+        span.style.fontSize = sizeInPoints;
+        span.append(...font.childNodes);
+        // A size chosen earlier inside this text would otherwise win.
+        span.querySelectorAll('[style]').forEach(inner => inner.style.removeProperty('font-size'));
+        font.replaceWith(span);
+        return span;
+      });
+      if (spans.length) {
+        const range = document.createRange();
+        range.setStart(spans[0], 0);
+        range.setEnd(spans.at(-1), spans.at(-1).childNodes.length);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+    }
     if (!applied && command === 'hiliteColor') applied = document.execCommand('backColor', false, value);
   } finally {
     if (cssMode) document.execCommand('styleWithCSS', false, false);
@@ -4006,7 +4118,7 @@ function insertNoteText(value) {
   const editor = $('notes-editor');
   focusNotesCanvasSelection(editor);
   if (value.includes('---')) document.execCommand('insertHorizontalRule');
-  else if (value.includes('☐')) document.execCommand('insertHTML', false, '<ul><li>☐ </li></ul><p></p>');
+  else if (value.includes('☐')) document.execCommand('insertHTML', false, '<p>☐&nbsp;</p>');
   else document.execCommand('insertText', false, value);
   saveActiveNotesPage();
 }
@@ -4657,6 +4769,7 @@ function importProject(data){
   if (launchAppId && data?.kind && data.kind !== launchAppId) throw new Error(`This Brightdesk ${appLabel(launchAppId)} installation opens ${appLabel(launchAppId)} files only.`);
   if(data?.docs && typeof data.docs === 'object'){
     state.docs={...clone(defaults),...data.docs};
+    window.BrightdeskNotesLock.forget();
     state.docs.notes = window.BrightdeskNotesService.migrateNotesDocument(state.docs.notes, { ownerId: 'local-owner' });
     for (const id of Object.keys(configs)) if (!state.docs[id] || typeof state.docs[id] !== 'object') state.docs[id] = clone(defaults[id]);
     const preferred = configs[state.app] ? state.app : 'pages';
@@ -4675,7 +4788,7 @@ function importProject(data){
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 async function openFile(){try{const data=await window.brightdesk.openFile();if(!data)return;importProject(data);persist();render();if(state.app==='notes')await syncNotesReminders();setStatus('File opened');}catch(error){alert(`Could not open file: ${error.message}`);}}
-async function saveProject(){try{const result=await window.brightdesk.saveProject({title:$('doc-title').value,docs:state.docs});if(!result?.canceled)setStatus('Project saved');}catch(error){alert(`Could not save project: ${error.message}`);}}
+async function saveProject(){try{const result=await window.brightdesk.saveProject({title:$('doc-title').value,docs:window.BrightdeskNotesLock.saved(state.docs)});if(!result?.canceled)setStatus('Project saved');}catch(error){alert(`Could not save project: ${error.message}`);}}
 function setApp(app){if((launchAppId && app !== launchAppId) || !(configs[app] || genericConfigs[app]) || !installedApp(app))return;state.app=app;state.view='workspace';state.ribbonTab='home';render();persist();if(app==='notes')syncNotesReminders();}
 
 document.querySelectorAll('.nav[data-app]').forEach(btn=>btn.addEventListener('click',()=>setApp(btn.dataset.app)));

@@ -6,15 +6,8 @@
   const { make, tool, group, stack, choice, menu, large } = frame;
   const $ = id => document.getElementById(id);
   const press = id => $(id).click();
-  const SIZES = {
-    10: '1',
-    12: '2',
-    14: '3',
-    18: '4',
-    24: '5',
-    36: '6',
-    48: '7'
-  };
+  const SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72];
+  const FONTS = ['Inter', 'Roboto', 'Open Sans', 'IBM Plex Sans', 'Playfair Display', 'Archivo', 'Geist Mono', 'Carter One'];
   const TEXT_COLOURS = [
     ['Automatic', '#202338'],
     ['Red', '#b3261e'],
@@ -46,16 +39,37 @@
   let sections = null;
   let zoom = 100;
 
+  /* ---------- the font and size at the cursor ---------- */
+  function textLook() {
+    const editor = $('notes-editor');
+    const selection = window.getSelection();
+    const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+    const at = range && editor.contains(range.startContainer) ? range.startContainer : state.notesSelectionRange?.startContainer;
+    const element = at?.nodeType === Node.TEXT_NODE ? at.parentElement : at;
+    const style = getComputedStyle(element?.isConnected ? element : editor);
+    return {
+      font: style.fontFamily.split(',')[0].replace(/["']/g, '').trim(),
+      size: String(Math.round(Number.parseFloat(style.fontSize) * 7.5) / 10)
+    };
+  }
+
+  document.addEventListener('selectionchange', () => {
+    const node = window.getSelection()?.focusNode;
+    if (!node || !$('notes-editor')?.contains(node)) return;
+    const font = document.querySelector('#toolbar select[aria-label="Text font"]');
+    const size = document.querySelector('#toolbar select[aria-label="Text size"]');
+    if (!font || !size) return;
+    const look = textLook();
+    if (font.value !== look.font) font.value = look.font;
+    if (size.value !== look.size) size.value = look.size;
+  });
+
   /* ---------- commands ---------- */
   const showPane = (id, title) => {
     if (id === 'access') state.notesAccessOpen = true;
     pane.show(id, title);
     if (id === 'access') renderNotesPermissions();
   };
-
-  function checkbox(sign) {
-    insertNoteText(`\n${sign} `);
-  }
 
   function addTag(html) {
     focusNotesCanvasSelection($('notes-editor'));
@@ -130,18 +144,25 @@
         size: 'small',
         action: () => useClipboard('copy')
       });
+      window.BrightdeskNotesTools.addPainter(clips);
       const rows = stack(group(toolbar, 'Basic text'), 'bd-rows');
       const top = stack(rows, 'bd-row');
+      const look = textLook();
+      const font = choice(top, {
+        caption: 'Text font',
+        width: 150,
+        value: look.font,
+        choices: [...new Set([look.font, ...FONTS])].map(name => [name, name]),
+        pick: value => applyNotesTextStyle('fontName', value)
+      });
       const size = choice(top, {
         caption: 'Text size',
         width: 66,
-        value: state.notesFontSize,
-        choices: Object.keys(SIZES).map(value => [value, value]),
-        pick: value => {
-          state.notesFontSize = value;
-          applyNotesTextStyle('fontSize', SIZES[value]);
-        }
+        value: look.size,
+        choices: [...new Set([look.size, ...SIZES.map(String)])].map(value => [value, value]),
+        pick: value => applyNotesTextStyle('fontSize', `${value}pt`)
       });
+      preserveNotesSelectionOnControl(font);
       preserveNotesSelectionOnControl(size);
       tool(top, {
         icon: 'bullets',
@@ -255,7 +276,7 @@
         icon: 'check',
         caption: 'To Do',
         size: 'small',
-        action: () => checkbox('☐')
+        action: () => window.BrightdeskNotesTools.tagLine('')
       });
       tool(tags, {
         icon: 'star',
@@ -269,6 +290,9 @@
         size: 'small',
         action: () => addTag('<b>?&nbsp;</b>')
       });
+      const follow = stack(tags.parentElement);
+      tool(follow, { icon: 'calendar', caption: 'Follow up', size: 'small', menu: true, action: window.BrightdeskNotesTools.followUpMenu });
+      tool(follow, { icon: 'find', caption: 'Find tags', size: 'small', action: window.BrightdeskNotesTools.findTags });
       large(group(toolbar, 'Find'), 'find', 'Find', () => $('notes-search').focus());
       window.BrightdeskDictation.addTool(group(toolbar, 'Voice'));
     },
@@ -276,11 +300,17 @@
       const pages = group(toolbar, 'Pages');
       large(pages, 'page', 'New page', newPageMenu, { menu: true });
       large(pages, 'plus', 'New section', () => void createNotesSection());
-      large(group(toolbar, 'Tables'), 'table', 'Table', () => void insertTable());
+      const tables = group(toolbar, 'Tables');
+      large(tables, 'table', 'Table', () => void insertTable());
+      large(tables, 'sheet', 'Spreadsheet', window.BrightdeskNotesPartsWindow.insertSheet, { hint: 'A small sheet in the page that works out formulas' });
       const files = group(toolbar, 'Files');
       large(files, 'emailFile', 'File', () => press('notes-attach-file'), {
         hint: 'Attach a file to this page'
       });
+      large(files, 'clip', 'Screen clipping', () => void window.BrightdeskNotesTools.clipScreen(), {
+        hint: 'Put a part of your screen into this page'
+      });
+      window.BrightdeskNotesRecorder.addTool(group(toolbar, 'Recording'));
       const links = group(toolbar, 'Links');
       large(links, 'link', 'Link', () => void insertNotesLink());
       large(links, 'contents', 'Page link', () => void insertNotesPageLink());
@@ -306,6 +336,7 @@
         size: 'small',
         action: addNotesCanvasBlock
       });
+      tool(stack(small.parentElement), { icon: 'space', caption: 'Insert space', size: 'small', action: window.BrightdeskNotesTools.insertSpace });
       if (notesCanvasBlocks().length) large(group(toolbar, 'Layout'), 'list', 'Back to plain text', returnNotesCanvasToFlow);
     },
     history(toolbar) {
@@ -315,6 +346,9 @@
         showPane('versions', 'Page versions');
       });
       large(versions, 'speak', 'Page versions', () => showPane('versions', 'Page versions'));
+      const backups = group(toolbar, 'Backups');
+      large(backups, 'save', 'Back up now', () => void window.BrightdeskNotesTools.backUp(), { hint: 'Keep a dated copy of every notebook on this computer' });
+      large(backups, 'calendar', 'Backups', () => void window.BrightdeskNotesTools.showBackups());
       large(group(toolbar, 'Recycle bin'), 'trash', 'Recycle bin', () => {
         $('notes-recycle-panel').open = !$('notes-recycle-panel').open;
         $('notes-recycle-panel').scrollIntoView({ block: 'nearest' });
@@ -344,6 +378,7 @@
       large(details, 'people', 'Access', () => showPane('access', 'Access'), {
         hint: 'Who should have access when you choose to share'
       });
+      window.BrightdeskNotesLock.addTools(toolbar);
       const share = group(toolbar, 'Email');
       large(share, 'email', 'Email page', () => void frame.email(false));
       large(share, 'emailFile', 'Email as PDF', () => void frame.email(true));
@@ -369,12 +404,13 @@
 
   // The drawing tools already existed, so they are kept and only given the new look.
   function arrangeDrawTab(toolbar) {
+    window.BrightdeskNotesWords.addTools(toolbar);
     toolbar.querySelectorAll('.ribbon-group').forEach(box => box.classList.add('bd-group'));
     toolbar.querySelectorAll('.ribbon-group-label').forEach(label => {
       label.classList.add('bd-group-label');
       if (label.textContent === 'common.tools') label.textContent = 'Tools';
     });
-    toolbar.querySelectorAll('.tool').forEach(button => {
+    toolbar.querySelectorAll('.tool:not(.bd-tool)').forEach(button => {
       const caption = button.textContent;
       const shape = SHAPES.find(([, name]) => name === caption)?.[0];
       const icon =
@@ -412,7 +448,15 @@
     // New pages are plain paper, so they follow light and dark. A colour the person chose stays.
     $('notes-editor').classList.toggle('is-plain', (page.backgroundColor || '#ffffff') === '#ffffff');
     document.querySelector('.notes-editor-panel').classList.toggle('is-drawing', state.notesInkOpen === true);
+    window.BrightdeskNotesLock.arrange();
     if (state.ribbonTab === 'view') renderToolbar();
+  }
+
+  // Adds lines below what is already on the page, wherever the cursor is.
+  function addLine(text) {
+    const place = notesCanvasBlocks().at(-1)?.querySelector('[contenteditable="true"]') || $('notes-editor');
+    place.append(...text.split('\n').map(line => make('p', { text: line })));
+    saveActiveNotesPage();
   }
 
   function placeCaretAtEnd() {
@@ -543,6 +587,10 @@
 
   const words = () => {
     const copy = $('notes-editor').cloneNode(true);
+    // A sheet is sent with its results. A picture or video leaves only its name.
+    copy.querySelectorAll('.notes-part-view.is-sheet').forEach(view => view.removeAttribute('data-notes-diagram-render'));
+    copy.querySelectorAll('pre.notes-part[data-notes-part="sheet"], .notes-part-tools').forEach(node => node.remove());
+    copy.querySelectorAll('pre.notes-part').forEach(node => (node.textContent = `[${node.textContent.split('\n')[1]}]`));
     copy.querySelectorAll('[data-notes-canvas-ui="1"], [data-notes-diagram-render="1"]').forEach(node => node.remove());
     copy.querySelectorAll('p, div, li, h1, h2, h3, h4, h5, h6, tr, blockquote, pre, br').forEach(node => node.after('\n'));
     copy.querySelectorAll('td, th').forEach(node => node.after('\t'));
@@ -567,6 +615,7 @@
     };
     try {
       return sections
+        .filter(section => !window.BrightdeskNotesLock.isLocked(section))
         .flatMap(section => section.pages.map(page => [section.id, page.id]))
         .map(([sectionId, pageId], index) => {
           show(sectionId, pageId);
@@ -584,7 +633,7 @@
     copy.removeAttribute('id');
     copy.removeAttribute('contenteditable');
     copy.style.removeProperty('zoom');
-    copy.querySelectorAll('[data-notes-canvas-ui="1"]').forEach(node => node.remove());
+    copy.querySelectorAll('[data-notes-canvas-ui="1"], pre.notes-part, .notes-part-tools, .notes-part-view video').forEach(node => node.remove());
     copy.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
     const ink = $('notes-ink-canvas');
     const page = [make('h1', { text: $('notes-page-title').value }), copy];
@@ -610,8 +659,8 @@
   }
 
   // Looking at another page is not a change to save.
-  const PLACES = new Set(['activeNotebookId', 'activeSectionId', 'activePageId', 'updatedAt', 'text']);
-  const read = () => JSON.stringify(state.docs, (key, value) => (PLACES.has(key) ? undefined : value));
+  const PLACES = new Set(['activeNotebookId', 'activeSectionId', 'activePageId', 'updatedAt', 'text', 'words']);
+  const read = () => JSON.stringify(window.BrightdeskNotesLock.saved(state.docs), (key, value) => (PLACES.has(key) ? undefined : value));
 
   function start() {
     const panel = $('notes-wrap');
@@ -619,6 +668,7 @@
     panel.classList.add('bd-panel', 'notes-window');
     pane = frame.addPane(panel);
     buildPane();
+    window.BrightdeskNotesTools.start((id, part) => pane.add(id, part));
     buildColumns(panel);
     const choose = id => value => {
       const list = $(id);
@@ -650,9 +700,10 @@
         colourNotebook: choose('notes-notebook-color'),
         colourSection: choose('notes-section-color'),
         organise,
+        password: window.BrightdeskNotesLock.setPassword,
         email: () => void frame.email(false),
         search: () => $('notes-search').focus(),
-        toDo: () => checkbox('☐'),
+        toDo: () => window.BrightdeskNotesTools.tagLine(''),
         important: () => addTag('<b>★&nbsp;</b>'),
         question: () => addTag('<b>?&nbsp;</b>'),
         heading1: () => formatNote('formatBlock', 'H1'),
@@ -689,6 +740,8 @@
       ],
       chooseScope: id => {
         printScope = id;
+        const sections = id === 'notebook' ? activeNotesNotebook().sections : [activeNotesSection()];
+        void window.BrightdeskNotesPartsWindow.prepare(sections.flatMap(section => section.pages));
       },
       facts: () => [
         ['Notebook', activeNotesNotebook()?.title || ''],
@@ -707,6 +760,8 @@
           placeCaretAtEnd();
         }
       },
+      isBusy: window.BrightdeskNotesRecorder.isOn,
+      finishWork: () => window.BrightdeskNotesRecorder.stop(),
       subject: () => $('notes-page-title').value || 'Note',
       emailText: words,
       printed,
@@ -718,6 +773,8 @@
       },
       renderRibbon: () => renderToolbar()
     });
+    window.BrightdeskNotesLock.start();
+    window.BrightdeskNotesWords.start();
     // Undo and Redo in the page use the same steps as the buttons, so they never disagree.
     editor.addEventListener('keydown', event => {
       const key = event.key.toLowerCase();
@@ -732,6 +789,9 @@
     start,
     arrange,
     arrangeDrawTab,
+    addLine,
+    showPane,
+    showDetails: () => showPane('details', 'Page details'),
     tabs: [
       ['home', 'Home'],
       ['insert', 'Insert'],

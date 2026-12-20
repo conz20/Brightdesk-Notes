@@ -1,0 +1,40 @@
+{
+  "name": "brightdesk-fonts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Licence-reviewed shared font metadata and verification for Brightdesk.",
+  "engines": {
+    "node": "26.14.0"
+  },
+  "scripts": {
+    "check:node": "node scripts/check-node-version.mjs",
+    "check": "node --check scripts/verify-font-catalogue.mjs && node --check scripts/import-google-fonts.mjs && node --check scripts/import-sil-fonts.mjs && node --check scripts/import-microsoft-open-fonts.mjs && node --check scripts/import-noto-cjk.mjs && node --check scripts/import-sunghyun-sans.mjs && node --check scripts/import-monaspace.mjs && node --check scripts/import-iosevka.mjs && node --check scripts/import-microsoft-skeena.mjs && node --check scripts/import-sil-library.mjs && node --check scripts/import-intel-one-mono.mjs && node --check scripts/import-hack.mjs && node --check scripts/import-maple-mono.mjs && node --check scripts/create-font-face-details.mjs && npm run check:library",
+    "verify": "node scripts/verify-font-catalogue.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
+    "import:google-fonts": "node scripts/import-google-fonts.mjs",
+    "import:google-fonts:dry-run": "node scripts/import-google-fonts.mjs --dry-run",
+    "verify:generated": "node scripts/verify-font-catalogue.mjs --root generated/google-fonts",
+    "import:full-font-library": "node scripts/import-google-fonts.mjs --include-iosevka",
+    "import:full-font-library:dry-run": "node scripts/import-google-fonts.mjs --dry-run --include-iosevka",
+    "check:release": "node --check scripts/verify-font-catalogue.mjs && node --check scripts/import-google-fonts.mjs && node --check scripts/import-microsoft-open-fonts.mjs && node --check scripts/import-microsoft-skeena.mjs && node --check scripts/import-release-0.1.0.mjs && node --check scripts/create-font-package-manifest.mjs",
+    "test:release": "node --test test/font-catalogue.test.mjs test/google-font-import.test.mjs test/microsoft-open-font-import.test.mjs test/microsoft-skeena-import.test.mjs test/release-profile.test.mjs test/font-package-manifest.test.mjs test/release-workflow.test.mjs",
+    "import:release-0.1.0": "node scripts/import-release-0.1.0.mjs",
+    "import:release-0.1.0:dry-run": "node scripts/import-release-0.1.0.mjs --dry-run",
+    "verify:release-generated": "node scripts/verify-font-catalogue.mjs --root generated/google-fonts-0.1.0 && node scripts/create-font-package-manifest.mjs --verify --root generated/google-fonts-0.1.0",
+    "generate:font-face-details": "node scripts/create-font-face-details.mjs",
+    "check:library": "node --check src/official-sources.mjs && node --check src/download-index.mjs && node --check src/writing-systems.mjs && node --check src/store-location.mjs && node --check src/font-store.mjs && node --check src/system-installer.mjs && node --check src/index.mjs && node --check bin/brightdesk-fonts.mjs && node --check scripts/build-download-index.mjs && node --check scripts/import-free-fonts.mjs && node --check scripts/bundle-skeena.mjs && node --check scripts/bundle-standard-fonts.mjs",
+    "test:library": "node --test test/font-library.test.mjs",
+    "test:live": "node --test test/live/real-download.mjs",
+    "bundle:standard-fonts": "node scripts/bundle-standard-fonts.mjs",
+    "import:free-fonts": "node scripts/import-free-fonts.mjs",
+    "build:download-index": "node scripts/build-download-index.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./catalogue/*": "./catalogue/*"
+  },
+  "bin": {
+    "brightdesk-fonts": "./bin/brightdesk-fonts.mjs"
+  }
+}

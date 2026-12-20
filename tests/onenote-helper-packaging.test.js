@@ -26,4 +26,3 @@ test('rejects operating systems outside the supported desktop targets', () => {
 test('requires an absolute repository root for packaging paths', () => {
   assert.throws(() => getOneNoteHelperResource('linux', 'relative/project'), /absolute/i);
 });
-

@@ -73,7 +73,12 @@
         { keys: 'Mod+Shift+N', does: 'Normal', press: 'Normal' },
         { keys: 'Mod+1', does: 'To Do tag', press: 'To Do' },
         { keys: 'Mod+2', does: 'Important tag', press: 'Important' },
-        { keys: 'Mod+3', does: 'Question tag', press: 'Question' }
+        { keys: 'Mod+3', does: 'Question tag', press: 'Question' },
+        { keys: 'Mod+Shift+1', does: 'Follow up today', run: () => window.BrightdeskNotesTools.followUp('today') },
+        { keys: 'Mod+Shift+2', does: 'Follow up tomorrow', run: () => window.BrightdeskNotesTools.followUp('tomorrow') },
+        { keys: 'Mod+Shift+3', does: 'Follow up this week', run: () => window.BrightdeskNotesTools.followUp('week') },
+        { keys: 'Mod+Shift+4', does: 'Follow up next week', run: () => window.BrightdeskNotesTools.followUp('next') },
+        { keys: 'Mod+Shift+F', does: 'Find tags', run: () => window.BrightdeskNotesTools.findTags() }
       ]
     },
     {
@@ -81,6 +86,7 @@
       entries: [
         { keys: 'Mod+K', does: 'Link', press: 'Link' },
         { keys: 'Alt+=', does: 'Equation', press: 'Equation' },
+        { keys: 'Mod+Shift+S', does: 'Screen clipping', run: () => void window.BrightdeskNotesTools.clipScreen() },
         { keys: 'Alt+Shift+D', does: "Today's date", run: () => insertNoteText(new Date().toLocaleDateString()) },
         { keys: 'Alt+Shift+T', does: 'The time now', run: () => insertNoteText(time()) },
         { keys: 'Alt+Shift+F', does: 'The date and time', run: () => insertNoteText(`${new Date().toLocaleDateString()} ${time()}`) }
@@ -100,7 +106,8 @@
         { keys: 'Ctrl+Shift+Tab', does: 'Previous section', run: () => section(-1) },
         { keys: 'Alt+Shift+ArrowUp', does: 'Move this page up', run: () => reorderNotesPage(-1) },
         { keys: 'Alt+Shift+ArrowDown', does: 'Move this page down', run: () => reorderNotesPage(1) },
-        { keys: 'Mod+Shift+T', does: 'Page title', run: title }
+        { keys: 'Mod+Shift+T', does: 'Page title', run: title },
+        { keys: 'Mod+Alt+L', does: 'Lock every protected section', run: () => void window.BrightdeskNotesLock.lockAll() }
       ]
     },
     {

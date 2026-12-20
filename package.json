@@ -91,9 +91,11 @@
     "jszip": "3.10.2",
     "mammoth": "1.12.2",
     "nspell": "2.1.5",
+    "onnxruntime-web": "1.31.1",
+    "pdfmarkdown-ppocrv5-models": "1.0.0",
     "pptxgenjs": "4.0.1",
     "sherpa-onnx": "2.0.4",
-    "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#8e91ed1ff9a922457b269fbd265f8f1df2c8cfc1"
+    "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#d4e58376eee41178a3e6e9a25a738945d897b46d"
   },
   "devDependencies": {
     "electron": "45.8.0",
