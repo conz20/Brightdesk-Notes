@@ -4,7 +4,36 @@ Generated for Brightdesk 0.1.0 from the installed dependency tree.
 
 Brightdesk itself is licensed under the MIT License; see `LICENSE`. This inventory records the separate licence declarations supplied by installed dependencies. It does not replace those licences or provide legal advice.
 
-Packages checked: 396
+Packages checked: 397
+
+## @brightdesk/voice@0.1.0
+
+Declared licence: MIT
+Licence file: LICENSE
+
+```text
+MIT License
+
+Copyright (c) 2026 conz20
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## @electron-internal/extract-zip@1.0.8
 
@@ -12510,3 +12539,16 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Local voice-conversion runtime
+
+Brightdesk Voice provides optional, fully local RVC audio-to-audio conversion. Its native host and oneDNN CPU runtime are built on the target operating system and packaged under resources/native-host. No voice model weights, source voices, recordings, or model downloads are bundled by Brightdesk.
+
+Runtime source: MosRat/vocal-fast-rs v0.4.1 at commit 5ffc3637f27af1cf74f57394a81a1096106adc48 (MIT). Brightdesk Voice is installed at the exact immutable Git revision pinned in package.json.
+
+CPU runtime: oneDNN 3.14.2 at commit 4db284662a37cf46401655b5ee99391d9de52c00 (Apache-2.0, THREADPOOL runtime, GPU support disabled). The full oneDNN licence and third-party programs notices are staged with the native host.
+
+Imported voice models and their Synth, HuBERT, RMVPE, retrieval-index and training-data components have separate licences and permissions. The user must confirm the applicable model licence and source-voice permission locally before enabling conversion. The source-code licences above do not grant rights to those model assets or voices.
+
+Upstream source: https://github.com/MosRat/vocal-fast-rs/tree/5ffc3637f27af1cf74f57394a81a1096106adc48
+oneDNN source: https://github.com/uxlfoundation/oneDNN/tree/4db284662a37cf46401655b5ee99391d9de52c00

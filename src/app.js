@@ -4800,6 +4800,13 @@ $('sidebar-toggle').addEventListener('click', () => {
 });
 $('manage-apps').addEventListener('click',()=>{if (launchAppId) return; state.view='manager';render();});
 $('manage-languages').addEventListener('click',openLanguageManager);
+$('manage-voice-conversion').addEventListener('click', async () => {
+  const button = $('manage-voice-conversion');
+  button.disabled = true;
+  try { await window.brightdesk.openVoiceConversion(); }
+  catch (error) { alert('Brightdesk Voice could not open: ' + (error?.message || 'conversion-failed')); }
+  finally { button.disabled = false; }
+});
 $('display-language').addEventListener('change',event=>changeDisplayLanguage(event.target.value));
 $('proofing-language').addEventListener('change',event=>changeProofingLanguage(event.target.value));
 $('dictionary-search').addEventListener('input',renderAvailableDictionaryCatalogue);

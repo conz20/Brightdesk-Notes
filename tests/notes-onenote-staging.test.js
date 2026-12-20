@@ -183,7 +183,8 @@ test('rejects notebook directory trees deeper than the configured limit', async 
   });
 });
 
-test('rejects case-insensitive path collisions that would be ambiguous on Windows', async () => {
+// Windows and macOS disks normally cannot hold two names that differ only by case.
+test('rejects case-insensitive path collisions that would be ambiguous on Windows', { skip: process.platform !== 'linux' }, async () => {
   await withTempDirectory(async parent => {
     const sourceRoot = path.join(parent, 'Notebook');
     await fs.mkdir(sourceRoot);
@@ -197,7 +198,8 @@ test('rejects case-insensitive path collisions that would be ambiguous on Window
   });
 });
 
-test('rejects non-portable path components instead of rewriting OneNote references', async () => {
+// Windows treats the colon as an alternate data stream, so this file cannot exist there.
+test('rejects non-portable path components instead of rewriting OneNote references', { skip: process.platform === 'win32' }, async () => {
   await withTempDirectory(async parent => {
     const sourceRoot = path.join(parent, 'Notebook');
     await fs.mkdir(sourceRoot);
