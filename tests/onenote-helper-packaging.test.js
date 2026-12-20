@@ -35,9 +35,9 @@ test('keeps the Notes Rust helper and speech model in the packaged resources', (
   try {
     const config = require(configPath);
     assert.ok(Array.isArray(config.extraResources));
-    assert.ok(config.extraResources.some(resource =>
-      resource.to === path.posix.join('onenote-helper', 'brightdesk-onenote-helper')
-    ));
+    // The helper ends in .exe on Windows.
+    const filename = process.platform === 'win32' ? 'brightdesk-onenote-helper.exe' : 'brightdesk-onenote-helper';
+    assert.ok(config.extraResources.some(resource => resource.to === path.posix.join('onenote-helper', filename)));
     assert.ok(config.extraResources.some(resource => resource.to === 'speech-model'));
   } finally {
     if (previousAppId === undefined) delete process.env.BRIGHTDESK_APP_ID;
