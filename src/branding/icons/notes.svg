@@ -1,16 +1,7 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
-<title id="title">Brightdesk Notes application icon</title><desc id="desc">Original Notes symbol with a distinct notes visual metaphor.</desc>
-<defs>
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4494B3"/><stop offset=".62" stop-color="#0B6480"/><stop offset="1" stop-color="#004F67"/></linearGradient>
-<radialGradient id="light" cx="24%" cy="12%" r="90%"><stop offset="0" stop-color="#91DDFD" stop-opacity=".55"/><stop offset="1" stop-color="#91DDFD" stop-opacity="0"/></radialGradient>
-<linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".21"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#10234A" flood-opacity=".24"/></filter>
-</defs>
-<rect x="8" y="8" width="240" height="240" rx="58" fill="url(#bg)"/>
-<rect x="8" y="8" width="240" height="240" rx="58" fill="url(#light)"/>
-<path d="M66 9h124a58 58 0 0 1 58 58v14C173 52 93 43 9 100V67A58 58 0 0 1 66 9z" fill="url(#glass)"/>
-<rect x="9.5" y="9.5" width="237" height="237" rx="56.5" fill="none" stroke="#fff" stroke-opacity=".26" stroke-width="3"/>
-<ellipse cx="128" cy="219" rx="73" ry="10" fill="#10234A" opacity=".15"/>
-<g filter="url(#shadow)"><path d="M55 72q0-15 15-15h55q26 0 48 18l26 20v91q0 13-13 13H69q-14 0-14-14z" fill="#F0FAFF"/><path d="M126 57v117q-22-17-42-17H55V72q0-15 15-15z" fill="#FAFDFF"/><path d="M126 57v117q22-17 42-17h31V95l-26-20q-22-18-47-18z" fill="#D3F1FF"/><path d="M126 57v117" stroke="#97D2EB" stroke-width="5"/><path d="M73 91h39M73 110h39M73 129h35M142 91h39M142 110h39M142 129h27" stroke="#93CEE7" stroke-width="5" stroke-linecap="round"/><path d="M172 57h20a9 9 0 0 1 9 9v44l-29-18z" fill="#57ACCE"/><path d="M172 57v31a8 8 0 0 0 8 8h21" fill="#96D1EB"/></g>
+<title id="title">Brightdesk Notes application icon</title>
+<desc id="desc">An open notebook with a bookmark.</desc>
+<defs><linearGradient id="bg" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#539DB9"/><stop offset=".58" stop-color="#0B6480"/><stop offset="1" stop-color="#004F67"/></linearGradient><linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop stop-opacity="0.38" stop-color="#FFFFFF"/><stop offset="1" stop-opacity="0.04" stop-color="#FFFFFF"/></linearGradient><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#ECF8FD"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4494B3"/><stop offset="1" stop-color="#0B6480"/></linearGradient><radialGradient id="l" cx=".26" cy=".04" r=".85"><stop stop-color="#FFF" stop-opacity="0.3"/><stop offset="1" stop-color="#FFF" stop-opacity="0"/></radialGradient><filter id="d" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#002B39" flood-opacity="0.42"/></filter></defs>
+<path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#bg)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" fill="url(#l)"/><path d="M8 92C8 30 30 8 92 8H164C226 8 248 30 248 92V164C248 226 226 248 164 248H92C30 248 8 226 8 164Z" transform="translate(1.5 1.5) scale(.98828)" fill="none" stroke="url(#r)" stroke-width="3"/>
+<g filter="url(#d)"><path d="M50 78a14 14 0 0 1 14-14C92 63 114 68 128 82V200C112 188 90 184 64 184a14 14 0 0 1-14-14Z" fill="url(#p)"/><path d="M206 78a14 14 0 0 0-14-14C164 63 142 68 128 82V200C144 188 166 184 192 184a14 14 0 0 0 14-14Z" fill="#CDECF9"/><path d="M128 82V200" stroke="#A5CCDB" stroke-width="5"/><path d="M68 98Q90 98 110 106" fill="none" stroke="#3083A1" stroke-width="9" stroke-linecap="round"/><path d="M68 120Q90 120 110 128" fill="none" stroke="#A5CCDB" stroke-width="9" stroke-linecap="round"/><path d="M68 142Q90 142 110 150" fill="none" stroke="#A5CCDB" stroke-width="9" stroke-linecap="round"/><path d="M156 54h30a4 4 0 0 1 4 4v72a3 3 0 0 1-4.900 2.300L171 120l-14.100 12.300A3 3 0 0 1 152 130V58a4 4 0 0 1 4-4Z" fill="url(#b)"/></g>
 </svg>
