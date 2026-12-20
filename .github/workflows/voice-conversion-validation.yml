@@ -104,6 +104,10 @@ jobs:
       - name: Build the Notes OneNote helper for the target operating system
         shell: bash
         run: |
+          # Git Bash has its own link.exe, which would be used instead of the MSVC linker.
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            PATH="$(dirname "$(command -v cl.exe)"):$PATH"
+          fi
           cargo generate-lockfile --manifest-path vendor-onenote/Cargo.toml
           cargo generate-lockfile --manifest-path vendor-notecraft/third-party/brightdesk-onenote-reader/Cargo.toml
           cargo build --manifest-path vendor-onenote/Cargo.toml --release --all-features --locked

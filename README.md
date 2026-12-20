@@ -274,7 +274,7 @@ Brightdesk Notes opens the shared Brightdesk Voice conversion manager from its o
 
 The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOOL runtime and packages them as native resources alongside existing Notes assets. No model weights or voice samples are bundled. Imported model assets have their own licences and consent requirements.
 
-**Rollout status:** this integration is on a draft feature branch and is not in a released installer. Exact native build, local-model test and Windows/macOS/Linux installer checks must pass before release. The shared engine is tracked in [Brightdesk Voice PR #68](https://github.com/conz20/Brightdesk-Voice/pull/68).
+**Rollout status:** part of the current source, not yet in a released installer. Automated checks build the installers with the Voice engine inside on Windows x64, macOS universal and Linux x64. Converting a real voice with a licensed model, microphone and speakers has not been tested yet.
 
 ### Passwords, sound, words in pictures and handwriting
 
