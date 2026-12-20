@@ -307,6 +307,9 @@
       large(files, 'emailFile', 'File', () => press('notes-attach-file'), {
         hint: 'Attach a file to this page'
       });
+      large(files, 'printout', 'File printout', () => void window.BrightdeskNotesExtras.addPrintout(), {
+        hint: 'Show the pages of a PDF, Word, Excel or text file on this page'
+      });
       large(files, 'clip', 'Screen clipping', () => void window.BrightdeskNotesTools.clipScreen(), {
         hint: 'Put a part of your screen into this page'
       });
@@ -317,6 +320,7 @@
       const more = group(toolbar, 'Symbols & diagrams');
       large(more, 'function', 'Equation', insertNotesEquation);
       large(more, 'groupItems', 'Diagram', () => void insertNotesDiagram());
+      large(more, 'sticker', 'Stickers', window.BrightdeskNotesExtras.chooseSticker);
       const small = stack(group(toolbar, 'Page parts'));
       tool(small, {
         icon: 'calendar',
@@ -385,7 +389,16 @@
     },
     view(toolbar) {
       frame.addAppearance(toolbar);
-      const paper = stack(group(toolbar, 'Page setup'));
+      const reading = group(toolbar, 'Reading');
+      large(reading, 'speak', 'Read aloud', () => void window.BrightdeskNotesReaderWindow.readAloud(), {
+        hint: 'Reads the page with a voice of this computer, from the cursor or only what is selected'
+      });
+      large(reading, 'book', 'Immersive Reader', () => void window.BrightdeskNotesReaderWindow.openReader(), {
+        hint: 'A calm view with large text, line focus and syllables'
+      });
+      const setup = group(toolbar, 'Page setup');
+      large(setup, 'ruledPaper', 'Rule lines', window.BrightdeskNotesExtras.paperMenu, { menu: true, hint: 'Lines or a grid on this page' });
+      const paper = stack(setup);
       pickFrom(paper, 'Page colour', 'notes-page-background');
       pickFrom(paper, 'Paper pattern', 'notes-page-pattern');
       const size = group(toolbar, 'Zoom');
@@ -394,6 +407,9 @@
       large(size, 'zoomIn', 'Zoom in', () => setZoom(zoom + 10));
       large(group(toolbar, 'Organise'), 'board', 'Organise', () => showPane('organise', 'Organise'), {
         hint: 'Move, colour and rename notebooks, sections and pages'
+      });
+      large(group(toolbar, 'Window'), 'dock', 'Dock to side', window.BrightdeskNotesExtras.dock, {
+        hint: 'A small Notes window at the side of the screen, in front of other programs'
       });
       large(group(toolbar, 'Source'), 'contents', 'Page source', () => press('notes-view-source'));
     },
@@ -449,6 +465,7 @@
     $('notes-editor').classList.toggle('is-plain', (page.backgroundColor || '#ffffff') === '#ffffff');
     document.querySelector('.notes-editor-panel').classList.toggle('is-drawing', state.notesInkOpen === true);
     window.BrightdeskNotesLock.arrange();
+    window.BrightdeskNotesReaderWindow.check();
     if (state.ribbonTab === 'view') renderToolbar();
   }
 
@@ -701,6 +718,7 @@
         colourSection: choose('notes-section-color'),
         organise,
         password: window.BrightdeskNotesLock.setPassword,
+        mergeSection: window.BrightdeskNotesExtras.mergeSection,
         email: () => void frame.email(false),
         search: () => $('notes-search').focus(),
         toDo: () => window.BrightdeskNotesTools.tagLine(''),
@@ -775,6 +793,7 @@
     });
     window.BrightdeskNotesLock.start();
     window.BrightdeskNotesWords.start();
+    window.BrightdeskNotesReaderWindow.start();
     // Undo and Redo in the page use the same steps as the buttons, so they never disagree.
     editor.addEventListener('keydown', event => {
       const key = event.key.toLowerCase();

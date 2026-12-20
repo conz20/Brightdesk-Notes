@@ -61,6 +61,9 @@ contextBridge.exposeInMainWorld('brightdesk', {
   armNotesCamera: () => window.navigator?.userActivation?.isActive === true
     ? ipcRenderer.invoke('camera:arm')
     : Promise.reject(new Error('Start a video from a direct user action.')),
+  addNotePrintout: () => ipcRenderer.invoke('notes:printout:add'),
+  readNotePdf: metadata => ipcRenderer.invoke('notes:attachment:pdf', metadata),
+  dockNotes: on => ipcRenderer.invoke('notes:dock', on === true),
   captureScreens: () => ipcRenderer.invoke('notes:capture-screens'),
   backUpNotes: (project, daily) => ipcRenderer.invoke('notes:backup:make', project, daily === true),
   listNoteBackups: () => ipcRenderer.invoke('notes:backup:list'),
