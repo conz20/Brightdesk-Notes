@@ -32,15 +32,6 @@ structures. Brightdesk added property-level and read-back regression cases. No
 OfficeIMO implementation source has been copied; it was reviewed separately as a
 cross-check for the standard property mapping.
 
-## Brightdesk OneNote author adaptation
-
-Brightdesk also modified `crates/one/src/ids.rs` and `crates/one/src/write.rs` so every written
-outline element has `AuthorOriginal` and `AuthorMostRecent` (PropertyIDs `0x20001D78` and
-`0x20001D79`) references to one author container per page. The recorded name is the product name,
-"Brightdesk Notes", never the user's. Without them the separate `onenote_parser` reader rejected
-every exported section. See Microsoft's
-[jcidOutlineElementNode](https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-one/d47760a6-6f1f-4fd5-b2ad-a51fe5a72c21).
-
 The upstream project documents that its writer creates internally round-trippable
 files, but acceptance by Microsoft OneNote remains experimental and unverified.
 Brightdesk must retain this limitation until Windows and macOS OneNote desktop

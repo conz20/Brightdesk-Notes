@@ -1334,8 +1334,8 @@ pub mod build {
         out
     }
 
-    /// The points of one pen stroke.
-    type InkStroke = Vec<(i64, i64, i64)>;
+    /// The points of one stroke: across, down, and the third value the pen gave.
+    type Stroke = Vec<(i64, i64, i64)>;
 
     /// A whole section file with pages on it, built the way OneNote lays one out
     /// ([MS-ONE] 2.1.14, 2.2.17, 2.2.18): a section node listing a page series, the series
@@ -1344,7 +1344,7 @@ pub mod build {
     pub struct OneNote {
         pages: Vec<(String, u8, Vec<Line>, Vec<Attachment>)>,
         /// Ink by page index.
-        ink: Vec<(usize, Pen, Vec<InkStroke>)>,
+        ink: Vec<(usize, Pen, Vec<Stroke>)>,
         color: Option<u32>,
         identity: u8,
         page_history: bool,

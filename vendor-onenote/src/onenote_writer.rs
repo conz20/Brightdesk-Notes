@@ -1232,7 +1232,7 @@ mod tests {
             .collect::<Vec<_>>();
         assert_eq!(parsed_page_titles, ["Overview", "Design"]);
 
-        // The parser reads files lazily; release the owned parsed views before removing
+        // The parser reads files lazily; release every parsed view before removing
         // the staging tree so the test behaves the same on Windows and Unix.
         drop(parsed_page_titles);
         drop(parsed_pages);

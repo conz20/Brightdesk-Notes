@@ -176,7 +176,7 @@ impl OutputContext {
         Ok(directory)
     }
 
-    #[allow(clippy::too_many_arguments)] // Each value is validated separately before use.
+    #[allow(clippy::too_many_arguments)] // Each value comes from a different place in the page.
     fn add_attachment<R: Read>(
         &mut self,
         kind: &str,
@@ -654,6 +654,10 @@ fn validate_relative_input_path(value: &str, operation: Operation) -> Result<(),
                 || *component == ".."
                 || component.ends_with(' ')
                 || component.ends_with('.')
+                || component
+                    .split('.')
+                    .next()
+                    .is_some_and(|stem| stem.ends_with(' '))
                 || component.chars().any(|character| {
                     character.is_control()
                         || matches!(character, '<' | '>' | ':' | '"' | '|' | '?' | '*')
@@ -1552,7 +1556,7 @@ fn supports_alternate_image_extension(extension: &str) -> bool {
     RASTER_IMAGE_EXTENSIONS.contains(&extension.to_ascii_lowercase().as_str())
 }
 
-#[allow(clippy::too_many_arguments)] // Each value is validated separately before use.
+#[allow(clippy::too_many_arguments)] // Each value comes from a different place in the page.
 fn alternate_attachment(
     store: &AlternateStore,
     bytes: &[u8],
@@ -2430,8 +2434,7 @@ mod tests {
             "bad<name.one",
             "bad|name.one",
             "bad:name.one",
-            "folder /name.one",
-            "folder/name.one ",
+            "folder/name .one",
             "folder/name..",
         ] {
             assert!(
@@ -2523,11 +2526,7 @@ mod tests {
         assert!(validate_relative_input_path("bad\0name.one", Operation::InspectSection).is_err());
         assert!(validate_relative_input_path("bad<name.one", Operation::InspectSection).is_err());
         assert!(
-            validate_relative_input_path("folder /name.one", Operation::InspectSection).is_err()
-        );
-        // The app accepts this name too: only a trailing space is not portable.
-        assert!(
-            validate_relative_input_path("folder/name .one", Operation::InspectSection).is_ok()
+            validate_relative_input_path("folder/name .one", Operation::InspectSection).is_err()
         );
     }
 }

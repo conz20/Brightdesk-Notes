@@ -6,9 +6,14 @@ const os = require('node:os');
 const path = require('node:path');
 const { createReadingService } = require('./notes-reading-service');
 const { createNotesBackups } = require('./notes-backups');
+const { createDock } = require('./notes-dock');
+const { createPrintouts, createPaperMaker, FILTERS } = require('./notes-printouts');
+const { openOfficeFile } = require('./file-service');
 
 function connectNotesDesktop({ electron, isMain, vault, getStore, getWindow }) {
-  const { app, ipcMain, utilityProcess, desktopCapturer, screen, systemPreferences } = electron;
+  const { app, BrowserWindow, dialog, ipcMain, utilityProcess, desktopCapturer, screen, systemPreferences } = electron;
+  // On Linux the voices of the computer are only offered when they are asked for at the start.
+  if (process.platform === 'linux') app.commandLine.appendSwitch('enable-speech-dispatcher');
   let copies = null;
 
   const reading = createReadingService({
@@ -43,6 +48,18 @@ function connectNotesDesktop({ electron, isMain, vault, getStore, getWindow }) {
   handle('notes:vault:release-files', files => forEachFile(files, file => getStore().releaseFile(file)));
   handle('notes:read-picture', picture => reading.read(picture));
   handle('notes:attachment:sound', metadata => getStore().readSound(metadata));
+
+  handle('notes:attachment:pdf', metadata => getStore().readPdf(metadata));
+
+  const printouts = createPrintouts({ getStore, openOfficeFile, toPdf: createPaperMaker(BrowserWindow) });
+  handle('notes:printout:add', async () => {
+    const { canceled, filePaths } = await dialog.showOpenDialog(getWindow(), { title: 'File printout', properties: ['openFile'], filters: FILTERS });
+    return canceled || !filePaths[0] ? null : printouts.add(filePaths[0]);
+  });
+
+  // The screen can only be asked about after the product has started.
+  let dock = null;
+  handle('notes:dock', on => (dock ||= createDock({ getWindow, screen }))(on === true));
 
   let backups = null;
   const backupsHere = () => (backups ||= createNotesBackups({ folder: path.join(app.getPath('userData'), 'notes-backups'), getStore }));

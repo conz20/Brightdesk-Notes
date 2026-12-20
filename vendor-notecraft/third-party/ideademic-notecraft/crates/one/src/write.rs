@@ -19,9 +19,6 @@ use crate::{Result, ink, opaque};
 /// What the writer records as the producer.
 pub const WRITER_NAME: &str = concat!("Brightdesk Notes ", env!("CARGO_PKG_VERSION"));
 
-/// The author recorded on written outline elements. It names the product, never the user.
-pub const AUTHOR_NAME: &str = "Brightdesk Notes";
-
 /// Page size written (half-inches): 8.5 × 11 in, with OneNote's default margins.
 const PAGE_WIDTH: f32 = 17.0;
 const PAGE_HEIGHT: f32 = 22.0;
@@ -105,7 +102,7 @@ struct PageWriter {
     lcid: u32,
     /// Tag definitions by NoteCraft tag name.
     tags: HashMap<&'static str, ExtendedGuid>,
-    /// The page's author container, shared by its outline elements.
+    /// The author every outline element of the page refers to.
     author: Option<ExtendedGuid>,
 }
 
@@ -355,25 +352,23 @@ impl PageWriter {
         self.b.add(jcid::TITLE_NODE, t)
     }
 
-    /// The page's author container. Readers may reject an outline element without one.
+    /// The jcidReadOnlyAuthor of the page. Notes keeps no names of people, so it names the product.
     fn author(&mut self) -> ExtendedGuid {
         if let Some(id) = self.author {
             return id;
         }
         let mut p = PropertySet::default();
-        p.push(prop::AUTHOR, wz_bytes(AUTHOR_NAME));
+        p.push(prop::AUTHOR, wz_bytes("Brightdesk Notes"));
         let id = self.b.add(jcid::AUTHOR_CONTAINER, p);
         self.author = Some(id);
         id
     }
 
-    /// An outline element's properties.
+    /// An outline element's properties. Readers expect both authors ([MS-ONE] §2.2.21).
     fn oe_props(&mut self, content: ExtendedGuid, children: &[ExtendedGuid], list: Option<ExtendedGuid>) -> PropertySet {
         let author = self.author();
         let mut oe = PropertySet::default();
-        oe.push(prop::LAST_MODIFIED_TIME, PropertyValue::U32(self.modified))
-            .push(prop::AUTHOR_ORIGINAL, PropertyValue::Ids(vec![author]))
-            .push(prop::AUTHOR_MOST_RECENT, PropertyValue::Ids(vec![author]));
+        oe.push(prop::LAST_MODIFIED_TIME, PropertyValue::U32(self.modified));
         if !children.is_empty() {
             oe.push(prop::ELEMENT_CHILD_NODES, PropertyValue::Ids(children.to_vec()));
         }
@@ -381,7 +376,10 @@ impl PageWriter {
         if let Some(l) = list {
             oe.push(prop::LIST_NODES, PropertyValue::Ids(vec![l]));
         }
-        oe.push(prop::OUTLINE_ELEMENT_CHILD_LEVEL, PropertyValue::U8(1)).push(prop::CREATION_TIME_STAMP, PropertyValue::U32(self.created));
+        oe.push(prop::OUTLINE_ELEMENT_CHILD_LEVEL, PropertyValue::U8(1))
+            .push(prop::CREATION_TIME_STAMP, PropertyValue::U32(self.created))
+            .push(prop::AUTHOR_ORIGINAL, PropertyValue::Ids(vec![author]))
+            .push(prop::AUTHOR_MOST_RECENT, PropertyValue::Ids(vec![author]));
         oe
     }
 

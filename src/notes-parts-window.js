@@ -1,4 +1,4 @@
-// Draws the parts inside a page: small spreadsheets that calculate, pictures and video recordings.
+// Draws the parts inside a page: small spreadsheets that calculate, pictures, video recordings, file printouts and stickers.
 // The stored text of a part stays in a hidden block. What is drawn after it is never saved.
 (() => {
   'use strict';
@@ -174,13 +174,102 @@
     return `data:${mimeType};base64,${dataBase64}`;
   }
 
-  // Reads the pictures of pages that are about to be printed.
+  /* ---------- file printouts ---------- */
+  const MOST_SHEETS = 60;
+  const ACROSS = 1400;
+  const shownSheets = new Map();
+  let pdfTools = null;
+
+  async function drawSheets(file) {
+    pdfTools ||= import('./frame/pdfjs/pdf.min.mjs').then(tools => {
+      tools.GlobalWorkerOptions.workerSrc = new URL('frame/pdfjs/pdf.worker.min.mjs', document.baseURI).href;
+      return tools;
+    });
+    const tools = await pdfTools;
+    const { dataBase64 } = await window.brightdesk.readNotePdf(file);
+    const task = tools.getDocument({ data: Uint8Array.from(atob(dataBase64), letter => letter.charCodeAt(0)), isEvalSupported: false, enableXfa: false });
+    try {
+      const paper = await task.promise;
+      const sheets = [];
+      for (let number = 1; number <= Math.min(paper.numPages, MOST_SHEETS); number++) {
+        const page = await paper.getPage(number);
+        const viewport = page.getViewport({ scale: ACROSS / page.getViewport({ scale: 1 }).width });
+        const canvas = document.createElement('canvas');
+        canvas.width = ACROSS;
+        canvas.height = Math.min(Math.ceil(viewport.height), 8000);
+        await page.render({ canvas, canvasContext: canvas.getContext('2d'), viewport, background: '#ffffff' }).promise;
+        sheets.push(canvas.toDataURL('image/jpeg', 0.88));
+        canvas.width = 0;
+      }
+      return { sheets, count: paper.numPages };
+    } finally {
+      await task.destroy();
+    }
+  }
+
+  // The same file on two pages is drawn once.
+  function sheetsOf(file) {
+    if (!shownSheets.has(file.id)) {
+      const drawing = drawSheets(file);
+      shownSheets.set(file.id, drawing);
+      drawing.then(
+        done => shownSheets.set(file.id, done),
+        () => shownSheets.delete(file.id)
+      );
+    }
+    return shownSheets.get(file.id);
+  }
+
+  function showSheets(view, name, { sheets, count }) {
+    const { make } = window.BrightdeskFrame;
+    view.append(...sheets.map((src, index) => make('img', { src, alt: `${name}, page ${index + 1}`, className: 'notes-printout' })));
+    if (count > sheets.length)
+      view.append(
+        make('p', { className: 'notes-part-missing', text: `The first ${sheets.length} of ${count} pages are shown. Open the file to see the rest.` })
+      );
+  }
+
+  // Reads the pictures and printouts of pages that are about to be printed.
   const prepare = pages =>
     Promise.allSettled(
       pages.flatMap(page =>
-        (page.attachments || []).filter(file => String(page.content).includes(file.id) && window.BrightdeskNotesWords.isPicture(file)).map(pictureAddress)
+        (page.attachments || [])
+          .filter(file => String(page.content).includes(file.id))
+          .flatMap(file => (window.BrightdeskNotesWords.isPicture(file) ? [pictureAddress(file)] : /\.pdf$/i.test(file.fileName) ? [sheetsOf(file)] : []))
       )
     );
+
+  /* ---------- stickers ---------- */
+  const stickers = window.BrightdeskNotesStickers;
+  const stickerAddress = id => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(stickers.draw(id))}`;
+
+  function drawSticker(block, view) {
+    const { make } = window.BrightdeskFrame;
+    const kept = stickers.read(block.textContent);
+    if (!kept || !stickers.draw(kept.id)) {
+      view.append(
+        make('p', { className: 'notes-part-missing', text: 'This sticker is not in this copy of Notes.' }),
+        make('div', { className: 'notes-part-tools' }, [removeButton(block, view)])
+      );
+      return;
+    }
+    const picture = make('img', { src: stickerAddress(kept.id), alt: kept.name, draggable: false });
+    const show = size => {
+      picture.style.width = `${stickers.SIZES[size]}px`;
+      view.style.setProperty('--size', `${stickers.SIZES[size]}px`);
+    };
+    show(kept.size);
+    const sizes = Object.keys(stickers.SIZES).map(size => {
+      const button = make('button', { type: 'button', text: size[0].toUpperCase() + size.slice(1) });
+      button.addEventListener('click', () => {
+        block.textContent = stickers.write(kept.id, size);
+        show(size);
+        saveActiveNotesPage();
+      });
+      return button;
+    });
+    view.append(picture, make('div', { className: 'notes-part-tools' }, [...sizes, removeButton(block, view)]));
+  }
 
   async function drawFile(block, view, kind) {
     const { make } = window.BrightdeskFrame;
@@ -195,16 +284,31 @@
       view.append(note, tools);
       return;
     }
+    // What was drawn before is there at once, so printing a section never has to wait.
+    const known = kind === 'printout' && shownSheets.get(file.id);
+    if (known?.sheets) {
+      showSheets(view, name, known);
+      view.append(tools);
+      return;
+    }
     if (kind === 'picture' && shownPictures.has(file.id)) {
       view.append(make('img', { src: shownPictures.get(file.id), alt: name }), tools);
       return;
     }
     try {
-      view.append(
-        kind === 'picture'
-          ? make('img', { src: await pictureAddress(file), alt: name })
-          : window.BrightdeskNotesRecorder.player(await videoAddress(file), 'video')
-      );
+      if (kind === 'printout') {
+        view.append(note);
+        note.textContent = `Drawing ${name}…`;
+        const drawn = await sheetsOf(file);
+        note.remove();
+        showSheets(view, name, drawn);
+      } else {
+        view.append(
+          kind === 'picture'
+            ? make('img', { src: await pictureAddress(file), alt: name })
+            : window.BrightdeskNotesRecorder.player(await videoAddress(file), 'video')
+        );
+      }
     } catch (error) {
       note.textContent = `${name} could not be shown.`;
       view.append(note);
@@ -224,6 +328,7 @@
       view.setAttribute('data-notes-diagram-render', '1');
       block.after(view);
       if (block.dataset.notesPart === 'sheet') drawSheet(block, view);
+      else if (block.dataset.notesPart === 'sticker') drawSticker(block, view);
       else void drawFile(block, view, block.dataset.notesPart);
     });
   }
@@ -259,7 +364,12 @@
   window.BrightdeskNotesPartsWindow = Object.freeze({
     draw,
     prepare,
-    forget: () => shownPictures.clear(),
+    forget: () => {
+      shownPictures.clear();
+      shownSheets.clear();
+    },
+    stickerAddress,
+    insertSticker: id => insert('sticker', stickers.write(id, 'medium')),
     insertSheet,
     insertFile: (kind, file) => insert(kind, `${file.id}\n${file.fileName.replace(/\n/g, ' ')}`)
   });
