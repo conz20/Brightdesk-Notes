@@ -102,7 +102,7 @@ struct PageWriter {
     lcid: u32,
     /// Tag definitions by NoteCraft tag name.
     tags: HashMap<&'static str, ExtendedGuid>,
-    /// The one author object every outline element of the page refers to.
+    /// The author every outline element of the page refers to.
     author: Option<ExtendedGuid>,
 }
 
@@ -352,20 +352,21 @@ impl PageWriter {
         self.b.add(jcid::TITLE_NODE, t)
     }
 
-    /// The page's author object. It names the program and never the person, so a file tells nobody who wrote it.
+    /// The jcidReadOnlyAuthor of the page. Notes keeps no names of people, so it names the product.
     fn author(&mut self) -> ExtendedGuid {
         if let Some(id) = self.author {
             return id;
         }
         let mut p = PropertySet::default();
-        p.push(prop::AUTHOR, wz_bytes(WRITER_NAME));
+        p.push(prop::AUTHOR, wz_bytes("Brightdesk Notes"));
         let id = self.b.add(jcid::AUTHOR_CONTAINER, p);
         self.author = Some(id);
         id
     }
 
-    /// An outline element's properties.
+    /// An outline element's properties. Readers expect both authors ([MS-ONE] §2.2.21).
     fn oe_props(&mut self, content: ExtendedGuid, children: &[ExtendedGuid], list: Option<ExtendedGuid>) -> PropertySet {
+        let author = self.author();
         let mut oe = PropertySet::default();
         oe.push(prop::LAST_MODIFIED_TIME, PropertyValue::U32(self.modified));
         if !children.is_empty() {
@@ -375,7 +376,6 @@ impl PageWriter {
         if let Some(l) = list {
             oe.push(prop::LIST_NODES, PropertyValue::Ids(vec![l]));
         }
-        let author = self.author();
         oe.push(prop::OUTLINE_ELEMENT_CHILD_LEVEL, PropertyValue::U8(1))
             .push(prop::CREATION_TIME_STAMP, PropertyValue::U32(self.created))
             .push(prop::AUTHOR_ORIGINAL, PropertyValue::Ids(vec![author]))

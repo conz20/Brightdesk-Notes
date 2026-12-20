@@ -11,7 +11,21 @@
   const MAX_DELETED_NOTEBOOKS = 50;
   const INK_TOOLS = Object.freeze(['pen', 'highlighter']);
   const PAGE_BACKGROUNDS = Object.freeze(['#ffffff', '#f6f8fb', '#fff8e8', '#edf6ff', '#eef8f0', '#f7f0ff']);
-  const PAGE_BACKGROUND_PATTERNS = Object.freeze(['none', 'dots-small', 'dots-medium', 'dots-large', 'dots-triangle']);
+  const PAGE_BACKGROUND_PATTERNS = Object.freeze([
+    'none',
+    'dots-small',
+    'dots-medium',
+    'dots-large',
+    'dots-triangle',
+    'lines-narrow',
+    'lines-college',
+    'lines-standard',
+    'lines-wide',
+    'grid-small',
+    'grid-medium',
+    'grid-large',
+    'grid-very-large'
+  ]);
 
   function utf8ByteLength(value) {
     const text = String(value ?? '');
@@ -766,6 +780,61 @@
       sourceSectionCount: sourceNotebook.sections.length,
       targetSectionCount: targetNotebook.sections.length
     };
+  }
+
+  // Puts every page of one section at the end of another one and removes the empty section.
+  function mergeSections(workspace, from, to, actorId, options = {}) {
+    if (from.sectionId === to.sectionId) throw new Error('Choose a different section.');
+    const [sourceNotebook, targetNotebook] = [from, to].map(place => workspace.notebooks.find(item => item.id === place.notebookId));
+    const source = sourceNotebook && findSection(sourceNotebook, from.sectionId);
+    const target = targetNotebook && findSection(targetNotebook, to.sectionId);
+    if (!source || !target) throw new Error('The section could not be found.');
+    if (source.protection || target.protection) throw new Error('A section with a password cannot be merged. Remove its password first.');
+    if (sourceNotebook.sections.length < 2) throw new Error('A notebook needs at least one section.');
+    const may = (notebook, section) => can(notebook, actorId, 'edit', { type: 'section', id: section.id });
+    if (!may(sourceNotebook, source) || !may(targetNotebook, target)) throw new Error('You do not have permission to merge these sections.');
+    const total = targetNotebook.sections.reduce((sum, section) => sum + section.pages.length, 0);
+    if (sourceNotebook !== targetNotebook && total + source.pages.length > 20000) throw new Error('The other notebook does not have room for these pages.');
+
+    // Nobody may see more or less after the merge than before it.
+    const everyone = new Set(
+      [sourceNotebook, targetNotebook, source, target, ...source.pages].flatMap(item => (item.permissions || []).map(permission => permission.principalId))
+    );
+    const pages = source.pages.slice().sort((one, two) => one.order - two.order);
+    const roles = notebook =>
+      JSON.stringify(pages.flatMap(page => [...everyone].map(person => getEffectiveRole(notebook, person, { type: 'page', id: page.id }) || null)));
+    const before = roles(sourceNotebook);
+    const kept = { source: source.pages, target: target.pages };
+    target.pages = [...target.pages.slice().sort((one, two) => one.order - two.order), ...pages];
+    source.pages = [];
+    if (roles(targetNotebook) !== before) {
+      source.pages = kept.source;
+      target.pages = kept.target;
+      throw new Error('These sections have different access settings. Give both the same access first.');
+    }
+
+    const timestamp = readOptions(options).now();
+    target.pages.forEach((page, order) => {
+      page.order = order;
+    });
+    sourceNotebook.sections = sourceNotebook.sections.filter(section => section !== source);
+    sourceNotebook.sections.forEach((section, order) => {
+      section.order = order;
+    });
+    if (sourceNotebook === targetNotebook) {
+      for (const entry of sourceNotebook.recycleBin || []) {
+        if (entry.originalSectionId !== source.id) continue;
+        entry.originalSectionId = target.id;
+        entry.originalSectionTitle = target.title;
+      }
+    }
+    for (const item of [target, sourceNotebook, targetNotebook]) item.updatedAt = timestamp;
+    if (workspace.activeSectionId === source.id) {
+      workspace.activeNotebookId = targetNotebook.id;
+      workspace.activeSectionId = target.id;
+      workspace.activePageId = pages[0]?.id ?? target.pages[0]?.id ?? null;
+    }
+    return { section: target, notebook: targetNotebook, pageCount: pages.length };
   }
 
   function moveSectionToGroup(notebook, sectionId, groupId, actorId) {
@@ -1621,6 +1690,7 @@
     moveSectionSibling,
     moveSectionToNotebook,
     moveSectionToGroup,
+    mergeSections,
     createPage,
     movePage,
     movePageSibling,

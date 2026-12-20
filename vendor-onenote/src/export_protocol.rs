@@ -812,7 +812,7 @@ mod tests {
         let value: Value = serde_json::from_slice(VALID_MANIFEST).unwrap();
         let mut value = value;
         let attachment = serde_json::json!({
-            "exportId":"10000000-0000-4000-8000-000000000098",
+            "exportId":"10000000-0000-4000-8000-0000000000aa",
             "sourceId":"11111111-1111-4111-8111-111111111111",
             "pageSourceId":"brightdesk-page-root",
             "fileName":"image.png",
@@ -823,7 +823,7 @@ mod tests {
         });
         value["attachments"] = serde_json::json!([attachment]);
         value["sections"][0]["pages"][0]["attachmentIds"] =
-            serde_json::json!(["10000000-0000-4000-8000-000000000098"]);
+            serde_json::json!(["10000000-0000-4000-8000-0000000000aa"]);
         let bytes = serde_json::to_vec(&value).unwrap();
 
         assert_eq!(

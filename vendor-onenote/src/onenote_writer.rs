@@ -1169,12 +1169,7 @@ mod tests {
             parsed_notebook.file_identity().to_string(),
             manifest.notebook.export_id
         );
-        assert_eq!(
-            parsed_notebook.entries().len(),
-            1,
-            "{:?}",
-            parsed_notebook.report()
-        );
+        assert_eq!(parsed_notebook.entries().len(), 1);
         let parsed_group = match parsed_notebook.entries().first() {
             Some(onenote_parser::section::SectionEntry::SectionGroup(group)) => group,
             Some(onenote_parser::section::SectionEntry::Section(_)) => {

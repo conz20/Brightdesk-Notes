@@ -134,3 +134,13 @@ test('navigation labels exist in every bundled Notes interface language', () => 
     assert.ok(pack.translations['notes.navigationExpand'], locale + ' expand label');
   }
 });
+
+test('the buttons that the File menu presses are kept when the side list is built', () => {
+  const source = fs.readFileSync(path.join(__dirname, '..', 'src', 'notes-window.js'), 'utf8');
+  const columns = source.slice(source.indexOf('function buildColumns(panel)'));
+  const kept = columns.slice(columns.indexOf("const store = make('div', { hidden: true }"), columns.indexOf('panel.append(store);'));
+  assert.ok(kept.length > 0 && columns.indexOf('panel.append(store);') < columns.indexOf('side.replaceChildren('), 'the buttons must move before the list is emptied');
+  const pressed = [...source.matchAll(/\['[^']+', '[^']+', '(notes-(?:import|export|preview)-[a-z-]+)'\]/g)].map(match => match[1]);
+  assert.ok(pressed.length >= 8);
+  for (const id of pressed) assert.ok(kept.includes(`'${id}'`), `${id} is pressed by the File menu but not kept`);
+});

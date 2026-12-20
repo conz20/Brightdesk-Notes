@@ -85,6 +85,7 @@ html.bd-notes .notes-top-add:hover { background: var(--bd-hover); }
         { caption: 'New section', pick: commands.newSection },
         { caption: 'Password…', pick: commands.password },
         { caption: 'Move section…', pick: commands.organise },
+        { caption: 'Merge into another section…', pick: commands.mergeSection },
         { caption: 'Delete section', pick: commands.deleteSection }
       ],
       page: () => [

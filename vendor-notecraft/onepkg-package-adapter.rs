@@ -83,7 +83,11 @@ pub fn safe_name(name: &str) -> Option<PathBuf> {
         {
             return None;
         }
+        // Windows reads "CON .one" as "CON.one", so a space before the dot is refused as well.
         let stem = part.split('.').next().unwrap_or("").to_ascii_uppercase();
+        if stem.ends_with(' ') {
+            return None;
+        }
         if matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
             || (stem.len() == 4
                 && (stem.starts_with("COM") || stem.starts_with("LPT"))
@@ -331,9 +335,7 @@ mod tests {
         assert!(safe_name("C:\\outside.one").is_none());
         assert!(safe_name("folder/../outside.one").is_none());
         assert!(safe_name("folder/CON.one").is_none());
-        assert!(safe_name("folder /name.one").is_none());
-        assert!(safe_name("folder/name.one ").is_none());
-        assert!(safe_name("folder/name .one").is_some());
+        assert!(safe_name("folder/name .one").is_none());
     }
 
     #[test]

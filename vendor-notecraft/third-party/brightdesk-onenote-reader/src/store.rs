@@ -1334,7 +1334,7 @@ pub mod build {
         out
     }
 
-    /// The points of one pen stroke: across, down and pressure.
+    /// The points of one stroke: across, down, and the third value the pen gave.
     type Stroke = Vec<(i64, i64, i64)>;
 
     /// A whole section file with pages on it, built the way OneNote lays one out

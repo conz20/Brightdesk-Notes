@@ -106,11 +106,6 @@ pub mod prop {
     pub const RICH_EDIT_TEXT_LANG_ID: u32 = 0x1000_1CFE;
     pub const LAYOUT_TIGHT_ALIGNMENT: u32 = 0x0800_1CFF;
     pub const CREATION_TIME_STAMP: u32 = 0x1400_1D09;
-    /// The name in an author object ([MS-ONE] §2.2.67).
-    pub const AUTHOR: u32 = 0x1C00_1D75;
-    /// Required on every outline element ([MS-ONE] §2.2.68 and §2.2.69).
-    pub const AUTHOR_ORIGINAL: u32 = 0x2000_1D78;
-    pub const AUTHOR_MOST_RECENT: u32 = 0x2000_1D79;
     pub const DELETABLE: u32 = 0x0800_1D0C;
     pub const LIST_MSAA_INDEX: u32 = 0x1000_1D0E;
     pub const PAGE_MARGIN_ORIGIN_X: u32 = 0x1400_1D0F;
@@ -130,6 +125,10 @@ pub mod prop {
     pub const STRUCTURE_ELEMENT_CHILD_NODES: u32 = 0x2400_1D5F;
     pub const CHILD_GRAPH_SPACE_ELEMENT_NODES: u32 = 0x2C00_1D63;
     pub const META_DATA_OBJECTS_ABOVE_GRAPH_SPACE: u32 = 0x2400_3442;
+    /// The name in a jcidReadOnlyAuthor, and an outline element's two references to one.
+    pub const AUTHOR: u32 = 0x1C00_1D75;
+    pub const AUTHOR_ORIGINAL: u32 = 0x2000_1D78;
+    pub const AUTHOR_MOST_RECENT: u32 = 0x2000_1D79;
     pub const LAST_MODIFIED_TIME_STAMP: u32 = 0x1800_1D77;
     pub const LAST_MODIFIED_TIME: u32 = 0x1400_1D7A;
     pub const SCHEMA_REVISION_IN_ORDER_TO_READ: u32 = 0x1400_1D82;
