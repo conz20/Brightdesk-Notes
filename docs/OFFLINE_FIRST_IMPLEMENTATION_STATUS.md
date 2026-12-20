@@ -46,3 +46,13 @@ Required outcome:
 Record repository, full commit SHA, build/version, OS/version/architecture, network isolation method, test procedure, result, benchmark and CI/report link. Use synthetic data; keep personal notes, attachment content and private paths out of logs.
 
 No feature may be marked complete solely because its design, parser source, or documentation exists.
+
+## Packaged Rust evidence, 20 December 2026
+
+GitHub does not start jobs for this private repository: its message names failed account payments or the spending limit. That hid a Rust helper that did not compile.
+
+Linux x64 was checked by hand with Node.js 26.14.0, Rust 1.97.0 and Electron 45.8.0: format, Clippy with warnings as errors, 48 Rust tests, and a notebook exported and read back inside the packaged program.
+
+**Outstanding:** Windows, macOS, the pinned Rust 1.100.1, and opening an exported notebook in Microsoft OneNote.
+
+**Not shown by these builds:** running the installer itself, upgrading, removing, and the offline and reconnection tests in section 8 of the contract.
