@@ -106,6 +106,11 @@ pub mod prop {
     pub const RICH_EDIT_TEXT_LANG_ID: u32 = 0x1000_1CFE;
     pub const LAYOUT_TIGHT_ALIGNMENT: u32 = 0x0800_1CFF;
     pub const CREATION_TIME_STAMP: u32 = 0x1400_1D09;
+    /// The name in an author object ([MS-ONE] §2.2.67).
+    pub const AUTHOR: u32 = 0x1C00_1D75;
+    /// Required on every outline element ([MS-ONE] §2.2.68 and §2.2.69).
+    pub const AUTHOR_ORIGINAL: u32 = 0x2000_1D78;
+    pub const AUTHOR_MOST_RECENT: u32 = 0x2000_1D79;
     pub const DELETABLE: u32 = 0x0800_1D0C;
     pub const LIST_MSAA_INDEX: u32 = 0x1000_1D0E;
     pub const PAGE_MARGIN_ORIGIN_X: u32 = 0x1400_1D0F;

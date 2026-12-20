@@ -7,18 +7,18 @@
 use std::collections::{HashMap, HashSet};
 use std::fs::{self, OpenOptions};
 use std::io::Write;
-use std::path::{Component, Path};
+use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
 
 use chrono::{DateTime, Utc};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
-use notecraft_doc::{
-    Align, Color, ElementKind, Guid, Notebook, Outline, Page, PageElement, Paragraph, Point,
-    Run, Section, SectionEntry, SectionGroup, Size, SourceInfo,
-};
 use notecraft_doc::page::{ImageElement as DocImageElement, ImageFormat, PageBackground};
+use notecraft_doc::{
+    Align, Color, ElementKind, Guid, Notebook, Outline, Page, PageElement, Paragraph, Point, Run,
+    Section, SectionEntry, SectionGroup, Size, SourceInfo,
+};
 use notecraft_one::{NotebookFile, notebook_files, notebook_from_files};
 
 use crate::export_protocol::{
@@ -170,7 +170,8 @@ fn map_paragraph(block: &ExportBlock) -> Result<Paragraph, OneNoteWriterError> {
         runs: paragraph_runs(block)?,
         align: map_alignment(&block.alignment),
         ..Paragraph::default()
-    }.sanitized())
+    }
+    .sanitized())
 }
 
 fn ordered_pages(section: &ExportSection) -> Result<Vec<&ExportPage>, OneNoteWriterError> {
@@ -296,7 +297,11 @@ fn build_section(
     for page in ordered_pages(source)? {
         let mut paragraphs = Vec::with_capacity(page.blocks.len());
         for block in &page.blocks {
-            if block.runs.iter().any(|run| run.superscript || run.subscript) {
+            if block
+                .runs
+                .iter()
+                .any(|run| run.superscript || run.subscript)
+            {
                 warnings.push(json!({
                     "scope": "page",
                     "pageId": page.source_id,
@@ -310,10 +315,7 @@ fn build_section(
 
         let mut elements = Vec::new();
         if !paragraphs.is_empty() {
-            let outline = Outline::with_paragraphs(
-                Point::new(36.0, 48.0),
-                paragraphs,
-            );
+            let outline = Outline::with_paragraphs(Point::new(36.0, 48.0), paragraphs);
             elements.push(PageElement::new(ElementKind::Outline(outline)));
         }
 
@@ -390,24 +392,33 @@ fn build_section(
 }
 
 fn count_sections(entries: &[SectionEntry]) -> usize {
-    entries.iter().map(|entry| match entry {
-        SectionEntry::Section(_) => 1,
-        SectionEntry::Group(group) => count_sections(&group.entries),
-    }).sum()
+    entries
+        .iter()
+        .map(|entry| match entry {
+            SectionEntry::Section(_) => 1,
+            SectionEntry::Group(group) => count_sections(&group.entries),
+        })
+        .sum()
 }
 
 fn count_groups(entries: &[SectionEntry]) -> usize {
-    entries.iter().map(|entry| match entry {
-        SectionEntry::Section(_) => 0,
-        SectionEntry::Group(group) => 1 + count_groups(&group.entries),
-    }).sum()
+    entries
+        .iter()
+        .map(|entry| match entry {
+            SectionEntry::Section(_) => 0,
+            SectionEntry::Group(group) => 1 + count_groups(&group.entries),
+        })
+        .sum()
 }
 
 fn count_pages(entries: &[SectionEntry]) -> usize {
-    entries.iter().map(|entry| match entry {
-        SectionEntry::Section(section) => section.pages.len(),
-        SectionEntry::Group(group) => count_pages(&group.entries),
-    }).sum()
+    entries
+        .iter()
+        .map(|entry| match entry {
+            SectionEntry::Section(section) => section.pages.len(),
+            SectionEntry::Group(group) => count_pages(&group.entries),
+        })
+        .sum()
 }
 
 fn collect_sections<'a>(entries: &'a [SectionEntry], output: &mut Vec<&'a Section>) {
@@ -443,7 +454,8 @@ fn verify_entry_tree(
                 }
             }
             (SectionEntry::Group(expected_group), SectionEntry::Group(actual_group)) => {
-                if expected_group.id != actual_group.id || expected_group.name != actual_group.name {
+                if expected_group.id != actual_group.id || expected_group.name != actual_group.name
+                {
                     return Err(OneNoteWriterError::new(
                         "writer_self_read_mismatch",
                         "The generated OneNote notebook did not preserve a section group's identity, name or tab position.",
@@ -464,17 +476,23 @@ fn verify_entry_tree(
 
 fn page_element_content_matches(expected: &PageElement, actual: &PageElement) -> bool {
     match (&expected.kind, &actual.kind) {
-        (ElementKind::Outline(left), ElementKind::Outline(right)) => {
-            left.blocks == right.blocks
-        }
+        (ElementKind::Outline(left), ElementKind::Outline(right)) => left.blocks == right.blocks,
         (ElementKind::Image(left), ElementKind::Image(right)) => {
             left.data.as_ref() == right.data.as_ref()
                 && left.format == right.format
                 && left.alt == right.alt
         }
         (
-            ElementKind::EmbeddedFile { name: left_name, bytes: left_bytes, .. },
-            ElementKind::EmbeddedFile { name: right_name, bytes: right_bytes, .. },
+            ElementKind::EmbeddedFile {
+                name: left_name,
+                bytes: left_bytes,
+                ..
+            },
+            ElementKind::EmbeddedFile {
+                name: right_name,
+                bytes: right_bytes,
+                ..
+            },
         ) => left_name == right_name && left_bytes.as_ref() == right_bytes.as_ref(),
         _ => expected.kind == actual.kind,
     }
@@ -482,7 +500,10 @@ fn page_element_content_matches(expected: &PageElement, actual: &PageElement) ->
 
 fn page_element_content_matches_all(expected: &[PageElement], actual: &[PageElement]) -> bool {
     expected.len() == actual.len()
-        && expected.iter().zip(actual).all(|(left, right)| page_element_content_matches(left, right))
+        && expected
+            .iter()
+            .zip(actual)
+            .all(|(left, right)| page_element_content_matches(left, right))
 }
 
 fn verify_internal_round_trip(
@@ -528,7 +549,8 @@ fn verify_internal_round_trip(
                 "The generated OneNote section did not preserve its page count during internal read-back.",
             ));
         }
-        for (expected_page, parsed_page) in expected_section.pages.iter().zip(&parsed_section.pages) {
+        for (expected_page, parsed_page) in expected_section.pages.iter().zip(&parsed_section.pages)
+        {
             if expected_page.id != parsed_page.id
                 || expected_page.title != parsed_page.title
                 || expected_page.level != parsed_page.level
@@ -563,16 +585,42 @@ fn output_component_is_safe(component: &str) -> bool {
         || component == ".."
         || component.ends_with('.')
         || component.ends_with(' ')
-        || component.chars().any(|value| value.is_control() || matches!(value, '<' | '>' | ':' | '"' | '/' | '\\' | '|' | '?' | '*'))
+        || component.chars().any(|value| {
+            value.is_control()
+                || matches!(value, '<' | '>' | ':' | '"' | '/' | '\\' | '|' | '?' | '*')
+        })
     {
         return false;
     }
-    let stem = component.split('.').next().unwrap_or_default().trim_end_matches([' ', '.']);
+    let stem = component
+        .split('.')
+        .next()
+        .unwrap_or_default()
+        .trim_end_matches([' ', '.']);
     !matches!(
         stem.to_ascii_uppercase().as_str(),
-        "CON" | "PRN" | "AUX" | "NUL" |
-        "COM1" | "COM2" | "COM3" | "COM4" | "COM5" | "COM6" | "COM7" | "COM8" | "COM9" |
-        "LPT1" | "LPT2" | "LPT3" | "LPT4" | "LPT5" | "LPT6" | "LPT7" | "LPT8" | "LPT9"
+        "CON"
+            | "PRN"
+            | "AUX"
+            | "NUL"
+            | "COM1"
+            | "COM2"
+            | "COM3"
+            | "COM4"
+            | "COM5"
+            | "COM6"
+            | "COM7"
+            | "COM8"
+            | "COM9"
+            | "LPT1"
+            | "LPT2"
+            | "LPT3"
+            | "LPT4"
+            | "LPT5"
+            | "LPT6"
+            | "LPT7"
+            | "LPT8"
+            | "LPT9"
     )
 }
 
@@ -611,10 +659,16 @@ fn ensure_output_directory(root: &Path) -> Result<PathBuf, OneNoteWriterError> {
         ));
     }
     let canonical_root = root.canonicalize().map_err(|_| {
-        OneNoteWriterError::new("invalid_staging_root", "The private OneNote staging root is unavailable.")
+        OneNoteWriterError::new(
+            "invalid_staging_root",
+            "The private OneNote staging root is unavailable.",
+        )
     })?;
     let canonical_output = output.canonicalize().map_err(|_| {
-        OneNoteWriterError::new("invalid_output_directory", "The private OneNote output directory is unavailable.")
+        OneNoteWriterError::new(
+            "invalid_output_directory",
+            "The private OneNote output directory is unavailable.",
+        )
     })?;
     if !canonical_output.starts_with(&canonical_root) {
         return Err(OneNoteWriterError::new(
@@ -649,7 +703,10 @@ fn write_output_files(
             ));
         }
         let size = u64::try_from(file.bytes.len()).map_err(|_| {
-            OneNoteWriterError::new("output_file_limit", "A generated OneNote file exceeds the supported size limit.")
+            OneNoteWriterError::new(
+                "output_file_limit",
+                "A generated OneNote file exceeds the supported size limit.",
+            )
         })?;
         if size == 0 || size > MAX_OUTPUT_FILE_BYTES {
             return Err(OneNoteWriterError::new(
@@ -672,7 +729,10 @@ fn write_output_files(
                 Ok(()) => {}
                 Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
                     let metadata = fs::symlink_metadata(&destination).map_err(|_| {
-                        OneNoteWriterError::new("output_write_error", "The OneNote output directory could not be inspected.")
+                        OneNoteWriterError::new(
+                            "output_write_error",
+                            "The OneNote output directory could not be inspected.",
+                        )
                     })?;
                     if !metadata.is_dir() || metadata.file_type().is_symlink() {
                         return Err(OneNoteWriterError::new(
@@ -690,7 +750,10 @@ fn write_output_files(
             }
         }
         destination.push(components.last().ok_or_else(|| {
-            OneNoteWriterError::new("invalid_output_path", "A generated OneNote file path is empty.")
+            OneNoteWriterError::new(
+                "invalid_output_path",
+                "A generated OneNote file path is empty.",
+            )
         })?);
 
         let mut writer = OpenOptions::new()
@@ -704,10 +767,16 @@ fn write_output_files(
                 )
             })?;
         writer.write_all(&file.bytes).map_err(|_| {
-            OneNoteWriterError::new("output_write_error", "The OneNote helper could not write a generated file.")
+            OneNoteWriterError::new(
+                "output_write_error",
+                "The OneNote helper could not write a generated file.",
+            )
         })?;
         writer.sync_all().map_err(|_| {
-            OneNoteWriterError::new("output_write_error", "The OneNote helper could not flush a generated file.")
+            OneNoteWriterError::new(
+                "output_write_error",
+                "The OneNote helper could not flush a generated file.",
+            )
         })?;
 
         output.push(OutputFile {
@@ -779,7 +848,10 @@ pub fn write_notebook(
             ));
         }
         let mut result = Vec::new();
-        for group in groups.iter().filter(|group| group.parent_export_id.as_deref() == parent_id) {
+        for group in groups
+            .iter()
+            .filter(|group| group.parent_export_id.as_deref() == parent_id)
+        {
             let nested = build_level(
                 groups,
                 source_sections,
@@ -900,7 +972,12 @@ mod tests {
 
     #[test]
     fn generated_paths_reject_traversal_and_windows_device_names() {
-        for path in ["../outside.one", "A/../../outside.one", "CON.one", "folder/NUL"] {
+        for path in [
+            "../outside.one",
+            "A/../../outside.one",
+            "CON.one",
+            "folder/NUL",
+        ] {
             assert!(validate_generated_path(path).is_err(), "{path}");
         }
         assert!(validate_generated_path("Projects/Plans.one").is_ok());
@@ -909,8 +986,14 @@ mod tests {
     #[test]
     fn output_file_manifest_checks_case_insensitive_duplicates() {
         let files = vec![
-            NotebookFile { path: "General.one".to_owned(), bytes: vec![1] },
-            NotebookFile { path: "general.ONE".to_owned(), bytes: vec![2] },
+            NotebookFile {
+                path: "General.one".to_owned(),
+                bytes: vec![1],
+            },
+            NotebookFile {
+                path: "general.ONE".to_owned(),
+                bytes: vec![2],
+            },
         ];
         let path = std::env::temp_dir().join("brightdesk-notes-one-writer-test-output");
         let _ = fs::remove_dir_all(&path);
@@ -937,7 +1020,10 @@ mod tests {
             pos: Point::new(36.0, 96.0),
         });
 
-        assert!(page_element_content_matches(&expected, &same_payload_at_a_different_position));
+        assert!(page_element_content_matches(
+            &expected,
+            &same_payload_at_a_different_position
+        ));
         assert!(!page_element_content_matches(&expected, &changed_payload));
     }
 
@@ -996,7 +1082,7 @@ mod tests {
 
     #[test]
     fn writes_a_complete_one_section_and_notebook_toc_from_the_brightdesk_fixture() {
-        let manifest_bytes = include_bytes!("../../../tests/fixtures/onenote-export-manifest-v1.json");
+        let manifest_bytes = include_bytes!("../../tests/fixtures/onenote-export-manifest-v1.json");
         let mut manifest = crate::export_protocol::parse_export_manifest_bytes(manifest_bytes)
             .expect("Brightdesk fixture manifest should be valid");
         let attachment_export_id = "10000000-0000-4000-8000-000000000099";
@@ -1024,7 +1110,9 @@ mod tests {
         fs::create_dir_all(export_root.join("assets")).unwrap();
         fs::create_dir_all(&output_root).unwrap();
         fs::write(
-            export_root.join("assets").join(format!("{attachment_export_id}.txt")),
+            export_root
+                .join("assets")
+                .join(format!("{attachment_export_id}.txt")),
             attachment_bytes,
         )
         .unwrap();
@@ -1039,17 +1127,20 @@ mod tests {
 
         let files = result["files"].as_array().expect("writer file manifest");
         assert!(files.iter().any(|file| {
-            file["relativePath"].as_str().is_some_and(|value| value.ends_with(".one"))
+            file["relativePath"]
+                .as_str()
+                .is_some_and(|value| value.ends_with(".one"))
         }));
         assert!(files.iter().any(|file| {
-            file["relativePath"].as_str().is_some_and(|value| {
-                value.eq_ignore_ascii_case("Open Notebook.onetoc2")
-            })
+            file["relativePath"]
+                .as_str()
+                .is_some_and(|value| value.eq_ignore_ascii_case("Open Notebook.onetoc2"))
         }));
 
         for file in files {
             let relative = file["relativePath"].as_str().expect("relative output path");
-            let bytes = fs::read(output_root.join(relative)).expect("generated OneNote output exists");
+            let bytes =
+                fs::read(output_root.join(relative)).expect("generated OneNote output exists");
             assert_eq!(bytes.len() as u64, file["sizeBytes"].as_u64().unwrap());
             assert_eq!(
                 format!("{:x}", Sha256::digest(&bytes)),
@@ -1074,8 +1165,16 @@ mod tests {
         let parsed_notebook = parser
             .parse_notebook(toc_typed_path)
             .expect("independent OneNote parser should read generated .onetoc2 and its section");
-        assert_eq!(parsed_notebook.file_identity().to_string(), manifest.notebook.export_id);
-        assert_eq!(parsed_notebook.entries().len(), 1);
+        assert_eq!(
+            parsed_notebook.file_identity().to_string(),
+            manifest.notebook.export_id
+        );
+        assert_eq!(
+            parsed_notebook.entries().len(),
+            1,
+            "{:?}",
+            parsed_notebook.report()
+        );
         let parsed_group = match parsed_notebook.entries().first() {
             Some(onenote_parser::section::SectionEntry::SectionGroup(group)) => group,
             Some(onenote_parser::section::SectionEntry::Section(_)) => {
@@ -1084,7 +1183,10 @@ mod tests {
             None => panic!("independent parser should return the Projects section group"),
         };
         assert_eq!(parsed_group.display_name(), "Projects");
-        assert_eq!(parsed_group.file_identity().to_string(), manifest.section_groups[0].export_id);
+        assert_eq!(
+            parsed_group.file_identity().to_string(),
+            manifest.section_groups[0].export_id
+        );
         assert_eq!(parsed_group.entries().len(), 1);
         let parsed_group_section = match parsed_group.entries().first() {
             Some(onenote_parser::section::SectionEntry::Section(section)) => section,
@@ -1103,7 +1205,10 @@ mod tests {
             .iter()
             .find_map(|file| {
                 let relative = file["relativePath"].as_str()?;
-                relative.to_ascii_lowercase().ends_with(".one").then_some(relative)
+                relative
+                    .to_ascii_lowercase()
+                    .ends_with(".one")
+                    .then_some(relative)
             })
             .expect("generated OneNote section path");
         let section_path = output_root.join(section_file);
@@ -1116,7 +1221,10 @@ mod tests {
         let parsed_section = parser
             .parse_section(section_typed_path)
             .expect("independent OneNote parser should read generated .one section");
-        assert_eq!(parsed_section.file_identity().to_string(), manifest.sections[0].export_id);
+        assert_eq!(
+            parsed_section.file_identity().to_string(),
+            manifest.sections[0].export_id
+        );
         let parsed_pages = parsed_section
             .page_series()
             .iter()
@@ -1134,10 +1242,7 @@ mod tests {
         drop(parsed_page_titles);
         drop(parsed_pages);
         drop(parsed_section);
-        drop(parsed_group_section);
-        drop(parsed_group);
         drop(parsed_notebook);
-        drop(parser);
 
         fs::remove_dir_all(&staging_root).unwrap();
     }
