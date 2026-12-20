@@ -55,4 +55,15 @@ Linux x64 was checked by hand with Node.js 26.14.0, Rust 1.97.0 and Electron 45.
 
 **Outstanding:** Windows, macOS, the pinned Rust 1.100.1, and opening an exported notebook in Microsoft OneNote.
 
-**Not shown by these builds:** running the installer itself, upgrading, removing, and the offline and reconnection tests in section 8 of the contract.
+## Installed product evidence, 20 December 2026
+
+`node scripts/verify-installer.js <win|mac|linux> <installer folder>` installs the finished installer, makes work through the product's own window with the internet cut off, ends the program without warning, opens it again, loses and regains the connection, installs again over the top, checks the work is still there, and uninstalls. Node.js 26.14.0, Electron 45.8.0.
+
+| System | Result |
+| --- | --- |
+| Linux x64, deb and AppImage, built and run locally (Ubuntu 24.04) | Passed |
+| Windows and macOS installers | Outstanding: runs in this repository's installer job |
+
+The internet is replaced by a local stand-in that records every request made by the windows and by the program behind them. Nothing was requested until new fonts were asked for, and then only `raw.githubusercontent.com` was contacted. Automatic updates stay switched off until a release exists.
+
+**Still outstanding:** upgrading from an older version (no earlier release exists, so the same version was installed again), an internet connection that is slow or drops part-way through a font download, and import and export of files while offline.
