@@ -276,3 +276,7 @@ Opening the program while it is already open now shows the open window. Two copi
 - **Handwriting to text.** Draw > Ink to text turns pen writing, or only the selected part, into typed text. Undo brings the drawing back. Check the result, because unclear writing can be read wrongly.
 - **All of this works without the internet.** Reading uses the PP-OCRv5 mobile model from PaddleOCR (Apache-2.0) and ONNX Runtime Web (MIT). Both are packed with Notes.
 - **OneNote helper in installers.** The installer settings looked for the OneNote helper in an old folder and then left it out. Both are repaired, and `tests/notes-packaging.test.js` checks it.
+
+## Local Rust engine
+
+OneNote sections, notebooks and packages are read and written on this computer by a small Rust program. Exported notebooks name Brightdesk Notes as the author of each paragraph, as Microsoft's format requires, and never the person. They have been read back by an independent reader; opening them in Microsoft OneNote itself is not yet checked. Every installer build starts the packaged program and checks that Rust exports a notebook and reads it back inside it, on Windows, macOS and Linux. Rust works only on this computer and has no network access.

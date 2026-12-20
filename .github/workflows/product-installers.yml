@@ -151,6 +151,10 @@ jobs:
         with:
           name: ${{ matrix.helper_artifact }}
           path: vendor-onenote/target/release
+      # Artifacts arrive without the permission to run, which macOS and Linux need.
+      - name: Let the downloaded helper run
+        if: matrix.platform != 'win'
+        run: chmod +x vendor-onenote/target/release/brightdesk-onenote-helper
       - name: Verify the packaged OneNote helper resource
         run: node scripts/verify-onenote-helper-resource.js
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -159,6 +163,8 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run dist:product:${{ matrix.platform }}
+      - name: Export and read back a notebook inside the packaged program
+        run: node scripts/verify-packaged-onenote-helper.js ${{ matrix.platform }}
       - run: npm run verify:product:${{ matrix.platform }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
