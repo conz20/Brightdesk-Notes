@@ -293,4 +293,5 @@ Opening the program while it is already open now shows the open window. Two copi
 - **Stickers.** Insert > Stickers has 26 original Brightdesk stickers in three sizes.
 - **Dock to side.** View > Dock to side makes Notes a narrow window at the right of the screen that stays in front of other programs. Full window puts it back.
 - **Merging sections.** Right-click a section and choose Merge into another section to move all its pages there. Sections with a password are not merged.
+- **Opening and saving OneNote notebooks.** The OneNote helper builds and passes its own tests again, every paragraph it saves names an author as the format asks, and names with a space before the dot are refused. The choices under File > Open and File > Export reach their tools again. Files have been saved and read back on Linux, but not yet opened in Microsoft OneNote.
 - **Colour on bold text.** A colour, font or size on bold or italic text is now kept when the page is opened again.

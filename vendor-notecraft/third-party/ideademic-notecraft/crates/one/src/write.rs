@@ -102,6 +102,8 @@ struct PageWriter {
     lcid: u32,
     /// Tag definitions by NoteCraft tag name.
     tags: HashMap<&'static str, ExtendedGuid>,
+    /// The author every outline element of the page refers to.
+    author: Option<ExtendedGuid>,
 }
 
 /// Writes one page as its object space; also returns the page metadata (copied into the
@@ -116,6 +118,7 @@ pub(crate) fn page_space(page: &Page) -> Result<(ObjectSpace, PropertySet)> {
         formats: HashMap::new(),
         lcid: LCID_EN_US,
         tags: HashMap::new(),
+        author: None,
     };
     let title = w.title(page);
     let mut children = Vec::new();
@@ -349,8 +352,21 @@ impl PageWriter {
         self.b.add(jcid::TITLE_NODE, t)
     }
 
-    /// An outline element's properties.
+    /// The jcidReadOnlyAuthor of the page. Notes keeps no names of people, so it names the product.
+    fn author(&mut self) -> ExtendedGuid {
+        if let Some(id) = self.author {
+            return id;
+        }
+        let mut p = PropertySet::default();
+        p.push(prop::AUTHOR, wz_bytes("Brightdesk Notes"));
+        let id = self.b.add(jcid::AUTHOR_CONTAINER, p);
+        self.author = Some(id);
+        id
+    }
+
+    /// An outline element's properties. Readers expect both authors ([MS-ONE] §2.2.21).
     fn oe_props(&mut self, content: ExtendedGuid, children: &[ExtendedGuid], list: Option<ExtendedGuid>) -> PropertySet {
+        let author = self.author();
         let mut oe = PropertySet::default();
         oe.push(prop::LAST_MODIFIED_TIME, PropertyValue::U32(self.modified));
         if !children.is_empty() {
@@ -360,7 +376,10 @@ impl PageWriter {
         if let Some(l) = list {
             oe.push(prop::LIST_NODES, PropertyValue::Ids(vec![l]));
         }
-        oe.push(prop::OUTLINE_ELEMENT_CHILD_LEVEL, PropertyValue::U8(1)).push(prop::CREATION_TIME_STAMP, PropertyValue::U32(self.created));
+        oe.push(prop::OUTLINE_ELEMENT_CHILD_LEVEL, PropertyValue::U8(1))
+            .push(prop::CREATION_TIME_STAMP, PropertyValue::U32(self.created))
+            .push(prop::AUTHOR_ORIGINAL, PropertyValue::Ids(vec![author]))
+            .push(prop::AUTHOR_MOST_RECENT, PropertyValue::Ids(vec![author]));
         oe
     }
 

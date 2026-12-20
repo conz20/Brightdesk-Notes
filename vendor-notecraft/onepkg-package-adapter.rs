@@ -28,7 +28,10 @@ impl Scratch {
         fs::create_dir_all(&base).map_err(|_| "temporary folder unavailable".to_owned())?;
         loop {
             let sequence = SCRATCH_COUNT.fetch_add(1, Ordering::Relaxed);
-            let path = base.join(format!("brightdesk-onepkg-{}-{sequence}", std::process::id()));
+            let path = base.join(format!(
+                "brightdesk-onepkg-{}-{sequence}",
+                std::process::id()
+            ));
             match fs::create_dir(&path) {
                 Ok(()) => {
                     #[cfg(unix)]
@@ -36,7 +39,9 @@ impl Scratch {
                         use std::os::unix::fs::PermissionsExt;
                         if fs::set_permissions(&path, fs::Permissions::from_mode(0o700)).is_err() {
                             let _ = fs::remove_dir(&path);
-                            return Err("private temporary folder permissions could not be set".to_owned());
+                            return Err(
+                                "private temporary folder permissions could not be set".to_owned()
+                            );
                         }
                     }
                     return Ok(Scratch { path });
@@ -72,15 +77,24 @@ pub fn safe_name(name: &str) -> Option<PathBuf> {
             || part.ends_with('.')
             || part.contains(':')
             || part.chars().any(char::is_control)
-            || part.chars().any(|c| matches!(c, '<' | '>' | '"' | '|' | '?' | '*'))
+            || part
+                .chars()
+                .any(|c| matches!(c, '<' | '>' | '"' | '|' | '?' | '*'))
         {
             return None;
         }
+        // Windows reads "CON .one" as "CON.one", so a space before the dot is refused as well.
         let stem = part.split('.').next().unwrap_or("").to_ascii_uppercase();
+        if stem.ends_with(' ') {
+            return None;
+        }
         if matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL")
             || (stem.len() == 4
                 && (stem.starts_with("COM") || stem.starts_with("LPT"))
-                && stem.as_bytes().get(3).is_some_and(|b| (b'1'..=b'9').contains(b)))
+                && stem
+                    .as_bytes()
+                    .get(3)
+                    .is_some_and(|b| (b'1'..=b'9').contains(b)))
         {
             return None;
         }
@@ -122,15 +136,19 @@ pub fn unpack(package: &Path, into: &Path) -> Result<usize, String> {
         return Err("package extraction folder must be empty".to_owned());
     }
 
-    let file = fs::File::open(package).map_err(|_| "OneNote package could not be read".to_owned())?;
+    let file =
+        fs::File::open(package).map_err(|_| "OneNote package could not be read".to_owned())?;
     let mut cabinet = cab::Cabinet::new(file)
         .map_err(|_| "selected file is not a readable OneNote CAB package".to_owned())?;
     let entries: Vec<(String, u64)> = cabinet
         .folder_entries()
         .flat_map(|folder| {
-            folder
-                .file_entries()
-                .map(|entry| (entry.name().to_owned(), u64::from(entry.uncompressed_size())))
+            folder.file_entries().map(|entry| {
+                (
+                    entry.name().to_owned(),
+                    u64::from(entry.uncompressed_size()),
+                )
+            })
         })
         .collect();
     if entries.is_empty() || entries.len() > MAX_FILES {
@@ -173,12 +191,15 @@ pub fn unpack(package: &Path, into: &Path) -> Result<usize, String> {
         let parent = target
             .parent()
             .ok_or_else(|| "OneNote package destination path is invalid".to_owned())?;
-        fs::create_dir_all(parent).map_err(|_| "OneNote package folder could not be created".to_owned())?;
+        fs::create_dir_all(parent)
+            .map_err(|_| "OneNote package folder could not be created".to_owned())?;
         let mut output = fs::OpenOptions::new()
             .write(true)
             .create_new(true)
             .open(&target)
-            .map_err(|_| "OneNote package file could not be created without overwriting".to_owned())?;
+            .map_err(|_| {
+                "OneNote package file could not be created without overwriting".to_owned()
+            })?;
         let reader = cabinet
             .read_file(&name)
             .map_err(|_| "OneNote package member could not be decompressed".to_owned())?;
@@ -193,17 +214,24 @@ pub fn unpack(package: &Path, into: &Path) -> Result<usize, String> {
                 break;
             }
             written = written
-                .checked_add(u64::try_from(count).map_err(|_| "OneNote package member is too large".to_owned())?)
+                .checked_add(
+                    u64::try_from(count)
+                        .map_err(|_| "OneNote package member is too large".to_owned())?,
+                )
                 .ok_or_else(|| "OneNote package member is too large".to_owned())?;
             if written > declared_size || written > MAX_FILE_BYTES {
                 return Err("OneNote package member exceeded its declared size".to_owned());
             }
-            output.write_all(&buffer[..count]).map_err(|_| "OneNote package member could not be written".to_owned())?;
+            output
+                .write_all(&buffer[..count])
+                .map_err(|_| "OneNote package member could not be written".to_owned())?;
         }
         if written != declared_size {
             return Err("OneNote package member was incomplete".to_owned());
         }
-        output.flush().map_err(|_| "OneNote package member could not be finalised".to_owned())?;
+        output
+            .flush()
+            .map_err(|_| "OneNote package member could not be finalised".to_owned())?;
     }
     Ok(file_count)
 }
@@ -235,10 +263,22 @@ pub fn find_notebook_toc(root: &Path) -> Result<PathBuf, String> {
                 return Err("symbolic links are not allowed in a OneNote package".to_owned());
             }
             if metadata.is_dir() {
-                walk(&entry.path(), depth + 1, entries_seen, toc_files, section_count)?;
+                walk(
+                    &entry.path(),
+                    depth + 1,
+                    entries_seen,
+                    toc_files,
+                    section_count,
+                )?;
             } else if metadata.is_file() {
-                match entry.path().extension().and_then(|extension| extension.to_str()) {
-                    Some(extension) if extension.eq_ignore_ascii_case("onetoc2") => toc_files.push(entry.path()),
+                match entry
+                    .path()
+                    .extension()
+                    .and_then(|extension| extension.to_str())
+                {
+                    Some(extension) if extension.eq_ignore_ascii_case("onetoc2") => {
+                        toc_files.push(entry.path())
+                    }
                     Some(extension) if extension.eq_ignore_ascii_case("one") => *section_count += 1,
                     _ => {}
                 }
@@ -252,11 +292,21 @@ pub fn find_notebook_toc(root: &Path) -> Result<PathBuf, String> {
     let mut toc_files = Vec::new();
     let mut section_count = 0;
     let mut entries_seen = 0;
-    walk(root, 0, &mut entries_seen, &mut toc_files, &mut section_count)?;
+    walk(
+        root,
+        0,
+        &mut entries_seen,
+        &mut toc_files,
+        &mut section_count,
+    )?;
     if toc_files.len() != 1 || section_count == 0 {
-        return Err("OneNote package must contain exactly one index and at least one section".to_owned());
+        return Err(
+            "OneNote package must contain exactly one index and at least one section".to_owned(),
+        );
     }
-    toc_files.pop().ok_or_else(|| "OneNote package index is missing".to_owned())
+    toc_files
+        .pop()
+        .ok_or_else(|| "OneNote package index is missing".to_owned())
 }
 
 #[cfg(test)]
@@ -276,10 +326,13 @@ mod tests {
 
     #[test]
     fn accepts_safe_nested_paths_and_rejects_traversal_and_platform_names() {
-        assert_eq!(safe_name("Research/Section.one"), Some(PathBuf::from("Research").join("Section.one")));
-        assert!(safe_name("..\\\\escape.one").is_none());
+        assert_eq!(
+            safe_name("Research/Section.one"),
+            Some(PathBuf::from("Research").join("Section.one"))
+        );
+        assert!(safe_name("..\\escape.one").is_none());
         assert!(safe_name("/absolute.one").is_none());
-        assert!(safe_name("C:\\\\outside.one").is_none());
+        assert!(safe_name("C:\\outside.one").is_none());
         assert!(safe_name("folder/../outside.one").is_none());
         assert!(safe_name("folder/CON.one").is_none());
         assert!(safe_name("folder/name .one").is_none());
@@ -293,7 +346,14 @@ mod tests {
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
-            assert_eq!(fs::metadata(&first.path).expect("scratch metadata").permissions().mode() & 0o777, 0o700);
+            assert_eq!(
+                fs::metadata(&first.path)
+                    .expect("scratch metadata")
+                    .permissions()
+                    .mode()
+                    & 0o777,
+                0o700
+            );
         }
         let first_path = first.path.clone();
         drop(first);
@@ -320,8 +380,10 @@ mod tests {
         let mut builder = cab::CabinetBuilder::new();
         let folder = builder.add_folder(cab::CompressionType::None);
         folder.add_file("Notebook.onetoc2");
-        folder.add_file("Research\\\\Section.one");
-        let mut writer = builder.build(fs::File::create(&package_path).expect("package file")).expect("cabinet");
+        folder.add_file("Research\\Section.one");
+        let mut writer = builder
+            .build(fs::File::create(&package_path).expect("package file"))
+            .expect("cabinet");
         let mut index = 0;
         let payloads: [&[u8]; 2] = [b"notebook-index", b"section-file"];
         while let Some(mut file) = writer.next_file().expect("next file") {
@@ -345,8 +407,12 @@ mod tests {
         let directory = temporary_directory();
         let package_path = directory.join("hostile.onepkg");
         let mut builder = cab::CabinetBuilder::new();
-        builder.add_folder(cab::CompressionType::None).add_file("..\\\\escaped.one");
-        let mut writer = builder.build(fs::File::create(&package_path).expect("package file")).expect("cabinet");
+        builder
+            .add_folder(cab::CompressionType::None)
+            .add_file("..\\escaped.one");
+        let mut writer = builder
+            .build(fs::File::create(&package_path).expect("package file"))
+            .expect("cabinet");
         while let Some(mut file) = writer.next_file().expect("next file") {
             file.write_all(b"escape attempt").expect("write CAB member");
         }

@@ -23,8 +23,14 @@ impl<'a> Reader<'a> {
     }
 
     pub fn take(&mut self, n: usize) -> Result<&'a [u8]> {
-        let end = self.pos.checked_add(n).ok_or(OneError::Truncated(self.what))?;
-        let out = self.data.get(self.pos..end).ok_or(OneError::Truncated(self.what))?;
+        let end = self
+            .pos
+            .checked_add(n)
+            .ok_or(OneError::Truncated(self.what))?;
+        let out = self
+            .data
+            .get(self.pos..end)
+            .ok_or(OneError::Truncated(self.what))?;
         self.pos = end;
         Ok(out)
     }
@@ -63,7 +69,10 @@ impl<'a> Reader<'a> {
 
 /// Little-endian value of up to 8 bytes (extra bytes are ignored).
 pub fn le(b: &[u8]) -> u64 {
-    b.iter().take(8).enumerate().fold(0u64, |acc, (i, &x)| acc | (u64::from(x) << (8 * i)))
+    b.iter()
+        .take(8)
+        .enumerate()
+        .fold(0u64, |acc, (i, &x)| acc | (u64::from(x) << (8 * i)))
 }
 
 /// A slice of `data`, or an error if it lies outside.
@@ -76,7 +85,12 @@ pub fn slice<'a>(data: &'a [u8], start: u64, len: u64, what: &'static str) -> Re
 
 /// UTF-16LE text up to the first NUL (or the end).
 pub fn utf16(b: &[u8]) -> String {
-    let units: Vec<u16> = b.as_chunks::<2>().0.iter().map(|c| u16::from_le_bytes(*c)).collect();
+    let units: Vec<u16> = b
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|c| u16::from_le_bytes(*c))
+        .collect();
     let end = units.iter().position(|&u| u == 0).unwrap_or(units.len());
     String::from_utf16_lossy(units.get(..end).unwrap_or(&[]))
 }
@@ -86,12 +100,23 @@ pub fn utf16(b: &[u8]) -> String {
 /// come through as the control character of the same number.
 pub fn extended_ascii(b: &[u8]) -> String {
     const CP1252: [char; 32] = [
-        '\u{20AC}', '\u{81}', '\u{201A}', '\u{0192}', '\u{201E}', '\u{2026}', '\u{2020}', '\u{2021}', '\u{02C6}', '\u{2030}', '\u{0160}', '\u{2039}',
-        '\u{0152}', '\u{8D}', '\u{017D}', '\u{8F}', '\u{90}', '\u{2018}', '\u{2019}', '\u{201C}', '\u{201D}', '\u{2022}', '\u{2013}', '\u{2014}',
-        '\u{02DC}', '\u{2122}', '\u{0161}', '\u{203A}', '\u{0153}', '\u{9D}', '\u{017E}', '\u{0178}',
+        '\u{20AC}', '\u{81}', '\u{201A}', '\u{0192}', '\u{201E}', '\u{2026}', '\u{2020}',
+        '\u{2021}', '\u{02C6}', '\u{2030}', '\u{0160}', '\u{2039}', '\u{0152}', '\u{8D}',
+        '\u{017D}', '\u{8F}', '\u{90}', '\u{2018}', '\u{2019}', '\u{201C}', '\u{201D}', '\u{2022}',
+        '\u{2013}', '\u{2014}', '\u{02DC}', '\u{2122}', '\u{0161}', '\u{203A}', '\u{0153}',
+        '\u{9D}', '\u{017E}', '\u{0178}',
     ];
     let end = b.iter().position(|&u| u == 0).unwrap_or(b.len());
-    b[..end].iter().map(|&u| if (0x80..0xA0).contains(&u) { CP1252[usize::from(u - 0x80)] } else { char::from(u) }).collect()
+    b[..end]
+        .iter()
+        .map(|&u| {
+            if (0x80..0xA0).contains(&u) {
+                CP1252[usize::from(u - 0x80)]
+            } else {
+                char::from(u)
+            }
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -102,7 +127,10 @@ mod tests {
     fn one_byte_text_is_not_read_as_two_byte_text() {
         // Read as UTF-16 this is the wrong characters entirely, which is how it looked in a real page.
         assert_eq!(extended_ascii(b"Book fizz"), "Book fizz");
-        assert_eq!(extended_ascii(&[b'a', 0x93, b'b', 0x94, 0xE9]), "a\u{201C}b\u{201D}\u{e9}");
+        assert_eq!(
+            extended_ascii(&[b'a', 0x93, b'b', 0x94, 0xE9]),
+            "a\u{201C}b\u{201D}\u{e9}"
+        );
         assert_eq!(extended_ascii(&[b'o', b'k', 0, b'x']), "ok");
     }
 

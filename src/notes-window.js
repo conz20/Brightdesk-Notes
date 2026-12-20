@@ -554,13 +554,7 @@
     pages.setAttribute('aria-label', 'Pages');
     $('notes-add-section').removeAttribute('data-i18n-aria-label');
     const search = $('notes-search');
-    side.replaceChildren(
-      heading('Notebooks', 'notes-add-notebook', 'New notebook'),
-      $('notes-notebook-list'),
-      heading('Sections', 'notes-add-section', 'New section'),
-      $('notes-section-group-list'),
-      $('notes-section-list')
-    );
+    // The File menu presses these buttons. They move out before the list is emptied, or they would be gone.
     const store = make('div', { hidden: true }, [
       search,
       $('notes-page-template'),
@@ -584,6 +578,13 @@
       ].map($)
     ]);
     panel.append(store);
+    side.replaceChildren(
+      heading('Notebooks', 'notes-add-notebook', 'New notebook'),
+      $('notes-notebook-list'),
+      heading('Sections', 'notes-add-section', 'New section'),
+      $('notes-section-group-list'),
+      $('notes-section-list')
+    );
     side.after(pages);
     const remove = make(
       'button',

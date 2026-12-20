@@ -8,7 +8,10 @@ use std::collections::BTreeMap;
 
 use crate::bytes::{Reader, slice};
 use crate::error::{OneError, Result};
-use crate::guid::{CompactId, ExtendedGuid, FILE_DATA_FOOTER, FILE_DATA_HEADER, FILE_FORMAT, FILE_TYPE_ONE, FILE_TYPE_TOC, Guid};
+use crate::guid::{
+    CompactId, ExtendedGuid, FILE_DATA_FOOTER, FILE_DATA_HEADER, FILE_FORMAT, FILE_TYPE_ONE,
+    FILE_TYPE_TOC, Guid,
+};
 use crate::props::{PropertySet, Value, parse_object_prop_set};
 
 const LIST_MAGIC: u64 = 0xA456_7AB1_F5F7_F4C4;
@@ -43,14 +46,26 @@ impl Header {
     /// The header of a file in the OneDrive packaging, which has no file node lists.
     pub(crate) fn packaged(file_type: Guid, file: Guid, ancestor: Guid, length: u64) -> Header {
         let none = ChunkRef { stp: 0, cb: 0 };
-        Header { file_type, file, ancestor, transactions: 0, expected_length: length, root_list: none, transaction_log: none }
+        Header {
+            file_type,
+            file,
+            ancestor,
+            transactions: 0,
+            expected_length: length,
+            root_list: none,
+            transaction_log: none,
+        }
     }
 }
 
 impl ChunkRef {
     /// "Nil" (all pointer bits set) and "zero" both mean there is nothing there.
     fn is_empty(self, stp_bits: u32) -> bool {
-        let nil = if stp_bits >= 64 { u64::MAX } else { (1u64 << stp_bits) - 1 };
+        let nil = if stp_bits >= 64 {
+            u64::MAX
+        } else {
+            (1u64 << stp_bits) - 1
+        };
         (self.stp == nil && self.cb == 0) || (self.stp == 0 && self.cb == 0)
     }
 }
@@ -184,7 +199,10 @@ impl ObjectSpace {
         if let Some(exact) = self.exact.get(&id.index) {
             return Some(*exact);
         }
-        Some(ExtendedGuid { guid: *self.ids.get(&id.index)?, n: u32::from(id.n) })
+        Some(ExtendedGuid {
+            guid: *self.ids.get(&id.index)?,
+            n: u32::from(id.n),
+        })
     }
 
     /// An object of this space, by the compact id a property carries.
@@ -228,7 +246,12 @@ impl Store {
 /// `<ifndf>{B0F45...}` to the GUID it names. Returns `None` for `<file>` and `<invfdo>`.
 fn parse_ifndf(reference: &str) -> Option<Guid> {
     let inner = reference.strip_prefix("<ifndf>")?.trim();
-    let hex: Vec<u8> = inner.trim_start_matches('{').trim_end_matches('}').bytes().filter(u8::is_ascii_hexdigit).collect();
+    let hex: Vec<u8> = inner
+        .trim_start_matches('{')
+        .trim_end_matches('}')
+        .bytes()
+        .filter(u8::is_ascii_hexdigit)
+        .collect();
     if hex.len() != 32 {
         return None;
     }
@@ -238,7 +261,10 @@ fn parse_ifndf(reference: &str) -> Option<Guid> {
         n[i] = u8::from_str_radix(s, 16).ok()?;
     }
     // Canonical text order to the file's byte order: the first three fields are little-endian.
-    Some(Guid([n[3], n[2], n[1], n[0], n[5], n[4], n[7], n[6], n[8], n[9], n[10], n[11], n[12], n[13], n[14], n[15]]))
+    Some(Guid([
+        n[3], n[2], n[1], n[0], n[5], n[4], n[7], n[6], n[8], n[9], n[10], n[11], n[12], n[13],
+        n[14], n[15],
+    ]))
 }
 
 /// Reads the header and checks that this is a `.one` section file.
@@ -249,7 +275,11 @@ pub fn read_header(data: &[u8]) -> Result<Header> {
 fn read_header_inner(data: &[u8], allow_toc: bool) -> Result<Header> {
     if (data.len() as u64) < HEADER_SIZE {
         let message = format!("the file is only {} bytes", data.len());
-        return Err(if allow_toc { OneError::NotAToc(message) } else { OneError::NotASection(message) });
+        return Err(if allow_toc {
+            OneError::NotAToc(message)
+        } else {
+            OneError::NotASection(message)
+        });
     }
     let mut r = Reader::new(data, "the header");
     let file_type = Guid(r.guid()?);
@@ -261,14 +291,22 @@ fn read_header_inner(data: &[u8], allow_toc: bool) -> Result<Header> {
     }
     if file_type != FILE_TYPE_ONE && !(allow_toc && file_type == FILE_TYPE_TOC) {
         let message = format!("the file starts with {file_type}");
-        return Err(if allow_toc { OneError::NotAToc(message) } else { OneError::NotASection(message) });
+        return Err(if allow_toc {
+            OneError::NotAToc(message)
+        } else {
+            OneError::NotASection(message)
+        });
     }
     if format == crate::guid::FILE_FORMAT_PACKAGED {
         return Err(OneError::Packaged);
     }
     if format != FILE_FORMAT {
         let message = format!("unknown format {format}");
-        return Err(if allow_toc { OneError::NotAToc(message) } else { OneError::NotASection(message) });
+        return Err(if allow_toc {
+            OneError::NotAToc(message)
+        } else {
+            OneError::NotASection(message)
+        });
     }
     r.skip(16)?; // four version codes
     r.skip(16)?; // legacy free chunk list and transaction log
@@ -281,7 +319,15 @@ fn read_header_inner(data: &[u8], allow_toc: bool) -> Result<Header> {
     let root_list = chunk_ref64x32(&mut r)?;
     let _free = chunk_ref64x32(&mut r)?;
     let expected_length = r.u64()?;
-    Ok(Header { file_type, file, ancestor, transactions, expected_length, root_list, transaction_log })
+    Ok(Header {
+        file_type,
+        file,
+        ancestor,
+        transactions,
+        expected_length,
+        root_list,
+        transaction_log,
+    })
 }
 
 fn chunk_ref64x32(r: &mut Reader<'_>) -> Result<ChunkRef> {
@@ -311,19 +357,29 @@ fn read_store(data: &[u8], allow_toc: bool) -> Result<Store> {
         });
     }
     let header = read_header_inner(data, allow_toc)?;
-    let mut w = Walk { data, limits: Limits::default(), counts: BTreeMap::new(), file_data: BTreeMap::new() };
+    let mut w = Walk {
+        data,
+        limits: Limits::default(),
+        counts: BTreeMap::new(),
+        file_data: BTreeMap::new(),
+    };
     w.counts = transaction_counts(data, header).unwrap_or_default();
     let mut spaces: Vec<ObjectSpace> = Vec::new();
     let mut root_space = ExtendedGuid::ZERO;
     if header.root_list.is_empty(64) {
-        return Err(OneError::Corrupt("the file has no root file node list".into()));
+        return Err(OneError::Corrupt(
+            "the file has no root file node list".into(),
+        ));
     }
     for node in w.list(header.root_list)? {
         match node.id {
             0x004 => root_space = extended_guid(&node.data, 0)?,
             0x008 => {
                 let gosid = extended_guid(&node.data, node.ref_len)?;
-                let mut space = ObjectSpace { id: gosid, ..ObjectSpace::default() };
+                let mut space = ObjectSpace {
+                    id: gosid,
+                    ..ObjectSpace::default()
+                };
                 w.object_space(node.chunk, &mut space)?;
                 spaces.push(space);
             }
@@ -334,7 +390,12 @@ fn read_store(data: &[u8], allow_toc: bool) -> Result<Store> {
     if let Some(i) = spaces.iter().position(|s| s.id == root_space) {
         spaces.swap(0, i);
     }
-    Ok(Store { header, spaces, root_space, file_data: w.file_data })
+    Ok(Store {
+        header,
+        spaces,
+        root_space,
+        file_data: w.file_data,
+    })
 }
 
 /// How many nodes of each list the last committed transaction left valid.
@@ -361,8 +422,14 @@ fn transaction_counts(data: &[u8], header: Header) -> Option<BTreeMap<u32, u32>>
         if committed >= header.transactions || fragment.len() < 12 {
             break;
         }
-        let mut tail = Reader::new(fragment.get(fragment.len() - 12..)?, "the next log fragment");
-        let next = ChunkRef { stp: tail.u64().ok()?, cb: u64::from(tail.u32().ok()?) };
+        let mut tail = Reader::new(
+            fragment.get(fragment.len() - 12..)?,
+            "the next log fragment",
+        );
+        let next = ChunkRef {
+            stp: tail.u64().ok()?,
+            cb: u64::from(tail.u32().ok()?),
+        };
         if next.is_empty(64) || next == at {
             break;
         }
@@ -389,7 +456,10 @@ struct Limits {
 
 impl Default for Limits {
     fn default() -> Limits {
-        Limits { fragments: MAX_FRAGMENTS, objects: MAX_OBJECTS }
+        Limits {
+            fragments: MAX_FRAGMENTS,
+            objects: MAX_OBJECTS,
+        }
     }
 }
 
@@ -410,11 +480,15 @@ impl Walk<'_> {
         let mut allowed = u32::MAX;
         loop {
             if self.limits.fragments == 0 {
-                return Err(OneError::Corrupt("too many file node list fragments".into()));
+                return Err(OneError::Corrupt(
+                    "too many file node list fragments".into(),
+                ));
             }
             self.limits.fragments -= 1;
             if seen.contains(&at.stp) {
-                return Err(OneError::Corrupt("a file node list points back at itself".into()));
+                return Err(OneError::Corrupt(
+                    "a file node list points back at itself".into(),
+                ));
             }
             seen.push(at.stp);
             let fragment = slice(self.data, at.stp, at.cb, "a file node list")?;
@@ -423,21 +497,35 @@ impl Walk<'_> {
             }
             let mut r = Reader::new(fragment, "a file node list header");
             if r.u64()? != LIST_MAGIC {
-                return Err(OneError::Corrupt(format!("no file node list at offset {}", at.stp)));
+                return Err(OneError::Corrupt(format!(
+                    "no file node list at offset {}",
+                    at.stp
+                )));
             }
             let id = r.u32()?;
             let _sequence = r.u32()?;
             if *list_id.get_or_insert(id) != id {
-                return Err(OneError::Corrupt("a file node list changes identity between fragments".into()));
+                return Err(OneError::Corrupt(
+                    "a file node list changes identity between fragments".into(),
+                ));
             }
             if let Some(&n) = self.counts.get(&id) {
                 allowed = n;
             }
             let body_end = fragment.len() - 20;
-            let mut tail = Reader::new(fragment.get(body_end..).unwrap_or(&[]), "a file node list footer");
-            let next = ChunkRef { stp: tail.u64()?, cb: u64::from(tail.u32()?) };
+            let mut tail = Reader::new(
+                fragment.get(body_end..).unwrap_or(&[]),
+                "a file node list footer",
+            );
+            let next = ChunkRef {
+                stp: tail.u64()?,
+                cb: u64::from(tail.u32()?),
+            };
             if tail.u64()? != LIST_FOOTER {
-                return Err(OneError::Corrupt(format!("the file node list at {} has no footer", at.stp)));
+                return Err(OneError::Corrupt(format!(
+                    "the file node list at {} has no footer",
+                    at.stp
+                )));
             }
             let mut terminated = false;
             while r.pos() + 4 <= body_end && (out.len() as u32) < allowed {
@@ -456,7 +544,9 @@ impl Walk<'_> {
                     if body_end - start < 8 {
                         break;
                     }
-                    return Err(OneError::Corrupt(format!("a file node of {size} bytes does not fit its fragment")));
+                    return Err(OneError::Corrupt(format!(
+                        "a file node of {size} bytes does not fit its fragment"
+                    )));
                 }
                 let base = (word >> 27) & 0xF;
                 let body = fragment.get(start + 4..start + size).unwrap_or(&[]);
@@ -467,7 +557,12 @@ impl Walk<'_> {
                 } else {
                     (ChunkRef { stp: 0, cb: 0 }, 0)
                 };
-                out.push(Node { id, data: body.to_vec(), ref_len, chunk });
+                out.push(Node {
+                    id,
+                    data: body.to_vec(),
+                    ref_len,
+                    chunk,
+                });
                 r.skip(size - 4)?;
             }
             // A fragment that ran out of room ends without a terminator node, and its footer
@@ -516,7 +611,11 @@ impl Walk<'_> {
             let mut role = Reader::new(&node.data, "a revision role");
             role.skip(role_offset)?;
             if role.u32()? == 1
-                && context_offset.map(|offset| extended_guid(&node.data, offset)).transpose()?.unwrap_or(ExtendedGuid::ZERO) == ExtendedGuid::ZERO
+                && context_offset
+                    .map(|offset| extended_guid(&node.data, offset))
+                    .transpose()?
+                    .unwrap_or(ExtendedGuid::ZERO)
+                    == ExtendedGuid::ZERO
             {
                 current = id;
             }
@@ -538,14 +637,25 @@ impl Walk<'_> {
             current = extended_guid(&nodes[start].data, 20)?;
         }
         for start in chain.into_iter().rev() {
-            let encrypted = nodes[start].data.get(44..46).is_some_and(|flag| flag != [0, 0]);
-            let body = nodes.iter().skip(start + 1).take_while(|node| !matches!(node.id, 0x01C | 0x01E | 0x01F));
+            let encrypted = nodes[start]
+                .data
+                .get(44..46)
+                .is_some_and(|flag| flag != [0, 0]);
+            let body = nodes
+                .iter()
+                .skip(start + 1)
+                .take_while(|node| !matches!(node.id, 0x01C | 0x01E | 0x01F));
             self.apply_revision(body, encrypted, space)?;
         }
         Ok(())
     }
 
-    fn apply_revision<'a>(&mut self, nodes: impl Iterator<Item = &'a Node>, encrypted: bool, space: &mut ObjectSpace) -> Result<()> {
+    fn apply_revision<'a>(
+        &mut self,
+        nodes: impl Iterator<Item = &'a Node>,
+        encrypted: bool,
+        space: &mut ObjectSpace,
+    ) -> Result<()> {
         let mut table = GlobalIds::default();
         space.encrypted |= encrypted;
         for node in nodes {
@@ -567,7 +677,12 @@ impl Walk<'_> {
     }
 
     /// An object group: the objects themselves.
-    fn object_group(&mut self, at: ChunkRef, table: &mut GlobalIds, space: &mut ObjectSpace) -> Result<()> {
+    fn object_group(
+        &mut self,
+        at: ChunkRef,
+        table: &mut GlobalIds,
+        space: &mut ObjectSpace,
+    ) -> Result<()> {
         let mut group_table = table.clone();
         for node in self.list(at)? {
             match node.id {
@@ -584,7 +699,13 @@ impl Walk<'_> {
                         ObjectData::Props(PropertySet::default())
                     } else {
                         // A property set that cannot be read costs that object, not the file.
-                        let read = slice(self.data, node.chunk.stp, node.chunk.cb, "an object's property set").and_then(parse_object_prop_set);
+                        let read = slice(
+                            self.data,
+                            node.chunk.stp,
+                            node.chunk.cb,
+                            "an object's property set",
+                        )
+                        .and_then(parse_object_prop_set);
                         let Ok(mut props) = read else {
                             space.damaged += 1;
                             continue;
@@ -602,7 +723,17 @@ impl Walk<'_> {
                     r.skip(if node.id == 0x072 { 1 } else { 4 })?; // reference count
                     let reference = string_in_storage(&mut r)?;
                     let extension = string_in_storage(&mut r).unwrap_or_default();
-                    self.insert(space, Object { oid, jcid, data: ObjectData::File { reference, extension } })?;
+                    self.insert(
+                        space,
+                        Object {
+                            oid,
+                            jcid,
+                            data: ObjectData::File {
+                                reference,
+                                extension,
+                            },
+                        },
+                    )?;
                 }
                 _ => {}
             }
@@ -625,11 +756,18 @@ impl Walk<'_> {
             if node.id != 0x094 {
                 continue;
             }
-            let guid = Guid(node.data.get(node.ref_len..node.ref_len + 16).and_then(|b| <[u8; 16]>::try_from(b).ok()).unwrap_or([0; 16]));
+            let guid = Guid(
+                node.data
+                    .get(node.ref_len..node.ref_len + 16)
+                    .and_then(|b| <[u8; 16]>::try_from(b).ok())
+                    .unwrap_or([0; 16]),
+            );
             let object = slice(self.data, node.chunk.stp, node.chunk.cb, "an inserted file")?;
             let mut r = Reader::new(object, "an inserted file");
             if Guid(r.guid()?) != FILE_DATA_HEADER {
-                return Err(OneError::Corrupt("an inserted file has the wrong header".into()));
+                return Err(OneError::Corrupt(
+                    "an inserted file has the wrong header".into(),
+                ));
             }
             let length = r.u64()?;
             r.skip(12)?; // unused and reserved
@@ -644,7 +782,9 @@ impl Walk<'_> {
             let footer_at = file_data_footer_at(node.chunk.stp, length);
             let footer = slice(self.data, footer_at, 16, "the end of an inserted file")?;
             if Guid(<[u8; 16]>::try_from(footer).unwrap_or([0; 16])) != FILE_DATA_FOOTER {
-                return Err(OneError::Corrupt("an inserted file has the wrong footer".into()));
+                return Err(OneError::Corrupt(
+                    "an inserted file has the wrong footer".into(),
+                ));
             }
             self.file_data.insert(guid, (start, length));
         }
@@ -676,14 +816,26 @@ impl GlobalIds {
         if id.is_zero() {
             return Ok(ExtendedGuid::ZERO);
         }
-        let guid = *self.by_index.get(&id.index).ok_or_else(|| OneError::Corrupt(format!("no global id {} in the table", id.index)))?;
-        Ok(ExtendedGuid { guid, n: u32::from(id.n) })
+        let guid = *self
+            .by_index
+            .get(&id.index)
+            .ok_or_else(|| OneError::Corrupt(format!("no global id {} in the table", id.index)))?;
+        Ok(ExtendedGuid {
+            guid,
+            n: u32::from(id.n),
+        })
     }
 }
 
 fn extended_guid(data: &[u8], at: usize) -> Result<ExtendedGuid> {
-    let mut r = Reader::new(data.get(at..).ok_or(OneError::Truncated("an identity"))?, "an identity");
-    Ok(ExtendedGuid { guid: Guid(r.guid()?), n: r.u32()? })
+    let mut r = Reader::new(
+        data.get(at..).ok_or(OneError::Truncated("an identity"))?,
+        "an identity",
+    );
+    Ok(ExtendedGuid {
+        guid: Guid(r.guid()?),
+        n: r.u32()?,
+    })
 }
 
 /// A chunk reference whose field widths the node header chose. [MS-ONESTORE] 2.4.3.
@@ -704,9 +856,24 @@ fn read_chunk_ref(body: &[u8], stp_format: usize, cb_format: usize) -> Result<(C
     let stp = r.uint(stp_len)?;
     let cb = r.uint(cb_len)?;
     // A "nil" pointer is all bits set, and must stay that way rather than being multiplied.
-    let all_set = stp == if stp_len >= 8 { u64::MAX } else { (1u64 << (stp_len * 8)) - 1 };
-    let stp = if all_set { u64::MAX } else { stp.saturating_mul(stp_shift) };
-    Ok((ChunkRef { stp, cb: cb.saturating_mul(cb_shift) }, stp_len + cb_len))
+    let all_set = stp
+        == if stp_len >= 8 {
+            u64::MAX
+        } else {
+            (1u64 << (stp_len * 8)) - 1
+        };
+    let stp = if all_set {
+        u64::MAX
+    } else {
+        stp.saturating_mul(stp_shift)
+    };
+    Ok((
+        ChunkRef {
+            stp,
+            cb: cb.saturating_mul(cb_shift),
+        },
+        stp_len + cb_len,
+    ))
 }
 
 /// A counted UTF-16 string. [MS-ONESTORE] 2.2.3: the count is characters, not bytes.
@@ -780,7 +947,10 @@ pub mod build {
             }
             let stp = self.data.len() as u64;
             self.data.extend_from_slice(bytes);
-            ChunkRef { stp, cb: bytes.len() as u64 }
+            ChunkRef {
+                stp,
+                cb: bytes.len() as u64,
+            }
         }
 
         /// A file node with a chunk reference (8-byte pointer, 4-byte size) and extra data.
@@ -858,10 +1028,22 @@ pub mod build {
             self.group_with_files(decls, &[], extra)
         }
 
-        fn group_with_files(&mut self, decls: &[Decl], files: &[FileDecl], extra: &[u32]) -> ChunkRef {
-            let mut nodes = vec![One::node(0x0B4, 0, None, &Self::egid(9)), One::node(0x022, 0, None, &[])];
-            let mut indexes: Vec<u32> =
-                decls.iter().map(|d| d.oid >> 8).chain(files.iter().map(|f| f.oid >> 8)).chain(extra.iter().copied()).collect();
+        fn group_with_files(
+            &mut self,
+            decls: &[Decl],
+            files: &[FileDecl],
+            extra: &[u32],
+        ) -> ChunkRef {
+            let mut nodes = vec![
+                One::node(0x0B4, 0, None, &Self::egid(9)),
+                One::node(0x022, 0, None, &[]),
+            ];
+            let mut indexes: Vec<u32> = decls
+                .iter()
+                .map(|d| d.oid >> 8)
+                .chain(files.iter().map(|f| f.oid >> 8))
+                .chain(extra.iter().copied())
+                .collect();
             indexes.sort_unstable();
             indexes.dedup();
             for i in &indexes {
@@ -896,36 +1078,71 @@ pub mod build {
         }
 
         /// An object space with content and metadata roots.
-        pub fn space_with_metadata(&mut self, gosid: u8, decls: &[Decl], root_oid: u32, metadata_oid: u32, extra_ids: &[u32]) -> ChunkRef {
+        pub fn space_with_metadata(
+            &mut self,
+            gosid: u8,
+            decls: &[Decl],
+            root_oid: u32,
+            metadata_oid: u32,
+            extra_ids: &[u32],
+        ) -> ChunkRef {
             let group = self.group_with_ids(decls, extra_ids);
             self.space_from_group(gosid, group, &[(root_oid, 1), (metadata_oid, 2)], false)
         }
 
         /// One object space whose objects reference other object spaces by compact id.
-        pub fn space_ids(&mut self, gosid: u8, decls: &[Decl], root_oid: u32, extra_ids: &[u32]) -> ChunkRef {
+        pub fn space_ids(
+            &mut self,
+            gosid: u8,
+            decls: &[Decl],
+            root_oid: u32,
+            extra_ids: &[u32],
+        ) -> ChunkRef {
             let group = self.group_with_ids(decls, extra_ids);
             self.space_from_group(gosid, group, &[(root_oid, 1)], false)
         }
 
         /// An object space with synthetic inserted files referenced by its properties.
-        pub fn space_with_files(&mut self, gosid: u8, decls: &[Decl], files: &[FileDecl], root_oid: u32, extra_ids: &[u32]) -> ChunkRef {
+        pub fn space_with_files(
+            &mut self,
+            gosid: u8,
+            decls: &[Decl],
+            files: &[FileDecl],
+            root_oid: u32,
+            extra_ids: &[u32],
+        ) -> ChunkRef {
             let group = self.group_with_files(decls, files, extra_ids);
             self.space_from_group(gosid, group, &[(root_oid, 1)], false)
         }
 
         /// The same, with the revision manifest's encryption flag set: a protected section.
-        pub fn space_with(&mut self, gosid: u8, decls: &[Decl], root_oid: u32, encrypted: bool) -> ChunkRef {
+        pub fn space_with(
+            &mut self,
+            gosid: u8,
+            decls: &[Decl],
+            root_oid: u32,
+            encrypted: bool,
+        ) -> ChunkRef {
             let group = self.group(decls);
             self.space_from_group(gosid, group, &[(root_oid, 1)], encrypted)
         }
 
-        fn space_from_group(&mut self, gosid: u8, group: ChunkRef, roots: &[(u32, u32)], encrypted: bool) -> ChunkRef {
+        fn space_from_group(
+            &mut self,
+            gosid: u8,
+            group: ChunkRef,
+            roots: &[(u32, u32)],
+            encrypted: bool,
+        ) -> ChunkRef {
             let mut manifest = Vec::new();
             manifest.extend_from_slice(&Self::egid(gosid)); // rid
             manifest.extend_from_slice(&[0; 20]); // no dependency
             manifest.extend_from_slice(&1u32.to_le_bytes()); // role 1
             manifest.extend_from_slice(&if encrypted { 2u16 } else { 0 }.to_le_bytes());
-            let mut revision_nodes = vec![One::node(0x014, 0, None, &Self::revision_list_start(gosid)), One::node(0x01E, 0, None, &manifest)];
+            let mut revision_nodes = vec![
+                One::node(0x014, 0, None, &Self::revision_list_start(gosid)),
+                One::node(0x01E, 0, None, &manifest),
+            ];
             revision_nodes.push(One::node(0x0B0, 2, Some(group), &Self::egid(9)));
             for (root_oid, role) in roots {
                 let mut root = Self::guid(root_oid >> 8).0.to_vec();
@@ -939,13 +1156,24 @@ pub mod build {
 
         fn space_from_revisions(&mut self, gosid: u8, nodes: Vec<Vec<u8>>) -> ChunkRef {
             let revisions = self.fragment(nodes);
-            let space_nodes = vec![One::node(0x00C, 0, None, &Self::egid(gosid)), One::node(0x010, 2, Some(revisions), &[])];
+            let space_nodes = vec![
+                One::node(0x00C, 0, None, &Self::egid(gosid)),
+                One::node(0x010, 2, Some(revisions), &[]),
+            ];
             self.fragment(space_nodes)
         }
 
         /// A page whose current revision inherits its content and removes the first outline
         /// element. The last revision in the file is a snapshot from before the removal.
-        fn page_with_history(&mut self, gosid: u8, base: ChunkRef, root_oid: u32, metadata_oid: u32, outline_oid: u32, elements: &[u32]) -> ChunkRef {
+        fn page_with_history(
+            &mut self,
+            gosid: u8,
+            base: ChunkRef,
+            root_oid: u32,
+            metadata_oid: u32,
+            outline_oid: u32,
+            elements: &[u32],
+        ) -> ChunkRef {
             let start = |id, dependency: Option<u8>, role: u32, context: Option<u8>| {
                 let mut data = Self::egid(id);
                 data.extend(dependency.map_or_else(|| vec![0; 20], Self::egid));
@@ -954,7 +1182,12 @@ pub mod build {
                 if let Some(context) = context {
                     data.extend(Self::egid(context));
                 }
-                Self::node(if context.is_some() { 0x01F } else { 0x01E }, 0, None, &data)
+                Self::node(
+                    if context.is_some() { 0x01F } else { 0x01E },
+                    0,
+                    None,
+                    &data,
+                )
             };
             let root = |oid: u32, role: u32| {
                 let mut data = Self::guid(oid >> 8).0.to_vec();
@@ -971,7 +1204,14 @@ pub mod build {
                 outline.u8(0x0C00_1C03, 0); // OutlineElementChildLevel
                 outline.data(0x1C00_1C12, &[1, 0, 0, 0, 0, 0, 0, 0]); // RgOutlineIndentDistance
                 let indexes: Vec<_> = children.iter().map(|oid| oid >> 8).collect();
-                self.group_with_ids(&[Decl { oid: outline_oid, jcid: JCID_PROP_SET | J_OUTLINE, props: outline.finish() }], &indexes)
+                self.group_with_ids(
+                    &[Decl {
+                        oid: outline_oid,
+                        jcid: JCID_PROP_SET | J_OUTLINE,
+                        props: outline.finish(),
+                    }],
+                    &indexes,
+                )
             };
             let current = outline_group(kept);
             let historical = outline_group(removed);
@@ -1013,8 +1253,17 @@ pub mod build {
         }
 
         /// Writes the root list and the header. `spaces` are `(gosid, list)` pairs.
-        pub fn finish(mut self, spaces: &[(u8, ChunkRef)], root: u8, file_data: Vec<Vec<u8>>) -> Vec<u8> {
-            let store = if file_data.is_empty() { None } else { Some(self.fragment(file_data)) };
+        pub fn finish(
+            mut self,
+            spaces: &[(u8, ChunkRef)],
+            root: u8,
+            file_data: Vec<Vec<u8>>,
+        ) -> Vec<u8> {
+            let store = if file_data.is_empty() {
+                None
+            } else {
+                Some(self.fragment(file_data))
+            };
             let mut nodes = Vec::new();
             for (gosid, list) in spaces {
                 nodes.push(One::node(0x008, 2, Some(*list), &Self::egid(*gosid)));
@@ -1054,10 +1303,22 @@ pub mod build {
                 h.extend_from_slice(&c.stp.to_le_bytes());
                 h.extend_from_slice(&(c.cb as u32).to_le_bytes());
             };
-            put_ref(&mut h, ChunkRef { stp: u64::MAX, cb: 0 }); // hashed chunk list
+            put_ref(
+                &mut h,
+                ChunkRef {
+                    stp: u64::MAX,
+                    cb: 0,
+                },
+            ); // hashed chunk list
             put_ref(&mut h, log_ref);
             put_ref(&mut h, root_list);
-            put_ref(&mut h, ChunkRef { stp: u64::MAX, cb: 0 }); // free chunk list
+            put_ref(
+                &mut h,
+                ChunkRef {
+                    stp: u64::MAX,
+                    cb: 0,
+                },
+            ); // free chunk list
             let total = self.data.len() as u64;
             h.extend_from_slice(&total.to_le_bytes());
             h.resize(HEADER_SIZE as usize, 0);
@@ -1073,6 +1334,9 @@ pub mod build {
         out
     }
 
+    /// The points of one stroke: across, down, and the third value the pen gave.
+    type Stroke = Vec<(i64, i64, i64)>;
+
     /// A whole section file with pages on it, built the way OneNote lays one out
     /// ([MS-ONE] 2.1.14, 2.2.17, 2.2.18): a section node listing a page series, the series
     /// pointing at one object space per page with its metadata beside it.
@@ -1080,7 +1344,7 @@ pub mod build {
     pub struct OneNote {
         pages: Vec<(String, u8, Vec<Line>, Vec<Attachment>)>,
         /// Ink by page index.
-        ink: Vec<(usize, Pen, Vec<Vec<(i64, i64, i64)>>)>,
+        ink: Vec<(usize, Pen, Vec<Stroke>)>,
         color: Option<u32>,
         identity: u8,
         page_history: bool,
@@ -1122,7 +1386,12 @@ pub mod build {
 
     /// The objects of one drawing: a container, its data, the pen and a node per stroke,
     /// numbered from `base` up. The page's own objects must all lie below `base`.
-    fn drawing(pen: &Pen, strokes: &[Vec<(i64, i64, i64)>], base: u32, decls: &mut Vec<Decl>) -> u32 {
+    fn drawing(
+        pen: &Pen,
+        strokes: &[Vec<(i64, i64, i64)>],
+        base: u32,
+        decls: &mut Vec<Decl>,
+    ) -> u32 {
         let oid = |n: u32| ((base + n) << 8) | 1;
         let (container, data, properties) = (oid(0), oid(1), oid(2));
         let stroke_oids: Vec<u32> = (0..strokes.len() as u32).map(|n| oid(3 + n)).collect();
@@ -1135,10 +1404,18 @@ pub mod build {
             node.u32(0x1400_1C46, pen.scale.0.to_bits());
             node.u32(0x1400_1C47, pen.scale.1.to_bits());
         }
-        decls.push(Decl { oid: container, jcid: 0x0006_0014, props: node.finish() });
+        decls.push(Decl {
+            oid: container,
+            jcid: 0x0006_0014,
+            props: node.finish(),
+        });
         let mut node = Build::default();
         node.objects(0x2400_3416, &stroke_oids);
-        decls.push(Decl { oid: data, jcid: JCID_PROP_SET | 0x003B, props: node.finish() });
+        decls.push(Decl {
+            oid: data,
+            jcid: JCID_PROP_SET | 0x003B,
+            props: node.finish(),
+        });
 
         // X, Y and, if asked for, normal pressure: GUID, lower, upper, unit, resolution.
         let record = |guid: [u8; 16], lower: i32, upper: i32, unit: u32, resolution: f32| {
@@ -1149,9 +1426,18 @@ pub mod build {
             out.extend(resolution.to_le_bytes());
             out
         };
-        let x = [0x8F, 0x6A, 0x8A, 0x59, 0xC0, 0x52, 0xA0, 0x4B, 0x93, 0xAF, 0xAF, 0x35, 0x74, 0x11, 0xA5, 0x61];
-        let y = [0x75, 0x9F, 0x3F, 0xB5, 0xE0, 0x04, 0x98, 0x44, 0xA7, 0xEE, 0xC3, 0x0D, 0xBB, 0x5A, 0x90, 0x11];
-        let force = [0x2D, 0x50, 0x07, 0x73, 0xF4, 0xF9, 0x18, 0x4E, 0xB3, 0xF2, 0x2C, 0xE1, 0xB1, 0xA3, 0x61, 0x0C];
+        let x = [
+            0x8F, 0x6A, 0x8A, 0x59, 0xC0, 0x52, 0xA0, 0x4B, 0x93, 0xAF, 0xAF, 0x35, 0x74, 0x11,
+            0xA5, 0x61,
+        ];
+        let y = [
+            0x75, 0x9F, 0x3F, 0xB5, 0xE0, 0x04, 0x98, 0x44, 0xA7, 0xEE, 0xC3, 0x0D, 0xBB, 0x5A,
+            0x90, 0x11,
+        ];
+        let force = [
+            0x2D, 0x50, 0x07, 0x73, 0xF4, 0xF9, 0x18, 0x4E, 0xB3, 0xF2, 0x2C, 0xE1, 0xB1, 0xA3,
+            0x61, 0x0C,
+        ];
         let mut dimensions = record(x, 0, i32::MAX, 2, 1000.0);
         dimensions.extend(record(y, 0, i32::MAX, 2, 1000.0));
         if pen.pressure {
@@ -1169,7 +1455,11 @@ pub mod build {
         if pen.highlighter {
             node.u8(0x0C00_3413, 9);
         }
-        decls.push(Decl { oid: properties, jcid: 0x0012_0048, props: node.finish() });
+        decls.push(Decl {
+            oid: properties,
+            jcid: 0x0012_0048,
+            props: node.finish(),
+        });
 
         for (n, (stroke, stroke_oid)) in strokes.iter().zip(&stroke_oids).enumerate() {
             let mut values = Vec::new();
@@ -1192,7 +1482,11 @@ pub mod build {
             let mut node = Build::default();
             node.data(0x1C00_340B, &path);
             node.object(0x2000_3409, properties);
-            decls.push(Decl { oid: *stroke_oid, jcid: JCID_PROP_SET | 0x0047, props: node.finish() });
+            decls.push(Decl {
+                oid: *stroke_oid,
+                jcid: JCID_PROP_SET | 0x0047,
+                props: node.finish(),
+            });
         }
         container
     }
@@ -1260,7 +1554,12 @@ pub mod build {
 
     impl OneNote {
         pub fn new() -> OneNote {
-            OneNote { pages: Vec::new(), color: None, identity: 0x77, ..OneNote::default() }
+            OneNote {
+                pages: Vec::new(),
+                color: None,
+                identity: 0x77,
+                ..OneNote::default()
+            }
         }
 
         /// Stores a prior snapshot for each page. The first line is deleted in the current revision.
@@ -1292,28 +1591,58 @@ pub mod build {
         }
 
         pub fn line(text: &str) -> Line {
-            Line { text: text.to_string(), bold: false, italic: false }
+            Line {
+                text: text.to_string(),
+                bold: false,
+                italic: false,
+            }
         }
 
         pub fn styled(text: &str, bold: bool, italic: bool) -> Line {
-            Line { text: text.to_string(), bold, italic }
+            Line {
+                text: text.to_string(),
+                bold,
+                italic,
+            }
         }
 
         /// Adds a page. `level` is OneNote's page level, 1 for a page and 2 or 3 for a
         /// sub-page of the page above it.
         pub fn page(&mut self, title: &str, level: u8, lines: &[Line]) {
-            self.pages.push((title.to_string(), level, lines.to_vec(), Vec::new()));
+            self.pages
+                .push((title.to_string(), level, lines.to_vec(), Vec::new()));
         }
 
         /// Adds a page containing synthetic inserted pictures and files.
-        pub fn page_with_attachments(&mut self, title: &str, level: u8, lines: &[Line], attachments: &[Attachment]) {
-            self.pages.push((title.to_string(), level, lines.to_vec(), attachments.to_vec()));
+        pub fn page_with_attachments(
+            &mut self,
+            title: &str,
+            level: u8,
+            lines: &[Line],
+            attachments: &[Attachment],
+        ) {
+            self.pages.push((
+                title.to_string(),
+                level,
+                lines.to_vec(),
+                attachments.to_vec(),
+            ));
         }
 
         /// Adds a page with a drawing on it. Each point is x and y in ink units and a
         /// pressure from 0 to 32767.
-        pub fn page_with_ink(&mut self, title: &str, lines: &[Line], pen: Pen, strokes: &[&[(i64, i64, i64)]]) {
-            self.ink.push((self.pages.len(), pen, strokes.iter().map(|s| s.to_vec()).collect()));
+        pub fn page_with_ink(
+            &mut self,
+            title: &str,
+            lines: &[Line],
+            pen: Pen,
+            strokes: &[&[(i64, i64, i64)]],
+        ) {
+            self.ink.push((
+                self.pages.len(),
+                pen,
+                strokes.iter().map(|s| s.to_vec()).collect(),
+            ));
             self.page(title, 1, lines);
         }
 
@@ -1343,7 +1672,12 @@ pub mod build {
         }
 
         /// Points a picture at a .onebin file beside its section.
-        pub fn external_picture(name: &str, alt: &str, extension: &str, sidecar: &str) -> Attachment {
+        pub fn external_picture(
+            name: &str,
+            alt: &str,
+            extension: &str,
+            sidecar: &str,
+        ) -> Attachment {
             let mut picture = Self::picture_without_data(name, alt, extension);
             picture.reference = Some(format!("<file>{sidecar}"));
             picture
@@ -1381,7 +1715,11 @@ pub mod build {
                 let (manifest_oid, page_oid, outline_oid) = (0x0000_0101, 0x0000_0201, 0x0000_0301);
                 let mut manifest = Build::default();
                 manifest.objects(P_CONTENT_CHILDREN, &[page_oid]);
-                decls.push(Decl { oid: manifest_oid, jcid: JCID_PROP_SET | J_PAGE_MANIFEST, props: manifest.finish() });
+                decls.push(Decl {
+                    oid: manifest_oid,
+                    jcid: JCID_PROP_SET | J_PAGE_MANIFEST,
+                    props: manifest.finish(),
+                });
                 let mut children = vec![outline_oid];
                 // Drawings are numbered after everything else on the page: three objects for
                 // each line or attachment from 4 up, then the page's metadata.
@@ -1392,15 +1730,25 @@ pub mod build {
                 }
                 let mut page = Build::default();
                 page.objects(P_ELEMENT_CHILDREN, &children);
-                decls.push(Decl { oid: page_oid, jcid: JCID_PROP_SET | J_PAGE, props: page.finish() });
+                decls.push(Decl {
+                    oid: page_oid,
+                    jcid: JCID_PROP_SET | J_PAGE,
+                    props: page.finish(),
+                });
                 // One outline element per line, each holding one rich text node.
-                let element_oids: Vec<u32> = (0..lines.len() + attachments.len()).map(|n| ((4 + n * 3) as u32) << 8 | 1).collect();
+                let element_oids: Vec<u32> = (0..lines.len() + attachments.len())
+                    .map(|n| ((4 + n * 3) as u32) << 8 | 1)
+                    .collect();
                 let mut outline = Build::default();
                 outline.objects(P_ELEMENT_CHILDREN, &element_oids);
                 outline.u32(0x1400_1D7A, 0x5F00_0000); // LastModifiedTime
                 outline.u8(0x0C00_1C03, 0); // OutlineElementChildLevel
                 outline.data(0x1C00_1C12, &[1, 0, 0, 0, 0, 0, 0, 0]); // RgOutlineIndentDistance: one zero distance
-                decls.push(Decl { oid: outline_oid, jcid: JCID_PROP_SET | J_OUTLINE, props: outline.finish() });
+                decls.push(Decl {
+                    oid: outline_oid,
+                    jcid: JCID_PROP_SET | J_OUTLINE,
+                    props: outline.finish(),
+                });
                 for (n, line) in lines.iter().enumerate() {
                     let element_oid = element_oids.get(n).copied().unwrap_or(0);
                     let text_oid = ((5 + n * 3) as u32) << 8 | 1;
@@ -1408,16 +1756,28 @@ pub mod build {
                     let mut element = Build::default();
                     element.objects(P_CONTENT_CHILDREN, &[text_oid]);
                     One::element_common(&mut element, AUTHOR_OID);
-                    decls.push(Decl { oid: element_oid, jcid: JCID_PROP_SET | J_OUTLINE_ELEMENT, props: element.finish() });
+                    decls.push(Decl {
+                        oid: element_oid,
+                        jcid: JCID_PROP_SET | J_OUTLINE_ELEMENT,
+                        props: element.finish(),
+                    });
                     let mut text = Build::default();
                     text.text(P_TEXT, &line.text);
                     text.u32(0x1400_1D7A, 0x5F00_0000); // LastModifiedTime
                     text.objects(P_RUN_FORMATTING, &[style_oid]);
-                    decls.push(Decl { oid: text_oid, jcid: JCID_PROP_SET | J_RICH_TEXT, props: text.finish() });
+                    decls.push(Decl {
+                        oid: text_oid,
+                        jcid: JCID_PROP_SET | J_RICH_TEXT,
+                        props: text.finish(),
+                    });
                     let mut style = Build::default();
                     style.bool(P_BOLD, line.bold);
                     style.bool(P_ITALIC, line.italic);
-                    decls.push(Decl { oid: style_oid, jcid: JCID_PROP_SET | J_STYLE, props: style.finish() });
+                    decls.push(Decl {
+                        oid: style_oid,
+                        jcid: JCID_PROP_SET | J_STYLE,
+                        props: style.finish(),
+                    });
                 }
                 for (n, attachment) in attachments.iter().enumerate() {
                     let content_index = lines.len() + n;
@@ -1426,12 +1786,20 @@ pub mod build {
                     let container_oid = ((6 + content_index * 3) as u32) << 8 | 1;
                     let guid = One::guid(u32::from(128u8.wrapping_add(next_file)));
                     next_file = next_file.wrapping_add(1);
-                    let reference = attachment.reference.clone().unwrap_or_else(|| format!("<ifndf>{guid}"));
+                    let reference = attachment
+                        .reference
+                        .clone()
+                        .unwrap_or_else(|| format!("<ifndf>{guid}"));
                     let jcid = match attachment.kind {
                         AttachmentKind::Picture => 0x0008_0039, // PictureContainer
                         AttachmentKind::File => 0x0008_0036,    // EmbeddedFileContainer
                     };
-                    file_decls.push(FileDecl { oid: container_oid, reference, extension: attachment.extension.clone(), jcid });
+                    file_decls.push(FileDecl {
+                        oid: container_oid,
+                        reference,
+                        extension: attachment.extension.clone(),
+                        jcid,
+                    });
                     if let Some(bytes) = &attachment.bytes {
                         file_data.push(one.file_data(guid, bytes));
                     }
@@ -1439,7 +1807,11 @@ pub mod build {
                     let mut element = Build::default();
                     element.objects(P_CONTENT_CHILDREN, &[content_oid]);
                     One::element_common(&mut element, AUTHOR_OID);
-                    decls.push(Decl { oid: element_oid, jcid: JCID_PROP_SET | J_OUTLINE_ELEMENT, props: element.finish() });
+                    decls.push(Decl {
+                        oid: element_oid,
+                        jcid: JCID_PROP_SET | J_OUTLINE_ELEMENT,
+                        props: element.finish(),
+                    });
                     let mut content = Build::default();
                     match attachment.kind {
                         AttachmentKind::Picture => {
@@ -1450,25 +1822,41 @@ pub mod build {
                                 content.u32(0x1400_34CE, height.to_bits()); // PictureHeight
                             }
                             content.object(0x2000_1C3F, container_oid);
-                            decls.push(Decl { oid: content_oid, jcid: 0x0006_0011, props: content.finish() });
+                            decls.push(Decl {
+                                oid: content_oid,
+                                jcid: 0x0006_0011,
+                                props: content.finish(),
+                            });
                         }
                         AttachmentKind::File => {
                             content.text(0x1C00_1D9C, &attachment.name);
                             content.u32(0x1400_1D7A, 0x5F00_0000); // LastModifiedTime
                             content.object(0x2000_1D9B, container_oid);
-                            decls.push(Decl { oid: content_oid, jcid: 0x0006_0035, props: content.finish() });
+                            decls.push(Decl {
+                                oid: content_oid,
+                                jcid: 0x0006_0035,
+                                props: content.finish(),
+                            });
                         }
                     }
                 }
                 // The author the elements cite, declared in the page's own space.
-                decls.push(Decl { oid: AUTHOR_OID, jcid: 0x0012_0001, props: Build::default().finish() });
+                decls.push(Decl {
+                    oid: AUTHOR_OID,
+                    jcid: 0x0012_0001,
+                    props: Build::default().finish(),
+                });
                 let list = if self.stale_section_metadata {
                     let meta_oid = ((0x8000 + gosid as u32) << 8) | 1; // far from the line ids
                     let mut meta = Build::default();
                     meta.text(P_CACHED_TITLE, title);
                     meta.u64(P_CREATED, SYNTHETIC_TIME);
                     meta.u32(P_PAGE_LEVEL, u32::from(*level));
-                    decls.push(Decl { oid: meta_oid, jcid: JCID_PROP_SET | J_PAGE_META, props: meta.finish() });
+                    decls.push(Decl {
+                        oid: meta_oid,
+                        jcid: JCID_PROP_SET | J_PAGE_META,
+                        props: meta.finish(),
+                    });
                     let group = one.group_with_files(&decls, &file_decls, &[]);
                     one.space_from_group(gosid, group, &[(manifest_oid, 1), (meta_oid, 2)], false)
                 } else if self.page_history {
@@ -1478,9 +1866,20 @@ pub mod build {
                     meta.u32(P_PAGE_LEVEL, u32::from(*level));
                     meta.u64(P_CREATED, SYNTHETIC_TIME);
                     meta.data(0x1C00_1C30, &One::guid(u32::from(gosid)).0);
-                    decls.push(Decl { oid: meta_oid, jcid: J_PAGE_META, props: meta.finish() });
+                    decls.push(Decl {
+                        oid: meta_oid,
+                        jcid: J_PAGE_META,
+                        props: meta.finish(),
+                    });
                     let base = one.group_with_files(&decls, &file_decls, &[]);
-                    one.page_with_history(gosid, base, manifest_oid, meta_oid, outline_oid, &element_oids)
+                    one.page_with_history(
+                        gosid,
+                        base,
+                        manifest_oid,
+                        meta_oid,
+                        outline_oid,
+                        &element_oids,
+                    )
                 } else {
                     // Every page space has its own metadata root (role 2), as OneNote writes one.
                     let meta_oid = ((0x8000 + gosid as u32) << 8) | 1; // far from the line ids
@@ -1489,7 +1888,11 @@ pub mod build {
                     meta.u32(P_PAGE_LEVEL, u32::from(*level));
                     meta.u64(P_CREATED, SYNTHETIC_TIME);
                     meta.data(0x1C00_1C30, &One::guid(u32::from(gosid)).0); // NotebookManagementEntityGuid
-                    decls.push(Decl { oid: meta_oid, jcid: J_PAGE_META, props: meta.finish() });
+                    decls.push(Decl {
+                        oid: meta_oid,
+                        jcid: J_PAGE_META,
+                        props: meta.finish(),
+                    });
                     let group = one.group_with_files(&decls, &file_decls, &[]);
                     one.space_from_group(gosid, group, &[(manifest_oid, 1), (meta_oid, 2)], false)
                 };
@@ -1497,13 +1900,21 @@ pub mod build {
             }
             // The section space: the section node, one page series, and the page metadata.
             let (section_oid, series_oid) = (0x0000_0101, 0x0000_0201);
-            let meta_oids: Vec<u32> = (0..self.pages.len()).map(|i| ((3 + i) as u32) << 8 | 1).collect();
-            let space_ids: Vec<u32> = (0..self.pages.len()).map(|i| ((10 + i) as u32) << 8 | 1).collect();
+            let meta_oids: Vec<u32> = (0..self.pages.len())
+                .map(|i| ((3 + i) as u32) << 8 | 1)
+                .collect();
+            let space_ids: Vec<u32> = (0..self.pages.len())
+                .map(|i| ((10 + i) as u32) << 8 | 1)
+                .collect();
             let mut decls = Vec::new();
             let mut section = Build::default();
             section.objects(P_ELEMENT_CHILDREN, &[series_oid]);
             section.u64(P_CREATED, SYNTHETIC_TIME); // TopologyCreationTimeStamp (a FILETIME)
-            decls.push(Decl { oid: section_oid, jcid: JCID_PROP_SET | J_SECTION, props: section.finish() });
+            decls.push(Decl {
+                oid: section_oid,
+                jcid: JCID_PROP_SET | J_SECTION,
+                props: section.finish(),
+            });
             let mut series = Build::default();
             series.spaces(P_CHILD_SPACES, &space_ids);
             let mut cached_meta_oids = meta_oids.clone();
@@ -1513,13 +1924,21 @@ pub mod build {
                 cached_meta_oids.rotate_right(1);
             }
             series.objects(P_META_ABOVE, &cached_meta_oids);
-            decls.push(Decl { oid: series_oid, jcid: JCID_PROP_SET | J_PAGE_SERIES, props: series.finish() });
+            decls.push(Decl {
+                oid: series_oid,
+                jcid: JCID_PROP_SET | J_PAGE_SERIES,
+                props: series.finish(),
+            });
             for (i, (title, level, _, _)) in self.pages.iter().enumerate() {
                 let mut meta = Build::default();
                 meta.text(P_CACHED_TITLE, title);
                 meta.u64(P_CREATED, SYNTHETIC_TIME);
                 meta.u32(P_PAGE_LEVEL, u32::from(*level));
-                decls.push(Decl { oid: meta_oids.get(i).copied().unwrap_or(0), jcid: JCID_PROP_SET | J_PAGE_META, props: meta.finish() });
+                decls.push(Decl {
+                    oid: meta_oids.get(i).copied().unwrap_or(0),
+                    jcid: JCID_PROP_SET | J_PAGE_META,
+                    props: meta.finish(),
+                });
             }
             // The page spaces are named by compact id, so their identities join the table.
             let extra: Vec<u32> = (0..self.pages.len()).map(|i| (10 + i) as u32).collect();
@@ -1533,8 +1952,13 @@ pub mod build {
             if let Some(color) = self.color {
                 metadata.u32(crate::toc::NOTEBOOK_COLOR_COMPATIBILITY_ID, color);
             }
-            decls.push(Decl { oid: metadata_oid, jcid: JCID_PROP_SET | 0x0031, props: metadata.finish() });
-            let section_list = one.space_with_metadata(1, &decls, section_oid, metadata_oid, &extra);
+            decls.push(Decl {
+                oid: metadata_oid,
+                jcid: JCID_PROP_SET | 0x0031,
+                props: metadata.finish(),
+            });
+            let section_list =
+                one.space_with_metadata(1, &decls, section_oid, metadata_oid, &extra);
             spaces.insert(0, (1, section_list));
             one.finish(&spaces, 1, file_data)
         }
@@ -1558,7 +1982,8 @@ pub mod build {
         }
 
         pub fn section(mut self, filename: &str, identity: Guid, color: Option<u32>) -> Toc {
-            self.sections.push((filename.to_string(), Some(identity), color));
+            self.sections
+                .push((filename.to_string(), Some(identity), color));
             self
         }
 
@@ -1578,15 +2003,23 @@ pub mod build {
             one.file_type = FILE_TYPE_TOC;
             one.file_identity = One::guid(0x78);
             let root_oid = 0x0000_0101;
-            let entry_oids: Vec<u32> = (0..self.sections.len()).map(|i| ((i as u32 + 2) << 8) | 1).collect();
+            let entry_oids: Vec<u32> = (0..self.sections.len())
+                .map(|i| ((i as u32 + 2) << 8) | 1)
+                .collect();
             let mut declarations = Vec::new();
             let mut root = Build::default();
             root.objects(TOC_CHILDREN, &entry_oids);
             if let Some(color) = self.color {
                 root.u32(crate::toc::NOTEBOOK_COLOR_COMPATIBILITY_ID, color);
             }
-            declarations.push(Decl { oid: root_oid, jcid: JCID_PROP_SET | 0x0001, props: root.finish() });
-            for (index, ((filename, identity, color), oid)) in self.sections.iter().zip(entry_oids).enumerate() {
+            declarations.push(Decl {
+                oid: root_oid,
+                jcid: JCID_PROP_SET | 0x0001,
+                props: root.finish(),
+            });
+            for (index, ((filename, identity, color), oid)) in
+                self.sections.iter().zip(entry_oids).enumerate()
+            {
                 let mut entry = Build::default();
                 if let Some(identity) = identity {
                     entry.data(FILE_IDENTITY, &identity.0);
@@ -1596,7 +2029,11 @@ pub mod build {
                 if let Some(color) = color {
                     entry.u32(crate::toc::NOTEBOOK_COLOR_COMPATIBILITY_ID, *color);
                 }
-                declarations.push(Decl { oid, jcid: JCID_PROP_SET | 0x0001, props: entry.finish() });
+                declarations.push(Decl {
+                    oid,
+                    jcid: JCID_PROP_SET | 0x0001,
+                    props: entry.finish(),
+                });
             }
             let space = one.space(1, &declarations, root_oid);
             one.finish(&[(1, space)], 1, Vec::new())
@@ -1626,7 +2063,12 @@ mod tests {
         first.by_index.insert(1, a);
         let mut second = GlobalIds::default();
         second.by_index.insert(1, b);
-        let make = || PropertySet { properties: vec![Property { id: 7, value: Value::ObjectIds(vec![CompactId { n: 3, index: 1 }]) }] };
+        let make = || PropertySet {
+            properties: vec![Property {
+                id: 7,
+                value: Value::ObjectIds(vec![CompactId { n: 3, index: 1 }]),
+            }],
+        };
         let (mut from_first, mut from_second) = (make(), make());
         space.rebase(&mut from_first, &first);
         space.rebase(&mut from_second, &second);
@@ -1646,8 +2088,16 @@ mod tests {
         let mut child = Build::default();
         child.u32(0x1400_1DFF, 2);
         let decls = vec![
-            Decl { oid: 0x0000_0101, jcid: JCID_PROP_SET | 0x0007, props: title.finish() },
-            Decl { oid: 0x0000_0201, jcid: JCID_PROP_SET | 0x000B, props: child.finish() },
+            Decl {
+                oid: 0x0000_0101,
+                jcid: JCID_PROP_SET | 0x0007,
+                props: title.finish(),
+            },
+            Decl {
+                oid: 0x0000_0201,
+                jcid: JCID_PROP_SET | 0x000B,
+                props: child.finish(),
+            },
         ];
         let space = one.space(1, &decls, 0x0000_0101);
         one.finish(&[(1, space)], 1, Vec::new())
@@ -1659,7 +2109,11 @@ mod tests {
         let h = read_header(&data).expect("header");
         assert_eq!(h.file_type, FILE_TYPE_ONE);
         assert_eq!(h.transactions, 1);
-        assert_eq!(h.expected_length, data.len() as u64, "the header's length matches the file");
+        assert_eq!(
+            h.expected_length,
+            data.len() as u64,
+            "the header's length matches the file"
+        );
     }
 
     fn onestore_crc32(bytes: &[u8]) -> u32 {
@@ -1679,14 +2133,34 @@ mod tests {
 
         let data = simple();
         let header = read_header(&data).expect("header");
-        let log = slice(&data, header.transaction_log.stp, header.transaction_log.cb, "test transaction log").expect("log");
+        let log = slice(
+            &data,
+            header.transaction_log.stp,
+            header.transaction_log.cb,
+            "test transaction log",
+        )
+        .expect("log");
         let entries_end = log.len() - 12;
         let sentinel_start = entries_end - 8;
-        assert_eq!(u32::from_le_bytes(log[sentinel_start..sentinel_start + 4].try_into().expect("sentinel srcID")), 1);
+        assert_eq!(
+            u32::from_le_bytes(
+                log[sentinel_start..sentinel_start + 4]
+                    .try_into()
+                    .expect("sentinel srcID")
+            ),
+            1
+        );
 
         let expected = onestore_crc32(&log[..sentinel_start]);
-        let actual = u32::from_le_bytes(log[sentinel_start + 4..entries_end].try_into().expect("sentinel checksum"));
-        assert_eq!(actual, expected, "the sentinel stores the CRC of earlier transaction entries");
+        let actual = u32::from_le_bytes(
+            log[sentinel_start + 4..entries_end]
+                .try_into()
+                .expect("sentinel checksum"),
+        );
+        assert_eq!(
+            actual, expected,
+            "the sentinel stores the CRC of earlier transaction entries"
+        );
     }
 
     #[test]
@@ -1700,17 +2174,26 @@ mod tests {
     #[test]
     fn other_files_are_refused() {
         assert!(matches!(read_header(&[]), Err(OneError::NotASection(_))));
-        assert!(matches!(read_header(&[0; 2048]), Err(OneError::NotASection(_))));
+        assert!(matches!(
+            read_header(&[0; 2048]),
+            Err(OneError::NotASection(_))
+        ));
         let mut wrong_format = simple();
         wrong_format.splice(48..64, [0u8; 16]);
-        assert!(matches!(read_header(&wrong_format), Err(OneError::NotASection(_))));
+        assert!(matches!(
+            read_header(&wrong_format),
+            Err(OneError::NotASection(_))
+        ));
         // A section in OneNote's OneDrive packaging is named for what it is (issue #19).
         let mut packaged = simple();
         packaged.splice(48..64, crate::guid::FILE_FORMAT_PACKAGED.0);
         assert_eq!(read_header(&packaged).err(), Some(OneError::Packaged));
         // Read in full, it is taken to the packaging reader, which finds no package after
         // this header.
-        assert!(matches!(read(&packaged), Err(OneError::PackagedUnreadable(_))));
+        assert!(matches!(
+            read(&packaged),
+            Err(OneError::PackagedUnreadable(_))
+        ));
     }
 
     #[test]
@@ -1723,8 +2206,15 @@ mod tests {
         assert!(!space.encrypted);
         let root = space.content_root().expect("a content root");
         assert_eq!(root.kind(), 0x0007);
-        assert_eq!(root.props().and_then(|p| p.text(0x1C00_1CF3)).as_deref(), Some("My page"));
-        let other = space.objects.values().find(|o| o.kind() == 0x000B).expect("the second object");
+        assert_eq!(
+            root.props().and_then(|p| p.text(0x1C00_1CF3)).as_deref(),
+            Some("My page")
+        );
+        let other = space
+            .objects
+            .values()
+            .find(|o| o.kind() == 0x000B)
+            .expect("the second object");
         assert_eq!(other.props().and_then(|p| p.number(0x1400_1DFF)), Some(2));
         assert_eq!(store.root_space, space.id);
         assert!(store.space(space.id).is_some());
@@ -1737,13 +2227,40 @@ mod tests {
         a.u32(0x1400_1DFF, 10);
         let mut b = Build::default();
         b.u32(0x1400_1DFF, 20);
-        let page = one.space(2, &[Decl { oid: 0x0000_0301, jcid: JCID_PROP_SET | 0x000B, props: b.finish() }], 0x0000_0301);
-        let section = one.space(1, &[Decl { oid: 0x0000_0101, jcid: JCID_PROP_SET | 0x0007, props: a.finish() }], 0x0000_0101);
+        let page = one.space(
+            2,
+            &[Decl {
+                oid: 0x0000_0301,
+                jcid: JCID_PROP_SET | 0x000B,
+                props: b.finish(),
+            }],
+            0x0000_0301,
+        );
+        let section = one.space(
+            1,
+            &[Decl {
+                oid: 0x0000_0101,
+                jcid: JCID_PROP_SET | 0x0007,
+                props: a.finish(),
+            }],
+            0x0000_0101,
+        );
         let data = one.finish(&[(2, page), (1, section)], 1, Vec::new());
         let store = read(&data).expect("read");
         assert_eq!(store.spaces.len(), 2);
-        assert_eq!(store.spaces.first().map(|s| s.id), Some(store.root_space), "the root object space comes first");
-        assert_eq!(store.spaces.first().and_then(|s| s.content_root()).map(Object::kind), Some(0x0007));
+        assert_eq!(
+            store.spaces.first().map(|s| s.id),
+            Some(store.root_space),
+            "the root object space comes first"
+        );
+        assert_eq!(
+            store
+                .spaces
+                .first()
+                .and_then(|s| s.content_root())
+                .map(Object::kind),
+            Some(0x0007)
+        );
     }
 
     #[test]
@@ -1754,7 +2271,11 @@ mod tests {
         let node = one.file_data(guid, picture);
         let mut props = Build::default();
         props.u32(0x1400_1DFF, 1);
-        let decls = vec![Decl { oid: 0x0000_0101, jcid: JCID_PROP_SET | 0x0011, props: props.finish() }];
+        let decls = vec![Decl {
+            oid: 0x0000_0101,
+            jcid: JCID_PROP_SET | 0x0011,
+            props: props.finish(),
+        }];
         let space = one.space(1, &decls, 0x0000_0101);
         let data = one.finish(&[(1, space)], 1, vec![node]);
         let store = read(&data).expect("read");
@@ -1779,7 +2300,11 @@ mod tests {
         assert!(read(&bad).is_err());
         // Break a fragment's magic number.
         let mut no_magic = good.clone();
-        let stp = u64::from_le_bytes(good.get(172..180).and_then(|b| <[u8; 8]>::try_from(b).ok()).unwrap_or([0; 8]));
+        let stp = u64::from_le_bytes(
+            good.get(172..180)
+                .and_then(|b| <[u8; 8]>::try_from(b).ok())
+                .unwrap_or([0; 8]),
+        );
         no_magic.splice(stp as usize..stp as usize + 8, [0u8; 8]);
         assert!(matches!(read(&no_magic), Err(OneError::Corrupt(_))));
         // A file that claims to be enormous.
@@ -1820,13 +2345,27 @@ mod tests {
         let mut one = One::new();
         let mut props = Build::default();
         props.u32(0x1400_1DFF, 1);
-        let space = one.space_with(1, &[Decl { oid: 0x0000_0101, jcid: JCID_PROP_SET, props: props.finish() }], 0x0000_0101, true);
+        let space = one.space_with(
+            1,
+            &[Decl {
+                oid: 0x0000_0101,
+                jcid: JCID_PROP_SET,
+                props: props.finish(),
+            }],
+            0x0000_0101,
+            true,
+        );
         let data = one.finish(&[(1, space)], 1, Vec::new());
         let store = read(&data).expect("read");
         let space = store.spaces.first().expect("a space");
         assert!(space.encrypted, "the password protected space is flagged");
         // Its property sets are not read: the specification says they must be left alone.
-        assert!(space.objects.values().all(|o| o.props().is_some_and(|p| p.properties.is_empty())));
+        assert!(
+            space
+                .objects
+                .values()
+                .all(|o| o.props().is_some_and(|p| p.properties.is_empty()))
+        );
     }
 
     #[test]
