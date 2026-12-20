@@ -125,7 +125,12 @@ pub mod prop {
     pub const STRUCTURE_ELEMENT_CHILD_NODES: u32 = 0x2400_1D5F;
     pub const CHILD_GRAPH_SPACE_ELEMENT_NODES: u32 = 0x2C00_1D63;
     pub const META_DATA_OBJECTS_ABOVE_GRAPH_SPACE: u32 = 0x2400_3442;
+    /// The name in a jcidReadOnlyPersistablePropertyContainerForAuthor ([MS-ONE] §2.2.67).
+    pub const AUTHOR: u32 = 0x1C00_1D75;
     pub const LAST_MODIFIED_TIME_STAMP: u32 = 0x1800_1D77;
+    /// References to author containers ([MS-ONE] §2.2.68 and §2.2.69).
+    pub const AUTHOR_ORIGINAL: u32 = 0x2000_1D78;
+    pub const AUTHOR_MOST_RECENT: u32 = 0x2000_1D79;
     pub const LAST_MODIFIED_TIME: u32 = 0x1400_1D7A;
     pub const SCHEMA_REVISION_IN_ORDER_TO_READ: u32 = 0x1400_1D82;
     /// [MS-ONESTORE] §2.7.2.

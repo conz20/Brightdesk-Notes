@@ -19,6 +19,9 @@ use crate::{Result, ink, opaque};
 /// What the writer records as the producer.
 pub const WRITER_NAME: &str = concat!("Brightdesk Notes ", env!("CARGO_PKG_VERSION"));
 
+/// The author recorded on written outline elements. It names the product, never the user.
+pub const AUTHOR_NAME: &str = "Brightdesk Notes";
+
 /// Page size written (half-inches): 8.5 × 11 in, with OneNote's default margins.
 const PAGE_WIDTH: f32 = 17.0;
 const PAGE_HEIGHT: f32 = 22.0;
@@ -102,6 +105,8 @@ struct PageWriter {
     lcid: u32,
     /// Tag definitions by NoteCraft tag name.
     tags: HashMap<&'static str, ExtendedGuid>,
+    /// The page's author container, shared by its outline elements.
+    author: Option<ExtendedGuid>,
 }
 
 /// Writes one page as its object space; also returns the page metadata (copied into the
@@ -116,6 +121,7 @@ pub(crate) fn page_space(page: &Page) -> Result<(ObjectSpace, PropertySet)> {
         formats: HashMap::new(),
         lcid: LCID_EN_US,
         tags: HashMap::new(),
+        author: None,
     };
     let title = w.title(page);
     let mut children = Vec::new();
@@ -349,10 +355,25 @@ impl PageWriter {
         self.b.add(jcid::TITLE_NODE, t)
     }
 
+    /// The page's author container. Readers may reject an outline element without one.
+    fn author(&mut self) -> ExtendedGuid {
+        if let Some(id) = self.author {
+            return id;
+        }
+        let mut p = PropertySet::default();
+        p.push(prop::AUTHOR, wz_bytes(AUTHOR_NAME));
+        let id = self.b.add(jcid::AUTHOR_CONTAINER, p);
+        self.author = Some(id);
+        id
+    }
+
     /// An outline element's properties.
     fn oe_props(&mut self, content: ExtendedGuid, children: &[ExtendedGuid], list: Option<ExtendedGuid>) -> PropertySet {
+        let author = self.author();
         let mut oe = PropertySet::default();
-        oe.push(prop::LAST_MODIFIED_TIME, PropertyValue::U32(self.modified));
+        oe.push(prop::LAST_MODIFIED_TIME, PropertyValue::U32(self.modified))
+            .push(prop::AUTHOR_ORIGINAL, PropertyValue::Ids(vec![author]))
+            .push(prop::AUTHOR_MOST_RECENT, PropertyValue::Ids(vec![author]));
         if !children.is_empty() {
             oe.push(prop::ELEMENT_CHILD_NODES, PropertyValue::Ids(children.to_vec()));
         }
