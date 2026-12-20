@@ -1,4 +1,11 @@
-#![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
+#![deny(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::panic,
+    clippy::unimplemented,
+    clippy::todo,
+    clippy::unreachable
+)]
 //! Brightdesk OneNote compatibility reader: reads `.one` sections and optional `.onetoc2`
 //! color metadata into plain models.
 //!
@@ -23,7 +30,8 @@ mod props;
 mod store;
 mod toc;
 #[cfg(test)]
-#[allow(clippy::expect_used)] // The upstream test fixture uses expect for readable setup assertions.
+#[allow(clippy::expect_used)]
+// The upstream test fixture uses expect for readable setup assertions.
 mod toc_tests;
 
 /// Builders for synthetic section and TOC files, for tests in this and other crates.

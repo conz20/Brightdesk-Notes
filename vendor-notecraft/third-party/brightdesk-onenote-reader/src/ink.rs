@@ -35,15 +35,33 @@ const INK_RASTER_OPERATION: u32 = 0x0C00_3413;
 const INK_TRANSPARENCY: u32 = 0x0C00_3414;
 
 // Packet property GUIDs of the Tablet PC API, as the bytes lie in the file.
-const DIMENSION_X: [u8; 16] = guid(0x598A_6A8F, 0x52C0, 0x4BA0, [0x93, 0xAF, 0xAF, 0x35, 0x74, 0x11, 0xA5, 0x61]);
-const DIMENSION_Y: [u8; 16] = guid(0xB53F_9F75, 0x04E0, 0x4498, [0xA7, 0xEE, 0xC3, 0x0D, 0xBB, 0x5A, 0x90, 0x11]);
-const DIMENSION_PRESSURE: [u8; 16] = guid(0x7307_502D, 0xF9F4, 0x4E18, [0xB3, 0xF2, 0x2C, 0xE1, 0xB1, 0xA3, 0x61, 0x0C]);
+const DIMENSION_X: [u8; 16] = guid(
+    0x598A_6A8F,
+    0x52C0,
+    0x4BA0,
+    [0x93, 0xAF, 0xAF, 0x35, 0x74, 0x11, 0xA5, 0x61],
+);
+const DIMENSION_Y: [u8; 16] = guid(
+    0xB53F_9F75,
+    0x04E0,
+    0x4498,
+    [0xA7, 0xEE, 0xC3, 0x0D, 0xBB, 0x5A, 0x90, 0x11],
+);
+const DIMENSION_PRESSURE: [u8; 16] = guid(
+    0x7307_502D,
+    0xF9F4,
+    0x4E18,
+    [0xB3, 0xF2, 0x2C, 0xE1, 0xB1, 0xA3, 0x61, 0x0C],
+);
 
 const fn guid(a: u32, b: u16, c: u16, d: [u8; 8]) -> [u8; 16] {
     let a = a.to_le_bytes();
     let b = b.to_le_bytes();
     let c = c.to_le_bytes();
-    [a[0], a[1], a[2], a[3], b[0], b[1], c[0], c[1], d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7]]
+    [
+        a[0], a[1], a[2], a[3], b[0], b[1], c[0], c[1], d[0], d[1], d[2], d[3], d[4], d[5], d[6],
+        d[7],
+    ]
 }
 
 /// One dimension record: GUID, lower limit, upper limit, unit, resolution.
@@ -103,8 +121,20 @@ pub(crate) fn of_page(space: &ObjectSpace, page: &PropertySet) -> Ink {
 
 /// [`of_page`] with the walk's limits given: how deep it goes and how many references it
 /// follows, at most.
-fn of_page_within(space: &ObjectSpace, page: &PropertySet, max_depth: usize, max_nodes: usize) -> Ink {
-    let mut reader = Reader { space, ink: Ink::default(), points: 0, nodes: 0, max_depth, max_nodes };
+fn of_page_within(
+    space: &ObjectSpace,
+    page: &PropertySet,
+    max_depth: usize,
+    max_nodes: usize,
+) -> Ink {
+    let mut reader = Reader {
+        space,
+        ink: Ink::default(),
+        points: 0,
+        nodes: 0,
+        max_depth,
+        max_nodes,
+    };
     for id in page.object_ids(ELEMENT_CHILD_NODES) {
         reader.walk(*id, (0.0, 0.0), 0);
     }
@@ -131,13 +161,18 @@ impl Reader<'_> {
             return;
         }
         let space = self.space;
-        let Some(object) = space.object(id) else { return };
+        let Some(object) = space.object(id) else {
+            return;
+        };
         let Some(props) = object.props() else { return };
         if depth > self.max_depth {
             self.ink.cut_short = true;
             return;
         }
-        let origin = (origin.0 + float(props, OFFSET_HORIZ).unwrap_or(0.0), origin.1 + float(props, OFFSET_VERT).unwrap_or(0.0));
+        let origin = (
+            origin.0 + float(props, OFFSET_HORIZ).unwrap_or(0.0),
+            origin.1 + float(props, OFFSET_VERT).unwrap_or(0.0),
+        );
         if object.kind() == INK_CONTAINER
             && let Some(data) = props.object_ids(INK_DATA).first()
         {
@@ -156,7 +191,11 @@ impl Reader<'_> {
 
     fn drawing(&mut self, container: &PropertySet, data: CompactId, origin: (f32, f32)) {
         let space = self.space;
-        let Some(node) = space.object(data).filter(|o| o.kind() == INK_DATA_NODE).and_then(Object::props) else {
+        let Some(node) = space
+            .object(data)
+            .filter(|o| o.kind() == INK_DATA_NODE)
+            .and_then(Object::props)
+        else {
             self.ink.unread += 1;
             return;
         };
@@ -194,7 +233,11 @@ fn dimensions(bytes: &[u8]) -> Vec<Dimension> {
         .0
         .iter()
         .filter_map(|record| {
-            let word = |at: usize| record.get(at..at + 4).and_then(|b| <[u8; 4]>::try_from(b).ok());
+            let word = |at: usize| {
+                record
+                    .get(at..at + 4)
+                    .and_then(|b| <[u8; 4]>::try_from(b).ok())
+            };
             let resolution = f32::from_le_bytes(word(28)?);
             // Units of Ink Serialized Format: 1 is inches, 2 is centimetres.
             let per_half_inch = match u32::from_le_bytes(word(24)?) {
@@ -203,16 +246,27 @@ fn dimensions(bytes: &[u8]) -> Vec<Dimension> {
                 _ => 0.0,
             };
             Some(Dimension {
-                id: record.get(..16).and_then(|b| <[u8; 16]>::try_from(b).ok())?,
+                id: record
+                    .get(..16)
+                    .and_then(|b| <[u8; 16]>::try_from(b).ok())?,
                 lower: i32::from_le_bytes(word(16)?),
                 upper: i32::from_le_bytes(word(20)?),
-                per_half_inch: if per_half_inch.is_finite() && per_half_inch > 0.0 { per_half_inch } else { DEFAULT_PER_HALF_INCH },
+                per_half_inch: if per_half_inch.is_finite() && per_half_inch > 0.0 {
+                    per_half_inch
+                } else {
+                    DEFAULT_PER_HALF_INCH
+                },
             })
         })
         .collect()
 }
 
-fn stroke_of(space: &ObjectSpace, stroke: &PropertySet, scale: (f32, f32), origin: (f32, f32)) -> Option<InkStroke> {
+fn stroke_of(
+    space: &ObjectSpace,
+    stroke: &PropertySet,
+    scale: (f32, f32),
+    origin: (f32, f32),
+) -> Option<InkStroke> {
     let pen = stroke
         .object_ids(INK_STROKE_PROPERTIES)
         .first()
@@ -233,19 +287,29 @@ fn stroke_of(space: &ObjectSpace, stroke: &PropertySet, scale: (f32, f32), origi
     // The path holds all of one dimension, then all of the next, each as a first value and
     // the differences that follow it.
     let run = |dimension: usize| {
-        values.iter().skip(dimension * count).take(count).scan(0i64, |sum, step| {
-            *sum = sum.saturating_add(*step);
-            Some(*sum)
-        })
+        values
+            .iter()
+            .skip(dimension * count)
+            .take(count)
+            .scan(0i64, |sum, step| {
+                *sum = sum.saturating_add(*step);
+                Some(*sum)
+            })
     };
     let units_x = dims.get(x)?.per_half_inch;
     let units_y = dims.get(y)?.per_half_inch;
-    let pressure = at(DIMENSION_PRESSURE).filter(|_| pen.bool(INK_IGNORE_PRESSURE) != Some(true)).and_then(|p| {
-        // From the dimension's lower limit to its upper one, which need not start at 0.
-        let d = dims.get(p)?;
-        let (lower, span) = (d.lower as f32, d.upper as f32 - d.lower as f32);
-        (span > 0.0).then(|| run(p).map(|v| ((v as f32 - lower) / span).clamp(0.0, 1.0)).collect::<Vec<_>>())
-    });
+    let pressure = at(DIMENSION_PRESSURE)
+        .filter(|_| pen.bool(INK_IGNORE_PRESSURE) != Some(true))
+        .and_then(|p| {
+            // From the dimension's lower limit to its upper one, which need not start at 0.
+            let d = dims.get(p)?;
+            let (lower, span) = (d.lower as f32, d.upper as f32 - d.lower as f32);
+            (span > 0.0).then(|| {
+                run(p)
+                    .map(|v| ((v as f32 - lower) / span).clamp(0.0, 1.0))
+                    .collect::<Vec<_>>()
+            })
+        });
     let points = run(x)
         .zip(run(y))
         .enumerate()
@@ -267,8 +331,14 @@ fn stroke_of(space: &ObjectSpace, stroke: &PropertySet, scale: (f32, f32), origi
         let [r, g, b, auto] = u32::try_from(v).ok()?.to_le_bytes();
         (auto != 0xFF).then_some((r, g, b))
     });
-    let highlighter = pen.number(INK_RASTER_OPERATION) == Some(RASTER_MASK_PEN) || pen.number(INK_TRANSPARENCY).is_some_and(|t| t >= 128);
-    Some(InkStroke { points, colour, width, highlighter })
+    let highlighter = pen.number(INK_RASTER_OPERATION) == Some(RASTER_MASK_PEN)
+        || pen.number(INK_TRANSPARENCY).is_some_and(|t| t >= 128);
+    Some(InkStroke {
+        points,
+        colour,
+        width,
+        highlighter,
+    })
 }
 
 /// How much a drawing's scaling thickens or thins its pen: the mean of the two scales, as
@@ -294,7 +364,9 @@ fn path(bytes: &[u8]) -> Option<Vec<i64>> {
         }
         None
     };
-    let count = usize::try_from(next()? >> 1).ok().filter(|n| *n <= bytes.len())?;
+    let count = usize::try_from(next()? >> 1)
+        .ok()
+        .filter(|n| *n <= bytes.len())?;
     (0..count)
         .map(|_| {
             let v = next()?;
@@ -340,16 +412,33 @@ mod tests {
     fn a_page_of_ink_alone_keeps_its_strokes_in_place_with_pressure_and_colour() {
         let mut one = OneNote::new();
         // Half an inch is 1270 units: one half-inch right and two down, then a step.
-        let pen = Pen { colour: Some(0x0025_12E7), width: 127.0, pressure: true, ..Pen::default() };
-        one.page_with_ink("Drawing", &[], pen, &[&[(1270, 2540, 0), (2540, 2540, 32767)]]);
+        let pen = Pen {
+            colour: Some(0x0025_12E7),
+            width: 127.0,
+            pressure: true,
+            ..Pen::default()
+        };
+        one.page_with_ink(
+            "Drawing",
+            &[],
+            pen,
+            &[&[(1270, 2540, 0), (2540, 2540, 32767)]],
+        );
         let page = read(one);
         assert_eq!(page.ink.unread, 0);
-        let [stroke] = page.ink.strokes.as_slice() else { panic!("{:?}", page.ink) };
+        let [stroke] = page.ink.strokes.as_slice() else {
+            panic!("{:?}", page.ink)
+        };
         assert_eq!(stroke.colour, Some((0xE7, 0x12, 0x25)));
         assert!(close(stroke.width, 0.1), "{}", stroke.width);
         assert!(!stroke.highlighter);
-        let [a, b] = stroke.points.as_slice() else { panic!("{stroke:?}") };
-        assert!(close(a.x, 1.0) && close(a.y, 2.0) && close(b.x, 2.0) && close(b.y, 2.0), "{stroke:?}");
+        let [a, b] = stroke.points.as_slice() else {
+            panic!("{stroke:?}")
+        };
+        assert!(
+            close(a.x, 1.0) && close(a.y, 2.0) && close(b.x, 2.0) && close(b.y, 2.0),
+            "{stroke:?}"
+        );
         assert_eq!((a.pressure, b.pressure), (Some(0.0), Some(1.0)));
     }
 
@@ -365,8 +454,16 @@ mod tests {
             let lines: Vec<_> = words.iter().map(|w| OneNote::line(w)).collect();
             one.page_with_ink("Long", &lines, Pen::default(), &[&[(1270, 2540, 0)]]);
             let page = read(one);
-            assert_eq!((page.title.as_str(), page.blocks.len()), ("Long", count), "{count} lines");
-            assert_eq!((page.ink.strokes.len(), page.ink.unread, page.ink.cut_short), (1, 0, false), "{count} lines");
+            assert_eq!(
+                (page.title.as_str(), page.blocks.len()),
+                ("Long", count),
+                "{count} lines"
+            );
+            assert_eq!(
+                (page.ink.strokes.len(), page.ink.unread, page.ink.cut_short),
+                (1, 0, false),
+                "{count} lines"
+            );
         }
     }
 
@@ -375,29 +472,58 @@ mod tests {
     #[test]
     fn a_walk_stopped_at_its_limits_says_so() {
         let mut one = OneNote::new();
-        one.page_with_ink("Marked", &[OneNote::line("words")], Pen::default(), &[&[(1270, 2540, 0)]]);
+        one.page_with_ink(
+            "Marked",
+            &[OneNote::line("words")],
+            Pen::default(),
+            &[&[(1270, 2540, 0)]],
+        );
         let data = one.finish();
         let store = crate::store::read(&data).expect("read");
         let (space, page) = store
             .spaces
             .iter()
-            .find_map(|s| s.objects.values().find(|o| o.kind() == 0x000B).and_then(Object::props).map(|p| (s, p)))
+            .find_map(|s| {
+                s.objects
+                    .values()
+                    .find(|o| o.kind() == 0x000B)
+                    .and_then(Object::props)
+                    .map(|p| (s, p))
+            })
             .expect("a page");
         let whole = of_page_within(space, page, MAX_DEPTH, MAX_NODES);
-        assert_eq!((whole.strokes.len(), whole.cut_short), (1, false), "{whole:?}");
+        assert_eq!(
+            (whole.strokes.len(), whole.cut_short),
+            (1, false),
+            "{whole:?}"
+        );
         // One reference: the words' outline, and nothing below it or beside it.
         let few = of_page_within(space, page, MAX_DEPTH, 1);
         assert_eq!((few.strokes.len(), few.cut_short), (0, true), "{few:?}");
         // No depth: the drawing on the page is read, the lines in the outline are not.
         let shallow = of_page_within(space, page, 0, MAX_NODES);
-        assert_eq!((shallow.strokes.len(), shallow.cut_short), (1, true), "{shallow:?}");
+        assert_eq!(
+            (shallow.strokes.len(), shallow.cut_short),
+            (1, true),
+            "{shallow:?}"
+        );
     }
 
     #[test]
     fn offsets_and_scaling_move_a_stroke_and_a_highlighter_is_known() {
         let mut one = OneNote::new();
-        let pen = Pen { highlighter: true, offset: (3.0, 4.0), scale: (2.0, 0.5), ..Pen::default() };
-        one.page_with_ink("Marked", &[OneNote::line("words")], pen, &[&[(1270, 2540, 0)]]);
+        let pen = Pen {
+            highlighter: true,
+            offset: (3.0, 4.0),
+            scale: (2.0, 0.5),
+            ..Pen::default()
+        };
+        one.page_with_ink(
+            "Marked",
+            &[OneNote::line("words")],
+            pen,
+            &[&[(1270, 2540, 0)]],
+        );
         let page = read(one);
         assert_eq!(page.blocks.len(), 1, "the words stay");
         let stroke = page.ink.strokes.first().expect("a stroke");
@@ -413,32 +539,72 @@ mod tests {
     fn scaling_a_drawing_scales_its_pen() {
         let width = |scale: (f32, f32)| {
             let mut one = OneNote::new();
-            one.page_with_ink("Pen", &[], Pen { width: 127.0, scale, ..Pen::default() }, &[&[(1270, 2540, 0)]]);
+            one.page_with_ink(
+                "Pen",
+                &[],
+                Pen {
+                    width: 127.0,
+                    scale,
+                    ..Pen::default()
+                },
+                &[&[(1270, 2540, 0)]],
+            );
             read(one).ink.strokes.first().expect("a stroke").width
         };
         let plain = width((1.0, 1.0));
-        assert!(close(width((3.0, 3.0)), plain * 3.0), "{} vs {plain}", width((3.0, 3.0)));
+        assert!(
+            close(width((3.0, 3.0)), plain * 3.0),
+            "{} vs {plain}",
+            width((3.0, 3.0))
+        );
         assert!(close(width((0.25, 0.25)), plain * 0.25));
-        assert!(close(width((2.0, 0.5)), plain), "a drawing stretched one way and squeezed the other keeps its pen");
+        assert!(
+            close(width((2.0, 0.5)), plain),
+            "a drawing stretched one way and squeezed the other keeps its pen"
+        );
     }
 
     /// Pressure runs from the dimension's lower limit to its upper one.
     #[test]
     fn pressure_is_read_from_the_lower_limit_up() {
         let mut one = OneNote::new();
-        let pen = Pen { pressure: true, pressure_floor: 16384, ..Pen::default() };
-        one.page_with_ink("Pressed", &[], pen, &[&[(0, 0, 16384), (10, 10, 24575), (20, 20, 32767)]]);
+        let pen = Pen {
+            pressure: true,
+            pressure_floor: 16384,
+            ..Pen::default()
+        };
+        one.page_with_ink(
+            "Pressed",
+            &[],
+            pen,
+            &[&[(0, 0, 16384), (10, 10, 24575), (20, 20, 32767)]],
+        );
         let page = read(one);
-        let pressures: Vec<f32> = page.ink.strokes[0].points.iter().filter_map(|p| p.pressure).collect();
+        let pressures: Vec<f32> = page.ink.strokes[0]
+            .points
+            .iter()
+            .filter_map(|p| p.pressure)
+            .collect();
         assert_eq!(pressures.len(), 3, "{pressures:?}");
-        assert!(close(pressures[0], 0.0) && close(pressures[2], 1.0), "{pressures:?}");
+        assert!(
+            close(pressures[0], 0.0) && close(pressures[2], 1.0),
+            "{pressures:?}"
+        );
         assert!((pressures[1] - 0.5).abs() < 0.01, "{pressures:?}");
     }
 
     #[test]
     fn a_stroke_that_cannot_be_read_is_counted_and_the_rest_stay() {
         let mut one = OneNote::new();
-        one.page_with_ink("Half", &[], Pen { damaged: 1, ..Pen::default() }, &[&[(0, 0, 0)], &[(10, 10, 0)]]);
+        one.page_with_ink(
+            "Half",
+            &[],
+            Pen {
+                damaged: 1,
+                ..Pen::default()
+            },
+            &[&[(0, 0, 0)], &[(10, 10, 0)]],
+        );
         let page = read(one);
         assert_eq!((page.ink.strokes.len(), page.ink.unread), (1, 1));
     }

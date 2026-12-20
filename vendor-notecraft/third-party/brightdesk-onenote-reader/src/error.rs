@@ -31,16 +31,25 @@ impl fmt::Display for OneError {
         match self {
             OneError::NotASection(why) => write!(f, "not a OneNote section file: {why}"),
             OneError::NotAToc(why) => write!(f, "not a OneNote table-of-contents file: {why}"),
-            OneError::NotesetFile => write!(f, "this is a notebook table of contents (.onetoc2), not a section (.one)"),
+            OneError::NotesetFile => write!(
+                f,
+                "this is a notebook table of contents (.onetoc2), not a section (.one)"
+            ),
             OneError::Truncated(what) => write!(f, "the file is cut short while reading {what}"),
             OneError::Corrupt(what) => write!(f, "the file is damaged: {what}"),
-            OneError::Encrypted => write!(f, "the section is password protected; password protected sections are not supported"),
+            OneError::Encrypted => write!(
+                f,
+                "the section is password protected; password protected sections are not supported"
+            ),
             OneError::TooLarge(n) => write!(f, "the file is too large to import ({n} bytes)"),
             OneError::Packaged => write!(
                 f,
                 "the file is in OneNote's OneDrive packaging (FSSHTTPB), which this reader does not read yet; only the desktop format is read"
             ),
-            OneError::PackagedUnreadable(why) => write!(f, "the file is in OneNote's OneDrive packaging (FSSHTTPB) and could not be read: {why}"),
+            OneError::PackagedUnreadable(why) => write!(
+                f,
+                "the file is in OneNote's OneDrive packaging (FSSHTTPB) and could not be read: {why}"
+            ),
         }
     }
 }
