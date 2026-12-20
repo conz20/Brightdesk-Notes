@@ -63,7 +63,7 @@ module.exports = {
   ],
   publish: [],
   win: {
-    icon: 'src/branding/icons/notes.svg',
+    icon: 'installer/icons/icon.ico',
     target: ['nsis'],
     artifactName: 'Brightdesk-' + appSlug + '-${version}-${arch}.${ext}'
   },
@@ -75,7 +75,7 @@ module.exports = {
     license: 'TERMS_AND_CONDITIONS.txt'
   },
   mac: {
-    icon: 'src/branding/icons/notes.svg',
+    icon: 'installer/icons/icon.icns',
     target: ['dmg', 'pkg', 'zip'],
     category: 'public.app-category.productivity',
     entitlements: 'installer/entitlements.mac.plist',
@@ -90,7 +90,7 @@ module.exports = {
     installLocation: '/Applications'
   },
   linux: {
-    icon: 'src/branding/icons/notes.svg',
+    icon: 'installer/icons/linux',
     syncDesktopName: true,
     target: ['AppImage', 'deb'],
     category: 'Office',
