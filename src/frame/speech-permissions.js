@@ -11,20 +11,22 @@ function isExactTrustedLocalDocument(requestingUrl, expectedUrl) {
   }
 }
 
-function canGrantSpeechMediaPermission({ webContentsIsMain, permission, armed, isMainFrame, requestingUrl, expectedUrl, mediaTypes } = {}) {
+function canGrantSpeechMediaPermission({ webContentsIsMain, permission, armed, isMainFrame, requestingUrl, expectedUrl, mediaTypes, cameraArmed } = {}) {
+  // The camera needs its own moment after Record video. Dictation and sound recording never open it.
+  const allowed = cameraArmed === true ? ['audio', 'video'] : ['audio'];
   return (
     webContentsIsMain === true &&
     permission === 'media' &&
     armed === true &&
     isMainFrame === true &&
     Array.isArray(mediaTypes) &&
-    mediaTypes.length === 1 &&
-    mediaTypes[0] === 'audio' &&
+    mediaTypes.length > 0 &&
+    mediaTypes.every(type => allowed.includes(type)) &&
     isExactTrustedLocalDocument(requestingUrl, expectedUrl)
   );
 }
 
-function canCheckSpeechMediaPermission({ webContentsIsMain, permission, armed, isMainFrame, requestingUrl, expectedUrl, mediaType } = {}) {
+function canCheckSpeechMediaPermission({ webContentsIsMain, permission, armed, isMainFrame, requestingUrl, expectedUrl, mediaType, cameraArmed } = {}) {
   return canGrantSpeechMediaPermission({
     webContentsIsMain,
     permission,
@@ -32,6 +34,7 @@ function canCheckSpeechMediaPermission({ webContentsIsMain, permission, armed, i
     isMainFrame,
     requestingUrl,
     expectedUrl,
+    cameraArmed,
     mediaTypes: typeof mediaType === 'string' ? [mediaType] : []
   });
 }

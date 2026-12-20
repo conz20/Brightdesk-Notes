@@ -117,6 +117,9 @@ function collectNotesReminders() {
       }
     }
   }
+  for (const notebook of getNotesWorkspace().notebooks) {
+    for (const section of notebook.sections) for (const page of section.pages) reminders.push(...window.BrightdeskNotesTags.reminders(page, notebook.title));
+  }
   return reminders;
 }
 async function syncNotesReminders(showStatus = false) {
@@ -460,6 +463,7 @@ function renderNotesAttachments() {
     };
     if (window.BrightdeskNotesWords.isPicture(attachment)) {
       addMore('Copy words', () => void window.BrightdeskNotesWords.copyWords(attachment));
+      addMore('Show on page', () => { if (!window.BrightdeskNotesLock.refuse()) window.BrightdeskNotesPartsWindow.insertFile('picture', attachment); });
     } else if (window.BrightdeskNotesRecorder.isSound(attachment)) {
       addMore('Play', async button => {
         button.disabled = true;
@@ -468,6 +472,7 @@ function renderNotesAttachments() {
           button.remove(); item.append(player); await player.play();
         } catch(error) { button.disabled = false; setStatus(`Could not play the sound: ${error.message}`); }
       });
+      addMore('Write out words', () => void window.BrightdeskNotesTools.writeOut(attachment));
     }
 
     const open = document.createElement('button'); open.type = 'button'; open.className = 'notes-attachment-open'; open.textContent = 'Open';
@@ -1260,6 +1265,7 @@ function renderNotesWorkspace() {
   $('notes-editor').innerHTML = page.format === 'html' ? safeHtml(page.content, true) : (page.content ? `<p>${escapeHtml(page.content).replace(/\n/g, '<br>')}</p>` : '');
   activateNotesCanvasBlocks($('notes-editor'));
   window.BrightdeskNotesDiagrams.renderStoredDiagrams($('notes-editor'), t('notes.editDiagramSource'));
+  window.BrightdeskNotesPartsWindow.draw($('notes-editor'));
   $('notes-editor').style.backgroundColor = page.backgroundColor || '#ffffff';
   $('notes-editor').dataset.backgroundPattern = page.backgroundPattern || 'none';
   $('notes-page-background').value = page.backgroundColor || '#ffffff';
@@ -3130,6 +3136,7 @@ function safeHtml(html, allowCanvasBlocks = false) {
           }
           const blockTags = new Set(['P', 'DIV', 'H1', 'H2', 'H3', 'LI', 'BLOCKQUOTE', 'TD', 'TH']);
           const blockStyle = blockTags.has(child.tagName) && !isCanvasBlock ? safeNotesBlockStyle(child) : '';
+          const inlineStyle = ['B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'DEL', 'SUB', 'SUP'].includes(child.tagName) ? safeNotesSpanStyle(child) : '';
           if (isCanvasBlock) {
             canvasBlockCount += 1;
             const rect = window.BrightdeskNotesCanvas.normaliseRect({
@@ -3142,6 +3149,14 @@ function safeHtml(html, allowCanvasBlocks = false) {
             child.setAttribute('class', 'notes-canvas-block');
             child.setAttribute('data-notes-canvas-block', '1');
             Object.entries(rect).forEach(([key, value]) => child.setAttribute('data-' + key, String(value)));
+          } else if (allowCanvasBlocks && child.tagName === 'PRE' && child.hasAttribute('data-notes-part') &&
+              [...child.childNodes].every(item => item.nodeType === Node.TEXT_NODE) &&
+              window.BrightdeskNotesParts.isSound(child.getAttribute('data-notes-part'), child.textContent)) {
+            const kind = child.getAttribute('data-notes-part');
+            [...child.attributes].forEach(attr => child.removeAttribute(attr.name));
+            child.setAttribute('class', 'notes-part');
+            child.setAttribute('data-notes-part', kind);
+            child.setAttribute('contenteditable', 'false');
           } else if (isNotesDiagramSource) {
             [...child.attributes].forEach(attr => child.removeAttribute(attr.name));
             child.setAttribute('class', 'notes-diagram-source');
@@ -3154,6 +3169,13 @@ function safeHtml(html, allowCanvasBlocks = false) {
               if (!isSpan) child.removeAttribute(attr.name);
             });
             if (blockStyle) child.setAttribute('style', blockStyle);
+            if (inlineStyle) {
+              // A colour or font that the browser put on bold or italic text moves to a span inside it, where it is kept.
+              const span = document.createElement('span');
+              span.setAttribute('style', inlineStyle);
+              span.append(...child.childNodes);
+              child.append(span);
+            }
           }
         }
         walk(child);
@@ -4096,7 +4118,7 @@ function insertNoteText(value) {
   const editor = $('notes-editor');
   focusNotesCanvasSelection(editor);
   if (value.includes('---')) document.execCommand('insertHorizontalRule');
-  else if (value.includes('☐')) document.execCommand('insertHTML', false, '<ul><li>☐ </li></ul><p></p>');
+  else if (value.includes('☐')) document.execCommand('insertHTML', false, '<p>☐&nbsp;</p>');
   else document.execCommand('insertText', false, value);
   saveActiveNotesPage();
 }

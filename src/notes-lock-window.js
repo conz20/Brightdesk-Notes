@@ -104,7 +104,7 @@
       title: `Protect “${section.title}” with a password`,
       words: [
         'Its pages and files are encrypted on this computer. A forgotten password cannot be recovered, not even by Brightdesk.',
-        'Pages that were deleted earlier stay in the recycle bin without a password.'
+        'Pages that were deleted earlier stay in the recycle bin, and backups made before today’s change keep the section, without a password.'
       ],
       labels: ['Password', 'Type it again'],
       action: 'Protect',
@@ -193,6 +193,7 @@
       sealer.lock(section);
       await window.brightdesk.lockNotes(section.protection);
     }
+    window.BrightdeskNotesPartsWindow.forget();
     persist();
     forgetSteps();
     renderNotesWorkspace();
@@ -330,6 +331,7 @@
     releaseFiles,
     lockNotebook: notebook => lockSections(notebook.sections),
     lockAll,
+    lockQuietly: () => lockSections(everySection()),
     setPassword,
     isLocked,
     refuse,

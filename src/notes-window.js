@@ -71,10 +71,6 @@
     if (id === 'access') renderNotesPermissions();
   };
 
-  function checkbox(sign) {
-    insertNoteText(`\n${sign} `);
-  }
-
   function addTag(html) {
     focusNotesCanvasSelection($('notes-editor'));
     if (!window.getSelection().rangeCount) placeCaretAtEnd();
@@ -148,6 +144,7 @@
         size: 'small',
         action: () => useClipboard('copy')
       });
+      window.BrightdeskNotesTools.addPainter(clips);
       const rows = stack(group(toolbar, 'Basic text'), 'bd-rows');
       const top = stack(rows, 'bd-row');
       const look = textLook();
@@ -279,7 +276,7 @@
         icon: 'check',
         caption: 'To Do',
         size: 'small',
-        action: () => checkbox('☐')
+        action: () => window.BrightdeskNotesTools.tagLine('')
       });
       tool(tags, {
         icon: 'star',
@@ -293,6 +290,9 @@
         size: 'small',
         action: () => addTag('<b>?&nbsp;</b>')
       });
+      const follow = stack(tags.parentElement);
+      tool(follow, { icon: 'calendar', caption: 'Follow up', size: 'small', menu: true, action: window.BrightdeskNotesTools.followUpMenu });
+      tool(follow, { icon: 'find', caption: 'Find tags', size: 'small', action: window.BrightdeskNotesTools.findTags });
       large(group(toolbar, 'Find'), 'find', 'Find', () => $('notes-search').focus());
       window.BrightdeskDictation.addTool(group(toolbar, 'Voice'));
     },
@@ -300,10 +300,15 @@
       const pages = group(toolbar, 'Pages');
       large(pages, 'page', 'New page', newPageMenu, { menu: true });
       large(pages, 'plus', 'New section', () => void createNotesSection());
-      large(group(toolbar, 'Tables'), 'table', 'Table', () => void insertTable());
+      const tables = group(toolbar, 'Tables');
+      large(tables, 'table', 'Table', () => void insertTable());
+      large(tables, 'sheet', 'Spreadsheet', window.BrightdeskNotesPartsWindow.insertSheet, { hint: 'A small sheet in the page that works out formulas' });
       const files = group(toolbar, 'Files');
       large(files, 'emailFile', 'File', () => press('notes-attach-file'), {
         hint: 'Attach a file to this page'
+      });
+      large(files, 'clip', 'Screen clipping', () => void window.BrightdeskNotesTools.clipScreen(), {
+        hint: 'Put a part of your screen into this page'
       });
       window.BrightdeskNotesRecorder.addTool(group(toolbar, 'Recording'));
       const links = group(toolbar, 'Links');
@@ -331,6 +336,7 @@
         size: 'small',
         action: addNotesCanvasBlock
       });
+      tool(stack(small.parentElement), { icon: 'space', caption: 'Insert space', size: 'small', action: window.BrightdeskNotesTools.insertSpace });
       if (notesCanvasBlocks().length) large(group(toolbar, 'Layout'), 'list', 'Back to plain text', returnNotesCanvasToFlow);
     },
     history(toolbar) {
@@ -340,6 +346,9 @@
         showPane('versions', 'Page versions');
       });
       large(versions, 'speak', 'Page versions', () => showPane('versions', 'Page versions'));
+      const backups = group(toolbar, 'Backups');
+      large(backups, 'save', 'Back up now', () => void window.BrightdeskNotesTools.backUp(), { hint: 'Keep a dated copy of every notebook on this computer' });
+      large(backups, 'calendar', 'Backups', () => void window.BrightdeskNotesTools.showBackups());
       large(group(toolbar, 'Recycle bin'), 'trash', 'Recycle bin', () => {
         $('notes-recycle-panel').open = !$('notes-recycle-panel').open;
         $('notes-recycle-panel').scrollIntoView({ block: 'nearest' });
@@ -578,6 +587,10 @@
 
   const words = () => {
     const copy = $('notes-editor').cloneNode(true);
+    // A sheet is sent with its results. A picture or video leaves only its name.
+    copy.querySelectorAll('.notes-part-view.is-sheet').forEach(view => view.removeAttribute('data-notes-diagram-render'));
+    copy.querySelectorAll('pre.notes-part[data-notes-part="sheet"], .notes-part-tools').forEach(node => node.remove());
+    copy.querySelectorAll('pre.notes-part').forEach(node => (node.textContent = `[${node.textContent.split('\n')[1]}]`));
     copy.querySelectorAll('[data-notes-canvas-ui="1"], [data-notes-diagram-render="1"]').forEach(node => node.remove());
     copy.querySelectorAll('p, div, li, h1, h2, h3, h4, h5, h6, tr, blockquote, pre, br').forEach(node => node.after('\n'));
     copy.querySelectorAll('td, th').forEach(node => node.after('\t'));
@@ -620,7 +633,7 @@
     copy.removeAttribute('id');
     copy.removeAttribute('contenteditable');
     copy.style.removeProperty('zoom');
-    copy.querySelectorAll('[data-notes-canvas-ui="1"]').forEach(node => node.remove());
+    copy.querySelectorAll('[data-notes-canvas-ui="1"], pre.notes-part, .notes-part-tools, .notes-part-view video').forEach(node => node.remove());
     copy.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
     const ink = $('notes-ink-canvas');
     const page = [make('h1', { text: $('notes-page-title').value }), copy];
@@ -655,6 +668,7 @@
     panel.classList.add('bd-panel', 'notes-window');
     pane = frame.addPane(panel);
     buildPane();
+    window.BrightdeskNotesTools.start((id, part) => pane.add(id, part));
     buildColumns(panel);
     const choose = id => value => {
       const list = $(id);
@@ -689,7 +703,7 @@
         password: window.BrightdeskNotesLock.setPassword,
         email: () => void frame.email(false),
         search: () => $('notes-search').focus(),
-        toDo: () => checkbox('☐'),
+        toDo: () => window.BrightdeskNotesTools.tagLine(''),
         important: () => addTag('<b>★&nbsp;</b>'),
         question: () => addTag('<b>?&nbsp;</b>'),
         heading1: () => formatNote('formatBlock', 'H1'),
@@ -726,6 +740,8 @@
       ],
       chooseScope: id => {
         printScope = id;
+        const sections = id === 'notebook' ? activeNotesNotebook().sections : [activeNotesSection()];
+        void window.BrightdeskNotesPartsWindow.prepare(sections.flatMap(section => section.pages));
       },
       facts: () => [
         ['Notebook', activeNotesNotebook()?.title || ''],
@@ -774,6 +790,7 @@
     arrange,
     arrangeDrawTab,
     addLine,
+    showPane,
     showDetails: () => showPane('details', 'Page details'),
     tabs: [
       ['home', 'Home'],
