@@ -73,7 +73,7 @@ These are configured build targets, not confirmation that a package has passed i
 - **More keyboard shortcuts**: Alt and a letter opens a tab, headings 4 to 6, first and last page, next and previous section and zoom, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Print the current page, section or notebook. Each page starts on new paper.
 - Email your work as text, or save a PDF to attach. Notes opens your own email program; you choose who it goes to and press Send.
-- Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux.
+- Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux. The font boxes change with the rest of the window.
 - Open a section from the coloured tabs above the page. Right-click a notebook, section or page for its menu: new, rename, colour, move, email and delete.
 - Delete a section or a notebook from its right-click menu. Both go to the recycle bin with their pages, and can be restored or removed for good there. The bin keeps up to 50 notebooks.
 - Use OneNote's shortcuts: Ctrl+N new page, Ctrl+T new section, Ctrl+E search, Ctrl+1, 2 and 3 for To Do, Important and Question, Ctrl+Alt+1 and 2 for headings, Ctrl+Shift+N for normal text and Ctrl+Shift+E to email the page. On a Mac, use Command instead of Ctrl.

@@ -38,6 +38,13 @@
 
   function applyTheme() {
     document.documentElement.classList.toggle('bd-dark', isDark());
+    // The font boxes look at the colour behind them when their value is set. Wait until the colours have faded over.
+    setTimeout(() => {
+      for (const box of document.querySelectorAll('.bd-font-menu')) {
+        const select = box.previousElementSibling;
+        if (select?.matches('select')) select.value = `${select.value}`;
+      }
+    }, 300);
     void window.brightdesk.setTitleBarDark(isDark()).catch(error => console.warn('The window buttons could not be recoloured.', error));
   }
 
