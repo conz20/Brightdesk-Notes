@@ -49,10 +49,17 @@ module.exports = {
   asar: true,
   files: ['src/**/*', ...(appId === 'notes' ? ['vendor-notecraft/**/*'] : []), 'package.json', 'LICENSE', 'THIRD_PARTY_NOTICES.md', 'TERMS_AND_CONDITIONS.txt', ...readingFiles],
   directories: { output: path.join('release', 'apps', appId) },
-  beforePack: async () => { await require('./scripts/prepare-speech-model').prepareSpeechModel(); },
+  beforePack: async () => {
+    await require('./scripts/prepare-speech-model').prepareSpeechModel();
+    const { prepareNativeHost } = require('@brightdesk/voice/prepare-native-host');
+    const directory = path.resolve(__dirname, 'release/voice-native-host');
+    await prepareNativeHost({ destinationDirectory: directory });
+    require('./scripts/verify-native-voice-runtime').verifyNativeVoiceRuntime({directory,platform:process.platform});
+  },
   extraResources: [
+    ...(appId === 'notes' ? [getOneNoteHelperResource(process.platform)] : []),
     { from: 'release/speech-model', to: 'speech-model', filter: ['**/*'] },
-    ...(appId === 'notes' ? [getOneNoteHelperResource(process.platform)] : [])
+    { from: 'release/voice-native-host', to: 'native-host', filter: ['**/*'] }
   ],
   publish: [],
   win: {
@@ -71,7 +78,7 @@ module.exports = {
     icon: 'src/branding/icons/notes.svg',
     target: ['dmg', 'pkg', 'zip'],
     category: 'public.app-category.productivity',
-    extendInfo: { NSMicrophoneUsageDescription: 'Brightdesk uses the microphone only when you press Dictate, Record sound or Record video.', NSCameraUsageDescription: 'Brightdesk uses the camera only when you press Record video.' },
+    extendInfo: { NSMicrophoneUsageDescription: 'Brightdesk uses the microphone only when you press Dictate, Record sound or Record video, or start local voice conversion.', NSCameraUsageDescription: 'Brightdesk uses the camera only when you press Record video.' },
     artifactName: 'Brightdesk-' + appSlug + '-${version}-${arch}.${ext}'
   },
   pkg: {

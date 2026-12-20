@@ -1,46 +1,149 @@
 name: Verify Brightdesk Notes local voice conversion
+
 on:
   pull_request:
     branches: [main]
-    paths-ignore: ['**/*.md','**/*.mdx']
+    paths:
+      - ".github/workflows/voice-conversion-validation.yml"
+      - "package.json"
+      - "package-lock.json"
+      - "electron-builder*.config.js"
+      - "scripts/prepare-voice-native.js"
+      - "scripts/verify-native-voice-runtime.js"
+      - "scripts/verify-licenses.js"
+      - "scripts/build-app.js"
+      - "src/main.js"
+      - "src/preload.js"
+      - "src/app.js"
+      - "src/index.html"
+      - "tests/license-verification.test.js"
+      - "tests/voice-conversion-integration.test.cjs"
+      - "tests/voice-native-packaging.test.cjs"
   push:
     branches: [feat/local-voice-conversion-integration]
     paths-ignore: ['**/*.md','**/*.mdx']
 
 permissions:
   contents: read
+
 jobs:
-  linux-native-voice:
-    name: Build and verify the Linux Notes native voice runtime
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
+  platform-native-voice:
+    name: Build and verify ${{ matrix.platform_label }} Brightdesk Notes native voice runtime
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: win
+            platform_label: Windows x64
+            runner: windows-latest
+            resources_dir: win-unpacked/resources
+          - platform: mac
+            platform_label: macOS universal2
+            runner: macos-latest
+            resources_dir: mac-universal/Brightdesk Notes.app/Contents/Resources
+          - platform: linux
+            platform_label: Linux x64
+            runner: ubuntu-latest
+            resources_dir: linux-unpacked/resources
     steps:
+      - name: Keep the exact committed line endings
+        if: matrix.platform == 'win'
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26.14.0
-          cache: npm
-      - name: Install native build dependencies
+          package-manager-cache: false
+      - name: Configure the Windows x64 MSVC toolchain
+        if: matrix.platform == 'win'
+        shell: pwsh
+        run: |
+          $vswhere = Join-Path (Join-Path $env:SystemDrive 'Program Files (x86)') 'Microsoft Visual Studio\Installer\vswhere.exe'
+          if (-not (Test-Path $vswhere)) { throw 'Visual Studio vswhere.exe was not found on the Windows runner.' }
+          $installationPath = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if (-not $installationPath) { throw 'The Visual Studio C++ x64 build tools are not installed.' }
+          $vcvars = Join-Path $installationPath 'VC\Auxiliary\Build\vcvars64.bat'
+          if (-not (Test-Path $vcvars)) { throw 'vcvars64.bat was not found.' }
+          $cmdLine = 'call "' + $vcvars + '" >nul && set'
+          $environmentLines = & $env:ComSpec /d /c $cmdLine
+          if ($LASTEXITCODE -ne 0) { throw 'vcvars64.bat failed to configure MSVC.' }
+          $compiler = Get-ChildItem (Join-Path $installationPath 'VC\Tools\MSVC') -Directory | Sort-Object Name -Descending | Select-Object -First 1
+          $compilerPath = Join-Path $compiler.FullName 'bin\Hostx64\x64\cl.exe'
+          if (-not (Test-Path $compilerPath)) { throw 'MSVC x64 cl.exe was not found.' }
+          $allowedNames = '^(PATH|INCLUDE|LIB|LIBPATH|VCINSTALLDIR|VCToolsInstallDir|VCToolsVersion|VSINSTALLDIR|WindowsSdkDir|WindowsSDKVersion|WindowsSDKLibVersion|UniversalCRTSdkDir|UCRTVersion|VisualStudioVersion|VSCMD_ARG_TGT_ARCH|VSCMD_VER)$'
+          foreach ($line in $environmentLines) {
+            if ($line -match '^([^=]+)=(.*)$') {
+              $name = $matches[1]
+              $value = $matches[2]
+              if ($name -match $allowedNames) { "$name=$value" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append }
+            }
+          }
+          Write-Host "Configured MSVC x64 compiler: $compilerPath"
+          Write-Host "Compiler version: $((Get-Item $compilerPath).VersionInfo.FileVersion)"
+      - name: Install Windows CMake and Ninja
+        if: matrix.platform == 'win'
+        shell: pwsh
+        run: choco install cmake ninja --yes --no-progress
+      - name: Install macOS CMake and Ninja
+        if: matrix.platform == 'mac'
+        run: brew install cmake ninja pkg-config
+      - name: Install Linux native audio and build dependencies
+        if: matrix.platform == 'linux'
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends pkg-config libasound2-dev cmake ninja-build
-      - name: Install pinned Rust toolchain
+      - name: Install the pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
+        with:
+          toolchain: 1.100.1
+          components: rustfmt, clippy
+      - name: Build the Notes OneNote helper for the target operating system
+        shell: bash
         run: |
-          rustup toolchain install 1.100.1 --profile minimal
-          rustup default 1.100.1
+          # Git Bash has its own link.exe, which would be used instead of the MSVC linker.
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            PATH="$(dirname "$(command -v cl.exe)"):$PATH"
+          fi
+          cargo generate-lockfile --manifest-path vendor-onenote/Cargo.toml
+          cargo generate-lockfile --manifest-path vendor-notecraft/third-party/brightdesk-onenote-reader/Cargo.toml
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            # The universal product needs one helper that holds both processor types.
+            rustup target add aarch64-apple-darwin x86_64-apple-darwin
+            for target in aarch64-apple-darwin x86_64-apple-darwin; do
+              cargo build --manifest-path vendor-onenote/Cargo.toml --release --all-features --locked --target "$target"
+            done
+            mkdir -p vendor-onenote/target/release
+            lipo -create \
+              vendor-onenote/target/aarch64-apple-darwin/release/brightdesk-onenote-helper \
+              vendor-onenote/target/x86_64-apple-darwin/release/brightdesk-onenote-helper \
+              -output vendor-onenote/target/release/brightdesk-onenote-helper
+          else
+            cargo build --manifest-path vendor-onenote/Cargo.toml --release --all-features --locked
+          fi
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            test -s vendor-onenote/target/release/brightdesk-onenote-helper.exe
+          else
+            test -s vendor-onenote/target/release/brightdesk-onenote-helper
+            chmod +x vendor-onenote/target/release/brightdesk-onenote-helper
+          fi
       - run: npm ci --no-audit --no-fund
       - run: npm run lock:verify
       - run: npm run verify:licenses
       - run: npm test
-      - name: Build Notes with the local RVC CPU runtime
-        run: npm run dist:product:linux
+      - name: Build Brightdesk Notes with the local RVC CPU runtime
+        run: npm run dist:product:${{ matrix.platform }}
       - run: npm run verify:voice-native
-      - name: Verify native resources inside the unpacked application
-        run: node scripts/verify-native-voice-runtime.js release/apps/notes/linux-unpacked/resources/native-host
-      - run: npm run verify:product:linux
+      - name: Verify the packaged native voice runtime
+        run: node scripts/verify-native-voice-runtime.js "release/apps/notes/${{ matrix.resources_dir }}/native-host"
+      - name: Verify the Notes ${{ matrix.platform }} installer
+        run: npm run verify:product:${{ matrix.platform }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Brightdesk-Notes-linux-voice-native
+          name: Brightdesk-Notes-${{ matrix.platform }}-voice-native
           path: release/apps/notes/**
           if-no-files-found: error
           retention-days: 14

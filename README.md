@@ -268,6 +268,14 @@ The Files page of the Brightdesk Suite lists what was worked on last. For that, 
 Opening the program while it is already open now shows the open window. Two copies at once could not both save their work.
 
 
+## Local voice conversion
+
+Brightdesk Notes opens the shared Brightdesk Voice conversion manager from its own Electron shell. The manager imports compatible local VFRM model packages, records the user's licence and source-voice permission confirmations on this device, selects input/output devices, and starts or stops the native local conversion session. Dictation remains a separate speech-to-text feature.
+
+The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOOL runtime and packages them as native resources alongside existing Notes assets. No model weights or voice samples are bundled. Imported model assets have their own licences and consent requirements.
+
+**Rollout status:** part of the current source, not yet in a released installer. Automated checks build the installers with the Voice engine inside on Windows x64, macOS universal and Linux x64. Converting a real voice with a licensed model, microphone and speakers has not been tested yet.
+
 ### Passwords, sound, words in pictures and handwriting
 
 - **Password-protected sections.** Review > Password encrypts the pages and files of a section on this computer (AES-256, with a key opened by the password). Saved work and project copies hold only the locked form. A section locks again with Lock all (Ctrl+Alt+L), after ten minutes without use and when Notes closes. A forgotten password cannot be recovered. Pages deleted from a protected section are deleted for good, because the recycle bin has no password.

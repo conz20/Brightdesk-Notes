@@ -80,7 +80,8 @@
     "dist:product:mac": "node scripts/build-app.js notes mac",
     "verify:product:mac": "node scripts/verify-standalone-apps.js mac release/apps notes",
     "dist:product:linux": "node scripts/build-app.js notes linux",
-    "verify:product:linux": "node scripts/verify-standalone-apps.js linux release/apps notes"
+    "verify:product:linux": "node scripts/verify-standalone-apps.js linux release/apps notes",
+    "verify:voice-native": "node scripts/verify-native-voice-runtime.js"
   },
   "dependencies": {
     "docx": "9.16.2",
@@ -93,7 +94,8 @@
     "onnxruntime-web": "1.31.1",
     "pdfmarkdown-ppocrv5-models": "1.0.0",
     "pptxgenjs": "4.0.1",
-    "sherpa-onnx": "2.0.4"
+    "sherpa-onnx": "2.0.4",
+    "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#d4e58376eee41178a3e6e9a25a738945d897b46d"
   },
   "devDependencies": {
     "electron": "45.8.0",
