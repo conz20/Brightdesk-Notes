@@ -119,12 +119,26 @@ pub struct Place {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Content {
     /// Text, with its runs and, if it is a list item, what kind of list.
-    Text { runs: Vec<Run>, list: Option<List>, depth: usize },
+    Text {
+        runs: Vec<Run>,
+        list: Option<List>,
+        depth: usize,
+    },
     /// A picture. `file` names the data in the store ([MS-ONESTORE] file data reference).
     /// `size` is the size the page shows it at, in half-inches, wherever the picture sits.
-    Picture { name: String, alt: String, file: Option<String>, ext: String, size: Option<(f32, f32)> },
+    Picture {
+        name: String,
+        alt: String,
+        file: Option<String>,
+        ext: String,
+        size: Option<(f32, f32)>,
+    },
     /// A file someone put on the page.
-    File { name: String, file: Option<String>, ext: String },
+    File {
+        name: String,
+        file: Option<String>,
+        ext: String,
+    },
     /// A table of cells, each cell a list of lines.
     Table { rows: Vec<Vec<Vec<Content>>> },
 }
@@ -152,7 +166,9 @@ pub struct Run {
 /// Reads a section file that [`crate::store::read`] has already parsed.
 pub fn section(store: &Store) -> Section {
     let mut pages = Vec::new();
-    let Some(root) = store.spaces.first() else { return Section::default() };
+    let Some(root) = store.spaces.first() else {
+        return Section::default();
+    };
     let color = root
         .metadata_root()
         .and_then(Object::props)
@@ -161,7 +177,11 @@ pub fn section(store: &Store) -> Section {
         .filter(|value| *value != u32::MAX);
     let mut recovered = false;
     let mut series_list: Vec<&Object> = Vec::new();
-    if let Some(props) = root.content_root().filter(|o| o.kind() == SECTION_NODE).and_then(Object::props) {
+    if let Some(props) = root
+        .content_root()
+        .filter(|o| o.kind() == SECTION_NODE)
+        .and_then(Object::props)
+    {
         for series_id in props.object_ids(ELEMENT_CHILD_NODES) {
             if let Some(series) = resolve(root, *series_id) {
                 series_list.push(series);
@@ -172,7 +192,11 @@ pub fn section(store: &Store) -> Section {
         // The page series are still there, so take them in the order they were created, which
         // the sequence number of their identity follows.
         recovered = true;
-        series_list = root.objects.values().filter(|o| o.kind() == PAGE_SERIES_NODE).collect();
+        series_list = root
+            .objects
+            .values()
+            .filter(|o| o.kind() == PAGE_SERIES_NODE)
+            .collect();
         series_list.sort_by_key(|o| (o.oid.n, o.oid.guid));
     }
     // Page spaces give the order. Some older or incomplete sections only have metadata
@@ -184,7 +208,9 @@ pub fn section(store: &Store) -> Section {
         if series.kind() != PAGE_SERIES_NODE {
             continue;
         }
-        let Some(series_props) = series.props() else { continue };
+        let Some(series_props) = series.props() else {
+            continue;
+        };
         spaces.extend_from_slice(series_props.object_space_ids(CHILD_GRAPH_SPACE_ELEMENT_NODES));
         metas.extend_from_slice(series_props.object_ids(META_DATA_OBJECTS_ABOVE_GRAPH_SPACE));
     }
@@ -192,32 +218,65 @@ pub fn section(store: &Store) -> Section {
         if pages.len() >= MAX_PAGES {
             break;
         }
-        let meta = metas.get(i).and_then(|m| resolve(root, *m)).filter(|o| o.kind() == PAGE_META).and_then(Object::props);
+        let meta = metas
+            .get(i)
+            .and_then(|m| resolve(root, *m))
+            .filter(|o| o.kind() == PAGE_META)
+            .and_then(Object::props);
         if let Some(page) = page_of(store, root, *space_id, meta) {
             pages.push(page);
         }
     }
-    Section { pages, recovered, color }
+    Section {
+        pages,
+        recovered,
+        color,
+    }
 }
 
 /// One page: its object space, with the metadata the section keeps beside it.
-fn page_of(store: &Store, root: &ObjectSpace, space_id: CompactId, meta: Option<&PropertySet>) -> Option<Page> {
+fn page_of(
+    store: &Store,
+    root: &ObjectSpace,
+    space_id: CompactId,
+    meta: Option<&PropertySet>,
+) -> Option<Page> {
     let space = space_by_compact(store, root, space_id)?;
     // Prefer the content root. For spaces without a usable root, look for a page
     // manifest among the objects loaded for that revision.
     let manifest = space
         .content_root()
         .filter(|o| o.kind() == PAGE_MANIFEST_NODE)
-        .or_else(|| space.objects.values().find(|o| o.kind() == PAGE_MANIFEST_NODE))?;
-    let page_object =
-        manifest.props()?.object_ids(CONTENT_CHILD_NODES).iter().filter_map(|id| resolve(space, *id)).find(|o| o.kind() == PAGE_NODE)?;
+        .or_else(|| {
+            space
+                .objects
+                .values()
+                .find(|o| o.kind() == PAGE_MANIFEST_NODE)
+        })?;
+    let page_object = manifest
+        .props()?
+        .object_ids(CONTENT_CHILD_NODES)
+        .iter()
+        .filter_map(|id| resolve(space, *id))
+        .find(|o| o.kind() == PAGE_NODE)?;
     let props = page_object.props()?;
     // MS-ONE 2.1.10 gives each page its own metadata root. The section's cache
     // can be stale, so use the metadata from the same object space as the body.
-    let meta = space.metadata_root().filter(|o| o.kind() == PAGE_META).and_then(Object::props).or(meta);
-    let level = meta.and_then(|m| m.number(PAGE_LEVEL)).unwrap_or(1).clamp(1, 3) as u8;
-    let mut title =
-        meta.and_then(|m| m.text(CACHED_TITLE_STRING)).or_else(|| props.text(CACHED_TITLE_STRING_FROM_PAGE)).unwrap_or_default().trim().to_string();
+    let meta = space
+        .metadata_root()
+        .filter(|o| o.kind() == PAGE_META)
+        .and_then(Object::props)
+        .or(meta);
+    let level = meta
+        .and_then(|m| m.number(PAGE_LEVEL))
+        .unwrap_or(1)
+        .clamp(1, 3) as u8;
+    let mut title = meta
+        .and_then(|m| m.text(CACHED_TITLE_STRING))
+        .or_else(|| props.text(CACHED_TITLE_STRING_FROM_PAGE))
+        .unwrap_or_default()
+        .trim()
+        .to_string();
     let mut blocks = Vec::new();
     // The title is an outline of its own, flagged as title text.
     for id in props.object_ids(STRUCTURE_ELEMENT_CHILD_NODES) {
@@ -239,7 +298,9 @@ fn page_of(store: &Store, root: &ObjectSpace, space_id: CompactId, meta: Option<
                 x: ink::float(node, OFFSET_FROM_PARENT_HORIZ),
                 y: ink::float(node, OFFSET_FROM_PARENT_VERT),
                 width: ink::float(node, LAYOUT_MAX_WIDTH),
-                picture: ink::float(node, PICTURE_WIDTH).zip(ink::float(node, PICTURE_HEIGHT)).filter(|(w, h)| *w > 0.0 && *h > 0.0),
+                picture: ink::float(node, PICTURE_WIDTH)
+                    .zip(ink::float(node, PICTURE_HEIGHT))
+                    .filter(|(w, h)| *w > 0.0 && *h > 0.0),
                 blocks: blocks.len() - before,
             });
         }
@@ -258,7 +319,13 @@ fn page_of(store: &Store, root: &ObjectSpace, space_id: CompactId, meta: Option<
             })
             .unwrap_or_else(|| "Untitled page".to_string());
     }
-    Some(Page { title, level, blocks, places, ink })
+    Some(Page {
+        title,
+        level,
+        blocks,
+        places,
+        ink,
+    })
 }
 
 /// The text of a page's title outline.
@@ -275,7 +342,9 @@ fn title_text(space: &ObjectSpace, node: &Object) -> Option<String> {
     let text: String = blocks
         .iter()
         .filter_map(|b| match b {
-            Content::Text { runs, .. } => Some(runs.iter().map(|r| r.text.as_str()).collect::<String>()),
+            Content::Text { runs, .. } => {
+                Some(runs.iter().map(|r| r.text.as_str()).collect::<String>())
+            }
             _ => None,
         })
         .collect::<Vec<_>>()
@@ -285,11 +354,19 @@ fn title_text(space: &ObjectSpace, node: &Object) -> Option<String> {
 }
 
 /// Walks one object and everything under it, adding what it finds to `out`.
-fn collect(space: &ObjectSpace, id: CompactId, depth: usize, indent: usize, out: &mut Vec<Content>) {
+fn collect(
+    space: &ObjectSpace,
+    id: CompactId,
+    depth: usize,
+    indent: usize,
+    out: &mut Vec<Content>,
+) {
     if depth > MAX_DEPTH || out.len() >= MAX_BLOCKS {
         return;
     }
-    let Some(object) = resolve(space, id) else { return };
+    let Some(object) = resolve(space, id) else {
+        return;
+    };
     let Some(props) = object.props() else { return };
     match object.kind() {
         OUTLINE_NODE | OUTLINE_GROUP | TITLE_NODE => {
@@ -299,12 +376,21 @@ fn collect(space: &ObjectSpace, id: CompactId, depth: usize, indent: usize, out:
         }
         OUTLINE_ELEMENT_NODE => {
             let list = list_kind(space, props);
-            let child_indent = props.number(OUTLINE_ELEMENT_CHILD_LEVEL).map(|n| n.saturating_sub(1) as usize).unwrap_or(indent);
+            let child_indent = props
+                .number(OUTLINE_ELEMENT_CHILD_LEVEL)
+                .map(|n| n.saturating_sub(1) as usize)
+                .unwrap_or(indent);
             for child in props.object_ids(CONTENT_CHILD_NODES) {
                 content(space, *child, depth + 1, indent, list, out);
             }
             for child in props.object_ids(ELEMENT_CHILD_NODES) {
-                collect(space, *child, depth + 1, child_indent.max(indent + 1).min(8), out);
+                collect(
+                    space,
+                    *child,
+                    depth + 1,
+                    child_indent.max(indent + 1).min(8),
+                    out,
+                );
             }
         }
         TABLE_NODE => {
@@ -317,17 +403,30 @@ fn collect(space: &ObjectSpace, id: CompactId, depth: usize, indent: usize, out:
 }
 
 /// The content of an outline element: text, a picture, a file or a table.
-fn content(space: &ObjectSpace, id: CompactId, depth: usize, indent: usize, list: Option<List>, out: &mut Vec<Content>) {
+fn content(
+    space: &ObjectSpace,
+    id: CompactId,
+    depth: usize,
+    indent: usize,
+    list: Option<List>,
+    out: &mut Vec<Content>,
+) {
     if depth > MAX_DEPTH || out.len() >= MAX_BLOCKS {
         return;
     }
-    let Some(object) = resolve(space, id) else { return };
+    let Some(object) = resolve(space, id) else {
+        return;
+    };
     let Some(props) = object.props() else { return };
     match object.kind() {
         RICH_TEXT_NODE => {
             let runs = runs_of(space, props);
             if !runs.is_empty() {
-                out.push(Content::Text { runs, list, depth: indent });
+                out.push(Content::Text {
+                    runs,
+                    list,
+                    depth: indent,
+                });
             }
         }
         IMAGE_NODE => {
@@ -337,19 +436,27 @@ fn content(space: &ObjectSpace, id: CompactId, depth: usize, indent: usize, list
                 alt: props.text(IMAGE_ALT_TEXT).unwrap_or_default(),
                 file,
                 ext: ext.unwrap_or_default(),
-                size: ink::float(props, PICTURE_WIDTH).zip(ink::float(props, PICTURE_HEIGHT)).filter(|(w, h)| *w > 0.0 && *h > 0.0),
+                size: ink::float(props, PICTURE_WIDTH)
+                    .zip(ink::float(props, PICTURE_HEIGHT))
+                    .filter(|(w, h)| *w > 0.0 && *h > 0.0),
             })
         }
         EMBEDDED_FILE_NODE => {
             let (file, ext) = file_reference(space, props, EMBEDDED_FILE_CONTAINER).unzip();
-            out.push(Content::File { name: props.text(EMBEDDED_FILE_NAME).unwrap_or_default(), file, ext: ext.unwrap_or_default() })
+            out.push(Content::File {
+                name: props.text(EMBEDDED_FILE_NAME).unwrap_or_default(),
+                file,
+                ext: ext.unwrap_or_default(),
+            })
         }
         TABLE_NODE => {
             if let Some(t) = table(space, props, depth) {
                 out.push(t);
             }
         }
-        OUTLINE_NODE | OUTLINE_ELEMENT_NODE | OUTLINE_GROUP => collect(space, id, depth + 1, indent, out),
+        OUTLINE_NODE | OUTLINE_ELEMENT_NODE | OUTLINE_GROUP => {
+            collect(space, id, depth + 1, indent, out)
+        }
         _ => {}
     }
 }
@@ -360,11 +467,18 @@ fn table(space: &ObjectSpace, props: &PropertySet, depth: usize) -> Option<Conte
     let _rows_said = props.number(ROW_COUNT).unwrap_or(0);
     let mut rows = Vec::new();
     for row_id in props.object_ids(ELEMENT_CHILD_NODES) {
-        let Some(row) = resolve(space, *row_id).filter(|o| o.kind() == TABLE_ROW_NODE) else { continue };
-        let Some(row_props) = row.props() else { continue };
+        let Some(row) = resolve(space, *row_id).filter(|o| o.kind() == TABLE_ROW_NODE) else {
+            continue;
+        };
+        let Some(row_props) = row.props() else {
+            continue;
+        };
         let mut cells = Vec::new();
         for cell_id in row_props.object_ids(ELEMENT_CHILD_NODES) {
-            let Some(cell) = resolve(space, *cell_id).filter(|o| o.kind() == TABLE_CELL_NODE) else { continue };
+            let Some(cell) = resolve(space, *cell_id).filter(|o| o.kind() == TABLE_CELL_NODE)
+            else {
+                continue;
+            };
             let mut lines = Vec::new();
             if let Some(cell_props) = cell.props() {
                 for child in cell_props.object_ids(ELEMENT_CHILD_NODES) {
@@ -383,29 +497,55 @@ fn table(space: &ObjectSpace, props: &PropertySet, depth: usize) -> Option<Conte
 
 /// Whether an outline element is a list item, and which kind.
 fn list_kind(space: &ObjectSpace, props: &PropertySet) -> Option<List> {
-    let node = props.object_ids(LIST_NODES).iter().find_map(|id| resolve(space, *id))?;
+    let node = props
+        .object_ids(LIST_NODES)
+        .iter()
+        .find_map(|id| resolve(space, *id))?;
     if node.kind() != NUMBER_LIST_NODE {
         return None;
     }
     let format = node.props()?.text(NUMBER_LIST_FORMAT).unwrap_or_default();
     // [MS-ONE] 2.3.20: the numbering character U+FFFD makes it a numbered list.
-    Some(if format.contains('\u{FFFD}') { List::Number } else { List::Bullet })
+    Some(if format.contains('\u{FFFD}') {
+        List::Number
+    } else {
+        List::Bullet
+    })
 }
 
 /// The text of a rich text node, split into runs by their formatting.
 fn runs_of(space: &ObjectSpace, props: &PropertySet) -> Vec<Run> {
     // Two properties can hold the words: UTF-16, or one byte per character. The one-byte form
     // must not be read as UTF-16, which turns plain English into unrelated characters.
-    let text = props.text(RICH_EDIT_TEXT_UNICODE).or_else(|| props.bytes(TEXT_EXTENDED_ASCII).map(crate::bytes::extended_ascii)).unwrap_or_default();
+    let text = props
+        .text(RICH_EDIT_TEXT_UNICODE)
+        .or_else(|| {
+            props
+                .bytes(TEXT_EXTENDED_ASCII)
+                .map(crate::bytes::extended_ascii)
+        })
+        .unwrap_or_default();
     if text.is_empty() {
         return Vec::new();
     }
     let chars: Vec<char> = text.chars().collect();
     // TextRunIndex holds the character positions where runs end; TextRunFormatting holds one
     // style object per run, one more than the indexes.
-    let ends: Vec<usize> =
-        props.bytes(TEXT_RUN_INDEX).map(|b| b.as_chunks::<4>().0.iter().map(|c| u32::from_le_bytes(*c) as usize).collect()).unwrap_or_default();
-    let styles: Vec<Option<&Object>> = props.object_ids(TEXT_RUN_FORMATTING).iter().map(|id| resolve(space, *id)).collect();
+    let ends: Vec<usize> = props
+        .bytes(TEXT_RUN_INDEX)
+        .map(|b| {
+            b.as_chunks::<4>()
+                .0
+                .iter()
+                .map(|c| u32::from_le_bytes(*c) as usize)
+                .collect()
+        })
+        .unwrap_or_default();
+    let styles: Vec<Option<&Object>> = props
+        .object_ids(TEXT_RUN_FORMATTING)
+        .iter()
+        .map(|id| resolve(space, *id))
+        .collect();
     let mut runs = Vec::new();
     let mut start = 0usize;
     for (i, end) in ends.iter().chain(std::iter::once(&chars.len())).enumerate() {
@@ -418,7 +558,10 @@ fn runs_of(space: &ObjectSpace, props: &PropertySet) -> Vec<Run> {
         if piece.is_empty() {
             continue;
         }
-        let mut run = Run { text: piece, ..Run::default() };
+        let mut run = Run {
+            text: piece,
+            ..Run::default()
+        };
         if let Some(Some(style)) = styles.get(i)
             && let Some(sp) = style.props()
         {
@@ -437,10 +580,17 @@ fn runs_of(space: &ObjectSpace, props: &PropertySet) -> Vec<Run> {
 }
 
 /// The file data reference behind a picture or an embedded file.
-fn file_reference(space: &ObjectSpace, props: &PropertySet, which: u32) -> Option<(String, String)> {
+fn file_reference(
+    space: &ObjectSpace,
+    props: &PropertySet,
+    which: u32,
+) -> Option<(String, String)> {
     let container = props.object_ids(which).first().copied()?;
     match &resolve(space, container)?.data {
-        ObjectData::File { reference, extension } => Some((reference.clone(), extension.clone())),
+        ObjectData::File {
+            reference,
+            extension,
+        } => Some((reference.clone(), extension.clone())),
         ObjectData::Props(_) => None,
     }
 }
@@ -452,7 +602,11 @@ fn resolve(space: &ObjectSpace, id: CompactId) -> Option<&Object> {
 
 /// An object space of the file, by the compact id a property of `from` carries. The id is
 /// read through the table of the space that holds the property, then matched by identity.
-fn space_by_compact<'a>(store: &'a Store, from: &ObjectSpace, id: CompactId) -> Option<&'a ObjectSpace> {
+fn space_by_compact<'a>(
+    store: &'a Store,
+    from: &ObjectSpace,
+    id: CompactId,
+) -> Option<&'a ObjectSpace> {
     let wanted = from.identity(id)?;
     store.spaces.iter().find(|s| s.id == wanted)
 }
@@ -473,20 +627,37 @@ mod tests {
     #[test]
     fn a_section_with_two_pages_and_a_sub_page() {
         let mut one = OneNote::new();
-        one.page("Shopping", 1, &[OneNote::line("milk"), OneNote::line("bread")]);
+        one.page(
+            "Shopping",
+            1,
+            &[OneNote::line("milk"), OneNote::line("bread")],
+        );
         one.page("Work", 1, &[OneNote::line("the plan")]);
         one.page("Details", 2, &[OneNote::line("under Work")]);
         let data = one.finish();
         let store = crate::store::read(&data).expect("read");
         let section = section(&store);
         assert_eq!(section.pages.len(), 3);
-        assert_eq!(section.pages.iter().map(|p| p.title.as_str()).collect::<Vec<_>>(), vec!["Shopping", "Work", "Details"]);
-        assert_eq!(section.pages.iter().map(|p| p.level).collect::<Vec<_>>(), vec![1, 1, 2]);
+        assert_eq!(
+            section
+                .pages
+                .iter()
+                .map(|p| p.title.as_str())
+                .collect::<Vec<_>>(),
+            vec!["Shopping", "Work", "Details"]
+        );
+        assert_eq!(
+            section.pages.iter().map(|p| p.level).collect::<Vec<_>>(),
+            vec![1, 1, 2]
+        );
         let first = section.pages.first().expect("a page");
         assert_eq!(first.blocks.len(), 2);
         match first.blocks.first() {
             Some(Content::Text { runs, list, depth }) => {
-                assert_eq!(runs.iter().map(|r| r.text.as_str()).collect::<String>(), "milk");
+                assert_eq!(
+                    runs.iter().map(|r| r.text.as_str()).collect::<String>(),
+                    "milk"
+                );
                 assert_eq!((*list, *depth), (None, 0));
             }
             other => panic!("{other:?}"),
@@ -496,7 +667,10 @@ mod tests {
     #[test]
     fn a_section_metadata_color_is_read_and_undefined_is_ignored() {
         for (value, expected) in [(0x00E4_A88A, Some(0x00E4_A88A)), (u32::MAX, None)] {
-            let data = OneNote::new().with_color(value).with_page("Color test", &[OneNote::line("synthetic")]).finish();
+            let data = OneNote::new()
+                .with_color(value)
+                .with_page("Color test", &[OneNote::line("synthetic")])
+                .finish();
             let store = crate::store::read(&data).expect("read synthetic section");
             assert_eq!(section(&store).color, expected);
         }
@@ -505,7 +679,14 @@ mod tests {
     #[test]
     fn marks_on_a_run_come_through() {
         let mut one = OneNote::new();
-        one.page("Styled", 1, &[OneNote::styled("bold bit", true, false), OneNote::styled("slanted", false, true)]);
+        one.page(
+            "Styled",
+            1,
+            &[
+                OneNote::styled("bold bit", true, false),
+                OneNote::styled("slanted", false, true),
+            ],
+        );
         let data = one.finish();
         let store = crate::store::read(&data).expect("read");
         let page = section(&store).pages.into_iter().next().expect("a page");
@@ -518,13 +699,23 @@ mod tests {
             })
             .collect();
         assert_eq!(runs.len(), 2);
-        assert!(runs.first().is_some_and(|r| r.bold && !r.italic), "{:?}", runs.first());
-        assert!(runs.get(1).is_some_and(|r| r.italic && !r.bold), "{:?}", runs.get(1));
+        assert!(
+            runs.first().is_some_and(|r| r.bold && !r.italic),
+            "{:?}",
+            runs.first()
+        );
+        assert!(
+            runs.get(1).is_some_and(|r| r.italic && !r.bold),
+            "{:?}",
+            runs.get(1)
+        );
     }
 
     #[test]
     fn a_damaged_file_gives_no_pages_rather_than_a_panic() {
-        let good = OneNote::new().with_page("A", &[OneNote::line("x")]).finish();
+        let good = OneNote::new()
+            .with_page("A", &[OneNote::line("x")])
+            .finish();
         for cut in (1024..good.len()).step_by(97) {
             if let Ok(store) = crate::store::read(good.get(..cut).unwrap_or(&[])) {
                 let _ = section(&store);
@@ -538,7 +729,12 @@ mod tests {
     #[test]
     fn a_picture_inside_an_outline_keeps_the_size_the_page_shows_it_at() {
         let mut one = OneNote::new();
-        one.page_with_attachments("Shots", 1, &[], &[OneNote::picture("shot.png", "", "png", b"png bytes").sized(8.0, 4.5)]);
+        one.page_with_attachments(
+            "Shots",
+            1,
+            &[],
+            &[OneNote::picture("shot.png", "", "png", b"png bytes").sized(8.0, 4.5)],
+        );
         let store = crate::store::read(&one.finish()).expect("read");
         let page = section(&store).pages.into_iter().next().expect("a page");
         let size = page.blocks.iter().find_map(|b| match b {

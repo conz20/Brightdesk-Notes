@@ -202,7 +202,7 @@
 @media(max-width:620px){.notes-notebook-workspace{grid-template-columns:1fr}.notes-sidebar{border-right:0;border-bottom:1px solid #e5e9ef;max-height:270px}.notes-navigation-list{max-height:76px}.notes-page-navigation{max-height:105px}.notes-editor-panel{padding:0 14px 14px}.notes-permission-form{grid-template-columns:1fr}.notes-permission-form label:first-child{grid-column:auto}.notes-page-title{font-size:19px}}
 
 /* Rich-text editing surface for Brightdesk Notes pages */
-.notes-editor-panel>.notes-rich-editor#notes-editor{width:100%;flex:1;min-height:250px;overflow:auto;resize:none;padding:25px 3px 15px;border:0;outline:0;font-family:inherit;font-size:14px;line-height:1.8;color:#303b4b;background:#fff;white-space:normal}
+.notes-editor-panel>.notes-rich-editor#notes-editor{width:100%;flex:1;min-height:250px;overflow:auto;resize:none;padding:25px 3px 15px;border:0;outline:0;font-family:inherit;font-size:14px;line-height:1.8;color:#303b4b;background-color:#fff;white-space:normal}
 .notes-rich-editor:empty:before{content:attr(data-placeholder);color:#aab3bd}
 .notes-rich-editor h1{font-size:27px;line-height:1.25;margin:18px 0 10px;color:#26364d}
 .notes-rich-editor h2{font-size:21px;line-height:1.35;margin:15px 0 8px;color:#31465b}
@@ -489,6 +489,23 @@
   background-position: 0 0, 16px 27.713px;
   background-size: 32px 55.426px, 32px 55.426px;
 }
+
+/* Paper moves with the words when a long page is scrolled. */
+.notes-rich-editor[data-background-pattern]:not([data-background-pattern="none"]) { background-attachment: local; }
+
+/* Rule lines and grid lines. On ruled paper each line of text sits on a line. */
+.notes-rich-editor[data-background-pattern^="lines-"] { --line: 28px; background-image: linear-gradient(transparent calc(var(--line) - 1px), rgba(62, 116, 178, .42) calc(var(--line) - 1px)); background-position: 0 0; background-size: 100% var(--line); background-origin: content-box; }
+.notes-rich-editor[data-background-pattern="lines-narrow"] { --line: 21px; }
+.notes-rich-editor[data-background-pattern="lines-college"] { --line: 24px; }
+.notes-rich-editor[data-background-pattern="lines-wide"] { --line: 34px; }
+.notes-rich-editor[data-background-pattern^="grid-"] { --line: 24px; background-image: linear-gradient(rgba(62, 116, 178, .3) 1px, transparent 1px), linear-gradient(90deg, rgba(62, 116, 178, .3) 1px, transparent 1px); background-position: 0 0; background-size: var(--line) var(--line); }
+.notes-rich-editor[data-background-pattern="grid-small"] { --line: 16px; }
+.notes-rich-editor[data-background-pattern="grid-large"] { --line: 36px; }
+.notes-rich-editor[data-background-pattern="grid-very-large"] { --line: 52px; }
+.notes-rich-editor[data-background-pattern^="lines-"]:not(.notes-canvas-layout) > :is(p, ul, ol, h1, h2, h3, h4, h5, h6, blockquote, div:not(.notes-part-view)) { margin-top: 0 !important; margin-bottom: 0 !important; line-height: var(--line) !important; }
+
+.notes-part-view.is-sticker { height: var(--size); }
+.notes-rich-editor[data-background-pattern^="lines-"] .notes-part-view.is-sticker { height: round(up, var(--size), var(--line)); margin: 0; }
 
 /* Brightdesk Notes free-form page canvas. Positions and dimensions are validated in notes-canvas.js. */
 .notes-rich-editor.notes-canvas-layout {

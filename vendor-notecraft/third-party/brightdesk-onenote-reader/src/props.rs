@@ -49,7 +49,10 @@ pub struct PropertySet {
 
 impl PropertySet {
     pub fn get(&self, id: u32) -> Option<&Value> {
-        self.properties.iter().find(|p| p.id == id).map(|p| &p.value)
+        self.properties
+            .iter()
+            .find(|p| p.id == id)
+            .map(|p| &p.value)
     }
 
     pub fn has(&self, id: u32) -> bool {
@@ -71,7 +74,10 @@ impl PropertySet {
     pub fn bool(&self, id: u32) -> Option<bool> {
         match self.get(id)? {
             Value::Bool(v) => Some(*v),
-            other => Some(matches!(other, Value::U8(1) | Value::U16(1) | Value::U32(1))),
+            other => Some(matches!(
+                other,
+                Value::U8(1) | Value::U16(1) | Value::U32(1)
+            )),
         }
     }
 
@@ -117,7 +123,11 @@ struct Streams {
 }
 
 impl Streams {
-    fn take(iter: &mut std::vec::IntoIter<CompactId>, n: usize, what: &'static str) -> Result<Vec<CompactId>> {
+    fn take(
+        iter: &mut std::vec::IntoIter<CompactId>,
+        n: usize,
+        what: &'static str,
+    ) -> Result<Vec<CompactId>> {
         let mut out = Vec::with_capacity(n.min(1024));
         for _ in 0..n {
             out.push(iter.next().ok_or(OneError::Truncated(what))?);
@@ -141,13 +151,19 @@ pub fn parse_object_prop_set(data: &[u8]) -> Result<PropertySet> {
     } else if extended {
         // The first stream says more streams follow, but also says the OSID stream is absent.
         // The specification does not allow both; treat it as damage rather than guessing.
-        return Err(OneError::Corrupt("a property set claims extra id streams but no object space stream".into()));
+        return Err(OneError::Corrupt(
+            "a property set claims extra id streams but no object space stream".into(),
+        ));
     }
     if want_contexts {
         let (n, _, _) = stream_header(&mut r)?;
         contexts = compact_ids(&mut r, n)?;
     }
-    let mut streams = Streams { oids: oids.into_iter(), osids: osids.into_iter(), contexts: contexts.into_iter() };
+    let mut streams = Streams {
+        oids: oids.into_iter(),
+        osids: osids.into_iter(),
+        contexts: contexts.into_iter(),
+    };
     parse_set(&mut r, &mut streams, 0)
 }
 
@@ -176,7 +192,9 @@ fn parse_set(r: &mut Reader<'_>, s: &mut Streams, depth: usize) -> Result<Proper
     }
     let count = usize::from(r.u16()?);
     if count > MAX_PROPERTIES || count * 4 > r.remaining() {
-        return Err(OneError::Corrupt(format!("a property set claims {count} properties")));
+        return Err(OneError::Corrupt(format!(
+            "a property set claims {count} properties"
+        )));
     }
     let mut ids = Vec::with_capacity(count);
     for _ in 0..count {
@@ -195,7 +213,13 @@ fn parse_set(r: &mut Reader<'_>, s: &mut Streams, depth: usize) -> Result<Proper
     Ok(PropertySet { properties })
 }
 
-fn parse_value(r: &mut Reader<'_>, s: &mut Streams, kind: u32, flag: bool, depth: usize) -> Result<Value> {
+fn parse_value(
+    r: &mut Reader<'_>,
+    s: &mut Streams,
+    kind: u32,
+    flag: bool,
+    depth: usize,
+) -> Result<Value> {
     Ok(match kind {
         0x1 => Value::None,
         0x2 => Value::Bool(flag),
@@ -206,24 +230,38 @@ fn parse_value(r: &mut Reader<'_>, s: &mut Streams, kind: u32, flag: bool, depth
         0x7 => {
             let cb = r.u32()?;
             if cb >= 0x4000_0000 {
-                return Err(OneError::Corrupt(format!("a property claims {cb} bytes of data")));
+                return Err(OneError::Corrupt(format!(
+                    "a property claims {cb} bytes of data"
+                )));
             }
             Value::Bytes(r.take(cb as usize)?.to_vec())
         }
         0x8 => Value::ObjectIds(Streams::take(&mut s.oids, 1, "an object reference")?),
         0x9 => {
             let n = count_from_data(r)?;
-            Value::ObjectIds(Streams::take(&mut s.oids, n, "an array of object references")?)
+            Value::ObjectIds(Streams::take(
+                &mut s.oids,
+                n,
+                "an array of object references",
+            )?)
         }
         0xA => Value::ObjectSpaceIds(Streams::take(&mut s.osids, 1, "an object space reference")?),
         0xB => {
             let n = count_from_data(r)?;
-            Value::ObjectSpaceIds(Streams::take(&mut s.osids, n, "an array of object space references")?)
+            Value::ObjectSpaceIds(Streams::take(
+                &mut s.osids,
+                n,
+                "an array of object space references",
+            )?)
         }
         0xC => Value::ContextIds(Streams::take(&mut s.contexts, 1, "a context reference")?),
         0xD => {
             let n = count_from_data(r)?;
-            Value::ContextIds(Streams::take(&mut s.contexts, n, "an array of context references")?)
+            Value::ContextIds(Streams::take(
+                &mut s.contexts,
+                n,
+                "an array of context references",
+            )?)
         }
         // prtArrayOfPropertyValues: a count, the shared property id, then that many sets.
         0x10 => {
@@ -232,7 +270,9 @@ fn parse_value(r: &mut Reader<'_>, s: &mut Streams, kind: u32, flag: bool, depth
                 Value::Sets(Vec::new())
             } else {
                 if n * 2 > r.remaining() {
-                    return Err(OneError::Corrupt(format!("an array claims {n} property sets")));
+                    return Err(OneError::Corrupt(format!(
+                        "an array claims {n} property sets"
+                    )));
                 }
                 let _shared_id = r.u32()?;
                 let mut sets = Vec::with_capacity(n.min(1024));
@@ -243,7 +283,11 @@ fn parse_value(r: &mut Reader<'_>, s: &mut Streams, kind: u32, flag: bool, depth
             }
         }
         0x11 => Value::Sets(vec![parse_set(r, s, depth + 1)?]),
-        other => return Err(OneError::Corrupt(format!("unknown property type {other:#x}"))),
+        other => {
+            return Err(OneError::Corrupt(format!(
+                "unknown property type {other:#x}"
+            )));
+        }
     })
 }
 
@@ -278,7 +322,11 @@ pub mod tests_support {
 
     impl Build {
         fn add(&mut self, prid: u32, want: u32, flag: bool, data: &[u8]) -> &mut Self {
-            assert_eq!(kind_of(prid), want, "{prid:#010X} is not a type {want:#x} property");
+            assert_eq!(
+                kind_of(prid),
+                want,
+                "{prid:#010X} is not a type {want:#x} property"
+            );
             self.prids.push(prid | (u32::from(flag) << 31));
             self.data.extend_from_slice(data);
             self
@@ -475,10 +523,20 @@ mod tests {
         assert_eq!(set.number(PAGE_LEVEL), Some(3));
         assert_eq!(set.number(TOPOLOGY_CREATION_TIME), Some(0x1234_5678_9ABC));
         assert_eq!(set.text(CACHED_TITLE_STRING).as_deref(), Some("My page"));
-        assert_eq!(set.object_ids(PICTURE_CONTAINER).first().map(|c| c.index), Some(1));
+        assert_eq!(
+            set.object_ids(PICTURE_CONTAINER).first().map(|c| c.index),
+            Some(1)
+        );
         assert_eq!(set.object_ids(ELEMENT_CHILD_NODES).len(), 2);
-        assert_eq!(set.object_ids(ELEMENT_CHILD_NODES).get(1).map(|c| c.index), Some(3));
-        assert_eq!(set.object_ids(PAGE_LEVEL).len(), 0, "a property of another type is not a reference");
+        assert_eq!(
+            set.object_ids(ELEMENT_CHILD_NODES).get(1).map(|c| c.index),
+            Some(3)
+        );
+        assert_eq!(
+            set.object_ids(PAGE_LEVEL).len(),
+            0,
+            "a property of another type is not a reference"
+        );
         assert!(!set.has(RICH_EDIT_TEXT_UNICODE));
         assert_eq!(set.text(RICH_EDIT_TEXT_UNICODE), None);
     }
@@ -493,8 +551,14 @@ mod tests {
         let spaces = set.object_space_ids(CHILD_GRAPH_SPACE_ELEMENT_NODES);
         assert_eq!(spaces.len(), 2);
         assert_eq!(spaces.first().map(|c| c.index), Some(0x10));
-        assert!(matches!(set.get(VERSION_HISTORY_CONTEXT_NODES), Some(Value::ContextIds(v)) if v.len() == 1));
-        assert_eq!(set.number(PAGE_LEVEL), Some(1), "properties after the reference streams still line up");
+        assert!(
+            matches!(set.get(VERSION_HISTORY_CONTEXT_NODES), Some(Value::ContextIds(v)) if v.len() == 1)
+        );
+        assert_eq!(
+            set.number(PAGE_LEVEL),
+            Some(1),
+            "properties after the reference streams still line up"
+        );
     }
 
     #[test]
@@ -508,7 +572,12 @@ mod tests {
         let runs = set.sets(TEXT_RUN_DATA);
         assert_eq!(runs.len(), 3);
         assert_eq!(runs.first().and_then(|s| s.bool(BOLD)), Some(true));
-        assert_eq!(runs.first().and_then(|s| s.text(RICH_EDIT_TEXT_UNICODE)).as_deref(), Some("run"));
+        assert_eq!(
+            runs.first()
+                .and_then(|s| s.text(RICH_EDIT_TEXT_UNICODE))
+                .as_deref(),
+            Some("run")
+        );
         assert_eq!(set.sets(BOLD).len(), 0);
     }
 
@@ -516,15 +585,27 @@ mod tests {
     #[test]
     fn nested_sets_take_their_references_in_order() {
         let mut b = Build::default();
-        b.object(PICTURE_CONTAINER, 0x0000_0101).sets(TEXT_RUN_DATA, 2, |run| {
-            run.object(PICTURE_CONTAINER, 0x0000_0201);
-        });
+        b.object(PICTURE_CONTAINER, 0x0000_0101)
+            .sets(TEXT_RUN_DATA, 2, |run| {
+                run.object(PICTURE_CONTAINER, 0x0000_0201);
+            });
         let set = parse_object_prop_set(&b.finish()).expect("parse");
-        assert_eq!(set.object_ids(PICTURE_CONTAINER).first().map(|c| c.index), Some(1));
+        assert_eq!(
+            set.object_ids(PICTURE_CONTAINER).first().map(|c| c.index),
+            Some(1)
+        );
         let runs = set.sets(TEXT_RUN_DATA);
         assert_eq!(runs.len(), 2);
-        assert_eq!(runs.first().map(|s| s.object_ids(PICTURE_CONTAINER).len()), Some(1));
-        assert_eq!(runs.first().and_then(|s| s.object_ids(PICTURE_CONTAINER).first()).map(|c| c.index), Some(2));
+        assert_eq!(
+            runs.first().map(|s| s.object_ids(PICTURE_CONTAINER).len()),
+            Some(1)
+        );
+        assert_eq!(
+            runs.first()
+                .and_then(|s| s.object_ids(PICTURE_CONTAINER).first())
+                .map(|c| c.index),
+            Some(2)
+        );
     }
 
     #[test]
@@ -549,28 +630,43 @@ mod tests {
         let mut bad = no_streams.to_le_bytes().to_vec();
         bad.extend_from_slice(&1u16.to_le_bytes());
         bad.extend_from_slice(&(0x1Fu32 << 26).to_le_bytes());
-        assert!(matches!(parse_object_prop_set(&bad), Err(OneError::Corrupt(_))));
+        assert!(matches!(
+            parse_object_prop_set(&bad),
+            Err(OneError::Corrupt(_))
+        ));
         // A length that runs off the end.
         let mut long = no_streams.to_le_bytes().to_vec();
         long.extend_from_slice(&1u16.to_le_bytes());
         long.extend_from_slice(&CACHED_TITLE_STRING.to_le_bytes());
         long.extend_from_slice(&0x3FFF_FFFFu32.to_le_bytes());
-        assert!(matches!(parse_object_prop_set(&long), Err(OneError::Truncated(_))));
+        assert!(matches!(
+            parse_object_prop_set(&long),
+            Err(OneError::Truncated(_))
+        ));
         // A length the specification forbids.
         let mut huge = no_streams.to_le_bytes().to_vec();
         huge.extend_from_slice(&1u16.to_le_bytes());
         huge.extend_from_slice(&CACHED_TITLE_STRING.to_le_bytes());
         huge.extend_from_slice(&0x4000_0000u32.to_le_bytes());
-        assert!(matches!(parse_object_prop_set(&huge), Err(OneError::Corrupt(_))));
+        assert!(matches!(
+            parse_object_prop_set(&huge),
+            Err(OneError::Corrupt(_))
+        ));
         // A reference with no stream entry behind it.
         let mut missing = no_streams.to_le_bytes().to_vec();
         missing.extend_from_slice(&1u16.to_le_bytes());
         missing.extend_from_slice(&PICTURE_CONTAINER.to_le_bytes());
-        assert!(matches!(parse_object_prop_set(&missing), Err(OneError::Truncated(_))));
+        assert!(matches!(
+            parse_object_prop_set(&missing),
+            Err(OneError::Truncated(_))
+        ));
         // Extra streams promised and the object space stream denied at the same time.
         let mut both = (0x8000_0000u32 | (1 << 30)).to_le_bytes().to_vec();
         both.extend_from_slice(&0u16.to_le_bytes());
-        assert!(matches!(parse_object_prop_set(&both), Err(OneError::Corrupt(_))));
+        assert!(matches!(
+            parse_object_prop_set(&both),
+            Err(OneError::Corrupt(_))
+        ));
     }
 
     #[test]
@@ -583,7 +679,10 @@ mod tests {
         data.extend_from_slice(&0u16.to_le_bytes());
         let mut whole = 0x8000_0000u32.to_le_bytes().to_vec();
         whole.extend_from_slice(&data);
-        assert!(matches!(parse_object_prop_set(&whole), Err(OneError::Corrupt(_))));
+        assert!(matches!(
+            parse_object_prop_set(&whole),
+            Err(OneError::Corrupt(_))
+        ));
     }
 
     #[test]

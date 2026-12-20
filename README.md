@@ -286,4 +286,12 @@ Opening the program while it is already open now shows the open window. Two copi
 - **Insert space and Format Painter.** Insert space pushes the page down from where you drag. Format Painter copies the look of one text to another, and a double-click keeps it on.
 - **Follow-up tasks and Find Tags.** Follow up adds a task for today, tomorrow, this week or next week, with a reminder at nine in the morning. A click on the box ticks a task. Find tags lists every tag and marks late tasks.
 - **Dated backups.** Notes makes one backup on each day it is used and keeps the newest ten on this computer. History > Backups goes back to one, after backing up the notebooks as they are now.
+- **Read aloud.** View > Read aloud reads the page, or only the words that are selected, with a voice of the computer. The sentence and the word are marked as it reads, and the speed and the voice can be changed. Only voices that work on the computer itself are used, so no words leave it.
+- **Immersive Reader.** View > Immersive Reader shows the page in a calm full view with large text, wide spacing, paper colours, syllables and a line focus, and can read it aloud.
+- **File printout.** Insert > File printout shows the pages of a PDF on the page. Word, Excel and text files get a PDF copy that is made on the computer, with simpler formatting than the original. The file itself is kept with the page.
+- **Rule lines and grid lines.** View > Rule lines puts narrow, college, standard or wide lines, or one of four grids, on a page. The words sit on the lines. Dotted paper is visible on the screen again.
+- **Stickers.** Insert > Stickers has 26 original Brightdesk stickers in three sizes.
+- **Dock to side.** View > Dock to side makes Notes a narrow window at the right of the screen that stays in front of other programs. Full window puts it back.
+- **Merging sections.** Right-click a section and choose Merge into another section to move all its pages there. Sections with a password are not merged.
+- **Opening and saving OneNote notebooks.** The OneNote helper builds and passes its own tests again, every paragraph it saves names an author as the format asks, and names with a space before the dot are refused. The choices under File > Open and File > Export reach their tools again. Files have been saved and read back on Linux, but not yet opened in Microsoft OneNote.
 - **Colour on bold text.** A colour, font or size on bold or italic text is now kept when the page is opened again.

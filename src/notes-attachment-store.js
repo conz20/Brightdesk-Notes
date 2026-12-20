@@ -284,6 +284,13 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     return { mimeType: kindOf(extension, Buffer.from(dataBase64.slice(0, 8192), 'base64')), dataBase64 };
   }
 
+  async function readPdf(metadata) {
+    const dataBase64 = await exportBase64(metadata);
+    const starts = Buffer.from(dataBase64.slice(0, 1368), 'base64').toString('latin1');
+    if (safeExtension(safeFileName(metadata?.fileName)) !== '.pdf' || !starts.includes('%PDF-')) throw new Error('This file is not a PDF that Notes can show.');
+    return { dataBase64 };
+  }
+
   async function importBytes(fileNameValue, inputBytes) {
     const fileName = safeFileName(fileNameValue);
     let buffer;
@@ -366,6 +373,7 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
     importSealed,
     putBack,
     readSound,
+    readPdf,
     exportBase64,
     readImagePreview,
     readTextForSearch,

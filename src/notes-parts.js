@@ -1,4 +1,4 @@
-// What can stand inside a page next to the text: a small spreadsheet, a picture or a recording.
+// What can stand inside a page next to the text: a small spreadsheet, a picture, a recording, a file printout or a sticker.
 // The page stores plain text for each one: the cells of a sheet, or the number and the name of the attached file.
 ((root, factory) => {
   const api = factory(typeof module === 'object' && module.exports ? require('./formula') : root.BrightdeskFormula);
@@ -11,6 +11,8 @@
   const MOST_COLUMNS = 26;
   const MOST_LETTERS = 100_000;
   const FILE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\n[^\n]{1,255}$/i;
+
+  const STICKER = /^[a-z][a-z-]{1,30} (?:small|medium|large)\n[^\n]{1,60}$/;
 
   const level = rows => {
     const width = Math.max(1, ...rows.map(row => row.length));
@@ -58,7 +60,10 @@
     );
   }
 
-  const isSound = (kind, text) => (kind === 'sheet' ? text.length <= MOST_LETTERS : ['picture', 'video'].includes(kind) && FILE.test(text));
+  function isSound(kind, text) {
+    if (kind === 'sheet') return text.length <= MOST_LETTERS;
+    return (kind === 'sticker' ? STICKER : FILE).test(text) && ['picture', 'video', 'printout', 'sticker'].includes(kind);
+  }
 
   return Object.freeze({
     MOST_ROWS,

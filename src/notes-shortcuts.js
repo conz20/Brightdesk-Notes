@@ -117,6 +117,8 @@
         { keys: 'Mod+F', does: 'Find', press: 'Find' },
         { keys: 'F7', does: 'Spell check', press: 'Spell check' },
         { keys: 'Mod+Shift+E', does: 'Email this page', builtIn: true },
+        { keys: 'Mod+Alt+Space', does: 'Read aloud', run: () => void window.BrightdeskNotesReaderWindow.readAloud() },
+        { keys: 'Mod+Alt+D', does: 'Dock to the side of the screen', run: () => window.BrightdeskNotesExtras.dock() },
         { keys: 'F11', does: 'Only the page', run: () => $('notes-wrap').classList.toggle('notes-only-page') },
         { keys: 'Mod+0', does: 'Zoom to 100%', press: '100%' },
         { keys: ['Mod++', 'Mod+='], does: 'Zoom in', press: 'Zoom in' },

@@ -464,6 +464,8 @@ function renderNotesAttachments() {
     if (window.BrightdeskNotesWords.isPicture(attachment)) {
       addMore('Copy words', () => void window.BrightdeskNotesWords.copyWords(attachment));
       addMore('Show on page', () => { if (!window.BrightdeskNotesLock.refuse()) window.BrightdeskNotesPartsWindow.insertFile('picture', attachment); });
+    } else if (/\.pdf$/i.test(attachment.fileName)) {
+      addMore('Show on page', () => { if (!window.BrightdeskNotesLock.refuse()) window.BrightdeskNotesPartsWindow.insertFile('printout', attachment); });
     } else if (window.BrightdeskNotesRecorder.isSound(attachment)) {
       addMore('Play', async button => {
         button.disabled = true;

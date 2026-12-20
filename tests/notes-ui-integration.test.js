@@ -910,7 +910,10 @@ test('Notes provides fixed offline paper patterns with accessible translated lab
   }
   assert.ok(app.includes("setPageBackgroundPattern(notebook,page.id,$('notes-page-pattern').value,'local-owner')"));
   assert.match(app, /notes-editor'\)\.dataset\.backgroundPattern\s*=\s*page\.backgroundPattern/);
-  assert.ok(service.includes("PAGE_BACKGROUND_PATTERNS = Object.freeze(['none', 'dots-small', 'dots-medium', 'dots-large', 'dots-triangle'])"));
+  const patterns = require('../src/notes-service').PAGE_BACKGROUND_PATTERNS;
+  assert.ok(Object.isFrozen(patterns));
+  assert.deepEqual(patterns.slice(0, 5), ['none', 'dots-small', 'dots-medium', 'dots-large', 'dots-triangle']);
+  for (const pattern of patterns) assert.ok(html.includes(`<option value="${pattern}"`), 'missing paper pattern option: ' + pattern);
   for (const key of keys) {
     assert.ok(languageService.BASE_TRANSLATION_KEYS.includes(key), 'missing paper pattern translation key: ' + key);
   }
@@ -920,8 +923,9 @@ test('Notes provides fixed offline paper patterns with accessible translated lab
     assert.doesNotThrow(() => languageService.validateLanguagePack(pack), locale + ' language pack remains valid');
   }
   const css = read('src/styles.css');
-  for (const pattern of ['dots-small', 'dots-medium', 'dots-large', 'dots-triangle']) {
-    assert.ok(css.includes('data-background-pattern="' + pattern + '"'), 'missing paper pattern style: ' + pattern);
+  for (const pattern of patterns.slice(1)) {
+    const group = pattern.slice(0, pattern.indexOf('-') + 1);
+    assert.ok(css.includes(`data-background-pattern="${pattern}"`) || css.includes(`data-background-pattern^="${group}"`), 'missing paper pattern style: ' + pattern);
   }
 });
 
