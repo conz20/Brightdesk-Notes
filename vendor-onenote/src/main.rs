@@ -460,13 +460,13 @@ fn safe_extension(value: Option<&str>) -> Option<String> {
 }
 
 fn extension_from_name(value: &str) -> Option<String> {
-    let name = value.rsplit(['/', '\\\\']).next()?;
+    let name = value.rsplit(['/', '\\']).next()?;
     let (_, extension) = name.rsplit_once('.')?;
     safe_extension(Some(extension))
 }
 
 fn safe_display_name(value: &str, kind: &str) -> String {
-    let leaf = value.rsplit(['/', '\\\\']).next().unwrap_or("");
+    let leaf = value.rsplit(['/', '\\']).next().unwrap_or("");
     let cleaned: String = leaf
         .chars()
         .filter(|character| !character.is_control())

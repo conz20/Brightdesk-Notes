@@ -7,7 +7,7 @@
 use std::collections::{HashMap, HashSet};
 use std::fs::{self, OpenOptions};
 use std::io::Write;
-use std::path::{Component, Path};
+use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
 
 use chrono::{DateTime, Utc};
@@ -996,7 +996,7 @@ mod tests {
 
     #[test]
     fn writes_a_complete_one_section_and_notebook_toc_from_the_brightdesk_fixture() {
-        let manifest_bytes = include_bytes!("../../../tests/fixtures/onenote-export-manifest-v1.json");
+        let manifest_bytes = include_bytes!("../../tests/fixtures/onenote-export-manifest-v1.json");
         let mut manifest = crate::export_protocol::parse_export_manifest_bytes(manifest_bytes)
             .expect("Brightdesk fixture manifest should be valid");
         let attachment_export_id = "10000000-0000-4000-8000-000000000099";

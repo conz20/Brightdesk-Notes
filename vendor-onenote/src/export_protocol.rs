@@ -664,7 +664,7 @@ mod tests {
 
     const VALID_REQUEST: &[u8] = br#"{"protocolVersion":2,"operation":"validate-export-manifest","manifestPath":"__brightdesk_export/request.json"}"#;
 
-    const VALID_MANIFEST: &[u8] = include_bytes!("../../../tests/fixtures/onenote-export-manifest-v1.json");
+    const VALID_MANIFEST: &[u8] = include_bytes!("../../tests/fixtures/onenote-export-manifest-v1.json");
 
     #[test]
     fn accepts_the_version_two_manifest_validation_envelope() {
