@@ -110,7 +110,20 @@ jobs:
           fi
           cargo generate-lockfile --manifest-path vendor-onenote/Cargo.toml
           cargo generate-lockfile --manifest-path vendor-notecraft/third-party/brightdesk-onenote-reader/Cargo.toml
-          cargo build --manifest-path vendor-onenote/Cargo.toml --release --all-features --locked
+          if [[ "$RUNNER_OS" == "macOS" ]]; then
+            # The universal product needs one helper that holds both processor types.
+            rustup target add aarch64-apple-darwin x86_64-apple-darwin
+            for target in aarch64-apple-darwin x86_64-apple-darwin; do
+              cargo build --manifest-path vendor-onenote/Cargo.toml --release --all-features --locked --target "$target"
+            done
+            mkdir -p vendor-onenote/target/release
+            lipo -create \
+              vendor-onenote/target/aarch64-apple-darwin/release/brightdesk-onenote-helper \
+              vendor-onenote/target/x86_64-apple-darwin/release/brightdesk-onenote-helper \
+              -output vendor-onenote/target/release/brightdesk-onenote-helper
+          else
+            cargo build --manifest-path vendor-onenote/Cargo.toml --release --all-features --locked
+          fi
           if [[ "$RUNNER_OS" == "Windows" ]]; then
             test -s vendor-onenote/target/release/brightdesk-onenote-helper.exe
           else
