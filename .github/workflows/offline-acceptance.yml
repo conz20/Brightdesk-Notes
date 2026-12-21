@@ -1,0 +1,74 @@
+name: Brightdesk Notes offline acceptance
+
+# Runs Brightdesk Notes with the network turned off on Windows, macOS and Linux and keeps the
+# evidence (see tests/offline-acceptance.e2e.test.js). It runs Notes from source; installed builds
+# are checked separately.
+
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tests/offline/**'
+      - 'tests/offline-acceptance.e2e.test.js'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/offline-acceptance.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notes-offline-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline:
+    name: Offline acceptance on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 26.14.0
+          cache: npm
+      - name: Verify required Node.js runtime
+        run: npm run check:node
+      - name: Install exact locked dependencies
+        run: npm ci --no-audit --no-fund
+      # Ubuntu 24.04 stops unprivileged programs from making the user namespaces Chromium's
+      # sandbox needs, so Electron would crash at start. Allow them on this throwaway runner so
+      # Notes runs with its normal sandbox, instead of turning the sandbox off.
+      - name: Let Electron's sandbox start (Linux)
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Run Notes with the network turned off (Linux)
+        if: runner.os == 'Linux'
+        env:
+          BRIGHTDESK_OFFLINE_E2E: '1'
+          BRIGHTDESK_OFFLINE_REPORT: ${{ runner.temp }}/notes-offline-evidence
+        run: xvfb-run -a npm run test:offline
+      - name: Run Notes with the network turned off (Windows and macOS)
+        if: runner.os != 'Linux'
+        env:
+          BRIGHTDESK_OFFLINE_E2E: '1'
+          BRIGHTDESK_OFFLINE_REPORT: ${{ runner.temp }}/notes-offline-evidence
+        run: npm run test:offline
+      - name: Keep the evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: notes-offline-evidence-${{ matrix.os }}
+          path: |
+            ${{ runner.temp }}/notes-offline-evidence/*.json
+            ${{ runner.temp }}/notes-offline-evidence/*.jsonl
+            ${{ runner.temp }}/notes-offline-evidence/*.log
+          if-no-files-found: warn
+          retention-days: 30
