@@ -12,7 +12,7 @@
 
 <p align="center"><sub>Select the picture to open it full size.</sub></p>
 
-> **Drawn from the real product.** This is a vector drawing of the Brightdesk Notes window as it was on 20 December 2026, running from source on Linux with made-up sample content. It is not a verified screenshot of an installed copy.
+> **Drawn from the real product.** This is a vector drawing of the Brightdesk Notes window as it was on 21 December 2026, running from source on Linux with made-up sample content. It is not a verified screenshot of an installed copy.
 
 Brightdesk Notes is a dedicated desktop application within the independent Brightdesk Office Suite. It uses the shared Brightdesk design language and opens directly into Notes.
 
