@@ -154,7 +154,8 @@
       "icon": "installer/icons/icon.icns"
     },
     "dmg": {
-      "sign": false
+      "sign": false,
+      "license": "TERMS_AND_CONDITIONS.txt"
     },
     "linux": {
       "target": [
