@@ -237,6 +237,10 @@ Brightdesk is an independent product; these source imports do not imply Microsof
 
 `scripts/build-app.js` starts electron-builder's own CLI with the running Node.js binary rather than `npx` through a shell, so installer builds on Windows also work from folders whose paths contain spaces or shell characters. `tests/build-app-invocation.test.js` covers this.
 
+electron-builder's macOS signing tools use `plist`, which is overridden to **5.2.2** for [GHSA-rwwr-mcmf-whxp](https://github.com/advisories/GHSA-rwwr-mcmf-whxp) (uncontrolled recursion in its binary property-list parser, fixed in 5.0.1). plist 5 is an ES module; Node.js 26 loads it from those CommonJS tools. `tests/plist-override.test.js` checks the lockfile and that property lists still read and write. Only the plist and mammoth entries of the lockfile changed. macOS signing itself has not been run with plist 5 yet.
+
+Word file import uses `mammoth` **1.13.0**, the same as Brightdesk Pages. 1.12.2 had [GHSA-fp33-4hh4-xjj5](https://github.com/advisories/GHSA-fp33-4hh4-xjj5), a slow regular expression in its style-map reader, which also failed `npm audit --audit-level=high`.
+
 ## README freshness check
 
 `.github/workflows/readme-freshness.yml` declared its checkout settings twice, so GitHub rejected the file and the check never ran. It now has a single checkout configuration and runs on every push and pull request.
