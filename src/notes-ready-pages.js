@@ -437,6 +437,29 @@
           tick('Buy paper and ribbon')
         ].join('');
       }
+    },
+    // Its words come from the field notes in DeckCraft (MIT, see THIRD_PARTY_NOTICES.md).
+    {
+      id: 'ready-field-notes',
+      name: 'Field notes',
+      group: 'Personal',
+      about: 'What you went out to see, and what you actually found.',
+      inside: ['The plan for the day', 'Expected and found, side by side', 'What to pack next time'],
+      words: 'walk hike nature trip outing artcraft deckcraft',
+      content() {
+        const { head } = page(TEAL);
+        return [
+          p(`${bold('Saturday on the ridge.')} What we went to see, and what we found.`),
+          head('Plan'),
+          list('Leave at dawn: cold, clear, little wind', 'Walk the west path', 'Be back before dusk'),
+          head('What we saw'),
+          table(['Expected', 'Found'], ['A clear view from the ridge', 'Low cloud on the ridge'], ['The creek on the map', 'The creek, and a better pencil']),
+          head('Pack list for next time'),
+          tick('Warmer gloves'),
+          tick('A second pencil'),
+          tick('The map that shows the creek', true)
+        ].join('');
+      }
     }
   ];
 
