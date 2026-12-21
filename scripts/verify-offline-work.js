@@ -206,6 +206,17 @@ class Page {
   }
 }
 
+// A product can open on its Home page, like Word's start screen. Esc goes straight to the work, as a customer would.
+const HOME = "() => [...document.querySelectorAll('[data-page=\"home\"][aria-current=\"page\"]')].some(item => item.getClientRects().length > 0)";
+async function leaveHome(page) {
+  if (!(await page.run(HOME))) return;
+  await until('the Home page to close', async () => {
+    if (!(await page.run(HOME))) return true;
+    await page.press('Escape');
+    return false;
+  }, 15);
+}
+
 // What a customer does first in each product. "make" creates the work, "find" opens it again.
 const WORK = {
   'brightdesk-pages': {
@@ -353,6 +364,7 @@ async function main() {
       page = await Page.open(debugPort, /index\.html/i);
       await until('the product to finish opening', () => page.run("() => document.readyState === 'complete' && Object.keys(localStorage).length > 2"));
       await pause(1500);
+      await leaveHome(page);
       await work.make(page);
       await until('the new work on screen', () => page.shows(MARKER), 10);
       await until('the new work to be kept on this computer', () => page.stored(MARKER), 10);
@@ -366,6 +378,7 @@ async function main() {
     child = start(program, profile, secondPort, internet.port);
     page = await Page.open(secondPort, /index\.html/i);
     await until(reopenOnly ? 'the work from before the new installation' : 'the work to survive the sudden stop', () => page.stored(MARKER), 20);
+    await leaveHome(page);
     if (work.find) await work.find(page);
     await until('the work on screen after reopening', () => page.shows(MARKER), 20);
     // Nobody has asked for anything online yet.
