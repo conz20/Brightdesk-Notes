@@ -18,7 +18,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
 const { openOfficeFile, exportOfficeFile, cleanFileName, ensureExtension } = require('./file-service');
-const { BUILTIN_LANGUAGES, validateLanguagePack, getBuiltinLanguage } = require('./language-service');
+const { BUILTIN_LANGUAGES, validateLanguagePack, validateWindowWords, getBuiltinLanguage } = require('./language-service');
 const { DictionaryService } = require('./dictionary-service');
 const { createVoiceManagerHost } = require('@brightdesk/voice/electron/voice-manager');
 const { getUpdaterPreferences } = require('./update-policy');
@@ -236,6 +236,12 @@ async function readBundledLanguagePack(code) {
   return { pack, bytes: await fs.readFile(source) };
 }
 
+// The words of the Notes window. They come with the program, so an update can change them.
+async function readWindowWords(code) {
+  if (code === 'en-AU') return {};
+  return validateWindowWords(JSON.parse(await fs.readFile(path.join(__dirname, 'window-words', getBuiltinLanguage(code).file), 'utf8')));
+}
+
 async function ensureLanguagePackDirectory() {
   const directory = languagePackDirectory();
   await fs.mkdir(directory, { recursive: true });
@@ -268,7 +274,8 @@ async function readInstalledLanguagePacks() {
 
 ipcMain.handle('languages:list', async event => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
-  const installed = await readInstalledLanguagePacks();
+  const packs = await readInstalledLanguagePacks();
+  const installed = await Promise.all(packs.map(async pack => ({ ...pack, windowWords: await readWindowWords(pack.code) })));
   const builtIn = BUILTIN_LANGUAGES.map(({ code, name, nativeName, proofingCode, isDefault }) => ({ code, name, nativeName, proofingCode, isDefault }));
   const session = mainWindow.webContents.session;
   return {

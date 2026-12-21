@@ -32,6 +32,19 @@ This product bundles the canonical Brightdesk motion stylesheet locally at `src/
 
 The stylesheet is packaged with the desktop product and does not load from GitHub or another network service at runtime. The `prefers-reduced-motion: reduce` setting disables the shared transitions and spinner animation. Motion does not replace keyboard focus, accessibility semantics or component-specific state handling.
 
+## Languages
+
+The Notes window, with its ribbon, menus, panes, pop-up windows and File area, can be shown in 16 languages: English (Australia), Arabic, Chinese (Simplified and Traditional), French, German, Hindi, Indonesian, Italian, Japanese, Korean, Portuguese (Brazil), Russian, Spanish, Turkish and Vietnamese.
+
+- The first time it opens, Notes uses the language of the computer when it is one of these, and English otherwise. Another language can be chosen under Help, Languages. It works at once and needs no internet.
+- Notes, and the names of notebooks, sections, pages and tags, stay as you typed them, even a section called "Important" or a page called "History".
+- Command search finds a command by its name in the chosen language and by its English name. Keyboard shortcuts are the same in every language.
+- **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome.
+- **Still in English:** the names and descriptions of the page templates, the date under a page title, longer button tips and most messages.
+- In Arabic the window runs from right to left.
+
+The words are in `src/window-words/`, one file for each language, and `src/window-words.js` shows them. The tests fail when a word, or a blank such as `{count}`, is missing.
+
 ## Fonts and text sizes
 
 The Font and Font size boxes are drop-down lists you can scroll through or type in. Select some text in a note, then choose its font and size from the Home ribbon. The boxes show the font and size at the cursor.

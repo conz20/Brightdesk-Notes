@@ -180,7 +180,9 @@ html.bd-keys-dark .bd-keys kbd { background: #35353c; border-color: #50505a; }
 html.bd-keys-dark .bd-keys-none { color: #b9b9c3; }
 @media (max-width: 640px) { .bd-keys header { grid-template-columns: 1fr auto; padding-left: 14px; } .bd-keys header input { grid-row: 2; grid-column: 1 / -1; } .bd-keys-list > div { padding: 14px; } }`;
 
-  const captionOf = button => button.getAttribute('aria-label') || button.querySelector('.bd-caption, .tool-caption')?.textContent || button.textContent.trim();
+  // The lists of shortcuts are in English, so a button is found by its English name in every language.
+  const englishOf = part => (window.BrightdeskWindowWords ? window.BrightdeskWindowWords.nameOf(part) : (part.getAttribute('aria-label') || part.textContent).trim());
+  const captionOf = button => englishOf((!button.getAttribute('aria-label') && button.querySelector('.bd-caption, .tool-caption')) || button);
 
   function start({ name, groups, window: own }) {
     const $ = id => document.getElementById(id);
@@ -188,7 +190,8 @@ html.bd-keys-dark .bd-keys-none { color: #b9b9c3; }
     sheet.replaceSync(STYLES);
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
     const tabNames = () => [...document.querySelectorAll('.bd-file, #pages-file-button, #ribbon-tabs button')].filter(button => button.getClientRects().length);
-    const nameOf = button => button.textContent.trim();
+    // Alt and a letter stay the same in every language too.
+    const nameOf = button => (button.hasAttribute('aria-label') ? button.textContent.trim() : englishOf(button));
     const listed = [...COMMON, ...groups.flatMap(group => group.entries)];
     // Read when a key is pressed, because a window can draw its tabs late or change them.
     const tabs = () =>
