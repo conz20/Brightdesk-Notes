@@ -14,7 +14,7 @@ const kept = JSON.parse(fs.readFileSync(path.join(FOLDER, 'index.json'), 'utf8')
 const { items, themes = ['light'] } = settings;
 const names = items.flatMap(item =>
   themes.flatMap(theme => Array.from({ length: item.pictures || 1 }, (_, at) => pictureName(item, { number: at + 1, dark: theme === 'dark' })))
-);
+).concat(themes.map(theme => pictureName({ id: 'blank' }, { dark: theme === 'dark' })));
 
 test('every template is described, with its own name', () => {
   assert.ok(items.length >= 6);

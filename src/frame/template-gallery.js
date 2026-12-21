@@ -214,6 +214,18 @@
       button.addEventListener('click', () => look(list(), item));
       return button;
     };
+    // The empty file, as the first card. Its picture is taken from the product like the templates' pictures.
+    const blankCard = blank => {
+      const button = make('button', { type: 'button', className: 'bd-tpl-card bd-tpl-blank' }, [
+        make('span', { className: 'bd-tpl-frame' }, [
+          make('img', { src: FOLDER + pictureName({ id: 'blank' }, { dark: isDark() }), alt: `Picture of ${blank.caption}`, draggable: false })
+        ]),
+        make('span', {}, [make('b', { text: blank.caption }), make('small', { text: 'Start from nothing' })])
+      ]);
+      button.dataset.template = 'blank';
+      button.addEventListener('click', blank.pick);
+      return button;
+    };
     const cards = () => {
       const grid = make('div', { className: 'bd-tpl-cards' });
       if (templates.shape) grid.style.setProperty('--tpl-shape', templates.shape);
@@ -222,7 +234,7 @@
     };
 
     // Everything, with groups and a search. It belongs on the New page.
-    function full() {
+    function full(blank) {
       const chosen = { words: '', group: '' };
       const grid = cards();
       const none = make('p', { className: 'bd-tpl-none', hidden: true });
@@ -230,7 +242,8 @@
       let found = items;
       const draw = () => {
         found = search(items, chosen);
-        grid.replaceChildren(...found.map(item => card(item, () => found)));
+        const empty = blank && !chosen.words.trim() && !chosen.group ? [blankCard(blank)] : [];
+        grid.replaceChildren(...empty, ...found.map(item => card(item, () => found)));
         none.hidden = found.length > 0;
         none.textContent = found.length ? '' : 'No template matches this search. Try another word, or start with an empty one above.';
       };
@@ -263,9 +276,10 @@
     }
 
     // The first few. They belong on the Home page, with a way to all of them.
-    function few(showAll, count = templates.first || 5) {
+    function few(showAll, count = templates.first || 5, blank = null) {
       const grid = cards();
-      const first = items.slice(0, count);
+      const first = items.slice(0, blank ? count - 1 : count);
+      if (blank) grid.append(blankCard(blank));
       grid.append(...first.map(item => card(item, () => first)));
       const more = make('button', {
         type: 'button',

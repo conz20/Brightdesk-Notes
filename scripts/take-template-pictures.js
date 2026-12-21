@@ -116,6 +116,32 @@ async function work(window) {
       };
     }
   }
+  // The empty file, opened from its card the way a person does.
+  if (!only.length || only.includes('blank')) {
+    for (const theme of themes) {
+      await run(settings.theme ? settings.theme(theme) : '1');
+      nativeTheme.themeSource = theme;
+      await wait(500);
+      if (before) await run(before);
+      await run(
+        `(${settings.openNew || "() => [...document.querySelectorAll('button')].find(b => b.checkVisibility() && b.textContent.trim() === 'File').click()"})(); 1`
+      );
+      await wait(150);
+      await run(`(() => {
+        [...document.querySelectorAll('.bd-file-rail button')].find(b => b.dataset.page === 'new').click();
+        const card = document.querySelector('.bd-tpl .bd-tpl-card[data-template="blank"]');
+        if (!card) throw new Error('The empty file has no card.');
+        card.click();
+        return 1;
+      })()`);
+      await run(settings.blank || '1');
+      await run('document.fonts.ready.then(() => 1)');
+      await wait(settings.settle || 900);
+      if (settings.prepare) await run(settings.prepare);
+      await photograph(`blank${theme === 'dark' ? '-dark' : ''}`, await run(`(${shots})(1)`));
+      console.log(`${theme.padEnd(5)} blank`);
+    }
+  }
   fs.writeFileSync(
     indexFile,
     `${JSON.stringify(Object.fromEntries(settings.items.filter(({ id }) => index[id]).map(({ id }) => [id, index[id]])), null, 2)}\n`
