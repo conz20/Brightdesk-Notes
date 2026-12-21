@@ -20,6 +20,20 @@
     const defaultText = installedPacks.find(pack => pack.code === 'en-AU')?.translations?.[key];
     return typeof defaultText === 'string' ? defaultText : (englishFallback[key] || key);
   }
+  // Finds the language that suits the computer, or null when Brightdesk does not speak it yet.
+  function pickLanguage(wanted, available) {
+    const codes = available.map(item => item.code);
+    for (const tag of wanted) {
+      const [base, ...rest] = String(tag).split('-');
+      const exact = codes.find(code => code.toLowerCase() === String(tag).toLowerCase());
+      if (exact) return exact;
+      // Chinese is written in two ways, so the place or the script decides.
+      if (base.toLowerCase() === 'zh') return rest.some(part => /^(hant|tw|hk|mo)$/i.test(part)) ? 'zh-TW' : 'zh-CN';
+      const same = codes.find(code => code.split('-')[0] === base.toLowerCase());
+      if (same) return same;
+    }
+    return null;
+  }
   function setPacks(packs, code) {
     installedPacks = Array.isArray(packs) ? packs.filter(pack => pack && typeof pack.code === 'string') : [];
     activeCode = installedPacks.some(pack => pack.code === code) ? code : 'en-AU';
@@ -31,5 +45,5 @@
     root.querySelectorAll('[data-i18n-placeholder]').forEach(element => { element.placeholder = t(element.dataset.i18nPlaceholder); });
     root.querySelectorAll('[data-i18n-aria-label]').forEach(element => { element.setAttribute('aria-label', t(element.dataset.i18nAriaLabel)); });
   }
-  window.BrightdeskI18n = { t, setPacks, localizeStaticElements, get activeCode() { return activeCode; } };
+  window.BrightdeskI18n = { t, pickLanguage, setPacks, localizeStaticElements, get activeCode() { return activeCode; } };
 })();

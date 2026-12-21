@@ -58,3 +58,13 @@ test('requires both arm64 and x86_64 slices for a universal macOS helper', () =>
     run: () => ({ status: 1, stdout: '' })
   }), /could not be verified/i);
 });
+
+test('the installer build makes the downloaded OneNote helper executable before checking it', () => {
+  // GitHub does not keep file permissions when it passes files between machines.
+  const workflow = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', '.github', 'workflows', 'product-installers.yml'), 'utf8');
+  const build = workflow.split('\n  build:\n')[1].split('\n  publish:\n')[0];
+  const download = build.indexOf('name: Download the matching native OneNote helper');
+  const restore = build.indexOf('chmod 755 vendor-onenote/target/release/brightdesk-onenote-helper');
+  const verify = build.indexOf('node scripts/verify-onenote-helper-resource.js');
+  assert.ok(download >= 0 && download < restore && restore < verify);
+});

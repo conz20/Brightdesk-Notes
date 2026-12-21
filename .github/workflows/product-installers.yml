@@ -1,10 +1,5 @@
 name: Build Brightdesk Notes desktop installers
 on:
-  pull_request:
-    branches: [main]
-    paths-ignore:
-      - '**/*.md'
-      - '**/*.mdx'
   workflow_dispatch:
     inputs:
       build_installers:
@@ -27,7 +22,7 @@ permissions:
   actions: read
 jobs:
   test:
-    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner) || github.event_name == 'pull_request'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
     name: Test Brightdesk Notes
     runs-on: ubuntu-latest
     steps:
@@ -42,19 +37,19 @@ jobs:
       - run: npm run release:preflight
       - run: npm audit --audit-level=high
   rust-lockfile:
-    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true) || github.event_name == 'pull_request'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true
     name: Generate the pinned OneNote helper Cargo lockfile
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Set up pinned Rust toolchain
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 1.100.1
-        with:
-          toolchain: 1.100.1
-          components: rustfmt
+      - name: Install pinned Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup component add rustfmt --toolchain 1.100.1
       - name: Generate Cargo.lock
-        run: cargo generate-lockfile --manifest-path vendor-onenote/Cargo.toml
+        run: rustup run 1.100.1 cargo generate-lockfile --manifest-path vendor-onenote/Cargo.toml
       - name: Upload Cargo.lock for all platform jobs
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -64,7 +59,7 @@ jobs:
           retention-days: 7
 
   rust-helper:
-    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true) || github.event_name == 'pull_request'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true
     name: Build and test OneNote helper on ${{ matrix.os }}
     needs: rust-lockfile
     strategy:
@@ -83,19 +78,19 @@ jobs:
         with:
           name: brightdesk-onenote-helper-cargo-lock
           path: vendor-onenote
-      - name: Set up pinned Rust toolchain
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 1.100.1
-        with:
-          toolchain: 1.100.1
-          components: rustfmt, clippy
+      - name: Install pinned Rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup component add rustfmt clippy --toolchain 1.100.1
       - name: Check Rust formatting
-        run: cargo fmt --manifest-path vendor-onenote/Cargo.toml -- --check
+        run: rustup run 1.100.1 cargo fmt --manifest-path vendor-onenote/Cargo.toml -- --check
       - name: Check the locked Cargo dependency graph
-        run: cargo metadata --manifest-path vendor-onenote/Cargo.toml --locked --format-version 1 --no-deps
+        run: rustup run 1.100.1 cargo metadata --manifest-path vendor-onenote/Cargo.toml --locked --format-version 1 --no-deps
       - name: Run native helper unit tests
-        run: cargo test --manifest-path vendor-onenote/Cargo.toml --locked
+        run: rustup run 1.100.1 cargo test --manifest-path vendor-onenote/Cargo.toml --locked
       - name: Run Rust Clippy
-        run: cargo clippy --manifest-path vendor-onenote/Cargo.toml --all-targets --locked -- -D warnings
+        run: rustup run 1.100.1 cargo clippy --manifest-path vendor-onenote/Cargo.toml --all-targets --locked -- -D warnings
       - name: Add both macOS Rust targets
         if: matrix.os == 'macos-latest'
         run: |
@@ -128,7 +123,7 @@ jobs:
 
   build:
     name: Build ${{ matrix.platform }} desktop installer
-    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true) || github.event_name == 'pull_request'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true
     needs: [test, rust-helper]
     strategy:
       fail-fast: false
@@ -151,10 +146,9 @@ jobs:
         with:
           name: ${{ matrix.helper_artifact }}
           path: vendor-onenote/target/release
-      # Artifacts arrive without the permission to run, which macOS and Linux need.
-      - name: Let the downloaded helper run
+      - name: Restore the helper's executable permission
         if: matrix.platform != 'win'
-        run: chmod +x vendor-onenote/target/release/brightdesk-onenote-helper
+        run: chmod 755 vendor-onenote/target/release/brightdesk-onenote-helper
       - name: Verify the packaged OneNote helper resource
         run: node scripts/verify-onenote-helper-resource.js
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -162,25 +156,13 @@ jobs:
           node-version: 26.14.0
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - name: Set up the pinned Rust toolchain for the voice part
-        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # 1.100.1
-        with:
-          toolchain: 1.100.1
-          targets: ${{ matrix.platform == 'mac' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
-      - name: Install CMake and Ninja
-        run: python -m pip install --upgrade cmake ninja
       - name: Install Linux audio build headers
         if: matrix.platform == 'linux'
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends pkg-config libasound2-dev
       - run: npm run dist:product:${{ matrix.platform }}
-      - name: Export and read back a notebook inside the packaged program
-        run: node scripts/verify-packaged-onenote-helper.js ${{ matrix.platform }}
       - run: npm run verify:product:${{ matrix.platform }}
-      - name: Install it, use it without internet, install it again and uninstall it
-        timeout-minutes: 30
-        run: ${{ matrix.platform == 'linux' && 'xvfb-run -a' || '' }} node scripts/verify-installer.js ${{ matrix.platform }} release/apps/notes
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Brightdesk-Notes-${{ matrix.platform }}

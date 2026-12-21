@@ -155,8 +155,10 @@
     });
     list.setAttribute('role', 'group');
     list.setAttribute('aria-label', label);
-    choices.forEach(({ caption, swatch, current, pick }) => {
+    choices.forEach(({ caption, swatch, current, own, pick }) => {
       const item = make('button', { type: 'button' });
+      // Words that somebody typed are never translated.
+      if (own) item.dataset.ownWords = '';
       if (swatch !== undefined) {
         const chip = make('span', { className: 'bd-swatch' });
         chip.style.background = swatch || 'transparent';
@@ -175,6 +177,7 @@
       if (event.newState === 'closed') list.remove();
     });
     document.body.append(list);
+    window.BrightdeskWindowWords.show(list);
     list.showPopover();
     const place = button.getBoundingClientRect();
     list.style.left = `${Math.max(6, Math.min(place.left, window.innerWidth - list.offsetWidth - 6))}px`;
@@ -332,13 +335,16 @@
 
   /* ---------- command search ---------- */
   function findCommands(words) {
+    const { say } = window.BrightdeskWindowWords;
     const open = product.currentTab();
     const found = [];
     product.tabs().forEach(([id, name]) => {
       product.openTab(id);
       document.querySelectorAll('#toolbar .bd-tool:not(:disabled)').forEach((button, index) => {
-        const caption = button.getAttribute('aria-label') || button.querySelector('.bd-caption')?.textContent || '';
-        if (caption.toLowerCase().includes(words) && !found.some(item => item.caption === caption)) found.push({ caption, name, id, index });
+        const english = button.getAttribute('aria-label') || button.querySelector('.bd-caption')?.textContent || '';
+        const caption = say(english);
+        // Found by its name in this language and by its English name.
+        if ([caption, english].some(one => one.toLowerCase().includes(words)) && !found.some(item => item.caption === caption)) found.push({ caption, name: say(name), id, index });
       });
     });
     product.openTab(open);

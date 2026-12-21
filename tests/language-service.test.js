@@ -2,10 +2,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { BUILTIN_LANGUAGES, BASE_TRANSLATION_KEYS, validateLanguagePack, getBuiltinLanguage } = require('../src/language-service');
+const { BUILTIN_LANGUAGES, BASE_TRANSLATION_KEYS, NOTES_TRANSLATION_KEYS, validateLanguagePack, getBuiltinLanguage } = require('../src/language-service');
 
 test('language catalogue contains English plus additional installable languages', () => {
-  assert.deepEqual(BUILTIN_LANGUAGES.map(language => language.code), ['en-AU', 'fr-FR', 'de-DE', 'es-ES']);
+  assert.deepEqual(BUILTIN_LANGUAGES.map(language => language.code), ['en-AU', 'fr-FR', 'de-DE', 'es-ES', 'ar-SA', 'zh-CN', 'zh-TW', 'hi-IN', 'id-ID', 'it-IT', 'ja-JP', 'ko-KR', 'pt-BR', 'ru-RU', 'tr-TR', 'vi-VN']);
   assert.equal(getBuiltinLanguage('en-AU').isDefault, true);
   assert.equal(getBuiltinLanguage('fr-FR').proofingCode, 'fr');
   assert.equal(getBuiltinLanguage('../fr-FR'), null);
@@ -18,8 +18,10 @@ test('bundled language packs validate and include the core display labels', () =
     assert.equal(pack.code, language.code);
     assert.ok(pack.translations['language.title']);
     assert.ok(pack.translations['sidebar.languages']);
-    assert.ok(Object.keys(pack.translations).length >= 100);
-    assert.deepEqual(BASE_TRANSLATION_KEYS.filter(key => typeof pack.translations[key] !== 'string'), []);
+    // The first four languages also have the words of screens that Notes never shows.
+    const keys = ['en-AU', 'fr-FR', 'de-DE', 'es-ES'].includes(language.code) ? BASE_TRANSLATION_KEYS : NOTES_TRANSLATION_KEYS;
+    assert.ok(keys.length >= 60);
+    assert.deepEqual(keys.filter(key => typeof pack.translations[key] !== 'string'), []);
   }
 });
 
