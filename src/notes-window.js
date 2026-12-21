@@ -106,10 +106,13 @@
     menu(
       button,
       'New page',
-      [...$('notes-page-template').options].map(option => ({
-        caption: option.text,
-        pick: () => createNotesPage(null, option.value)
-      })),
+      [
+        { caption: 'Templates with pictures…', pick: () => frame.openNew() },
+        ...[...$('notes-page-template').options].map(option => ({
+          caption: option.text,
+          pick: () => createNotesPage(null, option.value)
+        }))
+      ],
       'notes-template-menu'
     );
   }
@@ -752,6 +755,12 @@
         { caption: 'New section', drawing: 'pages', pick: () => void createNotesSection() },
         { caption: 'New notebook', drawing: 'notesPage', pick: () => void createNotesNotebook() }
       ],
+      templates: {
+        items: window.BrightdeskNotesReadyPages.items,
+        open: id => void createNotesPage(null, id),
+        shape: '15 / 13',
+        width: 190
+      },
       scopes: [
         { id: 'page', caption: 'Print current page', note: 'Only the page that is open', drawing: 'onePage' },
         { id: 'section', caption: 'Print current section', note: 'Every page in this section' },

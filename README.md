@@ -12,7 +12,7 @@
 
 <p align="center"><sub>Select the picture to open it full size.</sub></p>
 
-> **Drawn from the real product.** This is a vector drawing of the Brightdesk Notes window as it was on 20 December 2026, running from source on Linux with made-up sample content. It is not a verified screenshot of an installed copy.
+> **Drawn from the real product.** This is a vector drawing of the Brightdesk Notes window as it was on 21 December 2026, running from source on Linux with made-up sample content. It is not a verified screenshot of an installed copy.
 
 Brightdesk Notes is a dedicated desktop application within the independent Brightdesk Office Suite. It uses the shared Brightdesk design language and opens directly into Notes.
 
@@ -73,7 +73,7 @@ These are configured build targets, not confirmation that a package has passed i
 - **More keyboard shortcuts**: Alt and a letter opens a tab, headings 4 to 6, first and last page, next and previous section and zoom, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Print the current page, section or notebook. Each page starts on new paper.
 - Email your work as text, or save a PDF to attach. Notes opens your own email program; you choose who it goes to and press Send.
-- Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux.
+- Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux. The font boxes change with the rest of the window.
 - Open a section from the coloured tabs above the page. Right-click a notebook, section or page for its menu: new, rename, colour, move, email and delete.
 - Delete a section or a notebook from its right-click menu. Both go to the recycle bin with their pages, and can be restored or removed for good there. The bin keeps up to 50 notebooks.
 - Use OneNote's shortcuts: Ctrl+N new page, Ctrl+T new section, Ctrl+E search, Ctrl+1, 2 and 3 for To Do, Important and Question, Ctrl+Alt+1 and 2 for headings, Ctrl+Shift+N for normal text and Ctrl+Shift+E to email the page. On a Mac, use Command instead of Ctrl.
@@ -259,7 +259,7 @@ The program used to refuse to start when the language file on the computer diffe
 
 ### Installer icon
 
-The Windows, macOS and Linux installers use `src/branding/icons/notes.svg`. Before, they carried the default Electron icon.
+The Windows, macOS and Linux installers use the icon files in `installer/icons/`, made from `src/branding/icons/notes.svg`. Sizes up to 48 pixels use a simpler drawing, so the icon stays clear on a taskbar. The finished installers still need to be looked at on a real Windows, macOS and Linux computer.
 
 ### Recent work
 
@@ -267,6 +267,10 @@ The Files page of the Brightdesk Suite lists what was worked on last. For that, 
 
 Opening the program while it is already open now shows the open window. Two copies at once could not both save their work.
 
+
+### Mac microphone and camera permission
+
+A signed Mac build blocks the microphone and camera unless the installer declares them. `installer/entitlements.mac.plist` now does, so dictation and local voice conversion can ask for permission once the installers are signed. This has not been tested in a signed build, because signing credentials are not set up yet.
 
 ## Local voice conversion
 
@@ -303,6 +307,8 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 - **Merging sections.** Right-click a section and choose Merge into another section to move all its pages there. Sections with a password are not merged.
 - **Opening and saving OneNote notebooks.** The OneNote helper builds and passes its own tests again, every paragraph it saves names an author as the format asks, and names with a space before the dot are refused. The choices under File > Open and File > Export reach their tools again. Files have been saved and read back on Linux, but not yet opened in Microsoft OneNote.
 - **Colour on bold text.** A colour, font or size on bold or italic text is now kept when the page is opened again.
+- **Templates with real pictures**: 12 ready-made pages (meeting notes, a project overview, lecture and Cornell notes, a weekly planner, a to-do list, a journal, reading notes, a recipe, a travel plan, research notes and a class schedule) and 7 papers on the Home and New pages. Search or choose a group, look at a large picture, then press Create. The pictures are taken from Brightdesk Notes itself, in light and dark, so they show what opens. They come with the product and work offline.
+
 
 ## Local Rust engine
 
