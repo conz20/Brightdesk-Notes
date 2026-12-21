@@ -813,11 +813,16 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       product.templates &&
       window.BrightdeskTemplateGallery.create({ ...product.templates, open: (id, choice) => then(() => product.templates.open(id, choice))() }, { area });
 
+    // Like Word, the empty file is the first template card, with a picture of what opens.
+    const firstTile = gallery && product.create?.[0];
+    const blank = firstTile && { caption: firstTile.caption, pick: then(firstTile.pick) };
+    const otherTiles = () => (blank ? product.create.slice(1) : product.create);
     const newTiles = () =>
+      otherTiles().length > 0 &&
       make(
         'div',
         { className: 'bd-file-tiles' },
-        product.create.map(({ caption, drawing: drawn = 'new', wide, pick }) => {
+        otherTiles().map(({ caption, drawing: drawn = 'new', wide, pick }) => {
           const tile = make(
             'button',
             {
@@ -891,11 +896,11 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
         page(
           product.name,
           product.create && newTiles(),
-          gallery?.few(() => show('new')),
+          gallery?.few(() => show('new'), undefined, blank),
           product.recent && make('h2', { text: 'Recent' }),
           product.recent && recentRows()
         ),
-      new: () => page('New', newTiles(), gallery?.full()),
+      new: () => page('New', newTiles(), gallery?.full(blank)),
       open: () =>
         page(
           'Open',
@@ -949,6 +954,22 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       options: () =>
         page(
           'Options',
+          ...(hasHome()
+            ? [
+                make('h2', { text: 'Start up' }),
+                rows([
+                  (() => {
+                    const on = startRule.isOn(localStorage, product.name);
+                    const button = row('home', `Show the Home page when ${product.name} starts`, on ? 'On' : 'Off', () => {
+                      startRule.set(localStorage, product.name, !on);
+                      show('options');
+                    });
+                    button.setAttribute('aria-pressed', String(on));
+                    return button;
+                  })()
+                ])
+              ]
+            : []),
           make('h2', { text: 'Appearance' }),
           rows(
             product.themes.map(({ caption, current, pick }) => {
@@ -1021,6 +1042,16 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       returnTo?.focus?.();
     }
 
+    // Like Word's start screen: the window opens on Home, unless the person turns that off under Options.
+    const startRule = window.BrightdeskStartOnHome;
+    const hasHome = () => entries.some(([id]) => id === 'home');
+    function openAtStart() {
+      if (!hasHome() || !startRule.isOn(localStorage, product.name)) return;
+      const waiting = document.querySelector('dialog[open]');
+      if (waiting) waiting.addEventListener('close', openAtStart, { once: true });
+      else open('home');
+    }
+
     const back = make('button', { type: 'button', className: 'is-back' }, [icon('back', 27)]);
     back.setAttribute('aria-label', 'Back');
     back.title = 'Back';
@@ -1062,7 +1093,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       },
       true
     );
-    return Object.freeze({ open, close, isOpen: () => !area.hidden, showTemplate: id => gallery?.look(id) });
+    return Object.freeze({ open, close, openAtStart, isOpen: () => !area.hidden, showTemplate: id => gallery?.look(id) });
   }
 
   // Fits the File area to the shared window, so each product only says what it can do.

@@ -536,6 +536,8 @@
     });
     systemDark.addEventListener('change', applyTheme);
     applyTheme();
+    // The window opens on Home once the product has added the rest of its window.
+    setTimeout(() => fileArea.openAtStart());
   }
 
   function addAppearance(toolbar) {
