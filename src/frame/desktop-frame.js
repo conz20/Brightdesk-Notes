@@ -4,7 +4,7 @@
 const path = require('node:path');
 const { guardUnsavedClose } = require('./unsaved-close-guard');
 const { buildEmailLink } = require('./email-link');
-const { createPrintService } = require('./print-service');
+const { createPrintService } = require('../vendor/brightdesk-printing/desktop/print-service');
 const { createSpeechService } = require('./speech-service');
 const { canGrantSpeechMediaPermission, canCheckSpeechMediaPermission } = require('./speech-permissions');
 
@@ -64,6 +64,7 @@ function createDesktopFrame({ electron, productName, accent }) {
     return { shortened };
   });
   createPrintService({
+    shell,
     handle,
     getWindow: () => window,
     showSaveDialog: options => dialog.showSaveDialog(window, options),
