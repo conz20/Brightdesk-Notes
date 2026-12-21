@@ -64,7 +64,12 @@ function launch(phase, folder, marker) {
   );
   assert.ok(
     fs.existsSync(result),
-    `Notes did not finish the ${phase} phase (exit ${run.status}, ${run.error?.message || "no error"}).`,
+    `Notes did not finish the ${phase} phase (exit ${run.status}, signal ${run.signal}, ${run.error?.message || "no error"}).\n` +
+      `${run.stderr || ""}`
+        .split("\n")
+        .filter((line) => line && !line.includes("dbus"))
+        .slice(-15)
+        .join("\n"),
   );
   const answer = JSON.parse(fs.readFileSync(result, "utf8"));
   assert.equal(answer.error, undefined, `${phase}: ${answer.error}`);

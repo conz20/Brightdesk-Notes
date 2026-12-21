@@ -43,6 +43,12 @@ jobs:
         run: npm run check:node
       - name: Install exact locked dependencies
         run: npm ci --no-audit --no-fund
+      # Ubuntu 24.04 stops unprivileged programs from making the user namespaces Chromium's
+      # sandbox needs, so Electron would crash at start. Allow them on this throwaway runner so
+      # Notes runs with its normal sandbox, instead of turning the sandbox off.
+      - name: Let Electron's sandbox start (Linux)
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - name: Run Notes with the network turned off (Linux)
         if: runner.os == 'Linux'
         env:
