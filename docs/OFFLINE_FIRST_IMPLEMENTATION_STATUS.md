@@ -61,11 +61,11 @@ Linux x64 was checked by hand with Node.js 26.14.0, Rust 1.97.0 and Electron 45.
 
 | System | Result |
 | --- | --- |
-| Windows Server 2025 x64, installer, commit `3811c28`, [GitHub job 156059706733](https://github.com/conz20/Brightdesk-Notes/actions/jobs/156059706733) | Passed |
-| Linux x64, deb and AppImage, commit `3811c28`, [GitHub job 156059706720](https://github.com/conz20/Brightdesk-Notes/actions/jobs/156059706720) | Passed |
-| macOS | Outstanding: waiting for a GitHub machine |
-| Windows and Linux with voice conversion, which came from `main` afterwards | Outstanding |
+| Windows Server 2025 x64, installer, commit `7fa773e`, [GitHub job 156323781042](https://github.com/conz20/Brightdesk-Notes/actions/jobs/156323781042) | Passed |
+| macOS arm64, disk image and package, commit `7fa773e`, [GitHub job 156323781073](https://github.com/conz20/Brightdesk-Notes/actions/jobs/156323781073) | Passed |
+| Linux x64, deb and AppImage, commit `7fa773e`, [GitHub job 156323781034](https://github.com/conz20/Brightdesk-Notes/actions/jobs/156323781034) | Passed |
 | Later merges of `main`, on Linux x64 from the source | Full test suite, required Rust and offline use passed; the installers are built and tested again in the pull request |
+| macOS on Intel processors | Outstanding: GitHub's free Macs are Apple silicon; the universal build is not yet run on an Intel Mac |
 
 The internet is replaced by a local stand-in that records every request made by the windows and by the program behind them. Nothing was requested until new fonts were asked for, and then only `raw.githubusercontent.com` was contacted. Automatic updates stay switched off until a release exists.
 
