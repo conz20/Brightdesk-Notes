@@ -21,6 +21,13 @@
 .bd-tpl-card b { display: block; overflow: hidden; font-size: 13.5px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
 .bd-tpl-card small { display: block; margin-top: 1px; color: var(--fa-quiet); font-size: 12px; }
 .bd-tpl-none { margin: 6px 0; }
+/* Like Word's Home page, the empty file has its own row above the templates, and it is drawn large. */
+.bd-tpl-new { margin: 26px 0 6px; }
+.bd-tpl-new h2 { margin: 0 0 14px; }
+.bd-tpl-new .bd-tpl-cards { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px 28px; }
+.bd-tpl-new .bd-tpl-card { width: var(--tpl-width, 176px); }
+.bd-tpl-new .bd-tpl-card:first-child { width: calc(var(--tpl-width, 176px) * 1.6); }
+.bd-tpl-new .bd-tpl-card b { font-size: 15px; }
 .bd-tpl-more { margin-left: auto; }
 .bd-tpl-look { box-sizing: border-box; width: min(1040px, 94vw); max-width: none; height: min(720px, 90vh); max-height: none; padding: 0; overflow: hidden; color: var(--fa-ink); background: var(--fa-back); border: 1px solid var(--fa-rule); border-radius: 9px; box-shadow: 0 22px 60px rgba(0, 0, 0, .4); }
 .bd-tpl-look::backdrop { background: rgba(0, 0, 0, .5); }
@@ -233,6 +240,14 @@
       return grid;
     };
 
+    // The row above the templates with the empty file first, as large cards.
+    const startRow = starts => {
+      if (!starts.length) return null;
+      const grid = cards();
+      grid.append(...starts.map(startCard));
+      return make('section', { className: 'bd-tpl-new' }, [make('h2', { text: 'Start new' }), grid]);
+    };
+
     // Everything, with groups and a search. It belongs on the New page.
     function full(starts = []) {
       const chosen = { words: '', group: '' };
@@ -242,8 +257,7 @@
       let found = items;
       const draw = () => {
         found = search(items, chosen);
-        const fresh = chosen.words.trim() || chosen.group ? [] : starts.map(startCard);
-        grid.replaceChildren(...fresh, ...found.map(item => card(item, () => found)));
+        grid.replaceChildren(...found.map(item => card(item, () => found)));
         none.hidden = found.length > 0;
         none.textContent = found.length ? '' : 'No template matches this search. Try another word, or start with an empty one above.';
       };
@@ -269,6 +283,7 @@
       });
       draw();
       return make('div', { className: 'bd-tpl' }, [
+        startRow(starts),
         make('div', { className: 'bd-tpl-tools' }, [make('h2', { text: 'Templates' }), field, ...buttons]),
         grid,
         none
@@ -278,8 +293,7 @@
     // The first few. They belong on the Home page, with a way to all of them.
     function few(showAll, count = templates.first || 5, starts = []) {
       const grid = cards();
-      const first = items.slice(0, (starts.length > 1 ? 2 * count : count) - starts.length);
-      grid.append(...starts.map(startCard));
+      const first = items.slice(0, count);
       grid.append(...first.map(item => card(item, () => first)));
       const more = make('button', {
         type: 'button',
@@ -287,7 +301,7 @@
         text: 'More templates'
       });
       more.addEventListener('click', showAll);
-      return make('div', { className: 'bd-tpl' }, [make('div', { className: 'bd-tpl-tools' }, [make('h2', { text: 'Templates' }), more]), grid]);
+      return make('div', { className: 'bd-tpl' }, [startRow(starts), make('div', { className: 'bd-tpl-tools' }, [make('h2', { text: 'Templates' }), more]), grid]);
     }
 
     return Object.freeze({
