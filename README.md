@@ -210,6 +210,18 @@ The Electron main process validates the configured product ID against the shared
 
 `npm test` uses Node.js 26's built-in automatic test discovery (`node --test`). It runs discovered test files under `tests/`, including newly added regression tests, without maintaining a manually curated file list. Platform-specific installer acceptance must still be run on the relevant native operating system; a macOS test run does not verify Windows or Linux installer behaviour.
 
+## Offline acceptance
+
+`tests/offline-acceptance.e2e.test.js` opens the real Notes three times with the network turned off, using a new, empty profile. `tests/offline/network-recorder.js` blocks every connection the main process or any window tries to make and writes each attempt down. The test checks:
+
+- the first-start agreement, a new page, and a bundled language pack all work without a connection;
+- typing still saves while an update check fails, and the check can be tried again without restarting;
+- after closing and reopening, all the work is still there and local search finds it;
+- no request carries the notes, and nothing tries to reach anywhere except the official update locations. In the current run, Notes made no network attempts at all.
+
+It needs a display, so `npm test` skips it. Run it with `BRIGHTDESK_OFFLINE_E2E=1 npm run test:offline` on Windows or macOS, and add `xvfb-run -a` in front on Linux. Set `BRIGHTDESK_OFFLINE_REPORT` to a folder to keep the evidence files. `.github/workflows/offline-acceptance.yml` runs it on Windows, macOS and Linux for every change to Notes and keeps the evidence for 30 days.
+
+This runs Notes from its source code. The installed Windows, macOS and Linux builds have not been checked offline yet, and neither have update checks against a real release, so the offline-first status stays **Not yet evidenced** until they are.
 
 ## Dependency security
 

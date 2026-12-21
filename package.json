@@ -16,6 +16,7 @@
     "check:node": "node scripts/check-node26.js",
     "start": "electron .",
     "test": "node --test",
+    "test:offline": "node --test tests/offline-acceptance.e2e.test.js",
     "dist": "npm run verify:licenses && electron-builder --publish never",
     "dist:win": "npm run verify:licenses && electron-builder --win nsis --x64 --publish never",
     "dist:mac": "npm run verify:licenses && electron-builder --mac dmg pkg zip --universal --publish never",
