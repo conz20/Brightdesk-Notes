@@ -287,6 +287,7 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 - **Words in pictures.** Notes reads the words in attached PNG, JPEG, GIF and WebP pictures, so search finds them, and Copy words copies them. Reading works best with English.
 - **Handwriting to text.** Draw > Ink to text turns pen writing, or only the selected part, into typed text. Undo brings the drawing back. Check the result, because unclear writing can be read wrongly.
 - **All of this works without the internet.** Reading uses the PP-OCRv5 mobile model from PaddleOCR (Apache-2.0) and ONNX Runtime Web (MIT). Both are packed with Notes.
+- **OneNote helper permission in the installer build.** GitHub drops a file's permission to run when it passes the OneNote helper between build steps, so the Mac and Linux installer builds stopped. The build now restores that permission before it checks the helper.
 - **OneNote helper in installers.** The installer settings looked for the OneNote helper in an old folder and then left it out. Both are repaired, and `tests/notes-packaging.test.js` checks it.
 
 ### More page tools
