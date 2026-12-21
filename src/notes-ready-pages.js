@@ -335,6 +335,108 @@
           list('History test on Wednesday', 'School concert at the end of the month')
         ].join('');
       }
+    },
+    {
+      id: 'ready-talk',
+      name: 'One-on-one talk',
+      group: 'Work',
+      about: 'Prepare a regular talk between two people: how it is going, what helps and what was agreed.',
+      inside: ['Questions for both people', 'Goals and how far they are', 'What was agreed, with dates'],
+      words: 'manager employee feedback check-in',
+      content() {
+        const { head } = page(TEAL);
+        return [
+          table([], [bold('Who'), 'Grace and Leo'], [bold('When'), 'Every second Thursday, 9 am'], [bold('Last time'), 'Talked about the new shift plan']),
+          head('How is it going?'),
+          list('Best thing since last time: the new shelves work well.', 'Hardest thing: mornings with only two people.'),
+          head('Goals'),
+          table(['Goal', 'How far', 'What helps'], ['Train two new people', mark('Going', '#fff2a8'), 'One quiet hour a day'], ['Fewer returns', mark('Done', '#cdebd2'), 'The checklist at the door']),
+          head('To talk about'),
+          tick('Holidays in July', true),
+          tick('Course in October'),
+          head('We agreed'),
+          tick('Grace asks for a third person on Mondays, by Friday'),
+          tick('Leo writes down the steps for opening, by next time')
+        ].join('');
+      }
+    },
+    {
+      id: 'ready-interview',
+      name: 'Interview notes',
+      group: 'Work',
+      about: 'Talk to people who apply for a job in the same fair way, and compare them calmly afterwards.',
+      inside: ['The same questions for everyone', 'Points from 1 to 5', 'Your impression and the next step'],
+      words: 'hiring applicant job recruitment',
+      content() {
+        const { head } = page(BLUE);
+        return [
+          table([], [bold('Name'), 'Ben Okafor'], [bold('Job'), 'Shop manager'], [bold('Interview'), 'Monday, 2 pm, with Grace and Ivy']),
+          head('Questions'),
+          table(
+            ['Question', 'Answer in short', 'Points'],
+            ['Tell us about a day that went wrong.', 'Power cut on a Saturday. Stayed calm and sold by candlelight.', '5'],
+            ['How do you train someone new?', 'Shows it, does it together, then watches.', '4'],
+            ['What would you change here?', 'A clearer sign outside.', '4']
+          ),
+          head('What stood out'),
+          list('Asked good questions about the team.', 'Knows our kind of customers.'),
+          p(mark('Can start in four weeks.')),
+          head('Next'),
+          tick('Call two people he has worked with'),
+          tick('Write to him by Wednesday')
+        ].join('');
+      }
+    },
+    {
+      id: 'ready-lab',
+      name: 'Lab report',
+      group: 'School',
+      about: 'Write down an experiment so that someone else could do it again: question, steps, results and what they mean.',
+      inside: ['Question and what you expect', 'Steps and a table of results', 'What you learned'],
+      words: 'science experiment chemistry physics biology',
+      content() {
+        const { head } = page(GREEN);
+        return [
+          p(`${bold('Question:')} does salt change how fast ice melts?`),
+          p(`${bold('What I expect:')} ice with salt melts faster.`),
+          head('What I need'),
+          list('Three bowls', 'Nine ice cubes of the same size', 'Salt, sugar and a clock'),
+          head('Steps'),
+          steps('Put three ice cubes in each bowl.', 'Add a spoon of salt to the first and a spoon of sugar to the second.', 'Write down when each bowl has only water.'),
+          head('Results'),
+          table(['Bowl', 'Test 1', 'Test 2', 'Average'], ['Salt', '31 minutes', '33 minutes', '32 minutes'], ['Sugar', '47 minutes', '45 minutes', '46 minutes'], ['Nothing', '58 minutes', '60 minutes', '59 minutes']),
+          head('What it means'),
+          p(mark('Salt made the ice melt almost twice as fast.')),
+          p('Sugar helped a little. Next time I would use a thermometer and more ice.')
+        ].join('');
+      }
+    },
+    {
+      id: 'ready-gifts',
+      name: 'Gift ideas',
+      group: 'Personal',
+      about: 'Catch a good idea when somebody mentions it, and know what to buy when the birthday comes.',
+      inside: ['People, ideas and birthdays', 'What is bought and wrapped', 'Sizes and favourite things'],
+      words: 'birthday christmas presents shopping family',
+      backgroundColor: '#fff8e8',
+      content() {
+        const { head } = page(RED);
+        return [
+          table(
+            ['For', 'Birthday', 'Idea', 'State'],
+            ['Ella', '8 September', 'A crime novel she has not read', mark('Bought', '#cdebd2')],
+            ['Grandma', '2 October', 'A lamp for reading', mark('Looking', '#fff2a8')],
+            ['Sam', '17 November', 'A cooking class for two', mark('Idea', '#e4e6ee')]
+          ),
+          head('Things people said'),
+          list('Ella: my old scarf is falling apart.', 'Sam: I would love to make my own pasta.'),
+          head('Good to know'),
+          list('Grandma likes blue and does not like perfume.', 'Sam wears shoes in size 43.'),
+          head('To do'),
+          tick('Order the lamp', true),
+          tick('Buy paper and ribbon')
+        ].join('');
+      }
     }
   ];
 

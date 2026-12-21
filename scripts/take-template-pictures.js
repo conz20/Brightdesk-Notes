@@ -116,12 +116,18 @@ async function work(window) {
       };
     }
   }
-  // The empty file, opened from its card the way a person does.
-  if (!only.length || only.includes('blank')) {
+  // Whatever starts something new, opened from its card the way a person does. The empty one comes first.
+  for (const { id, file, steps, shot } of [{ id: 'blank', steps: settings.blank, shot: settings.blankShot }, ...(settings.starts || [])].filter(({ id }) => !only.length || only.includes(id))) {
+    if (file) {
+      const sample = path.join(data, file.name);
+      fs.writeFileSync(sample, file.text);
+      dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [sample] });
+    }
     for (const theme of themes) {
       await run(settings.theme ? settings.theme(theme) : '1');
       nativeTheme.themeSource = theme;
       await wait(500);
+      await run("document.querySelectorAll('dialog[open]').forEach(box => box.close()); 1");
       if (before) await run(before);
       await run(
         `(${settings.openNew || "() => [...document.querySelectorAll('button')].find(b => b.checkVisibility() && b.textContent.trim() === 'File').click()"})(); 1`
@@ -129,17 +135,17 @@ async function work(window) {
       await wait(150);
       await run(`(() => {
         [...document.querySelectorAll('.bd-file-rail button')].find(b => b.dataset.page === 'new').click();
-        const card = document.querySelector('.bd-tpl .bd-tpl-card[data-template="blank"]');
-        if (!card) throw new Error('The empty file has no card.');
+        const card = document.querySelector('.bd-tpl .bd-tpl-card[data-template="${id}"]');
+        if (!card) throw new Error('${id} has no card.');
         card.click();
         return 1;
       })()`);
-      await run(settings.blank || '1');
+      await run(steps || '1');
       await run('document.fonts.ready.then(() => 1)');
       await wait(settings.settle || 900);
       if (settings.prepare) await run(settings.prepare);
-      await photograph(`blank${theme === 'dark' ? '-dark' : ''}`, await run(`(${shots})(1)`));
-      console.log(`${theme.padEnd(5)} blank`);
+      await photograph(`${id}${theme === 'dark' ? '-dark' : ''}`, shot || (await run(`(${shots})(1)`)));
+      console.log(`${theme.padEnd(5)} ${id}`);
     }
   }
   fs.writeFileSync(

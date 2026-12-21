@@ -214,16 +214,16 @@
       button.addEventListener('click', () => look(list(), item));
       return button;
     };
-    // The empty file, as the first card. Its picture is taken from the product like the templates' pictures.
-    const blankCard = blank => {
+    // A card that starts something new, such as the empty file. Its picture is taken from the product like the templates' pictures.
+    const startCard = start => {
       const button = make('button', { type: 'button', className: 'bd-tpl-card bd-tpl-blank' }, [
         make('span', { className: 'bd-tpl-frame' }, [
-          make('img', { src: FOLDER + pictureName({ id: 'blank' }, { dark: isDark() }), alt: `Picture of ${blank.caption}`, draggable: false })
+          make('img', { src: FOLDER + pictureName(start, { dark: isDark() }), alt: `Picture of ${start.caption}`, draggable: false })
         ]),
-        make('span', {}, [make('b', { text: blank.caption }), make('small', { text: 'Start from nothing' })])
+        make('span', {}, [make('b', { text: start.caption }), make('small', { text: start.about || 'Start from nothing' })])
       ]);
-      button.dataset.template = 'blank';
-      button.addEventListener('click', blank.pick);
+      button.dataset.template = start.id;
+      button.addEventListener('click', start.pick);
       return button;
     };
     const cards = () => {
@@ -234,7 +234,7 @@
     };
 
     // Everything, with groups and a search. It belongs on the New page.
-    function full(blank) {
+    function full(starts = []) {
       const chosen = { words: '', group: '' };
       const grid = cards();
       const none = make('p', { className: 'bd-tpl-none', hidden: true });
@@ -242,8 +242,8 @@
       let found = items;
       const draw = () => {
         found = search(items, chosen);
-        const empty = blank && !chosen.words.trim() && !chosen.group ? [blankCard(blank)] : [];
-        grid.replaceChildren(...empty, ...found.map(item => card(item, () => found)));
+        const fresh = chosen.words.trim() || chosen.group ? [] : starts.map(startCard);
+        grid.replaceChildren(...fresh, ...found.map(item => card(item, () => found)));
         none.hidden = found.length > 0;
         none.textContent = found.length ? '' : 'No template matches this search. Try another word, or start with an empty one above.';
       };
@@ -276,10 +276,10 @@
     }
 
     // The first few. They belong on the Home page, with a way to all of them.
-    function few(showAll, count = templates.first || 5, blank = null) {
+    function few(showAll, count = templates.first || 5, starts = []) {
       const grid = cards();
-      const first = items.slice(0, blank ? count - 1 : count);
-      if (blank) grid.append(blankCard(blank));
+      const first = items.slice(0, (starts.length > 1 ? 2 * count : count) - starts.length);
+      grid.append(...starts.map(startCard));
       grid.append(...first.map(item => card(item, () => first)));
       const more = make('button', {
         type: 'button',

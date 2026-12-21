@@ -813,10 +813,13 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       product.templates &&
       window.BrightdeskTemplateGallery.create({ ...product.templates, open: (id, choice) => then(() => product.templates.open(id, choice))() }, { area });
 
-    // Like Word, the empty file is the first template card, with a picture of what opens.
-    const firstTile = gallery && product.create?.[0];
-    const blank = firstTile && { caption: firstTile.caption, pick: then(firstTile.pick) };
-    const otherTiles = () => (blank ? product.create.slice(1) : product.create);
+    // Like Word, whatever starts something new is a card with a picture of what opens. The empty one comes first.
+    const starts = gallery
+      ? (product.create || [])
+          .map(({ caption, about, picture, pick }, at) => ({ id: at ? picture : 'blank', caption, about, pick: then(pick) }))
+          .filter(({ id }) => id)
+      : [];
+    const otherTiles = () => (product.create || []).filter(({ picture }, at) => !gallery || (at > 0 && !picture));
     const newTiles = () =>
       otherTiles().length > 0 &&
       make(
@@ -896,11 +899,11 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
         page(
           product.name,
           product.create && newTiles(),
-          gallery?.few(() => show('new'), undefined, blank),
+          gallery?.few(() => show('new'), undefined, starts),
           product.recent && make('h2', { text: 'Recent' }),
           product.recent && recentRows()
         ),
-      new: () => page('New', newTiles(), gallery?.full(blank)),
+      new: () => page('New', newTiles(), gallery?.full(starts)),
       open: () =>
         page(
           'Open',
