@@ -583,5 +583,10 @@
   "Fit sheet on one page": "Вписать лист в одну страницу",
   "Shrink it to one page": "Уменьшить до одной страницы",
   "Fit all columns on one page": "Вписать все столбцы в одну страницу",
-  "Shrink it to one page wide": "Уменьшить до ширины одной страницы"
+  "Shrink it to one page wide": "Уменьшить до ширины одной страницы",
+  "Back to the full window": "Вернуться к полному окну",
+  "No readable pages": "Нет читаемых страниц",
+  "Stop reading": "Остановить чтение",
+  "Go back to this backup?": "Вернуться к этой резервной копии?",
+  "Version {name}. Free and independent. Your notebooks stay on this device.": "Версия {name}. Бесплатно и независимо. Ваши записные книжки остаются на этом устройстве."
 }

@@ -583,5 +583,10 @@
   "Fit sheet on one page": "将工作表调整为一页",
   "Shrink it to one page": "缩小到一页",
   "Fit all columns on one page": "将所有列调整为一页",
-  "Shrink it to one page wide": "缩小到一页宽"
+  "Shrink it to one page wide": "缩小到一页宽",
+  "Back to the full window": "返回完整窗口",
+  "No readable pages": "没有可读取的页面",
+  "Stop reading": "停止朗读",
+  "Go back to this backup?": "返回到此备份？",
+  "Version {name}. Free and independent. Your notebooks stay on this device.": "版本 {name}。免费且独立。你的笔记本保存在此设备上。"
 }

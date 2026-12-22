@@ -583,5 +583,10 @@
   "Fit sheet on one page": "Paskan lembar pada satu halaman",
   "Shrink it to one page": "Perkecil menjadi satu halaman",
   "Fit all columns on one page": "Paskan semua kolom pada satu halaman",
-  "Shrink it to one page wide": "Perkecil menjadi selebar satu halaman"
+  "Shrink it to one page wide": "Perkecil menjadi selebar satu halaman",
+  "Back to the full window": "Kembali ke jendela penuh",
+  "No readable pages": "Tidak ada halaman yang bisa dibaca",
+  "Stop reading": "Berhenti membaca",
+  "Go back to this backup?": "Kembali ke cadangan ini?",
+  "Version {name}. Free and independent. Your notebooks stay on this device.": "Versi {name}. Gratis dan independen. Buku catatan Anda tetap di perangkat ini."
 }

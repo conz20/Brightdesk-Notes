@@ -583,5 +583,10 @@
   "Fit sheet on one page": "Adatta foglio in una pagina",
   "Shrink it to one page": "Riduci a una pagina",
   "Fit all columns on one page": "Adatta tutte le colonne in una pagina",
-  "Shrink it to one page wide": "Riduci alla larghezza di una pagina"
+  "Shrink it to one page wide": "Riduci alla larghezza di una pagina",
+  "Back to the full window": "Torna alla finestra intera",
+  "No readable pages": "Nessuna pagina leggibile",
+  "Stop reading": "Interrompi la lettura",
+  "Go back to this backup?": "Tornare a questo backup?",
+  "Version {name}. Free and independent. Your notebooks stay on this device.": "Versione {name}. Gratuito e indipendente. I tuoi blocchi appunti restano su questo dispositivo."
 }

@@ -583,5 +583,10 @@
   "Fit sheet on one page": "Vừa trang tính trên một trang",
   "Shrink it to one page": "Thu nhỏ còn một trang",
   "Fit all columns on one page": "Vừa tất cả các cột trên một trang",
-  "Shrink it to one page wide": "Thu nhỏ còn bề rộng một trang"
+  "Shrink it to one page wide": "Thu nhỏ còn bề rộng một trang",
+  "Back to the full window": "Quay lại cửa sổ đầy đủ",
+  "No readable pages": "Không có trang nào đọc được",
+  "Stop reading": "Dừng đọc",
+  "Go back to this backup?": "Quay lại bản sao lưu này?",
+  "Version {name}. Free and independent. Your notebooks stay on this device.": "Phiên bản {name}. Miễn phí và độc lập. Sổ tay của bạn được giữ trên thiết bị này."
 }

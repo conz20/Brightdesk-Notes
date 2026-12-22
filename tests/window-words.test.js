@@ -90,3 +90,22 @@ test('the hint in an empty note is shown in the chosen language', () => {
   const hint = read('index.html').match(/data-placeholder="([^"]+)"/)[1];
   for (const { code } of translated) assert.ok(wordsOf(code)[hint], `${code}: ${hint}`);
 });
+
+test('every tip written in the Notes window has a word in every language', () => {
+  assert.equal(translatorFor('de-DE')('Stop reading'), 'Vorlesen beenden');
+  // Ready-made content and stored names are not window words.
+  const otherFiles = new Set(['notes-page-templates.js']);
+  const notWords = new Set([]);
+  const tips = new Set();
+  for (const file of fs.readdirSync(src).filter(name => /^notes-/.test(name) && name.endsWith('.js') && !otherFiles.has(name))) {
+    for (const match of read(file).matchAll(/\b(?:hint|title|tip):\s*'((?:[^'\\]|\\.)+)'/g)) {
+      const text = match[1].replace(/\\'/g, "'").replace(/ \((?:Ctrl|Alt|Shift|F\d)[^)]*\)$/, '');
+      if (/[a-z]/.test(text) && !notWords.has(text)) tips.add(text);
+    }
+  }
+  assert.ok(tips.size > 10, `only ${tips.size} tips found`);
+  for (const { code } of translated) {
+    const words = wordsOf(code);
+    assert.deepEqual([...tips].filter(tip => !Object.hasOwn(words, tip)), [], code);
+  }
+});

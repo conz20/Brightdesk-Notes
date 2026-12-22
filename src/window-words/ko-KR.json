@@ -583,5 +583,10 @@
   "Fit sheet on one page": "한 페이지에 시트 맞추기",
   "Shrink it to one page": "한 페이지로 축소합니다",
   "Fit all columns on one page": "한 페이지에 모든 열 맞추기",
-  "Shrink it to one page wide": "한 페이지 너비로 축소합니다"
+  "Shrink it to one page wide": "한 페이지 너비로 축소합니다",
+  "Back to the full window": "전체 창으로 돌아가기",
+  "No readable pages": "읽을 수 있는 페이지가 없습니다",
+  "Stop reading": "읽기 중지",
+  "Go back to this backup?": "이 백업으로 돌아갈까요?",
+  "Version {name}. Free and independent. Your notebooks stay on this device.": "버전 {name}. 무료이며 독립적입니다. 전자 필기장은 이 기기에 보관됩니다."
 }
