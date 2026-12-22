@@ -339,3 +339,8 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 - **Templates with real pictures**: 12 ready-made pages (meeting notes, a project overview, lecture and Cornell notes, a weekly planner, a to-do list, a journal, reading notes, a recipe, a travel plan, research notes and a class schedule) and 7 papers on the Home and New pages. Search or choose a group, look at a large picture, then press Create. The pictures are taken from Brightdesk Notes itself, in light and dark, so they show what opens. They come with the product and work offline.
 - **Opens on Home, like Word**: the window starts on the Home page, with a blank file, the template pictures and recent work. Back or Esc goes straight to your work, and File > Options > Start up turns this off. `tests/start-on-home.test.js` covers it.
 - **A real picture of the empty file**: like Word, the empty file is the first card among the templates on Home and New, with a picture of what opens, taken from the product itself in light and dark. `npm run templates:pictures blank` takes it again.
+
+
+## Local Rust engine
+
+OneNote sections, notebooks and packages are read and written on this computer by a small Rust program. Exported notebooks name Brightdesk Notes as the author of each paragraph, as Microsoft's format requires, and never the person. They have been read back by an independent reader; opening them in Microsoft OneNote itself is not yet checked. Every installer build starts the packaged program and checks that Rust exports a notebook and reads it back inside it, on Windows, macOS and Linux. Rust works only on this computer and has no network access.

@@ -32,6 +32,15 @@ structures. Brightdesk added property-level and read-back regression cases. No
 OfficeIMO implementation source has been copied; it was reviewed separately as a
 cross-check for the standard property mapping.
 
+## Brightdesk outline-element author adaptation
+
+Brightdesk has modified `crates/one/src/ids.rs` and `crates/one/src/write.rs` so every outline
+element refers to an author object through `AuthorOriginal` (`0x20001D78`) and `AuthorMostRecent`
+(`0x20001D79`). Microsoft's published
+[AuthorOriginal](https://learn.microsoft.com/en-us/openspecs/office_file_formats/ms-one/feedce1b-72d5-4413-bc8e-b8b295a6dbdb)
+structure requires it, and readers that follow it skipped whole sections without it. The author is
+always the program name, never the name of the person.
+
 The upstream project documents that its writer creates internally round-trippable
 files, but acceptance by Microsoft OneNote remains experimental and unverified.
 Brightdesk must retain this limitation until Windows and macOS OneNote desktop

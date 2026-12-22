@@ -1,0 +1,153 @@
+'use strict';
+
+// Installs the finished installer the way a customer does, uses the product without internet, installs it again
+// over the top, checks the work is still there, and uninstalls it. Meant for a clean test computer.
+//
+// usage: node scripts/verify-installer.js <win|mac|linux> <folder with the installers>
+
+const { execFileSync, spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const [platform, folder] = process.argv.slice(2);
+const SYSTEMS = { win: 'win32', mac: 'darwin', linux: 'linux' };
+if (SYSTEMS[platform] !== process.platform) throw new Error(`The ${platform} installer can only be tested on that system.`);
+if (!folder || !fs.existsSync(folder)) throw new Error('Give the folder with the finished installers.');
+
+const releaseFolder = path.resolve(folder);
+process.env.BRIGHTDESK_APP_ID = path.basename(releaseFolder);
+const { productName } = require('../electron-builder.app.config.js');
+
+const pause = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+const say = message => console.log(`[${productName}] ${message}`);
+const run = (command, args, options = {}) => execFileSync(command, args, { stdio: 'inherit', ...options });
+const read = (command, args) => execFileSync(command, args, { encoding: 'utf8' }).trim();
+
+function installer(ending) {
+  const found = fs.readdirSync(releaseFolder).filter(name => name.endsWith(ending));
+  if (found.length !== 1) throw new Error(`Expected one ${ending} installer, found ${found.length}.`);
+  return path.join(releaseFolder, found[0]);
+}
+
+function untilGone(item) {
+  for (let i = 0; i < 120 && fs.existsSync(item); i += 1) pause(500);
+  if (fs.existsSync(item)) throw new Error(`Uninstalling left the program behind: ${item}`);
+}
+
+function useOffline(program, profile, ...more) {
+  if (!fs.existsSync(program)) throw new Error(`The installer did not put the program at ${program}.`);
+  const result = spawnSync(process.execPath, [path.join(__dirname, 'verify-offline-work.js'), program, `--profile=${profile}`, ...more], { stdio: 'inherit' });
+  if (result.status !== 0) throw new Error(`The installed program failed its offline check: ${program}`);
+}
+
+function windows() {
+  const file = installer('.exe');
+  const home = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'BrightdeskInstalled');
+  return [
+    {
+      label: 'Windows installer',
+      // Windows reads everything after /D= as the folder, so it comes last and without quote marks.
+      install: () => {
+        run(file, ['/S', '/currentuser', `/D=${home}`], {
+          windowsVerbatimArguments: true
+        });
+        return path.join(home, `${productName}.exe`);
+      },
+      uninstall: () => {
+        const remover = fs.readdirSync(home).find(name => /^Uninstall .*\.exe$/i.test(name));
+        if (!remover) throw new Error('The installer did not add an uninstaller.');
+        run(path.join(home, remover), ['/S', '/currentuser']);
+      }
+    }
+  ];
+}
+
+function mac() {
+  const bundle = `/Applications/${productName}.app`;
+  const program = path.join(bundle, 'Contents', 'MacOS', productName);
+  const uninstall = () => run('sudo', ['rm', '-rf', bundle]);
+  return [
+    {
+      label: 'macOS disk image',
+      install: () => {
+        const mount = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-disk-'));
+        run('hdiutil', ['attach', '-nobrowse', '-readonly', '-mountpoint', mount, installer('.dmg')], { input: 'Y\n', stdio: ['pipe', 'ignore', 'inherit'] });
+        try {
+          run('sudo', ['rm', '-rf', bundle]);
+          run('sudo', ['ditto', path.join(mount, `${productName}.app`), bundle]);
+        } finally {
+          run('hdiutil', ['detach', mount, '-force'], { stdio: 'ignore' });
+        }
+        return program;
+      },
+      uninstall
+    },
+    {
+      label: 'macOS package',
+      install: () => {
+        run('sudo', ['installer', '-pkg', installer('.pkg'), '-target', '/']);
+        return program;
+      },
+      uninstall
+    }
+  ];
+}
+
+function linux() {
+  const deb = installer('.deb');
+  const name = read('dpkg-deb', ['-f', deb, 'Package']);
+  const sudo = process.getuid() === 0 ? [] : ['sudo'];
+  const apt = (...args) => {
+    const [command, ...rest] = [...sudo, 'env', 'DEBIAN_FRONTEND=noninteractive', 'apt-get', '-y', ...args];
+    run(command, rest);
+  };
+  return [
+    {
+      label: 'Linux deb package',
+      install: () => {
+        apt('install', '--reinstall', '--allow-downgrades', deb);
+        const entry = read('dpkg', ['-L', name])
+          .split('\n')
+          .find(item => /\/usr\/share\/applications\/.+\.desktop$/.test(item));
+        if (!entry) throw new Error('The package did not add itself to the applications menu.');
+        const start = fs.readFileSync(entry, 'utf8').match(/^Exec=(?:"([^"]+)"|(\S+))/m);
+        return start[1] || start[2];
+      },
+      uninstall: () => apt('remove', name)
+    },
+    {
+      label: 'Linux AppImage',
+      install: () => {
+        const home = path.join(os.tmpdir(), 'brightdesk-appimage');
+        const program = path.join(home, path.basename(installer('.AppImage')));
+        fs.mkdirSync(home, { recursive: true });
+        fs.copyFileSync(installer('.AppImage'), program);
+        fs.chmodSync(program, 0o755);
+        return program;
+      },
+      uninstall: program => fs.rmSync(program)
+    }
+  ];
+}
+
+for (const way of { win: windows, mac, linux }[platform]()) {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-customer-'));
+  say(`${way.label}: installing`);
+  const program = way.install();
+  useOffline(program, profile);
+  say(`${way.label}: installing again over the top`);
+  way.install();
+  useOffline(program, profile, '--reopen');
+  say(`${way.label}: uninstalling`);
+  way.uninstall(program);
+  untilGone(program);
+  if (!fs.existsSync(path.join(profile, 'Local Storage'))) throw new Error("Uninstalling took the customer's work with it.");
+  fs.rmSync(profile, {
+    recursive: true,
+    force: true,
+    maxRetries: 10,
+    retryDelay: 300
+  });
+  say(`${way.label}: installed, used offline, installed again with the work kept, and uninstalled.`);
+}
