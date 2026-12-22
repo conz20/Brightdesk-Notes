@@ -5997,6 +5997,56 @@
           ]
         }
       ]
+    },
+    {
+      "id": "microsoft-selawik-selawik",
+      "family": "Selawik",
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Microsoft Compatibility"
+      ],
+      "reservedFontNames": [
+        "Selawik.  All Rights Reserved.  Selawik is a trademark of Microsoft Corporation in the United States and/or other countries"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/microsoft-selawik/selawik/8e19d073091a.ttf",
+          "fullName": "Selawik Light",
+          "postScriptName": "Selawik-Light",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-selawik/selawik/e9d98518d8ac.ttf",
+          "fullName": "Selawik",
+          "postScriptName": "Selawik-Regular",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-selawik/selawik/0a9e9d0549a1.ttf",
+          "fullName": "Selawik Semibold",
+          "postScriptName": "Selawik-Semibold",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        },
+        {
+          "path": "assets/fonts/microsoft-selawik/selawik/f0db5e174a90.ttf",
+          "fullName": "Selawik Bold",
+          "postScriptName": "Selawik-Bold",
+          "scripts": [
+            "Latin",
+            "Latin Extended"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -11959,6 +11959,93 @@
         "Variable Fonts",
         "Symbols, Icons and Emoji"
       ]
+    },
+    {
+      "id": "microsoft-selawik-selawik",
+      "family": "Selawik",
+      "version": "microsoft-selawik-1.01",
+      "source": {
+        "name": "Microsoft Selawik official release 1.01",
+        "url": "https://github.com/microsoft/Selawik/releases/download/1.01/Selawik_Release.zip",
+        "retrievedAt": "2026-12-23"
+      },
+      "license": {
+        "spdxId": "OFL-1.1",
+        "textFile": "licenses/microsoft-selawik/LICENSE.txt",
+        "licenseUrl": "https://github.com/microsoft/Selawik/blob/89362e84731d1f5777fa078fd4d5ebbd339e4378/LICENSE.txt",
+        "copyright": "Copyright 2015, Microsoft Corporation (www.microsoft.com), with Reserved Font Name Selawik.  All Rights Reserved.  Selawik is a trademark of Microsoft Corporation in the United States and/or other countries.",
+        "author": "Microsoft Corporation; see the retained licence for the full notice.",
+        "redistributionAllowed": true,
+        "embeddingAllowed": true,
+        "modificationAllowed": true,
+        "reservedFontName": true
+      },
+      "styles": [
+        "normal"
+      ],
+      "scripts": [
+        "Latin",
+        "Latin Extended"
+      ],
+      "files": [
+        {
+          "path": "assets/fonts/microsoft-selawik/selawik/8e19d073091a.ttf",
+          "format": "ttf",
+          "sha256": "8e19d073091a1e869b5b0d48b925e605c0a4c6ece7df7b22a364fb065314c4c5",
+          "face": {
+            "id": "microsoft-selawik-selawik-8e19d073091a",
+            "style": "normal",
+            "weight": 300,
+            "italic": false,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-selawik/selawik/e9d98518d8ac.ttf",
+          "format": "ttf",
+          "sha256": "e9d98518d8ac2817782a9a382430463a2e0793ea68350b695bb727d9a830ee1c",
+          "face": {
+            "id": "microsoft-selawik-selawik-e9d98518d8ac",
+            "style": "normal",
+            "weight": 400,
+            "italic": false,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-selawik/selawik/0a9e9d0549a1.ttf",
+          "format": "ttf",
+          "sha256": "0a9e9d0549a10f24bef9b3a29e06fe6e0b5c21e7a784c503b048a307841a7783",
+          "face": {
+            "id": "microsoft-selawik-selawik-0a9e9d0549a1",
+            "style": "normal",
+            "weight": 600,
+            "italic": false,
+            "oblique": false,
+            "axes": []
+          }
+        },
+        {
+          "path": "assets/fonts/microsoft-selawik/selawik/f0db5e174a90.ttf",
+          "format": "ttf",
+          "sha256": "f0db5e174a90e0956ad7d2844bdca1d5e6da92ec65b2c04e57ba9b180668c904",
+          "face": {
+            "id": "microsoft-selawik-selawik-f0db5e174a90",
+            "style": "normal",
+            "weight": 700,
+            "italic": false,
+            "oblique": false,
+            "axes": []
+          }
+        }
+      ],
+      "category": "Sans Serif",
+      "collections": [
+        "Sans Serif",
+        "Microsoft Compatibility"
+      ]
     }
   ]
 }
