@@ -7,7 +7,7 @@ const STAND_INS = {
   'Calibri Light': 'Carlito', Georgia: 'Gelasio',
   Aptos: 'Roboto', 'Aptos Display': 'Roboto', 'Aptos Narrow': 'Carlito', 'Aptos Serif': 'Gelasio', 'Aptos Mono': 'Cousine',
   // Other Windows and Office fonts, each drawn with the closest built-in free font in shape and width.
-  Verdana: 'Open Sans', Tahoma: 'Noto Sans', 'Segoe UI': 'Open Sans', 'Trebuchet MS': 'PT Sans',
+  Verdana: 'Open Sans', Tahoma: 'Noto Sans', 'Segoe UI': 'Selawik', 'Trebuchet MS': 'PT Sans',
   'Century Gothic': 'Poppins', 'Franklin Gothic Book': 'Libre Franklin', 'Franklin Gothic Medium': 'Libre Franklin',
   'Arial Narrow': 'Archivo Narrow', Impact: 'Anton', 'Comic Sans MS': 'Comic Neue',
   Garamond: 'EB Garamond', 'Book Antiqua': 'Crimson Pro', 'Palatino Linotype': 'Crimson Pro',

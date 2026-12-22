@@ -1,8 +1,8 @@
 {
   "note": "Copied by Brightdesk-Type-Preview/scripts/sync-to-product.mjs. Do not edit these files here.",
   "sources": {
-    "brightdesk-fonts": "d5941a74b70e87b214a85fcefd69c75f845d164f",
-    "brightdesk-type-preview": "ce18faaf811b7dd26f865c99232daf3c7f49a4df"
+    "brightdesk-fonts": "91ebb9c90f3d9d681977eedf1ab4b15ed420277f",
+    "brightdesk-type-preview": "680c286a7531a0ca779e88e8e17814f6df7cde79"
   },
   "files": {
     "brightdesk-fonts/assets/fonts/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -17,6 +17,10 @@
     "brightdesk-fonts/assets/fonts/ibmplexsans/IBMPlexSans[wdth,wght].ttf": "3b031aa4216174205bd8471f88a49b91f093169e9e87bd5262242bc5967fe2e3",
     "brightdesk-fonts/assets/fonts/inter/Inter-Italic[opsz,wght].ttf": "acd98e64795781b2058f07b18475e0ecee2a0fe2b42a49e2f9e37d0d6bf66ce6",
     "brightdesk-fonts/assets/fonts/inter/Inter[opsz,wght].ttf": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+    "brightdesk-fonts/assets/fonts/microsoft-selawik/selawik/0a9e9d0549a1.ttf": "0a9e9d0549a10f24bef9b3a29e06fe6e0b5c21e7a784c503b048a307841a7783",
+    "brightdesk-fonts/assets/fonts/microsoft-selawik/selawik/8e19d073091a.ttf": "8e19d073091a1e869b5b0d48b925e605c0a4c6ece7df7b22a364fb065314c4c5",
+    "brightdesk-fonts/assets/fonts/microsoft-selawik/selawik/e9d98518d8ac.ttf": "e9d98518d8ac2817782a9a382430463a2e0793ea68350b695bb727d9a830ee1c",
+    "brightdesk-fonts/assets/fonts/microsoft-selawik/selawik/f0db5e174a90.ttf": "f0db5e174a90e0956ad7d2844bdca1d5e6da92ec65b2c04e57ba9b180668c904",
     "brightdesk-fonts/assets/fonts/microsoft-skeena/skeena-indigenous/19b8816fc376.ttf": "19b8816fc37607c38dc9998d594ae8ae397160b61ef5004546e61e4e8dc79a28",
     "brightdesk-fonts/assets/fonts/microsoft-skeena/skeena-indigenous/20d06aadc15a.ttf": "20d06aadc15aa63be269a9ed3ccb22af42d734e97491eb2fcedda6c2a1c41c7f",
     "brightdesk-fonts/assets/fonts/microsoft-skeena/skeena-indigenous/475fdeeb1695.ttf": "475fdeeb169519d7c762d2327ee76f041149a28e4e35b497d13efbd04a9d2d8e",
@@ -349,8 +353,8 @@
     "brightdesk-fonts/assets/fonts/roboto/Roboto-Italic[wdth,wght].ttf": "9725a847af6b460ffca162ae66d20dad48b01876137947180b42d7dcd7887182",
     "brightdesk-fonts/assets/fonts/roboto/Roboto[wdth,wght].ttf": "d7598e12c5dbef095ff8272cfc55da0250bd07fbdecbac8a530b9b277872a134",
     "brightdesk-fonts/catalogue/download-index.json": "be1aacb75c4bb998e4d81775ab680d292f0c412f3189f1b8937548eba07f27b7",
-    "brightdesk-fonts/catalogue/font-details.json": "c40514077497de0e866720c9322a317e2765ca2ddb583a7ecc9fb1ec2a9c24a8",
-    "brightdesk-fonts/catalogue/fonts.json": "a3d9baa984f8f97e24f10e4554d768fd12cc41e60d154673444fe83619c9ad5f",
+    "brightdesk-fonts/catalogue/font-details.json": "ddd8a1ffa98a3c1a8638b50d95075d31a64e233ec478f51bf4a886991b152c2a",
+    "brightdesk-fonts/catalogue/fonts.json": "18805f645f8b525c1181a8f40d73a8fb576a6f34b9d029b52a81ee03f04df2ab",
     "brightdesk-fonts/catalogue/system-only-fonts.json": "520e9149fcf1e720e8fbdbef4ca877e9778353ba72497b785d460191e8e10de1",
     "brightdesk-fonts/licenses/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "brightdesk-fonts/licenses/apache/permanentmarker/LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
@@ -363,6 +367,7 @@
     "brightdesk-fonts/licenses/ibm-plex-sans-OFL.txt": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
     "brightdesk-fonts/licenses/inter-OFL.txt": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
     "brightdesk-fonts/licenses/inter-artcraft-source-OFL.txt": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
+    "brightdesk-fonts/licenses/microsoft-selawik/LICENSE.txt": "77b7c2506d4efb22e09c8ccf10159f4956eab3ef7c007fef95de136bcf45300c",
     "brightdesk-fonts/licenses/microsoft-skeena/LICENSE.txt": "0c34497d46c54a4ecc7106c567b7b6cbb6a11e6f7a8c4caee4e8124ee9a28c6e",
     "brightdesk-fonts/licenses/microsoft/cascadia-code/OFL.txt": "51882cd3cdba4e16f220f44ddb08a635c38c44ea6e0975db2574f4be6f958238",
     "brightdesk-fonts/licenses/ofl/abrilfatface/LICENSE.txt": "aba8997e16b1e3888c6e855ba883c70d96bd4375bff8cb9c7ce0f097200f74b8",
@@ -522,7 +527,7 @@
     "brightdesk-fonts/src/store-location.mjs": "ce973f0137a92c90ef3cee4c03168b37c5e256328a71efcfe9cf33da6821e64e",
     "brightdesk-fonts/src/system-installer.mjs": "eb11be5ecf2e49bc22f1f974abbe7310ad13ac14405b48091fe396a71f97b335",
     "brightdesk-fonts/src/writing-systems.mjs": "3fdec8ae0bd8c7738d77be1ea939151ce291f74fe5a3d7db3949aca20d51aa52",
-    "brightdesk-type-preview/electron/font-styles.mjs": "88f38b51b3d796963af8faca9e4762f93cdc4829e35517cd21b7a0afcf061380",
+    "brightdesk-type-preview/electron/font-styles.mjs": "b609496dc13c2dd422ed7eaa8ef9ec902a9c5c50822fbaaff355608639530bb6",
     "brightdesk-type-preview/electron/fonts-preload.cjs": "2eef1bc4a1ba93c883e7fee1fe923a9543524bf48653c4b81643b02a01543c0d",
     "brightdesk-type-preview/electron/fonts.cjs": "461f714fdef62a62b00682df209f55b81aefd1548b382d2344accd45d83e8482",
     "brightdesk-type-preview/package.json": "86da4f1af27aa0c9809472a794d7cab581791af943c528a995666207169bd669",
