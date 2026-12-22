@@ -583,5 +583,10 @@
   "Fit sheet on one page": "ملاءمة الورقة في صفحة واحدة",
   "Shrink it to one page": "تصغيرها إلى صفحة واحدة",
   "Fit all columns on one page": "ملاءمة كل الأعمدة في صفحة واحدة",
-  "Shrink it to one page wide": "تصغيرها إلى عرض صفحة واحدة"
+  "Shrink it to one page wide": "تصغيرها إلى عرض صفحة واحدة",
+  "Back to the full window": "العودة إلى النافذة الكاملة",
+  "No readable pages": "لا توجد صفحات قابلة للقراءة",
+  "Stop reading": "إيقاف القراءة",
+  "Go back to this backup?": "هل تريد العودة إلى هذه النسخة الاحتياطية؟",
+  "Version {name}. Free and independent. Your notebooks stay on this device.": "الإصدار {name}. مجاني ومستقل. تبقى دفاتر ملاحظاتك على هذا الجهاز."
 }

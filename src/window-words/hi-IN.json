@@ -583,5 +583,10 @@
   "Fit sheet on one page": "शीट को एक पेज पर फ़िट करें",
   "Shrink it to one page": "इसे एक पेज तक छोटा करें",
   "Fit all columns on one page": "सभी कॉलम एक पेज पर फ़िट करें",
-  "Shrink it to one page wide": "इसे एक पेज की चौड़ाई तक छोटा करें"
+  "Shrink it to one page wide": "इसे एक पेज की चौड़ाई तक छोटा करें",
+  "Back to the full window": "पूरी विंडो पर वापस जाएँ",
+  "No readable pages": "कोई पढ़ने योग्य पेज नहीं",
+  "Stop reading": "पढ़ना बंद करें",
+  "Go back to this backup?": "इस बैकअप पर वापस जाएँ?",
+  "Version {name}. Free and independent. Your notebooks stay on this device.": "संस्करण {name}। मुफ़्त और स्वतंत्र। आपकी नोटबुक इसी डिवाइस पर रहती हैं।"
 }

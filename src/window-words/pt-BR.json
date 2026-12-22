@@ -583,5 +583,10 @@
   "Fit sheet on one page": "Ajustar planilha em uma página",
   "Shrink it to one page": "Reduzir para uma página",
   "Fit all columns on one page": "Ajustar todas as colunas em uma página",
-  "Shrink it to one page wide": "Reduzir para a largura de uma página"
+  "Shrink it to one page wide": "Reduzir para a largura de uma página",
+  "Back to the full window": "Voltar à janela inteira",
+  "No readable pages": "Nenhuma página legível",
+  "Stop reading": "Parar a leitura",
+  "Go back to this backup?": "Voltar a este backup?",
+  "Version {name}. Free and independent. Your notebooks stay on this device.": "Versão {name}. Gratuito e independente. Seus blocos de anotações ficam neste dispositivo."
 }

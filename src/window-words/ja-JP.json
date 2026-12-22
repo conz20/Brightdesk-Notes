@@ -583,5 +583,10 @@
   "Fit sheet on one page": "シートを 1 ページに印刷",
   "Shrink it to one page": "1 ページに収まるように縮小します",
   "Fit all columns on one page": "すべての列を 1 ページに印刷",
-  "Shrink it to one page wide": "1 ページの幅に収まるように縮小します"
+  "Shrink it to one page wide": "1 ページの幅に収まるように縮小します",
+  "Back to the full window": "全体ウィンドウに戻る",
+  "No readable pages": "読み取れるページがありません",
+  "Stop reading": "読み上げを停止",
+  "Go back to this backup?": "このバックアップに戻しますか?",
+  "Version {name}. Free and independent. Your notebooks stay on this device.": "バージョン {name}。無料で独立しています。ノートブックはこのデバイスに保存されます。"
 }

@@ -583,5 +583,10 @@
   "Fit sheet on one page": "Blatt auf einer Seite darstellen",
   "Shrink it to one page": "Auf eine Seite verkleinern",
   "Fit all columns on one page": "Alle Spalten auf einer Seite darstellen",
-  "Shrink it to one page wide": "Auf eine Seitenbreite verkleinern"
+  "Shrink it to one page wide": "Auf eine Seitenbreite verkleinern",
+  "Back to the full window": "Zurück zum vollen Fenster",
+  "No readable pages": "Keine lesbaren Seiten",
+  "Stop reading": "Vorlesen beenden",
+  "Go back to this backup?": "Zu dieser Sicherung zurückkehren?",
+  "Version {name}. Free and independent. Your notebooks stay on this device.": "Version {name}. Kostenlos und unabhängig. Ihre Notizbücher bleiben auf diesem Gerät."
 }

@@ -583,5 +583,10 @@
   "Fit sheet on one page": "Sayfayı bir kâğıda sığdır",
   "Shrink it to one page": "Tek sayfaya küçült",
   "Fit all columns on one page": "Tüm sütunları bir sayfaya sığdır",
-  "Shrink it to one page wide": "Bir sayfa genişliğine küçült"
+  "Shrink it to one page wide": "Bir sayfa genişliğine küçült",
+  "Back to the full window": "Tam pencereye dön",
+  "No readable pages": "Okunabilir sayfa yok",
+  "Stop reading": "Okumayı durdur",
+  "Go back to this backup?": "Bu yedeğe geri dönülsün mü?",
+  "Version {name}. Free and independent. Your notebooks stay on this device.": "Sürüm {name}. Ücretsiz ve bağımsız. Not defterleriniz bu cihazda kalır."
 }
