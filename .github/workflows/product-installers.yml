@@ -1,5 +1,10 @@
 name: Build Brightdesk Notes desktop installers
 on:
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.mdx'
   workflow_dispatch:
     inputs:
       build_installers:
@@ -22,7 +27,7 @@ permissions:
   actions: read
 jobs:
   test:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner) || github.event_name == 'pull_request'
     name: Test Brightdesk Notes
     runs-on: ubuntu-latest
     steps:
@@ -37,7 +42,7 @@ jobs:
       - run: npm run release:preflight
       - run: npm audit --audit-level=high
   rust-lockfile:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true) || github.event_name == 'pull_request'
     name: Generate the pinned OneNote helper Cargo lockfile
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -59,7 +64,7 @@ jobs:
           retention-days: 7
 
   rust-helper:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true) || github.event_name == 'pull_request'
     name: Build and test OneNote helper on ${{ matrix.os }}
     needs: rust-lockfile
     strategy:
@@ -123,7 +128,7 @@ jobs:
 
   build:
     name: Build ${{ matrix.platform }} desktop installer
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true) || github.event_name == 'pull_request'
     needs: [test, rust-helper]
     strategy:
       fail-fast: false
@@ -161,8 +166,21 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends pkg-config libasound2-dev
+      - name: Set up the pinned Rust toolchain for the voice part
+        shell: bash
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
+          if [ "${{ matrix.platform }}" = mac ]; then rustup target add aarch64-apple-darwin x86_64-apple-darwin; fi
+      - name: Install CMake and Ninja
+        run: python -m pip install --upgrade cmake ninja
       - run: npm run dist:product:${{ matrix.platform }}
+      - name: Export and read back a notebook inside the packaged program
+        run: node scripts/verify-packaged-onenote-helper.js ${{ matrix.platform }}
       - run: npm run verify:product:${{ matrix.platform }}
+      - name: Install it, use it without internet, install it again and uninstall it
+        timeout-minutes: 30
+        run: ${{ matrix.platform == 'linux' && 'xvfb-run -a' || '' }} node scripts/verify-installer.js ${{ matrix.platform }} release/apps/notes
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Brightdesk-Notes-${{ matrix.platform }}

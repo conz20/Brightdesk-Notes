@@ -2,7 +2,7 @@
 
 **Status:** Mandatory product requirement and implementation acceptance contract.  
 **Applies to:** Brightdesk Pages, Sheets, Decks, Notes, Database, Forms, Lists, Planner, To Do and Workspace.  
-**Canonical owner:** Brightdesk-suite.  
+**Canonical owner:** Brightdesk Notes repository for this product's implementation.  
 **Local repository:** Brightdesk-Notes. This is the matching local copy so the build agent can apply the contract without relying on another repository being open.
 
 ## 1. The rule
@@ -27,8 +27,7 @@ The following must work with network access physically disabled and on a clean i
 - Autosave, undo/redo where provided, local version history, recovery and restart after an interrupted session.
 - Importing, validating, processing and exporting supported local files using installed product capabilities.
 - Using bundled or already-installed fonts, dictionaries, spelling data, locale data and other resource packs.
-- Where a product provides speech, dictation, transcription or another on-device language feature, using its supported local model and runtime fully offline. Model files and runtime dependencies must ship locally with the product; microphone audio and recognised text must remain on-device.
-- Where a product provides speech, dictation, transcription or another on-device language feature, using its supported local model and runtime fully offline. Model files and runtime dependencies must ship locally with the product; microphone audio and recognised text must remain on-device.
+- Where a product provides speech, dictation, transcription or another on-device language feature, use its supported local model and runtime fully offline. Model files and runtime dependencies must ship locally with the product; microphone audio and recognised text must remain on-device.
 - Using local calculations, local indexing, local media handling and other processing that the product advertises as available.
 - Opening the product directly from its own installed desktop entry. The Suite is not needed for the product to open or keep working.
 

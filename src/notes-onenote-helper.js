@@ -33,7 +33,7 @@ function resolveOneNoteHelperPath({ isPackaged, resourcesPath, appPath, platform
   }
   return isPackaged
     ? path.join(basePath, 'onenote-helper', executableName)
-    : path.join(basePath, 'vendor', 'onenote', 'target', 'release', executableName);
+    : path.join(basePath, 'vendor-onenote', 'target', 'release', executableName);
 }
 
 function isWithinRoot(rootPath, candidatePath) {

@@ -45,6 +45,31 @@ test('slide numbers and shortcuts are kept when a word is translated', () => {
   assert.equal(say('Bold (Ctrl+B)'), 'Fett (Ctrl+B)');
 });
 
+test('messages are translated, and names in them stay as they were written', () => {
+  const say = translatorFor('de-DE');
+  assert.equal(say('Password changed'), 'Kennwort geändert');
+  assert.equal(say('3 pages are now in Recipes'), '3 Seiten sind jetzt in Recipes');
+  assert.equal(say('Moved “Ideas” to “Work”.'), '„Ideas“ nach „Work“ verschoben.');
+  assert.equal(say('Writing it out, 40%'), 'Wird ausgeschrieben, 40 %');
+  assert.equal(say('Nothing to undo'), 'Nichts rückgängig zu machen');
+  assert.equal(say('Downloading update: 42%'), 'Update wird heruntergeladen: 42 %');
+});
+
+test('the computer’s own small windows ask in the chosen language', () => {
+  const asked = [];
+  const window = { confirm: message => { asked.push(message); return true; } };
+  const document = { querySelectorAll: () => [], body: {} };
+  class MutationObserver { observe() {} disconnect() {} }
+  vm.runInNewContext(read('window-words.js'), { window, document, WeakMap, Set, MutationObserver });
+  const question = 'Delete the notebook “Home”? You can restore it from the recycle bin.';
+  assert.equal(window.confirm(question), true);
+  window.BrightdeskWindowWords.setWords(wordsOf('ja-JP'));
+  window.confirm(question);
+  window.BrightdeskWindowWords.setWords({});
+  window.confirm(question);
+  assert.deepEqual(asked, [question, 'ノートブック「Home」を削除しますか? ごみ箱から復元できます。', question]);
+});
+
 test('words that are not from the window stay as they are', () => {
   const say = translatorFor('de-DE');
   for (const own of ['Holiday plans', 'Page of the week', 'constructor', 'toString']) assert.equal(say(own), own);
@@ -64,4 +89,23 @@ test('the hint in an empty note is shown in the chosen language', () => {
   assert.match(read('window-words.js'), /editor\.dataset\.placeholder = translate\(editor\.dataset\.englishPlaceholder\);/);
   const hint = read('index.html').match(/data-placeholder="([^"]+)"/)[1];
   for (const { code } of translated) assert.ok(wordsOf(code)[hint], `${code}: ${hint}`);
+});
+
+test('every tip written in the Notes window has a word in every language', () => {
+  assert.equal(translatorFor('de-DE')('Stop reading'), 'Vorlesen beenden');
+  // Ready-made content and stored names are not window words.
+  const otherFiles = new Set(['notes-page-templates.js']);
+  const notWords = new Set([]);
+  const tips = new Set();
+  for (const file of fs.readdirSync(src).filter(name => /^notes-/.test(name) && name.endsWith('.js') && !otherFiles.has(name))) {
+    for (const match of read(file).matchAll(/\b(?:hint|title|tip):\s*'((?:[^'\\]|\\.)+)'/g)) {
+      const text = match[1].replace(/\\'/g, "'").replace(/ \((?:Ctrl|Alt|Shift|F\d)[^)]*\)$/, '');
+      if (/[a-z]/.test(text) && !notWords.has(text)) tips.add(text);
+    }
+  }
+  assert.ok(tips.size > 10, `only ${tips.size} tips found`);
+  for (const { code } of translated) {
+    const words = wordsOf(code);
+    assert.deepEqual([...tips].filter(tip => !Object.hasOwn(words, tip)), [], code);
+  }
 });

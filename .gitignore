@@ -3,3 +3,6 @@
 
 # Packaged builds and the files fetched for them
 /release/
+
+# Rust build output
+/vendor-onenote/target/

@@ -35,6 +35,7 @@ const { validateOneNoteExportManifest, writeOneNoteExportNotebook } = require('.
 const { resolveOneNoteHelperPath } = require('./notes-onenote-helper');
 let mainWindow;
 let agreementWindow;
+const { shouldRequireFirstLaunchTerms } = require('./installer-terms-policy');
 let termsAccepted = false;
 let autoUpdater;
 const activeOneNoteImports = new Map();
@@ -696,7 +697,7 @@ app.whenReady().then(async () => { app.setName(packageConfig.productName || 'Bri
   productName: 'Brightdesk Notes',
   getMainWindow: () => mainWindow
 });
-Menu.setApplicationMenu(null); termsAccepted = await hasCurrentTermsAcceptance(); if (termsAccepted) { createWindow(); initUpdater(); } else { createAgreementWindow(); } app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) { if (termsAccepted) createWindow(); else createAgreementWindow(); } }); });
+Menu.setApplicationMenu(null); termsAccepted = !shouldRequireFirstLaunchTerms({ platform: process.platform, isPackaged: app.isPackaged }) || await hasCurrentTermsAcceptance(); if (termsAccepted) { createWindow(); initUpdater(); } else { createAgreementWindow(); } app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) { if (termsAccepted) createWindow(); else createAgreementWindow(); } }); });
 app.on('before-quit', () => { notesReminderScheduler?.dispose(); });
 app.on('before-quit', () => { void voiceManagerHost?.dispose(); });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });

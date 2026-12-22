@@ -2434,7 +2434,8 @@ mod tests {
             "bad<name.one",
             "bad|name.one",
             "bad:name.one",
-            "folder/name .one",
+            "folder /name.one",
+            "folder/name.one ",
             "folder/name..",
         ] {
             assert!(
