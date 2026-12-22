@@ -13,6 +13,7 @@
   },
   "scripts": {
     "templates:pictures": "electron scripts/take-template-pictures.js",
+    "words:update": "node scripts/update-wording.js",
     "check:node": "node scripts/check-node26.js",
     "start": "electron .",
     "test": "node --test",
