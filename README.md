@@ -83,6 +83,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Dictate in English into any text box. Speech becomes text on this computer, with no internet, and no sound is kept.
 - Use File for New, Open, Info, Save, Save as, Print, Share, Export and Options.
 - Print from File or with Ctrl+P. Choose the printer, copies, pages, one or both sides, collating, direction, paper size, margins, pages per sheet and colour, with a preview of the real paper. Choose Save as PDF instead of a printer to keep a file.
+- The Print page starts with the default printer of the computer and says when a printer is paused or offline. It leaves out colour or two-sided printing when the printer has said it cannot do them, takes margins of your own in centimetres, and opens the printer settings of the computer to add a printer. What comes out of the printer is the same paper as the preview.
 - **Keyboard shortcuts** for writing, headings, tags, dates, pages and sections, with the whole list under F1, and F11 to see only the page.
 - **More keyboard shortcuts**: Alt and a letter opens a tab, headings 4 to 6, first and last page, next and previous section and zoom, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Print the current page, section or notebook. Each page starts on new paper.
@@ -92,7 +93,7 @@ These are configured build targets, not confirmation that a package has passed i
 - Delete a section or a notebook from its right-click menu. Both go to the recycle bin with their pages, and can be restored or removed for good there. The bin keeps up to 50 notebooks.
 - Use OneNote's shortcuts: Ctrl+N new page, Ctrl+T new section, Ctrl+E search, Ctrl+1, 2 and 3 for To Do, Important and Question, Ctrl+Alt+1 and 2 for headings, Ctrl+Shift+N for normal text and Ctrl+Shift+E to email the page. On a Mac, use Command instead of Ctrl.
 
-The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in `src/frame/pdfjs/` with its licence. Printing has been checked up to the point where the job is handed to the computer. It has not been tried with a real printer on Windows, macOS or Linux. On a Mac, separate page ranges are sent as separate jobs, because macOS takes one range per job.
+The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in `src/frame/pdfjs/` with its licence. The Print page is the shared one of [Brightdesk-Printing](https://github.com/conz20/Brightdesk-Printing/blob/main/docs/print-page.md), copied into `src/vendor/brightdesk-printing/` and never edited here. On 22 December 2026 real jobs were printed through a Linux print queue and the finished pages were compared with the preview. It has not been tried on Windows or macOS or on a physical printer yet.
 
 `src/frame/` holds the window shared by the Brightdesk products, and `src/notes-window.js` holds the parts that belong to Notes. Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model, which `scripts/prepare-speech-model.js` fetches and checks when Notes is packaged; Notes itself never downloads it. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
 

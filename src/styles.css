@@ -204,6 +204,7 @@
 /* Rich-text editing surface for Brightdesk Notes pages */
 .notes-editor-panel>.notes-rich-editor#notes-editor{width:100%;flex:1;min-height:250px;overflow:auto;resize:none;padding:25px 3px 15px;border:0;outline:0;font-family:inherit;font-size:14px;line-height:1.8;color:#303b4b;background-color:#fff;white-space:normal}
 .notes-rich-editor:empty:before{content:attr(data-placeholder);color:#aab3bd}
+@media print{.notes-rich-editor:empty:before{content:none!important}}
 .notes-rich-editor h1{font-size:27px;line-height:1.25;margin:18px 0 10px;color:#26364d}
 .notes-rich-editor h2{font-size:21px;line-height:1.35;margin:15px 0 8px;color:#31465b}
 .notes-rich-editor blockquote{margin:12px 0;padding:8px 14px;border-left:3px solid #287fa5;background:#f4f9fb;color:#657587}
