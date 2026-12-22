@@ -72,7 +72,7 @@ function mac() {
       label: 'macOS disk image',
       install: () => {
         const mount = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-disk-'));
-        run('hdiutil', ['attach', '-nobrowse', '-readonly', '-mountpoint', mount, installer('.dmg')], { input: 'Y\n', stdio: ['pipe', 'ignore', 'inherit'] });
+        run('hdiutil', ['attach', '-nobrowse', '-readonly', '-mountpoint', mount, installer('.dmg')], { input: 'Y\n', env: { ...process.env, PAGER: 'cat' }, stdio: ['pipe', 'ignore', 'inherit'] });
         try {
           run('sudo', ['rm', '-rf', bundle]);
           run('sudo', ['ditto', path.join(mount, `${productName}.app`), bundle]);

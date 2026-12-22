@@ -67,3 +67,16 @@ test("start-up uses the installer rule before opening the terms window", () => {
     /termsAccepted = !shouldRequireFirstLaunchTerms\(\{ platform: process\.platform, isPackaged: app\.isPackaged \}\) \|\| await hasCurrentTermsAcceptance\(\);/,
   );
 });
+test("the installed-product check expects the terms window only where the product shows it", () => {
+  const read = (name) =>
+    fs.readFileSync(path.join(root, "scripts", name), "utf8");
+  assert.match(
+    read("verify-offline-work.js"),
+    /if \(shouldRequireFirstLaunchTerms\(\{ platform: process\.platform, isPackaged: true \}\)\) await agreeToTerms\(debugPort\);/,
+  );
+  // The Mac disk image shows the terms through a pager, which would otherwise wait for a key.
+  assert.match(
+    read("verify-installer.js"),
+    /installer\('\.dmg'\)\], \{ input: 'Y\\n', env: \{ \.\.\.process\.env, PAGER: 'cat' \}/,
+  );
+});

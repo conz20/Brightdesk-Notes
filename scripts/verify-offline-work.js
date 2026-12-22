@@ -14,6 +14,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const { name: productId } = require('../package.json');
+const { shouldRequireFirstLaunchTerms } = require('../src/installer-terms-policy');
 
 const MARKER = 'Offline proof 4821';
 // The quiet check for a new version, once releases exist to check against.
@@ -329,6 +330,24 @@ async function cutPower(child) {
   await pause(500);
 }
 
+// Windows and macOS installers show the Terms, so only a product without an installer page asks when it opens.
+async function agreeToTerms(debugPort) {
+  const terms = await Page.open(debugPort, /terms\.html/i);
+  await until('the Terms', () =>
+    terms.run(`() => {
+  const agree = document.querySelector('#agree');
+  if (!agree) return false;
+  agree.checked = true;
+  agree.dispatchEvent(new Event('change', { bubbles: true }));
+  const accept = document.querySelector('#accept');
+  if (accept.disabled) return false;
+  setTimeout(() => accept.click(), 50);
+  return true;
+  }`)
+  );
+  terms.close();
+}
+
 async function main() {
   const program = process.argv[2] && path.resolve(process.argv[2]);
   if (!program || !fs.existsSync(program)) throw new Error('Give the path of the installed program.');
@@ -346,20 +365,7 @@ async function main() {
     if (!reopenOnly) {
       const debugPort = await freePort();
       child = start(program, profile, debugPort, internet.port);
-      const terms = await Page.open(debugPort, /terms\.html/i);
-      await until('the Terms', () =>
-        terms.run(`() => {
-      const agree = document.querySelector('#agree');
-      if (!agree) return false;
-      agree.checked = true;
-      agree.dispatchEvent(new Event('change', { bubbles: true }));
-      const accept = document.querySelector('#accept');
-      if (accept.disabled) return false;
-      setTimeout(() => accept.click(), 50);
-      return true;
-    }`)
-      );
-      terms.close();
+      if (shouldRequireFirstLaunchTerms({ platform: process.platform, isPackaged: true })) await agreeToTerms(debugPort);
 
       page = await Page.open(debugPort, /index\.html/i);
       await until('the product to finish opening', () => page.run("() => document.readyState === 'complete' && Object.keys(localStorage).length > 2"));
