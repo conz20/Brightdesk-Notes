@@ -76,3 +76,105 @@ test('Linux installer continues only after an explicit Yes response', { skip: sk
     assert.match(result.stdout, /installation completed/i);
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
 });
+function runLinuxInstaller({
+  answer,
+  aptStatus = 0,
+  termsName = "TERMS_AND_CONDITIONS.txt",
+}) {
+  const { productName } = require("../package.json").build;
+  const temp = fs.mkdtempSync(
+    path.join(os.tmpdir(), "brightdesk-installer-record-"),
+  );
+  const bin = path.join(temp, "bin");
+  const home = path.join(temp, "home");
+  fs.mkdirSync(bin);
+  fs.mkdirSync(home);
+  for (const [name, status] of [
+    ["apt-get", 0],
+    ["sudo", aptStatus],
+  ]) {
+    fs.writeFileSync(path.join(bin, name), `#!/bin/sh\nexit ${status}\n`, {
+      mode: 0o755,
+    });
+  }
+  fs.copyFileSync(
+    path.join(root, "installer", "install-linux.sh"),
+    path.join(temp, "install-linux.sh"),
+  );
+  fs.copyFileSync(
+    path.join(root, "TERMS_AND_CONDITIONS.txt"),
+    path.join(temp, termsName),
+  );
+  fs.writeFileSync(
+    path.join(
+      temp,
+      `${productName.toLowerCase().replaceAll(" ", "-")}-0.1.0-amd64.deb`,
+    ),
+    "test package",
+  );
+  const env = {
+    ...process.env,
+    HOME: home,
+    PATH: `${bin}:${process.env.PATH}`,
+  };
+  delete env.XDG_CONFIG_HOME;
+  delete env.SUDO_USER;
+  const result = spawnSync("bash", [path.join(temp, "install-linux.sh")], {
+    input: `${answer}\n`,
+    encoding: "utf8",
+    env,
+  });
+  const file = path.join(home, ".config", productName, "terms-acceptance.json");
+  const saved = fs.existsSync(file);
+  const outcome = {
+    result,
+    record: saved ? JSON.parse(fs.readFileSync(file, "utf8")) : null,
+    mode: saved ? fs.statSync(file).mode & 0o777 : null,
+  };
+  fs.rmSync(temp, { recursive: true, force: true });
+  return outcome;
+}
+
+test(
+  "agreeing in the Linux installer saves the record the product checks, so it does not ask again",
+  { skip: skipInstaller },
+  () => {
+    const { result, record, mode } = runLinuxInstaller({ answer: "yes" });
+    assert.equal(result.status, 0, result.stderr);
+    const terms = fs.readFileSync(
+      path.join(root, "TERMS_AND_CONDITIONS.txt"),
+      "utf8",
+    );
+    assert.equal(record?.accepted, true);
+    assert.equal(
+      record.termsSha256,
+      require("node:crypto").createHash("sha256").update(terms).digest("hex"),
+    );
+    assert.ok(!Number.isNaN(Date.parse(record.acceptedAt)));
+    assert.equal(mode, 0o600);
+  },
+);
+
+test(
+  "the Linux installer saves no agreement when the user declines or the installation fails",
+  { skip: skipInstaller },
+  () => {
+    assert.equal(runLinuxInstaller({ answer: "no" }).record, null);
+    const failed = runLinuxInstaller({ answer: "yes", aptStatus: 100 });
+    assert.equal(failed.result.status, 100);
+    assert.equal(failed.record, null);
+  },
+);
+
+test(
+  "the Linux installer finds the terms under the name used in the downloads",
+  { skip: skipInstaller },
+  () => {
+    const { result, record } = runLinuxInstaller({
+      answer: "yes",
+      termsName: "Brightdesk-Linux-TERMS_AND_CONDITIONS.txt",
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(record?.accepted, true);
+  },
+);
