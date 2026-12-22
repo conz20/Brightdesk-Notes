@@ -83,6 +83,7 @@ class Page {
       60
     );
     const page = new Page();
+    page.url = target.url;
     page.waiting = new Map();
     page.count = 0;
     page.socket = new WebSocket(target.webSocketDebuggerUrl);
@@ -346,9 +347,13 @@ async function main() {
     if (!reopenOnly) {
       const debugPort = await freePort();
       child = start(program, profile, debugPort, internet.port);
-      const terms = await Page.open(debugPort, /terms\.html/i);
-      await until('the Terms', () =>
-        terms.run(`() => {
+      // Windows and macOS installers collect the agreement before installing, so the installed program opens
+      // straight into the product there. Linux packages have no installer page and still ask on first launch.
+      const first = await Page.open(debugPort, /(terms|index)\.html/i);
+      if (/terms\.html/i.test(first.url)) {
+        const terms = first;
+        await until('the Terms', () =>
+          terms.run(`() => {
       const agree = document.querySelector('#agree');
       if (!agree) return false;
       agree.checked = true;
@@ -358,8 +363,12 @@ async function main() {
       setTimeout(() => accept.click(), 50);
       return true;
     }`)
-      );
-      terms.close();
+        );
+        terms.close();
+      } else {
+        if (process.platform === 'linux') throw new Error('The installed program opened without asking for the Terms, but Linux packages must ask on first launch.');
+        first.close();
+      }
 
       page = await Page.open(debugPort, /index\.html/i);
       await until('the product to finish opening', () => page.run("() => document.readyState === 'complete' && Object.keys(localStorage).length > 2"));
