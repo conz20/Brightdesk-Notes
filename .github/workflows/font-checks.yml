@@ -1,0 +1,46 @@
+name: Brightdesk Notes font checks
+
+# Runs the font tests of Brightdesk Notes on Windows, macOS and Linux, so font behaviour is
+# checked on each system, not only on the Linux machine it was built on.
+
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'vendor/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/font-checks.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notes-fonts-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fonts:
+    name: Font checks on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 26.14.0
+          cache: npm
+      - name: Verify required Node.js runtime
+        run: npm run check:node
+      - name: Install exact locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Run the font tests
+        run: node --test tests/font-network-boundary.test.js tests/font-window-style.test.js tests/window-words.test.js
