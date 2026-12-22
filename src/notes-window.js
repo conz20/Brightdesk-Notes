@@ -752,8 +752,8 @@
       ].map(([caption, about, id]) => ({ caption, about, drawing: 'file', pick: () => press(id) })),
       create: [
         { caption: 'New page', pick: () => void createNotesPage(null, 'blank') },
-        { caption: 'New section', drawing: 'pages', pick: () => void createNotesSection() },
-        { caption: 'New notebook', drawing: 'notesPage', pick: () => void createNotesNotebook() }
+        { caption: 'New section', about: 'In this notebook', picture: 'new-section', pick: () => void createNotesSection() },
+        { caption: 'New notebook', about: 'With its own sections', picture: 'new-notebook', pick: () => void createNotesNotebook() }
       ],
       templates: {
         items: window.BrightdeskNotesReadyPages.items,
