@@ -86,7 +86,6 @@
     "verify:voice-native": "node scripts/verify-native-voice-runtime.js"
   },
   "dependencies": {
-    "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#d4e58376eee41178a3e6e9a25a738945d897b46d",
     "docx": "9.16.2",
     "electron-updater": "6.8.12",
     "exceljs": "4.4.0",
@@ -97,7 +96,8 @@
     "onnxruntime-web": "1.31.1",
     "pdfmarkdown-ppocrv5-models": "1.0.0",
     "pptxgenjs": "4.0.1",
-    "sherpa-onnx": "2.0.4"
+    "sherpa-onnx": "2.0.4",
+    "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#d4e58376eee41178a3e6e9a25a738945d897b46d"
   },
   "devDependencies": {
     "electron": "45.8.0",
@@ -112,7 +112,10 @@
     "exceljs": {
       "unzipper": "0.12.5"
     },
-    "plist": "6.0.0"
+    "plist": "5.2.2",
+    "semver@^5": "5.7.3",
+    "semver@^6": "6.3.2",
+    "semver@^7": "7.8.6"
   },
   "build": {
     "appId": "org.brightdesk.notes",
@@ -155,7 +158,8 @@
       "icon": "installer/icons/icon.icns"
     },
     "dmg": {
-      "sign": false
+      "sign": false,
+      "license": "TERMS_AND_CONDITIONS.txt"
     },
     "linux": {
       "target": [
