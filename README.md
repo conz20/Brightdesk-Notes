@@ -342,6 +342,7 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 - **Templates with real pictures**: 17 ready-made pages (among them meeting notes, a project overview, lecture and Cornell notes, a weekly planner, a to-do list, a journal, reading notes, a recipe, a travel plan, research notes and a class schedule) and 7 papers on the Home and New pages. Search or choose a group, look at a large picture, then press Create. The pictures are taken from Brightdesk Notes itself, in light and dark, so they show what opens. They come with the product and work offline. Some carry words or figures from ArtCraft's open-source DeckCraft, under the MIT licence; `THIRD_PARTY_NOTICES.md` has the credit.
 - **Opens on Home, like Word**: the window starts on the Home page, with a blank file, the template pictures and recent work. Back or Esc goes straight to your work, and File > Options > Start up turns this off. `tests/start-on-home.test.js` covers it.
 - **The empty file on top, with a real picture**: like Word, the empty file sits on its own "Start new" row above the templates on Home and New, as a large card with a picture of what opens, taken from the product itself in light and dark. `npm run templates:pictures blank` takes it again. A new section and a new notebook have their own picture beside it.
+- **Light pictures, templates that follow your mode**: the template pictures you click on are always the light version, in light and dark mode alike. Once opened, a template follows your mode, so in dark mode it shows dark.
 
 
 ## Local Rust engine
