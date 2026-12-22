@@ -1,8 +1,8 @@
 {
   "note": "Copied by Brightdesk-Type-Preview/scripts/sync-to-product.mjs. Do not edit these files here.",
   "sources": {
-    "brightdesk-fonts": "0029a2ebee0a6bbd12d0e4f4276463dcbf33d342",
-    "brightdesk-type-preview": "62e944b1e7d9f4dd733680041104ce6a8b0c1f23"
+    "brightdesk-fonts": "d5941a74b70e87b214a85fcefd69c75f845d164f",
+    "brightdesk-type-preview": "ce18faaf811b7dd26f865c99232daf3c7f49a4df"
   },
   "files": {
     "brightdesk-fonts/assets/fonts/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -522,7 +522,7 @@
     "brightdesk-fonts/src/store-location.mjs": "ce973f0137a92c90ef3cee4c03168b37c5e256328a71efcfe9cf33da6821e64e",
     "brightdesk-fonts/src/system-installer.mjs": "eb11be5ecf2e49bc22f1f974abbe7310ad13ac14405b48091fe396a71f97b335",
     "brightdesk-fonts/src/writing-systems.mjs": "3fdec8ae0bd8c7738d77be1ea939151ce291f74fe5a3d7db3949aca20d51aa52",
-    "brightdesk-type-preview/electron/font-styles.mjs": "3fe145b6be68394ed5475ae66f3195ac3c4ffa871a137c59730ccbc2c0415cac",
+    "brightdesk-type-preview/electron/font-styles.mjs": "88f38b51b3d796963af8faca9e4762f93cdc4829e35517cd21b7a0afcf061380",
     "brightdesk-type-preview/electron/fonts-preload.cjs": "2eef1bc4a1ba93c883e7fee1fe923a9543524bf48653c4b81643b02a01543c0d",
     "brightdesk-type-preview/electron/fonts.cjs": "461f714fdef62a62b00682df209f55b81aefd1548b382d2344accd45d83e8482",
     "brightdesk-type-preview/package.json": "86da4f1af27aa0c9809472a794d7cab581791af943c528a995666207169bd669",
