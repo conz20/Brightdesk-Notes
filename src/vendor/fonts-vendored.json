@@ -1,7 +1,7 @@
 {
   "note": "Copied by Brightdesk-Type-Preview/scripts/sync-to-product.mjs. Do not edit these files here.",
   "sources": {
-    "brightdesk-fonts": "51a06139ac59ec0024b239854d9ae5c8468ec94a",
+    "brightdesk-fonts": "4a0ef2966b81709eba8c43a44dba37012ec606b1",
     "brightdesk-type-preview": "680c286a7531a0ca779e88e8e17814f6df7cde79"
   },
   "files": {
@@ -352,7 +352,7 @@
     "brightdesk-fonts/assets/fonts/playfairdisplay/PlayfairDisplay[wght].ttf": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6",
     "brightdesk-fonts/assets/fonts/roboto/Roboto-Italic[wdth,wght].ttf": "9725a847af6b460ffca162ae66d20dad48b01876137947180b42d7dcd7887182",
     "brightdesk-fonts/assets/fonts/roboto/Roboto[wdth,wght].ttf": "d7598e12c5dbef095ff8272cfc55da0250bd07fbdecbac8a530b9b277872a134",
-    "brightdesk-fonts/catalogue/download-index.json": "ecbd4c47cb92e49060a8d5cb39de3bb3ba13cd0e38967ed2100b7b2204cc1f02",
+    "brightdesk-fonts/catalogue/download-index.json": "e42c5034ec455be048b79f4b7a74b0ce3e36738c475d0d099ead2c37212b2714",
     "brightdesk-fonts/catalogue/font-details.json": "ddd8a1ffa98a3c1a8638b50d95075d31a64e233ec478f51bf4a886991b152c2a",
     "brightdesk-fonts/catalogue/fonts.json": "18805f645f8b525c1181a8f40d73a8fb576a6f34b9d029b52a81ee03f04df2ab",
     "brightdesk-fonts/catalogue/system-only-fonts.json": "520e9149fcf1e720e8fbdbef4ca877e9778353ba72497b785d460191e8e10de1",
