@@ -5,7 +5,18 @@ const cssString = value => `"${value.replace(/[\\"]/g, '\\$&').replace(/[\n\r\f]
 // replaced: the document keeps the name it asked for, and nobody's font file is supplied.
 const STAND_INS = {
   'Calibri Light': 'Carlito', Georgia: 'Gelasio',
-  Aptos: 'Roboto', 'Aptos Display': 'Roboto', 'Aptos Narrow': 'Carlito', 'Aptos Serif': 'Gelasio', 'Aptos Mono': 'Cousine'
+  Aptos: 'Roboto', 'Aptos Display': 'Roboto', 'Aptos Narrow': 'Carlito', 'Aptos Serif': 'Gelasio', 'Aptos Mono': 'Cousine',
+  // Other Windows and Office fonts, each drawn with the closest built-in free font in shape and width.
+  Verdana: 'Open Sans', Tahoma: 'Noto Sans', 'Segoe UI': 'Open Sans', 'Trebuchet MS': 'PT Sans',
+  'Century Gothic': 'Poppins', 'Franklin Gothic Book': 'Libre Franklin', 'Franklin Gothic Medium': 'Libre Franklin',
+  'Arial Narrow': 'Archivo Narrow', Impact: 'Anton', 'Comic Sans MS': 'Comic Neue',
+  Garamond: 'EB Garamond', 'Book Antiqua': 'Crimson Pro', 'Palatino Linotype': 'Crimson Pro',
+  Consolas: 'Cascadia Mono', 'Lucida Console': 'Cousine',
+  // East Asian Windows fonts, drawn with the Noto font for the same writing.
+  'MS Gothic': 'Noto Sans JP', 'MS PGothic': 'Noto Sans JP', 'Yu Gothic': 'Noto Sans JP', Meiryo: 'Noto Sans JP',
+  'Microsoft YaHei': 'Noto Sans SC', SimHei: 'Noto Sans SC', DengXian: 'Noto Sans SC',
+  'Microsoft JhengHei': 'Noto Sans TC', 'Malgun Gothic': 'Noto Sans KR', Gulim: 'Noto Sans KR', Dotum: 'Noto Sans KR',
+  'Segoe UI Emoji': 'Noto Emoji', 'Segoe UI Symbol': 'Noto Sans Symbols 2'
 };
 
 /** The missing families, each as a copy of the built-in family that stands in for it. */
