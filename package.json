@@ -93,7 +93,7 @@
     "exceljs": "4.4.0",
     "fast-xml-parser": "5.12.1",
     "jszip": "3.10.2",
-    "mammoth": "1.13.0",
+    "mammoth": "1.13.1",
     "nspell": "2.1.5",
     "onnxruntime-web": "1.31.1",
     "pdfmarkdown-ppocrv5-models": "1.0.0",
