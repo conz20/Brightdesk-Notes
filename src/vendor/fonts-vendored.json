@@ -1,7 +1,7 @@
 {
   "note": "Copied by Brightdesk-Type-Preview/scripts/sync-to-product.mjs. Do not edit these files here.",
   "sources": {
-    "brightdesk-fonts": "4a0ef2966b81709eba8c43a44dba37012ec606b1",
+    "brightdesk-fonts": "98cefcccababb77cb61b7507ea619566f179a632",
     "brightdesk-type-preview": "680c286a7531a0ca779e88e8e17814f6df7cde79"
   },
   "files": {
@@ -352,7 +352,7 @@
     "brightdesk-fonts/assets/fonts/playfairdisplay/PlayfairDisplay[wght].ttf": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6",
     "brightdesk-fonts/assets/fonts/roboto/Roboto-Italic[wdth,wght].ttf": "9725a847af6b460ffca162ae66d20dad48b01876137947180b42d7dcd7887182",
     "brightdesk-fonts/assets/fonts/roboto/Roboto[wdth,wght].ttf": "d7598e12c5dbef095ff8272cfc55da0250bd07fbdecbac8a530b9b277872a134",
-    "brightdesk-fonts/catalogue/download-index.json": "e42c5034ec455be048b79f4b7a74b0ce3e36738c475d0d099ead2c37212b2714",
+    "brightdesk-fonts/catalogue/download-index.json": "2fe9a44e7af95e5941a3f435473c2d34f7218c38e0fc5746a2d2f5c98f6ef0d1",
     "brightdesk-fonts/catalogue/font-details.json": "ddd8a1ffa98a3c1a8638b50d95075d31a64e233ec478f51bf4a886991b152c2a",
     "brightdesk-fonts/catalogue/fonts.json": "18805f645f8b525c1181a8f40d73a8fb576a6f34b9d029b52a81ee03f04df2ab",
     "brightdesk-fonts/catalogue/system-only-fonts.json": "520e9149fcf1e720e8fbdbef4ca877e9778353ba72497b785d460191e8e10de1",
@@ -520,7 +520,7 @@
     "brightdesk-fonts/licenses/playfair-display-OFL.txt": "566be814f8e96e93dfa16101331557eb6b5467e9e03f627c0910fe93ca12300e",
     "brightdesk-fonts/licenses/roboto-OFL.txt": "061402327a96aadb0bfb694a960ed289ecd38d383e396243831ab81feb109c41",
     "brightdesk-fonts/package.json": "772d6c2fe410330b94716d828ccf444c3a98053b1d2fac81652e10112868c6db",
-    "brightdesk-fonts/src/download-index.mjs": "4170fa3280d0eccab6ebb190fb8c863f3d30698172026140b0d2ba7a370f3825",
+    "brightdesk-fonts/src/download-index.mjs": "313e4682384b195d6f47a332a4e3758b39f4ef987916d8ddf0f5d69a1e79b49c",
     "brightdesk-fonts/src/font-store.mjs": "58efbddede6d99aff6c5776da330f4866fd8ff73ef158d7fa2fea50d3c344021",
     "brightdesk-fonts/src/index.mjs": "bbefcbe67eb4c1a2a6a9cbbe834b37b1350c3f30d8664ac8392665492ec5efa5",
     "brightdesk-fonts/src/official-sources.mjs": "51ccaa74be4657ccb246906ac6cd66f5788d2ce5470157a89690e40b232bda4b",
