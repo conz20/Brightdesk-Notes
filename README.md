@@ -230,7 +230,21 @@ The installed-program check (`scripts/verify-offline-work.js`) accepts that the 
 
 It needs a display, so `npm test` skips it. Run it with `BRIGHTDESK_OFFLINE_E2E=1 npm run test:offline` on Windows or macOS, and add `xvfb-run -a` in front on Linux. Set `BRIGHTDESK_OFFLINE_REPORT` to a folder to keep the evidence files. `.github/workflows/offline-acceptance.yml` runs it on Windows, macOS and Linux for every change to Notes and keeps the evidence for 30 days.
 
-This runs Notes from its source code. The installed Windows, macOS and Linux builds have not been checked offline yet, and neither have update checks against a real release, so the offline-first status stays **Not yet evidenced** until they are.
+This runs Notes from its source code.
+
+### Offline acceptance on the installed program
+
+`scripts/verify-installed-acceptance.js` runs the cases of the Brightdesk offline-first test matrix on the program the installer puts in place. `scripts/verify-installer.js` calls it for every installed form (Windows installer, macOS disk image and package, Linux deb package and AppImage), and the installer workflow keeps a report of every case for 30 days (the `Brightdesk-Notes-offline-evidence-<platform>` files of each run). The internet is replaced by a stand-in that refuses requests, or later lets a secure connection begin and hangs up, and keeps the first bytes of each request. It checks:
+
+- OF-003: a notebook, a section and pages are made, edited and reordered; a local text file is attached and opened; search finds the page and the file's words; dictation turns generated sound into words with the bundled speech model (the test computers have no microphone);
+- OF-004: a Markdown file is imported through the real file field, converted back to Markdown locally and found by search. Writing an export file opens the system's Save window, which an unattended test cannot answer, so that part is not run;
+- OF-005: a backup stopped half way (the `.part` folder its writer leaves) is not offered, the last complete backup opens with every note, and a new one can be made. The notebooks themselves live in Chromium's local storage, whose journal cannot be stopped at a chosen byte from outside;
+- OF-007 and OF-008: an optional font download and the update check fail cleanly offline while typing still saves; after reconnecting, nothing is repeated by itself and asking for new fonts works again without a restart;
+- OF-010: unique marker words in notes, file names and folders appear in no request, and only the update and Brightdesk-Fonts addresses are asked for;
+- OF-011: bundled fonts and language packs work offline and a language that is not provided gives only its own message. Spelling is recorded as a **gap** on Windows and Linux, because no dictionary comes with this build (see "Spelling dictionaries and the network");
+- OF-012: notes in the earlier one-page storage format become a notebook page offline and are saved in the current format.
+
+`tests/installed-acceptance.test.js` proves the stand-in internet catches customer words in an address, a header or the start of a secure connection. The update check is not yet configured in these builds, so a real update feed failing has not been tested, and the offline-first status stays **In progress**.
 
 ## Dependency security
 
