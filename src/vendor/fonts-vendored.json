@@ -2,7 +2,7 @@
   "note": "Copied by Brightdesk-Type-Preview/scripts/sync-to-product.mjs. Do not edit these files here.",
   "sources": {
     "brightdesk-fonts": "703334d9785eebf539ee602d1227984d5112e0b8",
-    "brightdesk-type-preview": "ce732f7b07ed4e1cdb041077c973ef14a0c41100"
+    "brightdesk-type-preview": "26f80e05955b34290572736efe8ef6329c003a79"
   },
   "files": {
     "brightdesk-fonts/assets/fonts/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -542,7 +542,7 @@
     "brightdesk-type-preview/ui/document-text.js": "e123b8830fdf49755fd97abd03f1b20bf94296a763c91465e9278bb83a58f8ef",
     "brightdesk-type-preview/ui/font-menu.mjs": "efffb77ac44ddda7ae3dc8a3adb724712dda26aab3383c6d6db216353b60936e",
     "brightdesk-type-preview/ui/font-picker.mjs": "f4a0a5be135f29de0b8101539afad1103f83e6785c1a917b678ee236db45f7f6",
-    "brightdesk-type-preview/ui/font-preview.mjs": "8b8030d0b46b960ac804480cb47ce368ef9a58909efc26f208c20df621f0c948",
+    "brightdesk-type-preview/ui/font-preview.mjs": "c234cf2354edca9214565beecfbd52bd59ff73c103abf4430fd0e1a819663568",
     "brightdesk-type-preview/ui/index.html": "759d45b192da93cae0ee638bccd10c424911a30bacc3a79fd75087b9fb653d79",
     "brightdesk-type-preview/ui/popup.mjs": "762cde1f1c5c318a843ecf293a04d987d1d6a18a31e1b718efd187b0cdf4fcde",
     "brightdesk-type-preview/ui/shared.mjs": "62e4f297033a39a529965dd8e5fb9b5ab8ad6017d04cf4cc4111264c366aea15",
