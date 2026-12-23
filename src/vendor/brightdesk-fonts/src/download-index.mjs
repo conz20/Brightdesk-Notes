@@ -5,7 +5,7 @@ export const MAX_FONT_FILE_BYTES = 64 * 1024 * 1024;
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SHA256 = /^[a-f0-9]{64}$/;
 const STYLES = new Set(['normal', 'italic', 'oblique']);
-const LICENCES = new Set(['OFL-1.1', 'OFL-1.1-no-RFN', 'Apache-2.0', 'UFL-1.0']);
+const LICENCES = new Set(['OFL-1.1', 'OFL-1.1-no-RFN', 'OFL-1.0', 'Apache-2.0', 'UFL-1.0']);
 
 function fail(message) {
   throw new TypeError('Brightdesk Fonts: ' + message);
