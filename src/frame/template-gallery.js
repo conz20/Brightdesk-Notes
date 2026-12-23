@@ -88,13 +88,19 @@
     return button;
   };
 
-  const plain = words => String(words).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  const plain = words => String(words).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/ß/g, 'ss');
+  const shownWords = words => {
+    const say = globalThis.BrightdeskWindowWords?.say;
+    return words && typeof say === 'function' ? say(words) : words;
+  };
   // Every word typed has to be somewhere in the name, the description, the group or the extra search words.
   function search(items, { words = '', group = '' } = {}) {
     const wanted = plain(words).split(/\s+/).filter(Boolean);
     return items.filter(item => {
       if (group && item.group !== group) return false;
-      const all = plain([item.name, item.about, item.group, ...(item.inside || []), item.words || ''].join(' '));
+      const fields = [item.name, item.about, item.group, ...(item.inside || [])];
+      // The words are shown in the chosen language, so they are searched in it too, and in English.
+      const all = plain([...fields, ...fields.map(shownWords), item.words || ''].join(' '));
       return wanted.every(word => all.includes(word));
     });
   }

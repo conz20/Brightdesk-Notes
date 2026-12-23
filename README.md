@@ -44,6 +44,7 @@ The Notes window, with its ribbon, menus, panes, pop-up windows and File area, c
 - Hover tips are translated too, including the longer button tips and the tips inside pop-up windows. A keyboard shortcut in a tip stays as it is, such as (Ctrl+Shift+F).
 - The start page is translated too: every template's name, group, description and list of what is inside. The words inside notebooks made from a template stay as they are.
 - **Menus in every language:** the Share menu's save items are translated too.
+- **Template search in every language:** a template is found by the words shown in the chosen language, and by its English name.
 - **Still in English:** the date under a page title, and a few messages of the older shared screens.
 - In Arabic the window runs from right to left.
 
