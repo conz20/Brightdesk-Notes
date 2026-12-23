@@ -685,5 +685,22 @@
   "A light purple page for a notebook with several colours.": "Una pagina lilla per un blocco appunti con più colori.",
   "In this notebook": "In questo blocco appunti",
   "With its own sections": "Con sezioni proprie",
-  "Start from nothing": "Parti da zero"
+  "Start from nothing": "Parti da zero",
+  "Your templates": "I tuoi modelli",
+  "Import a template…": "Importa un modello…",
+  "Find templates online": "Trova modelli online",
+  "Opens template websites in your web browser. Download one there, then import it here.": "Apre i siti di modelli nel browser. Scarica un modello da lì, poi importalo qui.",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "Qui compaiono i modelli che importi. Restano su questo dispositivo e funzionano senza internet.",
+  "Template imported": "Modello importato",
+  "This file was not imported.": "Questo file non è stato importato.",
+  "Getting the preview ready…": "Preparazione dell’anteprima…",
+  "Imported from {file}": "Importato da {file}",
+  "Checked for safety when it was imported, including by {scanner}.": "Controllato per la sicurezza durante l’importazione, anche da {scanner}.",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "Controllato per la sicurezza durante l’importazione. Nessun antivirus di questo computer ha potuto controllarlo anche.",
+  "What Brightdesk changed": "Cosa ha cambiato Brightdesk",
+  "What may look different": "Cosa potrebbe apparire diverso",
+  "Remove from your templates": "Rimuovi dai tuoi modelli",
+  "Your templates are kept on this device and work without the internet.": "I tuoi modelli restano su questo dispositivo e funzionano senza internet.",
+  "Your template": "Il tuo modello",
+  "Remove this template? The file you downloaded is not changed.": "Rimuovere questo modello? Il file scaricato non viene modificato."
 }

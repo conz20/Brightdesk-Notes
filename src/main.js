@@ -639,6 +639,16 @@ ipcMain.handle('links:open-external', async (event, value) => {
   return { opened: true };
 });
 
+// Templates someone imports: checked, cleaned and kept in this product's user-data folder (see template-library.js).
+require('./template-ipc').registerTemplateHandlers({
+  ipcMain, dialog, shell: require('electron').shell,
+  userData: () => app.getPath('userData'),
+  families: ['word'],
+  isMainSender: senderIsMain,
+  getWindow: () => mainWindow,
+  open: file => openOfficeFile(file, {}).then(opened => ({ kind: 'notes-page', title: opened.title, html: opened.html || '', warnings: opened.warnings || [] })),
+  preview: file => openOfficeFile(file, {}).then(opened => ({ html: opened.html || '', importWarnings: opened.warnings || [] }))
+});
 ipcMain.handle('file:open', async event => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   const result = await dialog.showOpenDialog(mainWindow, {

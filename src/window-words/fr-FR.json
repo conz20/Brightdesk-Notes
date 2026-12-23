@@ -685,5 +685,22 @@
   "A light purple page for a notebook with several colours.": "Une page violet clair pour un bloc-notes à plusieurs couleurs.",
   "In this notebook": "Dans ce bloc-notes",
   "With its own sections": "Avec ses propres sections",
-  "Start from nothing": "Partir de zéro"
+  "Start from nothing": "Partir de zéro",
+  "Your templates": "Vos modèles",
+  "Import a template…": "Importer un modèle…",
+  "Find templates online": "Trouver des modèles en ligne",
+  "Opens template websites in your web browser. Download one there, then import it here.": "Ouvre des sites de modèles dans votre navigateur. Téléchargez-en un, puis importez-le ici.",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "Les modèles que vous importez apparaissent ici. Ils restent sur cet appareil et fonctionnent sans internet.",
+  "Template imported": "Modèle importé",
+  "This file was not imported.": "Ce fichier n’a pas été importé.",
+  "Getting the preview ready…": "Préparation de l’aperçu…",
+  "Imported from {file}": "Importé depuis {file}",
+  "Checked for safety when it was imported, including by {scanner}.": "Sécurité vérifiée lors de l’importation, y compris par {scanner}.",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "Sécurité vérifiée lors de l’importation. Aucun antivirus de cet ordinateur n’a pu l’analyser en plus.",
+  "What Brightdesk changed": "Ce que Brightdesk a modifié",
+  "What may look different": "Ce qui peut s’afficher différemment",
+  "Remove from your templates": "Retirer de vos modèles",
+  "Your templates are kept on this device and work without the internet.": "Vos modèles restent sur cet appareil et fonctionnent sans internet.",
+  "Your template": "Votre modèle",
+  "Remove this template? The file you downloaded is not changed.": "Retirer ce modèle ? Le fichier que vous avez téléchargé n’est pas modifié."
 }

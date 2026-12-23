@@ -685,5 +685,22 @@
   "A light purple page for a notebook with several colours.": "صفحة بنفسجية فاتحة لدفتر ملاحظات بعدة ألوان.",
   "In this notebook": "في دفتر الملاحظات هذا",
   "With its own sections": "بأقسامه الخاصة",
-  "Start from nothing": "البدء من الصفر"
+  "Start from nothing": "البدء من الصفر",
+  "Your templates": "قوالبك",
+  "Import a template…": "استيراد قالب…",
+  "Find templates online": "البحث عن قوالب عبر الإنترنت",
+  "Opens template websites in your web browser. Download one there, then import it here.": "يفتح مواقع القوالب في متصفح الويب. نزّل قالبًا من هناك، ثم استورده هنا.",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "تظهر هنا القوالب التي تستوردها. تُحفظ على هذا الجهاز وتعمل دون اتصال بالإنترنت.",
+  "Template imported": "تم استيراد القالب",
+  "This file was not imported.": "لم يتم استيراد هذا الملف.",
+  "Getting the preview ready…": "جارٍ تجهيز المعاينة…",
+  "Imported from {file}": "مستورد من {file}",
+  "Checked for safety when it was imported, including by {scanner}.": "تم فحص سلامته عند استيراده، ومنها الفحص بواسطة {scanner}.",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "تم فحص سلامته عند استيراده. لم يتمكن أي برنامج لمكافحة الفيروسات على هذا الكمبيوتر من فحصه أيضًا.",
+  "What Brightdesk changed": "ما غيّره Brightdesk",
+  "What may look different": "ما قد يبدو مختلفًا",
+  "Remove from your templates": "إزالة من قوالبك",
+  "Your templates are kept on this device and work without the internet.": "تُحفظ قوالبك على هذا الجهاز وتعمل دون اتصال بالإنترنت.",
+  "Your template": "قالبك",
+  "Remove this template? The file you downloaded is not changed.": "هل تريد إزالة هذا القالب؟ لن يتغير الملف الذي نزّلته."
 }

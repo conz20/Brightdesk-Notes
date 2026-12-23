@@ -685,5 +685,22 @@
   "A light purple page for a notebook with several colours.": "여러 색을 쓰는 전자 필기장을 위한 연한 보라색 페이지.",
   "In this notebook": "이 전자 필기장 안에",
   "With its own sections": "자체 구역 포함",
-  "Start from nothing": "처음부터 시작"
+  "Start from nothing": "처음부터 시작",
+  "Your templates": "내 서식 파일",
+  "Import a template…": "서식 파일 가져오기…",
+  "Find templates online": "온라인에서 서식 파일 찾기",
+  "Opens template websites in your web browser. Download one there, then import it here.": "웹 브라우저에서 서식 파일 사이트를 엽니다. 거기에서 내려받은 다음 여기로 가져오세요.",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "가져온 서식 파일이 여기에 표시됩니다. 이 기기에 보관되며 인터넷 없이도 작동합니다.",
+  "Template imported": "서식 파일을 가져왔습니다",
+  "This file was not imported.": "이 파일은 가져오지 않았습니다.",
+  "Getting the preview ready…": "미리 보기를 준비하는 중…",
+  "Imported from {file}": "{file}에서 가져옴",
+  "Checked for safety when it was imported, including by {scanner}.": "가져올 때 {scanner} 검사를 포함해 안전성을 확인했습니다.",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "가져올 때 안전성을 확인했습니다. 이 컴퓨터의 바이러스 검사 프로그램으로는 추가로 검사하지 못했습니다.",
+  "What Brightdesk changed": "Brightdesk가 변경한 내용",
+  "What may look different": "다르게 보일 수 있는 부분",
+  "Remove from your templates": "내 서식 파일에서 제거",
+  "Your templates are kept on this device and work without the internet.": "내 서식 파일은 이 기기에 보관되며 인터넷 없이도 작동합니다.",
+  "Your template": "내 서식 파일",
+  "Remove this template? The file you downloaded is not changed.": "이 서식 파일을 제거할까요? 내려받은 파일은 바뀌지 않습니다."
 }

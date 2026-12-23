@@ -685,5 +685,22 @@
   "A light purple page for a notebook with several colours.": "複数の色を使うノートブック用の薄紫のページ。",
   "In this notebook": "このノートブック内",
   "With its own sections": "独自のセクションを持つ",
-  "Start from nothing": "一から始める"
+  "Start from nothing": "一から始める",
+  "Your templates": "自分のテンプレート",
+  "Import a template…": "テンプレートをインポート…",
+  "Find templates online": "オンラインでテンプレートを探す",
+  "Opens template websites in your web browser. Download one there, then import it here.": "テンプレートのサイトを Web ブラウザーで開きます。そこでダウンロードしてから、ここでインポートしてください。",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "インポートしたテンプレートはここに表示されます。このデバイスに保存され、インターネットなしで使えます。",
+  "Template imported": "テンプレートをインポートしました",
+  "This file was not imported.": "このファイルはインポートされませんでした。",
+  "Getting the preview ready…": "プレビューを準備しています…",
+  "Imported from {file}": "{file} からインポート",
+  "Checked for safety when it was imported, including by {scanner}.": "インポート時に安全性を確認しました（{scanner} による確認を含む）。",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "インポート時に安全性を確認しました。このコンピューターのウイルス対策ソフトでは追加の確認ができませんでした。",
+  "What Brightdesk changed": "Brightdesk が変更した点",
+  "What may look different": "表示が異なる可能性がある点",
+  "Remove from your templates": "自分のテンプレートから削除",
+  "Your templates are kept on this device and work without the internet.": "自分のテンプレートはこのデバイスに保存され、インターネットなしで使えます。",
+  "Your template": "自分のテンプレート",
+  "Remove this template? The file you downloaded is not changed.": "このテンプレートを削除しますか？ダウンロードしたファイルは変更されません。"
 }

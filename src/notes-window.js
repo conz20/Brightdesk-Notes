@@ -759,7 +759,16 @@
         items: window.BrightdeskNotesReadyPages.items,
         open: id => void createNotesPage(null, id),
         shape: '15 / 13',
-        width: 190
+        width: 190,
+        // Templates someone imported. A Word template becomes a new page in the open notebook.
+        own: window.brightdesk.templates && {
+          list: () => window.brightdesk.templates.list(),
+          import: () => window.brightdesk.templates.import(),
+          open: async id => createNotesPageFromImport(await window.brightdesk.templates.open(id)),
+          preview: id => window.brightdesk.templates.preview(id),
+          remove: id => window.brightdesk.templates.remove(id),
+          findOnline: () => window.brightdesk.templates.findOnline()
+        }
       },
       scopes: [
         { id: 'page', caption: 'Print current page', note: 'Only the page that is open', drawing: 'onePage' },

@@ -685,5 +685,22 @@
   "A light purple page for a notebook with several colours.": "适合多色笔记本的浅紫色页面。",
   "In this notebook": "在此笔记本中",
   "With its own sections": "有自己的分区",
-  "Start from nothing": "从零开始"
+  "Start from nothing": "从零开始",
+  "Your templates": "你的模板",
+  "Import a template…": "导入模板…",
+  "Find templates online": "在线查找模板",
+  "Opens template websites in your web browser. Download one there, then import it here.": "在你的网页浏览器中打开模板网站。在那里下载模板，然后在这里导入。",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "你导入的模板显示在这里。它们保存在这台设备上，无需联网即可使用。",
+  "Template imported": "已导入模板",
+  "This file was not imported.": "未导入此文件。",
+  "Getting the preview ready…": "正在准备预览…",
+  "Imported from {file}": "从 {file} 导入",
+  "Checked for safety when it was imported, including by {scanner}.": "导入时已进行安全检查，包括由 {scanner} 检查。",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "导入时已进行安全检查。这台电脑上没有病毒扫描程序能另外检查它。",
+  "What Brightdesk changed": "Brightdesk 所做的更改",
+  "What may look different": "可能看起来不同的地方",
+  "Remove from your templates": "从你的模板中移除",
+  "Your templates are kept on this device and work without the internet.": "你的模板保存在这台设备上，无需联网即可使用。",
+  "Your template": "你的模板",
+  "Remove this template? The file you downloaded is not changed.": "要移除此模板吗？你下载的文件不会改变。"
 }
