@@ -685,5 +685,10 @@
   "A light purple page for a notebook with several colours.": "صفحة بنفسجية فاتحة لدفتر ملاحظات بعدة ألوان.",
   "In this notebook": "في دفتر الملاحظات هذا",
   "With its own sections": "بأقسامه الخاصة",
-  "Start from nothing": "البدء من الصفر"
+  "Start from nothing": "البدء من الصفر",
+  "Fit width": "ملاءمة العرض",
+  "Show the whole width": "إظهار العرض كاملاً",
+  "Not taking jobs": "لا تقبل المهام",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "أُرسلت، لكن الطابعة متوقفة مؤقتًا. ستطبع عند استئنافها.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "أُرسلت، لكن الطابعة غير متصلة. ستطبع عند عودتها."
 }

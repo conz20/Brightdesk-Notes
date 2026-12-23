@@ -685,5 +685,10 @@
   "A light purple page for a notebook with several colours.": "Halaman ungu muda untuk buku catatan dengan beberapa warna.",
   "In this notebook": "Di buku catatan ini",
   "With its own sections": "Dengan bagiannya sendiri",
-  "Start from nothing": "Mulai dari nol"
+  "Start from nothing": "Mulai dari nol",
+  "Fit width": "Paskan lebar",
+  "Show the whole width": "Tampilkan seluruh lebar",
+  "Not taking jobs": "Tidak menerima tugas",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Terkirim, tetapi printer dijeda. Pencetakan berjalan saat printer dimulai lagi.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Terkirim, tetapi printer offline. Pencetakan berjalan saat printer kembali."
 }

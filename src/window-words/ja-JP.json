@@ -685,5 +685,10 @@
   "A light purple page for a notebook with several colours.": "複数の色を使うノートブック用の薄紫のページ。",
   "In this notebook": "このノートブック内",
   "With its own sections": "独自のセクションを持つ",
-  "Start from nothing": "一から始める"
+  "Start from nothing": "一から始める",
+  "Fit width": "幅に合わせる",
+  "Show the whole width": "幅全体を表示",
+  "Not taking jobs": "ジョブを受け付けていません",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "送信しましたが、プリンターは一時停止中です。再開すると印刷されます。",
+  "Sent, but the printer is offline. It prints when the printer is back.": "送信しましたが、プリンターはオフラインです。戻ると印刷されます。"
 }

@@ -685,5 +685,10 @@
   "A light purple page for a notebook with several colours.": "Une page violet clair pour un bloc-notes à plusieurs couleurs.",
   "In this notebook": "Dans ce bloc-notes",
   "With its own sections": "Avec ses propres sections",
-  "Start from nothing": "Partir de zéro"
+  "Start from nothing": "Partir de zéro",
+  "Fit width": "Ajuster à la largeur",
+  "Show the whole width": "Afficher toute la largeur",
+  "Not taking jobs": "N’accepte pas de travaux",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Envoyé, mais l’imprimante est en pause. L’impression se fera à la reprise.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Envoyé, mais l’imprimante est hors ligne. L’impression se fera à son retour."
 }

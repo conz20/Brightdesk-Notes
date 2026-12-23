@@ -91,7 +91,12 @@ function createPrintService({
     // A printer can disappear while the page is open. Never let the job go to another one.
     if (!(await contents().getPrintersAsync()).some(printer => printer.name === sound.printer))
       return { printed: false, cancelled: false, reason: 'This printer is no longer on this computer.' };
-    return send(sound, pages, { silent: true });
+    // The system says "printed" for a job that a refusing printer throws away, so the printer is asked first.
+    states = await readStates({ platform });
+    const state = states.printers.get(sound.printer)?.state;
+    if (state === 'refusing') return { printed: false, cancelled: false, reason: 'This printer is not taking jobs at the moment.' };
+    const answer = await send(sound, pages, { silent: true });
+    return answer.printed && ['paused', 'offline'].includes(state) ? { ...answer, waiting: state } : answer;
   });
 
   // The print window of the computer itself, for choices that only the printer's own software offers.

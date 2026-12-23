@@ -17,7 +17,7 @@ const WINDOWS_QUESTION = [
 const runSystemCommand = (command, args, options) => execFileAsync(command, args, options);
 const unknown = () => ({ defaultName: null, printers: new Map() });
 
-// CUPS on macOS and Linux: the answer of "lpstat -d -l -p" in plain English.
+// CUPS on macOS and Linux: the answer of "lpstat -d -l -p -a" in plain English.
 export function readCupsStates(output) {
   const answer = unknown();
   if (typeof output !== "string") return answer;
@@ -26,6 +26,12 @@ export function readCupsStates(output) {
     const preferred = /^system default destination: (\S+)$/.exec(line);
     if (preferred) {
       answer.defaultName = preferred[1];
+      continue;
+    }
+    // A printer can be ready and still turn every new job away.
+    const refusing = /^(\S+) not accepting requests/.exec(line);
+    if (refusing) {
+      if (answer.printers.has(refusing[1])) answer.printers.get(refusing[1]).state = "refusing";
       continue;
     }
     const printer = /^printer (\S+) (is idle|now printing|disabled)/.exec(line);
@@ -75,7 +81,7 @@ export async function readPrinterStates({ platform = process.platform, env = pro
       const { stdout } = await runCommand(shell, ["-NoProfile", "-NonInteractive", "-Command", WINDOWS_QUESTION], LIMITS);
       return readWindowsStates(stdout);
     }
-    const { stdout } = await runCommand("lpstat", ["-d", "-l", "-p"], { ...LIMITS, env: { ...env, LC_ALL: "C", LANG: "C" } });
+    const { stdout } = await runCommand("lpstat", ["-d", "-l", "-p", "-a"], { ...LIMITS, env: { ...env, LC_ALL: "C", LANG: "C" } });
     return readCupsStates(stdout);
   } catch {
     // No print system, or it did not answer. The printers are still listed, without this extra information.

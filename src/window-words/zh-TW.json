@@ -685,5 +685,10 @@
   "A light purple page for a notebook with several colours.": "適合多色筆記本的淺紫色頁面。",
   "In this notebook": "在此筆記本中",
   "With its own sections": "有自己的章節",
-  "Start from nothing": "從零開始"
+  "Start from nothing": "從零開始",
+  "Fit width": "符合寬度",
+  "Show the whole width": "顯示整個寬度",
+  "Not taking jobs": "不接受工作",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "已傳送，但印表機已暫停。恢復後會列印。",
+  "Sent, but the printer is offline. It prints when the printer is back.": "已傳送，但印表機已離線。重新上線後會列印。"
 }

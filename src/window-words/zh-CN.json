@@ -685,5 +685,10 @@
   "A light purple page for a notebook with several colours.": "适合多色笔记本的浅紫色页面。",
   "In this notebook": "在此笔记本中",
   "With its own sections": "有自己的分区",
-  "Start from nothing": "从零开始"
+  "Start from nothing": "从零开始",
+  "Fit width": "适合宽度",
+  "Show the whole width": "显示整个宽度",
+  "Not taking jobs": "不接受任务",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "已发送，但打印机已暂停。恢复后会打印。",
+  "Sent, but the printer is offline. It prints when the printer is back.": "已发送，但打印机处于离线状态。重新上线后会打印。"
 }

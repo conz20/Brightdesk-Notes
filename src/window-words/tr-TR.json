@@ -685,5 +685,10 @@
   "A light purple page for a notebook with several colours.": "Birkaç renkli bir not defteri için açık mor bir sayfa.",
   "In this notebook": "Bu not defterinde",
   "With its own sections": "Kendi bölümleriyle",
-  "Start from nothing": "Sıfırdan başla"
+  "Start from nothing": "Sıfırdan başla",
+  "Fit width": "Genişliğe sığdır",
+  "Show the whole width": "Tüm genişliği göster",
+  "Not taking jobs": "İş kabul etmiyor",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Gönderildi, ancak yazıcı duraklatılmış. Yeniden başlayınca yazdıracak.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Gönderildi, ancak yazıcı çevrimdışı. Geri gelince yazdıracak."
 }

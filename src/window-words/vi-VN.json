@@ -685,5 +685,10 @@
   "A light purple page for a notebook with several colours.": "Trang tím nhạt cho sổ tay nhiều màu.",
   "In this notebook": "Trong sổ tay này",
   "With its own sections": "Với các phần riêng",
-  "Start from nothing": "Bắt đầu từ đầu"
+  "Start from nothing": "Bắt đầu từ đầu",
+  "Fit width": "Vừa chiều rộng",
+  "Show the whole width": "Hiện toàn bộ chiều rộng",
+  "Not taking jobs": "Không nhận lệnh in",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Đã gửi, nhưng máy in đang tạm dừng. Máy sẽ in khi hoạt động lại.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Đã gửi, nhưng máy in đang ngoại tuyến. Máy sẽ in khi kết nối lại."
 }

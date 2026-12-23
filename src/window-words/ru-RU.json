@@ -685,5 +685,10 @@
   "A light purple page for a notebook with several colours.": "Светло-фиолетовая страница для записной книжки с несколькими цветами.",
   "In this notebook": "В этой записной книжке",
   "With its own sections": "Со своими разделами",
-  "Start from nothing": "Начать с нуля"
+  "Start from nothing": "Начать с нуля",
+  "Fit width": "По ширине",
+  "Show the whole width": "Показать всю ширину",
+  "Not taking jobs": "Не принимает задания",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Отправлено, но принтер приостановлен. Печать начнётся, когда он возобновит работу.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Отправлено, но принтер не в сети. Печать начнётся, когда он снова появится."
 }
