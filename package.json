@@ -101,7 +101,7 @@
     "sherpa-onnx": "2.0.4"
   },
   "devDependencies": {
-    "electron": "45.8.0",
+    "electron": "45.8.2",
     "electron-builder": "26.18.1"
   },
   "overrides": {
