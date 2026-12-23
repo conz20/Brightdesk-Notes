@@ -42,7 +42,8 @@ The Notes window, with its ribbon, menus, panes, pop-up windows and File area, c
 - **Not yet read by native speakers.** The translations were written by an AI assistant. Corrections are welcome.
 - Messages are translated too: the notes at the bottom of the window, update messages and the questions and notes Notes shows in a small window, such as "Clear this page?". A name inside a message, such as a notebook, a section or an error from the computer, stays as it was written.
 - Hover tips are translated too, including the longer button tips and the tips inside pop-up windows. A keyboard shortcut in a tip stays as it is, such as (Ctrl+Shift+F).
-- **Still in English:** the names and descriptions of the page templates, the date under a page title, and a few messages of the older shared screens.
+- The start page is translated too: every template's name, group, description and list of what is inside. The words inside notebooks made from a template stay as they are.
+- **Still in English:** the date under a page title, and a few messages of the older shared screens.
 - In Arabic the window runs from right to left.
 
 The words are in `src/window-words/`, one file for each language, and `src/window-words.js` shows them. The tests fail when a word, or a blank such as `{count}`, is missing.

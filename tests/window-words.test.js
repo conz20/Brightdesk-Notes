@@ -109,3 +109,15 @@ test('every tip written in the Notes window has a word in every language', () =>
     assert.deepEqual([...tips].filter(tip => !Object.hasOwn(words, tip)), [], code);
   }
 });
+
+test('the start page and every template are shown in every language', () => {
+  const { items } = require('../src/notes-ready-pages.js');
+  const shown = ['Start new', 'Start from nothing', 'Templates', 'More templates', 'Search for templates', 'What is inside', 'Create'];
+  for (const item of items) shown.push(item.name, item.group, item.about, ...(item.inside || []));
+  assert.ok(items.length > 5, `only ${items.length} templates`);
+  for (const language of translated) {
+    const words = wordsOf(language.code);
+    for (const english of shown) if (english) assert.ok(words[english], `${language.code}: no word for ${english}`);
+  }
+  assert.equal(translatorFor('de-DE')('Cornell notes'), 'Cornell-Notizen');
+});
