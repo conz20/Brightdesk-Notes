@@ -914,3 +914,19 @@ test('rejects unsafe, duplicate or incomplete OneNote writer output manifests', 
     );
   }
 });
+
+test('a missing OneNote helper gives a clear OneNote error instead of crashing', async () => {
+  await withStagedSection(async root => {
+    const missingHelper = path.join(root, 'not-installed', 'brightdesk-onenote-helper');
+    await assert.rejects(
+      runOneNoteHelper({
+        helperPath: missingHelper,
+        operation: 'inspect-section',
+        stagingRoot: root,
+        inputPath: 'Section.one'
+      }),
+      error => error instanceof Error && /^The OneNote helper failed: /.test(error.message)
+    );
+    assert.equal(await fs.readFile(path.join(root, 'Section.one'), 'utf8'), 'one-data');
+  });
+});
