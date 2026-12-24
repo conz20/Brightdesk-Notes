@@ -898,5 +898,6 @@
   "{name} is not on this computer. It is available from {name2}.": "{name}이(가) 이 컴퓨터에 없습니다. {name2}에서 받을 수 있습니다.",
   "The official font source could not be reached. Fonts already on this computer still work.": "공식 글꼴 제공처에 연결할 수 없습니다. 이 컴퓨터에 있는 글꼴은 계속 쓸 수 있습니다.",
   "System Fonts": "시스템 글꼴",
-  "Display": "디스플레이"
+  "Display": "디스플레이",
+  "Save this page as a file…": "이 페이지를 파일로 저장…"
 }

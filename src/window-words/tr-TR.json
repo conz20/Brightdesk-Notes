@@ -898,5 +898,6 @@
   "{name} is not on this computer. It is available from {name2}.": "{name} bu bilgisayarda yok. {name2} üzerinden edinilebilir.",
   "The official font source could not be reached. Fonts already on this computer still work.": "Resmî yazı tipi kaynağına ulaşılamadı. Bu bilgisayardaki yazı tipleri çalışmaya devam eder.",
   "System Fonts": "Sistem yazı tipleri",
-  "Display": "Görüntüleme"
+  "Display": "Görüntüleme",
+  "Save this page as a file…": "Bu sayfayı dosya olarak kaydet…"
 }

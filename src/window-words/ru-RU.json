@@ -898,5 +898,6 @@
   "{name} is not on this computer. It is available from {name2}.": "Шрифта {name} нет на этом компьютере. Его предлагает {name2}.",
   "The official font source could not be reached. Fonts already on this computer still work.": "Официальный источник шрифтов недоступен. Шрифты на этом компьютере по-прежнему работают.",
   "System Fonts": "Системные шрифты",
-  "Display": "Дисплей"
+  "Display": "Дисплей",
+  "Save this page as a file…": "Сохранить эту страницу как файл…"
 }

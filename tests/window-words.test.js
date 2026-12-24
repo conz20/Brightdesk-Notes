@@ -230,3 +230,11 @@ test('the words of a page stay as they are in Immersive Reader, file previews an
     assert.ok(read(file).includes(`'${place}'`), place);
   }
 });
+
+test('menus, panels and short template lines found by the deeper German check are shown in every language', () => {
+  const shown = ["Save this page as a file…"];
+  for (const language of translated) {
+    const words = wordsOf(language.code);
+    for (const english of shown) assert.ok(words[english], `${language.code}: no word for ${english}`);
+  }
+});

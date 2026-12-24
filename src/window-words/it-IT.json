@@ -898,5 +898,6 @@
   "{name} is not on this computer. It is available from {name2}.": "{name} non è su questo computer. È disponibile presso {name2}.",
   "The official font source could not be reached. Fonts already on this computer still work.": "Impossibile raggiungere l’origine ufficiale. I caratteri già presenti su questo computer funzionano ancora.",
   "System Fonts": "Caratteri di sistema",
-  "Display": "Display"
+  "Display": "Display",
+  "Save this page as a file…": "Salva questa pagina come file…"
 }

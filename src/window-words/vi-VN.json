@@ -898,5 +898,6 @@
   "{name} is not on this computer. It is available from {name2}.": "{name} không có trên máy tính này. Có thể lấy từ {name2}.",
   "The official font source could not be reached. Fonts already on this computer still work.": "Không thể kết nối tới nguồn phông chữ chính thức. Phông chữ đã có trên máy tính này vẫn dùng được.",
   "System Fonts": "Phông chữ hệ thống",
-  "Display": "Hiển thị"
+  "Display": "Hiển thị",
+  "Save this page as a file…": "Lưu trang này thành tệp…"
 }

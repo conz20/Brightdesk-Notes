@@ -898,5 +898,6 @@
   "{name} is not on this computer. It is available from {name2}.": "{name} tidak ada di komputer ini. Tersedia dari {name2}.",
   "The official font source could not be reached. Fonts already on this computer still work.": "Sumber font resmi tidak dapat dijangkau. Font yang sudah ada di komputer ini tetap bisa dipakai.",
   "System Fonts": "Font sistem",
-  "Display": "Display"
+  "Display": "Display",
+  "Save this page as a file…": "Simpan halaman ini sebagai file…"
 }

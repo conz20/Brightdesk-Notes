@@ -898,5 +898,6 @@
   "{name} is not on this computer. It is available from {name2}.": "{name} はこのコンピューターにありません。{name2} から入手できます。",
   "The official font source could not be reached. Fonts already on this computer still work.": "フォントの公式の提供元に接続できませんでした。このコンピューターにあるフォントは引き続き使えます。",
   "System Fonts": "システム フォント",
-  "Display": "ディスプレイ"
+  "Display": "ディスプレイ",
+  "Save this page as a file…": "このページをファイルとして保存…"
 }

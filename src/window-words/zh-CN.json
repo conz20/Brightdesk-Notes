@@ -898,5 +898,6 @@
   "{name} is not on this computer. It is available from {name2}.": "此电脑上没有 {name}。可从 {name2} 获取。",
   "The official font source could not be reached. Fonts already on this computer still work.": "无法连接官方字体来源。此电脑上已有的字体仍可使用。",
   "System Fonts": "系统字体",
-  "Display": "显示"
+  "Display": "显示",
+  "Save this page as a file…": "将此页面另存为文件…"
 }
