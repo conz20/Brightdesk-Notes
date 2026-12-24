@@ -3945,8 +3945,124 @@ function restoreNotesSelection() {
 function preserveNotesSelectionOnControl(control) {
   ['pointerdown', 'mousedown', 'touchstart'].forEach(type => control.addEventListener(type, rememberNotesSelection, { passive: true }));
 }
+// Like Word: a font, size or colour chosen with nothing selected is used for the next text typed at the cursor.
+let notesFormatAtCursor = null;
+
+/** One spot can be named two ways, such as after a word or at the end of it; use the text's own name for it. */
+function notesCursorSpot(node, offset) {
+  if (node.nodeType === Node.ELEMENT_NODE) {
+    // Look inside spans, bold and other inline pieces for the text right beside the cursor.
+    const inline = item => item?.nodeType === Node.ELEMENT_NODE && item.matches('span, font, b, strong, i, em, u, s, a, sub, sup');
+    let before = node.childNodes[offset - 1];
+    while (inline(before)) before = before.lastChild;
+    if (before?.nodeType === Node.TEXT_NODE) return [before, before.length];
+    let after = node.childNodes[offset];
+    while (inline(after)) after = after.firstChild;
+    if (after?.nodeType === Node.TEXT_NODE) return [after, 0];
+  }
+  return [node, offset];
+}
+
+/** The formatting waiting at the cursor, while the cursor has not moved away from where it was chosen. */
+function notesFormatAtCursorHere() {
+  const waiting = notesFormatAtCursor;
+  const selection = window.getSelection();
+  if (!waiting || !selection?.rangeCount) return null;
+  const range = selection.getRangeAt(0);
+  if (!range.collapsed || !waiting.node.isConnected) return null;
+  const [node, offset] = notesCursorSpot(range.startContainer, range.startOffset);
+  return node === waiting.node && offset === waiting.offset ? waiting : null;
+}
+
+// Moving the cursor anywhere else in the note, even back again, leaves nothing waiting, as in Word.
+document.addEventListener('selectionchange', () => {
+  if (!notesFormatAtCursor) return;
+  const anchor = window.getSelection()?.anchorNode;
+  if (anchor && $('notes-editor')?.contains(anchor) && !notesFormatAtCursorHere()) notesFormatAtCursor = null;
+});
+
+const NOTES_CURSOR_STYLES = ['font-family', 'font-size', 'color', 'background-color'];
+
+/** The text styles the cursor already sits in, nearest first, so typed text keeps them. */
+function notesFormattingAround(node) {
+  const editor = $('notes-editor');
+  const styles = {};
+  for (let at = node?.nodeType === Node.TEXT_NODE ? node.parentElement : node; at && at !== editor; at = at.parentElement) {
+    if (at.matches('p, div, h1, h2, h3, h4, h5, h6, li, td, th, blockquote')) break;
+    if (at.tagName !== 'SPAN') continue;
+    for (const name of NOTES_CURSOR_STYLES) {
+      const value = at.style.getPropertyValue(name);
+      if (value && !(name in styles)) styles[name] = value;
+    }
+  }
+  return styles;
+}
+
+/** The style a text command gives, checked as a saved note keeps it, or nothing for one Notes does not keep. */
+function notesCursorStyle(command, value) {
+  if (command === 'fontName') {
+    const name = safeNotesFontFamily(value);
+    return name && ['font-family', `"${name}"`];
+  }
+  if (command === 'fontSize') {
+    const size = safeNotesFontSize(value);
+    return size && ['font-size', size];
+  }
+  if (command === 'foreColor' || command === 'hiliteColor') {
+    const colour = safeNotesInlineColour(value);
+    return colour && [command === 'foreColor' ? 'color' : 'background-color', colour];
+  }
+  return null;
+}
+
+/** With nothing selected, keep the choice for what is typed next at the cursor. True when it is kept. */
+function waitNotesFormatAtCursor(command, value) {
+  const editor = $('notes-editor');
+  const selection = window.getSelection();
+  const current = selection?.rangeCount ? selection.getRangeAt(0) : null;
+  // The cursor in the note, or where it was when a box on the ribbon was pressed.
+  const range = [current, state.notesCanvasCaretRange].find(item => item?.collapsed && item.startContainer.isConnected && editor.contains(item.startContainer));
+  const style = notesCursorStyle(command, value);
+  if (!style || !range) return false;
+  const [node, offset] = notesCursorSpot(range.startContainer, range.startOffset);
+  const waiting = notesFormatAtCursorHere() || { styles: notesFormattingAround(node), node, offset };
+  notesFormatAtCursor = { ...waiting, styles: { ...waiting.styles, [style[0]]: style[1] } };
+  // Back to the note with the cursor where it was, as Word does, once the font box has finished closing.
+  setTimeout(() => {
+    const kept = notesFormatAtCursor;
+    if (!kept?.node.isConnected) return;
+    $('notes-editor').focus();
+    const spot = document.createRange();
+    spot.setStart(kept.node, kept.offset);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(spot);
+    // The font and size boxes show the choice straight away.
+    document.dispatchEvent(new Event('selectionchange'));
+  });
+  return true;
+}
+
+/** Typed text at a cursor with waiting formatting goes in already formatted. */
+function typeNotesTextWithFormat(event) {
+  if (event.inputType !== 'insertText' || !event.data || event.isComposing) return;
+  const waiting = notesFormatAtCursorHere();
+  // Typing that replaces words, such as some autocorrect, goes the ordinary way.
+  if (!waiting || event.getTargetRanges().some(range => !range.collapsed)) return;
+  notesFormatAtCursor = null;
+  const tags = ['bold', 'italic', 'underline'].filter(name => document.queryCommandState(name)).map(name => name[0]);
+  event.preventDefault();
+  // One style per span; the browser's own insert keeps it on the Undo list.
+  const styled = Object.entries(waiting.styles).reduce(
+    (inner, [property, style]) => `<span style="${escapeHtml(`${property}: ${style}`)}">${inner}</span>`,
+    // A space at either end would be dropped by the insert, so it goes in as the browser types one at a line end.
+    escapeHtml(event.data.replace(/^ | $/g, '\u00a0'))
+  );
+  document.execCommand('insertHTML', false, tags.reduce((inner, tag) => `<${tag}>${inner}</${tag}>`, styled));
+}
+
 function applyNotesTextStyle(command, value) {
   if (!restoreNotesSelection()) {
+    if (waitNotesFormatAtCursor(command, value)) return true;
     setStatus(t('notes.formatSelectionRequired'));
     return false;
   }
@@ -4856,6 +4972,7 @@ $('finish-app-setup').addEventListener('click',()=>{if(state.setupComplete){stat
 $('doc-title').addEventListener('change',()=>{if(state.app==='notes'){const notebook=activeNotesNotebook();if(notebook)notebook.title=$('doc-title').value.trim()||'My notebook';activeDoc().title=$('doc-title').value;}else activeDoc().title=$('doc-title').value;persist();if(state.app==='notes')renderNotesWorkspace();});
 editor.addEventListener('input',()=>{activeDoc().html=editor.innerHTML;persist();});
 $('notes-editor').addEventListener('input',saveActiveNotesPage);
+$('notes-editor').addEventListener('beforeinput',typeNotesTextWithFormat);
 $('notes-editor').addEventListener('paste', handleNotesPaste);
 $('notes-editor').addEventListener('keyup',rememberNotesSelection);
 $('notes-editor').addEventListener('mouseup',rememberNotesSelection);
