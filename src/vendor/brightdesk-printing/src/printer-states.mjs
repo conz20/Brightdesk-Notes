@@ -11,8 +11,12 @@ const MAX_PRINTERS = 500;
 const WINDOWS_QUESTION = [
   "$ErrorActionPreference = 'Stop'",
   "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8",
-  "ConvertTo-Json -Compress @(Get-CimInstance -ClassName Win32_Printer | Select-Object Name, Default, WorkOffline, PrinterStatus, Capabilities)",
+  "ConvertTo-Json -Compress @(Get-CimInstance -ClassName Win32_Printer | Select-Object Name, Default, WorkOffline, PrinterStatus, PrinterState, ExtendedPrinterStatus, Capabilities)",
 ].join("; ");
+
+// PRINTER_STATUS_PAUSED and PRINTER_STATUS_OFFLINE of the Windows print queue.
+const QUEUE_PAUSED = 0x1;
+const QUEUE_OFFLINE = 0x80;
 
 const runSystemCommand = (command, args, options) => execFileAsync(command, args, options);
 const unknown = () => ({ defaultName: null, printers: new Map() });
@@ -59,9 +63,14 @@ export function readWindowsStates(output) {
   for (const printer of (Array.isArray(list) ? list : [list]).slice(0, MAX_PRINTERS)) {
     if (typeof printer?.Name !== "string" || !printer.Name) continue;
     const can = Array.isArray(printer.Capabilities) ? printer.Capabilities : [];
-    const state =
-      printer.WorkOffline === true || printer.PrinterStatus === 7
-        ? "offline"
+    // PrinterStatus alone calls a paused printer "other" or even "idle". PrinterState holds the marks of the print queue itself.
+    const marks = Number.isInteger(printer.PrinterState) ? printer.PrinterState : 0;
+    const isPaused = (marks & QUEUE_PAUSED) !== 0 || printer.ExtendedPrinterStatus === 8;
+    const isOffline = printer.WorkOffline === true || printer.PrinterStatus === 7 || (marks & QUEUE_OFFLINE) !== 0;
+    const state = isOffline
+      ? "offline"
+      : isPaused
+        ? "paused"
         : ({ 3: "ready", 4: "printing", 5: "printing", 6: "paused" }[printer.PrinterStatus] ?? null);
     answer.printers.set(printer.Name, {
       state,
