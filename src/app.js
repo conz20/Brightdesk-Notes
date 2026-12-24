@@ -2841,6 +2841,23 @@ function createNotesPage(parentPageId = null, templateId = 'blank') {
   persist(); renderNotesWorkspace(); $('notes-page-title').focus(); $('notes-page-title').select();
 }
 
+// A page made from a template someone imported. Its words were read from a Word file; they are cleaned like pasted HTML.
+function createNotesPageFromImport(made) {
+  if (!made || typeof made.html !== 'string') return false;
+  const notebook = activeNotesNotebook(); let section = activeNotesSection();
+  if (!notebook) return false;
+  if (!section) { createNotesSection(); section = activeNotesSection(); }
+  if (window.BrightdeskNotesLock.refuse()) return false;
+  const page = window.BrightdeskNotesService.createPage(notebook, section.id, {
+    title: String(made.title || 'Imported template').slice(0, 200),
+    content: safeHtml(made.html),
+    format: 'html'
+  });
+  const workspace = getNotesWorkspace(); workspace.activePageId = page.id;
+  persist(); renderNotesWorkspace();
+  return true;
+}
+
 async function moveNotesPage() {
   const notebook = activeNotesNotebook(), sourceSection = activeNotesSection(), page = activeNotesPage();
   const targetSectionId = $('notes-move-page-section').value;
