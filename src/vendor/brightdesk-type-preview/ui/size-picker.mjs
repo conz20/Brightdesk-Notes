@@ -18,6 +18,7 @@ export function mountSizePicker(root, { choices, value = '', label = 'Font size'
   const textOf = wanted => items.find(item => item.value === wanted)?.text ?? (wanted || readout);
 
   const list = el('div', { class: 'bd-size-list', role: 'listbox', id: `${id}-list`, 'aria-label': `${label} list` });
+  const message = el('p', { class: 'bd-picker-message', role: 'status' });
   const input = el('input', {
     class: 'bd-input',
     id,
@@ -34,6 +35,7 @@ export function mountSizePicker(root, { choices, value = '', label = 'Font size'
     onclick: () => open(),
     oninput: () => {
       open();
+      message.textContent = '';
       const typed = input.value.trim();
       const match = items.findIndex(item => item.text === typed);
       mark(match >= 0 ? match : items.findIndex(item => typed && item.text.startsWith(typed)));
@@ -43,10 +45,11 @@ export function mountSizePicker(root, { choices, value = '', label = 'Font size'
   const drop = createDropDown({
     input,
     label,
-    content: list,
+    content: [list, message],
     className: 'bd-size-popup',
     onOpen: open,
     onClose: () => {
+      message.textContent = '';
       input.value = textOf(shown);
     }
   });
@@ -95,6 +98,8 @@ export function mountSizePicker(root, { choices, value = '', label = 'Font size'
     } else if (event.key === 'Enter') {
       event.preventDefault();
       if (drop.isOpen() && items[active]) choose(items[active]);
+      // A typed size that is not in the list would otherwise do nothing at all.
+      else if (input.value.trim()) message.textContent = 'Choose a size from the list.';
     }
   }
 
