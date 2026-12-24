@@ -899,5 +899,22 @@
   "The official font source could not be reached. Fonts already on this computer still work.": "फ़ॉन्ट के आधिकारिक स्रोत से संपर्क नहीं हो सका। इस कंप्यूटर पर मौजूद फ़ॉन्ट अब भी काम करते हैं।",
   "System Fonts": "सिस्टम फ़ॉन्ट",
   "Display": "डिस्प्ले",
-  "Save this page as a file…": "इस पेज को फ़ाइल के रूप में सहेजें…"
+  "Save this page as a file…": "इस पेज को फ़ाइल के रूप में सहेजें…",
+  "Your templates": "आपके टेम्पलेट",
+  "Import a template…": "टेम्पलेट आयात करें…",
+  "Find templates online": "ऑनलाइन टेम्पलेट खोजें",
+  "Opens template websites in your web browser. Download one there, then import it here.": "आपके वेब ब्राउज़र में टेम्पलेट वेबसाइटें खोलता है। वहाँ से एक डाउनलोड करें, फिर उसे यहाँ आयात करें।",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "आप जो टेम्पलेट आयात करते हैं, वे यहाँ दिखते हैं। वे इसी डिवाइस पर रहते हैं और इंटरनेट के बिना काम करते हैं।",
+  "Template imported": "टेम्पलेट आयात हो गया",
+  "This file was not imported.": "यह फ़ाइल आयात नहीं हुई।",
+  "Getting the preview ready…": "पूर्वावलोकन तैयार हो रहा है…",
+  "Imported from {file}": "{file} से आयात किया गया",
+  "Checked for safety when it was imported, including by {scanner}.": "आयात करते समय सुरक्षा के लिए जाँचा गया, जिसमें {scanner} की जाँच भी शामिल है।",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "आयात करते समय सुरक्षा के लिए जाँचा गया। इस कंप्यूटर का कोई वायरस स्कैनर इसे अलग से नहीं जाँच सका।",
+  "What Brightdesk changed": "Brightdesk ने क्या बदला",
+  "What may look different": "क्या अलग दिख सकता है",
+  "Remove from your templates": "अपने टेम्पलेट से हटाएँ",
+  "Your templates are kept on this device and work without the internet.": "आपके टेम्पलेट इसी डिवाइस पर रहते हैं और इंटरनेट के बिना काम करते हैं।",
+  "Your template": "आपका टेम्पलेट",
+  "Remove this template? The file you downloaded is not changed.": "यह टेम्पलेट हटाएँ? आपकी डाउनलोड की हुई फ़ाइल नहीं बदलेगी।"
 }

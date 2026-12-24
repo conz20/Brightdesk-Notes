@@ -899,5 +899,22 @@
   "The official font source could not be reached. Fonts already on this computer still work.": "Sumber font resmi tidak dapat dijangkau. Font yang sudah ada di komputer ini tetap bisa dipakai.",
   "System Fonts": "Font sistem",
   "Display": "Display",
-  "Save this page as a file…": "Simpan halaman ini sebagai file…"
+  "Save this page as a file…": "Simpan halaman ini sebagai file…",
+  "Your templates": "Templat Anda",
+  "Import a template…": "Impor templat…",
+  "Find templates online": "Cari templat online",
+  "Opens template websites in your web browser. Download one there, then import it here.": "Membuka situs templat di peramban web Anda. Unduh templat di sana, lalu impor di sini.",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "Templat yang Anda impor muncul di sini. Templat disimpan di perangkat ini dan berfungsi tanpa internet.",
+  "Template imported": "Templat diimpor",
+  "This file was not imported.": "File ini tidak diimpor.",
+  "Getting the preview ready…": "Menyiapkan pratinjau…",
+  "Imported from {file}": "Diimpor dari {file}",
+  "Checked for safety when it was imported, including by {scanner}.": "Diperiksa keamanannya saat diimpor, termasuk oleh {scanner}.",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "Diperiksa keamanannya saat diimpor. Tidak ada pemindai virus di komputer ini yang dapat ikut memeriksanya.",
+  "What Brightdesk changed": "Yang diubah Brightdesk",
+  "What may look different": "Yang mungkin terlihat berbeda",
+  "Remove from your templates": "Hapus dari templat Anda",
+  "Your templates are kept on this device and work without the internet.": "Templat Anda disimpan di perangkat ini dan berfungsi tanpa internet.",
+  "Your template": "Templat Anda",
+  "Remove this template? The file you downloaded is not changed.": "Hapus templat ini? File yang Anda unduh tidak berubah."
 }

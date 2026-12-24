@@ -899,5 +899,22 @@
   "The official font source could not be reached. Fonts already on this computer still work.": "Não foi possível acessar a origem oficial das fontes. As que já estão neste computador continuam funcionando.",
   "System Fonts": "Fontes do sistema",
   "Display": "Display",
-  "Save this page as a file…": "Salvar esta página como arquivo…"
+  "Save this page as a file…": "Salvar esta página como arquivo…",
+  "Your templates": "Seus modelos",
+  "Import a template…": "Importar um modelo…",
+  "Find templates online": "Encontrar modelos online",
+  "Opens template websites in your web browser. Download one there, then import it here.": "Abre sites de modelos no seu navegador. Baixe um lá e depois importe-o aqui.",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "Os modelos que você importar aparecem aqui. Eles ficam neste dispositivo e funcionam sem internet.",
+  "Template imported": "Modelo importado",
+  "This file was not imported.": "Este arquivo não foi importado.",
+  "Getting the preview ready…": "Preparando a visualização…",
+  "Imported from {file}": "Importado de {file}",
+  "Checked for safety when it was imported, including by {scanner}.": "A segurança foi verificada na importação, inclusive pelo {scanner}.",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "A segurança foi verificada na importação. Nenhum antivírus deste computador pôde verificá-lo também.",
+  "What Brightdesk changed": "O que o Brightdesk mudou",
+  "What may look different": "O que pode parecer diferente",
+  "Remove from your templates": "Remover dos seus modelos",
+  "Your templates are kept on this device and work without the internet.": "Seus modelos ficam neste dispositivo e funcionam sem internet.",
+  "Your template": "Seu modelo",
+  "Remove this template? The file you downloaded is not changed.": "Remover este modelo? O arquivo que você baixou não é alterado."
 }
