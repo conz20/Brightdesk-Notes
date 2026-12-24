@@ -56,8 +56,8 @@
   document.addEventListener('selectionchange', () => {
     const node = window.getSelection()?.focusNode;
     if (!node || !$('notes-editor')?.contains(node)) return;
-    const font = document.querySelector('#toolbar select[aria-label="Text font"]');
-    const size = document.querySelector('#toolbar select[aria-label="Text size"]');
+    const font = document.querySelector('#toolbar select[data-font-menu="font"]');
+    const size = document.querySelector('#toolbar select[data-font-menu="size"]');
     if (!font || !size) return;
     const look = textLook();
     if (font.value !== look.font) font.value = look.font;
@@ -165,6 +165,9 @@
         choices: [...new Set([look.size, ...SIZES.map(String)])].map(value => [value, value]),
         pick: value => applyNotesTextStyle('fontSize', `${value}pt`)
       });
+      // The shared font list finds its menus by this name, because their labels change with the language.
+      font.dataset.fontMenu = 'font';
+      size.dataset.fontMenu = 'size';
       preserveNotesSelectionOnControl(font);
       preserveNotesSelectionOnControl(size);
       tool(top, {
