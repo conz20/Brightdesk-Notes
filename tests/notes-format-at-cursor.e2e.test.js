@@ -55,7 +55,7 @@ test(
   "a font and size chosen with nothing selected are used for the next text typed",
   { skip: !enabled && "set BRIGHTDESK_OFFLINE_E2E=1 to run it" },
   () => {
-    const { start, chosen, typed, sized, big, kept, stepped, bolded, undone } = runNotes();
+    const { start, chosen, typed, sized, big, kept, stepped, bolded, equation, undone } = runNotes();
 
     // The font box shows the chosen font straight away, before anything is typed.
     assert.notEqual(start.boxes[0], "Roboto");
@@ -87,7 +87,12 @@ test(
     assert.match(stylesAround(bolded.saved, "QQ"), /font-family: "?Roboto/);
     assert.match(bolded.saved, /<(b|strong)>(<span[^>]*>)*QQ/, "QQ should be bold");
 
+    // Typed straight after an equation, the words land in the note, outside the equation, in the chosen font.
+    assert.match(equation.text, /EE$/);
+    assert.match(stylesAround(equation.saved, "EE"), /font-family: "?Open Sans/);
+    assert.doesNotMatch(equation.saved, /notes-equation[^>]*>[^<]*EE/, "EE must not be inside the equation");
+
     // Undo takes typing back out.
-    assert.ok(undone.text.length < bolded.text.length, `Undo should remove typing: ${undone.text}`);
+    assert.ok(undone.text.length < equation.text.length, `Undo should remove typing: ${undone.text}`);
   },
 );

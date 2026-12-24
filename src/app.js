@@ -3952,7 +3952,8 @@ let notesFormatAtCursor = null;
 function notesCursorSpot(node, offset) {
   if (node.nodeType === Node.ELEMENT_NODE) {
     // Look inside spans, bold and other inline pieces for the text right beside the cursor.
-    const inline = item => item?.nodeType === Node.ELEMENT_NODE && item.matches('span, font, b, strong, i, em, u, s, a, sub, sup');
+    const inline = item => item?.nodeType === Node.ELEMENT_NODE && item.matches('span, font, b, strong, i, em, u, s, a, sub, sup')
+      && item.getAttribute('contenteditable') !== 'false';
     let before = node.childNodes[offset - 1];
     while (inline(before)) before = before.lastChild;
     if (before?.nodeType === Node.TEXT_NODE) return [before, before.length];
@@ -4031,7 +4032,12 @@ function waitNotesFormatAtCursor(command, value) {
   setTimeout(() => {
     const kept = notesFormatAtCursor;
     if (!kept?.node.isConnected) return;
-    $('notes-editor').focus();
+    const active = document.activeElement;
+    const typingElsewhere = active && !active.closest('.bd-font-menu, #notes-editor')
+      && (active.isContentEditable || active.matches('textarea, select, input:not([type=color]):not([type=button]):not([type=checkbox]):not([type=radio])'));
+    if (typingElsewhere || document.querySelector('dialog[open]')) return;
+    const element = kept.node.nodeType === Node.TEXT_NODE ? kept.node.parentElement : kept.node;
+    (element.closest('.notes-canvas-block') || $('notes-editor')).focus();
     const spot = document.createRange();
     spot.setStart(kept.node, kept.offset);
     window.getSelection().removeAllRanges();

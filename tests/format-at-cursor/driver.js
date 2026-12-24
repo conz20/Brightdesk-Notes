@@ -114,6 +114,17 @@ async function work(window) {
   await typeKeys("QQ");
   result.bolded = await run(LOOK);
   await run("document.execCommand('bold'); 1");
+  // Straight after an equation, which cannot be edited, the chosen font is still used for what is typed.
+  await run(`(() => { const editor = document.getElementById('notes-editor'); editor.focus();
+    document.execCommand('insertHTML', false, '<span class="notes-equation" role="math" aria-label="Equation x" contenteditable="false">x</span>');
+    // Put the cursor just after the equation, as a click there would.
+    const equation = [...editor.querySelectorAll('.notes-equation')].pop();
+    const after = document.createRange(); after.setStartAfter(equation); after.collapse(true);
+    getSelection().removeAllRanges(); getSelection().addRange(after); return 1; })()`);
+  await wait(400);
+  await choose("font", "Open Sans");
+  await typeKeys("EE");
+  result.equation = await run(LOOK);
   // Undo takes typing back out.
   await run("document.getElementById('notes-editor').focus(); document.execCommand('undo'); document.execCommand('undo'); 1");
   await wait(400);
