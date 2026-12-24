@@ -1,8 +1,8 @@
 {
   "note": "Copied by Brightdesk-Type-Preview/scripts/sync-to-product.mjs. Do not edit these files here.",
   "sources": {
-    "brightdesk-fonts": "98cefcccababb77cb61b7507ea619566f179a632",
-    "brightdesk-type-preview": "680c286a7531a0ca779e88e8e17814f6df7cde79"
+    "brightdesk-fonts": "703334d9785eebf539ee602d1227984d5112e0b8",
+    "brightdesk-type-preview": "d56232e6689da3e5dd6bbb509bf4d0ab75a39933"
   },
   "files": {
     "brightdesk-fonts/assets/fonts/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -541,13 +541,13 @@
     "brightdesk-type-preview/src/system-fonts.mjs": "8cbf238c83a9abc841718e08c9fe89ac0b4353c6295e97a52d62ef7cdc4dfed5",
     "brightdesk-type-preview/ui/document-text.js": "e123b8830fdf49755fd97abd03f1b20bf94296a763c91465e9278bb83a58f8ef",
     "brightdesk-type-preview/ui/font-menu.mjs": "efffb77ac44ddda7ae3dc8a3adb724712dda26aab3383c6d6db216353b60936e",
-    "brightdesk-type-preview/ui/font-picker.mjs": "3de9bbf781f6ce3ae5a83bdd8ff57a1276afda7144544d33ed77bc04674ea529",
-    "brightdesk-type-preview/ui/font-preview.mjs": "8b8030d0b46b960ac804480cb47ce368ef9a58909efc26f208c20df621f0c948",
+    "brightdesk-type-preview/ui/font-picker.mjs": "f4a0a5be135f29de0b8101539afad1103f83e6785c1a917b678ee236db45f7f6",
+    "brightdesk-type-preview/ui/font-preview.mjs": "c234cf2354edca9214565beecfbd52bd59ff73c103abf4430fd0e1a819663568",
     "brightdesk-type-preview/ui/index.html": "759d45b192da93cae0ee638bccd10c424911a30bacc3a79fd75087b9fb653d79",
     "brightdesk-type-preview/ui/popup.mjs": "762cde1f1c5c318a843ecf293a04d987d1d6a18a31e1b718efd187b0cdf4fcde",
     "brightdesk-type-preview/ui/shared.mjs": "62e4f297033a39a529965dd8e5fb9b5ab8ad6017d04cf4cc4111264c366aea15",
-    "brightdesk-type-preview/ui/size-picker.mjs": "c0c6ef859e83fe98b824c67ef4f2b6cbee4c8d4ac34bfc5f067db3ff71a8327b",
+    "brightdesk-type-preview/ui/size-picker.mjs": "4070e13689e1a59e122526b7fd35db4ad91ba3fc57ba463d0785d4955738f997",
     "brightdesk-type-preview/ui/start.mjs": "22ee1d0dce7dcf95c1d9297009b9da454eb0865343c67883241be70c2cb4a19e",
-    "brightdesk-type-preview/ui/styles.mjs": "47c84d46ba316d219b9cdb14e788d21edc9121717a08fd79369c6f9f3deb8c0d"
+    "brightdesk-type-preview/ui/styles.mjs": "5b5c48a4f0f5231f38849cc14c25cb312b6a7fa09a6ed5509401b222a4bb0809"
   }
 }
