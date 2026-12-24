@@ -17,8 +17,8 @@
 @media screen {
 html.bd-notes .notes-top-tabs { position: sticky; z-index: 5; top: 0; display: flex; flex: none; order: -1; align-items: flex-end; gap: 3px; min-width: 0; height: 37px; padding: 0 10px; overflow-x: auto; background: var(--bd-bar); border-bottom: 3px solid var(--open-section); scrollbar-width: none; }
 html.bd-notes .notes-top-tab { flex: 0 0 auto; max-width: 190px; height: 29px; min-height: 0; margin: 0; padding: 0 15px; overflow: hidden; color: var(--bd-ink2); background: color-mix(in srgb, var(--section) 38%, var(--bd-bar)); border: 0; border-radius: 7px 7px 0 0; box-shadow: none; font: inherit; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
-html.bd-notes .notes-top-tab:hover { background: color-mix(in srgb, var(--section) 55%, var(--bd-bar)); }
-html.bd-notes .notes-top-tab[aria-current="page"] { height: 33px; background: color-mix(in srgb, var(--section) 72%, var(--bd-field)); color: #1f1f24; font-weight: 600; }
+html.bd-notes .notes-top-tab:hover { background: color-mix(in srgb, var(--section) 48%, var(--bd-bar)); }
+html.bd-notes .notes-top-tab[aria-current="page"] { height: 33px; background: color-mix(in srgb, var(--section) 72%, #fff); color: #1f1f24; font-weight: 600; }
 html.bd-notes .notes-top-tab:focus-visible { outline: 2px solid var(--bd-accent2); outline-offset: -3px; }
 html.bd-notes .notes-top-add { display: grid; flex: 0 0 30px; place-items: center; height: 29px; min-height: 0; margin: 0 0 0 3px; padding: 0; color: var(--bd-ink2); background: none; border: 0; border-radius: 5px; cursor: pointer; }
 html.bd-notes .notes-top-add:hover { background: var(--bd-hover); }
