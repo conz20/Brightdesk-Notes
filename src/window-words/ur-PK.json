@@ -899,5 +899,22 @@
   "The official font source could not be reached. Fonts already on this computer still work.": "سرکاری فونٹ ماخذ تک رسائی نہیں ہو سکی۔ اس کمپیوٹر پر پہلے سے موجود فونٹس اب بھی کام کرتے ہیں۔",
   "System Fonts": "سسٹم فونٹس",
   "Display": "ڈسپلے",
-  "Save this page as a file…": "اس صفحے کو فائل کے طور پر محفوظ کریں…"
+  "Save this page as a file…": "اس صفحے کو فائل کے طور پر محفوظ کریں…",
+  "Your templates": "آپ کے ٹیمپلیٹس",
+  "Import a template…": "ٹیمپلیٹ امپورٹ کریں…",
+  "Find templates online": "آن لائن ٹیمپلیٹس تلاش کریں",
+  "Opens template websites in your web browser. Download one there, then import it here.": "آپ کے ویب براؤزر میں ٹیمپلیٹ ویب سائٹس کھولتا ہے۔ وہاں سے ایک ڈاؤن لوڈ کریں، پھر اسے یہاں امپورٹ کریں۔",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "آپ کے امپورٹ کردہ ٹیمپلیٹس یہاں ظاہر ہوتے ہیں۔ یہ اسی ڈیوائس پر رکھے جاتے ہیں اور انٹرنیٹ کے بغیر کام کرتے ہیں۔",
+  "Template imported": "ٹیمپلیٹ امپورٹ ہو گیا",
+  "This file was not imported.": "یہ فائل امپورٹ نہیں ہوئی۔",
+  "Getting the preview ready…": "پیش منظر تیار کیا جا رہا ہے…",
+  "Imported from {file}": "{file} سے امپورٹ کیا گیا",
+  "Checked for safety when it was imported, including by {scanner}.": "امپورٹ کرتے وقت حفاظت کے لیے جانچا گیا، بشمول {scanner} کے ذریعے۔",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "امپورٹ کرتے وقت حفاظت کے لیے جانچا گیا۔ اس کمپیوٹر پر کوئی وائرس اسکینر اسے مزید نہیں جانچ سکا۔",
+  "What Brightdesk changed": "Brightdesk نے کیا تبدیل کیا",
+  "What may look different": "جو مختلف دکھائی دے سکتا ہے",
+  "Remove from your templates": "اپنے ٹیمپلیٹس سے ہٹائیں",
+  "Your templates are kept on this device and work without the internet.": "آپ کے ٹیمپلیٹس اسی ڈیوائس پر رکھے جاتے ہیں اور انٹرنیٹ کے بغیر کام کرتے ہیں۔",
+  "Your template": "آپ کا ٹیمپلیٹ",
+  "Remove this template? The file you downloaded is not changed.": "یہ ٹیمپلیٹ ہٹائیں؟ آپ کی ڈاؤن لوڈ کردہ فائل تبدیل نہیں ہوتی۔"
 }

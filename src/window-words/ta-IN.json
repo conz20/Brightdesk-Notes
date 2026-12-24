@@ -899,5 +899,22 @@
   "The official font source could not be reached. Fonts already on this computer still work.": "அதிகாரப்பூர்வ எழுத்துரு மூலத்தை அணுக முடியவில்லை. இந்தக் கணினியில் ஏற்கெனவே உள்ள எழுத்துருக்கள் தொடர்ந்து செயல்படும்.",
   "System Fonts": "கணினி எழுத்துருக்கள்",
   "Display": "காட்சி",
-  "Save this page as a file…": "இந்தப் பக்கத்தைக் கோப்பாகச் சேமி…"
+  "Save this page as a file…": "இந்தப் பக்கத்தைக் கோப்பாகச் சேமி…",
+  "Your templates": "உங்கள் வார்ப்புருக்கள்",
+  "Import a template…": "வார்ப்புருவை இறக்குமதி செய்…",
+  "Find templates online": "ஆன்லைனில் வார்ப்புருக்களைக் கண்டறி",
+  "Opens template websites in your web browser. Download one there, then import it here.": "உங்கள் இணைய உலாவியில் வார்ப்புரு இணையதளங்களைத் திறக்கும். அங்கே ஒன்றைப் பதிவிறக்கி, பின்னர் இங்கே இறக்குமதி செய்யவும்.",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "நீங்கள் இறக்குமதி செய்யும் வார்ப்புருக்கள் இங்கே தோன்றும். அவை இந்தச் சாதனத்திலேயே வைக்கப்பட்டு இணையம் இல்லாமலும் செயல்படும்.",
+  "Template imported": "வார்ப்புரு இறக்குமதி செய்யப்பட்டது",
+  "This file was not imported.": "இந்தக் கோப்பு இறக்குமதி செய்யப்படவில்லை.",
+  "Getting the preview ready…": "முன்னோட்டம் தயாராகிறது…",
+  "Imported from {file}": "{file} இலிருந்து இறக்குமதி செய்யப்பட்டது",
+  "Checked for safety when it was imported, including by {scanner}.": "இறக்குமதி செய்யப்பட்டபோது பாதுகாப்புக்காகச் சரிபார்க்கப்பட்டது, {scanner} மூலமும்.",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "இறக்குமதி செய்யப்பட்டபோது பாதுகாப்புக்காகச் சரிபார்க்கப்பட்டது. இந்தக் கணினியில் உள்ள எந்த வைரஸ் ஸ்கேனராலும் இதைக் கூடுதலாகச் சரிபார்க்க முடியவில்லை.",
+  "What Brightdesk changed": "Brightdesk மாற்றியவை",
+  "What may look different": "வேறுபட்டுத் தோன்றக்கூடியவை",
+  "Remove from your templates": "உங்கள் வார்ப்புருக்களிலிருந்து அகற்று",
+  "Your templates are kept on this device and work without the internet.": "உங்கள் வார்ப்புருக்கள் இந்தச் சாதனத்திலேயே வைக்கப்பட்டு இணையம் இல்லாமலும் செயல்படும்.",
+  "Your template": "உங்கள் வார்ப்புரு",
+  "Remove this template? The file you downloaded is not changed.": "இந்த வார்ப்புருவை அகற்றவா? நீங்கள் பதிவிறக்கிய கோப்பு மாற்றப்படாது."
 }

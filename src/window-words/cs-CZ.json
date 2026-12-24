@@ -899,5 +899,22 @@
   "The official font source could not be reached. Fonts already on this computer still work.": "Oficiální zdroj písem není dostupný. Písma, která už jsou v tomto počítači, fungují dál.",
   "System Fonts": "Systémová písma",
   "Display": "Ozdobná",
-  "Save this page as a file…": "Uložit tuto stránku jako soubor…"
+  "Save this page as a file…": "Uložit tuto stránku jako soubor…",
+  "Your templates": "Vaše šablony",
+  "Import a template…": "Importovat šablonu…",
+  "Find templates online": "Najít šablony online",
+  "Opens template websites in your web browser. Download one there, then import it here.": "Otevře weby se šablonami ve webovém prohlížeči. Tam si šablonu stáhněte a pak ji importujte sem.",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "Zde se zobrazí importované šablony. Jsou uložené v tomto zařízení a fungují bez internetu.",
+  "Template imported": "Šablona byla importována",
+  "This file was not imported.": "Tento soubor nebyl importován.",
+  "Getting the preview ready…": "Připravuje se náhled…",
+  "Imported from {file}": "Importováno z {file}",
+  "Checked for safety when it was imported, including by {scanner}.": "Při importu zkontrolováno z hlediska bezpečnosti, mimo jiné programem {scanner}.",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "Při importu zkontrolováno z hlediska bezpečnosti. Žádný antivirový program v tomto počítači to nemohl zkontrolovat také.",
+  "What Brightdesk changed": "Co Brightdesk změnil",
+  "What may look different": "Co může vypadat jinak",
+  "Remove from your templates": "Odebrat z vašich šablon",
+  "Your templates are kept on this device and work without the internet.": "Vaše šablony jsou uložené v tomto zařízení a fungují bez internetu.",
+  "Your template": "Vaše šablona",
+  "Remove this template? The file you downloaded is not changed.": "Odebrat tuto šablonu? Stažený soubor se nezmění."
 }

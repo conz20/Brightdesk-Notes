@@ -899,5 +899,22 @@
   "The official font source could not be reached. Fonts already on this computer still work.": "Ba a iya isa ga tushen font na hukuma ba. Font da ke wannan kwamfuta suna aiki har yanzu.",
   "System Fonts": "Font na tsarin",
   "Display": "Na nuni",
-  "Save this page as a file…": "Ajiye wannan shafi a matsayin fayil…"
+  "Save this page as a file…": "Ajiye wannan shafi a matsayin fayil…",
+  "Your templates": "Samfuranku",
+  "Import a template…": "Shigo da samfuri…",
+  "Find templates online": "Nemo samfura a intanet",
+  "Opens template websites in your web browser. Download one there, then import it here.": "Yana buɗe gidajen yanar gizo na samfura a burauzarku. Sauke ɗaya a can, sannan ku shigo da shi nan.",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "Samfuran da kuka shigo da su suna bayyana a nan. Ana ajiye su a wannan na'ura kuma suna aiki ba tare da intanet ba.",
+  "Template imported": "An shigo da samfuri",
+  "This file was not imported.": "Ba a shigo da wannan fayil ba.",
+  "Getting the preview ready…": "Ana shirya samfoti…",
+  "Imported from {file}": "An shigo da shi daga {file}",
+  "Checked for safety when it was imported, including by {scanner}.": "An duba lafiyarsa lokacin da aka shigo da shi, har da ta {scanner}.",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "An duba lafiyarsa lokacin da aka shigo da shi. Babu wani mai binciken ƙwayar cuta a wannan kwamfuta da ya iya duba shi shi ma.",
+  "What Brightdesk changed": "Abin da Brightdesk ya canza",
+  "What may look different": "Abin da zai iya bambanta",
+  "Remove from your templates": "Cire daga samfuranku",
+  "Your templates are kept on this device and work without the internet.": "Ana ajiye samfuranku a wannan na'ura kuma suna aiki ba tare da intanet ba.",
+  "Your template": "Samfurinku",
+  "Remove this template? The file you downloaded is not changed.": "A cire wannan samfuri? Fayil ɗin da kuka sauke ba zai canza ba."
 }

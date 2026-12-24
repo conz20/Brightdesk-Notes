@@ -899,5 +899,22 @@
   "The official font source could not be reached. Fonts already on this computer still work.": "A kò lè dé orísun fọ́ǹtì ìjọba. Àwọn fọ́ǹtì tí ó ti wà lórí kọ̀mpútà yìí ṣì ń ṣiṣẹ́.",
   "System Fonts": "Àwọn fọ́ǹtì ètò",
   "Display": "Ìfihàn",
-  "Save this page as a file…": "Fi ojú-ìwé yìí pamọ́ bí fáìlì…"
+  "Save this page as a file…": "Fi ojú-ìwé yìí pamọ́ bí fáìlì…",
+  "Your templates": "Àwọn àwòṣe yín",
+  "Import a template…": "Kó àwòṣe wọlé…",
+  "Find templates online": "Wá àwọn àwòṣe lórí íńtánẹ́ẹ̀tì",
+  "Opens template websites in your web browser. Download one there, then import it here.": "Ó ń ṣí àwọn ojú-òpó àwòṣe nínú aṣàwákiri yín. Ẹ gba ọ̀kan sílẹ̀ níbẹ̀, lẹ́yìn náà ẹ kó o wọlé síbí.",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "Àwọn àwòṣe tí ẹ kó wọlé máa ń hàn níbí. Wọ́n wà lórí ẹ̀rọ yìí, wọ́n sì ń ṣiṣẹ́ láìsí íńtánẹ́ẹ̀tì.",
+  "Template imported": "A ti kó àwòṣe wọlé",
+  "This file was not imported.": "A kò kó fáìlì yìí wọlé.",
+  "Getting the preview ready…": "Ó ń pèsè àwòtẹ́lẹ̀…",
+  "Imported from {file}": "A kó o wọlé láti {file}",
+  "Checked for safety when it was imported, including by {scanner}.": "A ṣàyẹ̀wò rẹ̀ fún ààbò nígbà tí a kó o wọlé, pẹ̀lú {scanner}.",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "A ṣàyẹ̀wò rẹ̀ fún ààbò nígbà tí a kó o wọlé. Kò sí aṣàyẹ̀wò fáírọ́ọ̀sì kankan lórí kọ̀ǹpútà yìí tí ó lè ṣàyẹ̀wò rẹ̀ pẹ̀lú.",
+  "What Brightdesk changed": "Ohun tí Brightdesk yí padà",
+  "What may look different": "Ohun tó lè yàtọ̀",
+  "Remove from your templates": "Yọ kúrò nínú àwọn àwòṣe yín",
+  "Your templates are kept on this device and work without the internet.": "Àwọn àwòṣe yín wà lórí ẹ̀rọ yìí, wọ́n sì ń ṣiṣẹ́ láìsí íńtánẹ́ẹ̀tì.",
+  "Your template": "Àwòṣe yín",
+  "Remove this template? The file you downloaded is not changed.": "Ṣé kí a yọ àwòṣe yìí kúrò? Fáìlì tí ẹ gbà sílẹ̀ kò ní yípadà."
 }

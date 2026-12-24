@@ -899,5 +899,22 @@
   "The official font source could not be reached. Fonts already on this computer still work.": "Hindi maabot ang opisyal na pinagmulan ng font. Gumagana pa rin ang mga font na nasa computer na ito.",
   "System Fonts": "Mga font ng system",
   "Display": "Pang-display",
-  "Save this page as a file…": "I-save ang pahinang ito bilang file…"
+  "Save this page as a file…": "I-save ang pahinang ito bilang file…",
+  "Your templates": "Iyong mga template",
+  "Import a template…": "Mag-import ng template…",
+  "Find templates online": "Maghanap ng mga template online",
+  "Opens template websites in your web browser. Download one there, then import it here.": "Binubuksan ang mga website ng template sa iyong web browser. Mag-download ng isa roon, saka i-import dito.",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "Lalabas dito ang mga template na ini-import mo. Nakatago ang mga ito sa device na ito at gumagana nang walang internet.",
+  "Template imported": "Na-import ang template",
+  "This file was not imported.": "Hindi na-import ang file na ito.",
+  "Getting the preview ready…": "Inihahanda ang preview…",
+  "Imported from {file}": "In-import mula sa {file}",
+  "Checked for safety when it was imported, including by {scanner}.": "Sinuri para sa kaligtasan noong in-import, kasama ng {scanner}.",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "Sinuri para sa kaligtasan noong in-import. Walang virus scanner sa computer na ito na nakasuri rin dito.",
+  "What Brightdesk changed": "Mga binago ng Brightdesk",
+  "What may look different": "Mga maaaring magmukhang iba",
+  "Remove from your templates": "Alisin sa iyong mga template",
+  "Your templates are kept on this device and work without the internet.": "Nakatago sa device na ito ang iyong mga template at gumagana nang walang internet.",
+  "Your template": "Iyong template",
+  "Remove this template? The file you downloaded is not changed.": "Alisin ang template na ito? Hindi mababago ang file na na-download mo."
 }

@@ -899,5 +899,22 @@
   "The official font source could not be reached. Fonts already on this computer still work.": "De officiële bron van lettertypen is niet bereikbaar. Lettertypen die al op deze computer staan, werken nog steeds.",
   "System Fonts": "Systeemlettertypen",
   "Display": "Decoratief",
-  "Save this page as a file…": "Deze pagina opslaan als bestand…"
+  "Save this page as a file…": "Deze pagina opslaan als bestand…",
+  "Your templates": "Je sjablonen",
+  "Import a template…": "Een sjabloon importeren…",
+  "Find templates online": "Online sjablonen zoeken",
+  "Opens template websites in your web browser. Download one there, then import it here.": "Opent websites met sjablonen in je webbrowser. Download daar een sjabloon en importeer het hier.",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "Sjablonen die je importeert, verschijnen hier. Ze worden op dit apparaat bewaard en werken zonder internet.",
+  "Template imported": "Sjabloon geïmporteerd",
+  "This file was not imported.": "Dit bestand is niet geïmporteerd.",
+  "Getting the preview ready…": "Voorbeeld voorbereiden…",
+  "Imported from {file}": "Geïmporteerd uit {file}",
+  "Checked for safety when it was imported, including by {scanner}.": "Bij het importeren op veiligheid gecontroleerd, ook door {scanner}.",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "Bij het importeren op veiligheid gecontroleerd. Er was geen virusscanner op deze computer die het ook kon controleren.",
+  "What Brightdesk changed": "Wat Brightdesk heeft gewijzigd",
+  "What may look different": "Wat er anders kan uitzien",
+  "Remove from your templates": "Verwijderen uit je sjablonen",
+  "Your templates are kept on this device and work without the internet.": "Je sjablonen worden op dit apparaat bewaard en werken zonder internet.",
+  "Your template": "Je sjabloon",
+  "Remove this template? The file you downloaded is not changed.": "Dit sjabloon verwijderen? Het bestand dat je hebt gedownload, wordt niet gewijzigd."
 }

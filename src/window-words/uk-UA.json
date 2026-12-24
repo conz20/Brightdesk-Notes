@@ -899,5 +899,22 @@
   "The official font source could not be reached. Fonts already on this computer still work.": "Не вдалося з'єднатися з офіційним джерелом шрифтів. Шрифти, які вже є на цьому комп'ютері, і далі працюють.",
   "System Fonts": "Системні шрифти",
   "Display": "Декоративні",
-  "Save this page as a file…": "Зберегти цю сторінку як файл…"
+  "Save this page as a file…": "Зберегти цю сторінку як файл…",
+  "Your templates": "Ваші шаблони",
+  "Import a template…": "Імпортувати шаблон…",
+  "Find templates online": "Знайти шаблони в інтернеті",
+  "Opens template websites in your web browser. Download one there, then import it here.": "Відкриває сайти з шаблонами у вашому браузері. Завантажте там шаблон, а потім імпортуйте його сюди.",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "Тут з’являються імпортовані шаблони. Вони зберігаються на цьому пристрої та працюють без інтернету.",
+  "Template imported": "Шаблон імпортовано",
+  "This file was not imported.": "Цей файл не імпортовано.",
+  "Getting the preview ready…": "Підготовка попереднього перегляду…",
+  "Imported from {file}": "Імпортовано з {file}",
+  "Checked for safety when it was imported, including by {scanner}.": "Перевірено на безпеку під час імпорту, зокрема за допомогою {scanner}.",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "Перевірено на безпеку під час імпорту. Жоден антивірус на цьому комп’ютері не зміг додатково його перевірити.",
+  "What Brightdesk changed": "Що змінив Brightdesk",
+  "What may look different": "Що може виглядати інакше",
+  "Remove from your templates": "Вилучити з ваших шаблонів",
+  "Your templates are kept on this device and work without the internet.": "Ваші шаблони зберігаються на цьому пристрої та працюють без інтернету.",
+  "Your template": "Ваш шаблон",
+  "Remove this template? The file you downloaded is not changed.": "Вилучити цей шаблон? Завантажений файл не зміниться."
 }

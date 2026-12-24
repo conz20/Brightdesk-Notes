@@ -899,5 +899,22 @@
   "The official font source could not be reached. Fonts already on this computer still work.": "ไม่สามารถเชื่อมต่อแหล่งแบบอักษรอย่างเป็นทางการได้ แบบอักษรที่มีอยู่ในคอมพิวเตอร์เครื่องนี้ยังใช้งานได้",
   "System Fonts": "แบบอักษรของระบบ",
   "Display": "การแสดงผล",
-  "Save this page as a file…": "บันทึกหน้านี้เป็นไฟล์…"
+  "Save this page as a file…": "บันทึกหน้านี้เป็นไฟล์…",
+  "Your templates": "เทมเพลตทั้งหมดของคุณ",
+  "Import a template…": "นำเข้าเทมเพลต…",
+  "Find templates online": "ค้นหาเทมเพลตออนไลน์",
+  "Opens template websites in your web browser. Download one there, then import it here.": "เปิดเว็บไซต์เทมเพลตในเว็บเบราว์เซอร์ของคุณ ดาวน์โหลดเทมเพลตจากที่นั่น แล้วนำเข้าที่นี่",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "เทมเพลตที่คุณนำเข้าจะแสดงที่นี่ โดยจะเก็บไว้ในอุปกรณ์นี้และใช้งานได้โดยไม่ต้องใช้อินเทอร์เน็ต",
+  "Template imported": "นำเข้าเทมเพลตแล้ว",
+  "This file was not imported.": "ไม่ได้นำเข้าไฟล์นี้",
+  "Getting the preview ready…": "กำลังเตรียมตัวอย่าง…",
+  "Imported from {file}": "นำเข้าจาก {file}",
+  "Checked for safety when it was imported, including by {scanner}.": "ตรวจสอบความปลอดภัยแล้วเมื่อนำเข้า รวมถึงโดย {scanner}",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "ตรวจสอบความปลอดภัยแล้วเมื่อนำเข้า ไม่มีโปรแกรมสแกนไวรัสในคอมพิวเตอร์เครื่องนี้ที่ตรวจสอบเพิ่มเติมได้",
+  "What Brightdesk changed": "สิ่งที่ Brightdesk เปลี่ยนแปลง",
+  "What may look different": "สิ่งที่อาจดูแตกต่างไป",
+  "Remove from your templates": "นำออกจากเทมเพลตของคุณ",
+  "Your templates are kept on this device and work without the internet.": "เทมเพลตของคุณจะเก็บไว้ในอุปกรณ์นี้และใช้งานได้โดยไม่ต้องใช้อินเทอร์เน็ต",
+  "Your template": "เทมเพลตของคุณ",
+  "Remove this template? The file you downloaded is not changed.": "นำเทมเพลตนี้ออกหรือไม่ ไฟล์ที่คุณดาวน์โหลดไว้จะไม่เปลี่ยนแปลง"
 }

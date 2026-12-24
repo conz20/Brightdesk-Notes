@@ -899,5 +899,22 @@
   "The official font source could not be reached. Fonts already on this computer still work.": "অফিশিয়াল ফন্ট উৎসে পৌঁছানো যায়নি। এই কম্পিউটারে আগে থেকে থাকা ফন্টগুলো এখনও কাজ করে।",
   "System Fonts": "সিস্টেম ফন্ট",
   "Display": "প্রদর্শন",
-  "Save this page as a file…": "এই পৃষ্ঠাটি ফাইল হিসেবে সংরক্ষণ করুন…"
+  "Save this page as a file…": "এই পৃষ্ঠাটি ফাইল হিসেবে সংরক্ষণ করুন…",
+  "Your templates": "আপনার টেমপ্লেটসমূহ",
+  "Import a template…": "একটি টেমপ্লেট ইমপোর্ট করুন…",
+  "Find templates online": "অনলাইনে টেমপ্লেট খুঁজুন",
+  "Opens template websites in your web browser. Download one there, then import it here.": "আপনার ওয়েব ব্রাউজারে টেমপ্লেট ওয়েবসাইট খোলে। সেখান থেকে একটি ডাউনলোড করুন, তারপর এখানে ইমপোর্ট করুন।",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "আপনার ইমপোর্ট করা টেমপ্লেট এখানে দেখা যায়। এগুলো এই ডিভাইসে রাখা হয় এবং ইন্টারনেট ছাড়াই কাজ করে।",
+  "Template imported": "টেমপ্লেট ইমপোর্ট করা হয়েছে",
+  "This file was not imported.": "এই ফাইলটি ইমপোর্ট করা হয়নি।",
+  "Getting the preview ready…": "প্রিভিউ প্রস্তুত করা হচ্ছে…",
+  "Imported from {file}": "{file} থেকে ইমপোর্ট করা",
+  "Checked for safety when it was imported, including by {scanner}.": "ইমপোর্ট করার সময় নিরাপত্তার জন্য পরীক্ষা করা হয়েছে, {scanner} দিয়েও।",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "ইমপোর্ট করার সময় নিরাপত্তার জন্য পরীক্ষা করা হয়েছে। এই কম্পিউটারের কোনো ভাইরাস স্ক্যানার এটি অতিরিক্তভাবে পরীক্ষা করতে পারেনি।",
+  "What Brightdesk changed": "Brightdesk যা পরিবর্তন করেছে",
+  "What may look different": "যা ভিন্ন দেখাতে পারে",
+  "Remove from your templates": "আপনার টেমপ্লেট থেকে সরান",
+  "Your templates are kept on this device and work without the internet.": "আপনার টেমপ্লেটগুলো এই ডিভাইসে রাখা হয় এবং ইন্টারনেট ছাড়াই কাজ করে।",
+  "Your template": "আপনার টেমপ্লেট",
+  "Remove this template? The file you downloaded is not changed.": "এই টেমপ্লেটটি সরাবেন? আপনার ডাউনলোড করা ফাইলটি বদলাবে না।"
 }

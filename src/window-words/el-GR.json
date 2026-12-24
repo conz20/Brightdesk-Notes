@@ -899,5 +899,22 @@
   "The official font source could not be reached. Fonts already on this computer still work.": "Δεν ήταν δυνατή η πρόσβαση στην επίσημη πηγή γραμματοσειρών. Οι γραμματοσειρές που υπάρχουν ήδη σε αυτόν τον υπολογιστή εξακολουθούν να λειτουργούν.",
   "System Fonts": "Γραμματοσειρές συστήματος",
   "Display": "Διακοσμητική",
-  "Save this page as a file…": "Αποθήκευση αυτής της σελίδας ως αρχείο…"
+  "Save this page as a file…": "Αποθήκευση αυτής της σελίδας ως αρχείο…",
+  "Your templates": "Τα πρότυπά σας",
+  "Import a template…": "Εισαγωγή προτύπου…",
+  "Find templates online": "Εύρεση προτύπων στο διαδίκτυο",
+  "Opens template websites in your web browser. Download one there, then import it here.": "Ανοίγει ιστότοπους προτύπων στο πρόγραμμα περιήγησής σας. Κατεβάστε ένα πρότυπο εκεί και, στη συνέχεια, εισαγάγετέ το εδώ.",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "Τα πρότυπα που εισάγετε εμφανίζονται εδώ. Φυλάσσονται σε αυτήν τη συσκευή και λειτουργούν χωρίς διαδίκτυο.",
+  "Template imported": "Το πρότυπο εισήχθη",
+  "This file was not imported.": "Αυτό το αρχείο δεν εισήχθη.",
+  "Getting the preview ready…": "Προετοιμασία προεπισκόπησης…",
+  "Imported from {file}": "Εισήχθη από {file}",
+  "Checked for safety when it was imported, including by {scanner}.": "Ελέγχθηκε για ασφάλεια κατά την εισαγωγή, και από το {scanner}.",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "Ελέγχθηκε για ασφάλεια κατά την εισαγωγή. Κανένα πρόγραμμα προστασίας από ιούς σε αυτόν τον υπολογιστή δεν μπόρεσε να το ελέγξει επιπλέον.",
+  "What Brightdesk changed": "Τι άλλαξε το Brightdesk",
+  "What may look different": "Τι μπορεί να φαίνεται διαφορετικό",
+  "Remove from your templates": "Κατάργηση από τα πρότυπά σας",
+  "Your templates are kept on this device and work without the internet.": "Τα πρότυπά σας φυλάσσονται σε αυτήν τη συσκευή και λειτουργούν χωρίς διαδίκτυο.",
+  "Your template": "Το πρότυπό σας",
+  "Remove this template? The file you downloaded is not changed.": "Κατάργηση αυτού του προτύπου; Το αρχείο που κατεβάσατε δεν αλλάζει."
 }

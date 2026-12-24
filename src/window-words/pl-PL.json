@@ -899,5 +899,22 @@
   "The official font source could not be reached. Fonts already on this computer still work.": "Nie można połączyć się z oficjalnym źródłem czcionek. Czcionki, które już są na tym komputerze, nadal działają.",
   "System Fonts": "Czcionki systemowe",
   "Display": "Ozdobne",
-  "Save this page as a file…": "Zapisz tę stronę jako plik…"
+  "Save this page as a file…": "Zapisz tę stronę jako plik…",
+  "Your templates": "Twoje szablony",
+  "Import a template…": "Importuj szablon…",
+  "Find templates online": "Znajdź szablony online",
+  "Opens template websites in your web browser. Download one there, then import it here.": "Otwiera witryny z szablonami w przeglądarce internetowej. Pobierz tam szablon, a następnie zaimportuj go tutaj.",
+  "Templates you import appear here. They are kept on this device and work without the internet.": "Tutaj pojawiają się zaimportowane szablony. Są przechowywane na tym urządzeniu i działają bez internetu.",
+  "Template imported": "Szablon zaimportowany",
+  "This file was not imported.": "Ten plik nie został zaimportowany.",
+  "Getting the preview ready…": "Przygotowywanie podglądu…",
+  "Imported from {file}": "Zaimportowano z {file}",
+  "Checked for safety when it was imported, including by {scanner}.": "Sprawdzono pod kątem bezpieczeństwa podczas importu, również za pomocą {scanner}.",
+  "Checked for safety when it was imported. No virus scanner on this computer could check it as well.": "Sprawdzono pod kątem bezpieczeństwa podczas importu. Żaden skaner antywirusowy na tym komputerze nie mógł go dodatkowo sprawdzić.",
+  "What Brightdesk changed": "Co zmienił Brightdesk",
+  "What may look different": "Co może wyglądać inaczej",
+  "Remove from your templates": "Usuń z Twoich szablonów",
+  "Your templates are kept on this device and work without the internet.": "Twoje szablony są przechowywane na tym urządzeniu i działają bez internetu.",
+  "Your template": "Twój szablon",
+  "Remove this template? The file you downloaded is not changed.": "Usunąć ten szablon? Pobrany plik nie zostanie zmieniony."
 }
