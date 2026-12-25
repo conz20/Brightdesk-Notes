@@ -916,5 +916,10 @@
   "Remove from your templates": "Retirer de vos modèles",
   "Your templates are kept on this device and work without the internet.": "Vos modèles restent sur cet appareil et fonctionnent sans internet.",
   "Your template": "Votre modèle",
-  "Remove this template? The file you downloaded is not changed.": "Retirer ce modèle ? Le fichier que vous avez téléchargé n’est pas modifié."
+  "Remove this template? The file you downloaded is not changed.": "Retirer ce modèle ? Le fichier que vous avez téléchargé n’est pas modifié.",
+  "Fit width": "Ajuster à la largeur",
+  "Show the whole width": "Afficher toute la largeur",
+  "Not taking jobs": "N’accepte pas de travaux",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Envoyé, mais l’imprimante est en pause. L’impression se fera à la reprise.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Envoyé, mais l’imprimante est hors ligne. L’impression se fera à son retour."
 }

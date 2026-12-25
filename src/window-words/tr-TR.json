@@ -916,5 +916,10 @@
   "Remove from your templates": "Şablonlarınızdan kaldır",
   "Your templates are kept on this device and work without the internet.": "Şablonlarınız bu cihazda saklanır ve internet olmadan çalışır.",
   "Your template": "Şablonunuz",
-  "Remove this template? The file you downloaded is not changed.": "Bu şablon kaldırılsın mı? İndirdiğiniz dosya değişmez."
+  "Remove this template? The file you downloaded is not changed.": "Bu şablon kaldırılsın mı? İndirdiğiniz dosya değişmez.",
+  "Fit width": "Genişliğe sığdır",
+  "Show the whole width": "Tüm genişliği göster",
+  "Not taking jobs": "İş kabul etmiyor",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Gönderildi, ancak yazıcı duraklatılmış. Yeniden başlayınca yazdıracak.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Gönderildi, ancak yazıcı çevrimdışı. Geri gelince yazdıracak."
 }

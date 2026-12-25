@@ -916,5 +916,10 @@
   "Remove from your templates": "إزالة من قوالبك",
   "Your templates are kept on this device and work without the internet.": "تُحفظ قوالبك على هذا الجهاز وتعمل دون اتصال بالإنترنت.",
   "Your template": "قالبك",
-  "Remove this template? The file you downloaded is not changed.": "هل تريد إزالة هذا القالب؟ لن يتغير الملف الذي نزّلته."
+  "Remove this template? The file you downloaded is not changed.": "هل تريد إزالة هذا القالب؟ لن يتغير الملف الذي نزّلته.",
+  "Fit width": "ملاءمة العرض",
+  "Show the whole width": "إظهار العرض كاملاً",
+  "Not taking jobs": "لا تقبل المهام",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "أُرسلت، لكن الطابعة متوقفة مؤقتًا. ستطبع عند استئنافها.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "أُرسلت، لكن الطابعة غير متصلة. ستطبع عند عودتها."
 }

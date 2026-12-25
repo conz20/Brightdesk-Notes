@@ -11,13 +11,17 @@ const MAX_PRINTERS = 500;
 const WINDOWS_QUESTION = [
   "$ErrorActionPreference = 'Stop'",
   "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8",
-  "ConvertTo-Json -Compress @(Get-CimInstance -ClassName Win32_Printer | Select-Object Name, Default, WorkOffline, PrinterStatus, Capabilities)",
+  "ConvertTo-Json -Compress @(Get-CimInstance -ClassName Win32_Printer | Select-Object Name, Default, WorkOffline, PrinterStatus, PrinterState, ExtendedPrinterStatus, Capabilities)",
 ].join("; ");
+
+// PRINTER_STATUS_PAUSED and PRINTER_STATUS_OFFLINE of the Windows print queue.
+const QUEUE_PAUSED = 0x1;
+const QUEUE_OFFLINE = 0x80;
 
 const runSystemCommand = (command, args, options) => execFileAsync(command, args, options);
 const unknown = () => ({ defaultName: null, printers: new Map() });
 
-// CUPS on macOS and Linux: the answer of "lpstat -d -l -p" in plain English.
+// CUPS on macOS and Linux: the answer of "lpstat -d -l -p -a" in plain English.
 export function readCupsStates(output) {
   const answer = unknown();
   if (typeof output !== "string") return answer;
@@ -26,6 +30,12 @@ export function readCupsStates(output) {
     const preferred = /^system default destination: (\S+)$/.exec(line);
     if (preferred) {
       answer.defaultName = preferred[1];
+      continue;
+    }
+    // A printer can be ready and still turn every new job away.
+    const refusing = /^(\S+) not accepting requests/.exec(line);
+    if (refusing) {
+      if (answer.printers.has(refusing[1])) answer.printers.get(refusing[1]).state = "refusing";
       continue;
     }
     const printer = /^printer (\S+) (is idle|now printing|disabled)/.exec(line);
@@ -53,9 +63,14 @@ export function readWindowsStates(output) {
   for (const printer of (Array.isArray(list) ? list : [list]).slice(0, MAX_PRINTERS)) {
     if (typeof printer?.Name !== "string" || !printer.Name) continue;
     const can = Array.isArray(printer.Capabilities) ? printer.Capabilities : [];
-    const state =
-      printer.WorkOffline === true || printer.PrinterStatus === 7
-        ? "offline"
+    // PrinterStatus alone calls a paused printer "other" or even "idle". PrinterState holds the marks of the print queue itself.
+    const marks = Number.isInteger(printer.PrinterState) ? printer.PrinterState : 0;
+    const isPaused = (marks & QUEUE_PAUSED) !== 0 || printer.ExtendedPrinterStatus === 8;
+    const isOffline = printer.WorkOffline === true || printer.PrinterStatus === 7 || (marks & QUEUE_OFFLINE) !== 0;
+    const state = isOffline
+      ? "offline"
+      : isPaused
+        ? "paused"
         : ({ 3: "ready", 4: "printing", 5: "printing", 6: "paused" }[printer.PrinterStatus] ?? null);
     answer.printers.set(printer.Name, {
       state,
@@ -75,7 +90,7 @@ export async function readPrinterStates({ platform = process.platform, env = pro
       const { stdout } = await runCommand(shell, ["-NoProfile", "-NonInteractive", "-Command", WINDOWS_QUESTION], LIMITS);
       return readWindowsStates(stdout);
     }
-    const { stdout } = await runCommand("lpstat", ["-d", "-l", "-p"], { ...LIMITS, env: { ...env, LC_ALL: "C", LANG: "C" } });
+    const { stdout } = await runCommand("lpstat", ["-d", "-l", "-p", "-a"], { ...LIMITS, env: { ...env, LC_ALL: "C", LANG: "C" } });
     return readCupsStates(stdout);
   } catch {
     // No print system, or it did not answer. The printers are still listed, without this extra information.

@@ -916,5 +916,10 @@
   "Remove from your templates": "Xóa khỏi mẫu của bạn",
   "Your templates are kept on this device and work without the internet.": "Mẫu của bạn được lưu trên thiết bị này và dùng được khi không có internet.",
   "Your template": "Mẫu của bạn",
-  "Remove this template? The file you downloaded is not changed.": "Xóa mẫu này? Tệp bạn đã tải về không bị thay đổi."
+  "Remove this template? The file you downloaded is not changed.": "Xóa mẫu này? Tệp bạn đã tải về không bị thay đổi.",
+  "Fit width": "Vừa chiều rộng",
+  "Show the whole width": "Hiện toàn bộ chiều rộng",
+  "Not taking jobs": "Không nhận lệnh in",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Đã gửi, nhưng máy in đang tạm dừng. Máy sẽ in khi hoạt động lại.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Đã gửi, nhưng máy in đang ngoại tuyến. Máy sẽ in khi kết nối lại."
 }
