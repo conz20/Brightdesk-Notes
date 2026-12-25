@@ -5,7 +5,7 @@ const path = require('node:path');
 const { BUILTIN_LANGUAGES, BASE_TRANSLATION_KEYS, NOTES_TRANSLATION_KEYS, validateLanguagePack, getBuiltinLanguage } = require('../src/language-service');
 
 test('language catalogue contains English plus additional installable languages', () => {
-  assert.deepEqual(BUILTIN_LANGUAGES.map(language => language.code), ['en-AU', 'fr-FR', 'de-DE', 'es-ES', 'ar-SA', 'zh-CN', 'zh-TW', 'hi-IN', 'id-ID', 'it-IT', 'ja-JP', 'ko-KR', 'pt-BR', 'ru-RU', 'tr-TR', 'vi-VN']);
+  assert.deepEqual(BUILTIN_LANGUAGES.map(language => language.code), ['en-AU', 'fr-FR', 'de-DE', 'es-ES', 'ar-SA', 'zh-CN', 'zh-TW', 'hi-IN', 'id-ID', 'it-IT', 'ja-JP', 'ko-KR', 'pt-BR', 'ru-RU', 'tr-TR', 'vi-VN', 'nl-NL', 'pl-PL', 'uk-UA', 'sv-SE', 'el-GR', 'cs-CZ', 'th-TH', 'bn-BD', 'ms-MY', 'fil-PH', 'ur-PK', 'ta-IN', 'fa-IR', 'he-IL', 'sw-KE', 'am-ET', 'ha-NG', 'yo-NG']);
   assert.equal(getBuiltinLanguage('en-AU').isDefault, true);
   assert.equal(getBuiltinLanguage('fr-FR').proofingCode, 'fr');
   assert.equal(getBuiltinLanguage('../fr-FR'), null);
