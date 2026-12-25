@@ -35,7 +35,7 @@ test('the newer languages have every word of the language page', () => {
     const { translations, direction } = JSON.parse(read('languages', file));
     // Sheets shows the English word, translated by the window, for the two the first languages lack.
     if (!['fr-FR', 'de-DE', 'es-ES'].includes(code)) assert.deepEqual(NOTES_TRANSLATION_KEYS.filter(key => !translations[key]?.trim()), [], code);
-    assert.equal(direction, code === 'ar-SA' ? 'rtl' : 'ltr');
+    assert.equal(direction, ['ar-SA', 'ur-PK', 'fa-IR', 'he-IL'].includes(code) ? 'rtl' : 'ltr');
   }
 });
 

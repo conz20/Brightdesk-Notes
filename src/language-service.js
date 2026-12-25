@@ -16,7 +16,25 @@ const BUILTIN_LANGUAGES = [
   { code: 'pt-BR', name: 'Portuguese (Brazil)', nativeName: 'Português (Brasil)', file: 'pt-BR.json', proofingCode: 'pt-BR', isDefault: false },
   { code: 'ru-RU', name: 'Russian', nativeName: 'Русский', file: 'ru-RU.json', proofingCode: 'ru', isDefault: false },
   { code: 'tr-TR', name: 'Turkish', nativeName: 'Türkçe', file: 'tr-TR.json', proofingCode: 'tr', isDefault: false },
-  { code: 'vi-VN', name: 'Vietnamese', nativeName: 'Tiếng Việt', file: 'vi-VN.json', proofingCode: 'vi', isDefault: false }
+  { code: 'vi-VN', name: 'Vietnamese', nativeName: 'Tiếng Việt', file: 'vi-VN.json', proofingCode: 'vi', isDefault: false },
+  { code: 'nl-NL', name: 'Dutch', nativeName: 'Nederlands', file: 'nl-NL.json', proofingCode: 'nl', isDefault: false },
+  { code: 'pl-PL', name: 'Polish', nativeName: 'Polski', file: 'pl-PL.json', proofingCode: 'pl', isDefault: false },
+  { code: 'uk-UA', name: 'Ukrainian', nativeName: 'Українська', file: 'uk-UA.json', proofingCode: 'uk', isDefault: false },
+  { code: 'sv-SE', name: 'Swedish', nativeName: 'Svenska', file: 'sv-SE.json', proofingCode: 'sv', isDefault: false },
+  { code: 'el-GR', name: 'Greek', nativeName: 'Ελληνικά', file: 'el-GR.json', proofingCode: 'el', isDefault: false },
+  { code: 'cs-CZ', name: 'Czech', nativeName: 'Čeština', file: 'cs-CZ.json', proofingCode: 'cs', isDefault: false },
+  { code: 'th-TH', name: 'Thai', nativeName: 'ไทย', file: 'th-TH.json', proofingCode: 'th', isDefault: false },
+  { code: 'bn-BD', name: 'Bengali', nativeName: 'বাংলা', file: 'bn-BD.json', proofingCode: 'bn', isDefault: false },
+  { code: 'ms-MY', name: 'Malay', nativeName: 'Bahasa Melayu', file: 'ms-MY.json', proofingCode: 'ms', isDefault: false },
+  { code: 'fil-PH', name: 'Filipino', nativeName: 'Filipino', file: 'fil-PH.json', proofingCode: 'fil', isDefault: false },
+  { code: 'ur-PK', name: 'Urdu', nativeName: 'اردو', file: 'ur-PK.json', proofingCode: 'ur', isDefault: false },
+  { code: 'ta-IN', name: 'Tamil', nativeName: 'தமிழ்', file: 'ta-IN.json', proofingCode: 'ta', isDefault: false },
+  { code: 'fa-IR', name: 'Persian', nativeName: 'فارسی', file: 'fa-IR.json', proofingCode: 'fa', isDefault: false },
+  { code: 'he-IL', name: 'Hebrew', nativeName: 'עברית', file: 'he-IL.json', proofingCode: 'he', isDefault: false },
+  { code: 'sw-KE', name: 'Swahili', nativeName: 'Kiswahili', file: 'sw-KE.json', proofingCode: 'sw', isDefault: false },
+  { code: 'am-ET', name: 'Amharic', nativeName: 'አማርኛ', file: 'am-ET.json', proofingCode: 'am', isDefault: false },
+  { code: 'ha-NG', name: 'Hausa', nativeName: 'Hausa', file: 'ha-NG.json', proofingCode: 'ha', isDefault: false },
+  { code: 'yo-NG', name: 'Yoruba', nativeName: 'Yorùbá', file: 'yo-NG.json', proofingCode: 'yo', isDefault: false }
 ];
 
 // Every word on the language page of Notes. The twelve newer languages have these;
