@@ -916,5 +916,7 @@
   "Remove from your templates": "从你的模板中移除",
   "Your templates are kept on this device and work without the internet.": "你的模板保存在这台设备上，无需联网即可使用。",
   "Your template": "你的模板",
-  "Remove this template? The file you downloaded is not changed.": "要移除此模板吗？你下载的文件不会改变。"
+  "Remove this template? The file you downloaded is not changed.": "要移除此模板吗？你下载的文件不会改变。",
+  "Stays on this computer": "仅保留在此计算机上",
+  "Dictation language": "听写语言"
 }

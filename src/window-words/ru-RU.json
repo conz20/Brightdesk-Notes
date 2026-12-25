@@ -916,5 +916,7 @@
   "Remove from your templates": "Удалить из ваших шаблонов",
   "Your templates are kept on this device and work without the internet.": "Ваши шаблоны хранятся на этом устройстве и работают без интернета.",
   "Your template": "Ваш шаблон",
-  "Remove this template? The file you downloaded is not changed.": "Удалить этот шаблон? Скачанный файл не изменится."
+  "Remove this template? The file you downloaded is not changed.": "Удалить этот шаблон? Скачанный файл не изменится.",
+  "Stays on this computer": "Остаётся на этом компьютере",
+  "Dictation language": "Язык диктовки"
 }

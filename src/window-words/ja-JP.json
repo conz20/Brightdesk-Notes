@@ -916,5 +916,7 @@
   "Remove from your templates": "自分のテンプレートから削除",
   "Your templates are kept on this device and work without the internet.": "自分のテンプレートはこのデバイスに保存され、インターネットなしで使えます。",
   "Your template": "自分のテンプレート",
-  "Remove this template? The file you downloaded is not changed.": "このテンプレートを削除しますか？ダウンロードしたファイルは変更されません。"
+  "Remove this template? The file you downloaded is not changed.": "このテンプレートを削除しますか？ダウンロードしたファイルは変更されません。",
+  "Stays on this computer": "このコンピューターから外に出ません",
+  "Dictation language": "音声入力の言語"
 }

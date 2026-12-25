@@ -5,20 +5,37 @@ const path = require('node:path');
 
 const MAX_SAMPLES = 16000 * 15;
 const folder = process.argv[2];
+const language = process.argv[3] || 'en';
 const file = name => path.join(folder, name);
 let recognizer = null;
+
+const speechFiles = () =>
+  language === 'en'
+    ? {
+        moonshine: {
+          preprocessor: file('preprocess.onnx'),
+          encoder: file('encode.int8.onnx'),
+          uncachedDecoder: file('uncached_decode.int8.onnx'),
+          cachedDecoder: file('cached_decode.int8.onnx')
+        },
+        tokens: file('tokens.txt')
+      }
+    : {
+        whisper: {
+          encoder: file('base-encoder.int8.onnx'),
+          decoder: file('base-decoder.int8.onnx'),
+          language,
+          task: 'transcribe',
+          tailPaddings: -1
+        },
+        tokens: file('base-tokens.txt')
+      };
 
 function start() {
   const sherpa = require('sherpa-onnx');
   recognizer = sherpa.createOfflineRecognizer({
     modelConfig: {
-      moonshine: {
-        preprocessor: file('preprocess.onnx'),
-        encoder: file('encode.int8.onnx'),
-        uncachedDecoder: file('uncached_decode.int8.onnx'),
-        cachedDecoder: file('cached_decode.int8.onnx')
-      },
-      tokens: file('tokens.txt'),
+      ...speechFiles(),
       numThreads: 1,
       debug: 0
     }

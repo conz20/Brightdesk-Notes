@@ -30,7 +30,7 @@ contextBridge.exposeInMainWorld('brightdesk', {
     ? ipcRenderer.invoke('speech:arm-microphone')
     : Promise.reject(new Error('Start dictation from a direct user action.')),
   disarmSpeechMicrophone: () => ipcRenderer.invoke('speech:disarm-microphone'),
-  startSpeech: () => ipcRenderer.invoke('speech:start'),
+  startSpeech: language => ipcRenderer.invoke('speech:start', language),
   recogniseSpeech: samples => ipcRenderer.invoke('speech:recognise', samples),
   stopSpeech: () => ipcRenderer.invoke('speech:stop'),
   openFile: () => ipcRenderer.invoke('file:open'),
