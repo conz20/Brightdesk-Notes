@@ -916,5 +916,7 @@
   "Remove from your templates": "Şablonlarınızdan kaldır",
   "Your templates are kept on this device and work without the internet.": "Şablonlarınız bu cihazda saklanır ve internet olmadan çalışır.",
   "Your template": "Şablonunuz",
-  "Remove this template? The file you downloaded is not changed.": "Bu şablon kaldırılsın mı? İndirdiğiniz dosya değişmez."
+  "Remove this template? The file you downloaded is not changed.": "Bu şablon kaldırılsın mı? İndirdiğiniz dosya değişmez.",
+  "Stays on this computer": "Bu bilgisayarda kalır",
+  "Dictation language": "Dikte dili"
 }

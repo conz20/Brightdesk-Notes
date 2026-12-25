@@ -916,5 +916,7 @@
   "Remove from your templates": "إزالة من قوالبك",
   "Your templates are kept on this device and work without the internet.": "تُحفظ قوالبك على هذا الجهاز وتعمل دون اتصال بالإنترنت.",
   "Your template": "قالبك",
-  "Remove this template? The file you downloaded is not changed.": "هل تريد إزالة هذا القالب؟ لن يتغير الملف الذي نزّلته."
+  "Remove this template? The file you downloaded is not changed.": "هل تريد إزالة هذا القالب؟ لن يتغير الملف الذي نزّلته.",
+  "Stays on this computer": "يبقى على هذا الكمبيوتر",
+  "Dictation language": "لغة الإملاء"
 }

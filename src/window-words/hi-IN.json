@@ -916,5 +916,7 @@
   "Remove from your templates": "अपने टेम्पलेट से हटाएँ",
   "Your templates are kept on this device and work without the internet.": "आपके टेम्पलेट इसी डिवाइस पर रहते हैं और इंटरनेट के बिना काम करते हैं।",
   "Your template": "आपका टेम्पलेट",
-  "Remove this template? The file you downloaded is not changed.": "यह टेम्पलेट हटाएँ? आपकी डाउनलोड की हुई फ़ाइल नहीं बदलेगी।"
+  "Remove this template? The file you downloaded is not changed.": "यह टेम्पलेट हटाएँ? आपकी डाउनलोड की हुई फ़ाइल नहीं बदलेगी।",
+  "Stays on this computer": "इसी कंप्यूटर पर रहता है",
+  "Dictation language": "श्रुतलेख की भाषा"
 }

@@ -7,10 +7,12 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
-const { createSegmenter, readPhrase, SAMPLE_RATE } = require('../src/frame/speech-segmenter');
+const { createSegmenter, readPhrase, spaceBefore, SAMPLE_RATE } = require('../src/frame/speech-segmenter');
 const { createSpeechService, findSpeechModel } = require('../src/frame/speech-service');
 const { checkModel } = require('../scripts/prepare-speech-model');
 const MODEL = require('../src/frame/speech-model.json');
+const LANGUAGES_MODEL = require('../src/frame/speech-model-languages.json');
+const { LANGUAGES, pickLanguage } = require('../src/frame/dictation-languages');
 const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
 
 const piece = level => Float32Array.from({ length: 1600 }, (_, index) => (index % 2 ? level : -level));
@@ -80,7 +82,7 @@ test('the speech process answers in order, is stopped with dictation and never h
       if (worker.silent) return;
       setImmediate(() => worker.emit('message', samples?.[0] === 9 ? { id, error: 'bad' } : { id, text: samples ? `heard ${samples[0]}` : '' }));
     };
-    assert.deepEqual(args, [folder]);
+    assert.deepEqual(args, [folder, 'en']);
     workers.push(worker);
     return worker;
   };
@@ -110,13 +112,71 @@ test('missing or changed speech files are refused', async t => {
   t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
   assert.throws(() => checkModel(folder), /not the reviewed one/);
 });
+test("the dictation language follows the choice, then the computer, then English", () => {
+  assert.equal(pickLanguage("fr", ["de-DE"]), "fr");
+  assert.equal(pickLanguage(null, ["xx", "pt-BR", "en-AU"]), "pt");
+  assert.equal(pickLanguage("klingon", ["zh-TW"]), "zh");
+  assert.equal(pickLanguage(null, ["ha-NG"]), "en");
+  assert.equal(LANGUAGES[0].code, "en");
+  assert.equal(
+    new Set(LANGUAGES.map(({ code }) => code)).size,
+    LANGUAGES.length,
+  );
+});
+
+test("another language starts its own speech files, and an unknown one is refused", async (t) => {
+  const folder = fakeModelFolder();
+  t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+  const started = [];
+  const fork = (_script, args) => {
+    const worker = new EventEmitter();
+    worker.kill = () => {};
+    worker.postMessage = ({ id }) =>
+      setImmediate(() => worker.emit("message", { id, text: "" }));
+    started.push(args);
+    return worker;
+  };
+  const service = createSpeechService({ fork, folders: [folder] });
+  await assert.rejects(service.start("fr"), /speech files are missing/);
+  const languages = path.join(folder, LANGUAGES_MODEL.subfolder);
+  fs.mkdirSync(languages);
+  for (const { name, size } of LANGUAGES_MODEL.files) {
+    fs.writeFileSync(path.join(languages, name), "");
+    fs.truncateSync(path.join(languages, name), size);
+  }
+  await service.start("fr");
+  await service.start("en");
+  assert.deepEqual(started, [
+    [languages, "fr"],
+    [folder, "en"],
+  ]);
+  await assert.rejects(service.start("../x"), /language is not available/);
+  assert.throws(
+    () => checkModel(languages, LANGUAGES_MODEL),
+    /not the reviewed one/,
+  );
+});
+
+test("words are spaced the way each language writes, and noise labels are not typed", () => {
+  assert.equal(spaceBefore("Hallo", "Welt"), " ");
+  assert.equal(spaceBefore("Hallo ", "Welt"), "");
+  assert.equal(spaceBefore("", "Welt"), "");
+  assert.equal(spaceBefore("안녕", "하세요"), " ");
+  assert.equal(spaceBefore("こんにちは。", "元気です"), "");
+  assert.equal(spaceBefore("สวัสดี", "ครับ"), "");
+  assert.deepEqual(readPhrase("[Musik]"), {});
+  assert.deepEqual(readPhrase("(音楽)"), {});
+  assert.deepEqual(readPhrase("Guten Tag (heute)"), {
+    text: "Guten Tag (heute)",
+  });
+});
 
 test('dictation stays on this computer', () => {
   for (const file of ['frame-dictation', 'speech-worker', 'speech-service', 'speech-capture-worklet', 'speech-segmenter'].map(name => `src/frame/${name}.js`)) {
     assert.doesNotMatch(read(file), /https?:|fetch\(|XMLHttpRequest|WebSocket|writeFile|MediaRecorder|localStorage/, file);
   }
   assert.equal(JSON.parse(read('package.json')).dependencies['sherpa-onnx'], '2.0.4');
-  assert.match(MODEL.archive.sha256, /^[a-f0-9]{64}$/);
+  for (const model of [MODEL, LANGUAGES_MODEL]) assert.match(model.archive.sha256, /^[a-f0-9]{64}$/);
   assert.match(read('electron-builder.app.config.js'), /NSMicrophoneUsageDescription/);
   assert.match(read('electron-builder.app.config.js'), /to: 'speech-model'/);
 });

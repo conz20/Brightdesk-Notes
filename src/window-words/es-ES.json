@@ -916,5 +916,7 @@
   "Remove from your templates": "Quitar de tus plantillas",
   "Your templates are kept on this device and work without the internet.": "Tus plantillas se guardan en este dispositivo y funcionan sin internet.",
   "Your template": "Tu plantilla",
-  "Remove this template? The file you downloaded is not changed.": "¿Quitar esta plantilla? El archivo que descargaste no cambia."
+  "Remove this template? The file you downloaded is not changed.": "¿Quitar esta plantilla? El archivo que descargaste no cambia.",
+  "Stays on this computer": "Se queda en este equipo",
+  "Dictation language": "Idioma del dictado"
 }

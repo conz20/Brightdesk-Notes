@@ -916,5 +916,7 @@
   "Remove from your templates": "내 서식 파일에서 제거",
   "Your templates are kept on this device and work without the internet.": "내 서식 파일은 이 기기에 보관되며 인터넷 없이도 작동합니다.",
   "Your template": "내 서식 파일",
-  "Remove this template? The file you downloaded is not changed.": "이 서식 파일을 제거할까요? 내려받은 파일은 바뀌지 않습니다."
+  "Remove this template? The file you downloaded is not changed.": "이 서식 파일을 제거할까요? 내려받은 파일은 바뀌지 않습니다.",
+  "Stays on this computer": "이 컴퓨터에만 남습니다",
+  "Dictation language": "받아쓰기 언어"
 }

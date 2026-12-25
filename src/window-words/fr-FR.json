@@ -916,5 +916,7 @@
   "Remove from your templates": "Retirer de vos modèles",
   "Your templates are kept on this device and work without the internet.": "Vos modèles restent sur cet appareil et fonctionnent sans internet.",
   "Your template": "Votre modèle",
-  "Remove this template? The file you downloaded is not changed.": "Retirer ce modèle ? Le fichier que vous avez téléchargé n’est pas modifié."
+  "Remove this template? The file you downloaded is not changed.": "Retirer ce modèle ? Le fichier que vous avez téléchargé n’est pas modifié.",
+  "Stays on this computer": "Reste sur cet ordinateur",
+  "Dictation language": "Langue de la dictée"
 }

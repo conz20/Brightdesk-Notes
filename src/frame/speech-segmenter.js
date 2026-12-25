@@ -75,10 +75,15 @@
     const spoken = words.toLowerCase().replace(/[^a-z ]/g, '');
     if (spoken === 'new line') return { command: 'line' };
     if (spoken === 'new paragraph') return { command: 'paragraph' };
+    // The speech files write a sound that is not speech as a label, such as [Music].
+    if (/^[[(（【].*[\])）】]$/u.test(words)) return {};
     return /[\p{L}\p{N}]/u.test(words) ? { text: words } : {};
   }
 
-  const api = { SAMPLE_RATE, createSegmenter, readPhrase };
+  // Chinese, Japanese and Thai are written without spaces between words.
+  const spaceBefore = (before, text) => (before && !/\s$/.test(before) && !/^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u.test(text) ? ' ' : '');
+
+  const api = { SAMPLE_RATE, createSegmenter, readPhrase, spaceBefore };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window !== 'undefined') window.BrightdeskSpeechSegmenter = api;
 })();
