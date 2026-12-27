@@ -77,6 +77,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
     paused: 'Sent, but the printer is paused. It prints when the printer starts again.',
     offline: 'Sent, but the printer is offline. It prints when the printer is back.'
   };
+  const GONE = 'Not found';
   const NOT_KNOWN = Object.freeze({ colour: null, twoSided: null });
   const PRINTER_KEY = 'brightdesk-printer';
   const MARGINS_KEY = 'brightdesk-print-margins';
@@ -746,19 +747,44 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
     }
 
     /* the printers of this computer */
+    async function readPrinters() {
+      const found = await window.brightdesk.listPrinters();
+      return [
+        ...found.map(({ name, displayName, isDefault, state }) => ({
+          id: name,
+          caption: displayName,
+          note: isDefault && (state ?? 'ready') === 'ready' ? 'Ready, default printer' : STATES[state] || 'On this computer',
+          drawing: 'print',
+          isDefault: isDefault === true
+        })),
+        PDF_PRINTER
+      ];
+    }
+    // The boxes are drawn again, except while the person is in a menu or types in one of them.
+    function drawPrinterAgain() {
+      const at = boxes.contains(document.activeElement) ? document.activeElement.dataset.choice : undefined;
+      if (!document.querySelector('.bd-print-menu') && !root.querySelector('.bd-print-own-margins input:focus, .bd-print-pages input:focus')) drawChoices(at);
+    }
+    // A printer can pause or disappear while the page is open. The chosen one stays chosen, so nothing goes to another printer unasked.
+    let nextLook;
+    async function updateStates() {
+      clearTimeout(nextLook);
+      try {
+        const now = await readPrinters();
+        const chosen = printers.find(printer => printer.id === choices.printer);
+        if (chosen && !now.some(printer => printer.id === chosen.id)) now.unshift({ ...chosen, note: GONE, isDefault: false });
+        printers = now;
+        if (!isOpen) return;
+        drawPrinterAgain();
+        // "Printing now" goes away by itself when the paper is out.
+        if (now.find(printer => printer.id === choices.printer)?.note === STATES.printing) nextLook = setTimeout(updateStates, 4000);
+      } catch (error) {
+        console.warn('The printers could not be listed.', error);
+      }
+    }
     async function findPrinters() {
       try {
-        const found = await window.brightdesk.listPrinters();
-        printers = [
-          ...found.map(({ name, displayName, isDefault, state }) => ({
-            id: name,
-            caption: displayName,
-            note: isDefault && (state ?? 'ready') === 'ready' ? 'Ready, default printer' : STATES[state] || 'On this computer',
-            drawing: 'print',
-            isDefault: isDefault === true
-          })),
-          PDF_PRINTER
-        ];
+        printers = await readPrinters();
       } catch (error) {
         console.warn('The printers could not be listed.', error);
       }
@@ -781,8 +807,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
           console.warn('What this printer can do is not known.', error);
         }
       }
-      const at = boxes.contains(document.activeElement) ? document.activeElement.dataset.choice : undefined;
-      if (!document.querySelector('.bd-print-menu') && !root.querySelector('.bd-print-own-margins input:focus, .bd-print-pages input:focus')) drawChoices(at);
+      drawPrinterAgain();
       if (file) void draw();
     }
     async function addPrinter() {
@@ -811,6 +836,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       } finally {
         busy = false;
         go.disabled = !sheets.length;
+        void updateStates();
       }
     }
 
@@ -870,6 +896,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       },
       close() {
         isOpen = false;
+        clearTimeout(nextLook);
         turn += 1;
         drawing += 1;
         void file?.loadingTask.destroy();
