@@ -55,7 +55,7 @@ test(
   "a font and size chosen with nothing selected are used for the next text typed",
   { skip: !enabled && "set BRIGHTDESK_OFFLINE_E2E=1 to run it" },
   () => {
-    const { start, chosen, typed, sized, big, kept, stepped, bolded, equation, undone } = runNotes();
+    const { start, chosen, typed, sized, big, kept, stepped, composed, bolded, equation, undone } = runNotes();
 
     // The font box shows the chosen font straight away, before anything is typed.
     assert.notEqual(start.boxes[0], "Roboto");
@@ -82,6 +82,11 @@ test(
     // Stepping away and back again leaves nothing waiting.
     assert.match(stepped.text, /ZZ$/);
     assert.doesNotMatch(stylesAround(stepped.saved, "ZZ"), /IBM Plex Sans/);
+
+    // Words committed from an input method take the chosen font too, with no composing text left behind.
+    assert.match(composed.text, /ZZ日本$/);
+    assert.match(stylesAround(composed.saved, "日本"), /font-family: "?IBM Plex Sans/);
+    assert.match(stylesAround(composed.reopened, "日本"), /font-family: "?IBM Plex Sans/);
 
     // Bold turned on after choosing a font adds to it.
     assert.match(stylesAround(bolded.saved, "QQ"), /font-family: "?Roboto/);
