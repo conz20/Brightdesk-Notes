@@ -83,7 +83,7 @@ jobs:
             vendor-onenote/Cargo.lock
             vendor-notecraft/third-party/brightdesk-onenote-reader/Cargo.lock
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7
 
   rust-helper:
     name: OneNote helper and reader on ${{ matrix.os }}
