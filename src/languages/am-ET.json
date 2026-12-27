@@ -73,6 +73,14 @@
     "apps.notesDescription": "አስታዋሾችን፣ ዝርዝሮችንና የዕለት ሐሳቦችን ይመዝግቡ።",
     "language.allInstalled": "በዚህ ካታሎግ ውስጥ ያሉ ሁሉም የቋንቋ ጥቅሎች ተጭነዋል።",
     "common.zoomIn": "አጉላ",
-    "common.zoomOut": "አሳንስ"
+    "common.zoomOut": "አሳንስ",
+    "language.typingFontTitle": "የመተየቢያ ፊደል",
+    "language.typingFontDescription": "ለሚተይቡት አዲስ ጽሑፍ የሚውል ፊደል። በዚህ ኮምፒውተር ላይ ያሉ ፊደላት ተዘርዝረዋል። ሌሎች ነፃ ፊደላትን ሲመርጧቸው ከፊደል ዝርዝሩ ማውረድ ይቻላል።",
+    "language.typingFontUsual": "የBrightdesk የተለመደ ፊደል",
+    "language.followComputer": "የዚህን ኮምፒውተር ቋንቋ ተጠቀም",
+    "language.followComputerHelp": "ምናሌዎች፣ ፊደል ማረሚያ፣ በድምጽ መጻፍ እና የመተየቢያ ፊደል ከዚህ ኮምፒውተር ቋንቋ እና ክልል ይዘጋጃሉ። አንዱን ከቀየሩ ምርጫዎ ይቀመጣል።",
+    "language.menuFallback": "ለ{name} ገና ትርጉም ስለሌለ ምናሌዎች በእንግሊዝኛ ይታያሉ።",
+    "language.dictationUnavailable": "በ{name} በድምጽ መጻፍ ገና ከመስመር ውጭ አይገኝም። በድምጽ መጻፍ አሁንም እንግሊዝኛ ይጽፋል።",
+    "language.fontSuggestion": "ለ{name} ነፃ ፊደላት በፊደል ዝርዝሩ ውስጥ አሉ፤ ለምሳሌ {name2}። ፊደል የሚወርደው ሲመርጡት ብቻ ነው።"
   }
 }

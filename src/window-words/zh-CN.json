@@ -916,5 +916,13 @@
   "Remove from your templates": "从你的模板中移除",
   "Your templates are kept on this device and work without the internet.": "你的模板保存在这台设备上，无需联网即可使用。",
   "Your template": "你的模板",
-  "Remove this template? The file you downloaded is not changed.": "要移除此模板吗？你下载的文件不会改变。"
+  "Remove this template? The file you downloaded is not changed.": "要移除此模板吗？你下载的文件不会改变。",
+  "Typing font": "输入字体",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "用于你新输入文字的字体。列出的是这台电脑上已有的字体。其他免费字体可在选择时从字体列表下载。",
+  "Brightdesk’s usual font": "Brightdesk 常用字体",
+  "Use this computer’s language": "使用这台电脑的语言",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "菜单、拼写检查、听写和输入字体会根据这台电脑的语言和地区设置。你更改其中任何一项后，都会保留你的选择。",
+  "Menus are shown in English because there is no translation for {name} yet.": "由于还没有{name}翻译，菜单以英语显示。",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "{name}听写暂不支持离线使用。听写仍然输入英语。",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "字体列表中有适用于{name}的免费字体，例如 {name2}。只有在你选择字体时才会下载。"
 }

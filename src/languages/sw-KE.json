@@ -73,6 +73,14 @@
     "apps.notesDescription": "Nasa vikumbusho, orodha na mawazo ya kila siku.",
     "language.allInstalled": "Vifurushi vyote vya lugha katika katalogi hii vimesakinishwa.",
     "common.zoomIn": "Vuta karibu",
-    "common.zoomOut": "Sogeza mbali"
+    "common.zoomOut": "Sogeza mbali",
+    "language.typingFontTitle": "Fonti ya kuandika",
+    "language.typingFontDescription": "Fonti ya maandishi mapya unayoandika. Fonti zilizo tayari kwenye kompyuta hii zimeorodheshwa. Fonti nyingine za bure zinaweza kupakuliwa kutoka kwenye orodha ya fonti unapozichagua.",
+    "language.typingFontUsual": "Fonti ya kawaida ya Brightdesk",
+    "language.followComputer": "Tumia lugha ya kompyuta hii",
+    "language.followComputerHelp": "Menyu, tahajia, imla na fonti ya kuandika huwekwa kulingana na lugha na eneo la kompyuta hii. Ukibadilisha chochote kati ya hivyo, chaguo lako huhifadhiwa.",
+    "language.menuFallback": "Menyu zinaonyeshwa kwa Kiingereza kwa sababu bado hakuna tafsiri ya {name}.",
+    "language.dictationUnavailable": "Imla kwa {name} bado haipatikani nje ya mtandao. Imla bado huandika Kiingereza.",
+    "language.fontSuggestion": "Fonti za bure za {name} ziko kwenye orodha ya fonti, kwa mfano {name2}. Fonti hupakuliwa tu unapoichagua."
   }
 }

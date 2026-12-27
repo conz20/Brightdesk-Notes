@@ -1,0 +1,1451 @@
+{
+ "schemaVersion": 1,
+ "about": "Every language offered by Microsoft 365 Apps or Google Docs and Google accounts, plus the ones Brightdesk already had. It says which writing systems a font needs for each. Whether menus, spelling or dictation exist for a language is decided by what this copy actually has, not by this list.",
+ "sources": {
+  "microsoft": {
+   "title": "Overview of deploying languages for Microsoft 365 Apps (table: Languages, culture codes, and companion proofing languages)",
+   "url": "https://learn.microsoft.com/en-us/microsoft-365-apps/deploy/overview-deploying-languages-microsoft-365-apps",
+   "pageUpdated": "2025-12-09",
+   "read": "2026-12-27",
+   "count": 95
+  },
+  "google": {
+   "title": "Change your language on the web - Google Account Help (the language list Google offers), and Translate documents or write in a different language - Google Docs Editors Help",
+   "url": [
+    "https://support.google.com/accounts/answer/32047?hl=en",
+    "https://support.google.com/docs/answer/187189?hl=en"
+   ],
+   "read": "2026-12-27"
+  },
+  "brightdesk": {
+   "title": "Languages Brightdesk already offered before this list was made"
+  }
+ },
+ "languages": [
+  {
+   "tag": "af-ZA",
+   "name": "Afrikaans",
+   "nativeName": "Afrikaans",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "sq-AL",
+   "name": "Albanian",
+   "nativeName": "Shqip",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "am-ET",
+   "name": "Amharic",
+   "nativeName": "አማርኛ",
+   "direction": "ltr",
+   "writingSystems": [
+    "Ethiopic"
+   ],
+   "listedBy": [
+    "brightdesk"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "am-ET"
+  },
+  {
+   "tag": "ar-SA",
+   "name": "Arabic",
+   "nativeName": "العربية",
+   "direction": "rtl",
+   "writingSystems": [
+    "Arabic"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "ar-SA"
+  },
+  {
+   "tag": "hy-AM",
+   "name": "Armenian",
+   "nativeName": "Հայերեն",
+   "direction": "ltr",
+   "writingSystems": [
+    "Armenian"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "as-IN",
+   "name": "Assamese",
+   "nativeName": "অসমীয়া",
+   "direction": "ltr",
+   "writingSystems": [
+    "Bengali"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "az-Latn-AZ",
+   "name": "Azerbaijani (Latin)",
+   "nativeName": "Azərbaycan dili",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin",
+    "Latin Extended",
+    "African Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "bn-BD",
+   "name": "Bangla (Bangladesh)",
+   "nativeName": "বাংলা (বাংলাদেশ)",
+   "direction": "ltr",
+   "writingSystems": [
+    "Bengali"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "bn-BD"
+  },
+  {
+   "tag": "bn-IN",
+   "name": "Bangla (India)",
+   "nativeName": "বাংলা (ভারত)",
+   "direction": "ltr",
+   "writingSystems": [
+    "Bengali"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "bn-BD"
+  },
+  {
+   "tag": "eu-ES",
+   "name": "Basque",
+   "nativeName": "Euskara",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "bs-Latn-BA",
+   "name": "Bosnian (Latin)",
+   "nativeName": "Bosanski",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin",
+    "Latin Extended"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "bg-BG",
+   "name": "Bulgarian",
+   "nativeName": "Български",
+   "direction": "ltr",
+   "writingSystems": [
+    "Cyrillic"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "ca-ES",
+   "name": "Catalan",
+   "nativeName": "Català",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "ca-ES-valencia",
+   "name": "Catalan (Valencia)",
+   "nativeName": "Valencià",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "zh-CN",
+   "name": "Chinese (Simplified)",
+   "nativeName": "简体中文",
+   "direction": "ltr",
+   "writingSystems": [
+    "Han",
+    "Simplified Han"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "zh-CN"
+  },
+  {
+   "tag": "zh-TW",
+   "name": "Chinese (Traditional)",
+   "nativeName": "繁體中文",
+   "direction": "ltr",
+   "writingSystems": [
+    "Han",
+    "Traditional Han"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "zh-TW"
+  },
+  {
+   "tag": "hr-HR",
+   "name": "Croatian",
+   "nativeName": "Hrvatski",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin",
+    "Latin Extended"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "cs-CZ",
+   "name": "Czech",
+   "nativeName": "Čeština",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin",
+    "Latin Extended"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "cs-CZ"
+  },
+  {
+   "tag": "da-DK",
+   "name": "Danish",
+   "nativeName": "Dansk",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "nl-NL",
+   "name": "Dutch",
+   "nativeName": "Nederlands",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "nl-NL"
+  },
+  {
+   "tag": "en-US",
+   "name": "English (United States)",
+   "nativeName": "English (United States)",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "English (Australia) wording"
+  },
+  {
+   "tag": "en-GB",
+   "name": "English (United Kingdom)",
+   "nativeName": "English (United Kingdom)",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "English (Australia) wording"
+  },
+  {
+   "tag": "en-AU",
+   "name": "English (Australia)",
+   "nativeName": "English (Australia)",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "brightdesk"
+   ],
+   "menus": "original English"
+  },
+  {
+   "tag": "et-EE",
+   "name": "Estonian",
+   "nativeName": "Eesti",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin",
+    "Latin Extended"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "fil-PH",
+   "name": "Filipino",
+   "nativeName": "Filipino",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "fil-PH"
+  },
+  {
+   "tag": "fi-FI",
+   "name": "Finnish",
+   "nativeName": "Suomi",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "fr-FR",
+   "name": "French",
+   "nativeName": "Français",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "fr-FR"
+  },
+  {
+   "tag": "fr-CA",
+   "name": "French (Canada)",
+   "nativeName": "Français (Canada)",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "fr-FR"
+  },
+  {
+   "tag": "gl-ES",
+   "name": "Galician",
+   "nativeName": "Galego",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "ka-GE",
+   "name": "Georgian",
+   "nativeName": "ქართული",
+   "direction": "ltr",
+   "writingSystems": [
+    "Georgian"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "de-DE",
+   "name": "German",
+   "nativeName": "Deutsch",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "de-DE"
+  },
+  {
+   "tag": "el-GR",
+   "name": "Greek",
+   "nativeName": "Ελληνικά",
+   "direction": "ltr",
+   "writingSystems": [
+    "Greek"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "el-GR"
+  },
+  {
+   "tag": "gu-IN",
+   "name": "Gujarati",
+   "nativeName": "ગુજરાતી",
+   "direction": "ltr",
+   "writingSystems": [
+    "Gujarati"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "ha-Latn-NG",
+   "name": "Hausa",
+   "nativeName": "Hausa",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin",
+    "African Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "ha-NG"
+  },
+  {
+   "tag": "he-IL",
+   "name": "Hebrew",
+   "nativeName": "עברית",
+   "direction": "rtl",
+   "writingSystems": [
+    "Hebrew"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "he-IL"
+  },
+  {
+   "tag": "hi-IN",
+   "name": "Hindi",
+   "nativeName": "हिन्दी",
+   "direction": "ltr",
+   "writingSystems": [
+    "Devanagari"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "hi-IN"
+  },
+  {
+   "tag": "hu-HU",
+   "name": "Hungarian",
+   "nativeName": "Magyar",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin",
+    "Latin Extended"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "is-IS",
+   "name": "Icelandic",
+   "nativeName": "Íslenska",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "ig-NG",
+   "name": "Igbo",
+   "nativeName": "Igbo",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin",
+    "Vietnamese"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "id-ID",
+   "name": "Indonesian",
+   "nativeName": "Bahasa Indonesia",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "id-ID"
+  },
+  {
+   "tag": "ga-IE",
+   "name": "Irish",
+   "nativeName": "Gaeilge",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "xh-ZA",
+   "name": "isiXhosa",
+   "nativeName": "isiXhosa",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "zu-ZA",
+   "name": "isiZulu",
+   "nativeName": "isiZulu",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "it-IT",
+   "name": "Italian",
+   "nativeName": "Italiano",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "it-IT"
+  },
+  {
+   "tag": "ja-JP",
+   "name": "Japanese",
+   "nativeName": "日本語",
+   "direction": "ltr",
+   "writingSystems": [
+    "Hiragana",
+    "Katakana",
+    "Han"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "ja-JP"
+  },
+  {
+   "tag": "kn-IN",
+   "name": "Kannada",
+   "nativeName": "ಕನ್ನಡ",
+   "direction": "ltr",
+   "writingSystems": [
+    "Kannada"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "kk-KZ",
+   "name": "Kazakh",
+   "nativeName": "Қазақ тілі",
+   "direction": "ltr",
+   "writingSystems": [
+    "Cyrillic",
+    "Cyrillic Extended"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "rw-RW",
+   "name": "Kinyarwanda",
+   "nativeName": "Ikinyarwanda",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "sw-KE",
+   "name": "Kiswahili",
+   "nativeName": "Kiswahili",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "sw-KE"
+  },
+  {
+   "tag": "kok-IN",
+   "name": "Konkani",
+   "nativeName": "कोंकणी",
+   "direction": "ltr",
+   "writingSystems": [
+    "Devanagari"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "ko-KR",
+   "name": "Korean",
+   "nativeName": "한국어",
+   "direction": "ltr",
+   "writingSystems": [
+    "Hangul"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "ko-KR"
+  },
+  {
+   "tag": "ky-KG",
+   "name": "Kyrgyz",
+   "nativeName": "Кыргызча",
+   "direction": "ltr",
+   "writingSystems": [
+    "Cyrillic",
+    "Cyrillic Extended"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "lo-LA",
+   "name": "Lao",
+   "nativeName": "ລາວ",
+   "direction": "ltr",
+   "writingSystems": [
+    "Lao"
+   ],
+   "listedBy": [
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "lv-LV",
+   "name": "Latvian",
+   "nativeName": "Latviešu",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin",
+    "Latin Extended"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "lt-LT",
+   "name": "Lithuanian",
+   "nativeName": "Lietuvių",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin",
+    "Latin Extended"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "lb-LU",
+   "name": "Luxembourgish",
+   "nativeName": "Lëtzebuergesch",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "mk-MK",
+   "name": "Macedonian",
+   "nativeName": "Македонски",
+   "direction": "ltr",
+   "writingSystems": [
+    "Cyrillic"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "ms-MY",
+   "name": "Malay",
+   "nativeName": "Bahasa Melayu",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "ms-MY"
+  },
+  {
+   "tag": "ml-IN",
+   "name": "Malayalam",
+   "nativeName": "മലയാളം",
+   "direction": "ltr",
+   "writingSystems": [
+    "Malayalam"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "mt-MT",
+   "name": "Maltese",
+   "nativeName": "Malti",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin",
+    "Latin Extended"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "mi-NZ",
+   "name": "Māori",
+   "nativeName": "Te Reo Māori",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin",
+    "Latin Extended"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "mr-IN",
+   "name": "Marathi",
+   "nativeName": "मराठी",
+   "direction": "ltr",
+   "writingSystems": [
+    "Devanagari"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "ne-NP",
+   "name": "Nepali",
+   "nativeName": "नेपाली",
+   "direction": "ltr",
+   "writingSystems": [
+    "Devanagari"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "nb-NO",
+   "name": "Norwegian Bokmål",
+   "nativeName": "Norsk bokmål",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "nn-NO",
+   "name": "Norwegian Nynorsk",
+   "nativeName": "Norsk nynorsk",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "or-IN",
+   "name": "Odia",
+   "nativeName": "ଓଡ଼ିଆ",
+   "direction": "ltr",
+   "writingSystems": [
+    "Oriya"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "ps-AF",
+   "name": "Pashto",
+   "nativeName": "پښتو",
+   "direction": "rtl",
+   "writingSystems": [
+    "Arabic",
+    "Arabic Extended"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "fa-IR",
+   "name": "Persian",
+   "nativeName": "فارسی",
+   "direction": "rtl",
+   "writingSystems": [
+    "Arabic",
+    "Arabic Extended"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "fa-IR"
+  },
+  {
+   "tag": "pl-PL",
+   "name": "Polish",
+   "nativeName": "Polski",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin",
+    "Latin Extended"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "pl-PL"
+  },
+  {
+   "tag": "pt-PT",
+   "name": "Portuguese (Portugal)",
+   "nativeName": "Português (Portugal)",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "pt-BR"
+  },
+  {
+   "tag": "pt-BR",
+   "name": "Portuguese (Brazil)",
+   "nativeName": "Português (Brasil)",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "pt-BR"
+  },
+  {
+   "tag": "pa-IN",
+   "name": "Punjabi (Gurmukhi)",
+   "nativeName": "ਪੰਜਾਬੀ",
+   "direction": "ltr",
+   "writingSystems": [
+    "Gurmukhi"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "ro-RO",
+   "name": "Romanian",
+   "nativeName": "Română",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin",
+    "Latin Extended"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "rm-CH",
+   "name": "Romansh",
+   "nativeName": "Rumantsch",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "ru-RU",
+   "name": "Russian",
+   "nativeName": "Русский",
+   "direction": "ltr",
+   "writingSystems": [
+    "Cyrillic"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "ru-RU"
+  },
+  {
+   "tag": "gd-GB",
+   "name": "Scottish Gaelic",
+   "nativeName": "Gàidhlig",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "sr-Cyrl-RS",
+   "name": "Serbian (Cyrillic, Serbia)",
+   "nativeName": "Српски (ћирилица)",
+   "direction": "ltr",
+   "writingSystems": [
+    "Cyrillic"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "sr-Latn-RS",
+   "name": "Serbian (Latin, Serbia)",
+   "nativeName": "Srpski (latinica)",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin",
+    "Latin Extended"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "sr-Cyrl-BA",
+   "name": "Serbian (Cyrillic, Bosnia and Herzegovina)",
+   "nativeName": "Српски (Босна и Херцеговина)",
+   "direction": "ltr",
+   "writingSystems": [
+    "Cyrillic"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "nso-ZA",
+   "name": "Sesotho sa Leboa",
+   "nativeName": "Sesotho sa Leboa",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "tn-ZA",
+   "name": "Setswana",
+   "nativeName": "Setswana",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "si-LK",
+   "name": "Sinhala",
+   "nativeName": "සිංහල",
+   "direction": "ltr",
+   "writingSystems": [
+    "Sinhala"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "sk-SK",
+   "name": "Slovak",
+   "nativeName": "Slovenčina",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin",
+    "Latin Extended"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "sl-SI",
+   "name": "Slovenian",
+   "nativeName": "Slovenščina",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin",
+    "Latin Extended"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "es-ES",
+   "name": "Spanish (Spain)",
+   "nativeName": "Español (España)",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "es-ES"
+  },
+  {
+   "tag": "es-MX",
+   "name": "Spanish (Mexico)",
+   "nativeName": "Español (México)",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "es-ES"
+  },
+  {
+   "tag": "es-419",
+   "name": "Spanish (Latin America)",
+   "nativeName": "Español (Latinoamérica)",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "es-ES"
+  },
+  {
+   "tag": "sv-SE",
+   "name": "Swedish",
+   "nativeName": "Svenska",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "sv-SE"
+  },
+  {
+   "tag": "ta-IN",
+   "name": "Tamil",
+   "nativeName": "தமிழ்",
+   "direction": "ltr",
+   "writingSystems": [
+    "Tamil"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "ta-IN"
+  },
+  {
+   "tag": "tt-RU",
+   "name": "Tatar (Cyrillic)",
+   "nativeName": "Татар",
+   "direction": "ltr",
+   "writingSystems": [
+    "Cyrillic",
+    "Cyrillic Extended"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "te-IN",
+   "name": "Telugu",
+   "nativeName": "తెలుగు",
+   "direction": "ltr",
+   "writingSystems": [
+    "Telugu"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "th-TH",
+   "name": "Thai",
+   "nativeName": "ไทย",
+   "direction": "ltr",
+   "writingSystems": [
+    "Thai"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "th-TH"
+  },
+  {
+   "tag": "tr-TR",
+   "name": "Turkish",
+   "nativeName": "Türkçe",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin",
+    "Latin Extended"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "tr-TR"
+  },
+  {
+   "tag": "uk-UA",
+   "name": "Ukrainian",
+   "nativeName": "Українська",
+   "direction": "ltr",
+   "writingSystems": [
+    "Cyrillic"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "uk-UA"
+  },
+  {
+   "tag": "ur-PK",
+   "name": "Urdu",
+   "nativeName": "اردو",
+   "direction": "rtl",
+   "writingSystems": [
+    "Arabic",
+    "Arabic Extended"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "ur-PK"
+  },
+  {
+   "tag": "uz-Latn-UZ",
+   "name": "Uzbek (Latin)",
+   "nativeName": "Oʻzbekcha",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "vi-VN",
+   "name": "Vietnamese",
+   "nativeName": "Tiếng Việt",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin",
+    "Vietnamese"
+   ],
+   "listedBy": [
+    "microsoft",
+    "google"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "vi-VN"
+  },
+  {
+   "tag": "cy-GB",
+   "name": "Welsh",
+   "nativeName": "Cymraeg",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin",
+    "Latin Extended"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "wo-SN",
+   "name": "Wolof",
+   "nativeName": "Wolof",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "none yet"
+  },
+  {
+   "tag": "yo-NG",
+   "name": "Yoruba",
+   "nativeName": "Yorùbá",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin",
+    "Vietnamese",
+    "African Latin"
+   ],
+   "listedBy": [
+    "microsoft"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "yo-NG"
+  }
+ ],
+ "menuTranslations": "Menus in English are the original wording. Every other menu translation was written by AI and has not yet been checked by a native speaker. A language marked \"none yet\" shows English menus."
+}

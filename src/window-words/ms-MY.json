@@ -916,5 +916,13 @@
   "Remove from your templates": "Alih keluar daripada templat anda",
   "Your templates are kept on this device and work without the internet.": "Templat anda disimpan pada peranti ini dan berfungsi tanpa internet.",
   "Your template": "Templat anda",
-  "Remove this template? The file you downloaded is not changed.": "Alih keluar templat ini? Fail yang anda muat turun tidak diubah."
+  "Remove this template? The file you downloaded is not changed.": "Alih keluar templat ini? Fail yang anda muat turun tidak diubah.",
+  "Typing font": "Fon taipan",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Fon untuk teks baharu yang anda taip. Fon yang sudah ada pada komputer ini disenaraikan. Fon percuma lain boleh dimuat turun daripada senarai fon apabila anda memilihnya.",
+  "Brightdesk’s usual font": "Fon biasa Brightdesk",
+  "Use this computer’s language": "Gunakan bahasa komputer ini",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Menu, ejaan, imlak dan fon taipan ditetapkan mengikut bahasa dan rantau komputer ini. Jika anda menukar mana-mana satu, pilihan anda dikekalkan.",
+  "Menus are shown in English because there is no translation for {name} yet.": "Menu dipaparkan dalam bahasa Inggeris kerana belum ada terjemahan untuk {name}.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "Imlak dalam {name} belum tersedia di luar talian. Imlak masih menaip bahasa Inggeris.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Fon percuma untuk {name} ada dalam senarai fon, contohnya {name2}. Fon hanya dimuat turun apabila anda memilihnya."
 }

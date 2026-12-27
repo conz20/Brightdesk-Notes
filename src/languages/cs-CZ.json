@@ -73,6 +73,14 @@
     "apps.notesDescription": "Zaznamenávejte připomínky, seznamy a každodenní myšlenky.",
     "language.allInstalled": "Všechny jazykové balíčky z tohoto katalogu jsou nainstalované.",
     "common.zoomIn": "Přiblížit",
-    "common.zoomOut": "Oddálit"
+    "common.zoomOut": "Oddálit",
+    "language.typingFontTitle": "Písmo pro psaní",
+    "language.typingFontDescription": "Písmo pro nový text, který napíšete. Zobrazují se písma, která už jsou v tomto počítači. Další bezplatná písma lze stáhnout ze seznamu písem, když je vyberete.",
+    "language.typingFontUsual": "Obvyklé písmo Brightdesk",
+    "language.followComputer": "Použít jazyk tohoto počítače",
+    "language.followComputerHelp": "Nabídky, kontrola pravopisu, diktování a písmo pro psaní se nastaví podle jazyka a oblasti tohoto počítače. Když něco z toho změníte, vaše volba zůstane zachována.",
+    "language.menuFallback": "Nabídky jsou v angličtině, protože překlad do jazyka {name} zatím není k dispozici.",
+    "language.dictationUnavailable": "Diktování v jazyce {name} zatím není dostupné offline. Diktování dál píše anglicky.",
+    "language.fontSuggestion": "Bezplatná písma pro jazyk {name} najdete v seznamu písem, například {name2}. Písmo se stáhne, jen když ho vyberete."
   }
 }

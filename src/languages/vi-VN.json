@@ -73,6 +73,14 @@
     "apps.notesDescription": "Ghi lại ghi chú, trang, mục, danh sách và ý tưởng.",
     "language.allInstalled": "Đã cài tất cả ngôn ngữ.",
     "common.zoomIn": "Phóng to",
-    "common.zoomOut": "Thu nhỏ"
+    "common.zoomOut": "Thu nhỏ",
+    "language.typingFontTitle": "Phông chữ khi gõ",
+    "language.typingFontDescription": "Phông chữ cho văn bản mới bạn gõ. Các phông chữ đã có trên máy tính này được liệt kê. Có thể tải các phông chữ miễn phí khác từ danh sách phông chữ khi bạn chọn chúng.",
+    "language.typingFontUsual": "Phông chữ thường dùng của Brightdesk",
+    "language.followComputer": "Dùng ngôn ngữ của máy tính này",
+    "language.followComputerHelp": "Menu, chính tả, đọc chính tả và phông chữ khi gõ được đặt theo ngôn ngữ và khu vực của máy tính này. Nếu bạn đổi bất kỳ mục nào, lựa chọn của bạn sẽ được giữ.",
+    "language.menuFallback": "Menu hiển thị bằng tiếng Anh vì chưa có bản dịch cho {name}.",
+    "language.dictationUnavailable": "Đọc chính tả bằng {name} chưa dùng được khi ngoại tuyến. Đọc chính tả vẫn gõ tiếng Anh.",
+    "language.fontSuggestion": "Có phông chữ miễn phí cho {name} trong danh sách phông chữ, ví dụ {name2}. Phông chữ chỉ được tải xuống khi bạn chọn."
   }
 }

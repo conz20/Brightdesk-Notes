@@ -916,5 +916,13 @@
   "Remove from your templates": "นำออกจากเทมเพลตของคุณ",
   "Your templates are kept on this device and work without the internet.": "เทมเพลตของคุณจะเก็บไว้ในอุปกรณ์นี้และใช้งานได้โดยไม่ต้องใช้อินเทอร์เน็ต",
   "Your template": "เทมเพลตของคุณ",
-  "Remove this template? The file you downloaded is not changed.": "นำเทมเพลตนี้ออกหรือไม่ ไฟล์ที่คุณดาวน์โหลดไว้จะไม่เปลี่ยนแปลง"
+  "Remove this template? The file you downloaded is not changed.": "นำเทมเพลตนี้ออกหรือไม่ ไฟล์ที่คุณดาวน์โหลดไว้จะไม่เปลี่ยนแปลง",
+  "Typing font": "แบบอักษรสำหรับพิมพ์",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "แบบอักษรสำหรับข้อความใหม่ที่คุณพิมพ์ แสดงแบบอักษรที่มีอยู่ในคอมพิวเตอร์เครื่องนี้แล้ว แบบอักษรฟรีอื่นๆ ดาวน์โหลดได้จากรายการแบบอักษรเมื่อคุณเลือก",
+  "Brightdesk’s usual font": "แบบอักษรปกติของ Brightdesk",
+  "Use this computer’s language": "ใช้ภาษาของคอมพิวเตอร์เครื่องนี้",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "เมนู การตรวจตัวสะกด การพิมพ์ด้วยเสียง และแบบอักษรสำหรับพิมพ์ จะตั้งตามภาษาและภูมิภาคของคอมพิวเตอร์เครื่องนี้ หากคุณเปลี่ยนรายการใด ระบบจะเก็บตัวเลือกของคุณไว้",
+  "Menus are shown in English because there is no translation for {name} yet.": "เมนูแสดงเป็นภาษาอังกฤษเพราะยังไม่มีคำแปลสำหรับ{name}",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "การพิมพ์ด้วยเสียงเป็น{name}ยังใช้แบบออฟไลน์ไม่ได้ การพิมพ์ด้วยเสียงยังคงพิมพ์เป็นภาษาอังกฤษ",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "มีแบบอักษรฟรีสำหรับ{name}ในรายการแบบอักษร เช่น {name2} แบบอักษรจะดาวน์โหลดเมื่อคุณเลือกเท่านั้น"
 }

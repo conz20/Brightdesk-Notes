@@ -73,6 +73,14 @@
     "apps.notesDescription": "دوّن الملاحظات والصفحات والأقسام والقوائم والأفكار.",
     "language.allInstalled": "كل اللغات مثبّتة.",
     "common.zoomIn": "تكبير",
-    "common.zoomOut": "تصغير"
+    "common.zoomOut": "تصغير",
+    "language.typingFontTitle": "خط الكتابة",
+    "language.typingFontDescription": "الخط المستخدم للنص الجديد الذي تكتبه. تظهر الخطوط الموجودة على هذا الكمبيوتر. ويمكن تنزيل خطوط مجانية أخرى من قائمة الخطوط عند اختيارها.",
+    "language.typingFontUsual": "خط Brightdesk المعتاد",
+    "language.followComputer": "استخدام لغة هذا الكمبيوتر",
+    "language.followComputerHelp": "تُضبط القوائم والتدقيق الإملائي والإملاء الصوتي وخط الكتابة حسب لغة هذا الكمبيوتر ومنطقته. إذا غيّرت أيًّا منها فسيُحفظ اختيارك.",
+    "language.menuFallback": "تظهر القوائم بالإنجليزية لعدم توفر ترجمة إلى {name} بعد.",
+    "language.dictationUnavailable": "الإملاء الصوتي بـ{name} غير متاح دون اتصال بعد. لا يزال الإملاء الصوتي يكتب بالإنجليزية.",
+    "language.fontSuggestion": "توجد خطوط مجانية لـ{name} في قائمة الخطوط، مثل {name2}. لا يُنزَّل الخط إلا عند اختيارك له."
   }
 }

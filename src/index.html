@@ -260,6 +260,8 @@
       <div class="language-settings-grid">
         <article class="language-setting-card"><h3 data-i18n="language.displayTitle">Display language</h3><p data-i18n="language.displayDescription">Changes the language used for Brightdesk menus, buttons and tools. Changes apply straight away.</p><select id="display-language" aria-label="Display language"></select><small class="language-help" data-i18n="language.restartNotNeeded">No restart needed.</small></article>
         <article class="language-setting-card"><h3 data-i18n="language.proofingTitle">Proofing language</h3><p data-i18n="language.proofingDescription">Sets the language used for spelling checks while you write. This setting is separate from the display language.</p><select id="proofing-language" aria-label="Proofing language"></select><small class="language-help" id="proofing-status"></small></article>
+        <article class="language-setting-card"><h3 data-i18n="language.typingFontTitle">Typing font</h3><p data-i18n="language.typingFontDescription">The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.</p><select id="typing-font" aria-label="Typing font"></select><small class="language-help" id="typing-font-status"></small></article>
+        <article class="language-setting-card"><h3 data-i18n="language.followComputer">Use this computer’s language</h3><p data-i18n="language.followComputerHelp">Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.</p><button class="secondary" id="follow-computer-language" data-i18n="language.followComputer">Use this computer’s language</button><small class="language-help" id="computer-language-status" role="status"></small></article>
       </div>
       <h3 class="language-section-title" data-i18n="language.installedTitle">Installed language packs</h3>
       <div class="manager-grid" id="installed-language-grid"></div>
@@ -333,6 +335,7 @@
   <script src="workspace-service.js"></script>
   <script src="workspace-editor.js"></script>
   <script src="i18n.js"></script>
+  <script src="language-detection.js"></script>
   <script src="window-words.js"></script>
   <script src="vendor/brightdesk-common-libs/json-storage.js"></script>
   <script src="notes-service.js"></script>

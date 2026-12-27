@@ -916,5 +916,13 @@
   "Remove from your templates": "Ondoa kwenye violezo vyako",
   "Your templates are kept on this device and work without the internet.": "Violezo vyako vinahifadhiwa kwenye kifaa hiki na hufanya kazi bila intaneti.",
   "Your template": "Kiolezo chako",
-  "Remove this template? The file you downloaded is not changed.": "Ungependa kuondoa kiolezo hiki? Faili uliyopakua haibadilishwi."
+  "Remove this template? The file you downloaded is not changed.": "Ungependa kuondoa kiolezo hiki? Faili uliyopakua haibadilishwi.",
+  "Typing font": "Fonti ya kuandika",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Fonti ya maandishi mapya unayoandika. Fonti zilizo tayari kwenye kompyuta hii zimeorodheshwa. Fonti nyingine za bure zinaweza kupakuliwa kutoka kwenye orodha ya fonti unapozichagua.",
+  "Brightdesk’s usual font": "Fonti ya kawaida ya Brightdesk",
+  "Use this computer’s language": "Tumia lugha ya kompyuta hii",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Menyu, tahajia, imla na fonti ya kuandika huwekwa kulingana na lugha na eneo la kompyuta hii. Ukibadilisha chochote kati ya hivyo, chaguo lako huhifadhiwa.",
+  "Menus are shown in English because there is no translation for {name} yet.": "Menyu zinaonyeshwa kwa Kiingereza kwa sababu bado hakuna tafsiri ya {name}.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "Imla kwa {name} bado haipatikani nje ya mtandao. Imla bado huandika Kiingereza.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Fonti za bure za {name} ziko kwenye orodha ya fonti, kwa mfano {name2}. Fonti hupakuliwa tu unapoichagua."
 }

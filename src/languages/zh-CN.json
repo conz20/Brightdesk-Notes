@@ -73,6 +73,14 @@
     "apps.notesDescription": "记录笔记、页面、分区、列表和想法。",
     "language.allInstalled": "所有语言均已安装。",
     "common.zoomIn": "放大",
-    "common.zoomOut": "缩小"
+    "common.zoomOut": "缩小",
+    "language.typingFontTitle": "输入字体",
+    "language.typingFontDescription": "用于你新输入文字的字体。列出的是这台电脑上已有的字体。其他免费字体可在选择时从字体列表下载。",
+    "language.typingFontUsual": "Brightdesk 常用字体",
+    "language.followComputer": "使用这台电脑的语言",
+    "language.followComputerHelp": "菜单、拼写检查、听写和输入字体会根据这台电脑的语言和地区设置。你更改其中任何一项后，都会保留你的选择。",
+    "language.menuFallback": "由于还没有{name}翻译，菜单以英语显示。",
+    "language.dictationUnavailable": "{name}听写暂不支持离线使用。听写仍然输入英语。",
+    "language.fontSuggestion": "字体列表中有适用于{name}的免费字体，例如 {name2}。只有在你选择字体时才会下载。"
   }
 }

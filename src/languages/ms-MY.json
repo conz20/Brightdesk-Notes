@@ -73,6 +73,14 @@
     "apps.notesDescription": "Catat peringatan, senarai dan fikiran harian.",
     "language.allInstalled": "Semua pek bahasa dalam katalog ini telah dipasang.",
     "common.zoomIn": "Zum masuk",
-    "common.zoomOut": "Zum keluar"
+    "common.zoomOut": "Zum keluar",
+    "language.typingFontTitle": "Fon taipan",
+    "language.typingFontDescription": "Fon untuk teks baharu yang anda taip. Fon yang sudah ada pada komputer ini disenaraikan. Fon percuma lain boleh dimuat turun daripada senarai fon apabila anda memilihnya.",
+    "language.typingFontUsual": "Fon biasa Brightdesk",
+    "language.followComputer": "Gunakan bahasa komputer ini",
+    "language.followComputerHelp": "Menu, ejaan, imlak dan fon taipan ditetapkan mengikut bahasa dan rantau komputer ini. Jika anda menukar mana-mana satu, pilihan anda dikekalkan.",
+    "language.menuFallback": "Menu dipaparkan dalam bahasa Inggeris kerana belum ada terjemahan untuk {name}.",
+    "language.dictationUnavailable": "Imlak dalam {name} belum tersedia di luar talian. Imlak masih menaip bahasa Inggeris.",
+    "language.fontSuggestion": "Fon percuma untuk {name} ada dalam senarai fon, contohnya {name2}. Fon hanya dimuat turun apabila anda memilihnya."
   }
 }

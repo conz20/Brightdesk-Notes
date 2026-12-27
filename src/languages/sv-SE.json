@@ -73,6 +73,14 @@
     "apps.notesDescription": "Fånga påminnelser, listor och vardagliga tankar.",
     "language.allInstalled": "Alla språkpaket i den här katalogen är installerade.",
     "common.zoomIn": "Zooma in",
-    "common.zoomOut": "Zooma ut"
+    "common.zoomOut": "Zooma ut",
+    "language.typingFontTitle": "Teckensnitt för skrivning",
+    "language.typingFontDescription": "Teckensnittet för ny text som du skriver. Teckensnitt som redan finns på den här datorn visas. Andra kostnadsfria teckensnitt kan laddas ned från teckensnittslistan när du väljer dem.",
+    "language.typingFontUsual": "Brightdesks vanliga teckensnitt",
+    "language.followComputer": "Använd den här datorns språk",
+    "language.followComputerHelp": "Menyer, stavning, diktering och teckensnittet för skrivning ställs in efter den här datorns språk och region. Om du ändrar något av dem behålls ditt val.",
+    "language.menuFallback": "Menyerna visas på engelska eftersom det ännu inte finns någon översättning till {name}.",
+    "language.dictationUnavailable": "Diktering på {name} är ännu inte tillgänglig offline. Dikteringen skriver fortfarande engelska.",
+    "language.fontSuggestion": "Kostnadsfria teckensnitt för {name} finns i teckensnittslistan, till exempel {name2}. Ett teckensnitt laddas bara ned när du väljer det."
   }
 }

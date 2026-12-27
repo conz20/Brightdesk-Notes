@@ -916,5 +916,13 @@
   "Remove from your templates": "Verwijderen uit je sjablonen",
   "Your templates are kept on this device and work without the internet.": "Je sjablonen worden op dit apparaat bewaard en werken zonder internet.",
   "Your template": "Je sjabloon",
-  "Remove this template? The file you downloaded is not changed.": "Dit sjabloon verwijderen? Het bestand dat je hebt gedownload, wordt niet gewijzigd."
+  "Remove this template? The file you downloaded is not changed.": "Dit sjabloon verwijderen? Het bestand dat je hebt gedownload, wordt niet gewijzigd.",
+  "Typing font": "Lettertype voor typen",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Het lettertype voor nieuwe tekst die je typt. Lettertypen die al op deze computer staan, worden getoond. Andere gratis lettertypen kun je downloaden uit de lettertypenlijst wanneer je ze kiest.",
+  "Brightdesk’s usual font": "Gebruikelijk lettertype van Brightdesk",
+  "Use this computer’s language": "De taal van deze computer gebruiken",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Menu’s, spelling, dicteren en het lettertype voor typen worden ingesteld op de taal en regio van deze computer. Als je er een wijzigt, blijft je keuze bewaard.",
+  "Menus are shown in English because there is no translation for {name} yet.": "De menu’s staan in het Engels omdat er nog geen vertaling voor {name} is.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "Dicteren in het {name} is nog niet offline beschikbaar. Dicteren typt nog steeds Engels.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Gratis lettertypen voor {name} staan in de lettertypenlijst, bijvoorbeeld {name2}. Een lettertype wordt alleen gedownload als je het kiest."
 }

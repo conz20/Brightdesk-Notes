@@ -916,5 +916,13 @@
   "Remove from your templates": "Aus Ihren Vorlagen entfernen",
   "Your templates are kept on this device and work without the internet.": "Ihre Vorlagen bleiben auf diesem Gerät und funktionieren ohne Internet.",
   "Your template": "Ihre Vorlage",
-  "Remove this template? The file you downloaded is not changed.": "Diese Vorlage entfernen? Die heruntergeladene Datei bleibt unverändert."
+  "Remove this template? The file you downloaded is not changed.": "Diese Vorlage entfernen? Die heruntergeladene Datei bleibt unverändert.",
+  "Typing font": "Schriftart zum Schreiben",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Die Schriftart für neuen Text, den Sie eingeben. Schriftarten, die bereits auf diesem Computer sind, werden aufgeführt. Weitere kostenlose Schriftarten können Sie in der Schriftartenliste herunterladen, wenn Sie sie auswählen.",
+  "Brightdesk’s usual font": "Übliche Brightdesk-Schriftart",
+  "Use this computer’s language": "Sprache dieses Computers verwenden",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Menüs, Rechtschreibung, Diktieren und die Schriftart zum Schreiben werden nach Sprache und Region dieses Computers eingestellt. Wenn Sie etwas davon ändern, bleibt Ihre Wahl erhalten.",
+  "Menus are shown in English because there is no translation for {name} yet.": "Die Menüs werden auf Englisch angezeigt, weil es noch keine Übersetzung für {name} gibt.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "Diktieren auf {name} ist offline noch nicht verfügbar. Diktieren schreibt weiterhin Englisch.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Kostenlose Schriftarten für {name} finden Sie in der Schriftartenliste, zum Beispiel {name2}. Eine Schriftart wird nur heruntergeladen, wenn Sie sie auswählen."
 }

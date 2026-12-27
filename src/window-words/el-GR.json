@@ -916,5 +916,13 @@
   "Remove from your templates": "Κατάργηση από τα πρότυπά σας",
   "Your templates are kept on this device and work without the internet.": "Τα πρότυπά σας φυλάσσονται σε αυτήν τη συσκευή και λειτουργούν χωρίς διαδίκτυο.",
   "Your template": "Το πρότυπό σας",
-  "Remove this template? The file you downloaded is not changed.": "Κατάργηση αυτού του προτύπου; Το αρχείο που κατεβάσατε δεν αλλάζει."
+  "Remove this template? The file you downloaded is not changed.": "Κατάργηση αυτού του προτύπου; Το αρχείο που κατεβάσατε δεν αλλάζει.",
+  "Typing font": "Γραμματοσειρά πληκτρολόγησης",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Η γραμματοσειρά για νέο κείμενο που πληκτρολογείτε. Εμφανίζονται οι γραμματοσειρές που υπάρχουν ήδη σε αυτόν τον υπολογιστή. Άλλες δωρεάν γραμματοσειρές μπορούν να ληφθούν από τη λίστα γραμματοσειρών όταν τις επιλέξετε.",
+  "Brightdesk’s usual font": "Η συνηθισμένη γραμματοσειρά του Brightdesk",
+  "Use this computer’s language": "Χρήση της γλώσσας αυτού του υπολογιστή",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Τα μενού, ο ορθογραφικός έλεγχος, η υπαγόρευση και η γραμματοσειρά πληκτρολόγησης ορίζονται από τη γλώσσα και την περιοχή αυτού του υπολογιστή. Αν αλλάξετε κάποιο από αυτά, η επιλογή σας διατηρείται.",
+  "Menus are shown in English because there is no translation for {name} yet.": "Τα μενού εμφανίζονται στα Αγγλικά επειδή δεν υπάρχει ακόμη μετάφραση για {name}.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "Η υπαγόρευση σε {name} δεν είναι ακόμη διαθέσιμη εκτός σύνδεσης. Η υπαγόρευση εξακολουθεί να γράφει Αγγλικά.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Δωρεάν γραμματοσειρές για {name} υπάρχουν στη λίστα γραμματοσειρών, για παράδειγμα {name2}. Μια γραμματοσειρά λαμβάνεται μόνο όταν την επιλέξετε."
 }

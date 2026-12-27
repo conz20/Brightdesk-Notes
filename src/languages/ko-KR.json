@@ -73,6 +73,14 @@
     "apps.notesDescription": "메모, 페이지, 섹션, 목록, 아이디어를 기록합니다.",
     "language.allInstalled": "모든 언어가 설치되어 있습니다.",
     "common.zoomIn": "확대",
-    "common.zoomOut": "축소"
+    "common.zoomOut": "축소",
+    "language.typingFontTitle": "입력 글꼴",
+    "language.typingFontDescription": "새로 입력하는 텍스트의 글꼴입니다. 이 컴퓨터에 이미 있는 글꼴이 표시됩니다. 다른 무료 글꼴은 선택할 때 글꼴 목록에서 다운로드할 수 있습니다.",
+    "language.typingFontUsual": "Brightdesk 기본 글꼴",
+    "language.followComputer": "이 컴퓨터의 언어 사용",
+    "language.followComputerHelp": "메뉴, 맞춤법 검사, 받아쓰기, 입력 글꼴은 이 컴퓨터의 언어와 지역에 맞춰 설정됩니다. 이 중 하나를 바꾸면 선택한 내용이 유지됩니다.",
+    "language.menuFallback": "{name} 번역이 아직 없어 메뉴가 영어로 표시됩니다.",
+    "language.dictationUnavailable": "{name} 받아쓰기는 아직 오프라인에서 사용할 수 없습니다. 받아쓰기는 계속 영어로 입력합니다.",
+    "language.fontSuggestion": "{name}용 무료 글꼴은 글꼴 목록에 있습니다(예: {name2}). 글꼴은 선택할 때만 다운로드됩니다."
   }
 }

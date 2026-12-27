@@ -10,6 +10,8 @@ on:
       - 'src/**'
       - 'tests/offline/**'
       - 'tests/offline-acceptance.e2e.test.js'
+      - 'tests/language-detection.e2e.test.js'
+      - 'tests/language-detection/**'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/offline-acceptance.yml'

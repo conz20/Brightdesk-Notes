@@ -73,6 +73,14 @@
     "apps.notesDescription": "Zapisuj przypomnienia, listy i codzienne myśli.",
     "language.allInstalled": "Wszystkie pakiety językowe z tego katalogu są zainstalowane.",
     "common.zoomIn": "Powiększ",
-    "common.zoomOut": "Pomniejsz"
+    "common.zoomOut": "Pomniejsz",
+    "language.typingFontTitle": "Czcionka pisania",
+    "language.typingFontDescription": "Czcionka nowego tekstu, który wpisujesz. Wyświetlane są czcionki, które już są na tym komputerze. Inne bezpłatne czcionki można pobrać z listy czcionek, gdy je wybierzesz.",
+    "language.typingFontUsual": "Zwykła czcionka Brightdesk",
+    "language.followComputer": "Użyj języka tego komputera",
+    "language.followComputerHelp": "Menu, sprawdzanie pisowni, dyktowanie i czcionka pisania są ustawiane według języka i regionu tego komputera. Jeśli zmienisz którekolwiek z nich, Twój wybór zostanie zachowany.",
+    "language.menuFallback": "Menu są wyświetlane po angielsku, ponieważ nie ma jeszcze tłumaczenia na język {name}.",
+    "language.dictationUnavailable": "Dyktowanie w języku {name} nie jest jeszcze dostępne offline. Dyktowanie nadal pisze po angielsku.",
+    "language.fontSuggestion": "Bezpłatne czcionki dla języka {name} są na liście czcionek, na przykład {name2}. Czcionka jest pobierana tylko wtedy, gdy ją wybierzesz."
   }
 }

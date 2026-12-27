@@ -73,6 +73,14 @@
     "apps.notesDescription": "Isulat ang mga paalala, listahan at pang-araw-araw na naiisip.",
     "language.allInstalled": "Naka-install na ang lahat ng language pack sa catalogue na ito.",
     "common.zoomIn": "Mag-zoom in",
-    "common.zoomOut": "Mag-zoom out"
+    "common.zoomOut": "Mag-zoom out",
+    "language.typingFontTitle": "Font sa pag-type",
+    "language.typingFontDescription": "Ang font para sa bagong tekstong ita-type mo. Nakalista ang mga font na nasa computer na ito. Maaaring i-download ang iba pang libreng font mula sa listahan ng font kapag pinili mo ang mga ito.",
+    "language.typingFontUsual": "Karaniwang font ng Brightdesk",
+    "language.followComputer": "Gamitin ang wika ng computer na ito",
+    "language.followComputerHelp": "Itinatakda ang mga menu, spelling, pagdidikta at font sa pag-type ayon sa wika at rehiyon ng computer na ito. Kapag binago mo ang alinman sa mga ito, mananatili ang pinili mo.",
+    "language.menuFallback": "Nasa Ingles ang mga menu dahil wala pang salin para sa {name}.",
+    "language.dictationUnavailable": "Hindi pa available offline ang pagdidikta sa {name}. Ingles pa rin ang tina-type ng pagdidikta.",
+    "language.fontSuggestion": "May mga libreng font para sa {name} sa listahan ng font, halimbawa {name2}. Dina-download lang ang font kapag pinili mo ito."
   }
 }

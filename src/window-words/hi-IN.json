@@ -916,5 +916,13 @@
   "Remove from your templates": "अपने टेम्पलेट से हटाएँ",
   "Your templates are kept on this device and work without the internet.": "आपके टेम्पलेट इसी डिवाइस पर रहते हैं और इंटरनेट के बिना काम करते हैं।",
   "Your template": "आपका टेम्पलेट",
-  "Remove this template? The file you downloaded is not changed.": "यह टेम्पलेट हटाएँ? आपकी डाउनलोड की हुई फ़ाइल नहीं बदलेगी।"
+  "Remove this template? The file you downloaded is not changed.": "यह टेम्पलेट हटाएँ? आपकी डाउनलोड की हुई फ़ाइल नहीं बदलेगी।",
+  "Typing font": "टाइपिंग फ़ॉन्ट",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "आपके टाइप किए जाने वाले नए टेक्स्ट का फ़ॉन्ट। इस कंप्यूटर पर पहले से मौजूद फ़ॉन्ट दिखाए जाते हैं। अन्य निःशुल्क फ़ॉन्ट चुनने पर फ़ॉन्ट सूची से डाउनलोड किए जा सकते हैं।",
+  "Brightdesk’s usual font": "Brightdesk का सामान्य फ़ॉन्ट",
+  "Use this computer’s language": "इस कंप्यूटर की भाषा का उपयोग करें",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "मेनू, वर्तनी, डिक्टेशन और टाइपिंग फ़ॉन्ट इस कंप्यूटर की भाषा और क्षेत्र के अनुसार सेट होते हैं। इनमें से कोई भी बदलने पर आपकी पसंद रखी जाती है।",
+  "Menus are shown in English because there is no translation for {name} yet.": "मेनू अंग्रेज़ी में दिख रहे हैं क्योंकि {name} का अनुवाद अभी उपलब्ध नहीं है।",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} में डिक्टेशन अभी ऑफ़लाइन उपलब्ध नहीं है। डिक्टेशन अब भी अंग्रेज़ी में लिखता है।",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} के लिए निःशुल्क फ़ॉन्ट फ़ॉन्ट सूची में हैं, जैसे {name2}। फ़ॉन्ट केवल तभी डाउनलोड होता है जब आप उसे चुनते हैं।"
 }

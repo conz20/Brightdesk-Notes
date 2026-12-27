@@ -73,6 +73,14 @@
     "apps.notesDescription": "রিমাইন্ডার, তালিকা ও প্রতিদিনের ভাবনা টুকে রাখুন।",
     "language.allInstalled": "এই ক্যাটালগের সব ভাষা প্যাক ইনস্টল করা আছে।",
     "common.zoomIn": "বড় করুন",
-    "common.zoomOut": "ছোট করুন"
+    "common.zoomOut": "ছোট করুন",
+    "language.typingFontTitle": "টাইপের ফন্ট",
+    "language.typingFontDescription": "আপনি যে নতুন লেখা টাইপ করেন তার ফন্ট। এই কম্পিউটারে থাকা ফন্টগুলো দেখানো হয়। অন্য বিনামূল্যের ফন্ট বেছে নিলে ফন্ট তালিকা থেকে ডাউনলোড করা যায়।",
+    "language.typingFontUsual": "Brightdesk-এর সাধারণ ফন্ট",
+    "language.followComputer": "এই কম্পিউটারের ভাষা ব্যবহার করুন",
+    "language.followComputerHelp": "মেনু, বানান, শ্রুতিলিখন ও টাইপের ফন্ট এই কম্পিউটারের ভাষা ও অঞ্চল অনুযায়ী ঠিক হয়। এগুলোর কোনোটি বদলালে আপনার পছন্দ রাখা হয়।",
+    "language.menuFallback": "{name}-এর অনুবাদ এখনও নেই বলে মেনু ইংরেজিতে দেখানো হচ্ছে।",
+    "language.dictationUnavailable": "{name}-এ শ্রুতিলিখন এখনও অফলাইনে পাওয়া যায় না। শ্রুতিলিখন এখনও ইংরেজিতে লেখে।",
+    "language.fontSuggestion": "{name}-এর জন্য বিনামূল্যের ফন্ট ফন্ট তালিকায় আছে, যেমন {name2}। আপনি বেছে নিলেই কেবল ফন্ট ডাউনলোড হয়।"
   }
 }

@@ -916,5 +916,13 @@
   "Remove from your templates": "Cire daga samfuranku",
   "Your templates are kept on this device and work without the internet.": "Ana ajiye samfuranku a wannan na'ura kuma suna aiki ba tare da intanet ba.",
   "Your template": "Samfurinku",
-  "Remove this template? The file you downloaded is not changed.": "A cire wannan samfuri? Fayil ɗin da kuka sauke ba zai canza ba."
+  "Remove this template? The file you downloaded is not changed.": "A cire wannan samfuri? Fayil ɗin da kuka sauke ba zai canza ba.",
+  "Typing font": "Rubutun bugawa",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Rubutun da ake amfani da shi don sabon rubutun da kake bugawa. An jera rubutun da ke kan wannan kwamfuta. Za a iya sauke wasu rubutun kyauta daga jerin rubutun idan ka zaɓe su.",
+  "Brightdesk’s usual font": "Rubutun Brightdesk na yau da kullum",
+  "Use this computer’s language": "Yi amfani da harshen wannan kwamfuta",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Ana saita menu, rubutun kalmomi, rubutu da murya da rubutun bugawa daga harshe da yankin wannan kwamfuta. Idan ka canza ɗaya daga cikinsu, za a riƙe zaɓinka.",
+  "Menus are shown in English because there is no translation for {name} yet.": "Ana nuna menu da Turanci saboda babu fassarar {name} tukuna.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "Rubutu da murya a {name} bai samu ba tare da intanet ba tukuna. Rubutu da murya yana ci gaba da rubuta Turanci.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Akwai rubutun kyauta na {name} a jerin rubutun, misali {name2}. Ana sauke rubutu ne kawai idan ka zaɓe shi."
 }

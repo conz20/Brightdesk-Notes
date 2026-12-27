@@ -73,6 +73,14 @@
     "apps.notesDescription": "記錄筆記、頁面、區段、清單和想法。",
     "language.allInstalled": "所有語言均已安裝。",
     "common.zoomIn": "放大",
-    "common.zoomOut": "縮小"
+    "common.zoomOut": "縮小",
+    "language.typingFontTitle": "輸入字型",
+    "language.typingFontDescription": "用於您新輸入文字的字型。列出的是這部電腦上已有的字型。其他免費字型可在選取時從字型清單下載。",
+    "language.typingFontUsual": "Brightdesk 常用字型",
+    "language.followComputer": "使用這部電腦的語言",
+    "language.followComputerHelp": "選單、拼字檢查、聽寫和輸入字型會依這部電腦的語言和地區設定。您變更其中任何一項後，都會保留您的選擇。",
+    "language.menuFallback": "由於還沒有{name}翻譯，選單以英文顯示。",
+    "language.dictationUnavailable": "{name}聽寫暫不支援離線使用。聽寫仍會輸入英文。",
+    "language.fontSuggestion": "字型清單中有適用於{name}的免費字型，例如 {name2}。只有在您選取字型時才會下載。"
   }
 }

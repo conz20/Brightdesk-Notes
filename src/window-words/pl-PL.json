@@ -916,5 +916,13 @@
   "Remove from your templates": "Usuń z Twoich szablonów",
   "Your templates are kept on this device and work without the internet.": "Twoje szablony są przechowywane na tym urządzeniu i działają bez internetu.",
   "Your template": "Twój szablon",
-  "Remove this template? The file you downloaded is not changed.": "Usunąć ten szablon? Pobrany plik nie zostanie zmieniony."
+  "Remove this template? The file you downloaded is not changed.": "Usunąć ten szablon? Pobrany plik nie zostanie zmieniony.",
+  "Typing font": "Czcionka pisania",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Czcionka nowego tekstu, który wpisujesz. Wyświetlane są czcionki, które już są na tym komputerze. Inne bezpłatne czcionki można pobrać z listy czcionek, gdy je wybierzesz.",
+  "Brightdesk’s usual font": "Zwykła czcionka Brightdesk",
+  "Use this computer’s language": "Użyj języka tego komputera",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Menu, sprawdzanie pisowni, dyktowanie i czcionka pisania są ustawiane według języka i regionu tego komputera. Jeśli zmienisz którekolwiek z nich, Twój wybór zostanie zachowany.",
+  "Menus are shown in English because there is no translation for {name} yet.": "Menu są wyświetlane po angielsku, ponieważ nie ma jeszcze tłumaczenia na język {name}.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "Dyktowanie w języku {name} nie jest jeszcze dostępne offline. Dyktowanie nadal pisze po angielsku.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Bezpłatne czcionki dla języka {name} są na liście czcionek, na przykład {name2}. Czcionka jest pobierana tylko wtedy, gdy ją wybierzesz."
 }

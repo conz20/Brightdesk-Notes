@@ -397,6 +397,14 @@
     "notes.templateWarmPaper": "Papel cálido",
     "notes.templateBluePaper": "Papel azul",
     "notes.templateGreenPaper": "Papel verde",
-    "notes.templateLavenderPaper": "Papel lavanda"
+    "notes.templateLavenderPaper": "Papel lavanda",
+    "language.typingFontTitle": "Fuente de escritura",
+    "language.typingFontDescription": "La fuente para el texto nuevo que escribes. Se muestran las fuentes que ya están en este equipo. Puedes descargar otras fuentes gratuitas desde la lista de fuentes cuando las elijas.",
+    "language.typingFontUsual": "Fuente habitual de Brightdesk",
+    "language.followComputer": "Usar el idioma de este equipo",
+    "language.followComputerHelp": "Los menús, la ortografía, el dictado y la fuente de escritura se ajustan según el idioma y la región de este equipo. Si cambias alguno, se mantiene tu elección.",
+    "language.menuFallback": "Los menús se muestran en inglés porque aún no hay traducción para {name}.",
+    "language.dictationUnavailable": "El dictado en {name} aún no está disponible sin conexión. El dictado sigue escribiendo en inglés.",
+    "language.fontSuggestion": "En la lista de fuentes hay fuentes gratuitas para {name}, por ejemplo {name2}. Una fuente solo se descarga cuando la eliges."
   }
 }

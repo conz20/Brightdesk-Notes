@@ -73,6 +73,14 @@
     "apps.notesDescription": "Notları, sayfaları, bölümleri, listeleri ve fikirleri kaydedin.",
     "language.allInstalled": "Tüm diller yüklü.",
     "common.zoomIn": "Yakınlaştır",
-    "common.zoomOut": "Uzaklaştır"
+    "common.zoomOut": "Uzaklaştır",
+    "language.typingFontTitle": "Yazma yazı tipi",
+    "language.typingFontDescription": "Yazdığınız yeni metnin yazı tipi. Bu bilgisayarda zaten bulunan yazı tipleri listelenir. Diğer ücretsiz yazı tipleri, seçtiğinizde yazı tipi listesinden indirilebilir.",
+    "language.typingFontUsual": "Brightdesk’in olağan yazı tipi",
+    "language.followComputer": "Bu bilgisayarın dilini kullan",
+    "language.followComputerHelp": "Menüler, yazım denetimi, dikte ve yazma yazı tipi bu bilgisayarın diline ve bölgesine göre ayarlanır. Bunlardan birini değiştirirseniz seçiminiz korunur.",
+    "language.menuFallback": "{name} için henüz çeviri olmadığından menüler İngilizce gösteriliyor.",
+    "language.dictationUnavailable": "{name} dikte henüz çevrimdışı kullanılamıyor. Dikte hâlâ İngilizce yazıyor.",
+    "language.fontSuggestion": "{name} için ücretsiz yazı tipleri yazı tipi listesinde bulunur, örneğin {name2}. Yazı tipi yalnızca siz seçtiğinizde indirilir."
   }
 }

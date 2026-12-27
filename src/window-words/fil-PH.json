@@ -916,5 +916,13 @@
   "Remove from your templates": "Alisin sa iyong mga template",
   "Your templates are kept on this device and work without the internet.": "Nakatago sa device na ito ang iyong mga template at gumagana nang walang internet.",
   "Your template": "Iyong template",
-  "Remove this template? The file you downloaded is not changed.": "Alisin ang template na ito? Hindi mababago ang file na na-download mo."
+  "Remove this template? The file you downloaded is not changed.": "Alisin ang template na ito? Hindi mababago ang file na na-download mo.",
+  "Typing font": "Font sa pag-type",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Ang font para sa bagong tekstong ita-type mo. Nakalista ang mga font na nasa computer na ito. Maaaring i-download ang iba pang libreng font mula sa listahan ng font kapag pinili mo ang mga ito.",
+  "Brightdesk’s usual font": "Karaniwang font ng Brightdesk",
+  "Use this computer’s language": "Gamitin ang wika ng computer na ito",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Itinatakda ang mga menu, spelling, pagdidikta at font sa pag-type ayon sa wika at rehiyon ng computer na ito. Kapag binago mo ang alinman sa mga ito, mananatili ang pinili mo.",
+  "Menus are shown in English because there is no translation for {name} yet.": "Nasa Ingles ang mga menu dahil wala pang salin para sa {name}.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "Hindi pa available offline ang pagdidikta sa {name}. Ingles pa rin ang tina-type ng pagdidikta.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "May mga libreng font para sa {name} sa listahan ng font, halimbawa {name2}. Dina-download lang ang font kapag pinili mo ito."
 }

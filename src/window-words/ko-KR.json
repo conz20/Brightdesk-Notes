@@ -916,5 +916,13 @@
   "Remove from your templates": "내 서식 파일에서 제거",
   "Your templates are kept on this device and work without the internet.": "내 서식 파일은 이 기기에 보관되며 인터넷 없이도 작동합니다.",
   "Your template": "내 서식 파일",
-  "Remove this template? The file you downloaded is not changed.": "이 서식 파일을 제거할까요? 내려받은 파일은 바뀌지 않습니다."
+  "Remove this template? The file you downloaded is not changed.": "이 서식 파일을 제거할까요? 내려받은 파일은 바뀌지 않습니다.",
+  "Typing font": "입력 글꼴",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "새로 입력하는 텍스트의 글꼴입니다. 이 컴퓨터에 이미 있는 글꼴이 표시됩니다. 다른 무료 글꼴은 선택할 때 글꼴 목록에서 다운로드할 수 있습니다.",
+  "Brightdesk’s usual font": "Brightdesk 기본 글꼴",
+  "Use this computer’s language": "이 컴퓨터의 언어 사용",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "메뉴, 맞춤법 검사, 받아쓰기, 입력 글꼴은 이 컴퓨터의 언어와 지역에 맞춰 설정됩니다. 이 중 하나를 바꾸면 선택한 내용이 유지됩니다.",
+  "Menus are shown in English because there is no translation for {name} yet.": "{name} 번역이 아직 없어 메뉴가 영어로 표시됩니다.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} 받아쓰기는 아직 오프라인에서 사용할 수 없습니다. 받아쓰기는 계속 영어로 입력합니다.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name}용 무료 글꼴은 글꼴 목록에 있습니다(예: {name2}). 글꼴은 선택할 때만 다운로드됩니다."
 }

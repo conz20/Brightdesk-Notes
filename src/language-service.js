@@ -51,7 +51,8 @@ const NOTES_TRANSLATION_KEYS = [
   'common.undo', 'common.redo', 'common.horizontalLine', 'common.date', 'common.alignLeft', 'common.centre',
   'common.alignRight', 'common.justify', 'common.saved', 'common.saveFailed', 'apps.pagesSubtitle',
   'apps.pagesDescription', 'apps.sheetsSubtitle', 'apps.sheetsDescription', 'apps.slidesSubtitle', 'apps.slidesDescription', 'apps.notesSubtitle',
-  'apps.notesDescription', 'language.allInstalled', 'common.zoomIn', 'common.zoomOut'
+  'apps.notesDescription', 'language.allInstalled', 'common.zoomIn', 'common.zoomOut',
+  'language.typingFontTitle', 'language.typingFontDescription', 'language.typingFontUsual', 'language.followComputer', 'language.followComputerHelp', 'language.menuFallback', 'language.dictationUnavailable', 'language.fontSuggestion'
 ];
 
 const BASE_TRANSLATION_KEYS = [
