@@ -921,5 +921,12 @@
   "Remove from your templates": "Вилучити з ваших шаблонів",
   "Your templates are kept on this device and work without the internet.": "Ваші шаблони зберігаються на цьому пристрої та працюють без інтернету.",
   "Your template": "Ваш шаблон",
-  "Remove this template? The file you downloaded is not changed.": "Вилучити цей шаблон? Завантажений файл не зміниться."
+  "Remove this template? The file you downloaded is not changed.": "Вилучити цей шаблон? Завантажений файл не зміниться.",
+  "Pinned pages": "Закріплені сторінки",
+  "Pin page": "Закріпити сторінку",
+  "Unpin page": "Відкріпити сторінку",
+  "Page pinned": "Сторінку закріплено",
+  "Page unpinned": "Сторінку відкріплено",
+  "The page could not be pinned.": "Не вдалося закріпити сторінку.",
+  "Showing the {count} most recently pinned pages.": "Показано {count} останніх закріплених сторінок."
 }

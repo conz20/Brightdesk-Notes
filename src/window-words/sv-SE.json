@@ -921,5 +921,12 @@
   "Remove from your templates": "Ta bort från dina mallar",
   "Your templates are kept on this device and work without the internet.": "Dina mallar sparas på den här enheten och fungerar utan internet.",
   "Your template": "Din mall",
-  "Remove this template? The file you downloaded is not changed.": "Vill du ta bort den här mallen? Filen du laddade ned ändras inte."
+  "Remove this template? The file you downloaded is not changed.": "Vill du ta bort den här mallen? Filen du laddade ned ändras inte.",
+  "Pinned pages": "Fästa sidor",
+  "Pin page": "Fäst sida",
+  "Unpin page": "Lossa sida",
+  "Page pinned": "Sidan har fästs",
+  "Page unpinned": "Sidan har lossats",
+  "The page could not be pinned.": "Sidan kunde inte fästas.",
+  "Showing the {count} most recently pinned pages.": "Visar de {count} senast fästa sidorna."
 }

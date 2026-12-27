@@ -921,5 +921,12 @@
   "Remove from your templates": "اپنے ٹیمپلیٹس سے ہٹائیں",
   "Your templates are kept on this device and work without the internet.": "آپ کے ٹیمپلیٹس اسی ڈیوائس پر رکھے جاتے ہیں اور انٹرنیٹ کے بغیر کام کرتے ہیں۔",
   "Your template": "آپ کا ٹیمپلیٹ",
-  "Remove this template? The file you downloaded is not changed.": "یہ ٹیمپلیٹ ہٹائیں؟ آپ کی ڈاؤن لوڈ کردہ فائل تبدیل نہیں ہوتی۔"
+  "Remove this template? The file you downloaded is not changed.": "یہ ٹیمپلیٹ ہٹائیں؟ آپ کی ڈاؤن لوڈ کردہ فائل تبدیل نہیں ہوتی۔",
+  "Pinned pages": "پن کیے گئے صفحات",
+  "Pin page": "صفحہ پن کریں",
+  "Unpin page": "صفحہ ان پن کریں",
+  "Page pinned": "صفحہ پن کر دیا گیا",
+  "Page unpinned": "صفحہ ان پن کر دیا گیا",
+  "The page could not be pinned.": "صفحہ پن نہیں ہو سکا۔",
+  "Showing the {count} most recently pinned pages.": "حال ہی میں پن کیے گئے {count} صفحات دکھائے جا رہے ہیں۔"
 }

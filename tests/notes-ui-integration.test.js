@@ -1794,3 +1794,17 @@ test('Notes section tab controls provide translated accessible labels in every b
     assert.doesNotThrow(() => languageService.validateLanguagePack(pack), `${locale} language pack must remain valid`);
   }
 });
+
+
+test('Notes lists pinned pages from every notebook, newest pin first, and hides pages in locked sections', () => {
+  const html = read('src/index.html');
+  const app = read('src/app.js');
+  assert.match(html, /id="notes-toggle-page-pin"[^>]*aria-pressed="false"/);
+  assert.match(html, /<section id="notes-pinned-pages"[^>]* hidden /);
+  assert.match(html, /id="notes-pinned-page-list"/);
+  assert.match(app, /\$\('notes-toggle-page-pin'\)\.addEventListener\('click',toggleNotesPagePin\)/);
+  assert.match(app, /BrightdeskNotesService\.setPagePinned\(notebook, page\.id, !page\.pinnedAt, 'local-owner'\)/);
+  assert.match(app, /BrightdeskNotesLock\?\.isLocked\(section\)\) continue;/);
+  assert.match(app, /Date\.parse\(right\.page\.pinnedAt\) - Date\.parse\(left\.page\.pinnedAt\)/);
+  assert.match(app, /renderNotesPinnedPages\(\);\n  workspace\.notebooks\.forEach/);
+});

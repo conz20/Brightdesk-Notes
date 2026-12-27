@@ -921,5 +921,12 @@
   "Remove from your templates": "Ondoa kwenye violezo vyako",
   "Your templates are kept on this device and work without the internet.": "Violezo vyako vinahifadhiwa kwenye kifaa hiki na hufanya kazi bila intaneti.",
   "Your template": "Kiolezo chako",
-  "Remove this template? The file you downloaded is not changed.": "Ungependa kuondoa kiolezo hiki? Faili uliyopakua haibadilishwi."
+  "Remove this template? The file you downloaded is not changed.": "Ungependa kuondoa kiolezo hiki? Faili uliyopakua haibadilishwi.",
+  "Pinned pages": "Kurasa zilizobandikwa",
+  "Pin page": "Bandika ukurasa",
+  "Unpin page": "Bandua ukurasa",
+  "Page pinned": "Ukurasa umebandikwa",
+  "Page unpinned": "Ukurasa umebanduliwa",
+  "The page could not be pinned.": "Ukurasa haukuweza kubandikwa.",
+  "Showing the {count} most recently pinned pages.": "Inaonyesha kurasa {count} zilizobandikwa hivi karibuni."
 }

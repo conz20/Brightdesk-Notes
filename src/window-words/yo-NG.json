@@ -921,5 +921,12 @@
   "Remove from your templates": "Yọ kúrò nínú àwọn àwòṣe yín",
   "Your templates are kept on this device and work without the internet.": "Àwọn àwòṣe yín wà lórí ẹ̀rọ yìí, wọ́n sì ń ṣiṣẹ́ láìsí íńtánẹ́ẹ̀tì.",
   "Your template": "Àwòṣe yín",
-  "Remove this template? The file you downloaded is not changed.": "Ṣé kí a yọ àwòṣe yìí kúrò? Fáìlì tí ẹ gbà sílẹ̀ kò ní yípadà."
+  "Remove this template? The file you downloaded is not changed.": "Ṣé kí a yọ àwòṣe yìí kúrò? Fáìlì tí ẹ gbà sílẹ̀ kò ní yípadà.",
+  "Pinned pages": "Àwọn ojú-ewé tí a pín mọ́",
+  "Pin page": "Pín ojú-ewé mọ́",
+  "Unpin page": "Yọ ìpín ojú-ewé kúrò",
+  "Page pinned": "A ti pín ojú-ewé mọ́",
+  "Page unpinned": "A ti yọ ìpín ojú-ewé kúrò",
+  "The page could not be pinned.": "A kò lè pín ojú-ewé náà mọ́.",
+  "Showing the {count} most recently pinned pages.": "À ń fi àwọn ojú-ewé {count} tí a pín mọ́ láìpẹ́ hàn."
 }

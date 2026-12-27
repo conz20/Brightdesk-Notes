@@ -921,5 +921,12 @@
   "Remove from your templates": "உங்கள் வார்ப்புருக்களிலிருந்து அகற்று",
   "Your templates are kept on this device and work without the internet.": "உங்கள் வார்ப்புருக்கள் இந்தச் சாதனத்திலேயே வைக்கப்பட்டு இணையம் இல்லாமலும் செயல்படும்.",
   "Your template": "உங்கள் வார்ப்புரு",
-  "Remove this template? The file you downloaded is not changed.": "இந்த வார்ப்புருவை அகற்றவா? நீங்கள் பதிவிறக்கிய கோப்பு மாற்றப்படாது."
+  "Remove this template? The file you downloaded is not changed.": "இந்த வார்ப்புருவை அகற்றவா? நீங்கள் பதிவிறக்கிய கோப்பு மாற்றப்படாது.",
+  "Pinned pages": "பின் செய்த பக்கங்கள்",
+  "Pin page": "பக்கத்தைப் பின் செய்",
+  "Unpin page": "பக்கத்தின் பின்னை நீக்கு",
+  "Page pinned": "பக்கம் பின் செய்யப்பட்டது",
+  "Page unpinned": "பக்கத்தின் பின் நீக்கப்பட்டது",
+  "The page could not be pinned.": "பக்கத்தைப் பின் செய்ய முடியவில்லை.",
+  "Showing the {count} most recently pinned pages.": "சமீபத்தில் பின் செய்த {count} பக்கங்கள் காட்டப்படுகின்றன."
 }

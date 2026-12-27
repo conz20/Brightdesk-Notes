@@ -921,5 +921,12 @@
   "Remove from your templates": "นำออกจากเทมเพลตของคุณ",
   "Your templates are kept on this device and work without the internet.": "เทมเพลตของคุณจะเก็บไว้ในอุปกรณ์นี้และใช้งานได้โดยไม่ต้องใช้อินเทอร์เน็ต",
   "Your template": "เทมเพลตของคุณ",
-  "Remove this template? The file you downloaded is not changed.": "นำเทมเพลตนี้ออกหรือไม่ ไฟล์ที่คุณดาวน์โหลดไว้จะไม่เปลี่ยนแปลง"
+  "Remove this template? The file you downloaded is not changed.": "นำเทมเพลตนี้ออกหรือไม่ ไฟล์ที่คุณดาวน์โหลดไว้จะไม่เปลี่ยนแปลง",
+  "Pinned pages": "หน้าที่ปักหมุด",
+  "Pin page": "ปักหมุดหน้า",
+  "Unpin page": "เลิกปักหมุดหน้า",
+  "Page pinned": "ปักหมุดหน้าแล้ว",
+  "Page unpinned": "เลิกปักหมุดหน้าแล้ว",
+  "The page could not be pinned.": "ไม่สามารถปักหมุดหน้าได้",
+  "Showing the {count} most recently pinned pages.": "กำลังแสดง {count} หน้าที่ปักหมุดล่าสุด"
 }

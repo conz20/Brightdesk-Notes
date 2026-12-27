@@ -921,5 +921,12 @@
   "Remove from your templates": "Alisin sa iyong mga template",
   "Your templates are kept on this device and work without the internet.": "Nakatago sa device na ito ang iyong mga template at gumagana nang walang internet.",
   "Your template": "Iyong template",
-  "Remove this template? The file you downloaded is not changed.": "Alisin ang template na ito? Hindi mababago ang file na na-download mo."
+  "Remove this template? The file you downloaded is not changed.": "Alisin ang template na ito? Hindi mababago ang file na na-download mo.",
+  "Pinned pages": "Mga naka-pin na pahina",
+  "Pin page": "I-pin ang pahina",
+  "Unpin page": "Alisin ang pin ng pahina",
+  "Page pinned": "Naka-pin na ang pahina",
+  "Page unpinned": "Inalis ang pin ng pahina",
+  "The page could not be pinned.": "Hindi ma-pin ang pahina.",
+  "Showing the {count} most recently pinned pages.": "Ipinapakita ang {count} pinakabagong naka-pin na pahina."
 }

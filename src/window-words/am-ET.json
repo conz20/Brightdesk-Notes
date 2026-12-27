@@ -921,5 +921,12 @@
   "Remove from your templates": "ከአብነቶችዎ አስወግድ",
   "Your templates are kept on this device and work without the internet.": "አብነቶችዎ በዚህ መሣሪያ ላይ ይቀመጣሉ እና ያለ በይነመረብ ይሠራሉ።",
   "Your template": "የእርስዎ አብነት",
-  "Remove this template? The file you downloaded is not changed.": "ይህ አብነት ይወገድ? ያወረዱት ፋይል አይለወጥም።"
+  "Remove this template? The file you downloaded is not changed.": "ይህ አብነት ይወገድ? ያወረዱት ፋይል አይለወጥም።",
+  "Pinned pages": "የተሰኩ ገጾች",
+  "Pin page": "ገጽ ሰካ",
+  "Unpin page": "ገጽ ንቀል",
+  "Page pinned": "ገጹ ተሰክቷል",
+  "Page unpinned": "ገጹ ተነቅሏል",
+  "The page could not be pinned.": "ገጹን መሰካት አልተቻለም።",
+  "Showing the {count} most recently pinned pages.": "በቅርቡ የተሰኩ {count} ገጾች እየታዩ ነው።"
 }

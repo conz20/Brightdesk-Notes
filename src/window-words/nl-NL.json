@@ -921,5 +921,12 @@
   "Remove from your templates": "Verwijderen uit je sjablonen",
   "Your templates are kept on this device and work without the internet.": "Je sjablonen worden op dit apparaat bewaard en werken zonder internet.",
   "Your template": "Je sjabloon",
-  "Remove this template? The file you downloaded is not changed.": "Dit sjabloon verwijderen? Het bestand dat je hebt gedownload, wordt niet gewijzigd."
+  "Remove this template? The file you downloaded is not changed.": "Dit sjabloon verwijderen? Het bestand dat je hebt gedownload, wordt niet gewijzigd.",
+  "Pinned pages": "Vastgemaakte pagina's",
+  "Pin page": "Pagina vastmaken",
+  "Unpin page": "Pagina losmaken",
+  "Page pinned": "Pagina vastgemaakt",
+  "Page unpinned": "Pagina losgemaakt",
+  "The page could not be pinned.": "De pagina kon niet worden vastgemaakt.",
+  "Showing the {count} most recently pinned pages.": "De {count} meest recent vastgemaakte pagina's worden getoond."
 }

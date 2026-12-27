@@ -921,5 +921,12 @@
   "Remove from your templates": "הסר מהתבניות שלך",
   "Your templates are kept on this device and work without the internet.": "התבניות שלך נשמרות במכשיר זה ופועלות ללא אינטרנט.",
   "Your template": "התבנית שלך",
-  "Remove this template? The file you downloaded is not changed.": "להסיר את התבנית הזו? הקובץ שהורדתם לא ישתנה."
+  "Remove this template? The file you downloaded is not changed.": "להסיר את התבנית הזו? הקובץ שהורדתם לא ישתנה.",
+  "Pinned pages": "דפים מוצמדים",
+  "Pin page": "הצמד דף",
+  "Unpin page": "בטל הצמדת דף",
+  "Page pinned": "הדף הוצמד",
+  "Page unpinned": "הצמדת הדף בוטלה",
+  "The page could not be pinned.": "לא ניתן היה להצמיד את הדף.",
+  "Showing the {count} most recently pinned pages.": "מוצגים {count} הדפים שהוצמדו לאחרונה."
 }

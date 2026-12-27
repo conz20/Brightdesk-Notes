@@ -921,5 +921,12 @@
   "Remove from your templates": "Usuń z Twoich szablonów",
   "Your templates are kept on this device and work without the internet.": "Twoje szablony są przechowywane na tym urządzeniu i działają bez internetu.",
   "Your template": "Twój szablon",
-  "Remove this template? The file you downloaded is not changed.": "Usunąć ten szablon? Pobrany plik nie zostanie zmieniony."
+  "Remove this template? The file you downloaded is not changed.": "Usunąć ten szablon? Pobrany plik nie zostanie zmieniony.",
+  "Pinned pages": "Przypięte strony",
+  "Pin page": "Przypnij stronę",
+  "Unpin page": "Odepnij stronę",
+  "Page pinned": "Strona przypięta",
+  "Page unpinned": "Strona odpięta",
+  "The page could not be pinned.": "Nie można przypiąć strony.",
+  "Showing the {count} most recently pinned pages.": "Wyświetlane są {count} ostatnio przypięte strony."
 }

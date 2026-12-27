@@ -921,5 +921,12 @@
   "Remove from your templates": "আপনার টেমপ্লেট থেকে সরান",
   "Your templates are kept on this device and work without the internet.": "আপনার টেমপ্লেটগুলো এই ডিভাইসে রাখা হয় এবং ইন্টারনেট ছাড়াই কাজ করে।",
   "Your template": "আপনার টেমপ্লেট",
-  "Remove this template? The file you downloaded is not changed.": "এই টেমপ্লেটটি সরাবেন? আপনার ডাউনলোড করা ফাইলটি বদলাবে না।"
+  "Remove this template? The file you downloaded is not changed.": "এই টেমপ্লেটটি সরাবেন? আপনার ডাউনলোড করা ফাইলটি বদলাবে না।",
+  "Pinned pages": "পিন করা পৃষ্ঠা",
+  "Pin page": "পৃষ্ঠা পিন করুন",
+  "Unpin page": "পৃষ্ঠা আনপিন করুন",
+  "Page pinned": "পৃষ্ঠা পিন করা হয়েছে",
+  "Page unpinned": "পৃষ্ঠা আনপিন করা হয়েছে",
+  "The page could not be pinned.": "পৃষ্ঠাটি পিন করা যায়নি।",
+  "Showing the {count} most recently pinned pages.": "সবচেয়ে সাম্প্রতিক পিন করা {count}টি পৃষ্ঠা দেখানো হচ্ছে।"
 }

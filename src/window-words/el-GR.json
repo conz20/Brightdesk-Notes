@@ -921,5 +921,12 @@
   "Remove from your templates": "Κατάργηση από τα πρότυπά σας",
   "Your templates are kept on this device and work without the internet.": "Τα πρότυπά σας φυλάσσονται σε αυτήν τη συσκευή και λειτουργούν χωρίς διαδίκτυο.",
   "Your template": "Το πρότυπό σας",
-  "Remove this template? The file you downloaded is not changed.": "Κατάργηση αυτού του προτύπου; Το αρχείο που κατεβάσατε δεν αλλάζει."
+  "Remove this template? The file you downloaded is not changed.": "Κατάργηση αυτού του προτύπου; Το αρχείο που κατεβάσατε δεν αλλάζει.",
+  "Pinned pages": "Καρφιτσωμένες σελίδες",
+  "Pin page": "Καρφίτσωμα σελίδας",
+  "Unpin page": "Ξεκαρφίτσωμα σελίδας",
+  "Page pinned": "Η σελίδα καρφιτσώθηκε",
+  "Page unpinned": "Η σελίδα ξεκαρφιτσώθηκε",
+  "The page could not be pinned.": "Δεν ήταν δυνατό το καρφίτσωμα της σελίδας.",
+  "Showing the {count} most recently pinned pages.": "Εμφανίζονται οι {count} πιο πρόσφατα καρφιτσωμένες σελίδες."
 }

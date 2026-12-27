@@ -921,5 +921,12 @@
   "Remove from your templates": "حذف از الگوهای شما",
   "Your templates are kept on this device and work without the internet.": "الگوهای شما روی این دستگاه نگه داشته می‌شوند و بدون اینترنت کار می‌کنند.",
   "Your template": "الگوی شما",
-  "Remove this template? The file you downloaded is not changed.": "این الگو حذف شود؟ پرونده‌ای که بارگیری کرده‌اید تغییر نمی‌کند."
+  "Remove this template? The file you downloaded is not changed.": "این الگو حذف شود؟ پرونده‌ای که بارگیری کرده‌اید تغییر نمی‌کند.",
+  "Pinned pages": "صفحه‌های سنجاق‌شده",
+  "Pin page": "سنجاق کردن صفحه",
+  "Unpin page": "برداشتن سنجاق صفحه",
+  "Page pinned": "صفحه سنجاق شد",
+  "Page unpinned": "سنجاق صفحه برداشته شد",
+  "The page could not be pinned.": "صفحه سنجاق نشد.",
+  "Showing the {count} most recently pinned pages.": "{count} صفحه‌ای که اخیراً سنجاق شده‌اند نمایش داده می‌شوند."
 }

@@ -111,6 +111,7 @@ The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in
 - Organise local notebooks into section groups, sections, pages and nested subpages. Start pages from built-in blank, meeting, project, study, lecture, study-guide, to-do, weekly planner, reading, journal, research and Cornell templates, plus Brightdesk-native dot-paper and colour-page styles.
 - Edit and search notes locally, with tags, page versions, attachments, reminders and drawing tools.
 - Recover deleted pages and their nested subpages from a local recycle bin before choosing permanent deletion.
+- Pin a page with **Pin page** to list it under **Pinned pages** at the top of the page list, newest pin first, from any notebook. Pages in locked sections are not listed. Pins are saved with the notebook on this device.
 - Saving a Brightdesk `.bdesk` project includes Notes attachments from active pages and the recycle bin; restore verifies attachment checksums and recreates the local files.
 - Import compatible portable notebook folders through a read-only inspection and preview, then confirm conversion into a separate Brightdesk notebook.
 - Export Brightdesk notebooks to the compatible portable folder format with page content, supported attachments and bounded metadata; existing destination folders are not overwritten.
