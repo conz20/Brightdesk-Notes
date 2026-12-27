@@ -4130,15 +4130,46 @@ function typeNotesTextWithFormat(event) {
   // Typing that replaces words, such as some autocorrect, goes the ordinary way.
   if (!waiting || event.getTargetRanges().some(range => !range.collapsed)) return;
   notesFormatAtCursor = null;
-  const tags = ['bold', 'italic', 'underline'].filter(name => document.queryCommandState(name)).map(name => name[0]);
   event.preventDefault();
+  document.execCommand('insertHTML', false, notesFormattedHtml(waiting, event.data));
+}
+
+/** The text wrapped in the waiting formatting, plus bold, italic and underline where they are on. */
+function notesFormattedHtml(waiting, typed) {
+  const tags = ['bold', 'italic', 'underline'].filter(name => document.queryCommandState(name)).map(name => name[0]);
   // One style per span; the browser's own insert keeps it on the Undo list.
   const styled = Object.entries(waiting.styles).reduce(
     (inner, [property, style]) => `<span style="${escapeHtml(`${property}: ${style}`)}">${inner}</span>`,
     // A space at either end would be dropped by the insert, so it goes in as the browser types one at a line end.
-    escapeHtml(event.data.replace(/^ | $/g, '\u00a0'))
+    escapeHtml(typed.replace(/^ | $/g, '\u00a0'))
   );
-  document.execCommand('insertHTML', false, tags.reduce((inner, tag) => `<${tag}>${inner}</${tag}>`, styled));
+  return tags.reduce((inner, tag) => `<${tag}>${inner}</${tag}>`, styled);
+}
+
+// Words from an input method (as used for Chinese, Japanese and Korean) arrive as one composition.
+// Once it is committed, the composed words take the waiting formatting too.
+let notesImeFormat = null;
+
+function startNotesComposition() {
+  notesImeFormat = notesFormatAtCursorHere();
+}
+
+function finishNotesComposition(event) {
+  const waiting = notesImeFormat;
+  notesImeFormat = null;
+  if (!waiting || !event.data) return;
+  const selection = window.getSelection();
+  if (!selection?.rangeCount || !selection.getRangeAt(0).collapsed) return;
+  const { startContainer: words, startOffset: end } = selection.getRangeAt(0);
+  const start = end - event.data.length;
+  // Only the composed words, found right before the cursor; anything else is left as it is.
+  if (words.nodeType !== Node.TEXT_NODE || start < 0 || words.data.slice(start, end) !== event.data) return;
+  const range = document.createRange();
+  range.setStart(words, start);
+  range.setEnd(words, end);
+  selection.removeAllRanges();
+  selection.addRange(range);
+  document.execCommand('insertHTML', false, notesFormattedHtml(waiting, event.data));
 }
 
 function applyNotesTextStyle(command, value) {
@@ -5054,6 +5085,8 @@ $('doc-title').addEventListener('change',()=>{if(state.app==='notes'){const note
 editor.addEventListener('input',()=>{activeDoc().html=editor.innerHTML;persist();});
 $('notes-editor').addEventListener('input',saveActiveNotesPage);
 $('notes-editor').addEventListener('beforeinput',typeNotesTextWithFormat);
+$('notes-editor').addEventListener('compositionstart',startNotesComposition);
+$('notes-editor').addEventListener('compositionend',finishNotesComposition);
 $('notes-editor').addEventListener('paste', handleNotesPaste);
 $('notes-editor').addEventListener('keyup',rememberNotesSelection);
 $('notes-editor').addEventListener('mouseup',rememberNotesSelection);
