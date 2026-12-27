@@ -752,6 +752,8 @@
   "Category": "ምድብ",
   "Save a PDF, then open your email program so you can attach it": "PDF ያስቀምጡ፣ ከዚያ ለማያያዝ እንዲችሉ የኢሜይል ፕሮግራምዎን ይክፈቱ",
   "Stop dictating": "በድምፅ ማጻፍ አቁም",
+  "Stays on this computer": "በዚህ ኮምፒውተር ላይ ይቆያል",
+  "Dictation language": "የቃል ጽሕፈት ቋንቋ",
   "Save PDF": "PDF አስቀምጥ",
   "Copies:": "ቅጂዎች፦",
   "Makes a file you can keep or send": "ማስቀመጥ ወይም መላክ የሚችሉት ፋይል ይፈጥራል",
@@ -921,7 +923,5 @@
   "Remove from your templates": "ከአብነቶችዎ አስወግድ",
   "Your templates are kept on this device and work without the internet.": "አብነቶችዎ በዚህ መሣሪያ ላይ ይቀመጣሉ እና ያለ በይነመረብ ይሠራሉ።",
   "Your template": "የእርስዎ አብነት",
-  "Remove this template? The file you downloaded is not changed.": "ይህ አብነት ይወገድ? ያወረዱት ፋይል አይለወጥም።",
-  "Stays on this computer": "በዚህ ኮምፒውተር ላይ ይቆያል",
-  "Dictation language": "የቃል ጽሕፈት ቋንቋ"
+  "Remove this template? The file you downloaded is not changed.": "ይህ አብነት ይወገድ? ያወረዱት ፋይል አይለወጥም።"
 }

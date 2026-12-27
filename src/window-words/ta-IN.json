@@ -752,6 +752,8 @@
   "Category": "வகை",
   "Save a PDF, then open your email program so you can attach it": "PDF ஐச் சேமித்து, அதை இணைக்க உங்கள் மின்னஞ்சல் நிரலைத் திறக்கவும்",
   "Stop dictating": "சொல்வதை எழுதுதலை நிறுத்து",
+  "Stays on this computer": "இந்தக் கணினியிலேயே இருக்கும்",
+  "Dictation language": "சொல்வதை எழுதும் மொழி",
   "Save PDF": "PDF-ஐச் சேமி",
   "Copies:": "நகல்கள்:",
   "Makes a file you can keep or send": "நீங்கள் வைத்திருக்க அல்லது அனுப்பக்கூடிய கோப்பை உருவாக்கும்",
@@ -921,7 +923,5 @@
   "Remove from your templates": "உங்கள் வார்ப்புருக்களிலிருந்து அகற்று",
   "Your templates are kept on this device and work without the internet.": "உங்கள் வார்ப்புருக்கள் இந்தச் சாதனத்திலேயே வைக்கப்பட்டு இணையம் இல்லாமலும் செயல்படும்.",
   "Your template": "உங்கள் வார்ப்புரு",
-  "Remove this template? The file you downloaded is not changed.": "இந்த வார்ப்புருவை அகற்றவா? நீங்கள் பதிவிறக்கிய கோப்பு மாற்றப்படாது.",
-  "Stays on this computer": "இந்தக் கணினியிலேயே இருக்கும்",
-  "Dictation language": "சொல்வதை எழுதும் மொழி"
+  "Remove this template? The file you downloaded is not changed.": "இந்த வார்ப்புருவை அகற்றவா? நீங்கள் பதிவிறக்கிய கோப்பு மாற்றப்படாது."
 }

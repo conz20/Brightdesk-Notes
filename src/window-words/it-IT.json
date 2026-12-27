@@ -747,6 +747,8 @@
   "Category": "Categoria",
   "Save a PDF, then open your email program so you can attach it": "Salva un PDF, poi apri il programma di posta per allegarlo",
   "Stop dictating": "Interrompi la dettatura",
+  "Stays on this computer": "Resta su questo computer",
+  "Dictation language": "Lingua di dettatura",
   "Save PDF": "Salva PDF",
   "Copies:": "Copie:",
   "Makes a file you can keep or send": "Un file da tenere o inviare",
@@ -921,7 +923,5 @@
   "Show the whole width": "Mostra tutta la larghezza",
   "Not taking jobs": "Non accetta lavori",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Inviato, ma la stampante è in pausa. Stamperà quando riparte.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "Inviato, ma la stampante è offline. Stamperà quando torna disponibile.",
-  "Stays on this computer": "Resta su questo computer",
-  "Dictation language": "Lingua di dettatura"
+  "Sent, but the printer is offline. It prints when the printer is back.": "Inviato, ma la stampante è offline. Stamperà quando torna disponibile."
 }

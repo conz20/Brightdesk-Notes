@@ -747,6 +747,8 @@
   "Category": "الفئة",
   "Save a PDF, then open your email program so you can attach it": "احفظ ملف PDF، ثم افتح برنامج البريد لترفقه",
   "Stop dictating": "أوقف الإملاء",
+  "Stays on this computer": "يبقى على هذا الكمبيوتر",
+  "Dictation language": "لغة الإملاء",
   "Save PDF": "حفظ PDF",
   "Copies:": "النسخ:",
   "Makes a file you can keep or send": "ينشئ ملفًا للحفظ أو الإرسال",
@@ -921,7 +923,5 @@
   "Show the whole width": "إظهار العرض كاملاً",
   "Not taking jobs": "لا تقبل المهام",
   "Sent, but the printer is paused. It prints when the printer starts again.": "أُرسلت، لكن الطابعة متوقفة مؤقتًا. ستطبع عند استئنافها.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "أُرسلت، لكن الطابعة غير متصلة. ستطبع عند عودتها.",
-  "Stays on this computer": "يبقى على هذا الكمبيوتر",
-  "Dictation language": "لغة الإملاء"
+  "Sent, but the printer is offline. It prints when the printer is back.": "أُرسلت، لكن الطابعة غير متصلة. ستطبع عند عودتها."
 }

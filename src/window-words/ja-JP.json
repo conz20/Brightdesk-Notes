@@ -747,6 +747,8 @@
   "Category": "分類",
   "Save a PDF, then open your email program so you can attach it": "PDF を保存し、添付できるようにメール プログラムを開きます",
   "Stop dictating": "ディクテーションを停止",
+  "Stays on this computer": "このコンピューターから外に出ません",
+  "Dictation language": "音声入力の言語",
   "Save PDF": "PDF 保存",
   "Copies:": "部数:",
   "Makes a file you can keep or send": "保管や送信用のファイル",
@@ -921,7 +923,5 @@
   "Show the whole width": "幅全体を表示",
   "Not taking jobs": "ジョブを受け付けていません",
   "Sent, but the printer is paused. It prints when the printer starts again.": "送信しましたが、プリンターは一時停止中です。再開すると印刷されます。",
-  "Sent, but the printer is offline. It prints when the printer is back.": "送信しましたが、プリンターはオフラインです。戻ると印刷されます。",
-  "Stays on this computer": "このコンピューターから外に出ません",
-  "Dictation language": "音声入力の言語"
+  "Sent, but the printer is offline. It prints when the printer is back.": "送信しましたが、プリンターはオフラインです。戻ると印刷されます。"
 }

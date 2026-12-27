@@ -752,6 +752,8 @@
   "Category": "Categorie",
   "Save a PDF, then open your email program so you can attach it": "Sla een PDF op en open daarna je e-mailprogramma om die als bijlage toe te voegen",
   "Stop dictating": "Dicteren stoppen",
+  "Stays on this computer": "Blijft op deze computer",
+  "Dictation language": "Dicteertaal",
   "Save PDF": "PDF opslaan",
   "Copies:": "Exemplaren:",
   "Makes a file you can keep or send": "Maakt een bestand dat je kunt bewaren of versturen",
@@ -921,7 +923,5 @@
   "Remove from your templates": "Verwijderen uit je sjablonen",
   "Your templates are kept on this device and work without the internet.": "Je sjablonen worden op dit apparaat bewaard en werken zonder internet.",
   "Your template": "Je sjabloon",
-  "Remove this template? The file you downloaded is not changed.": "Dit sjabloon verwijderen? Het bestand dat je hebt gedownload, wordt niet gewijzigd.",
-  "Stays on this computer": "Blijft op deze computer",
-  "Dictation language": "Dicteertaal"
+  "Remove this template? The file you downloaded is not changed.": "Dit sjabloon verwijderen? Het bestand dat je hebt gedownload, wordt niet gewijzigd."
 }

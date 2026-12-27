@@ -752,6 +752,8 @@
   "Category": "Kategori",
   "Save a PDF, then open your email program so you can attach it": "Spara en PDF och öppna sedan ditt e-postprogram så att du kan bifoga den",
   "Stop dictating": "Sluta diktera",
+  "Stays on this computer": "Stannar på den här datorn",
+  "Dictation language": "Dikteringsspråk",
   "Save PDF": "Spara PDF",
   "Copies:": "Kopior:",
   "Makes a file you can keep or send": "Skapar en fil som du kan spara eller skicka",
@@ -921,7 +923,5 @@
   "Remove from your templates": "Ta bort från dina mallar",
   "Your templates are kept on this device and work without the internet.": "Dina mallar sparas på den här enheten och fungerar utan internet.",
   "Your template": "Din mall",
-  "Remove this template? The file you downloaded is not changed.": "Vill du ta bort den här mallen? Filen du laddade ned ändras inte.",
-  "Stays on this computer": "Stannar på den här datorn",
-  "Dictation language": "Dikteringsspråk"
+  "Remove this template? The file you downloaded is not changed.": "Vill du ta bort den här mallen? Filen du laddade ned ändras inte."
 }

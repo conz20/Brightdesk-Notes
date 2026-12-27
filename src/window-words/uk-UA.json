@@ -752,6 +752,8 @@
   "Category": "Категорія",
   "Save a PDF, then open your email program so you can attach it": "Зберегти PDF і відкрити поштову програму, щоб вкласти його",
   "Stop dictating": "Припинити диктування",
+  "Stays on this computer": "Залишається на цьому комп’ютері",
+  "Dictation language": "Мова диктування",
   "Save PDF": "Зберегти PDF",
   "Copies:": "Копії:",
   "Makes a file you can keep or send": "Створює файл, який можна зберегти або надіслати",
@@ -921,7 +923,5 @@
   "Remove from your templates": "Вилучити з ваших шаблонів",
   "Your templates are kept on this device and work without the internet.": "Ваші шаблони зберігаються на цьому пристрої та працюють без інтернету.",
   "Your template": "Ваш шаблон",
-  "Remove this template? The file you downloaded is not changed.": "Вилучити цей шаблон? Завантажений файл не зміниться.",
-  "Stays on this computer": "Залишається на цьому комп’ютері",
-  "Dictation language": "Мова диктування"
+  "Remove this template? The file you downloaded is not changed.": "Вилучити цей шаблон? Завантажений файл не зміниться."
 }

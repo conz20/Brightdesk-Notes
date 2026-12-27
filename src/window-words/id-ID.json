@@ -747,6 +747,8 @@
   "Category": "Kategori",
   "Save a PDF, then open your email program so you can attach it": "Simpan PDF, lalu buka program email Anda agar bisa melampirkannya",
   "Stop dictating": "Hentikan dikte",
+  "Stays on this computer": "Tetap di komputer ini",
+  "Dictation language": "Bahasa dikte",
   "Save PDF": "Simpan PDF",
   "Copies:": "Salinan:",
   "Makes a file you can keep or send": "File untuk disimpan/dikirim",
@@ -921,7 +923,5 @@
   "Show the whole width": "Tampilkan seluruh lebar",
   "Not taking jobs": "Tidak menerima tugas",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Terkirim, tetapi printer dijeda. Pencetakan berjalan saat printer dimulai lagi.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "Terkirim, tetapi printer offline. Pencetakan berjalan saat printer kembali.",
-  "Stays on this computer": "Tetap di komputer ini",
-  "Dictation language": "Bahasa dikte"
+  "Sent, but the printer is offline. It prints when the printer is back.": "Terkirim, tetapi printer offline. Pencetakan berjalan saat printer kembali."
 }

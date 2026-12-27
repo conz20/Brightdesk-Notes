@@ -752,6 +752,8 @@
   "Category": "বিভাগ",
   "Save a PDF, then open your email program so you can attach it": "একটি PDF সংরক্ষণ করুন, তারপর সংযুক্ত করার জন্য আপনার ইমেইল প্রোগ্রাম খুলুন",
   "Stop dictating": "শ্রুতিলিপি থামান",
+  "Stays on this computer": "এই কম্পিউটারেই থাকে",
+  "Dictation language": "শ্রুতিলিখনের ভাষা",
   "Save PDF": "PDF সংরক্ষণ করুন",
   "Copies:": "কপি:",
   "Makes a file you can keep or send": "এমন একটি ফাইল তৈরি করে যা আপনি রাখতে বা পাঠাতে পারেন",
@@ -921,7 +923,5 @@
   "Remove from your templates": "আপনার টেমপ্লেট থেকে সরান",
   "Your templates are kept on this device and work without the internet.": "আপনার টেমপ্লেটগুলো এই ডিভাইসে রাখা হয় এবং ইন্টারনেট ছাড়াই কাজ করে।",
   "Your template": "আপনার টেমপ্লেট",
-  "Remove this template? The file you downloaded is not changed.": "এই টেমপ্লেটটি সরাবেন? আপনার ডাউনলোড করা ফাইলটি বদলাবে না।",
-  "Stays on this computer": "এই কম্পিউটারেই থাকে",
-  "Dictation language": "শ্রুতিলিখনের ভাষা"
+  "Remove this template? The file you downloaded is not changed.": "এই টেমপ্লেটটি সরাবেন? আপনার ডাউনলোড করা ফাইলটি বদলাবে না।"
 }

@@ -752,6 +752,8 @@
   "Category": "Κατηγορία",
   "Save a PDF, then open your email program so you can attach it": "Αποθήκευση PDF και μετά άνοιγμα του προγράμματος email για να το επισυνάψετε",
   "Stop dictating": "Διακοπή υπαγόρευσης",
+  "Stays on this computer": "Παραμένει σε αυτόν τον υπολογιστή",
+  "Dictation language": "Γλώσσα υπαγόρευσης",
   "Save PDF": "Αποθήκευση PDF",
   "Copies:": "Αντίγραφα:",
   "Makes a file you can keep or send": "Δημιουργεί ένα αρχείο που μπορείτε να κρατήσετε ή να στείλετε",
@@ -921,7 +923,5 @@
   "Remove from your templates": "Κατάργηση από τα πρότυπά σας",
   "Your templates are kept on this device and work without the internet.": "Τα πρότυπά σας φυλάσσονται σε αυτήν τη συσκευή και λειτουργούν χωρίς διαδίκτυο.",
   "Your template": "Το πρότυπό σας",
-  "Remove this template? The file you downloaded is not changed.": "Κατάργηση αυτού του προτύπου; Το αρχείο που κατεβάσατε δεν αλλάζει.",
-  "Stays on this computer": "Παραμένει σε αυτόν τον υπολογιστή",
-  "Dictation language": "Γλώσσα υπαγόρευσης"
+  "Remove this template? The file you downloaded is not changed.": "Κατάργηση αυτού του προτύπου; Το αρχείο που κατεβάσατε δεν αλλάζει."
 }

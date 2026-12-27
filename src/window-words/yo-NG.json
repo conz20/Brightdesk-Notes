@@ -752,6 +752,8 @@
   "Category": "Ìsọ̀rí",
   "Save a PDF, then open your email program so you can attach it": "Fi PDF pamọ́, lẹ́yìn náà ṣí ètò ímeèlì rẹ kí o lè so ó mọ́",
   "Stop dictating": "Dáwọ́ ìpèkọsílẹ̀ dúró",
+  "Stays on this computer": "Ó wà lórí kọ̀ǹpútà yìí nìkan",
+  "Dictation language": "Èdè ìpè-kọ",
   "Save PDF": "Fi PDF pamọ́",
   "Copies:": "Ẹ̀dà:",
   "Makes a file you can keep or send": "Ó ń ṣe fáìlì tí o lè fi pamọ́ tàbí fi ránṣẹ́",
@@ -921,7 +923,5 @@
   "Remove from your templates": "Yọ kúrò nínú àwọn àwòṣe yín",
   "Your templates are kept on this device and work without the internet.": "Àwọn àwòṣe yín wà lórí ẹ̀rọ yìí, wọ́n sì ń ṣiṣẹ́ láìsí íńtánẹ́ẹ̀tì.",
   "Your template": "Àwòṣe yín",
-  "Remove this template? The file you downloaded is not changed.": "Ṣé kí a yọ àwòṣe yìí kúrò? Fáìlì tí ẹ gbà sílẹ̀ kò ní yípadà.",
-  "Stays on this computer": "Ó wà lórí kọ̀ǹpútà yìí nìkan",
-  "Dictation language": "Èdè ìpè-kọ"
+  "Remove this template? The file you downloaded is not changed.": "Ṣé kí a yọ àwòṣe yìí kúrò? Fáìlì tí ẹ gbà sílẹ̀ kò ní yípadà."
 }

@@ -752,6 +752,8 @@
   "Category": "หมวดหมู่",
   "Save a PDF, then open your email program so you can attach it": "บันทึกเป็น PDF แล้วเปิดโปรแกรมอีเมลเพื่อให้คุณแนบไฟล์",
   "Stop dictating": "หยุดพิมพ์ด้วยเสียง",
+  "Stays on this computer": "อยู่ในคอมพิวเตอร์เครื่องนี้เท่านั้น",
+  "Dictation language": "ภาษาที่ใช้พูดเพื่อพิมพ์",
   "Save PDF": "บันทึก PDF",
   "Copies:": "จำนวนสำเนา:",
   "Makes a file you can keep or send": "สร้างไฟล์ที่คุณเก็บไว้หรือส่งได้",
@@ -921,7 +923,5 @@
   "Remove from your templates": "นำออกจากเทมเพลตของคุณ",
   "Your templates are kept on this device and work without the internet.": "เทมเพลตของคุณจะเก็บไว้ในอุปกรณ์นี้และใช้งานได้โดยไม่ต้องใช้อินเทอร์เน็ต",
   "Your template": "เทมเพลตของคุณ",
-  "Remove this template? The file you downloaded is not changed.": "นำเทมเพลตนี้ออกหรือไม่ ไฟล์ที่คุณดาวน์โหลดไว้จะไม่เปลี่ยนแปลง",
-  "Stays on this computer": "อยู่ในคอมพิวเตอร์เครื่องนี้เท่านั้น",
-  "Dictation language": "ภาษาที่ใช้พูดเพื่อพิมพ์"
+  "Remove this template? The file you downloaded is not changed.": "นำเทมเพลตนี้ออกหรือไม่ ไฟล์ที่คุณดาวน์โหลดไว้จะไม่เปลี่ยนแปลง"
 }

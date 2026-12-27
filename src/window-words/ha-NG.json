@@ -752,6 +752,8 @@
   "Category": "Nau'i",
   "Save a PDF, then open your email program so you can attach it": "Ajiye PDF, sannan ka buɗe shirin imel ɗinka don ka haɗa shi",
   "Stop dictating": "Daina faɗar rubutu",
+  "Stays on this computer": "Yana zama a kan wannan kwamfuta",
+  "Dictation language": "Harshen shifta",
   "Save PDF": "Ajiye PDF",
   "Copies:": "Kwafi:",
   "Makes a file you can keep or send": "Yana yin fayil da za ka iya ajiyewa ko aikawa",
@@ -921,7 +923,5 @@
   "Remove from your templates": "Cire daga samfuranku",
   "Your templates are kept on this device and work without the internet.": "Ana ajiye samfuranku a wannan na'ura kuma suna aiki ba tare da intanet ba.",
   "Your template": "Samfurinku",
-  "Remove this template? The file you downloaded is not changed.": "A cire wannan samfuri? Fayil ɗin da kuka sauke ba zai canza ba.",
-  "Stays on this computer": "Yana zama a kan wannan kwamfuta",
-  "Dictation language": "Harshen shifta"
+  "Remove this template? The file you downloaded is not changed.": "A cire wannan samfuri? Fayil ɗin da kuka sauke ba zai canza ba."
 }

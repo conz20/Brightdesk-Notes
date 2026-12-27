@@ -752,6 +752,8 @@
   "Category": "Aina",
   "Save a PDF, then open your email program so you can attach it": "Hifadhi PDF, kisha ufungue programu yako ya barua pepe ili uiambatishe",
   "Stop dictating": "Acha kuamuru",
+  "Stays on this computer": "Hubaki kwenye kompyuta hii",
+  "Dictation language": "Lugha ya imla",
   "Save PDF": "Hifadhi PDF",
   "Copies:": "Nakala:",
   "Makes a file you can keep or send": "Hutengeneza faili unaloweza kuhifadhi au kutuma",
@@ -921,7 +923,5 @@
   "Remove from your templates": "Ondoa kwenye violezo vyako",
   "Your templates are kept on this device and work without the internet.": "Violezo vyako vinahifadhiwa kwenye kifaa hiki na hufanya kazi bila intaneti.",
   "Your template": "Kiolezo chako",
-  "Remove this template? The file you downloaded is not changed.": "Ungependa kuondoa kiolezo hiki? Faili uliyopakua haibadilishwi.",
-  "Stays on this computer": "Hubaki kwenye kompyuta hii",
-  "Dictation language": "Lugha ya imla"
+  "Remove this template? The file you downloaded is not changed.": "Ungependa kuondoa kiolezo hiki? Faili uliyopakua haibadilishwi."
 }
