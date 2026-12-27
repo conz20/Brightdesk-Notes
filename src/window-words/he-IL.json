@@ -916,5 +916,7 @@
   "Remove from your templates": "הסר מהתבניות שלך",
   "Your templates are kept on this device and work without the internet.": "התבניות שלך נשמרות במכשיר זה ופועלות ללא אינטרנט.",
   "Your template": "התבנית שלך",
-  "Remove this template? The file you downloaded is not changed.": "להסיר את התבנית הזו? הקובץ שהורדתם לא ישתנה."
+  "Remove this template? The file you downloaded is not changed.": "להסיר את התבנית הזו? הקובץ שהורדתם לא ישתנה.",
+  "Stays on this computer": "נשאר במחשב הזה",
+  "Dictation language": "שפת ההכתבה"
 }

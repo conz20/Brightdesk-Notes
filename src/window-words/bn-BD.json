@@ -916,5 +916,7 @@
   "Remove from your templates": "আপনার টেমপ্লেট থেকে সরান",
   "Your templates are kept on this device and work without the internet.": "আপনার টেমপ্লেটগুলো এই ডিভাইসে রাখা হয় এবং ইন্টারনেট ছাড়াই কাজ করে।",
   "Your template": "আপনার টেমপ্লেট",
-  "Remove this template? The file you downloaded is not changed.": "এই টেমপ্লেটটি সরাবেন? আপনার ডাউনলোড করা ফাইলটি বদলাবে না।"
+  "Remove this template? The file you downloaded is not changed.": "এই টেমপ্লেটটি সরাবেন? আপনার ডাউনলোড করা ফাইলটি বদলাবে না।",
+  "Stays on this computer": "এই কম্পিউটারেই থাকে",
+  "Dictation language": "শ্রুতিলিখনের ভাষা"
 }

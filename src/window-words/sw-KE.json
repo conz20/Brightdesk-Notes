@@ -916,5 +916,7 @@
   "Remove from your templates": "Ondoa kwenye violezo vyako",
   "Your templates are kept on this device and work without the internet.": "Violezo vyako vinahifadhiwa kwenye kifaa hiki na hufanya kazi bila intaneti.",
   "Your template": "Kiolezo chako",
-  "Remove this template? The file you downloaded is not changed.": "Ungependa kuondoa kiolezo hiki? Faili uliyopakua haibadilishwi."
+  "Remove this template? The file you downloaded is not changed.": "Ungependa kuondoa kiolezo hiki? Faili uliyopakua haibadilishwi.",
+  "Stays on this computer": "Hubaki kwenye kompyuta hii",
+  "Dictation language": "Lugha ya imla"
 }

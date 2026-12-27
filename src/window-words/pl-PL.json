@@ -916,5 +916,7 @@
   "Remove from your templates": "Usuń z Twoich szablonów",
   "Your templates are kept on this device and work without the internet.": "Twoje szablony są przechowywane na tym urządzeniu i działają bez internetu.",
   "Your template": "Twój szablon",
-  "Remove this template? The file you downloaded is not changed.": "Usunąć ten szablon? Pobrany plik nie zostanie zmieniony."
+  "Remove this template? The file you downloaded is not changed.": "Usunąć ten szablon? Pobrany plik nie zostanie zmieniony.",
+  "Stays on this computer": "Pozostaje na tym komputerze",
+  "Dictation language": "Język dyktowania"
 }

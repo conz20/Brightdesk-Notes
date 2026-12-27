@@ -916,5 +916,7 @@
   "Remove from your templates": "Odebrat z vašich šablon",
   "Your templates are kept on this device and work without the internet.": "Vaše šablony jsou uložené v tomto zařízení a fungují bez internetu.",
   "Your template": "Vaše šablona",
-  "Remove this template? The file you downloaded is not changed.": "Odebrat tuto šablonu? Stažený soubor se nezmění."
+  "Remove this template? The file you downloaded is not changed.": "Odebrat tuto šablonu? Stažený soubor se nezmění.",
+  "Stays on this computer": "Zůstává v tomto počítači",
+  "Dictation language": "Jazyk diktování"
 }

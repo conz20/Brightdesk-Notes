@@ -916,5 +916,7 @@
   "Remove from your templates": "Verwijderen uit je sjablonen",
   "Your templates are kept on this device and work without the internet.": "Je sjablonen worden op dit apparaat bewaard en werken zonder internet.",
   "Your template": "Je sjabloon",
-  "Remove this template? The file you downloaded is not changed.": "Dit sjabloon verwijderen? Het bestand dat je hebt gedownload, wordt niet gewijzigd."
+  "Remove this template? The file you downloaded is not changed.": "Dit sjabloon verwijderen? Het bestand dat je hebt gedownload, wordt niet gewijzigd.",
+  "Stays on this computer": "Blijft op deze computer",
+  "Dictation language": "Dicteertaal"
 }
