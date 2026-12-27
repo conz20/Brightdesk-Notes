@@ -458,11 +458,6 @@
   "Moved “{name}” to “{name2}”.": "Przeniesiono „{name}” do „{name2}”.",
   "Removed the group. Kept {count} section(s) and all their pages.": "Usunięto grupę. Zachowane sekcje: {count}, wraz ze wszystkimi stronami.",
   "Moved page and {count} subpage(s) to “{name}”.": "Przeniesiono stronę i podstrony ({count}) do „{name}”.",
-  "Not taking jobs": "Nie przyjmuje zadań",
-  "Sent, but the printer is paused. It prints when the printer starts again.": "Wysłano, ale drukarka jest wstrzymana. Wydruk nastąpi, gdy drukarka znów ruszy.",
-  "Show the whole width": "Pokaż całą szerokość",
-  "Sent, but the printer is offline. It prints when the printer is back.": "Wysłano, ale drukarka jest offline. Wydruk nastąpi, gdy drukarka wróci.",
-  "Fit width": "Dopasuj szerokość",
   "Choose or install a spelling dictionary first.": "Najpierw wybierz lub zainstaluj słownik pisowni.",
   "Spell check failed: {name}": "Sprawdzanie pisowni nie powiodło się: {name}",
   "Restore the version saved {name}? Your current page will be saved as a version first.": "Przywrócić wersję zapisaną {name}? Najpierw bieżąca strona zostanie zapisana jako wersja.",
@@ -921,5 +916,10 @@
   "Remove from your templates": "Usuń z Twoich szablonów",
   "Your templates are kept on this device and work without the internet.": "Twoje szablony są przechowywane na tym urządzeniu i działają bez internetu.",
   "Your template": "Twój szablon",
-  "Remove this template? The file you downloaded is not changed.": "Usunąć ten szablon? Pobrany plik nie zostanie zmieniony."
+  "Remove this template? The file you downloaded is not changed.": "Usunąć ten szablon? Pobrany plik nie zostanie zmieniony.",
+  "Fit width": "Dopasuj szerokość",
+  "Show the whole width": "Pokaż całą szerokość",
+  "Not taking jobs": "Nie przyjmuje zadań",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "Wysłano, ale drukarka jest wstrzymana. Wydruk nastąpi, gdy drukarka znów ruszy.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "Wysłano, ale drukarka jest offline. Wydruk nastąpi, gdy drukarka wróci."
 }
