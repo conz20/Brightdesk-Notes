@@ -55,6 +55,16 @@
 .bd-tpl-words .bd-tpl-tick input { width: 16px; height: 16px; margin: 0; accent-color: var(--fa-accent); }
 .bd-tpl-words .bd-tpl-note { margin: 12px 0 0; color: var(--fa-quiet); font-size: 12.5px; }
 .bd-tpl-look button:focus-visible { outline: 2px solid var(--fa-accent); outline-offset: 2px; }
+/* Templates someone imported. Their picture is the template itself, drawn small without running anything in it. */
+.bd-tpl-own { margin: 26px 0 6px; }
+.bd-tpl-own .bd-tpl-tools { margin-top: 0; }
+.bd-tpl-own > p { margin: 0 0 14px; color: var(--fa-quiet); }
+.bd-tpl-page { position: relative; display: block; width: 100%; height: 100%; overflow: hidden; background: #fff; }
+.bd-tpl-page iframe { position: absolute; top: 0; left: 0; width: 400%; height: 400%; border: 0; transform: scale(.25); transform-origin: 0 0; pointer-events: none; }
+.bd-tpl-page i { position: absolute; right: 6px; bottom: 6px; padding: 1px 6px; color: #fff; background: var(--fa-fill); border-radius: 3px; font-size: 11px; font-style: normal; font-weight: 600; }
+.bd-tpl-stage > iframe { grid-column: 2; justify-self: center; align-self: stretch; width: min(100%, 720px); height: calc(100% - 44px); margin: 22px 0; background: #fff; border: 0; box-shadow: 0 2px 8px rgba(0, 0, 0, .3); }
+.bd-tpl-words .bd-tpl-remove { height: 36px; margin-top: 10px; color: var(--fa-ink); background: none; border: 1px solid var(--fa-rule); border-radius: 4px; cursor: pointer; }
+.bd-tpl-words .bd-tpl-remove:hover { border-color: var(--fa-accent); }
 @media (max-width: 860px) { .bd-tpl-look[open] { grid-template-columns: minmax(0, 1fr) 270px; } .bd-tpl-words { padding: 16px 18px; } }
 @media (prefers-reduced-motion: reduce) { .bd-tpl-card .bd-tpl-frame { transition: none; } }`;
 
@@ -104,9 +114,21 @@
       return wanted.every(word => all.includes(word));
     });
   }
+  // An imported template is shown from its own contents, inside a frame that runs nothing and fetches nothing.
+  const QUIET_PAGE = "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:\">";
+  const quietFrame = (html, title) => {
+    const frame = document.createElement('iframe');
+    frame.setAttribute('sandbox', '');
+    frame.setAttribute('referrerpolicy', 'no-referrer');
+    frame.title = title;
+    frame.srcdoc = `<!doctype html><html><head>${QUIET_PAGE}<style>body{margin:48px 56px;font:15px/1.5 Calibri,Carlito,'Segoe UI',sans-serif;color:#222;background:#fff}img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:3px 6px}</style></head><body>${html || ''}</body></html>`;
+    return frame;
+  };
+  const FAMILY_MARK = { word: 'W', sheet: 'X', slides: 'P' };
   const pictureName = (item, { number = 1, dark = false } = {}) => `${item.id}${number > 1 ? `-${number}` : ''}${dark ? '-dark' : ''}.webp`;
 
-  // `templates` holds { items, shape, width, open }. `open(id)` makes the new work from a template.
+  // `templates` holds { items, shape, width, open, own }. `open(id)` makes the new work from a template.
+  // `own`, when a product gives it, holds { list, import, open, preview, remove, findOnline } for templates someone imported.
   // The pictures you click on are always the light version, in light and dark mode alike; the template itself
   // opens dark in dark mode. Each template still has its -dark.webp picture of how it looks in dark mode.
   function create(templates, { area }) {
@@ -219,6 +241,109 @@
       return box;
     }
 
+    /* ---------- templates someone imported ---------- */
+    const own = templates.own;
+    const previews = new Map();
+    const previewOf = item => {
+      if (!previews.has(item.id)) previews.set(item.id, Promise.resolve(own.preview(item.id)).then(made => ({ html: made?.html || '', warnings: (made?.importWarnings || []).filter(text => typeof text === 'string') })).catch(() => ({ html: '', warnings: [] })));
+      return previews.get(item.id);
+    };
+    const checkedWords = item => item.checks?.virusScan === 'clean'
+      ? `Checked for safety when it was imported, including by ${item.checks.scanner}.`
+      : 'Checked for safety when it was imported. No virus scanner on this computer could check it as well.';
+    function ownLook(item, refresh) {
+      const stage = make('div', { className: 'bd-tpl-stage' }, [make('p', { text: 'Getting the preview ready…' })]);
+      const differences = make('div');
+      previewOf(item).then(({ html, warnings }) => {
+        stage.replaceChildren(quietFrame(html, `Preview of ${item.name}`));
+        if (warnings.length) differences.replaceChildren(make('h3', { text: 'What may look different' }), make('ul', {}, warnings.map(text => make('li', { text }))));
+      });
+      const close = iconButton('close', 'Close', 'bd-tpl-close');
+      const go = make('button', { type: 'button', className: 'bd-tpl-go', text: 'Create' });
+      const removeButton = make('button', { type: 'button', className: 'bd-tpl-remove', text: 'Remove from your templates' });
+      const notes = (item.notes || []).map(note => note.message).filter(Boolean);
+      const words = make('div', { className: 'bd-tpl-words' }, [
+        close,
+        make('h2', { text: item.name }),
+        make('p', { className: 'bd-tpl-group', text: `Imported from ${item.originalFileName}` }),
+        make('p', { text: checkedWords(item) }),
+        ...(notes.length ? [make('h3', { text: 'What Brightdesk changed' }), make('ul', {}, notes.map(text => make('li', { text })))] : []),
+        differences,
+        go,
+        removeButton,
+        make('p', { className: 'bd-tpl-note', text: 'Your templates are kept on this device and work without the internet.' })
+      ]);
+      const box = make('dialog', { className: 'bd-tpl-look' }, [stage, words]);
+      box.setAttribute('aria-label', `${item.name} template`);
+      close.addEventListener('click', () => box.close());
+      go.addEventListener('click', async () => {
+        go.disabled = true;
+        box.close();
+        await own.open(item.id);
+      });
+      removeButton.addEventListener('click', async () => {
+        if (!confirm('Remove this template? The file you downloaded is not changed.')) return;
+        await own.remove(item.id);
+        previews.delete(item.id);
+        box.close();
+        refresh();
+      });
+      box.addEventListener('click', event => event.target === box && box.close());
+      box.addEventListener('close', () => box.remove());
+      area.append(box);
+      box.showModal();
+      go.focus();
+      return box;
+    }
+    const ownCard = (item, refresh) => {
+      const page = make('span', { className: 'bd-tpl-page' }, [make('i', { text: FAMILY_MARK[item.family] || '' })]);
+      previewOf(item).then(({ html }) => page.prepend(quietFrame(html, `Picture of ${item.name}`)));
+      const button = make('button', { type: 'button', className: 'bd-tpl-card', title: item.name }, [
+        make('span', { className: 'bd-tpl-frame' }, [page]),
+        make('span', {}, [make('b', { text: item.name }), make('small', { text: 'Your template' })])
+      ]);
+      button.dataset.ownTemplate = item.id;
+      button.addEventListener('click', () => ownLook(item, refresh));
+      return button;
+    };
+    // The section with the templates someone imported, and the ways to add more.
+    function ownSection() {
+      if (!own) return null;
+      const grid = cards();
+      const empty = make('p', { text: 'Templates you import appear here. They are kept on this device and work without the internet.' });
+      const status = make('p', { className: 'bd-tpl-none', hidden: true });
+      status.setAttribute('role', 'status');
+      const refresh = async () => {
+        const listed = await own.list().catch(() => []);
+        grid.replaceChildren(...listed.map(item => ownCard(item, refresh)));
+        empty.hidden = listed.length > 0;
+      };
+      const add = make('button', { type: 'button', text: 'Import a template…' });
+      add.addEventListener('click', async () => {
+        add.disabled = true;
+        try {
+          const result = await own.import();
+          if (result?.canceled) return;
+          status.hidden = false;
+          if (result?.ok) status.replaceChildren(make('span', { text: 'Template imported' }));
+          else status.replaceChildren(make('b', { text: 'This file was not imported.' }), ' ', make('span', { text: result?.message || '' }));
+          await refresh();
+        } finally {
+          add.disabled = false;
+        }
+      });
+      const online = make('button', { type: 'button', text: 'Find templates online' });
+      online.title = 'Opens template websites in your web browser. Download one there, then import it here.';
+      online.addEventListener('click', () => own.findOnline());
+      refresh();
+      return make('section', { className: 'bd-tpl-own' }, [
+        make('div', { className: 'bd-tpl-tools' }, [make('h2', { text: 'Your templates' }), add, online]),
+        empty,
+        status,
+        grid
+      ]);
+    }
+
     const card = (item, list) => {
       const button = make('button', { type: 'button', className: 'bd-tpl-card', title: item.about }, [
         make('span', { className: 'bd-tpl-frame' }, [picture(item, 1)]),
@@ -291,6 +416,7 @@
       draw();
       return make('div', { className: 'bd-tpl' }, [
         startRow(starts),
+        ownSection(),
         make('div', { className: 'bd-tpl-tools' }, [make('h2', { text: 'Templates' }), field, ...buttons]),
         grid,
         none
@@ -308,7 +434,7 @@
         text: 'More templates'
       });
       more.addEventListener('click', showAll);
-      return make('div', { className: 'bd-tpl' }, [startRow(starts), make('div', { className: 'bd-tpl-tools' }, [make('h2', { text: 'Templates' }), more]), grid]);
+      return make('div', { className: 'bd-tpl' }, [startRow(starts), ownSection(), make('div', { className: 'bd-tpl-tools' }, [make('h2', { text: 'Templates' }), more]), grid]);
     }
 
     return Object.freeze({

@@ -97,7 +97,8 @@ export async function mountFontPreview(root, { bridge, onUse, value }) {
   function refreshList() {
     renderConnection();
     const matches = searchFamilies(library.families, { ...state, languages: library.languages });
-    count.textContent = `${matches.length.toLocaleString('en')} ${matches.length === 1 ? 'font' : 'fonts'}`;
+    count.textContent = matches.length ? `${matches.length.toLocaleString('en')} ${matches.length === 1 ? 'font' : 'fonts'}`
+      : state.query.trim() ? 'No fonts or languages match that name.' : 'No fonts match these choices.';
     list.setItems(matches, state.family?.id);
   }
 

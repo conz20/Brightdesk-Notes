@@ -72,3 +72,7 @@ html.bd-notes .notes-source-dialog { color: var(--bd-ink2); background: var(--bd
 /* The older sheet names the page by its id, so these do too. */
 html.bd-notes .notes-window #notes-editor.notes-rich-editor { width: auto; max-width: none; color: #1f1f24; }
 html.bd-notes .notes-window #notes-editor.notes-rich-editor.is-plain { color: var(--bd-ink2); }
+
+/* Arabic: words start next to their icon from the right too, and Back points back. */
+html.bd-notes[dir="rtl"] :is(.bd-file-row, .bd-print-box, .bd-print-menu button, .bd-tpl-card) { text-align: right; }
+html.bd-notes[dir="rtl"] .bd-file-rail > button[aria-label]:first-child svg { transform: scaleX(-1); }

@@ -51,6 +51,8 @@ export async function mountFontPicker(root, { bridge, value = '', label = 'Font'
     const matches = searchFamilies(library.families, { query, languages: library.languages });
     drop.show();
     list.setItems(matches, current()?.id);
+    // With nothing to show, the empty list would push the message far below the box.
+    list.root.style.display = matches.length ? '' : 'none';
     message.textContent = matches.length ? '' : 'No fonts or languages match that name.';
     drop.place();
     syncActive();

@@ -49,6 +49,12 @@ function acceptOffline(program, label) {
   if (result.status !== 0) throw new Error(`The installed program failed its offline acceptance cases: ${program}`);
 }
 
+// Imported templates are the customer's own work and are kept in the same data folder.
+function templates(action, profile, moment = '') {
+  const result = spawnSync(process.execPath, [path.join(__dirname, 'verify-installer-templates.js'), action, profile, moment], { stdio: 'inherit' });
+  if (result.status !== 0) throw new Error(`The customer's imported template failed its check ${moment}.`.trim());
+}
+
 function windows() {
   const file = installer('.exe');
   const home = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'BrightdeskInstalled');
@@ -146,18 +152,27 @@ for (const way of { win: windows, mac, linux }[platform]()) {
   useOffline(program, profile);
   say(`${way.label}: running the offline acceptance cases`);
   acceptOffline(program, way.label);
+  templates('add', profile);
   say(`${way.label}: installing again over the top`);
   way.install();
   useOffline(program, profile, '--reopen');
+  templates('check', profile, 'after installing again over the top');
   say(`${way.label}: uninstalling`);
   way.uninstall(program);
   untilGone(program);
   if (!fs.existsSync(path.join(profile, 'Local Storage'))) throw new Error("Uninstalling took the customer's work with it.");
+  templates('check', profile, 'after uninstalling');
+  say(`${way.label}: installing again after the uninstall`);
+  way.install();
+  useOffline(program, profile, '--reopen');
+  templates('check', profile, 'after installing again after an uninstall');
+  way.uninstall(program);
+  untilGone(program);
   fs.rmSync(profile, {
     recursive: true,
     force: true,
     maxRetries: 10,
     retryDelay: 300
   });
-  say(`${way.label}: installed, used offline, installed again with the work kept, and uninstalled.`);
+  say(`${way.label}: installed, used offline, installed again with the work and templates kept, uninstalled, installed again with them still there, and uninstalled.`);
 }

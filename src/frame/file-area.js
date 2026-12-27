@@ -122,7 +122,14 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
     // Pictures of the ready-made work this product comes with.
     const gallery =
       product.templates &&
-      window.BrightdeskTemplateGallery.create({ ...product.templates, open: (id, choice) => then(() => product.templates.open(id, choice))() }, { area });
+      window.BrightdeskTemplateGallery.create(
+        {
+          ...product.templates,
+          open: (id, choice) => then(() => product.templates.open(id, choice))(),
+          own: product.templates.own && { ...product.templates.own, open: id => then(() => product.templates.own.open(id))() }
+        },
+        { area }
+      );
 
     // Like Word, whatever starts something new is a card with a picture of what opens. The empty one comes first.
     const starts = gallery

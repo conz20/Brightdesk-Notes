@@ -18,9 +18,12 @@
   ];
   // Menus, pop-up windows and the File area are made when they are opened.
   const OPENED = '.bd-menu, .bd-status-menu, dialog, .bd-file-area, .bd-pane';
-  // Words of the person inside those places: notes, recent notebooks and facts about this one.
-  const OWN_WORDS = '[contenteditable="true"], [data-own-words], .bd-file-row:has(time) b, .bd-file-facts dd';
-  const ATTRIBUTES = ['title', 'aria-label', 'placeholder', 'data-tooltip'];
+  // Words of the person inside those places: notes, the page in
+  // Immersive Reader, text files, what a search found, recent notebooks and facts about this one. Names of
+  // fonts and of their styles, and the text that shows a font, are never translated either.
+  const OWN_WORDS =
+    '[contenteditable="true"], [data-own-words], .bd-file-row:has(time) b, .bd-file-facts dd, .bd-list-name, .bd-title, .bd-specimen, .bd-controls option, .bd-style-row h3, .bd-compare-row h3, .notes-reader-stage, .notes-attachment-preview-text, .notes-search-summary';
+  const ATTRIBUTES = ['title', 'aria-label', 'placeholder', 'data-tooltip', 'label'];
   const SHORTCUTS =
     /^(.*?)((?: \((?:(?:Ctrl|Alt|Shift|Cmd)\+[^)]*|F\d{1,2}|(?:Shift|Alt|Ctrl)\+F\d{1,2})\))+)$/;
 

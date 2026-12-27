@@ -104,6 +104,7 @@ const STYLES = `
   .bd-size-row[aria-selected="true"] { background: var(--bd-accent-soft); box-shadow: inset 3px 0 var(--bd-accent); }
   .bd-picker-popup { position: fixed; inset: auto; margin: 0; padding: 0; overflow: hidden; width: 320px; max-width: 90vw; color: var(--bd-text); background: var(--bd-surface); border: 1px solid var(--bd-line); border-radius: 4px; box-shadow: 0 6px 20px rgb(0 0 0 / 18%); }
   .bd-size-popup { width: 84px; }
+  .bd-size-popup:has(.bd-picker-message:not(:empty)) { width: 180px; }
   .bd-picker-popup:popover-open { display: flex; flex-direction: column; }
   .bd-picker-popup .bd-list { flex: none; height: 324px; border: 0; }
   .bd-picker-footer { display: flex; justify-content: space-between; gap: 8px; padding: 6px; border-top: 1px solid var(--bd-line); }

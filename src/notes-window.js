@@ -47,17 +47,22 @@
     const at = range && editor.contains(range.startContainer) ? range.startContainer : state.notesSelectionRange?.startContainer;
     const element = at?.nodeType === Node.TEXT_NODE ? at.parentElement : at;
     const style = getComputedStyle(element?.isConnected ? element : editor);
+    // A font or size chosen with nothing selected is shown until the cursor moves, as Word does.
+    const waiting = (typeof notesFormatAtCursorHere === 'function' && notesFormatAtCursorHere())?.styles || {};
+    const size = waiting['font-size'];
     return {
-      font: style.fontFamily.split(',')[0].replace(/["']/g, '').trim(),
-      size: String(Math.round(Number.parseFloat(style.fontSize) * 7.5) / 10)
+      font: (waiting['font-family'] || style.fontFamily).split(',')[0].replace(/["']/g, '').trim(),
+      size: size
+        ? String(Math.round(Number.parseFloat(size) * (size.endsWith('px') ? 7.5 : 10)) / 10)
+        : String(Math.round(Number.parseFloat(style.fontSize) * 7.5) / 10)
     };
   }
 
   document.addEventListener('selectionchange', () => {
     const node = window.getSelection()?.focusNode;
     if (!node || !$('notes-editor')?.contains(node)) return;
-    const font = document.querySelector('#toolbar select[aria-label="Text font"]');
-    const size = document.querySelector('#toolbar select[aria-label="Text size"]');
+    const font = document.querySelector('#toolbar select[data-font-menu="font"]');
+    const size = document.querySelector('#toolbar select[data-font-menu="size"]');
     if (!font || !size) return;
     const look = textLook();
     if (font.value !== look.font) font.value = look.font;
@@ -165,6 +170,9 @@
         choices: [...new Set([look.size, ...SIZES.map(String)])].map(value => [value, value]),
         pick: value => applyNotesTextStyle('fontSize', `${value}pt`)
       });
+      // The shared font list finds its menus by this name, because their labels change with the language.
+      font.dataset.fontMenu = 'font';
+      size.dataset.fontMenu = 'size';
       preserveNotesSelectionOnControl(font);
       preserveNotesSelectionOnControl(size);
       tool(top, {
@@ -759,7 +767,16 @@
         items: window.BrightdeskNotesReadyPages.items,
         open: id => void createNotesPage(null, id),
         shape: '15 / 13',
-        width: 190
+        width: 190,
+        // Templates someone imported. A Word template becomes a new page in the open notebook.
+        own: window.brightdesk.templates && {
+          list: () => window.brightdesk.templates.list(),
+          import: () => window.brightdesk.templates.import(),
+          open: async id => createNotesPageFromImport(await window.brightdesk.templates.open(id)),
+          preview: id => window.brightdesk.templates.preview(id),
+          remove: id => window.brightdesk.templates.remove(id),
+          findOnline: () => window.brightdesk.templates.findOnline()
+        }
       },
       scopes: [
         { id: 'page', caption: 'Print current page', note: 'Only the page that is open', drawing: 'onePage' },
