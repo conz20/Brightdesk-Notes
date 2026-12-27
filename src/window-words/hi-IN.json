@@ -916,5 +916,10 @@
   "Remove from your templates": "अपने टेम्पलेट से हटाएँ",
   "Your templates are kept on this device and work without the internet.": "आपके टेम्पलेट इसी डिवाइस पर रहते हैं और इंटरनेट के बिना काम करते हैं।",
   "Your template": "आपका टेम्पलेट",
-  "Remove this template? The file you downloaded is not changed.": "यह टेम्पलेट हटाएँ? आपकी डाउनलोड की हुई फ़ाइल नहीं बदलेगी।"
+  "Remove this template? The file you downloaded is not changed.": "यह टेम्पलेट हटाएँ? आपकी डाउनलोड की हुई फ़ाइल नहीं बदलेगी।",
+  "Fit width": "चौड़ाई में फ़िट करें",
+  "Show the whole width": "पूरी चौड़ाई दिखाएँ",
+  "Not taking jobs": "काम नहीं ले रहा",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "भेज दिया, पर प्रिंटर रुका हुआ है। फिर शुरू होने पर प्रिंट होगा।",
+  "Sent, but the printer is offline. It prints when the printer is back.": "भेज दिया, पर प्रिंटर ऑफ़लाइन है। वापस आने पर प्रिंट होगा।"
 }
