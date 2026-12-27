@@ -17,6 +17,9 @@ const { spawnSync } = require("node:child_process");
 
 const enabled = process.env.BRIGHTDESK_OFFLINE_E2E === "1";
 const skip = !enabled && "set BRIGHTDESK_OFFLINE_E2E=1 to run it";
+// German dictation is offered only where this copy has offline speech files for it.
+const dictationList = path.join(__dirname, "..", "src", "frame", "dictation-languages.js");
+const offersGermanDictation = fs.existsSync(dictationList) && require(dictationList).LANGUAGES.some(language => language.code === "de");
 
 function runNotes(computer) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), "brightdesk-notes-language-"));
@@ -49,8 +52,13 @@ test("a German computer opens Notes in German, and the person's own choice is ke
   assert.equal(first.menu, "de-DE");
   assert.equal(first.display, "de-DE");
   assert.equal(first.proofing, "de-DE");
-  assert.equal(first.dictation, null, "Dictate in this copy types English only, so no dictation language is set; German is offered only where its offline speech files are");
-  assert.match(first.status, /Diktieren auf .+ ist offline noch nicht verfügbar/);
+  if (offersGermanDictation) {
+    assert.equal(first.dictation, "de", "German dictation is on this computer, so it is used");
+    assert.doesNotMatch(first.status, /Diktieren/);
+  } else {
+    assert.equal(first.dictation, null, "Dictate in this copy types English only, so no dictation language is set");
+    assert.match(first.status, /Diktieren auf .+ ist offline noch nicht verfügbar/);
+  }
   assert.deepEqual(first.chosen, {}, "nothing is marked as chosen by the person");
   assert.equal(first.typingFont, null, "German keeps the usual font");
 
@@ -79,7 +87,7 @@ test("a Welsh computer gets English menus and says why, without breaking anythin
   assert.match(first.status, /Dictation in Welsh is not available offline yet\./);
 });
 
-test("an Arabic computer opens Notes right to left", { skip }, () => {
+test("an Arabic computer opens right to left", { skip }, () => {
   const { first } = runNotes({ languages: ["ar-EG"], region: "EG" });
   assert.equal(first.menu, "ar-SA");
   assert.equal(first.dir, "rtl");
