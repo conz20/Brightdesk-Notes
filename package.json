@@ -87,7 +87,7 @@
     "verify:voice-native": "node scripts/verify-native-voice-runtime.js"
   },
   "dependencies": {
-    "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#d4e58376eee41178a3e6e9a25a738945d897b46d",
+    "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#328c6205256a4d6c256624cfd071b21e8a8b868f",
     "docx": "9.18.0",
     "electron-updater": "6.8.12",
     "exceljs": "4.4.0",
