@@ -187,6 +187,36 @@ jobs:
           path: release/apps/notes/**
           if-no-files-found: error
           retention-days: 14
+  intel-mac:
+    name: Check the mac desktop installer on an Intel Mac
+    needs: build
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 26.14.0
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: Brightdesk-Notes-mac
+          path: release/apps/notes
+      - name: Unpack the program from the zip installer, which keeps its file permissions
+        run: |
+          test "$(uname -m)" = x86_64
+          zips=(release/apps/notes/*.zip)
+          test "${#zips[@]}" -eq 1
+          rm -rf release/apps/notes/mac-universal
+          mkdir -p release/apps/notes/mac-universal
+          ditto -x -k "${zips[0]}" release/apps/notes/mac-universal
+      - name: Export and read back a notebook with the Rust OneNote helper on an Intel Mac
+        run: node scripts/verify-packaged-onenote-helper.js mac
+      - name: Install it, use it without internet, install it again and uninstall it on an Intel Mac
+        timeout-minutes: 30
+        run: node scripts/verify-installer.js mac release/apps/notes
   publish:
     name: Publish approved Brightdesk Notes release
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.publish_release == true && inputs.build_installers == true

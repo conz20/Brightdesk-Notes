@@ -47,9 +47,14 @@
     const at = range && editor.contains(range.startContainer) ? range.startContainer : state.notesSelectionRange?.startContainer;
     const element = at?.nodeType === Node.TEXT_NODE ? at.parentElement : at;
     const style = getComputedStyle(element?.isConnected ? element : editor);
+    // A font or size chosen with nothing selected is shown until the cursor moves, as Word does.
+    const waiting = (typeof notesFormatAtCursorHere === 'function' && notesFormatAtCursorHere())?.styles || {};
+    const size = waiting['font-size'];
     return {
-      font: style.fontFamily.split(',')[0].replace(/["']/g, '').trim(),
-      size: String(Math.round(Number.parseFloat(style.fontSize) * 7.5) / 10)
+      font: (waiting['font-family'] || style.fontFamily).split(',')[0].replace(/["']/g, '').trim(),
+      size: size
+        ? String(Math.round(Number.parseFloat(size) * (size.endsWith('px') ? 7.5 : 10)) / 10)
+        : String(Math.round(Number.parseFloat(style.fontSize) * 7.5) / 10)
     };
   }
 
