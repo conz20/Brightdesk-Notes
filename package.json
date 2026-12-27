@@ -151,6 +151,7 @@
       "license": "TERMS_AND_CONDITIONS.txt"
     },
     "mac": {
+      "x64ArchFiles": "Contents/Resources/native-host/dictation/**",
       "target": [
         "dmg",
         "pkg",
