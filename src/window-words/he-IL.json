@@ -458,11 +458,6 @@
   "Moved “{name}” to “{name2}”.": "“{name}” הועבר אל “{name2}”.",
   "Removed the group. Kept {count} section(s) and all their pages.": "הקבוצה הוסרה. {count} מקטעים וכל העמודים שלהם נשמרו.",
   "Moved page and {count} subpage(s) to “{name}”.": "העמוד ו-{count} עמודי משנה הועברו אל “{name}”.",
-  "Not taking jobs": "לא מקבלת עבודות",
-  "Sent, but the printer is paused. It prints when the printer starts again.": "נשלח, אבל המדפסת מושהית. ההדפסה תתבצע כשהמדפסת תתחיל שוב.",
-  "Show the whole width": "הצגת הרוחב המלא",
-  "Sent, but the printer is offline. It prints when the printer is back.": "נשלח, אבל המדפסת לא מקוונת. ההדפסה תתבצע כשהמדפסת תחזור.",
-  "Fit width": "התאמה לרוחב",
   "Choose or install a spelling dictionary first.": "יש לבחור או להתקין קודם מילון איות.",
   "Spell check failed: {name}": "בדיקת האיות נכשלה: {name}",
   "Restore the version saved {name}? Your current page will be saved as a version first.": "לשחזר את הגרסה שנשמרה ב-{name}? העמוד הנוכחי יישמר תחילה כגרסה.",
@@ -922,5 +917,10 @@
   "Remove from your templates": "הסר מהתבניות שלך",
   "Your templates are kept on this device and work without the internet.": "התבניות שלך נשמרות במכשיר זה ופועלות ללא אינטרנט.",
   "Your template": "התבנית שלך",
-  "Remove this template? The file you downloaded is not changed.": "להסיר את התבנית הזו? הקובץ שהורדתם לא ישתנה."
+  "Remove this template? The file you downloaded is not changed.": "להסיר את התבנית הזו? הקובץ שהורדתם לא ישתנה.",
+  "Fit width": "התאמה לרוחב",
+  "Show the whole width": "הצגת הרוחב המלא",
+  "Not taking jobs": "לא מקבלת עבודות",
+  "Sent, but the printer is paused. It prints when the printer starts again.": "נשלח, אבל המדפסת מושהית. ההדפסה תתבצע כשהמדפסת תתחיל שוב.",
+  "Sent, but the printer is offline. It prints when the printer is back.": "נשלח, אבל המדפסת לא מקוונת. ההדפסה תתבצע כשהמדפסת תחזור."
 }
