@@ -1807,4 +1807,6 @@ test('Notes lists pinned pages from every notebook, newest pin first, and hides 
   assert.match(app, /BrightdeskNotesLock\?\.isLocked\(section\)\) continue;/);
   assert.match(app, /Date\.parse\(right\.page\.pinnedAt\) - Date\.parse\(left\.page\.pinnedAt\)/);
   assert.match(app, /renderNotesPinnedPages\(\);\n  workspace\.notebooks\.forEach/);
+  // The window rebuilds the page header and drops buttons it does not move, so Pin page must be moved to the pane.
+  assert.match(read('src/notes-window.js'), /'This page',\n\s+\$\('notes-toggle-page-pin'\),/);
 });
