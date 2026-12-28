@@ -23,13 +23,15 @@ on:
       - "package-lock.json"
       - "scripts/**"
       - ".github/workflows/onenote-helper-ci.yml"
+  schedule:
+    - cron: '17 16 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: notes-onenote-verification-${{ github.workflow }}-${{ github.ref }}
+  group: notes-onenote-verification-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'schedule' && 'daily' || 'change' }}
   cancel-in-progress: true
 
 jobs:
@@ -93,10 +95,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os:
-          - ubuntu-latest
-          - windows-latest
-          - macos-latest
+        # Mac machines are scarce on the free plan, so Mac runs once a day and before a release, not on every change.
+        os: >-
+          ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+          && '["ubuntu-latest","windows-latest","macos-latest"]'
+          || '["ubuntu-latest","windows-latest"]') }}
     steps:
       - name: Check out Brightdesk Notes
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
