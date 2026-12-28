@@ -70,6 +70,7 @@
       parentPageId: input.parentPageId || null,
       tags: Array.isArray(input.tags) ? input.tags : [],
       reminderAt: input.reminderAt || null,
+      pinnedAt: null,
       backgroundColor: input.backgroundColor || PAGE_BACKGROUNDS[0],
       backgroundPattern: normalisePageBackgroundPattern(input.backgroundPattern),
       inkStrokes: Array.isArray(input.inkStrokes) ? input.inkStrokes : [],
@@ -229,6 +230,9 @@
           }
           if (page.backgroundPattern !== undefined && !PAGE_BACKGROUND_PATTERNS.includes(String(page.backgroundPattern))) {
             throw new Error('The page contains an unsupported page background pattern.');
+          }
+          if (page.pinnedAt !== undefined && page.pinnedAt !== null && !isIsoTimestamp(page.pinnedAt)) {
+            throw new Error('The page pinned date and time are invalid.');
           }
           if (page.reminderAt !== undefined && page.reminderAt !== null) {
             if (
@@ -1276,6 +1280,28 @@
     return reminderAt;
   }
 
+  // Pins a page so it is listed under Pinned pages, newest pin first. Returns the pin time, or null when unpinned.
+  function setPagePinned(notebook, pageId, pinned, actorId, options = {}) {
+    if (typeof pinned !== 'boolean') throw new Error('Page pin state must be true or false.');
+    const location = findPageLocation(notebook, pageId);
+    if (!location) throw new Error('The target page could not be found.');
+    if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) throw new Error('You do not have permission to pin this page.');
+    const timestamp = readOptions(options).now();
+    if (!isIsoTimestamp(timestamp)) throw new Error('The page pinned date and time are invalid.');
+    location.page.pinnedAt = pinned ? timestamp : null;
+    location.page.updatedAt = timestamp;
+    location.section.updatedAt = timestamp;
+    notebook.updatedAt = timestamp;
+    return location.page.pinnedAt;
+  }
+
+  function isIsoTimestamp(value) {
+    return typeof value === 'string' &&
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value) &&
+      Number.isFinite(Date.parse(value)) &&
+      new Date(value).toISOString() === value;
+  }
+
   function setPageTags(notebook, pageId, tags, actorId) {
     if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
       throw new Error('You do not have permission to change page tags.');
@@ -1702,6 +1728,7 @@
     removeInkStrokeAt,
     clearInkStrokes,
     setPageTags,
+    setPagePinned,
     setPageReminder,
     setPageBackground,
     setPageBackgroundPattern,
