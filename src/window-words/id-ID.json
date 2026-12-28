@@ -923,5 +923,12 @@
   "Show the whole width": "Tampilkan seluruh lebar",
   "Not taking jobs": "Tidak menerima tugas",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Terkirim, tetapi printer dijeda. Pencetakan berjalan saat printer dimulai lagi.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "Terkirim, tetapi printer offline. Pencetakan berjalan saat printer kembali."
+  "Sent, but the printer is offline. It prints when the printer is back.": "Terkirim, tetapi printer offline. Pencetakan berjalan saat printer kembali.",
+  "Pinned pages": "Halaman yang disematkan",
+  "Pin page": "Sematkan halaman",
+  "Unpin page": "Lepas sematan halaman",
+  "Page pinned": "Halaman disematkan",
+  "Page unpinned": "Sematan halaman dilepas",
+  "The page could not be pinned.": "Halaman tidak dapat disematkan.",
+  "Showing the {count} most recently pinned pages.": "Menampilkan {count} halaman yang terakhir disematkan."
 }

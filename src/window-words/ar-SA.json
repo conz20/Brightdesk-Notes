@@ -923,5 +923,12 @@
   "Show the whole width": "إظهار العرض كاملاً",
   "Not taking jobs": "لا تقبل المهام",
   "Sent, but the printer is paused. It prints when the printer starts again.": "أُرسلت، لكن الطابعة متوقفة مؤقتًا. ستطبع عند استئنافها.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "أُرسلت، لكن الطابعة غير متصلة. ستطبع عند عودتها."
+  "Sent, but the printer is offline. It prints when the printer is back.": "أُرسلت، لكن الطابعة غير متصلة. ستطبع عند عودتها.",
+  "Pinned pages": "الصفحات المثبتة",
+  "Pin page": "تثبيت الصفحة",
+  "Unpin page": "إلغاء تثبيت الصفحة",
+  "Page pinned": "تم تثبيت الصفحة",
+  "Page unpinned": "تم إلغاء تثبيت الصفحة",
+  "The page could not be pinned.": "تعذر تثبيت الصفحة.",
+  "Showing the {count} most recently pinned pages.": "يتم عرض أحدث {count} صفحة مثبتة."
 }

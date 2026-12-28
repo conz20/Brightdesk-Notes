@@ -923,5 +923,12 @@
   "Show the whole width": "전체 너비 보기",
   "Not taking jobs": "작업을 받지 않음",
   "Sent, but the printer is paused. It prints when the printer starts again.": "보냈지만 프린터가 일시 중지되었습니다. 다시 시작하면 인쇄됩니다.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "보냈지만 프린터가 오프라인입니다. 다시 연결되면 인쇄됩니다."
+  "Sent, but the printer is offline. It prints when the printer is back.": "보냈지만 프린터가 오프라인입니다. 다시 연결되면 인쇄됩니다.",
+  "Pinned pages": "고정된 페이지",
+  "Pin page": "페이지 고정",
+  "Unpin page": "페이지 고정 해제",
+  "Page pinned": "페이지를 고정했습니다",
+  "Page unpinned": "페이지 고정을 해제했습니다",
+  "The page could not be pinned.": "페이지를 고정할 수 없습니다.",
+  "Showing the {count} most recently pinned pages.": "최근에 고정한 페이지 {count}개를 표시합니다."
 }

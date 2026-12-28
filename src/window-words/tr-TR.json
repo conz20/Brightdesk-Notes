@@ -923,5 +923,12 @@
   "Show the whole width": "Tüm genişliği göster",
   "Not taking jobs": "İş kabul etmiyor",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Gönderildi, ancak yazıcı duraklatılmış. Yeniden başlayınca yazdıracak.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "Gönderildi, ancak yazıcı çevrimdışı. Geri gelince yazdıracak."
+  "Sent, but the printer is offline. It prints when the printer is back.": "Gönderildi, ancak yazıcı çevrimdışı. Geri gelince yazdıracak.",
+  "Pinned pages": "Sabitlenen sayfalar",
+  "Pin page": "Sayfayı sabitle",
+  "Unpin page": "Sayfanın sabitlemesini kaldır",
+  "Page pinned": "Sayfa sabitlendi",
+  "Page unpinned": "Sayfanın sabitlemesi kaldırıldı",
+  "The page could not be pinned.": "Sayfa sabitlenemedi.",
+  "Showing the {count} most recently pinned pages.": "En son sabitlenen {count} sayfa gösteriliyor."
 }

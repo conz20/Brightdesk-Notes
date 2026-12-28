@@ -923,5 +923,12 @@
   "Show the whole width": "幅全体を表示",
   "Not taking jobs": "ジョブを受け付けていません",
   "Sent, but the printer is paused. It prints when the printer starts again.": "送信しましたが、プリンターは一時停止中です。再開すると印刷されます。",
-  "Sent, but the printer is offline. It prints when the printer is back.": "送信しましたが、プリンターはオフラインです。戻ると印刷されます。"
+  "Sent, but the printer is offline. It prints when the printer is back.": "送信しましたが、プリンターはオフラインです。戻ると印刷されます。",
+  "Pinned pages": "ピン留めしたページ",
+  "Pin page": "ページをピン留め",
+  "Unpin page": "ページのピン留めを外す",
+  "Page pinned": "ページをピン留めしました",
+  "Page unpinned": "ページのピン留めを外しました",
+  "The page could not be pinned.": "ページをピン留めできませんでした。",
+  "Showing the {count} most recently pinned pages.": "最近ピン留めした {count} ページを表示しています。"
 }
