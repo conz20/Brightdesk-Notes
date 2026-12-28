@@ -921,5 +921,12 @@
   "Show the whole width": "Gosi obosara niile",
   "Not taking jobs": "Anaghị anabata ọrụ",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Ezigara ya, mana a kwụsịtụrụ igwe nbipụta. Ọ ga-ebipụta mgbe igwe nbipụta malitere ọzọ.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "Ezigara ya, mana igwe nbipụta anọghị n'ịntanetị. Ọ ga-ebipụta mgbe igwe nbipụta lọghachiri."
+  "Sent, but the printer is offline. It prints when the printer is back.": "Ezigara ya, mana igwe nbipụta anọghị n'ịntanetị. Ọ ga-ebipụta mgbe igwe nbipụta lọghachiri.",
+  "Pinned pages": "Peeji ndị a pịnụrụ",
+  "Pin page": "Pịnụ peeji",
+  "Unpin page": "Wepụ pịnụ peeji",
+  "Page pinned": "Apịnụla peeji",
+  "Page unpinned": "Ewepụla pịnụ peeji",
+  "The page could not be pinned.": "Enweghị ike ịpịnụ peeji ahụ.",
+  "Showing the {count} most recently pinned pages.": "Na-egosi peeji {count} a pịnụrụ n'oge na-adịbeghị anya."
 }

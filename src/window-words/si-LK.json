@@ -921,5 +921,12 @@
   "Show the whole width": "සම්පූර්ණ පළල පෙන්වන්න",
   "Not taking jobs": "කාර්යයන් භාර නොගනී",
   "Sent, but the printer is paused. It prints when the printer starts again.": "යවන ලදී, නමුත් මුද්‍රකය විරාම කර ඇත. මුද්‍රකය නැවත ආරම්භ වූ විට එය මුද්‍රණය වේ.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "යවන ලදී, නමුත් මුද්‍රකය නොබැඳි ය. මුද්‍රකය නැවත පැමිණි විට එය මුද්‍රණය වේ."
+  "Sent, but the printer is offline. It prints when the printer is back.": "යවන ලදී, නමුත් මුද්‍රකය නොබැඳි ය. මුද්‍රකය නැවත පැමිණි විට එය මුද්‍රණය වේ.",
+  "Pinned pages": "අමුණා ඇති පිටු",
+  "Pin page": "පිටුව අමුණන්න",
+  "Unpin page": "පිටුව ගලවන්න",
+  "Page pinned": "පිටුව අමුණන ලදී",
+  "Page unpinned": "පිටුව ගලවන ලදී",
+  "The page could not be pinned.": "පිටුව ඇමිණිය නොහැකි විය.",
+  "Showing the {count} most recently pinned pages.": "මෑතකදී අමුණන ලද පිටු {count} පෙන්වයි."
 }

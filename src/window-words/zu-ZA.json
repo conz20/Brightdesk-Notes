@@ -921,5 +921,12 @@
   "Show the whole width": "Bonisa bonke ububanzi",
   "Not taking jobs": "Akwamukeli msebenzi",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Kuthunyelwe, kodwa iphrinta imisiwe okwesikhashana. Izophrinta lapho iphrinta iqala futhi.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "Kuthunyelwe, kodwa iphrinta ayixhunyiwe. Izophrinta lapho iphrinta ibuya."
+  "Sent, but the printer is offline. It prints when the printer is back.": "Kuthunyelwe, kodwa iphrinta ayixhunyiwe. Izophrinta lapho iphrinta ibuya.",
+  "Pinned pages": "Amakhasi aphiniwe",
+  "Pin page": "Phina ikhasi",
+  "Unpin page": "Susa ukuphina ikhasi",
+  "Page pinned": "Ikhasi liphiniwe",
+  "Page unpinned": "Ukuphina ikhasi kususiwe",
+  "The page could not be pinned.": "Ikhasi alikwazanga ukuphinwa.",
+  "Showing the {count} most recently pinned pages.": "Kuboniswa amakhasi angu-{count} aphinwe muva nje."
 }

@@ -921,5 +921,12 @@
   "Show the whole width": "Nuna dukan faɗin",
   "Not taking jobs": "Ba ta karɓar aiki",
   "Sent, but the printer is paused. It prints when the printer starts again.": "An aika, amma an tsayar da firintar. Za ta buga idan ta sake farawa.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "An aika, amma firintar ba ta kan layi. Za ta buga idan ta dawo."
+  "Sent, but the printer is offline. It prints when the printer is back.": "An aika, amma firintar ba ta kan layi. Za ta buga idan ta dawo.",
+  "Pinned pages": "Shafukan da aka manna",
+  "Pin page": "Manna shafi",
+  "Unpin page": "Cire shafin da aka manna",
+  "Page pinned": "An manna shafi",
+  "Page unpinned": "An cire mannewar shafi",
+  "The page could not be pinned.": "Ba a iya manna shafin ba.",
+  "Showing the {count} most recently pinned pages.": "Ana nuna shafuka {count} da aka manna kwanan nan."
 }

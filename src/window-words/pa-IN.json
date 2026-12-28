@@ -921,5 +921,12 @@
   "Show the whole width": "ਪੂਰੀ ਚੌੜਾਈ ਦਿਖਾਓ",
   "Not taking jobs": "ਕੰਮ ਨਹੀਂ ਲੈ ਰਹੇ",
   "Sent, but the printer is paused. It prints when the printer starts again.": "ਭੇਜ ਦਿੱਤਾ ਗਿਆ, ਪਰ ਪ੍ਰਿੰਟਰ ਰੁਕਿਆ ਹੋਇਆ ਹੈ। ਪ੍ਰਿੰਟਰ ਦੁਬਾਰਾ ਚੱਲਣ ’ਤੇ ਇਹ ਛਪ ਜਾਵੇਗਾ।",
-  "Sent, but the printer is offline. It prints when the printer is back.": "ਭੇਜ ਦਿੱਤਾ ਗਿਆ, ਪਰ ਪ੍ਰਿੰਟਰ ਔਫ਼ਲਾਈਨ ਹੈ। ਪ੍ਰਿੰਟਰ ਵਾਪਸ ਆਉਣ ’ਤੇ ਇਹ ਛਪ ਜਾਵੇਗਾ।"
+  "Sent, but the printer is offline. It prints when the printer is back.": "ਭੇਜ ਦਿੱਤਾ ਗਿਆ, ਪਰ ਪ੍ਰਿੰਟਰ ਔਫ਼ਲਾਈਨ ਹੈ। ਪ੍ਰਿੰਟਰ ਵਾਪਸ ਆਉਣ ’ਤੇ ਇਹ ਛਪ ਜਾਵੇਗਾ।",
+  "Pinned pages": "ਪਿੰਨ ਕੀਤੇ ਪੰਨੇ",
+  "Pin page": "ਪੰਨਾ ਪਿੰਨ ਕਰੋ",
+  "Unpin page": "ਪੰਨਾ ਅਨਪਿੰਨ ਕਰੋ",
+  "Page pinned": "ਪੰਨਾ ਪਿੰਨ ਕੀਤਾ ਗਿਆ",
+  "Page unpinned": "ਪੰਨਾ ਅਨਪਿੰਨ ਕੀਤਾ ਗਿਆ",
+  "The page could not be pinned.": "ਪੰਨਾ ਪਿੰਨ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ।",
+  "Showing the {count} most recently pinned pages.": "ਹਾਲ ਹੀ ਵਿੱਚ ਪਿੰਨ ਕੀਤੇ {count} ਪੰਨੇ ਦਿਖਾਏ ਜਾ ਰਹੇ ਹਨ।"
 }

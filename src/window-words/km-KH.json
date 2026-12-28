@@ -921,5 +921,12 @@
   "Show the whole width": "បង្ហាញទទឹងទាំងមូល",
   "Not taking jobs": "មិនទទួលការងារ",
   "Sent, but the printer is paused. It prints when the printer starts again.": "បានផ្ញើហើយ ប៉ុន្តែម៉ាស៊ីនបោះពុម្ពត្រូវបានផ្អាក។ វានឹងបោះពុម្ពនៅពេលម៉ាស៊ីនបោះពុម្ពចាប់ផ្ដើមវិញ។",
-  "Sent, but the printer is offline. It prints when the printer is back.": "បានផ្ញើហើយ ប៉ុន្តែម៉ាស៊ីនបោះពុម្ពគ្មានអ៊ីនធឺណិត។ វានឹងបោះពុម្ពនៅពេលម៉ាស៊ីនបោះពុម្ពត្រឡប់មកវិញ។"
+  "Sent, but the printer is offline. It prints when the printer is back.": "បានផ្ញើហើយ ប៉ុន្តែម៉ាស៊ីនបោះពុម្ពគ្មានអ៊ីនធឺណិត។ វានឹងបោះពុម្ពនៅពេលម៉ាស៊ីនបោះពុម្ពត្រឡប់មកវិញ។",
+  "Pinned pages": "ទំព័រ​ដែល​បាន​ខ្ទាស់",
+  "Pin page": "ខ្ទាស់​ទំព័រ",
+  "Unpin page": "ឈប់​ខ្ទាស់​ទំព័រ",
+  "Page pinned": "បាន​ខ្ទាស់​ទំព័រ",
+  "Page unpinned": "បាន​ឈប់​ខ្ទាស់​ទំព័រ",
+  "The page could not be pinned.": "មិន​អាច​ខ្ទាស់​ទំព័រ​បាន​ទេ។",
+  "Showing the {count} most recently pinned pages.": "កំពុង​បង្ហាញ​ទំព័រ {count} ដែល​បាន​ខ្ទាស់​ថ្មីៗ​បំផុត។"
 }

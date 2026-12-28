@@ -921,5 +921,12 @@
   "Show the whole width": "Показати всю ширину",
   "Not taking jobs": "Не приймає завдань",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Надіслано, але принтер призупинено. Друк почнеться, коли принтер знову запрацює.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "Надіслано, але принтер офлайн. Друк почнеться, коли принтер повернеться."
+  "Sent, but the printer is offline. It prints when the printer is back.": "Надіслано, але принтер офлайн. Друк почнеться, коли принтер повернеться.",
+  "Pinned pages": "Закріплені сторінки",
+  "Pin page": "Закріпити сторінку",
+  "Unpin page": "Відкріпити сторінку",
+  "Page pinned": "Сторінку закріплено",
+  "Page unpinned": "Сторінку відкріплено",
+  "The page could not be pinned.": "Не вдалося закріпити сторінку.",
+  "Showing the {count} most recently pinned pages.": "Показано {count} останніх закріплених сторінок."
 }

@@ -921,5 +921,12 @@
   "Show the whole width": "پوری چوڑائی دکھائیں",
   "Not taking jobs": "کام قبول نہیں کر رہا",
   "Sent, but the printer is paused. It prints when the printer starts again.": "بھیج دیا گیا، لیکن پرنٹر موقوف ہے۔ پرنٹر دوبارہ شروع ہونے پر یہ پرنٹ ہوگا۔",
-  "Sent, but the printer is offline. It prints when the printer is back.": "بھیج دیا گیا، لیکن پرنٹر آف لائن ہے۔ پرنٹر واپس آنے پر یہ پرنٹ ہوگا۔"
+  "Sent, but the printer is offline. It prints when the printer is back.": "بھیج دیا گیا، لیکن پرنٹر آف لائن ہے۔ پرنٹر واپس آنے پر یہ پرنٹ ہوگا۔",
+  "Pinned pages": "پن کیے گئے صفحات",
+  "Pin page": "صفحہ پن کریں",
+  "Unpin page": "صفحہ ان پن کریں",
+  "Page pinned": "صفحہ پن کر دیا گیا",
+  "Page unpinned": "صفحہ ان پن کر دیا گیا",
+  "The page could not be pinned.": "صفحہ پن نہیں ہو سکا۔",
+  "Showing the {count} most recently pinned pages.": "حال ہی میں پن کیے گئے {count} صفحات دکھائے جا رہے ہیں۔"
 }

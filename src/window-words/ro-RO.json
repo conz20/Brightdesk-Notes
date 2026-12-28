@@ -921,5 +921,12 @@
   "Show the whole width": "Afișați toată lățimea",
   "Not taking jobs": "Nu acceptă lucrări",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Trimis, dar imprimanta este în pauză. Se va imprima când imprimanta pornește din nou.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "Trimis, dar imprimanta este offline. Se va imprima când imprimanta revine."
+  "Sent, but the printer is offline. It prints when the printer is back.": "Trimis, dar imprimanta este offline. Se va imprima când imprimanta revine.",
+  "Pinned pages": "Pagini fixate",
+  "Pin page": "Fixează pagina",
+  "Unpin page": "Anulează fixarea paginii",
+  "Page pinned": "Pagina a fost fixată",
+  "Page unpinned": "Fixarea paginii a fost anulată",
+  "The page could not be pinned.": "Pagina nu a putut fi fixată.",
+  "Showing the {count} most recently pinned pages.": "Se afișează cele mai recente {count} pagini fixate."
 }

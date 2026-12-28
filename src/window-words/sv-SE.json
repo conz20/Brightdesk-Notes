@@ -921,5 +921,12 @@
   "Show the whole width": "Visa hela bredden",
   "Not taking jobs": "Tar inte emot utskrifter",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Skickat, men skrivaren är pausad. Det skrivs ut när skrivaren startar igen.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "Skickat, men skrivaren är offline. Det skrivs ut när skrivaren är tillbaka."
+  "Sent, but the printer is offline. It prints when the printer is back.": "Skickat, men skrivaren är offline. Det skrivs ut när skrivaren är tillbaka.",
+  "Pinned pages": "Fästa sidor",
+  "Pin page": "Fäst sida",
+  "Unpin page": "Lossa sida",
+  "Page pinned": "Sidan har fästs",
+  "Page unpinned": "Sidan har lossats",
+  "The page could not be pinned.": "Sidan kunde inte fästas.",
+  "Showing the {count} most recently pinned pages.": "Visar de {count} senast fästa sidorna."
 }

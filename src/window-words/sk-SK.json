@@ -921,5 +921,12 @@
   "Show the whole width": "Zobraziť celú šírku",
   "Not taking jobs": "Neprijíma zákazky",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Odoslané, ale tlačiareň je pozastavená. Vytlačí sa, keď sa tlačiareň znova spustí.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "Odoslané, ale tlačiareň je offline. Vytlačí sa, keď bude tlačiareň opäť dostupná."
+  "Sent, but the printer is offline. It prints when the printer is back.": "Odoslané, ale tlačiareň je offline. Vytlačí sa, keď bude tlačiareň opäť dostupná.",
+  "Pinned pages": "Pripnuté stránky",
+  "Pin page": "Pripnúť stránku",
+  "Unpin page": "Odopnúť stránku",
+  "Page pinned": "Stránka pripnutá",
+  "Page unpinned": "Stránka odopnutá",
+  "The page could not be pinned.": "Stránku sa nepodarilo pripnúť.",
+  "Showing the {count} most recently pinned pages.": "Zobrazuje sa {count} naposledy pripnutých stránok."
 }

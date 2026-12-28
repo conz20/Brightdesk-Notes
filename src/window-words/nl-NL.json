@@ -921,5 +921,12 @@
   "Show the whole width": "De hele breedte weergeven",
   "Not taking jobs": "Neemt geen opdrachten aan",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Verzonden, maar de printer is gepauzeerd. Er wordt afgedrukt zodra de printer weer start.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "Verzonden, maar de printer is offline. Er wordt afgedrukt zodra de printer terug is."
+  "Sent, but the printer is offline. It prints when the printer is back.": "Verzonden, maar de printer is offline. Er wordt afgedrukt zodra de printer terug is.",
+  "Pinned pages": "Vastgemaakte pagina's",
+  "Pin page": "Pagina vastmaken",
+  "Unpin page": "Pagina losmaken",
+  "Page pinned": "Pagina vastgemaakt",
+  "Page unpinned": "Pagina losgemaakt",
+  "The page could not be pinned.": "De pagina kon niet worden vastgemaakt.",
+  "Showing the {count} most recently pinned pages.": "De {count} meest recent vastgemaakte pagina's worden getoond."
 }

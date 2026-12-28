@@ -921,5 +921,12 @@
   "Show the whole width": "ሙሉውን ስፋት አሳይ",
   "Not taking jobs": "ሥራ እየተቀበለ አይደለም",
   "Sent, but the printer is paused. It prints when the printer starts again.": "ተልኳል፣ ግን አታሚው ቆሟል። አታሚው እንደገና ሲጀምር ይታተማል።",
-  "Sent, but the printer is offline. It prints when the printer is back.": "ተልኳል፣ ግን አታሚው ከመስመር ውጭ ነው። አታሚው ሲመለስ ይታተማል።"
+  "Sent, but the printer is offline. It prints when the printer is back.": "ተልኳል፣ ግን አታሚው ከመስመር ውጭ ነው። አታሚው ሲመለስ ይታተማል።",
+  "Pinned pages": "የተሰኩ ገጾች",
+  "Pin page": "ገጽ ሰካ",
+  "Unpin page": "ገጽ ንቀል",
+  "Page pinned": "ገጹ ተሰክቷል",
+  "Page unpinned": "ገጹ ተነቅሏል",
+  "The page could not be pinned.": "ገጹን መሰካት አልተቻለም።",
+  "Showing the {count} most recently pinned pages.": "በቅርቡ የተሰኩ {count} ገጾች እየታዩ ነው።"
 }

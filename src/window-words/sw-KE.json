@@ -921,5 +921,12 @@
   "Show the whole width": "Onyesha upana wote",
   "Not taking jobs": "Haipokei kazi",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Imetumwa, lakini kichapishi kimesitishwa. Itachapishwa kichapishi kikianza tena.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "Imetumwa, lakini kichapishi kiko nje ya mtandao. Itachapishwa kichapishi kikirudi."
+  "Sent, but the printer is offline. It prints when the printer is back.": "Imetumwa, lakini kichapishi kiko nje ya mtandao. Itachapishwa kichapishi kikirudi.",
+  "Pinned pages": "Kurasa zilizobandikwa",
+  "Pin page": "Bandika ukurasa",
+  "Unpin page": "Bandua ukurasa",
+  "Page pinned": "Ukurasa umebandikwa",
+  "Page unpinned": "Ukurasa umebanduliwa",
+  "The page could not be pinned.": "Ukurasa haukuweza kubandikwa.",
+  "Showing the {count} most recently pinned pages.": "Inaonyesha kurasa {count} zilizobandikwa hivi karibuni."
 }

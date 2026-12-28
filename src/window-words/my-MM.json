@@ -921,5 +921,12 @@
   "Show the whole width": "အကျယ်တစ်ခုလုံး ပြရန်",
   "Not taking jobs": "အလုပ်လက်မခံပါ",
   "Sent, but the printer is paused. It prints when the printer starts again.": "ပို့ပြီးပါပြီ၊ သို့သော် ပရင်တာ ခေတ္တရပ်ထားသည်။ ပရင်တာ ပြန်စသောအခါ ပရင့်ထုတ်ပါမည်။",
-  "Sent, but the printer is offline. It prints when the printer is back.": "ပို့ပြီးပါပြီ၊ သို့သော် ပရင်တာ အော့ဖ်လိုင်းဖြစ်နေသည်။ ပရင်တာ ပြန်ရလာသောအခါ ပရင့်ထုတ်ပါမည်။"
+  "Sent, but the printer is offline. It prints when the printer is back.": "ပို့ပြီးပါပြီ၊ သို့သော် ပရင်တာ အော့ဖ်လိုင်းဖြစ်နေသည်။ ပရင်တာ ပြန်ရလာသောအခါ ပရင့်ထုတ်ပါမည်။",
+  "Pinned pages": "ပင်ထိုးထားသော စာမျက်နှာများ",
+  "Pin page": "စာမျက်နှာကို ပင်ထိုးရန်",
+  "Unpin page": "စာမျက်နှာ ပင်ဖြုတ်ရန်",
+  "Page pinned": "စာမျက်နှာကို ပင်ထိုးပြီးပါပြီ",
+  "Page unpinned": "စာမျက်နှာ ပင်ဖြုတ်ပြီးပါပြီ",
+  "The page could not be pinned.": "စာမျက်နှာကို ပင်ထိုး၍ မရပါ။",
+  "Showing the {count} most recently pinned pages.": "မကြာသေးမီက ပင်ထိုးထားသော စာမျက်နှာ {count} ခုကို ပြသနေသည်။"
 }

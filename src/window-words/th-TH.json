@@ -921,5 +921,12 @@
   "Show the whole width": "แสดงความกว้างทั้งหมด",
   "Not taking jobs": "ไม่รับงาน",
   "Sent, but the printer is paused. It prints when the printer starts again.": "ส่งแล้ว แต่เครื่องพิมพ์หยุดชั่วคราว จะพิมพ์เมื่อเครื่องพิมพ์เริ่มทำงานอีกครั้ง",
-  "Sent, but the printer is offline. It prints when the printer is back.": "ส่งแล้ว แต่เครื่องพิมพ์ออฟไลน์อยู่ จะพิมพ์เมื่อเครื่องพิมพ์กลับมา"
+  "Sent, but the printer is offline. It prints when the printer is back.": "ส่งแล้ว แต่เครื่องพิมพ์ออฟไลน์อยู่ จะพิมพ์เมื่อเครื่องพิมพ์กลับมา",
+  "Pinned pages": "หน้าที่ปักหมุด",
+  "Pin page": "ปักหมุดหน้า",
+  "Unpin page": "เลิกปักหมุดหน้า",
+  "Page pinned": "ปักหมุดหน้าแล้ว",
+  "Page unpinned": "เลิกปักหมุดหน้าแล้ว",
+  "The page could not be pinned.": "ไม่สามารถปักหมุดหน้าได้",
+  "Showing the {count} most recently pinned pages.": "กำลังแสดง {count} หน้าที่ปักหมุดล่าสุด"
 }

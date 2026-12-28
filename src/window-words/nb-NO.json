@@ -921,5 +921,12 @@
   "Show the whole width": "Vis hele bredden",
   "Not taking jobs": "Tar ikke oppdrag",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Sendt, men skriveren er satt på pause. Den skriver ut når skriveren starter igjen.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "Sendt, men skriveren er frakoblet. Den skriver ut når skriveren er tilbake."
+  "Sent, but the printer is offline. It prints when the printer is back.": "Sendt, men skriveren er frakoblet. Den skriver ut når skriveren er tilbake.",
+  "Pinned pages": "Festede sider",
+  "Pin page": "Fest side",
+  "Unpin page": "Løsne side",
+  "Page pinned": "Siden er festet",
+  "Page unpinned": "Siden er løsnet",
+  "The page could not be pinned.": "Siden kunne ikke festes.",
+  "Showing the {count} most recently pinned pages.": "Viser de {count} sist festede sidene."
 }

@@ -921,5 +921,12 @@
   "Show the whole width": "הצגת הרוחב המלא",
   "Not taking jobs": "לא מקבלת עבודות",
   "Sent, but the printer is paused. It prints when the printer starts again.": "נשלח, אבל המדפסת מושהית. ההדפסה תתבצע כשהמדפסת תתחיל שוב.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "נשלח, אבל המדפסת לא מקוונת. ההדפסה תתבצע כשהמדפסת תחזור."
+  "Sent, but the printer is offline. It prints when the printer is back.": "נשלח, אבל המדפסת לא מקוונת. ההדפסה תתבצע כשהמדפסת תחזור.",
+  "Pinned pages": "דפים מוצמדים",
+  "Pin page": "הצמד דף",
+  "Unpin page": "בטל הצמדת דף",
+  "Page pinned": "הדף הוצמד",
+  "Page unpinned": "הצמדת הדף בוטלה",
+  "The page could not be pinned.": "לא ניתן היה להצמיד את הדף.",
+  "Showing the {count} most recently pinned pages.": "מוצגים {count} הדפים שהוצמדו לאחרונה."
 }

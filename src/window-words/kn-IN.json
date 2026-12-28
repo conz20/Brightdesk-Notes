@@ -921,5 +921,12 @@
   "Show the whole width": "ಪೂರ್ಣ ಅಗಲ ತೋರಿಸಿ",
   "Not taking jobs": "ಕೆಲಸಗಳನ್ನು ಸ್ವೀಕರಿಸುತ್ತಿಲ್ಲ",
   "Sent, but the printer is paused. It prints when the printer starts again.": "ಕಳುಹಿಸಲಾಗಿದೆ, ಆದರೆ ಪ್ರಿಂಟರ್ ವಿರಾಮದಲ್ಲಿದೆ. ಪ್ರಿಂಟರ್ ಮತ್ತೆ ಪ್ರಾರಂಭವಾದಾಗ ಮುದ್ರಿಸುತ್ತದೆ.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "ಕಳುಹಿಸಲಾಗಿದೆ, ಆದರೆ ಪ್ರಿಂಟರ್ ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದೆ. ಪ್ರಿಂಟರ್ ಮರಳಿ ಬಂದಾಗ ಮುದ್ರಿಸುತ್ತದೆ."
+  "Sent, but the printer is offline. It prints when the printer is back.": "ಕಳುಹಿಸಲಾಗಿದೆ, ಆದರೆ ಪ್ರಿಂಟರ್ ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದೆ. ಪ್ರಿಂಟರ್ ಮರಳಿ ಬಂದಾಗ ಮುದ್ರಿಸುತ್ತದೆ.",
+  "Pinned pages": "ಪಿನ್ ಮಾಡಿದ ಪುಟಗಳು",
+  "Pin page": "ಪುಟವನ್ನು ಪಿನ್ ಮಾಡಿ",
+  "Unpin page": "ಪುಟವನ್ನು ಅನ್‌ಪಿನ್ ಮಾಡಿ",
+  "Page pinned": "ಪುಟವನ್ನು ಪಿನ್ ಮಾಡಲಾಗಿದೆ",
+  "Page unpinned": "ಪುಟವನ್ನು ಅನ್‌ಪಿನ್ ಮಾಡಲಾಗಿದೆ",
+  "The page could not be pinned.": "ಪುಟವನ್ನು ಪಿನ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
+  "Showing the {count} most recently pinned pages.": "ಇತ್ತೀಚೆಗೆ ಪಿನ್ ಮಾಡಿದ {count} ಪುಟಗಳನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ."
 }

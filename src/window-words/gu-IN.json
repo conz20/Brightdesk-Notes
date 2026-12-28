@@ -921,5 +921,12 @@
   "Show the whole width": "આખી પહોળાઈ બતાવો",
   "Not taking jobs": "કામ લેતા નથી",
   "Sent, but the printer is paused. It prints when the printer starts again.": "મોકલ્યું, પણ પ્રિન્ટર થોભાવેલું છે. પ્રિન્ટર ફરી શરૂ થશે ત્યારે છપાશે.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "મોકલ્યું, પણ પ્રિન્ટર ઑફલાઇન છે. પ્રિન્ટર પાછું આવશે ત્યારે છપાશે."
+  "Sent, but the printer is offline. It prints when the printer is back.": "મોકલ્યું, પણ પ્રિન્ટર ઑફલાઇન છે. પ્રિન્ટર પાછું આવશે ત્યારે છપાશે.",
+  "Pinned pages": "પિન કરેલાં પાનાં",
+  "Pin page": "પાનું પિન કરો",
+  "Unpin page": "પાનું અનપિન કરો",
+  "Page pinned": "પાનું પિન થયું",
+  "Page unpinned": "પાનું અનપિન થયું",
+  "The page could not be pinned.": "પાનું પિન થઈ શક્યું નહીં.",
+  "Showing the {count} most recently pinned pages.": "તાજેતરમાં પિન કરેલાં {count} પાનાં બતાવી રહ્યાં છીએ."
 }

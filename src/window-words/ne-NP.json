@@ -921,5 +921,12 @@
   "Show the whole width": "पूरै चौडाइ देखाउनुहोस्",
   "Not taking jobs": "काम स्वीकार गरिँदैन",
   "Sent, but the printer is paused. It prints when the printer starts again.": "पठाइयो, तर प्रिन्टर रोकिएको छ। प्रिन्टर फेरि सुरु भएपछि छापिन्छ।",
-  "Sent, but the printer is offline. It prints when the printer is back.": "पठाइयो, तर प्रिन्टर अफलाइन छ। प्रिन्टर फर्केपछि छापिन्छ।"
+  "Sent, but the printer is offline. It prints when the printer is back.": "पठाइयो, तर प्रिन्टर अफलाइन छ। प्रिन्टर फर्केपछि छापिन्छ।",
+  "Pinned pages": "पिन गरिएका पृष्ठहरू",
+  "Pin page": "पृष्ठ पिन गर्नुहोस्",
+  "Unpin page": "पृष्ठ अनपिन गर्नुहोस्",
+  "Page pinned": "पृष्ठ पिन गरियो",
+  "Page unpinned": "पृष्ठ अनपिन गरियो",
+  "The page could not be pinned.": "पृष्ठ पिन गर्न सकिएन।",
+  "Showing the {count} most recently pinned pages.": "भर्खरै पिन गरिएका {count} पृष्ठहरू देखाइँदै छ।"
 }

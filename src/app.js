@@ -1258,6 +1258,60 @@ async function performNotesSearch(needle, requestId) {
   }
 }
 
+const NOTES_PINNED_PAGES_SHOWN = 50;
+// Lists pinned pages from every notebook, newest pin first. Pages in locked sections are left out so their names stay hidden.
+function renderNotesPinnedPages() {
+  const workspace = getNotesWorkspace();
+  const group = $('notes-pinned-pages'), host = $('notes-pinned-page-list');
+  if (!group || !host) return;
+  host.replaceChildren();
+  const entries = [];
+  for (const notebook of workspace.notebooks || []) {
+    for (const section of notebook.sections || []) {
+      if (window.BrightdeskNotesLock?.isLocked(section)) continue;
+      for (const page of section.pages || []) if (page.pinnedAt) entries.push({ notebook, section, page });
+    }
+  }
+  entries.sort((left, right) => Date.parse(right.page.pinnedAt) - Date.parse(left.page.pinnedAt));
+  group.hidden = entries.length === 0;
+  entries.slice(0, NOTES_PINNED_PAGES_SHOWN).forEach(({ notebook, section, page }) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `notes-nav-item notes-pinned-page-item${page.id === workspace.activePageId ? ' active' : ''}`;
+    button.textContent = page.title;
+    button.title = `${page.title} — ${notebook.title} · ${section.title}`;
+    button.addEventListener('click', () => {
+      saveActiveNotesPage();
+      workspace.activeNotebookId = notebook.id;
+      workspace.activeSectionId = section.id;
+      workspace.activePageId = page.id;
+      state.notesSectionGroupId = section.groupId || null;
+      persist();
+      renderNotesWorkspace();
+    });
+    host.append(button);
+  });
+  if (entries.length > NOTES_PINNED_PAGES_SHOWN) {
+    const note = document.createElement('small');
+    note.className = 'notes-pinned-page-overflow';
+    note.textContent = `Showing the ${NOTES_PINNED_PAGES_SHOWN} most recently pinned pages.`;
+    host.append(note);
+  }
+}
+
+function toggleNotesPagePin() {
+  const notebook = activeNotesNotebook(), page = activeNotesPage();
+  if (!notebook || !page) return;
+  try {
+    const pinnedAt = window.BrightdeskNotesService.setPagePinned(notebook, page.id, !page.pinnedAt, 'local-owner');
+    persist();
+    renderNotesWorkspace();
+    setStatus(pinnedAt ? 'Page pinned' : 'Page unpinned');
+  } catch (error) {
+    setStatus(error.message || 'The page could not be pinned.');
+  }
+}
+
 function renderNotesWorkspace() {
   const workspace = getNotesWorkspace(), notebook = activeNotesNotebook(), section = activeNotesSection(), page = activeNotesPage();
   const notebookList = $('notes-notebook-list'), groupList = $('notes-section-group-list'), sectionList = $('notes-section-list'), pageList = $('notes-page-list');
@@ -1266,6 +1320,9 @@ function renderNotesWorkspace() {
   $('notes-page-title').value = page.title;
   $('notes-page-tags').value = (page.tags || []).join(', ');
   renderNotesReminderStatus(page);
+  const pinButton = $('notes-toggle-page-pin');
+  pinButton.textContent = page.pinnedAt ? 'Unpin page' : 'Pin page';
+  pinButton.setAttribute('aria-pressed', String(Boolean(page.pinnedAt)));
   $('notes-editor').innerHTML = page.format === 'html' ? safeHtml(page.content, true) : (page.content ? `<p>${escapeHtml(page.content).replace(/\n/g, '<br>')}</p>` : '');
   activateNotesCanvasBlocks($('notes-editor'));
   window.BrightdeskNotesDiagrams.renderStoredDiagrams($('notes-editor'), t('notes.editDiagramSource'));
@@ -1288,6 +1345,7 @@ function renderNotesWorkspace() {
   $('notes-notebook-color').value = notebook.color || '';
   $('notes-section-color').value = section.color || '';
   notebookList.replaceChildren(); sectionList.replaceChildren(); pageList.replaceChildren();
+  renderNotesPinnedPages();
   workspace.notebooks.forEach(item => {
     const button = document.createElement('button'); button.type = 'button';
     button.className = `notes-nav-item${item.id === notebook.id ? ' active' : ''}`; button.textContent = item.title;
@@ -5078,6 +5136,7 @@ $('notes-add-section-group').addEventListener('click',createNotesSectionGroup);
 $('notes-rename-section-group').addEventListener('click',renameNotesSectionGroup);
 $('notes-delete-section-group').addEventListener('click',deleteNotesSectionGroup);
 $('notes-add-page').addEventListener('click',()=>createNotesPage(null,$('notes-page-template').value));
+$('notes-toggle-page-pin').addEventListener('click',toggleNotesPagePin);
 $('notes-add-subpage').addEventListener('click',()=>{const page=activeNotesPage();if(page)createNotesPage(page.id);});
 $('notes-move-page-section').addEventListener('change',event=>renderNotesMovePageParents(event.target.value));
 $('notes-move-page').addEventListener('click',moveNotesPage);

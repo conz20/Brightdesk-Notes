@@ -921,5 +921,12 @@
   "Show the whole width": "نمایش تمام پهنا",
   "Not taking jobs": "کار نمی‌پذیرد",
   "Sent, but the printer is paused. It prints when the printer starts again.": "فرستاده شد، اما چاپگر مکث شده است. وقتی چاپگر دوباره شروع کند چاپ می‌شود.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "فرستاده شد، اما چاپگر آفلاین است. وقتی چاپگر برگردد چاپ می‌شود."
+  "Sent, but the printer is offline. It prints when the printer is back.": "فرستاده شد، اما چاپگر آفلاین است. وقتی چاپگر برگردد چاپ می‌شود.",
+  "Pinned pages": "صفحه‌های سنجاق‌شده",
+  "Pin page": "سنجاق کردن صفحه",
+  "Unpin page": "برداشتن سنجاق صفحه",
+  "Page pinned": "صفحه سنجاق شد",
+  "Page unpinned": "سنجاق صفحه برداشته شد",
+  "The page could not be pinned.": "صفحه سنجاق نشد.",
+  "Showing the {count} most recently pinned pages.": "{count} صفحه‌ای که اخیراً سنجاق شده‌اند نمایش داده می‌شوند."
 }

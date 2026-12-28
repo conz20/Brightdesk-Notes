@@ -921,5 +921,12 @@
   "Show the whole width": "Pokaż całą szerokość",
   "Not taking jobs": "Nie przyjmuje zadań",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Wysłano, ale drukarka jest wstrzymana. Wydruk nastąpi, gdy drukarka znów ruszy.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "Wysłano, ale drukarka jest offline. Wydruk nastąpi, gdy drukarka wróci."
+  "Sent, but the printer is offline. It prints when the printer is back.": "Wysłano, ale drukarka jest offline. Wydruk nastąpi, gdy drukarka wróci.",
+  "Pinned pages": "Przypięte strony",
+  "Pin page": "Przypnij stronę",
+  "Unpin page": "Odepnij stronę",
+  "Page pinned": "Strona przypięta",
+  "Page unpinned": "Strona odpięta",
+  "The page could not be pinned.": "Nie można przypiąć strony.",
+  "Showing the {count} most recently pinned pages.": "Wyświetlane są {count} ostatnio przypięte strony."
 }

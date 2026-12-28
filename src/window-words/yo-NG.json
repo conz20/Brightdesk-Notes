@@ -921,5 +921,12 @@
   "Show the whole width": "Fi gbogbo fífẹ̀ hàn",
   "Not taking jobs": "Kò gba iṣẹ́",
   "Sent, but the printer is paused. It prints when the printer starts again.": "A ti fi ránṣẹ́, ṣùgbọ́n a dá ẹ̀rọ ìtẹ̀wé dúró. Yóò tẹ̀ ẹ́ nígbà tí ẹ̀rọ náà bá tún bẹ̀rẹ̀.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "A ti fi ránṣẹ́, ṣùgbọ́n ẹ̀rọ ìtẹ̀wé kò sí lórí ayélujára. Yóò tẹ̀ ẹ́ nígbà tí ẹ̀rọ náà bá padà."
+  "Sent, but the printer is offline. It prints when the printer is back.": "A ti fi ránṣẹ́, ṣùgbọ́n ẹ̀rọ ìtẹ̀wé kò sí lórí ayélujára. Yóò tẹ̀ ẹ́ nígbà tí ẹ̀rọ náà bá padà.",
+  "Pinned pages": "Àwọn ojú-ewé tí a pín mọ́",
+  "Pin page": "Pín ojú-ewé mọ́",
+  "Unpin page": "Yọ ìpín ojú-ewé kúrò",
+  "Page pinned": "A ti pín ojú-ewé mọ́",
+  "Page unpinned": "A ti yọ ìpín ojú-ewé kúrò",
+  "The page could not be pinned.": "A kò lè pín ojú-ewé náà mọ́.",
+  "Showing the {count} most recently pinned pages.": "À ń fi àwọn ojú-ewé {count} tí a pín mọ́ láìpẹ́ hàn."
 }

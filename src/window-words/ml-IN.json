@@ -921,5 +921,12 @@
   "Show the whole width": "മുഴുവൻ വീതിയും കാണിക്കുക",
   "Not taking jobs": "ജോലികൾ സ്വീകരിക്കുന്നില്ല",
   "Sent, but the printer is paused. It prints when the printer starts again.": "അയച്ചു, പക്ഷേ പ്രിന്റർ താൽക്കാലികമായി നിർത്തിയിരിക്കുന്നു. പ്രിന്റർ വീണ്ടും തുടങ്ങുമ്പോൾ ഇത് അച്ചടിക്കും.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "അയച്ചു, പക്ഷേ പ്രിന്റർ ഓഫ്‌ലൈനാണ്. പ്രിന്റർ തിരികെ വരുമ്പോൾ ഇത് അച്ചടിക്കും."
+  "Sent, but the printer is offline. It prints when the printer is back.": "അയച്ചു, പക്ഷേ പ്രിന്റർ ഓഫ്‌ലൈനാണ്. പ്രിന്റർ തിരികെ വരുമ്പോൾ ഇത് അച്ചടിക്കും.",
+  "Pinned pages": "പിൻ ചെയ്ത പേജുകൾ",
+  "Pin page": "പേജ് പിൻ ചെയ്യുക",
+  "Unpin page": "പേജ് അൺപിൻ ചെയ്യുക",
+  "Page pinned": "പേജ് പിൻ ചെയ്തു",
+  "Page unpinned": "പേജ് അൺപിൻ ചെയ്തു",
+  "The page could not be pinned.": "പേജ് പിൻ ചെയ്യാൻ കഴിഞ്ഞില്ല.",
+  "Showing the {count} most recently pinned pages.": "അടുത്തിടെ പിൻ ചെയ്ത {count} പേജുകൾ കാണിക്കുന്നു."
 }

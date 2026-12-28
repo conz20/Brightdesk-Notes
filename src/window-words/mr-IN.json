@@ -921,5 +921,12 @@
   "Show the whole width": "संपूर्ण रुंदी दाखवा",
   "Not taking jobs": "काम स्वीकारत नाही",
   "Sent, but the printer is paused. It prints when the printer starts again.": "पाठवले, पण प्रिंटर थांबवला आहे. प्रिंटर पुन्हा सुरू झाल्यावर छपाई होईल.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "पाठवले, पण प्रिंटर ऑफलाइन आहे. प्रिंटर परत आल्यावर छपाई होईल."
+  "Sent, but the printer is offline. It prints when the printer is back.": "पाठवले, पण प्रिंटर ऑफलाइन आहे. प्रिंटर परत आल्यावर छपाई होईल.",
+  "Pinned pages": "पिन केलेली पाने",
+  "Pin page": "पान पिन करा",
+  "Unpin page": "पान अनपिन करा",
+  "Page pinned": "पान पिन केले",
+  "Page unpinned": "पान अनपिन केले",
+  "The page could not be pinned.": "पान पिन करता आले नाही.",
+  "Showing the {count} most recently pinned pages.": "अलीकडे पिन केलेली {count} पाने दाखवत आहे."
 }

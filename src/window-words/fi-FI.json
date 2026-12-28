@@ -921,5 +921,12 @@
   "Show the whole width": "Näytä koko leveys",
   "Not taking jobs": "Ei ota töitä vastaan",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Lähetetty, mutta tulostin on keskeytetty. Tulostus alkaa, kun tulostin käynnistyy uudelleen.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "Lähetetty, mutta tulostin on offline-tilassa. Tulostus alkaa, kun tulostin on taas käytettävissä."
+  "Sent, but the printer is offline. It prints when the printer is back.": "Lähetetty, mutta tulostin on offline-tilassa. Tulostus alkaa, kun tulostin on taas käytettävissä.",
+  "Pinned pages": "Kiinnitetyt sivut",
+  "Pin page": "Kiinnitä sivu",
+  "Unpin page": "Irrota sivu",
+  "Page pinned": "Sivu kiinnitetty",
+  "Page unpinned": "Sivu irrotettu",
+  "The page could not be pinned.": "Sivua ei voitu kiinnittää.",
+  "Showing the {count} most recently pinned pages.": "Näytetään {count} viimeksi kiinnitettyä sivua."
 }

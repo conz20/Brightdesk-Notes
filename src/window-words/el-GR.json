@@ -921,5 +921,12 @@
   "Show the whole width": "Εμφάνιση όλου του πλάτους",
   "Not taking jobs": "Δεν δέχεται εργασίες",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Στάλθηκε, αλλά ο εκτυπωτής είναι σε παύση. Θα εκτυπωθεί όταν ξεκινήσει πάλι ο εκτυπωτής.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "Στάλθηκε, αλλά ο εκτυπωτής είναι εκτός σύνδεσης. Θα εκτυπωθεί όταν επανέλθει ο εκτυπωτής."
+  "Sent, but the printer is offline. It prints when the printer is back.": "Στάλθηκε, αλλά ο εκτυπωτής είναι εκτός σύνδεσης. Θα εκτυπωθεί όταν επανέλθει ο εκτυπωτής.",
+  "Pinned pages": "Καρφιτσωμένες σελίδες",
+  "Pin page": "Καρφίτσωμα σελίδας",
+  "Unpin page": "Ξεκαρφίτσωμα σελίδας",
+  "Page pinned": "Η σελίδα καρφιτσώθηκε",
+  "Page unpinned": "Η σελίδα ξεκαρφιτσώθηκε",
+  "The page could not be pinned.": "Δεν ήταν δυνατό το καρφίτσωμα της σελίδας.",
+  "Showing the {count} most recently pinned pages.": "Εμφανίζονται οι {count} πιο πρόσφατα καρφιτσωμένες σελίδες."
 }

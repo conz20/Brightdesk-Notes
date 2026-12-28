@@ -921,5 +921,12 @@
   "Show the whole width": "A teljes szélesség megjelenítése",
   "Not taking jobs": "Nem vállal feladatot",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Elküldve, de a nyomtató szüneteltetve van. Akkor nyomtat, amikor a nyomtató újra elindul.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "Elküldve, de a nyomtató offline állapotban van. Akkor nyomtat, amikor a nyomtató újra elérhető."
+  "Sent, but the printer is offline. It prints when the printer is back.": "Elküldve, de a nyomtató offline állapotban van. Akkor nyomtat, amikor a nyomtató újra elérhető.",
+  "Pinned pages": "Kitűzött oldalak",
+  "Pin page": "Oldal kitűzése",
+  "Unpin page": "Oldal levétele",
+  "Page pinned": "Oldal kitűzve",
+  "Page unpinned": "Oldal levéve",
+  "The page could not be pinned.": "Az oldalt nem sikerült kitűzni.",
+  "Showing the {count} most recently pinned pages.": "A legutóbb kitűzött {count} oldal látható."
 }
