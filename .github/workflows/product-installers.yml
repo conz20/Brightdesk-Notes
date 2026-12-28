@@ -179,6 +179,11 @@ jobs:
       - name: Install it, use it without internet, install it again and uninstall it
         timeout-minutes: 30
         run: ${{ matrix.platform == 'linux' && 'xvfb-run -a' || '' }} node scripts/verify-installer.js ${{ matrix.platform }} release/apps/notes
+      - name: Write and check the SHA-256 checksums of the installers
+        shell: bash
+        run: |
+          node scripts/installer-checksums.js write ${{ matrix.platform }} release/apps/notes
+          node scripts/installer-checksums.js check release/apps/notes
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: Brightdesk-Notes-${{ matrix.platform }}
@@ -203,6 +208,8 @@ jobs:
         with:
           name: Brightdesk-Notes-mac
           path: release/apps/notes
+      - name: Check the downloaded installers against their SHA-256 checksums
+        run: node scripts/installer-checksums.js check release/apps/notes
       - name: Unpack the program from the zip installer, which keeps its file permissions
         run: |
           test "$(uname -m)" = x86_64
@@ -219,7 +226,7 @@ jobs:
   publish:
     name: Publish approved Brightdesk Notes release
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.publish_release == true && inputs.build_installers == true
-    needs: build
+    needs: [build, intel-mac]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -229,9 +236,21 @@ jobs:
           pattern: Brightdesk-Notes-*
           path: release
           merge-multiple: true
+      - name: Check every installer against its SHA-256 checksum and keep only the checked files
+        shell: bash
+        working-directory: release
+        run: |
+          shopt -s nullglob
+          sums=(SHA256SUMS-*.txt)
+          test "${#sums[@]}" -eq 3
+          sha256sum --strict -c "${sums[@]}"
+          mkdir -p ../publish
+          cat "${sums[@]}" > ../publish/SHA256SUMS.txt
+          while IFS= read -r line; do cp -- "${line:66}" ../publish/; done < ../publish/SHA256SUMS.txt
+          ls -l ../publish
       - uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
         with:
           tag_name: ${{ inputs.release_tag }}
           name: Brightdesk Notes ${{ inputs.release_tag }}
           generate_release_notes: true
-          files: release/**
+          files: publish/*
