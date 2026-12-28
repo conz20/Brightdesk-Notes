@@ -67,11 +67,21 @@
     };
   }
 
+  // On unclear sound the speech files can get stuck and write one short piece over and over until they are stopped.
+  // Six or more in a row at the end are kept once. The last one may be cut short.
+  function trimStuckRepeat(words) {
+    const stuck = /(?<=^|[\s\p{P}])((\S(?:.{0,28}?\S)?)[\s,.、，]+)(?:\1){5,}(.{0,30})$/su.exec(words);
+    if (!stuck || !stuck[1].startsWith(stuck[3])) return words;
+    return words.slice(0, stuck.index) + stuck[2].replace(/[,、，]+$/u, '');
+  }
+
   // "New line" and "new paragraph" said on their own are instructions. Everything else is typed.
   function readPhrase(text) {
-    const words = String(text ?? '')
-      .replace(/\s+/g, ' ')
-      .trim();
+    const words = trimStuckRepeat(
+      String(text ?? '')
+        .replace(/\s+/g, ' ')
+        .trim()
+    );
     const spoken = words.toLowerCase().replace(/[^a-z ]/g, '');
     if (spoken === 'new line') return { command: 'line' };
     if (spoken === 'new paragraph') return { command: 'paragraph' };

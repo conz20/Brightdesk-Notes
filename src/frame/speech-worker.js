@@ -4,6 +4,8 @@
 const path = require('node:path');
 
 const MAX_SAMPLES = 16000 * 15;
+// The usual limit of 6 was reached by ordinary Ukrainian and French speech, so quicker speech could lose words.
+const MOST_TOKENS_PER_SECOND = '15';
 const folder = process.argv[2];
 const language = process.argv[3] || 'en';
 const file = name => path.join(folder, name);
@@ -46,6 +48,7 @@ function recognise(samples) {
   if (!(samples instanceof Float32Array) || !samples.length || samples.length > MAX_SAMPLES) throw new Error('That sound cannot be used.');
   const stream = recognizer.createStream();
   try {
+    if (language !== 'en') stream.setOption('max_tokens_per_second', MOST_TOKENS_PER_SECOND);
     stream.acceptWaveform(16000, samples);
     recognizer.decode(stream);
     return recognizer.getResult(stream).text;

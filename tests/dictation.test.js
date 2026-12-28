@@ -171,6 +171,47 @@ test("words are spaced the way each language writes, and noise labels are not ty
   });
 });
 
+test('a stuck repeat is typed once, and ordinary repeats are left alone', () => {
+  const typed = heard => readPhrase(heard).text;
+  // What the speech files wrote for unclear sound.
+  assert.equal(typed(`아, 넌 하세요. ${'오, '.repeat(40)}오`), '아, 넌 하세요. 오');
+  assert.equal(typed(`Ви не рано, то ${'пепи '.repeat(17)}п`), 'Ви не рано, то пепи');
+  assert.equal(typed(`mon chapeau ${'de la pire '.repeat(12)}de`), 'mon chapeau de la pire');
+  for (const words of ['No, no, no, no, no.', 'ha ha ha ha', 'one two one two one two', '1 1 1 1 1 2', '早上好，今天我们去市场。']) assert.equal(typed(words), words);
+  const began = Date.now();
+  typed(`${'a b '.repeat(400)}x`);
+  typed('ab'.repeat(900));
+  assert.ok(Date.now() - began < 1000, 'long text must not hold the window up');
+});
+
+test('long phrases may finish in every language, and English keeps its own speech files', () => {
+  const worker = path.join(__dirname, '../src/frame/speech-worker.js');
+  const engine = require.resolve('sherpa-onnx');
+  const saved = { argv: process.argv, port: process.parentPort, engine: require.cache[engine] };
+  const optionsFor = language => {
+    const options = {};
+    const answers = [];
+    const stream = { setOption: (key, value) => { options[key] = value; }, acceptWaveform() {}, free() {} };
+    require.cache[engine] = { id: engine, filename: engine, loaded: true, exports: { createOfflineRecognizer: () => ({ createStream: () => stream, decode() {}, getResult: () => ({ text: 'words' }) }) } };
+    process.argv = [process.argv[0], worker, 'folder', language];
+    process.parentPort = Object.assign(new EventEmitter(), { postMessage: answer => answers.push(answer) });
+    delete require.cache[require.resolve(worker)];
+    require(worker);
+    process.parentPort.emit('message', { data: { id: 1, samples: new Float32Array(1600) } });
+    assert.deepEqual(answers, [{ id: 1, text: 'words' }]);
+    return options;
+  };
+  try {
+    for (const { code } of LANGUAGES) assert.deepEqual(optionsFor(code), code === 'en' ? {} : { max_tokens_per_second: '15' }, code);
+  } finally {
+    process.argv = saved.argv;
+    process.parentPort = saved.port;
+    delete require.cache[require.resolve(worker)];
+    if (saved.engine) require.cache[engine] = saved.engine;
+    else delete require.cache[engine];
+  }
+});
+
 test('dictation stays on this computer', () => {
   for (const file of ['frame-dictation', 'speech-worker', 'speech-service', 'speech-capture-worklet', 'speech-segmenter'].map(name => `src/frame/${name}.js`)) {
     assert.doesNotMatch(read(file), /https?:|fetch\(|XMLHttpRequest|WebSocket|writeFile|MediaRecorder|localStorage/, file);
