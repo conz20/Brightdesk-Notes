@@ -15,13 +15,15 @@ on:
       - '.github/workflows/offline-acceptance.yml'
   push:
     branches: [main]
+  schedule:
+    - cron: '42 14 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: notes-offline-${{ github.event.pull_request.number || github.ref }}
+  group: notes-offline-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name == 'schedule' && 'daily' || 'change' }}
   cancel-in-progress: true
 
 jobs:
@@ -30,7 +32,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # Mac machines are scarce on the free plan, so Mac runs once a day and before a release, not on every change.
+        os: >-
+          ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+          && '["ubuntu-latest","windows-latest","macos-latest"]'
+          || '["ubuntu-latest","windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:

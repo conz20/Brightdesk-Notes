@@ -152,7 +152,7 @@ The complete ten-product desktop suite remains available from [Brightdesk-suite]
 
 Pull requests and pushes run one Ubuntu-based product validation job, including the dependency lock, third-party licence, release-preflight and high-severity dependency checks. Windows/macOS cross-platform tests and native-helper checks are separate owner-triggered workflows so they do not consume the private Actions allowance on every push. Dependabot checks npm packages and GitHub Actions weekly.
 
-The macOS installer is universal: it runs on Apple-chip and Intel Macs. After the installer matrix, a GitHub-hosted Intel Mac (`macos-15-intel`) takes the same macOS installer, checks that its Rust OneNote helper exports and reads back a notebook there, and installs it, uses it without internet, installs it again and uninstalls it.
+The macOS installer is universal: it runs on Apple-chip and Intel Macs. After the installer matrix, a GitHub-hosted Intel Mac (`macos-15-intel`) takes the same macOS installer, checks that its Rust OneNote helper exports and reads back a notebook there, and installs it, uses it without internet, installs it again and uninstalls it. Each installer also gets a SHA-256 checksum: it is written and checked on the machine that built it, checked again on the Intel Mac, and checked once more before an approved release, which then attaches only the installers and one `SHA256SUMS.txt` file.
 
 ## Run from source
 
@@ -360,3 +360,7 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 ## Local Rust engine
 
 OneNote sections, notebooks and packages are read and written on this computer by a small Rust program. Exported notebooks name Brightdesk Notes as the author of each paragraph, as Microsoft's format requires, and never the person. They have been read back by an independent reader; opening them in Microsoft OneNote itself is not yet checked. Every installer build starts the packaged program and checks that Rust exports a notebook and reads it back inside it, on Windows, macOS and Linux. Rust works only on this computer and has no network access.
+
+## When the Mac checks run
+
+Windows and Linux checks run on every change to Brightdesk Notes. The Mac checks run once a day, early in the morning Sydney time, and in every run started by hand, which includes every release. The free GitHub plan has few Mac machines, and running them on every change held all work up for more than a day. A fault that affects only Mac can therefore reach `main` and be found the next morning. The project owner approved this on 28 December 2026.
