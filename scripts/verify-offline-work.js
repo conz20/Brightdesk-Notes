@@ -14,6 +14,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const { name: productId } = require('../package.json');
+const { savedFiles } = require('./verify-saved-files');
 
 const MARKER = 'Offline proof 4821';
 // The quiet check for a new version, once releases exist to check against.
@@ -347,6 +348,7 @@ async function main() {
   const internet = await standInInternet();
   let child;
   let page;
+  let beforeReopening;
   try {
     if (!reopenOnly) {
       const debugPort = await freePort();
@@ -387,6 +389,7 @@ async function main() {
       await cutPower(child);
     }
 
+    beforeReopening = savedFiles(profile, MARKER);
     const secondPort = await freePort();
     child = start(program, profile, secondPort, internet.port);
     page = await Page.open(secondPort, /index\.html/i);
@@ -419,7 +422,13 @@ async function main() {
     );
   } catch (error) {
     const view = page ? await page.describe().catch(() => 'window gone') : 'no window';
-    throw new Error(`${error.message}\nWindow: ${view}\nProgram said: ${child?.said.slice(-1500)}`);
+    const keys = page ? await page.run('() => Object.keys(localStorage).join(", ")').catch(() => 'window gone') : 'no window';
+    const files = [
+      ...(beforeReopening ? ['Saved files before reopening:', ...beforeReopening] : []),
+      'Saved files now:',
+      ...savedFiles(profile, MARKER)
+    ].join('\n  ');
+    throw new Error(`${error.message}\nWindow: ${view}\nLoaded entries: ${keys}\n${files}\nProgram said: ${child?.said.slice(-1500)}`);
   } finally {
     page?.close();
     if (child) await cutPower(child);
