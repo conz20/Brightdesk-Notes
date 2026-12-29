@@ -1025,3 +1025,34 @@ test('rejects a cross-notebook section move when a source member role would chan
   assert.equal(source.sections.some(section => section.id === moving.id), true);
   assert.equal(target.sections.some(section => section.id === moving.id), false);
 });
+
+
+test('pins and unpins a page, keeping when it was pinned', () => {
+  const notebook = workspace().notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  assert.equal(page.pinnedAt, null);
+  assert.equal(Notes.setPagePinned(notebook, page.id, true, 'owner-1', { now: fixedNow }), fixedNow());
+  assert.equal(page.pinnedAt, fixedNow());
+  assert.equal(page.updatedAt, fixedNow());
+  assert.equal(Notes.setPagePinned(notebook, page.id, false, 'owner-1', { now: fixedNow }), null);
+  assert.equal(page.pinnedAt, null);
+});
+
+test('a pin needs a real page, a true or false choice and permission to edit', () => {
+  const notebook = workspace().notebooks[0];
+  const page = notebook.sections[0].pages[0];
+  Notes.setPermission(notebook, { principalId: 'pin-viewer', role: 'viewer' }, 'owner-1');
+  assert.throws(() => Notes.setPagePinned(notebook, page.id, 'yes', 'owner-1'), /true or false/);
+  assert.throws(() => Notes.setPagePinned(notebook, 'no-such-page', true, 'owner-1'), /could not be found/);
+  assert.throws(() => Notes.setPagePinned(notebook, page.id, true, 'pin-viewer'), /permission/);
+  assert.equal(page.pinnedAt, null);
+});
+
+test('saved notebooks from before pinning still open, and a broken pin time is refused', () => {
+  const document = workspace();
+  const page = document.notebooks[0].sections[0].pages[0];
+  delete page.pinnedAt;
+  assert.equal(Notes.validateNotesDocument(document), document);
+  page.pinnedAt = 'yesterday';
+  assert.throws(() => Notes.validateNotesDocument(document), /pinned date/);
+});

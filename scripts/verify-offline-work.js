@@ -14,6 +14,7 @@ const os = require('node:os');
 const path = require('node:path');
 
 const { name: productId } = require('../package.json');
+const { savedFiles } = require('./verify-saved-files');
 
 const MARKER = 'Offline proof 4821';
 // The quiet check for a new version, once releases exist to check against.
@@ -41,18 +42,22 @@ async function until(what, check, seconds = 30) {
 // Stands in for the internet and keeps a note of every request. While "connected" is false it refuses them.
 // Once connected it lets the product begin a secure connection and then hangs up, so nothing is downloaded.
 async function standInInternet() {
-  const internet = { asked: [], reached: [], connected: false };
+  // "carried" keeps the first bytes of every request (and, once connected, the start of the secure connection),
+  // so a check can look for customer words in them. Nothing is sent on.
+  const internet = { asked: [], reached: [], carried: [], connected: false };
   const server = net.createServer(socket => {
     socket.on('error', () => {});
     socket.once('data', data => {
       const [method, target = ''] = data.toString('latin1').split('\r\n')[0].split(' ');
       internet.asked.push(target);
+      internet.carried.push({ target, bytes: Buffer.from(data) });
       if (!internet.connected || method !== 'CONNECT') {
         socket.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
         return;
       }
-      socket.once('data', () => {
+      socket.once('data', hello => {
         internet.reached.push(target);
+        internet.carried.push({ target, bytes: Buffer.from(hello) });
         socket.destroy();
       });
       socket.write('HTTP/1.1 200 Connection Established\r\n\r\n');
@@ -343,6 +348,7 @@ async function main() {
   const internet = await standInInternet();
   let child;
   let page;
+  let beforeReopening;
   try {
     if (!reopenOnly) {
       const debugPort = await freePort();
@@ -383,6 +389,7 @@ async function main() {
       await cutPower(child);
     }
 
+    beforeReopening = savedFiles(profile, MARKER);
     const secondPort = await freePort();
     child = start(program, profile, secondPort, internet.port);
     page = await Page.open(secondPort, /index\.html/i);
@@ -415,7 +422,13 @@ async function main() {
     );
   } catch (error) {
     const view = page ? await page.describe().catch(() => 'window gone') : 'no window';
-    throw new Error(`${error.message}\nWindow: ${view}\nProgram said: ${child?.said.slice(-1500)}`);
+    const keys = page ? await page.run('() => Object.keys(localStorage).join(", ")').catch(() => 'window gone') : 'no window';
+    const files = [
+      ...(beforeReopening ? ['Saved files before reopening:', ...beforeReopening] : []),
+      'Saved files now:',
+      ...savedFiles(profile, MARKER)
+    ].join('\n  ');
+    throw new Error(`${error.message}\nWindow: ${view}\nLoaded entries: ${keys}\n${files}\nProgram said: ${child?.said.slice(-1500)}`);
   } finally {
     page?.close();
     if (child) await cutPower(child);
@@ -430,10 +443,14 @@ async function main() {
   }
 }
 
-main().then(
-  () => process.exit(0),
-  error => {
-    console.error(error.message);
-    process.exit(1);
-  }
-);
+// The installed acceptance check (scripts/verify-installed-acceptance.js) drives the product with the same tools.
+module.exports = { MARKER, UPDATE_HOSTS, FONT_HOST, Page, until, pause, standInInternet, freePort, start, cutPower, leaveHome };
+
+if (require.main === module)
+  main().then(
+    () => process.exit(0),
+    error => {
+      console.error(error.message);
+      process.exit(1);
+    }
+  );

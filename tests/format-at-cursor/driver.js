@@ -108,6 +108,15 @@ async function work(window) {
   await wait(300);
   await typeKeys("ZZ");
   result.stepped = await run(LOOK);
+  // Words from an input method, as used for Japanese, take the chosen font once they are committed.
+  await choose("font", "IBM Plex Sans");
+  await send("Input.imeSetComposition", { text: "に", selectionStart: 1, selectionEnd: 1 });
+  await wait(200);
+  await send("Input.imeSetComposition", { text: "日本", selectionStart: 2, selectionEnd: 2 });
+  await wait(200);
+  await send("Input.insertText", { text: "日本" });
+  await wait(500);
+  result.composed = await run(LOOK);
   // Choose a font, then turn on bold before typing: the words are in both, as in Word.
   await choose("font", "Roboto");
   await run("document.execCommand('bold'); 1");
