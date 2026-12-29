@@ -235,6 +235,8 @@ The Electron main process validates the configured product ID against the shared
 
 The installed-program check (`scripts/verify-offline-work.js`) accepts that the Windows and macOS installers collect the Terms agreement during installation, so the installed program opens straight into the product there. On Linux the check still requires the first-launch Terms window.
 
+If that check cannot find the note it made, it lists the saved files before and after Notes was opened again and says which of them hold the note. This separates a note missing from the disk from a note that Notes did not load.
+
 It needs a display, so `npm test` skips it. Run it with `BRIGHTDESK_OFFLINE_E2E=1 npm run test:offline` on Windows or macOS, and add `xvfb-run -a` in front on Linux. Set `BRIGHTDESK_OFFLINE_REPORT` to a folder to keep the evidence files. `.github/workflows/offline-acceptance.yml` runs it on Windows, macOS and Linux for every change to Notes and keeps the evidence for 30 days.
 
 This runs Notes from its source code. The installed Windows, macOS and Linux builds have not been checked offline yet, and neither have update checks against a real release, so the offline-first status stays **Not yet evidenced** until they are.
