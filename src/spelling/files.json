@@ -1,0 +1,9 @@
+{
+  "source": "https://github.com/electron/electron/releases/download/v45.8.2/hunspell_dictionaries.zip",
+  "files": {
+    "en-AU-10-2.bdic": "13427b9828773291cde00ba266a58fd5110ba6f1d4b29ed86b49f4b3afdf0a39",
+    "en-CA-10-2.bdic": "4e0ab8e315fff2c7db23476e08a287088005912a08d9d5a2efc601699b7d34a8",
+    "en-GB-10-2.bdic": "e014c23d2215f093205343b9b8805e17c8d8e115d314d93fd5ba51eadf05cff2",
+    "en-US-10-2.bdic": "b0d80e6b6c5491879365e176ecbd98074602a663429bcfcfb0a5a8375c051f13"
+  }
+}
