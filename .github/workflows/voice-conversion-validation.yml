@@ -133,7 +133,7 @@ jobs:
         run: npm run dist:product:${{ matrix.platform }}
       - run: npm run verify:voice-native
       - name: Verify the packaged native voice runtime
-        run: node scripts/verify-native-voice-runtime.js "release/apps/notes/${{ matrix.resources_dir }}/native-host"
+        run: node scripts/verify-native-voice-runtime.js "release/apps/notes/${{ matrix.resources_dir }}/native-host" --dictation
       - name: Verify the Notes ${{ matrix.platform }} installer
         run: npm run verify:product:${{ matrix.platform }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

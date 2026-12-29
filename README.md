@@ -48,6 +48,7 @@ The Notes window, with its ribbon, menus, panes, pop-up windows and File area, c
 - The start page is translated too: every template's name, group, description and list of what is inside. The words inside notebooks made from a template stay as they are.
 - **Menus in every language:** the Share menu's save items are translated too.
 - **Template search in every language:** a template is found by the words shown in the chosen language, and by its English name.
+- **Clearer wording:** the label Colour now names a colour to choose in the eight languages where it meant “in colour”, and the start page calls New by its own name in Greek, Tamil and Urdu.
 - The Print page, the other File pages, Immersive Reader and the Fonts window are translated too. Names of fonts and of their styles stay as they are.
 - The font list, the size list and the Fonts window now open in every language, and the two boxes show the font and size at the cursor. Before, this worked only in English.
 - **Still in English:** the date under a page title, and a few messages of the older shared screens.
@@ -109,6 +110,8 @@ These are configured build targets, not confirmation that a package has passed i
 The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in `src/frame/pdfjs/` with its licence. The Print page is the shared one of [Brightdesk-Printing](https://github.com/conz20/Brightdesk-Printing/blob/main/docs/print-page.md), copied into `src/vendor/brightdesk-printing/` and never edited here. On 22 December 2026 real jobs were printed through a Linux print queue and the finished pages were compared with the preview. It has not been tried on Windows or macOS or on a physical printer yet.
 
 `src/frame/` holds the window shared by the Brightdesk products, and `src/notes-window.js` holds the parts that belong to Notes. Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model, and the multilingual Whisper base model for 18 other languages, which `scripts/prepare-speech-model.js` fetches and checks when Notes is packaged; Notes itself never downloads it. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
+
+If Notes' own speech files cannot start, Brightdesk Voice takes over for English. It runs the Moonshine model in its own native host, which the installer carries in `native-host/dictation`, and hears the microphone itself, on this computer. `src/frame/speech-backup.js` decides when Voice may help: only for English, and not when the microphone is missing or not allowed. Copies without that folder, such as Intel Macs, keep Notes' own dictation only. Voice dictation was checked in Brightdesk Voice's own CI on Linux, Windows x64 and Apple Silicon macOS with synthetic speech; it has not been tried inside an installed Notes yet.
 
 ## Notes workspace and interoperability
 
@@ -254,7 +257,7 @@ This runs Notes from its source code.
 - OF-005: a backup stopped half way (the `.part` folder its writer leaves) is not offered, the last complete backup opens with every note, and a new one can be made. The notebooks themselves live in Chromium's local storage, whose journal cannot be stopped at a chosen byte from outside;
 - OF-007 and OF-008: an optional font download and the update check fail cleanly offline while typing still saves; after reconnecting, nothing is repeated by itself and asking for new fonts works again without a restart;
 - OF-010: unique marker words in notes, file names and folders appear in no request, and only the update and Brightdesk-Fonts addresses are asked for;
-- OF-011: bundled fonts and language packs work offline and a language that is not provided gives only its own message. Spelling is recorded as a **gap** on Windows and Linux, because no dictionary comes with this build (see "Spelling dictionaries and the network");
+- OF-011: bundled fonts and language packs work offline and a language that is not provided gives only its own message. A wrong word typed in a text box gets a correction from the right-click menu;
 - OF-012: notes in the earlier one-page storage format become a notebook page offline and are saved in the current format.
 
 `tests/installed-acceptance.test.js` proves the stand-in internet catches customer words in an address, a header or the start of a secure connection. The update check is not yet configured in these builds, so a real update feed failing has not been tested, and the offline-first status stays **In progress**.
@@ -306,7 +309,11 @@ The OneNote helper is built on one machine and packed on another. GitHub does no
 
 ### Spelling dictionaries and the network
 
-On Windows and Linux, Electron's built-in spell checker used to download dictionaries from a Google server when the program opened. `src/spellcheck-network.js` stops that. The automatic red underlines therefore no longer appear there. Spelling can be checked only with a dictionary installed through Brightdesk, and no Brightdesk dictionary pack has been released yet. macOS keeps its own spell checker.
+On Windows and Linux, Electron's built-in spell checker used to download dictionaries from a Google server when the program opened. `src/spellcheck-network.js` stops that. English word lists (Australia, Canada, United Kingdom and United States) come with Brightdesk Notes in `src/spelling/` instead, and `src/bundled-spelling.js` puts them where the checker looks. Spelling follows the English of the computer. Windows uses its own list where it has one. macOS uses its own spell checker.
+
+Wrong words are underlined in red while somebody types. A right click in a text box offers up to five corrections, with Cut, Copy and Paste (`src/spelling-menu.js`). There is no "add to dictionary" yet. Linux does not check other languages. `tests/spelling.e2e.test.js` checks this in the real program, with the offline checks.
+
+The word lists are the files Electron publishes with version 45.8.2 (`src/spelling/files.json` has their SHA-256). They are made from SCOWL. Their licences are beside them.
 
 ### NoteCraft export and ordinary text
 

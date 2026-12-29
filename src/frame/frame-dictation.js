@@ -45,6 +45,13 @@
     current.sound.getAudioTracks()[0].addEventListener('ended', () => void stop('The microphone was disconnected.'));
   }
 
+  async function closeMicrophone(current) {
+    current.sound?.getTracks().forEach(track => track.stop());
+    current.sound = null;
+    await current.context?.close();
+    current.context = null;
+  }
+
   function explain(error) {
     if (error?.name === 'NotAllowedError') return 'Brightdesk is not allowed to use the microphone. Check this computer’s privacy settings.';
     if (error?.name === 'NotFoundError') return 'No microphone was found.';
@@ -107,9 +114,36 @@
       say('Listening…');
       if (!current.ending) current.picker.disabled = false;
     } catch (error) {
+      if (!current.ending && (await startBackup(current, type, say, error))) return;
       console.warn('Dictation could not start.', error);
       await stop(explain(error));
     }
+  }
+
+  // Brightdesk Voice takes over, in English, when this window's own speech service cannot start.
+  async function startBackup(current, type, say, error) {
+    try {
+      current.backup = await window.BrightdeskSpeechBackup.startBackupDictation({
+        bridge: window.brightdesk.speechBackup,
+        language: current.picker.value,
+        error,
+        beforeStart: () => closeMicrophone(current),
+        onText: words => {
+          const phrase = readPhrase(words);
+          if (phrase.text || phrase.command) current.typing = current.typing.then(() => type(phrase));
+          say('Listening…');
+        },
+        onEnded: () => void stop()
+      });
+    } catch (backupError) {
+      console.warn('Brightdesk Voice could not take over dictation.', backupError);
+      return false;
+    }
+    if (!current.backup) return false;
+    // The person may have pressed Stop while Voice was starting.
+    if (current.ending) await current.backup.stop().catch(() => {});
+    else say('Listening…');
+    return true;
   }
 
   async function stop(message = 'Dictation stopped') {
@@ -120,6 +154,7 @@
     current.message.textContent = 'Finishing…';
     current.sound?.getTracks().forEach(track => track.stop());
     current.segmenter.flush();
+    await current.backup?.stop().catch(backupError => console.warn('Brightdesk Voice did not stop cleanly.', backupError));
     await current.typing;
     await current.context?.close();
     await window.brightdesk.stopSpeech();

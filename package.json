@@ -17,7 +17,7 @@
     "check:node": "node scripts/check-node26.js",
     "start": "electron .",
     "test": "node --test",
-    "test:offline": "node --test --test-concurrency=1 tests/offline-acceptance.e2e.test.js tests/notes-format-at-cursor.e2e.test.js tests/language-detection.e2e.test.js",
+    "test:offline": "node --test --test-concurrency=1 tests/offline-acceptance.e2e.test.js tests/notes-format-at-cursor.e2e.test.js tests/spelling.e2e.test.js tests/language-detection.e2e.test.js",
     "dist": "npm run verify:licenses && electron-builder --publish never",
     "dist:win": "npm run verify:licenses && electron-builder --win nsis --x64 --publish never",
     "dist:mac": "npm run verify:licenses && electron-builder --mac dmg pkg zip --universal --publish never",
@@ -87,7 +87,7 @@
     "verify:voice-native": "node scripts/verify-native-voice-runtime.js"
   },
   "dependencies": {
-    "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#d4e58376eee41178a3e6e9a25a738945d897b46d",
+    "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#328c6205256a4d6c256624cfd071b21e8a8b868f",
     "docx": "9.18.0",
     "electron-updater": "6.8.12",
     "exceljs": "4.4.0",
@@ -151,6 +151,7 @@
       "license": "TERMS_AND_CONDITIONS.txt"
     },
     "mac": {
+      "x64ArchFiles": "Contents/Resources/native-host/dictation/**",
       "target": [
         "dmg",
         "pkg",
