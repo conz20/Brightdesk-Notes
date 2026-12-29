@@ -110,6 +110,24 @@ async function work(window) {
   await rightClick(240);
   await pick("Paste");
   result.pasted = await run(`${box}.value`);
+  // The same in a text area with formatting, in the place of the first one.
+  await run(`(() => {
+    const rich = document.createElement('div');
+    rich.id = 'spelling-rich';
+    rich.contentEditable = 'true';
+    rich.style.cssText = ${box}.style.cssText + ';background:#fff;color:#000';
+    ${box}.replaceWith(rich);
+  })()`);
+  for (let i = 0; i < 12; i += 1) {
+    await run(`(() => { const rich = document.getElementById('spelling-rich'); rich.textContent = ''; rich.focus(); })()`);
+    await type('sentense here ');
+    await wait(800);
+    result.rich = await rightClick(240);
+    if (result.rich.length > 3) break;
+    await run(`${menu}?.hidePopover(); 1`);
+  }
+  if (result.rich.includes('sentence')) await pick('sentence');
+  result.richFixed = await run(`document.getElementById('spelling-rich').textContent`);
   result.languages = session.defaultSession.getSpellCheckerLanguages();
   result.french = await run(
     `window.brightdesk.installLanguagePack('fr-FR').then(() => window.brightdesk.setProofingLanguage('fr-FR'))`,
