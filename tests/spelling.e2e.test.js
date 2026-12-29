@@ -62,6 +62,8 @@ test(
     );
     assert.equal(seen.cut, "");
     assert.equal(seen.pasted, "sentence here ");
+    assert.ok(seen.rich.includes('sentence'), `suggestions in formatted text: ${seen.rich}`);
+    assert.match(seen.richFixed, /^sentence here\s$/);
     if (process.platform !== "darwin") {
       assert.equal(seen.languages.length, 1);
       assert.match(seen.languages[0], /^en-(AU|GB|US|CA)$/);
