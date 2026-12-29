@@ -290,7 +290,8 @@
     "microsoft",
     "google"
    ],
-   "menus": "none yet"
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "da-DK"
   },
   {
    "tag": "nl-NL",
@@ -389,7 +390,8 @@
     "microsoft",
     "google"
    ],
-   "menus": "none yet"
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "fi-FI"
   },
   {
    "tag": "fr-FR",
@@ -488,7 +490,8 @@
    "listedBy": [
     "microsoft"
    ],
-   "menus": "none yet"
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "gu-IN"
   },
   {
    "tag": "ha-Latn-NG",
@@ -548,7 +551,8 @@
     "microsoft",
     "google"
    ],
-   "menus": "none yet"
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "hu-HU"
   },
   {
    "tag": "is-IS",
@@ -576,7 +580,8 @@
    "listedBy": [
     "microsoft"
    ],
-   "menus": "none yet"
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "ig-NG"
   },
   {
    "tag": "id-ID",
@@ -631,7 +636,8 @@
    "listedBy": [
     "microsoft"
    ],
-   "menus": "none yet"
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "zu-ZA"
   },
   {
    "tag": "it-IT",
@@ -676,7 +682,8 @@
    "listedBy": [
     "microsoft"
    ],
-   "menus": "none yet"
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "kn-IN"
   },
   {
    "tag": "kk-KZ",
@@ -856,7 +863,8 @@
    "listedBy": [
     "microsoft"
    ],
-   "menus": "none yet"
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "ml-IN"
   },
   {
    "tag": "mt-MT",
@@ -899,7 +907,8 @@
     "microsoft",
     "google"
    ],
-   "menus": "none yet"
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "mr-IN"
   },
   {
    "tag": "ne-NP",
@@ -913,7 +922,8 @@
     "microsoft",
     "google"
    ],
-   "menus": "none yet"
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "ne-NP"
   },
   {
    "tag": "nb-NO",
@@ -927,7 +937,8 @@
     "microsoft",
     "google"
    ],
-   "menus": "none yet"
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "nb-NO"
   },
   {
    "tag": "nn-NO",
@@ -1042,7 +1053,8 @@
    "listedBy": [
     "microsoft"
    ],
-   "menus": "none yet"
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "pa-IN"
   },
   {
    "tag": "ro-RO",
@@ -1057,7 +1069,8 @@
     "microsoft",
     "google"
    ],
-   "menus": "none yet"
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "ro-RO"
   },
   {
    "tag": "rm-CH",
@@ -1179,7 +1192,8 @@
     "microsoft",
     "google"
    ],
-   "menus": "none yet"
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "si-LK"
   },
   {
    "tag": "sk-SK",
@@ -1194,7 +1208,8 @@
     "microsoft",
     "google"
    ],
-   "menus": "none yet"
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "sk-SK"
   },
   {
    "tag": "sl-SI",
@@ -1310,7 +1325,8 @@
     "microsoft",
     "google"
    ],
-   "menus": "none yet"
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "te-IN"
   },
   {
    "tag": "th-TH",
@@ -1445,6 +1461,34 @@
    ],
    "menus": "machine-made, not yet checked by a native speaker",
    "menuPack": "yo-NG"
+  },
+  {
+   "tag": "km-KH",
+   "name": "Khmer",
+   "nativeName": "ខ្မែរ",
+   "direction": "ltr",
+   "writingSystems": [
+    "Khmer"
+   ],
+   "listedBy": [
+    "brightdesk"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "km-KH"
+  },
+  {
+   "tag": "my-MM",
+   "name": "Burmese",
+   "nativeName": "မြန်မာ",
+   "direction": "ltr",
+   "writingSystems": [
+    "Myanmar"
+   ],
+   "listedBy": [
+    "brightdesk"
+   ],
+   "menus": "machine-made, not yet checked by a native speaker",
+   "menuPack": "my-MM"
   }
  ],
  "menuTranslations": "Menus in English are the original wording. Every other menu translation was written by AI and has not yet been checked by a native speaker. A language marked \"none yet\" shows English menus."

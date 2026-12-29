@@ -34,7 +34,25 @@ const BUILTIN_LANGUAGES = [
   { code: 'sw-KE', name: 'Swahili', nativeName: 'Kiswahili', file: 'sw-KE.json', proofingCode: 'sw', isDefault: false },
   { code: 'am-ET', name: 'Amharic', nativeName: 'አማርኛ', file: 'am-ET.json', proofingCode: 'am', isDefault: false },
   { code: 'ha-NG', name: 'Hausa', nativeName: 'Hausa', file: 'ha-NG.json', proofingCode: 'ha', isDefault: false },
-  { code: 'yo-NG', name: 'Yoruba', nativeName: 'Yorùbá', file: 'yo-NG.json', proofingCode: 'yo', isDefault: false }
+  { code: 'yo-NG', name: 'Yoruba', nativeName: 'Yorùbá', file: 'yo-NG.json', proofingCode: 'yo', isDefault: false },
+  { code: 'pa-IN', name: 'Punjabi', nativeName: 'ਪੰਜਾਬੀ', file: 'pa-IN.json', proofingCode: 'pa', isDefault: false },
+  { code: 'mr-IN', name: 'Marathi', nativeName: 'मराठी', file: 'mr-IN.json', proofingCode: 'mr', isDefault: false },
+  { code: 'te-IN', name: 'Telugu', nativeName: 'తెలుగు', file: 'te-IN.json', proofingCode: 'te', isDefault: false },
+  { code: 'gu-IN', name: 'Gujarati', nativeName: 'ગુજરાતી', file: 'gu-IN.json', proofingCode: 'gu', isDefault: false },
+  { code: 'kn-IN', name: 'Kannada', nativeName: 'ಕನ್ನಡ', file: 'kn-IN.json', proofingCode: 'kn', isDefault: false },
+  { code: 'ml-IN', name: 'Malayalam', nativeName: 'മലയാളം', file: 'ml-IN.json', proofingCode: 'ml', isDefault: false },
+  { code: 'ro-RO', name: 'Romanian', nativeName: 'Română', file: 'ro-RO.json', proofingCode: 'ro', isDefault: false },
+  { code: 'hu-HU', name: 'Hungarian', nativeName: 'Magyar', file: 'hu-HU.json', proofingCode: 'hu', isDefault: false },
+  { code: 'da-DK', name: 'Danish', nativeName: 'Dansk', file: 'da-DK.json', proofingCode: 'da', isDefault: false },
+  { code: 'fi-FI', name: 'Finnish', nativeName: 'Suomi', file: 'fi-FI.json', proofingCode: 'fi', isDefault: false },
+  { code: 'nb-NO', name: 'Norwegian', nativeName: 'Norsk bokmål', file: 'nb-NO.json', proofingCode: 'nb', isDefault: false },
+  { code: 'sk-SK', name: 'Slovak', nativeName: 'Slovenčina', file: 'sk-SK.json', proofingCode: 'sk', isDefault: false },
+  { code: 'my-MM', name: 'Burmese', nativeName: 'မြန်မာ', file: 'my-MM.json', proofingCode: 'my', isDefault: false },
+  { code: 'km-KH', name: 'Khmer', nativeName: 'ខ្មែរ', file: 'km-KH.json', proofingCode: 'km', isDefault: false },
+  { code: 'ne-NP', name: 'Nepali', nativeName: 'नेपाली', file: 'ne-NP.json', proofingCode: 'ne', isDefault: false },
+  { code: 'si-LK', name: 'Sinhala', nativeName: 'සිංහල', file: 'si-LK.json', proofingCode: 'si', isDefault: false },
+  { code: 'zu-ZA', name: 'Zulu', nativeName: 'isiZulu', file: 'zu-ZA.json', proofingCode: 'zu', isDefault: false },
+  { code: 'ig-NG', name: 'Igbo', nativeName: 'Asụsụ Igbo', file: 'ig-NG.json', proofingCode: 'ig', isDefault: false }
 ];
 
 // Every word on the language page of Notes. The twelve newer languages have these;

@@ -1,0 +1,13 @@
+/* Ribbon that fits the window (ribbon-fit.js): icon-only small buttons, then folded groups */
+html.bd-window #toolbar.bd-ribbon-fit-icons .bd-tool-small .bd-caption {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+html.bd-window .bd-group.is-folded > .bd-group-tools { display: none; }
+html.bd-window .bd-group.is-folded.is-open > .bd-group-tools {
+  position: fixed; z-index: 60; display: flex; flex-wrap: nowrap; gap: 6px; padding: 8px; color: var(--bd-ink2);
+  background: var(--bd-ribbon); border: 1px solid var(--bd-rule); border-radius: 7px; box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
+}
+html.bd-window .bd-ribbon-fold-mark {
+  width: 7px; height: 7px; margin-top: 2px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg);
+}
+html.bd-window .bd-ribbon-fold[aria-expanded="true"] { background: var(--bd-tint); border-color: var(--bd-accent2); }

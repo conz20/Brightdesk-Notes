@@ -3,13 +3,15 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const MODEL = require('./speech-model.json');
+const LANGUAGES_MODEL = require('./speech-model-languages.json');
+const { isLanguage } = require('./dictation-languages');
 
 const MAX_SAMPLES = 16000 * 15;
 
-function findSpeechModel(folders) {
+function findSpeechModel(folders, model = MODEL) {
   return (
     folders.find(folder =>
-      MODEL.files.every(({ name, size }) => {
+      model.files.every(({ name, size }) => {
         try {
           return fs.statSync(path.join(folder, name)).size === size;
         } catch {
@@ -43,11 +45,18 @@ function createSpeechService({ fork, folders }) {
   }
 
   return {
-    async start() {
-      const folder = findSpeechModel(folders);
+    async start(language = 'en') {
+      if (!isLanguage(language)) throw new Error('That dictation language is not available.');
+      const folder =
+        language === 'en'
+          ? findSpeechModel(folders)
+          : findSpeechModel(
+              folders.map(parent => path.join(parent, LANGUAGES_MODEL.subfolder)),
+              LANGUAGES_MODEL
+            );
       if (!folder) throw new Error('The speech files are missing from this copy.');
       stop();
-      const started = fork(path.join(__dirname, 'speech-worker.js'), [folder]);
+      const started = fork(path.join(__dirname, 'speech-worker.js'), [folder, language]);
       worker = started;
       started.on('message', ({ id, text, error }) => {
         const request = waiting.get(id);
