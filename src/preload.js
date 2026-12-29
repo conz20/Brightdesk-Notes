@@ -101,6 +101,8 @@ contextBridge.exposeInMainWorld('brightdesk', {
   listLanguagePacks: () => ipcRenderer.invoke('languages:list'),
   installLanguagePack: (code) => ipcRenderer.invoke('languages:install', code),
   setProofingLanguage: (code) => ipcRenderer.invoke('languages:set-proofing', code),
+  onSpellingMenu: callback => ipcRenderer.on('spelling:menu', (_event, place) => callback(place)),
+  useSpellingMenu: choice => ipcRenderer.invoke('spelling:use', choice),
   listDictionaries: () => ipcRenderer.invoke('dictionaries:list'),
   listDictionaryCatalogue: () => ipcRenderer.invoke('dictionaries:catalog'),
   checkSpelling: (payload) => ipcRenderer.invoke('dictionaries:check', payload)
