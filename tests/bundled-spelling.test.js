@@ -6,9 +6,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { SPELLING_LANGUAGES, chooseSpellingLanguage, placeDictionaries, spellingLanguageFor,
-  wakeMacSpelling,
-} = require('../src/bundled-spelling');
+const { SPELLING_LANGUAGES, chooseSpellingLanguage, placeDictionaries, spellingLanguageFor } = require('../src/bundled-spelling');
 
 const source = path.join(__dirname, '..', 'src', 'spelling');
 const { files } = require('../src/spelling/files.json');
@@ -62,18 +60,4 @@ test('a language without a word list is not checked with the list of another one
   assert.deepEqual(choose('linux', 'fr'), [null, []]);
   assert.deepEqual(choose('win32', 'fr'), ['fr', ['fr']]);
   assert.deepEqual(choose('win32', 'am'), [null, []]);
-});
-
-test('the spelling checker of macOS is started once the window is there, and only there', () => {
-  const look = platform => {
-    const done = [];
-    let loaded = null;
-    const contents = { on: (name, act) => { loaded = [name, act]; }, isDestroyed: () => false, session: { setSpellCheckerEnabled: on => done.push(on) } };
-    wakeMacSpelling(contents, { platform, later: act => act() });
-    loaded?.[1]();
-    return [loaded?.[0], done];
-  };
-  assert.deepEqual(look('darwin'), ['did-finish-load', [false, true]]);
-  assert.deepEqual(look('win32'), [undefined, []]);
-  assert.deepEqual(look('linux'), [undefined, []]);
 });

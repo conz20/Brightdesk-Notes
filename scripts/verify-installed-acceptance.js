@@ -322,7 +322,7 @@ async function main() {
       // The checker of Windows starts with the first word, so type again until it answers.
       for (let i = 0; i < 12 && choices.length < 4; i += 1) {
         await page.run("() => { const box = document.getElementById('spelling-box'); document.querySelector('.bd-spelling-menu')?.hidePopover(); box.value = ''; box.focus(); }");
-        for (const key of 'sentense here ') {
+        for (const key of 'recieved here ') {
           await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key, text: key });
           await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key });
         }
@@ -332,8 +332,8 @@ async function main() {
         choices = await page.run("() => [...document.querySelectorAll('.bd-spelling-menu button')].map(button => button.textContent)");
       }
       await page.run("() => { document.querySelector('.bd-spelling-menu')?.hidePopover(); document.getElementById('spelling-box').remove(); }");
-      if (!choices.includes('sentence')) throw new Error(`Spelling: ${JSON.stringify({ set, choices })}`);
-      return `"sentense" was found wrong and "sentence" was offered (${set.code || 'the checker of macOS'})`;
+      if (!choices.includes('received')) throw new Error(`Spelling: ${JSON.stringify({ set, choices })}`);
+      return `"recieved" was found wrong and "received" was offered (${set.code || 'the checker of macOS'})`;
     });
 
     await cases.check('OF-007', 'The update check and a font download fail cleanly offline while work goes on and saves', async () => {

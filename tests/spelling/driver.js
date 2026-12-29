@@ -90,16 +90,18 @@ async function work(window) {
   };
 
   const result = {};
+  // The word is one that is wrong in every language: a Mac checks all its languages at once, and takes
+  // "sentense" for a word of another one.
   // The checker of Windows starts with the first word, so type again until it answers.
   for (let i = 0; i < 12; i += 1) {
     await run(`${box}.value = ''; ${box}.focus(); 1`);
-    await type("sentense here ");
+    await type("recieved here ");
     await wait(800);
     result.wrong = await rightClick(240);
     if (result.wrong.length > 3) break;
     await run(`${menu}?.hidePopover(); 1`);
   }
-  if (result.wrong.includes("sentence")) await pick("sentence");
+  if (result.wrong.includes("received")) await pick("received");
   result.fixed = await run(`${box}.value`);
   result.closed = await run(`!${menu}`);
   result.right = await rightClick(240);
@@ -120,13 +122,13 @@ async function work(window) {
   })()`);
   for (let i = 0; i < 12; i += 1) {
     await run(`(() => { const rich = document.getElementById('spelling-rich'); rich.textContent = ''; rich.focus(); })()`);
-    await type('sentense here ');
+    await type('recieved here ');
     await wait(800);
     result.rich = await rightClick(240);
     if (result.rich.length > 3) break;
     await run(`${menu}?.hidePopover(); 1`);
   }
-  if (result.rich.includes('sentence')) await pick('sentence');
+  if (result.rich.includes('received')) await pick('received');
   result.richFixed = await run(`document.getElementById('spelling-rich').textContent`);
   result.languages = session.defaultSession.getSpellCheckerLanguages();
   result.french = await run(

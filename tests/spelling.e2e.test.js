@@ -52,8 +52,8 @@ test(
     });
     assert.equal(seen.error, undefined, seen.error);
 
-    assert.ok(seen.wrong.includes("sentence"), `suggestions: ${seen.wrong}`);
-    assert.equal(seen.fixed, "sentence here ");
+    assert.ok(seen.wrong.includes("received"), `suggestions: ${seen.wrong}`);
+    assert.equal(seen.fixed, "received here ");
     assert.equal(seen.closed, true, "the menu closes after a choice");
     assert.deepEqual(
       seen.right,
@@ -61,9 +61,9 @@ test(
       "a word that is right has no suggestions",
     );
     assert.equal(seen.cut, "");
-    assert.equal(seen.pasted, "sentence here ");
-    assert.ok(seen.rich.includes('sentence'), `suggestions in formatted text: ${seen.rich}`);
-    assert.match(seen.richFixed, /^sentence here\s$/);
+    assert.equal(seen.pasted, "received here ");
+    assert.ok(seen.rich.includes('received'), `suggestions in formatted text: ${seen.rich}`);
+    assert.match(seen.richFixed, /^received here\s$/);
     if (process.platform !== "darwin") {
       assert.equal(seen.languages.length, 1);
       assert.match(seen.languages[0], /^en-(AU|GB|US|CA)$/);

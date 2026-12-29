@@ -4,7 +4,7 @@ const { app, BrowserWindow, Menu, ipcMain, dialog, shell, Notification } = elect
 installFonts(electron);
 const { createDesktopFrame } = require('./frame/desktop-frame');
 const { blockSpellCheckDownloads } = require('./spellcheck-network');
-const { SPELLING_LANGUAGES, chooseSpellingLanguage, connectSpellingMenu, placeDictionaries, wakeMacSpelling } = require('./bundled-spelling');
+const { SPELLING_LANGUAGES, chooseSpellingLanguage, connectSpellingMenu, placeDictionaries } = require('./bundled-spelling');
 const { keepOfficialLanguageCopy } = require('./language-pack-store');
 const { keepSavedWorkOnDisk } = require('./storage-durability');
 const { keepRecentWork, openOnlyOnce } = require('./recent-work');
@@ -70,7 +70,6 @@ function createWindow() {
   });
   desktopFrame?.attach(mainWindow);
   mainWindow.loadFile(path.join(__dirname, 'index.html'));
-  wakeMacSpelling(mainWindow.webContents);
   connectSpellingMenu({ ipcMain, contents: mainWindow.webContents, senderIsMain });
   mainWindow.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   mainWindow.webContents.on('will-navigate', event => event.preventDefault());
