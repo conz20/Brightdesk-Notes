@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 const net = require('node:net');
 
 const { standInInternet } = require('../scripts/verify-offline-work.js');
-const { findWords } = require('../scripts/verify-installed-acceptance.js');
+const { findWords, dictationReport } = require('../scripts/verify-installed-acceptance.js');
 
 function send(port, ...parts) {
   return new Promise(resolve => {
@@ -50,4 +50,16 @@ test('customer words in an address, a header or the start of a secure connection
 
 test('a request without customer words passes', () => {
   assert.deepEqual(findWords([{ target: 'github.com:443', bytes: Buffer.from('CONNECT github.com:443 HTTP/1.1\r\n\r\n') }], ['BDNtestmarker', '/tmp/brightdesk-accept-BDNtestmarker']), []);
+});
+
+test('the dictation report does not claim words were recognised from synthetic sound', () => {
+  for (const nothing of ['', '   ', undefined, null]) {
+    const report = dictationReport(nothing);
+    assert.match(report, /produced no words from synthetic sound/);
+    assert.doesNotMatch(report, /into words|the words ""/);
+    assert.match(report, /speech recognition itself was not verified/);
+  }
+  const report = dictationReport(' you ');
+  assert.match(report, /produced the words "you" from synthetic sound/);
+  assert.match(report, /speech recognition itself was not verified/);
 });

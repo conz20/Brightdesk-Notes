@@ -26,6 +26,14 @@ const path = require('node:path');
 const { UPDATE_HOSTS, FONT_HOST, Page, until, pause, standInInternet, freePort, start, cutPower, leaveHome } = require('./verify-offline-work.js');
 
 // Looks for any of the words in what the stand-in internet received, in the spellings a request could carry them.
+// The test plays one second of made-up sound, not speech, so it can show only that the speech model ran without the
+// internet. It must not claim that words were recognised when the model gave none, or that real speech was understood.
+function dictationReport(words) {
+  const said = typeof words === 'string' ? words.trim() : '';
+  const result = said ? `it produced the words ${JSON.stringify(said)} from synthetic sound` : 'it produced no words from synthetic sound (expected)';
+  return `the bundled speech model started, processed one second of generated sound and stopped without any network request; ${result} - speech recognition itself was not verified. A real microphone was not used: the test computers have none.`;
+}
+
 function findWords(carried, words) {
   const found = [];
   for (const { target, bytes } of carried) {
@@ -222,7 +230,7 @@ async function main() {
       const heard = await page.run(DICTATE);
       if (!heard.started || !heard.answered) throw new Error(JSON.stringify(heard));
       if (internet.asked.length !== asked) throw new Error(`Dictation asked the internet for: ${JSON.stringify(internet.asked.slice(asked))}`);
-      return `the bundled speech model started, turned one second of generated sound into words (${JSON.stringify(heard.words)}) and stopped, with no request. A real microphone was not used: the test computers have none.`;
+      return dictationReport(heard.words);
     });
 
     await cases.check('OF-004', 'Import a Markdown file through the real file field, convert locally and search', async () => {
@@ -443,7 +451,7 @@ async function main() {
   console.log(`No offline acceptance case failed on ${label} (${report.platform}).${open.length ? ` Not passed and recorded as such: ${open.join(', ')}.` : ''}`);
 }
 
-module.exports = { findWords, openProduct };
+module.exports = { findWords, openProduct, dictationReport };
 
 if (require.main === module)
   main().then(
