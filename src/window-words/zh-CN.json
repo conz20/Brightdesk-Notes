@@ -747,6 +747,8 @@
   "Category": "类别",
   "Save a PDF, then open your email program so you can attach it": "保存为 PDF，然后打开你的电子邮件程序以便附加",
   "Stop dictating": "停止听写",
+  "Stays on this computer": "仅保留在此计算机上",
+  "Dictation language": "听写语言",
   "Save PDF": "保存 PDF",
   "Copies:": "份数：",
   "Makes a file you can keep or send": "生成可以保留或发送的文件",
@@ -921,5 +923,12 @@
   "Show the whole width": "显示整个宽度",
   "Not taking jobs": "不接受任务",
   "Sent, but the printer is paused. It prints when the printer starts again.": "已发送，但打印机已暂停。恢复后会打印。",
-  "Sent, but the printer is offline. It prints when the printer is back.": "已发送，但打印机处于离线状态。重新上线后会打印。"
+  "Sent, but the printer is offline. It prints when the printer is back.": "已发送，但打印机处于离线状态。重新上线后会打印。",
+  "Pinned pages": "已固定的页面",
+  "Pin page": "固定页面",
+  "Unpin page": "取消固定页面",
+  "Page pinned": "已固定页面",
+  "Page unpinned": "已取消固定页面",
+  "The page could not be pinned.": "无法固定页面。",
+  "Showing the {count} most recently pinned pages.": "正在显示最近固定的 {count} 个页面。"
 }

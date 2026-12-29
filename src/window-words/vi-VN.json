@@ -747,6 +747,8 @@
   "Category": "Danh mục",
   "Save a PDF, then open your email program so you can attach it": "Lưu một tệp PDF, rồi mở chương trình email để đính kèm",
   "Stop dictating": "Dừng đọc chính tả",
+  "Stays on this computer": "Chỉ lưu trên máy tính này",
+  "Dictation language": "Ngôn ngữ đọc chính tả",
   "Save PDF": "Lưu PDF",
   "Copies:": "Số bản:",
   "Makes a file you can keep or send": "Tạo tệp để giữ hoặc gửi",
@@ -921,5 +923,12 @@
   "Show the whole width": "Hiện toàn bộ chiều rộng",
   "Not taking jobs": "Không nhận lệnh in",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Đã gửi, nhưng máy in đang tạm dừng. Máy sẽ in khi hoạt động lại.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "Đã gửi, nhưng máy in đang ngoại tuyến. Máy sẽ in khi kết nối lại."
+  "Sent, but the printer is offline. It prints when the printer is back.": "Đã gửi, nhưng máy in đang ngoại tuyến. Máy sẽ in khi kết nối lại.",
+  "Pinned pages": "Trang đã ghim",
+  "Pin page": "Ghim trang",
+  "Unpin page": "Bỏ ghim trang",
+  "Page pinned": "Đã ghim trang",
+  "Page unpinned": "Đã bỏ ghim trang",
+  "The page could not be pinned.": "Không thể ghim trang.",
+  "Showing the {count} most recently pinned pages.": "Đang hiển thị {count} trang được ghim gần đây nhất."
 }

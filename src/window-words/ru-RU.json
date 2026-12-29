@@ -747,6 +747,8 @@
   "Category": "Категория",
   "Save a PDF, then open your email program so you can attach it": "Сохранить PDF, затем открыть почтовую программу, чтобы приложить его",
   "Stop dictating": "Остановить диктовку",
+  "Stays on this computer": "Остаётся на этом компьютере",
+  "Dictation language": "Язык диктовки",
   "Save PDF": "Сохранить PDF",
   "Copies:": "Копии:",
   "Makes a file you can keep or send": "Файл для хранения/отправки",
@@ -921,5 +923,12 @@
   "Show the whole width": "Показать всю ширину",
   "Not taking jobs": "Не принимает задания",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Отправлено, но принтер приостановлен. Печать начнётся, когда он возобновит работу.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "Отправлено, но принтер не в сети. Печать начнётся, когда он снова появится."
+  "Sent, but the printer is offline. It prints when the printer is back.": "Отправлено, но принтер не в сети. Печать начнётся, когда он снова появится.",
+  "Pinned pages": "Закреплённые страницы",
+  "Pin page": "Закрепить страницу",
+  "Unpin page": "Открепить страницу",
+  "Page pinned": "Страница закреплена",
+  "Page unpinned": "Страница откреплена",
+  "The page could not be pinned.": "Не удалось закрепить страницу.",
+  "Showing the {count} most recently pinned pages.": "Показаны {count} последних закреплённых страниц."
 }

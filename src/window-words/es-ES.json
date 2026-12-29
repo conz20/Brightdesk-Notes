@@ -747,6 +747,8 @@
   "Category": "Categoría",
   "Save a PDF, then open your email program so you can attach it": "Guardar un PDF y luego abrir tu programa de correo para adjuntarlo",
   "Stop dictating": "Detener el dictado",
+  "Stays on this computer": "Se queda en este equipo",
+  "Dictation language": "Idioma del dictado",
   "Save PDF": "Guardar PDF",
   "Copies:": "Copias:",
   "Makes a file you can keep or send": "Un archivo para guardar o enviar",
@@ -921,5 +923,12 @@
   "Show the whole width": "Mostrar todo el ancho",
   "Not taking jobs": "No acepta trabajos",
   "Sent, but the printer is paused. It prints when the printer starts again.": "Enviado, pero la impresora está en pausa. Imprimirá cuando se reanude.",
-  "Sent, but the printer is offline. It prints when the printer is back.": "Enviado, pero la impresora está sin conexión. Imprimirá cuando vuelva."
+  "Sent, but the printer is offline. It prints when the printer is back.": "Enviado, pero la impresora está sin conexión. Imprimirá cuando vuelva.",
+  "Pinned pages": "Páginas ancladas",
+  "Pin page": "Anclar página",
+  "Unpin page": "Desanclar página",
+  "Page pinned": "Página anclada",
+  "Page unpinned": "Página desanclada",
+  "The page could not be pinned.": "No se pudo anclar la página.",
+  "Showing the {count} most recently pinned pages.": "Se muestran las {count} páginas ancladas más recientes."
 }

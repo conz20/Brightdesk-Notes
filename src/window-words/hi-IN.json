@@ -747,6 +747,8 @@
   "Category": "श्रेणी",
   "Save a PDF, then open your email program so you can attach it": "PDF सहेजें, फिर अपना ईमेल प्रोग्राम खोलें ताकि उसे जोड़ सकें",
   "Stop dictating": "डिक्टेशन रोकें",
+  "Stays on this computer": "इसी कंप्यूटर पर रहता है",
+  "Dictation language": "श्रुतलेख की भाषा",
   "Save PDF": "PDF सहेजें",
   "Copies:": "प्रतियाँ:",
   "Makes a file you can keep or send": "रखने या भेजने के लिए फ़ाइल",
@@ -921,5 +923,12 @@
   "Show the whole width": "पूरी चौड़ाई दिखाएँ",
   "Not taking jobs": "काम नहीं ले रहा",
   "Sent, but the printer is paused. It prints when the printer starts again.": "भेज दिया, पर प्रिंटर रुका हुआ है। फिर शुरू होने पर प्रिंट होगा।",
-  "Sent, but the printer is offline. It prints when the printer is back.": "भेज दिया, पर प्रिंटर ऑफ़लाइन है। वापस आने पर प्रिंट होगा।"
+  "Sent, but the printer is offline. It prints when the printer is back.": "भेज दिया, पर प्रिंटर ऑफ़लाइन है। वापस आने पर प्रिंट होगा।",
+  "Pinned pages": "पिन किए गए पेज",
+  "Pin page": "पेज पिन करें",
+  "Unpin page": "पेज अनपिन करें",
+  "Page pinned": "पेज पिन किया गया",
+  "Page unpinned": "पेज अनपिन किया गया",
+  "The page could not be pinned.": "पेज पिन नहीं किया जा सका।",
+  "Showing the {count} most recently pinned pages.": "हाल ही में पिन किए गए {count} पेज दिखाए जा रहे हैं।"
 }

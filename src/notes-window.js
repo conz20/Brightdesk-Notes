@@ -512,6 +512,7 @@
       part(
         field(
           'This page',
+          $('notes-toggle-page-pin'),
           $('notes-add-subpage'),
           $('notes-move-page-up'),
           $('notes-move-page-down'),
