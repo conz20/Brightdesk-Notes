@@ -72,7 +72,7 @@ function createDesktopFrame({ electron, productName, accent }) {
       lastPdfPath = filePath;
     }
   });
-  handle('speech:start', () => speech.start());
+  handle('speech:start', language => speech.start(language));
   handle('speech:recognise', samples => speech.recognise(samples));
   handle('speech:stop', () => speech.stop());
   handle('speech:arm-microphone', async () => {
