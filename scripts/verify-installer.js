@@ -41,6 +41,14 @@ function useOffline(program, profile, ...more) {
   if (result.status !== 0) throw new Error(`The installed program failed its offline check: ${program}`);
 }
 
+// The offline acceptance cases of the test matrix, on the program the installer just put in place, with a customer of its own.
+function acceptOffline(program, label) {
+  const folder = path.resolve(process.env.BRIGHTDESK_EVIDENCE_DIR || 'offline-evidence');
+  const report = path.join(folder, `offline-acceptance-${platform}-${label.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.json`);
+  const result = spawnSync(process.execPath, [path.join(__dirname, 'verify-installed-acceptance.js'), program, `--report=${report}`, `--label=${label}`], { stdio: 'inherit' });
+  if (result.status !== 0) throw new Error(`The installed program failed its offline acceptance cases: ${program}`);
+}
+
 // Imported templates are the customer's own work and are kept in the same data folder.
 function templates(action, profile, moment = '') {
   const result = spawnSync(process.execPath, [path.join(__dirname, 'verify-installer-templates.js'), action, profile, moment], { stdio: 'inherit' });
@@ -142,6 +150,8 @@ for (const way of { win: windows, mac, linux }[platform]()) {
   say(`${way.label}: installing`);
   const program = way.install();
   useOffline(program, profile);
+  say(`${way.label}: running the offline acceptance cases`);
+  acceptOffline(program, way.label);
   templates('add', profile);
   say(`${way.label}: installing again over the top`);
   way.install();

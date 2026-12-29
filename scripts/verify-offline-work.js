@@ -41,18 +41,22 @@ async function until(what, check, seconds = 30) {
 // Stands in for the internet and keeps a note of every request. While "connected" is false it refuses them.
 // Once connected it lets the product begin a secure connection and then hangs up, so nothing is downloaded.
 async function standInInternet() {
-  const internet = { asked: [], reached: [], connected: false };
+  // "carried" keeps the first bytes of every request (and, once connected, the start of the secure connection),
+  // so a check can look for customer words in them. Nothing is sent on.
+  const internet = { asked: [], reached: [], carried: [], connected: false };
   const server = net.createServer(socket => {
     socket.on('error', () => {});
     socket.once('data', data => {
       const [method, target = ''] = data.toString('latin1').split('\r\n')[0].split(' ');
       internet.asked.push(target);
+      internet.carried.push({ target, bytes: Buffer.from(data) });
       if (!internet.connected || method !== 'CONNECT') {
         socket.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
         return;
       }
-      socket.once('data', () => {
+      socket.once('data', hello => {
         internet.reached.push(target);
+        internet.carried.push({ target, bytes: Buffer.from(hello) });
         socket.destroy();
       });
       socket.write('HTTP/1.1 200 Connection Established\r\n\r\n');
@@ -430,10 +434,14 @@ async function main() {
   }
 }
 
-main().then(
-  () => process.exit(0),
-  error => {
-    console.error(error.message);
-    process.exit(1);
-  }
-);
+// The installed acceptance check (scripts/verify-installed-acceptance.js) drives the product with the same tools.
+module.exports = { MARKER, UPDATE_HOSTS, FONT_HOST, Page, until, pause, standInInternet, freePort, start, cutPower, leaveHome };
+
+if (require.main === module)
+  main().then(
+    () => process.exit(0),
+    error => {
+      console.error(error.message);
+      process.exit(1);
+    }
+  );
