@@ -15,5 +15,16 @@ function verifyNativeVoiceRuntime({directory,platform=process.platform}){
  if([...names].some(n=>/\.(?:vfr|vfrm|pth|onnx)$/i.test(n)))throw new Error('Model weights must not be bundled in the Brightdesk installer.');
  return Object.freeze({directory,platform,runtimeRevision:m.runtimeRevision,oneDNNRevision:m.oneDNNRevision,fileCount:m.files.length});
 }
-if(require.main===module){const directory=path.resolve(process.argv[2]||path.join(__dirname,'..','release','voice-native-host'));try{const r=verifyNativeVoiceRuntime({directory});console.log('Verified Brightdesk Voice native runtime: '+r.fileCount+' files, '+r.platform);}catch(e){console.error(e.message);process.exitCode=1;}}
-module.exports={EXPECTED_ONEDNN_REVISION,EXPECTED_RUNTIME_REVISION,sha256File,verifyNativeVoiceRuntime};
+// The installer carries Brightdesk Voice's dictation pack, the backup for this product's own dictation.
+function verifyDictationPack({directory}){
+ if(typeof directory!=='string'||!path.isAbsolute(directory))throw new TypeError('The native voice runtime directory must be an absolute path.');
+ const pack=path.join(directory,'dictation');
+ for(const part of ['runtime','model']){
+  const folder=path.join(pack,part);let names=[];
+  try{names=fs.readdirSync(folder);}catch{throw new Error('The Brightdesk Voice dictation pack is missing its '+part+' folder: '+folder);}
+  if(!names.some(name=>{const stats=fs.statSync(path.join(folder,name));return stats.isFile()&&stats.size>0;}))throw new Error('The Brightdesk Voice dictation '+part+' folder is empty: '+folder);
+ }
+ return Object.freeze({directory:pack});
+}
+if(require.main===module){const directory=path.resolve(process.argv.slice(2).find(arg=>!arg.startsWith('--'))||path.join(__dirname,'..','release','voice-native-host'));try{const r=verifyNativeVoiceRuntime({directory});console.log('Verified Brightdesk Voice native runtime: '+r.fileCount+' files, '+r.platform);if(process.argv.includes('--dictation')){verifyDictationPack({directory});console.log('Verified the Brightdesk Voice dictation pack.');}}catch(e){console.error(e.message);process.exitCode=1;}}
+module.exports={EXPECTED_ONEDNN_REVISION,EXPECTED_RUNTIME_REVISION,sha256File,verifyDictationPack,verifyNativeVoiceRuntime};
