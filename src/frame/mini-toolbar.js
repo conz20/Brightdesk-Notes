@@ -53,8 +53,10 @@
     /**
      * Starts the bar for one editing area. fill(bar) adds the product's buttons with the frame's tool.
      * Menus opened from the bar (class bd-menu) keep it showing while they are open.
+     * chosenBox(point) may answer where the chosen words are, or null when none are: a product whose words
+     * are chosen in a text field, where the page has no selection to measure, places the bar at the mouse.
      */
-    function start({ editor, fill, menus = ".bd-menu" }) {
+    function start({ editor, fill, menus = ".bd-menu", chosenBox = null }) {
       if (!editor || typeof fill !== "function") return null;
       const doc = editor.ownerDocument;
       const view = doc.defaultView;
@@ -73,7 +75,14 @@
         if (!selection.toString().trim()) return null;
         return range;
       };
-      const show = (range) => {
+      // Where the mouse button was let go, for products that place the bar at the mouse.
+      let point = null;
+      const chosen = () => {
+        if (chosenBox) return chosenBox(point);
+        const range = selectedRange();
+        return range ? range.getBoundingClientRect() : null;
+      };
+      const show = (box) => {
         hide();
         bar = doc.createElement("div");
         bar.className = "bd-mini-toolbar";
@@ -83,7 +92,6 @@
         fill(bar);
         doc.body.append(bar);
         words?.show?.(bar);
-        const box = range.getBoundingClientRect();
         const size = bar.getBoundingClientRect();
         const place = placeBar(
           {
@@ -104,14 +112,15 @@
       editor.addEventListener("mouseup", (event) => {
         if (event.button !== 0) return;
         // The selection is final once the mouse button is up and the browser has finished with it.
+        point = { x: event.clientX, y: event.clientY };
         view.setTimeout(() => {
-          const range = selectedRange();
-          if (range) show(range);
+          const box = chosen();
+          if (box) show(box);
           else hide();
         });
       });
       doc.addEventListener("selectionchange", () => {
-        if (bar && !selectedRange() && !menuOpen()) hide();
+        if (bar && !chosen() && !menuOpen()) hide();
       });
       doc.addEventListener(
         "pointerdown",
