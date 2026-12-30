@@ -273,6 +273,8 @@ Brightdesk is an independent product; these source imports do not imply Microsof
 
 `scripts/build-app.js` starts electron-builder's own CLI with the running Node.js binary rather than `npx` through a shell, so installer builds on Windows also work from folders whose paths contain spaces or shell characters. `tests/build-app-invocation.test.js` covers this.
 
+The installer builder uses `tar` 8.1.6, the first version with fixes for the high-severity `tar` notices of December 2026. `tar` is a build tool only and is not part of the installed app.
+
 ## README freshness check
 
 `.github/workflows/readme-freshness.yml` declared its checkout settings twice, so GitHub rejected the file and the check never ran. It now has a single checkout configuration and runs on every push and pull request.
