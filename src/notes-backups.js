@@ -27,8 +27,24 @@ function createNotesBackups({ folder, getStore, now = () => new Date() }) {
 
   const copyName = file => `${file.id}${/\.[a-z0-9]{1,10}$/i.exec(file.fileName)?.[0].toLowerCase() || ''}`;
 
-  async function make(project) {
-    const id = nameOf(now());
+  // One backup is written at a time, so two asked for together never share a half-made folder.
+  let last = Promise.resolve();
+  const inTurn = work => {
+    const result = last.then(work);
+    last = result.catch(() => {});
+    return result;
+  };
+
+  // A name is a whole second. When that second already has a backup, the next free second is used.
+  async function freeName() {
+    const taken = new Set((await list()).map(item => item.id));
+    const time = new Date(now());
+    while (taken.has(nameOf(time))) time.setSeconds(time.getSeconds() + 1);
+    return nameOf(time);
+  }
+
+  async function write(project) {
+    const id = await freeName();
     const part = path.join(folder, `${id}.part`);
     const files = path.join(part, 'files');
     await fs.rm(part, { recursive: true, force: true });
@@ -58,10 +74,13 @@ function createNotesBackups({ folder, getStore, now = () => new Date() }) {
     return { id, missing };
   }
 
-  async function daily(project) {
-    const [newest] = await list();
-    return newest?.id.startsWith(nameOf(now()).slice(0, 10)) ? null : make(project);
-  }
+  const make = project => inTurn(() => write(project));
+
+  const daily = project =>
+    inTurn(async () => {
+      const [newest] = await list();
+      return newest?.id.startsWith(nameOf(now()).slice(0, 10)) ? null : write(project);
+    });
 
   // beforeFiles() runs when the backup is read and before any file here is replaced.
   async function open(id, beforeFiles = async () => {}) {
