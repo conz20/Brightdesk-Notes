@@ -35,7 +35,14 @@ jobs:
       - run: node scripts/verify-onenote-helper-resource.js
       - name: Install CMake and Ninja
         run: python3 -m pip install --upgrade --break-system-packages cmake ninja
-      - run: npm run dist:product:mac
+      - name: Build the Mac installers, trying again if the connection drops
+        run: |
+          for n in 1 2 3; do
+            npm run dist:product:mac && exit 0
+            echo "try $n did not finish"
+            sleep 45
+          done
+          exit 1
       - run: node scripts/verify-packaged-onenote-helper.js mac
       - run: npm run verify:product:mac
       - name: Install it, use it without internet, install it again and uninstall it on an Intel Mac
