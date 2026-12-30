@@ -962,5 +962,7 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "മെനുകൾ, അക്ഷരവിന്യാസം, പറഞ്ഞെഴുത്ത്, എഴുതാനുള്ള ഫോണ്ട് എന്നിവ ഈ കമ്പ്യൂട്ടറിന്റെ ഭാഷയും പ്രദേശവും അനുസരിച്ച് ക്രമീകരിക്കുന്നു. ഇവയിൽ ഏതെങ്കിലും മാറ്റിയാൽ നിങ്ങളുടെ തിരഞ്ഞെടുപ്പ് നിലനിർത്തും.",
   "Menus are shown in English because there is no translation for {name} yet.": "{name} എന്നതിന് ഇതുവരെ വിവർത്തനം ഇല്ലാത്തതിനാൽ മെനുകൾ ഇംഗ്ലീഷിൽ കാണിക്കുന്നു.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} ഭാഷയിൽ പറഞ്ഞെഴുത്ത് ഇതുവരെ ഓഫ്‌ലൈനായി ലഭ്യമല്ല. പറഞ്ഞെഴുത്ത് ഇപ്പോഴും ഇംഗ്ലീഷ് ടൈപ്പ് ചെയ്യുന്നു.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} എന്നതിനുള്ള സൗജന്യ ഫോണ്ടുകൾ ഫോണ്ട് പട്ടികയിലുണ്ട്, ഉദാഹരണത്തിന് {name2}. നിങ്ങൾ തിരഞ്ഞെടുക്കുമ്പോൾ മാത്രമേ ഫോണ്ട് ഡൗൺലോഡ് ചെയ്യൂ."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} എന്നതിനുള്ള സൗജന്യ ഫോണ്ടുകൾ ഫോണ്ട് പട്ടികയിലുണ്ട്, ഉദാഹരണത്തിന് {name2}. നിങ്ങൾ തിരഞ്ഞെടുക്കുമ്പോൾ മാത്രമേ ഫോണ്ട് ഡൗൺലോഡ് ചെയ്യൂ.",
+  "Collapse the ribbon": "റിബൺ ചുരുക്കുക",
+  "Always show the ribbon": "റിബൺ എപ്പോഴും കാണിക്കുക"
 }

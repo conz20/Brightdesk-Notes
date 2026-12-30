@@ -962,5 +962,7 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "ਮੀਨੂ, ਸਪੈਲਿੰਗ, ਬੋਲ ਕੇ ਲਿਖਾਉਣਾ ਅਤੇ ਲਿਖਣ ਵਾਲਾ ਫ਼ੌਂਟ ਇਸ ਕੰਪਿਊਟਰ ਦੀ ਭਾਸ਼ਾ ਅਤੇ ਖੇਤਰ ਮੁਤਾਬਕ ਸੈੱਟ ਹੁੰਦੇ ਹਨ। ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕੁਝ ਵੀ ਬਦਲੋ ਤਾਂ ਤੁਹਾਡੀ ਚੋਣ ਰੱਖੀ ਜਾਂਦੀ ਹੈ।",
   "Menus are shown in English because there is no translation for {name} yet.": "ਮੀਨੂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਦਿਖਾਏ ਗਏ ਹਨ ਕਿਉਂਕਿ {name} ਲਈ ਹਾਲੇ ਕੋਈ ਅਨੁਵਾਦ ਨਹੀਂ ਹੈ।",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} ਵਿੱਚ ਬੋਲ ਕੇ ਲਿਖਾਉਣਾ ਹਾਲੇ ਔਫ਼ਲਾਈਨ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਬੋਲ ਕੇ ਲਿਖਾਉਣਾ ਹਾਲੇ ਵੀ ਅੰਗਰੇਜ਼ੀ ਟਾਈਪ ਕਰਦਾ ਹੈ।",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} ਲਈ ਮੁਫ਼ਤ ਫ਼ੌਂਟ ਫ਼ੌਂਟ ਸੂਚੀ ਵਿੱਚ ਹਨ, ਉਦਾਹਰਨ ਲਈ {name2}। ਫ਼ੌਂਟ ਸਿਰਫ਼ ਤੁਹਾਡੇ ਚੁਣਨ ਉੱਤੇ ਹੀ ਡਾਊਨਲੋਡ ਹੁੰਦਾ ਹੈ।"
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} ਲਈ ਮੁਫ਼ਤ ਫ਼ੌਂਟ ਫ਼ੌਂਟ ਸੂਚੀ ਵਿੱਚ ਹਨ, ਉਦਾਹਰਨ ਲਈ {name2}। ਫ਼ੌਂਟ ਸਿਰਫ਼ ਤੁਹਾਡੇ ਚੁਣਨ ਉੱਤੇ ਹੀ ਡਾਊਨਲੋਡ ਹੁੰਦਾ ਹੈ।",
+  "Collapse the ribbon": "ਰਿਬਨ ਸਮੇਟੋ",
+  "Always show the ribbon": "ਰਿਬਨ ਹਮੇਸ਼ਾ ਦਿਖਾਓ"
 }

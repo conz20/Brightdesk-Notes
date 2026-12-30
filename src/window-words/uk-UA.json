@@ -962,5 +962,7 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Меню, перевірка правопису, диктування та шрифт для введення налаштовуються за мовою та регіоном цього комп’ютера. Якщо ви зміните щось із цього, ваш вибір збережеться.",
   "Menus are shown in English because there is no translation for {name} yet.": "Меню показано англійською, бо перекладу мовою «{name}» ще немає.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Диктування мовою «{name}» поки що недоступне без інтернету. Диктування й далі пише англійською.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Безкоштовні шрифти для мови «{name}» є у списку шрифтів, наприклад {name2}. Шрифт завантажується лише тоді, коли ви його вибираєте."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Безкоштовні шрифти для мови «{name}» є у списку шрифтів, наприклад {name2}. Шрифт завантажується лише тоді, коли ви його вибираєте.",
+  "Collapse the ribbon": "Згорнути стрічку",
+  "Always show the ribbon": "Завжди показувати стрічку"
 }

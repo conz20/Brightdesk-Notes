@@ -962,5 +962,7 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Menuer, stavning, diktering og skrifttypen til skrivning indstilles efter denne computers sprog og område. Hvis du ændrer noget af det, beholdes dit valg.",
   "Menus are shown in English because there is no translation for {name} yet.": "Menuerne vises på engelsk, fordi der endnu ikke er en oversættelse til {name}.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Diktering på {name} er endnu ikke tilgængelig offline. Diktering skriver stadig engelsk.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Gratis skrifttyper til {name} findes i skrifttypelisten, for eksempel {name2}. En skrifttype hentes kun, når du vælger den."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Gratis skrifttyper til {name} findes i skrifttypelisten, for eksempel {name2}. En skrifttype hentes kun, når du vælger den.",
+  "Collapse the ribbon": "Skjul båndet",
+  "Always show the ribbon": "Vis altid båndet"
 }

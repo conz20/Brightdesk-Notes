@@ -962,5 +962,7 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Menüs, Rechtschreibung, Diktieren und die Schriftart zum Schreiben werden nach Sprache und Region dieses Computers eingestellt. Wenn Sie etwas davon ändern, bleibt Ihre Wahl erhalten.",
   "Menus are shown in English because there is no translation for {name} yet.": "Die Menüs werden auf Englisch angezeigt, weil es noch keine Übersetzung für {name} gibt.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Diktieren auf {name} ist offline noch nicht verfügbar. Diktieren schreibt weiterhin Englisch.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Kostenlose Schriftarten für {name} finden Sie in der Schriftartenliste, zum Beispiel {name2}. Eine Schriftart wird nur heruntergeladen, wenn Sie sie auswählen."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Kostenlose Schriftarten für {name} finden Sie in der Schriftartenliste, zum Beispiel {name2}. Eine Schriftart wird nur heruntergeladen, wenn Sie sie auswählen.",
+  "Collapse the ribbon": "Menüband reduzieren",
+  "Always show the ribbon": "Menüband immer anzeigen"
 }

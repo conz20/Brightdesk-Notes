@@ -962,5 +962,7 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "منوها، غلط‌یابی، دیکته صوتی و قلم تایپ بر اساس زبان و منطقه این رایانه تنظیم می‌شوند. اگر هر کدام را تغییر دهید، انتخاب شما حفظ می‌شود.",
   "Menus are shown in English because there is no translation for {name} yet.": "منوها به انگلیسی نشان داده می‌شوند، زیرا هنوز ترجمه‌ای برای {name} وجود ندارد.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "دیکته صوتی به {name} هنوز به‌صورت آفلاین در دسترس نیست. دیکته صوتی همچنان انگلیسی می‌نویسد.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "قلم‌های رایگان برای {name} در فهرست قلم‌ها هستند، برای نمونه {name2}. قلم تنها زمانی بارگیری می‌شود که آن را انتخاب کنید."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "قلم‌های رایگان برای {name} در فهرست قلم‌ها هستند، برای نمونه {name2}. قلم تنها زمانی بارگیری می‌شود که آن را انتخاب کنید.",
+  "Collapse the ribbon": "جمع کردن نوار ابزار",
+  "Always show the ribbon": "همیشه نوار ابزار نمایش داده شود"
 }

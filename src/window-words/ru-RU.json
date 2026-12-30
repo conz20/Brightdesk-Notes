@@ -962,5 +962,7 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Меню, проверка орфографии, диктовка и шрифт для ввода настраиваются по языку и региону этого компьютера. Если вы измените что-то из этого, ваш выбор сохранится.",
   "Menus are shown in English because there is no translation for {name} yet.": "Меню показаны на английском, потому что перевода на язык «{name}» пока нет.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Диктовка на языке «{name}» пока недоступна без интернета. Диктовка по-прежнему пишет по-английски.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Бесплатные шрифты для языка «{name}» есть в списке шрифтов, например {name2}. Шрифт скачивается только тогда, когда вы его выбираете."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Бесплатные шрифты для языка «{name}» есть в списке шрифтов, например {name2}. Шрифт скачивается только тогда, когда вы его выбираете.",
+  "Collapse the ribbon": "Свернуть ленту",
+  "Always show the ribbon": "Всегда показывать ленту"
 }
