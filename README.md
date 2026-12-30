@@ -278,6 +278,8 @@ Brightdesk is an independent product; these source imports do not imply Microsof
 
 The installer builder uses `tar` 8.1.6, the first version with fixes for the high-severity `tar` notices of December 2026. `tar` is a build tool only and is not part of the installed app.
 
+Saving and exporting never write into the old file. `src/safe-save.js` writes a complete new file beside it, flushes it to the disk and only then gives it the old file's name, so a save that stops half-way leaves the last saved file whole.
+
 ## README freshness check
 
 `.github/workflows/readme-freshness.yml` declared its checkout settings twice, so GitHub rejected the file and the check never ran. It now has a single checkout configuration and runs on every push and pull request.
