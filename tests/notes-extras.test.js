@@ -169,6 +169,46 @@ test('ten backups are kept, half-made ones are ignored and one day gets one auto
   assert.equal((await backups.daily(empty)).id, '2026-11-14 08.00.00');
 });
 
+test('backups asked for in the same second are all kept whole, and one day still gets one automatic backup', async t => {
+  const folder = await place(t);
+  const store = createNotesAttachmentStore({
+    baseDirectory: path.join(folder, 'files')
+  });
+  const backups = createNotesBackups({
+    folder: path.join(folder, 'backups'),
+    getStore: () => store,
+    now: () => new Date(2026, 11, 30, 23, 59, 59)
+  });
+  const pages = title => ({ docs: { notes: { notebooks: [{ title, sections: [] }] } } });
+  const [first, again, second, third] = await Promise.all([
+    backups.daily(pages('daily')),
+    backups.daily(pages('daily again')),
+    backups.make(pages('second')),
+    backups.make(pages('third'))
+  ]);
+  assert.equal(first.id, '2026-12-30 23.59.59');
+  assert.equal(again, null);
+  assert.equal(second.id, '2026-12-31 00.00.00');
+  assert.equal(third.id, '2026-12-31 00.00.01');
+  for (const [made, title] of [
+    [first, 'daily'],
+    [second, 'second'],
+    [third, 'third']
+  ])
+    assert.equal((await backups.open(made.id)).notebooks[0].title, title);
+  assert.deepEqual((await fs.readdir(path.join(folder, 'backups'))).sort(), [first.id, second.id, third.id]);
+});
+
+test('a backup that fails does not stop the next one', async t => {
+  const folder = await place(t);
+  const backups = createNotesBackups({
+    folder: path.join(folder, 'backups'),
+    getStore: () => createNotesAttachmentStore({ baseDirectory: path.join(folder, 'files') })
+  });
+  await assert.rejects(backups.make({}));
+  assert.ok((await backups.make({ docs: { notes: { notebooks: [] } } })).id);
+});
+
 test('files of a protected section stay locked in a backup', async t => {
   const folder = await place(t);
   const vault = createNotesVault({ cost: 2 ** 14 });
