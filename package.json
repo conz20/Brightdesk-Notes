@@ -9,7 +9,7 @@
   },
   "license": "MIT",
   "engines": {
-    "node": "26.14.0"
+    "node": "26.15.1"
   },
   "scripts": {
     "templates:pictures": "electron scripts/take-template-pictures.js",

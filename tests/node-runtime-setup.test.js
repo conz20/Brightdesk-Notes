@@ -8,13 +8,13 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
 
-test('Node.js 26.14.0 remains the single exact Brightdesk runtime', () => {
+test('Node.js 26.15.1 remains the single exact Brightdesk runtime', () => {
   const manifest = JSON.parse(read('package.json'));
-  assert.equal(manifest.engines.node, '26.14.0');
-  assert.equal(read('.nvmrc').trim(), '26.14.0');
-  assert.equal(read('.node-version').trim(), '26.14.0');
+  assert.equal(manifest.engines.node, '26.15.1');
+  assert.equal(read('.nvmrc').trim(), '26.15.1');
+  assert.equal(read('.node-version').trim(), '26.15.1');
   assert.match(read('.npmrc'), /engine-strict=true/);
-  assert.match(read('.devcontainer/Dockerfile'), /^FROM node:26\.14\.0-bookworm/m);
+  assert.match(read('.devcontainer/Dockerfile'), /^FROM node:26\.15\.1-bookworm/m);
   assert.match(read('.devcontainer/devcontainer.json'), /npm run setup:dev/);
   const productWorkflow = '.github/workflows/product-installers.yml';
   const buildWorkflow = fs.existsSync(path.join(root, '.github', 'workflows', 'build-release.yml'))
@@ -23,9 +23,9 @@ test('Node.js 26.14.0 remains the single exact Brightdesk runtime', () => {
   const auditWorkflow = fs.existsSync(path.join(root, '.github', 'workflows', 'security-audit.yml'))
     ? '.github/workflows/security-audit.yml'
     : productWorkflow;
-  assert.match(read(buildWorkflow), /node-version: 26\.14\.0/);
-  assert.match(read(auditWorkflow), /node-version: 26\.14\.0/);
-  assert.match(read('AGENTS.md'), /exactly Node\.js \*\*26\.14\.0 LTS\*\*/);
+  assert.match(read(buildWorkflow), /node-version: 26\.15\.1/);
+  assert.match(read(auditWorkflow), /node-version: 26\.15\.1/);
+  assert.match(read('AGENTS.md'), /exactly Node\.js \*\*26\.15\.1 LTS\*\*/);
   assert.match(read('PROJECT_MEMORY.md'), /standing project requirement/);
 });
 
@@ -48,7 +48,7 @@ test('Windows runtime installer verifies the official archive hash and activates
   assert.match(script, /checksum mismatch/i);
   assert.match(script, /Expand-Archive/);
   assert.match(script, /\$env:Path/);
-  assert.match(script, /26\.14\.0/);
+  assert.match(script, /26\.15\.1/);
 });
 
 test('developer bootstrap creates a real lock only when needed, verifies it, then uses npm ci', () => {

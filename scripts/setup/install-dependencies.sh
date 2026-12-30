@@ -4,8 +4,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
-if ! command -v node >/dev/null 2>&1 || [ "$(node --version 2>/dev/null || true)" != "v26.14.0" ]; then
-  echo "Brightdesk requires Node.js 26.14.0. Installing the official, checksum-verified runtime..."
+if ! command -v node >/dev/null 2>&1 || [ "$(node --version 2>/dev/null || true)" != "v26.15.1" ]; then
+  echo "Brightdesk requires Node.js 26.15.1. Installing the official, checksum-verified runtime..."
   sh scripts/install-node26.sh
   . scripts/activate-node26.sh
 else

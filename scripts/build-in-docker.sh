@@ -3,8 +3,8 @@ set -euo pipefail
 
 target="${1:-}"
 case "$target" in
-  linux) builder_image="brightdesk-electron-builder:26.14.0-linux" ;;
-  win) builder_image="brightdesk-electron-builder:26.14.0-windows" ;;
+  linux) builder_image="brightdesk-electron-builder:26.15.1-linux" ;;
+  win) builder_image="brightdesk-electron-builder:26.15.1-windows" ;;
   *)
     echo "Usage: bash scripts/build-in-docker.sh <linux|win>" >&2
     exit 2
