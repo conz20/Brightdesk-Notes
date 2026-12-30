@@ -92,12 +92,12 @@ test("the window loads the bar after the frame, and a product fills it with its 
     page.indexOf('href="frame/mini-toolbar.css"') >
       page.indexOf('href="frame/frame-window.css"'),
   );
-  const users = fs
-    .readdirSync(src)
-    .filter(
-      (file) =>
-        file.endsWith(".js") && read(file).includes("BrightdeskMiniToolbar"),
-    );
+  const users = fs.readdirSync(src).filter(
+    (file) =>
+      // The files that start a bar; the right-click menu only shows one already started.
+      file.endsWith(".js") &&
+      /BrightdeskMiniToolbar[\s\S]*\.start\(/.test(read(file)),
+  );
   assert.ok(users.length > 0, "a product window starts the bar");
   for (const file of users)
     assert.match(
