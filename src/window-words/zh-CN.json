@@ -963,5 +963,6 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "菜单、拼写检查、听写和输入字体会根据这台电脑的语言和地区设置。你更改其中任何一项后，都会保留你的选择。",
   "Menus are shown in English because there is no translation for {name} yet.": "由于还没有{name}翻译，菜单以英语显示。",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name}听写暂不支持离线使用。听写仍然输入英语。",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "字体列表中有适用于{name}的免费字体，例如 {name2}。只有在你选择字体时才会下载。"
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "字体列表中有适用于{name}的免费字体，例如 {name2}。只有在你选择字体时才会下载。",
+  "Formatting for the selected text": "所选文本的格式"
 }

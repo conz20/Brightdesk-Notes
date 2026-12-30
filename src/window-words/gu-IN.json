@@ -963,5 +963,6 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "મેનૂ, જોડણી, બોલીને લખવું અને લખવાનો ફૉન્ટ આ કમ્પ્યુટરની ભાષા અને પ્રદેશ પ્રમાણે ગોઠવાય છે. તેમાંથી કંઈ પણ બદલો તો તમારી પસંદગી રાખવામાં આવે છે.",
   "Menus are shown in English because there is no translation for {name} yet.": "મેનૂ અંગ્રેજીમાં બતાવવામાં આવે છે કારણ કે {name} માટે હજી અનુવાદ નથી.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name}માં બોલીને લખવું હજી ઑફલાઇન ઉપલબ્ધ નથી. બોલીને લખવું હજી અંગ્રેજી લખે છે.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} માટે મફત ફૉન્ટ ફૉન્ટ સૂચિમાં છે, ઉદાહરણ તરીકે {name2}. ફૉન્ટ ફક્ત ત્યારે જ ડાઉનલોડ થાય છે જ્યારે તમે તેને પસંદ કરો."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} માટે મફત ફૉન્ટ ફૉન્ટ સૂચિમાં છે, ઉદાહરણ તરીકે {name2}. ફૉન્ટ ફક્ત ત્યારે જ ડાઉનલોડ થાય છે જ્યારે તમે તેને પસંદ કરો.",
+  "Formatting for the selected text": "પસંદ કરેલા લખાણ માટે ફોર્મેટિંગ"
 }

@@ -963,5 +963,6 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "مینو، ہجے، املا اور ٹائپنگ فونٹ اس کمپیوٹر کی زبان اور علاقے کے مطابق طے ہوتے ہیں۔ اگر آپ ان میں سے کوئی بدلیں تو آپ کا انتخاب برقرار رہتا ہے۔",
   "Menus are shown in English because there is no translation for {name} yet.": "مینو انگریزی میں دکھائے جا رہے ہیں کیونکہ {name} کا ترجمہ ابھی موجود نہیں ہے۔",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} میں املا ابھی آف لائن دستیاب نہیں ہے۔ املا اب بھی انگریزی لکھتا ہے۔",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} کے لیے مفت فونٹ فونٹ کی فہرست میں ہیں، مثلاً {name2}۔ فونٹ صرف تب ڈاؤن لوڈ ہوتا ہے جب آپ اسے منتخب کریں۔"
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} کے لیے مفت فونٹ فونٹ کی فہرست میں ہیں، مثلاً {name2}۔ فونٹ صرف تب ڈاؤن لوڈ ہوتا ہے جب آپ اسے منتخب کریں۔",
+  "Formatting for the selected text": "منتخب متن کی فارمیٹنگ"
 }

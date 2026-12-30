@@ -963,5 +963,6 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "A menük, a helyesírás, a diktálás és az írási betűtípus a számítógép nyelve és régiója szerint áll be. Ha bármelyiket módosítja, a választása megmarad.",
   "Menus are shown in English because there is no translation for {name} yet.": "A menük angolul jelennek meg, mert {name} nyelvre még nincs fordítás.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "A diktálás {name} nyelven még nem érhető el offline. A diktálás továbbra is angolul ír.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} nyelvhez ingyenes betűtípusok találhatók a betűtípuslistában, például {name2}. Egy betűtípus csak akkor töltődik le, ha kiválasztja."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} nyelvhez ingyenes betűtípusok találhatók a betűtípuslistában, például {name2}. Egy betűtípus csak akkor töltődik le, ha kiválasztja.",
+  "Formatting for the selected text": "A kijelölt szöveg formázása"
 }

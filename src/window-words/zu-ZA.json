@@ -963,5 +963,6 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Amamenyu, ukupela, ukubhala ngezwi nefonti yokubhala kusethwa ngokolimi nesifunda sale khompyutha. Uma ushintsha noma yikuphi kwakho, ukukhetha kwakho kuyagcinwa.",
   "Menus are shown in English because there is no translation for {name} yet.": "Amamenyu aboniswa ngesiNgisi ngoba akukabi khona ukuhumusha kwe-{name}.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Ukubhala ngezwi nge-{name} akukatholakali ngaphandle kwe-inthanethi okwamanje. Ukubhala ngezwi kusathayipha isiNgisi.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Amafonti amahhala e-{name} asohlwini lwamafonti, isibonelo {name2}. Ifonti ilandwa kuphela lapho uyikhetha."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Amafonti amahhala e-{name} asohlwini lwamafonti, isibonelo {name2}. Ifonti ilandwa kuphela lapho uyikhetha.",
+  "Formatting for the selected text": "Ukufometha kombhalo okhethiwe"
 }

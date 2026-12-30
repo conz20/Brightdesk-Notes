@@ -963,5 +963,6 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "เมนู การตรวจตัวสะกด การพิมพ์ด้วยเสียง และแบบอักษรสำหรับพิมพ์ จะตั้งตามภาษาและภูมิภาคของคอมพิวเตอร์เครื่องนี้ หากคุณเปลี่ยนรายการใด ระบบจะเก็บตัวเลือกของคุณไว้",
   "Menus are shown in English because there is no translation for {name} yet.": "เมนูแสดงเป็นภาษาอังกฤษเพราะยังไม่มีคำแปลสำหรับ{name}",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "การพิมพ์ด้วยเสียงเป็น{name}ยังใช้แบบออฟไลน์ไม่ได้ การพิมพ์ด้วยเสียงยังคงพิมพ์เป็นภาษาอังกฤษ",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "มีแบบอักษรฟรีสำหรับ{name}ในรายการแบบอักษร เช่น {name2} แบบอักษรจะดาวน์โหลดเมื่อคุณเลือกเท่านั้น"
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "มีแบบอักษรฟรีสำหรับ{name}ในรายการแบบอักษร เช่น {name2} แบบอักษรจะดาวน์โหลดเมื่อคุณเลือกเท่านั้น",
+  "Formatting for the selected text": "การจัดรูปแบบสำหรับข้อความที่เลือก"
 }
