@@ -963,5 +963,8 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Nabídky, kontrola pravopisu, diktování a písmo pro psaní se nastaví podle jazyka a oblasti tohoto počítače. Když něco z toho změníte, vaše volba zůstane zachována.",
   "Menus are shown in English because there is no translation for {name} yet.": "Nabídky jsou v angličtině, protože překlad do jazyka {name} zatím není k dispozici.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Diktování v jazyce {name} zatím není dostupné offline. Diktování dál píše anglicky.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Bezplatná písma pro jazyk {name} najdete v seznamu písem, například {name2}. Písmo se stáhne, jen když ho vyberete."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Bezplatná písma pro jazyk {name} najdete v seznamu písem, například {name2}. Písmo se stáhne, jen když ho vyberete.",
+  "Colour of the selected ink": "Barva vybraného inkoustu",
+  "Thickness of the selected ink": "Tloušťka vybraného inkoustu",
+  "Changed {count} ink strokes.": "Změněno tahů inkoustu: {count}."
 }

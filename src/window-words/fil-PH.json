@@ -963,5 +963,8 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Itinatakda ang mga menu, spelling, pagdidikta at font sa pag-type ayon sa wika at rehiyon ng computer na ito. Kapag binago mo ang alinman sa mga ito, mananatili ang pinili mo.",
   "Menus are shown in English because there is no translation for {name} yet.": "Nasa Ingles ang mga menu dahil wala pang salin para sa {name}.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Hindi pa available offline ang pagdidikta sa {name}. Ingles pa rin ang tina-type ng pagdidikta.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "May mga libreng font para sa {name} sa listahan ng font, halimbawa {name2}. Dina-download lang ang font kapag pinili mo ito."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "May mga libreng font para sa {name} sa listahan ng font, halimbawa {name2}. Dina-download lang ang font kapag pinili mo ito.",
+  "Colour of the selected ink": "Kulay ng napiling tinta",
+  "Thickness of the selected ink": "Kapal ng napiling tinta",
+  "Changed {count} ink strokes.": "Napalitan ang {count} guhit ng tinta."
 }

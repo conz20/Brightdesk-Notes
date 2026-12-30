@@ -963,5 +963,8 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Menyer, stavning, diktering och teckensnittet för skrivning ställs in efter den här datorns språk och region. Om du ändrar något av dem behålls ditt val.",
   "Menus are shown in English because there is no translation for {name} yet.": "Menyerna visas på engelska eftersom det ännu inte finns någon översättning till {name}.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Diktering på {name} är ännu inte tillgänglig offline. Dikteringen skriver fortfarande engelska.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Kostnadsfria teckensnitt för {name} finns i teckensnittslistan, till exempel {name2}. Ett teckensnitt laddas bara ned när du väljer det."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Kostnadsfria teckensnitt för {name} finns i teckensnittslistan, till exempel {name2}. Ett teckensnitt laddas bara ned när du väljer det.",
+  "Colour of the selected ink": "Färg på markerat bläck",
+  "Thickness of the selected ink": "Tjocklek på markerat bläck",
+  "Changed {count} ink strokes.": "{count} bläckdrag har ändrats."
 }

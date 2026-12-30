@@ -963,5 +963,8 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "මෙනු, අක්ෂර වින්‍යාසය, කියවා ලිවීම සහ ලිවීමේ අකුරු මෙම පරිගණකයේ භාෂාව සහ කලාපය අනුව සකසනු ලැබේ. ඒවායින් කිසිවක් වෙනස් කළහොත් ඔබේ තේරීම තබා ගනී.",
   "Menus are shown in English because there is no translation for {name} yet.": "{name} සඳහා තවමත් පරිවර්තනයක් නොමැති නිසා මෙනු ඉංග්‍රීසියෙන් පෙන්වයි.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} භාෂාවෙන් කියවා ලිවීම තවමත් නොබැඳි ලෙස ලබා ගත නොහැක. කියවා ලිවීම තවමත් ඉංග්‍රීසි ටයිප් කරයි.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} සඳහා නොමිලේ අකුරු අකුරු ලැයිස්තුවේ ඇත, උදාහරණයක් ලෙස {name2}. අකුරු බාගත වන්නේ ඔබ එය තෝරා ගත් විට පමණි."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} සඳහා නොමිලේ අකුරු අකුරු ලැයිස්තුවේ ඇත, උදාහරණයක් ලෙස {name2}. අකුරු බාගත වන්නේ ඔබ එය තෝරා ගත් විට පමණි.",
+  "Colour of the selected ink": "තෝරාගත් තීන්තවල වර්ණය",
+  "Thickness of the selected ink": "තෝරාගත් තීන්තවල ඝනකම",
+  "Changed {count} ink strokes.": "තීන්ත රේඛා {count}ක් වෙනස් කළා."
 }

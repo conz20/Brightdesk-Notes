@@ -963,5 +963,8 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "ምናሌዎች፣ ፊደል ማረሚያ፣ በድምጽ መጻፍ እና የመተየቢያ ፊደል ከዚህ ኮምፒውተር ቋንቋ እና ክልል ይዘጋጃሉ። አንዱን ከቀየሩ ምርጫዎ ይቀመጣል።",
   "Menus are shown in English because there is no translation for {name} yet.": "ለ{name} ገና ትርጉም ስለሌለ ምናሌዎች በእንግሊዝኛ ይታያሉ።",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "በ{name} በድምጽ መጻፍ ገና ከመስመር ውጭ አይገኝም። በድምጽ መጻፍ አሁንም እንግሊዝኛ ይጽፋል።",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "ለ{name} ነፃ ፊደላት በፊደል ዝርዝሩ ውስጥ አሉ፤ ለምሳሌ {name2}። ፊደል የሚወርደው ሲመርጡት ብቻ ነው።"
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "ለ{name} ነፃ ፊደላት በፊደል ዝርዝሩ ውስጥ አሉ፤ ለምሳሌ {name2}። ፊደል የሚወርደው ሲመርጡት ብቻ ነው።",
+  "Colour of the selected ink": "የተመረጠው ቀለም",
+  "Thickness of the selected ink": "የተመረጠው ውፍረት",
+  "Changed {count} ink strokes.": "{count} የቀለም መስመሮች ተቀይረዋል።"
 }

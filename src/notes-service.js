@@ -1181,6 +1181,52 @@
     return prepared.length;
   }
 
+  // Gives chosen strokes a new colour, a new thickness or both. Every change is checked before any is made.
+  function restyleInkStrokes(notebook, pageId, indexes, style = {}, actorId) {
+    if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
+      throw new Error('You do not have permission to change ink on this page.');
+    }
+    const location = findPageLocation(notebook, pageId);
+    if (!location) throw new Error('The target page could not be found.');
+    const strokes = Array.isArray(location.page.inkStrokes) ? location.page.inkStrokes : [];
+    if (!Array.isArray(indexes) || !indexes.length || indexes.length > 500) {
+      throw new Error('Choose between 1 and 500 ink strokes to change.');
+    }
+    const chosen = new Set();
+    for (const index of indexes) {
+      if (!Number.isInteger(index) || index < 0 || index >= strokes.length || chosen.has(index)) {
+        throw new Error('Ink changes contain an invalid stroke index.');
+      }
+      chosen.add(index);
+    }
+    if (!style || typeof style !== 'object' || Array.isArray(style)) throw new Error('Choose a colour or a thickness.');
+    const changes = {};
+    if (style.color !== undefined) {
+      if (!/^#[0-9a-f]{6}$/i.test(style.color || '')) throw new Error('Ink colour must be a six-digit HEX colour.');
+      changes.color = style.color.toLowerCase();
+    }
+    if (style.width !== undefined) {
+      if (!Number.isFinite(style.width) || style.width < 1 || style.width > 20) throw new Error('Ink width must be between 1 and 20.');
+      changes.width = style.width;
+    }
+    if (!Object.keys(changes).length) throw new Error('Choose a colour or a thickness.');
+    let changed = 0;
+    for (const index of chosen) {
+      const stroke = strokes[index];
+      const different = Object.entries(changes).some(([key, value]) => stroke[key] !== value);
+      if (!different) continue;
+      Object.assign(stroke, changes);
+      changed += 1;
+    }
+    if (changed) {
+      const timestamp = new Date().toISOString();
+      location.page.updatedAt = timestamp;
+      location.section.updatedAt = timestamp;
+      notebook.updatedAt = timestamp;
+    }
+    return changed;
+  }
+
   function removeLastInkStroke(notebook, pageId, actorId) {
     if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
       throw new Error('You do not have permission to erase ink on this page.');
@@ -1724,6 +1770,7 @@
     restorePageVersion,
     addInkStroke,
     updateInkStrokePoints,
+    restyleInkStrokes,
     removeLastInkStroke,
     removeInkStrokeAt,
     clearInkStrokes,

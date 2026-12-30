@@ -963,5 +963,8 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Os menus, a ortografia, o ditado e a fonte de digitação são definidos pelo idioma e pela região deste computador. Se você alterar algum deles, sua escolha será mantida.",
   "Menus are shown in English because there is no translation for {name} yet.": "Os menus aparecem em inglês porque ainda não há tradução para {name}.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "O ditado em {name} ainda não está disponível offline. O ditado continua escrevendo em inglês.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Há fontes gratuitas para {name} na lista de fontes, por exemplo {name2}. Uma fonte só é baixada quando você a escolhe."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Há fontes gratuitas para {name} na lista de fontes, por exemplo {name2}. Uma fonte só é baixada quando você a escolhe.",
+  "Colour of the selected ink": "Cor da tinta selecionada",
+  "Thickness of the selected ink": "Espessura da tinta selecionada",
+  "Changed {count} ink strokes.": "{count} traços de tinta alterados."
 }

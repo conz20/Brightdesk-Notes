@@ -673,15 +673,19 @@ function renderNotesInk() {
   hint.hidden = !state.notesInkOpen;
   $('notes-ink-controls').hidden = !state.notesInkOpen;
   const highlighter = state.notesInkTool === 'highlighter';
-  const inkColour = highlighter ? state.notesHighlighterColor : state.notesInkColor;
-  const inkWidth = highlighter ? state.notesHighlighterWidth : state.notesInkWidth;
+  // With ink selected, the controls show the first selected stroke and change the selection.
+  const selectedStroke = hasNotesInkSelectionHere() ? (activeNotesPage().inkStrokes || [])[state.notesInkSelectedStrokeIndices[0]] : null;
+  const inkColour = selectedStroke ? selectedStroke.color : highlighter ? state.notesHighlighterColor : state.notesInkColor;
+  const inkWidth = selectedStroke ? selectedStroke.width : highlighter ? state.notesHighlighterWidth : state.notesInkWidth;
+  const colourWords = t(selectedStroke ? 'notes.selectedInkColour' : highlighter ? 'notes.highlighterColour' : 'notes.penColour');
+  const widthWords = t(selectedStroke ? 'notes.selectedInkThickness' : highlighter ? 'notes.highlighterThickness' : 'notes.penThickness');
   $('notes-ink-color').value = inkColour;
-  $('notes-ink-color-label').textContent = t(highlighter ? 'notes.highlighterColour' : 'notes.penColour');
-  $('notes-ink-color').setAttribute('aria-label', t(highlighter ? 'notes.highlighterColour' : 'notes.penColour'));
-  $('notes-ink-width').min = highlighter ? '8' : '1';
+  $('notes-ink-color-label').textContent = colourWords;
+  $('notes-ink-color').setAttribute('aria-label', colourWords);
+  $('notes-ink-width').min = highlighter && !selectedStroke ? '8' : '1';
   $('notes-ink-width').value = String(inkWidth);
-  $('notes-ink-width-label').textContent = t(highlighter ? 'notes.highlighterThickness' : 'notes.penThickness');
-  $('notes-ink-width').setAttribute('aria-label', t(highlighter ? 'notes.highlighterThickness' : 'notes.penThickness'));
+  $('notes-ink-width-label').textContent = widthWords;
+  $('notes-ink-width').setAttribute('aria-label', widthWords);
   $('notes-ink-width-value').textContent = t(highlighter ? 'notes.highlighterThicknessValue' : 'notes.penThicknessValue').replace('{value}', String(inkWidth));
   canvas.classList.toggle('is-erasing', Boolean(state.notesInkEraserMode));
   canvas.classList.toggle('is-lassoing', Boolean(state.notesInkSelectionMode));
@@ -886,6 +890,30 @@ function moveSelectedNotesInkByPixels(deltaX, deltaY) {
     setStatus(error.message || 'Could not move the selected ink.');
     return false;
   }
+}
+
+// While ink is selected, the colour and thickness controls change the selected strokes instead of the pen.
+function hasNotesInkSelectionHere() {
+  const page = activeNotesPage();
+  return Boolean(state.notesInkOpen && page && state.notesInkSelectionPageId === page.id && state.notesInkSelectedStrokeIndices.length);
+}
+function restyleSelectedNotesInk(style) {
+  const notebook = activeNotesNotebook();
+  const page = activeNotesPage();
+  if (!notebook || !hasNotesInkSelectionHere()) return false;
+  try {
+    const changed = window.BrightdeskNotesService.restyleInkStrokes(
+      notebook, page.id, state.notesInkSelectedStrokeIndices, style, 'local-owner'
+    );
+    if (changed) {
+      persist();
+      setStatus(t('notes.inkRestyled').replace('{count}', String(changed)));
+    }
+    renderNotesInk();
+  } catch (error) {
+    setStatus(error.message || 'Could not change the selected ink.');
+  }
+  return true;
 }
 
 function transformSelectedNotesInk(kind, value) {
@@ -5310,12 +5338,18 @@ $('notes-ink-color').addEventListener('change', event => {
     event.target.value = state.notesInkTool === 'highlighter' ? state.notesHighlighterColor : state.notesInkColor;
     return;
   }
+  if (restyleSelectedNotesInk({ color: colour })) return;
   if (state.notesInkTool === 'highlighter') state.notesHighlighterColor = colour;
   else state.notesInkColor = colour;
 });
 $('notes-ink-width').addEventListener('input', event => {
   const width = Number.parseInt(event.target.value, 10);
   if (!Number.isInteger(width)) return;
+  // The selected strokes change when the slider is let go; until then only the number moves.
+  if (hasNotesInkSelectionHere()) {
+    $('notes-ink-width-value').textContent = t('notes.penThicknessValue').replace('{value}', String(width));
+    return;
+  }
   if (state.notesInkTool === 'highlighter') {
     state.notesHighlighterWidth = Math.min(20, Math.max(8, width));
     $('notes-ink-width').value = String(state.notesHighlighterWidth);
@@ -5325,6 +5359,10 @@ $('notes-ink-width').addEventListener('input', event => {
     $('notes-ink-width').value = String(state.notesInkWidth);
     $('notes-ink-width-value').textContent = t('notes.penThicknessValue').replace('{value}', String(state.notesInkWidth));
   }
+});
+$('notes-ink-width').addEventListener('change', event => {
+  const width = Number.parseInt(event.target.value, 10);
+  if (Number.isInteger(width)) restyleSelectedNotesInk({ width: Math.min(20, Math.max(1, width)) });
 });
 $('notes-ink-canvas').addEventListener('pointerdown',startNotesInk);
 $('notes-ink-canvas').addEventListener('pointermove',continueNotesInk);

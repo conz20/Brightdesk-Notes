@@ -963,5 +963,8 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "မီနူးများ၊ စာလုံးပေါင်း၊ အသံဖြင့် ရေးခြင်းနှင့် ရေးရန် ဖောင့်ကို ဤကွန်ပျူတာ၏ ဘာသာစကားနှင့် ဒေသအလိုက် သတ်မှတ်ထားသည်။ ၎င်းတို့ထဲမှ တစ်ခုခုကို ပြောင်းလျှင် သင့်ရွေးချယ်မှုကို ဆက်ထားမည်။",
   "Menus are shown in English because there is no translation for {name} yet.": "{name} အတွက် ဘာသာပြန်ချက် မရှိသေးသောကြောင့် မီနူးများကို အင်္ဂလိပ်ဘာသာဖြင့် ပြထားသည်။",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} ဖြင့် အသံဖြင့် ရေးခြင်းကို အင်တာနက်မပါဘဲ မသုံးနိုင်သေးပါ။ အသံဖြင့် ရေးခြင်းသည် အင်္ဂလိပ်ဘာသာကိုသာ ဆက်ရိုက်ပါသည်။",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} အတွက် အခမဲ့ ဖောင့်များသည် ဖောင့်စာရင်းတွင် ရှိသည်၊ ဥပမာ {name2}။ ဖောင့်ကို သင်ရွေးချယ်မှသာ ဒေါင်းလုဒ်လုပ်သည်။"
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} အတွက် အခမဲ့ ဖောင့်များသည် ဖောင့်စာရင်းတွင် ရှိသည်၊ ဥပမာ {name2}။ ဖောင့်ကို သင်ရွေးချယ်မှသာ ဒေါင်းလုဒ်လုပ်သည်။",
+  "Colour of the selected ink": "ရွေးထားသော မင်အရောင်",
+  "Thickness of the selected ink": "ရွေးထားသော မင်အထူ",
+  "Changed {count} ink strokes.": "မင်ကြောင်း {count} ကြောင်း ပြောင်းပြီး။"
 }
