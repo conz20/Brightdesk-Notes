@@ -730,6 +730,26 @@ async function readStagedOneNoteAttachments(stagingRoot, attachments) {
   return output;
 }
 
+const HELPER_STOPPED_MESSAGE =
+  'Brightdesk Notes could not finish working with this OneNote notebook. Your notes and files have not been changed. Restart Brightdesk Notes and try again.';
+
+// Each attempt must make its own private copy of the files. A helper that answered, timed out or was cancelled is not started again.
+async function retryStoppedHelper(attempt, signal) {
+  try {
+    return await attempt();
+  } catch (error) {
+    if (!error?.helperStopped || signal?.aborted) throw error;
+    console.warn('The OneNote helper stopped and is started once more.', error.message);
+  }
+  try {
+    return await attempt();
+  } catch (error) {
+    if (!error?.helperStopped) throw error;
+    console.warn('The OneNote helper stopped again.', error.message);
+    throw new Error(HELPER_STOPPED_MESSAGE, { cause: error });
+  }
+}
+
 function runOneNoteHelper(options) {
   const helperPath = options?.helperPath;
   if (typeof helperPath !== 'string' || !path.isAbsolute(helperPath)) {
@@ -752,6 +772,7 @@ function runOneNoteHelper(options) {
     return new Promise((resolve, reject) => {
       let child;
       let settled = false;
+      let stopped = false;
       let stdoutBytes = 0;
       let stderrBytes = 0;
       const stdout = [];
@@ -766,6 +787,7 @@ function runOneNoteHelper(options) {
         if (settled) return;
         settled = true;
         cleanup();
+        if (error && stopped) error.helperStopped = true;
         if (error) reject(error);
         else resolve(value);
       };
@@ -834,6 +856,7 @@ function runOneNoteHelper(options) {
       child.once('error', error => finish(new Error('The OneNote helper failed: ' + error.message)));
       child.once('close', (code, signal) => {
         if (settled) return;
+        stopped = code !== 0 && stdoutBytes === 0;
         const diagnostic = Buffer.concat(stderr).toString('utf8').trim().slice(0, 1000);
         try {
           const responseText = new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(stdout)).trim();
@@ -877,7 +900,9 @@ function runOneNoteHelper(options) {
       });
 
       child.stdin.once('error', error => {
-        if (!settled) failAndTerminate(new Error('The OneNote helper request could not be sent: ' + error.message));
+        if (settled) return;
+        stopped = true;
+        failAndTerminate(new Error('The OneNote helper request could not be sent: ' + error.message));
       });
       child.stdin.end(JSON.stringify(request) + '\n');
     });
@@ -896,5 +921,6 @@ module.exports = {
   validateOneNoteHelperRequest,
   validateHelperResponse,
   readStagedOneNoteAttachments,
-  runOneNoteHelper
+  runOneNoteHelper,
+  retryStoppedHelper
 };

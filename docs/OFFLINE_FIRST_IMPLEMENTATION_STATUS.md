@@ -85,3 +85,13 @@ Branch `feat/computer-language-2026-12-27`, made from main at `6c4c5a0d6924fff4e
 - **Windows and macOS:** outstanding until the Offline acceptance workflow on this pull request has run there. A test on Linux is not evidence for them.
 - **Not yet done:** menus for the 59 catalogue languages that have no translation yet (marked "none yet" in the catalogue); the 33 translated menu packs are machine-made and marked as not yet checked by a native speaker; spelling for a language without a Brightdesk dictionary on Windows and Linux; dictation in languages without an offline speech model.
 
+## OneNote helper crash, 30 December 2026
+
+Branch `fix/rust-failure-fallback-2026-12-30`, made from main at `6c2998b4e15e5828b2b4309091c0995400e991e4`.
+
+- **What it does:** If the OneNote helper crashes without an answer, Brightdesk Notes starts it once more on a fresh private copy of the files. If it stops again, a plain message says that nothing was changed; the technical reason is written only to the local program log. There is no JavaScript OneNote reader or writer, so OneNote files need this helper. All other notebook work does not.
+- **Not started again:** a helper that answered (a damaged file, for example), timed out or was cancelled.
+- **Commands and results (Linux x86_64 container, Node.js 26.14.0):**
+  - `node --test tests/notes-onenote-helper-stopped.test.js` — 7 of 7 passed. Without the change, 5 of them fail. Real programs that crash stand in for the helper.
+  - `npm test` — 1019 tests: 1010 passed, 0 failed, 9 skipped.
+- **Windows and macOS:** outstanding until the installer checks on the pull request have run there.
