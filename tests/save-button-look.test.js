@@ -38,3 +38,10 @@ test("the File area has the look of its Save button itself", () => {
     "and answers when the mouse is over it",
   );
 });
+
+test('every button in a pop-up of the page has a look of its own', () => {
+  const page = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.html'), 'utf8');
+  const buttons = (page.match(/<dialog[\s\S]*?<\/dialog>/g) || []).flatMap(dialog => dialog.match(/<button[^>]*>/g) || []);
+  assert.ok(buttons.length > 5, 'the pop-ups are still in the page');
+  assert.deepEqual(buttons.filter(button => !/class="[^"]+"/.test(button)), []);
+});
