@@ -403,3 +403,7 @@ Windows and Linux checks run on every change to Brightdesk Notes. The Mac checks
 ### Dependency security note
 
 The build-time `js-yaml` dependency is locked to patched version `4.3.3` to address GHSA-2xrw-5p2q-h55j. Electron Builder remains pinned at `26.18.1`. This is a dependency and lockfile security update only; it does not change the product UI, customer data formats or application workflows.
+
+### Stage 2 attachment replacement protection
+
+Notes attachment replacement during restore, lock/unlock and recovery now uses the same flushed, atomic safe-save helper as document exports. The new failure-injection test stops the actual attachment replacement at file creation, partial write, flush and rename, verifies the previously stored attachment stays byte-for-byte intact with no partial file left behind, then confirms a subsequent replacement succeeds. Attachment IDs, file formats and the Notes customer workflow are unchanged.
