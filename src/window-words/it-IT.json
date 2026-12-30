@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "Questo file non è davvero un file {name1}, anche se il suo nome termina con .{name2}.",
   "This file is not really a .{name} file.": "Questo file non è davvero un file .{name}.",
   "{name} found something harmful in this file, so it was not imported.": "{name} ha trovato qualcosa di dannoso in questo file, quindi non è stato importato.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "Questo tipo di file non può essere un modello qui. Scegli un file {name}."
+  "This kind of file cannot be a template here. Choose a {name} file.": "Questo tipo di file non può essere un modello qui. Scegli un file {name}.",
+  "Typing font": "Carattere di scrittura",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Il carattere per il nuovo testo che digiti. Sono elencati i caratteri già presenti su questo computer. Altri caratteri gratuiti si possono scaricare dall’elenco dei caratteri quando li scegli.",
+  "Brightdesk’s usual font": "Carattere abituale di Brightdesk",
+  "Use this computer’s language": "Usa la lingua di questo computer",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Menu, controllo ortografico, dettatura e carattere di scrittura vengono impostati in base alla lingua e alla zona di questo computer. Se ne modifichi uno, la tua scelta viene mantenuta.",
+  "Menus are shown in English because there is no translation for {name} yet.": "I menu sono in inglese perché non esiste ancora una traduzione in {name}.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "La dettatura in {name} non è ancora disponibile offline. La dettatura continua a scrivere in inglese.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Nell’elenco dei caratteri ci sono caratteri gratuiti per {name}, per esempio {name2}. Un carattere viene scaricato solo quando lo scegli."
 }

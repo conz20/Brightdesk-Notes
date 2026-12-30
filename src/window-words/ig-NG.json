@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "Faịlụ a abụghị faịlụ {name1} n'ezie, n'agbanyeghị na aha ya na-ejedebe na .{name2}.",
   "This file is not really a .{name} file.": "Faịlụ a abụghị faịlụ .{name} n'ezie.",
   "{name} found something harmful in this file, so it was not imported.": "{name} chọtara ihe na-emerụ ahụ na faịlụ a, ya mere ebubataghị ya.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "Ụdị faịlụ a enweghị ike ịbụ ndebiri ebe a. Họrọ faịlụ {name}."
+  "This kind of file cannot be a template here. Choose a {name} file.": "Ụdị faịlụ a enweghị ike ịbụ ndebiri ebe a. Họrọ faịlụ {name}.",
+  "Typing font": "Mkpụrụedemede maka ide ihe",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Mkpụrụedemede maka ederede ọhụrụ ị na-ede. E depụtara mkpụrụedemede dị na kọmputa a. Enwere ike ibudata mkpụrụedemede efu ndị ọzọ site na ndepụta mkpụrụedemede mgbe ị họọrọ ha.",
+  "Brightdesk’s usual font": "Mkpụrụedemede Brightdesk na-ejikarị",
+  "Use this computer’s language": "Jiri asụsụ kọmputa a",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "A na-edozi menu, nsụpe, kwuo ka e dee na mkpụrụedemede maka ide ihe site n'asụsụ na mpaghara kọmputa a. Ọ bụrụ na ị gbanwee nke ọ bụla n'ime ha, a ga-edebe nhọrọ gị.",
+  "Menus are shown in English because there is no translation for {name} yet.": "A na-egosi menu n'asụsụ Bekee n'ihi na enwebeghị ntụgharị maka {name}.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "Kwuo ka e dee n'asụsụ {name} adịbeghị na-enweghị ịntanetị. Kwuo ka e dee ka na-ede Bekee.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Mkpụrụedemede efu maka {name} dị na ndepụta mkpụrụedemede, dịka ọmụmaatụ {name2}. A na-ebudata mkpụrụedemede naanị mgbe ị họọrọ ya."
 }

@@ -73,6 +73,14 @@
     "apps.notesDescription": "Tallenna muistutukset, luettelot ja arjen ajatukset.",
     "language.allInstalled": "Kaikki tämän luettelon kielipaketit on asennettu.",
     "common.zoomIn": "Lähennä",
-    "common.zoomOut": "Loitonna"
+    "common.zoomOut": "Loitonna",
+    "language.typingFontTitle": "Kirjoitusfontti",
+    "language.typingFontDescription": "Fontti uudelle kirjoittamallesi tekstille. Tällä tietokoneella jo olevat fontit näytetään. Muita ilmaisia fontteja voi ladata fonttiluettelosta, kun valitset ne.",
+    "language.typingFontUsual": "Brightdeskin tavallinen fontti",
+    "language.followComputer": "Käytä tämän tietokoneen kieltä",
+    "language.followComputerHelp": "Valikot, oikeinkirjoitus, sanelu ja kirjoitusfontti asetetaan tämän tietokoneen kielen ja alueen mukaan. Jos muutat jotakin niistä, valintasi säilyy.",
+    "language.menuFallback": "Valikot näytetään englanniksi, koska kielelle {name} ei ole vielä käännöstä.",
+    "language.dictationUnavailable": "Sanelu kielellä {name} ei ole vielä käytettävissä ilman yhteyttä. Sanelu kirjoittaa edelleen englantia.",
+    "language.fontSuggestion": "Ilmaisia fontteja kielelle {name} on fonttiluettelossa, esimerkiksi {name2}. Fontti ladataan vain, kun valitset sen."
   }
 }

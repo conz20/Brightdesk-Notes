@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "Este arquivo não é realmente um arquivo do {name1}, embora seu nome termine em .{name2}.",
   "This file is not really a .{name} file.": "Este arquivo não é realmente um arquivo .{name}.",
   "{name} found something harmful in this file, so it was not imported.": "O {name} encontrou algo nocivo neste arquivo, por isso ele não foi importado.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "Este tipo de arquivo não pode ser um modelo aqui. Escolha um arquivo {name}."
+  "This kind of file cannot be a template here. Choose a {name} file.": "Este tipo de arquivo não pode ser um modelo aqui. Escolha um arquivo {name}.",
+  "Typing font": "Fonte de digitação",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "A fonte do novo texto que você digita. As fontes que já estão neste computador aparecem na lista. Outras fontes gratuitas podem ser baixadas da lista de fontes quando você as escolher.",
+  "Brightdesk’s usual font": "Fonte habitual do Brightdesk",
+  "Use this computer’s language": "Usar o idioma deste computador",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Os menus, a ortografia, o ditado e a fonte de digitação são definidos pelo idioma e pela região deste computador. Se você alterar algum deles, sua escolha será mantida.",
+  "Menus are shown in English because there is no translation for {name} yet.": "Os menus aparecem em inglês porque ainda não há tradução para {name}.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "O ditado em {name} ainda não está disponível offline. O ditado continua escrevendo em inglês.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Há fontes gratuitas para {name} na lista de fontes, por exemplo {name2}. Uma fonte só é baixada quando você a escolhe."
 }

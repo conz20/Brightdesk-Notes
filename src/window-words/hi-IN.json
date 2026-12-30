@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "यह फ़ाइल असल में {name1} फ़ाइल नहीं है, भले ही इसका नाम .{name2} पर खत्म होता है।",
   "This file is not really a .{name} file.": "यह फ़ाइल असल में .{name} फ़ाइल नहीं है।",
   "{name} found something harmful in this file, so it was not imported.": "{name} को इस फ़ाइल में कुछ हानिकारक मिला, इसलिए इसे आयात नहीं किया गया।",
-  "This kind of file cannot be a template here. Choose a {name} file.": "इस तरह की फ़ाइल यहाँ टेम्पलेट नहीं हो सकती। एक {name} फ़ाइल चुनें।"
+  "This kind of file cannot be a template here. Choose a {name} file.": "इस तरह की फ़ाइल यहाँ टेम्पलेट नहीं हो सकती। एक {name} फ़ाइल चुनें।",
+  "Typing font": "टाइपिंग फ़ॉन्ट",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "आपके टाइप किए जाने वाले नए टेक्स्ट का फ़ॉन्ट। इस कंप्यूटर पर पहले से मौजूद फ़ॉन्ट दिखाए जाते हैं। अन्य निःशुल्क फ़ॉन्ट चुनने पर फ़ॉन्ट सूची से डाउनलोड किए जा सकते हैं।",
+  "Brightdesk’s usual font": "Brightdesk का सामान्य फ़ॉन्ट",
+  "Use this computer’s language": "इस कंप्यूटर की भाषा का उपयोग करें",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "मेनू, वर्तनी, डिक्टेशन और टाइपिंग फ़ॉन्ट इस कंप्यूटर की भाषा और क्षेत्र के अनुसार सेट होते हैं। इनमें से कोई भी बदलने पर आपकी पसंद रखी जाती है।",
+  "Menus are shown in English because there is no translation for {name} yet.": "मेनू अंग्रेज़ी में दिख रहे हैं क्योंकि {name} का अनुवाद अभी उपलब्ध नहीं है।",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} में डिक्टेशन अभी ऑफ़लाइन उपलब्ध नहीं है। डिक्टेशन अब भी अंग्रेज़ी में लिखता है।",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} के लिए निःशुल्क फ़ॉन्ट फ़ॉन्ट सूची में हैं, जैसे {name2}। फ़ॉन्ट केवल तभी डाउनलोड होता है जब आप उसे चुनते हैं।"
 }

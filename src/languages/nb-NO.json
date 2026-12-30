@@ -73,6 +73,14 @@
     "apps.notesDescription": "Skriv ned påminnelser, lister og hverdagstanker.",
     "language.allInstalled": "Alle språkpakker i denne katalogen er installert.",
     "common.zoomIn": "Zoom inn",
-    "common.zoomOut": "Zoom ut"
+    "common.zoomOut": "Zoom ut",
+    "language.typingFontTitle": "Skrift for skriving",
+    "language.typingFontDescription": "Skriften for ny tekst du skriver. Skrifter som allerede finnes på denne datamaskinen, vises. Andre gratis skrifter kan lastes ned fra skriftlisten når du velger dem.",
+    "language.typingFontUsual": "Brightdesks vanlige skrift",
+    "language.followComputer": "Bruk språket på denne datamaskinen",
+    "language.followComputerHelp": "Menyer, staving, diktering og skriften for skriving settes etter språket og regionen på denne datamaskinen. Hvis du endrer noe av dette, beholdes valget ditt.",
+    "language.menuFallback": "Menyene vises på engelsk fordi det ennå ikke finnes noen oversettelse for {name}.",
+    "language.dictationUnavailable": "Diktering på {name} er ennå ikke tilgjengelig uten nett. Diktering skriver fortsatt engelsk.",
+    "language.fontSuggestion": "Gratis skrifter for {name} finnes i skriftlisten, for eksempel {name2}. En skrift lastes bare ned når du velger den."
   }
 }

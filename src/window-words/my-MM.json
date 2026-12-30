@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "ဤဖိုင်၏အမည်သည် .{name2} ဖြင့် ဆုံးသော်လည်း ၎င်းသည် အမှန်တကယ် {name1} ဖိုင် မဟုတ်ပါ။",
   "This file is not really a .{name} file.": "ဤဖိုင်သည် အမှန်တကယ် .{name} ဖိုင် မဟုတ်ပါ။",
   "{name} found something harmful in this file, so it was not imported.": "{name} သည် ဤဖိုင်တွင် အန္တရာယ်ရှိသည့်အရာကို တွေ့ရှိသောကြောင့် ၎င်းကို မတင်သွင်းခဲ့ပါ။",
-  "This kind of file cannot be a template here. Choose a {name} file.": "ဤအမျိုးအစားဖိုင်သည် ဤနေရာတွင် ပုံစံခွက် မဖြစ်နိုင်ပါ။ {name} ဖိုင်တစ်ခု ရွေးပါ။"
+  "This kind of file cannot be a template here. Choose a {name} file.": "ဤအမျိုးအစားဖိုင်သည် ဤနေရာတွင် ပုံစံခွက် မဖြစ်နိုင်ပါ။ {name} ဖိုင်တစ်ခု ရွေးပါ။",
+  "Typing font": "ရေးရန် ဖောင့်",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "သင်ရိုက်သော စာသားအသစ်အတွက် ဖောင့်။ ဤကွန်ပျူတာပေါ်တွင် ရှိပြီးသား ဖောင့်များကို ပြထားသည်။ အခြား အခမဲ့ ဖောင့်များကို သင်ရွေးချယ်သောအခါ ဖောင့်စာရင်းမှ ဒေါင်းလုဒ်လုပ်နိုင်သည်။",
+  "Brightdesk’s usual font": "Brightdesk ၏ ပုံမှန် ဖောင့်",
+  "Use this computer’s language": "ဤကွန်ပျူတာ၏ ဘာသာစကားကို သုံးရန်",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "မီနူးများ၊ စာလုံးပေါင်း၊ အသံဖြင့် ရေးခြင်းနှင့် ရေးရန် ဖောင့်ကို ဤကွန်ပျူတာ၏ ဘာသာစကားနှင့် ဒေသအလိုက် သတ်မှတ်ထားသည်။ ၎င်းတို့ထဲမှ တစ်ခုခုကို ပြောင်းလျှင် သင့်ရွေးချယ်မှုကို ဆက်ထားမည်။",
+  "Menus are shown in English because there is no translation for {name} yet.": "{name} အတွက် ဘာသာပြန်ချက် မရှိသေးသောကြောင့် မီနူးများကို အင်္ဂလိပ်ဘာသာဖြင့် ပြထားသည်။",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} ဖြင့် အသံဖြင့် ရေးခြင်းကို အင်တာနက်မပါဘဲ မသုံးနိုင်သေးပါ။ အသံဖြင့် ရေးခြင်းသည် အင်္ဂလိပ်ဘာသာကိုသာ ဆက်ရိုက်ပါသည်။",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} အတွက် အခမဲ့ ဖောင့်များသည် ဖောင့်စာရင်းတွင် ရှိသည်၊ ဥပမာ {name2}။ ဖောင့်ကို သင်ရွေးချယ်မှသာ ဒေါင်းလုဒ်လုပ်သည်။"
 }

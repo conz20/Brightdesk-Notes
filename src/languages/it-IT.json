@@ -73,6 +73,14 @@
     "apps.notesDescription": "Raccogli note, pagine, sezioni, elenchi e idee.",
     "language.allInstalled": "Tutte le lingue sono installate.",
     "common.zoomIn": "Ingrandisci",
-    "common.zoomOut": "Riduci"
+    "common.zoomOut": "Riduci",
+    "language.typingFontTitle": "Carattere di scrittura",
+    "language.typingFontDescription": "Il carattere per il nuovo testo che digiti. Sono elencati i caratteri già presenti su questo computer. Altri caratteri gratuiti si possono scaricare dall’elenco dei caratteri quando li scegli.",
+    "language.typingFontUsual": "Carattere abituale di Brightdesk",
+    "language.followComputer": "Usa la lingua di questo computer",
+    "language.followComputerHelp": "Menu, controllo ortografico, dettatura e carattere di scrittura vengono impostati in base alla lingua e alla zona di questo computer. Se ne modifichi uno, la tua scelta viene mantenuta.",
+    "language.menuFallback": "I menu sono in inglese perché non esiste ancora una traduzione in {name}.",
+    "language.dictationUnavailable": "La dettatura in {name} non è ancora disponibile offline. La dettatura continua a scrivere in inglese.",
+    "language.fontSuggestion": "Nell’elenco dei caratteri ci sono caratteri gratuiti per {name}, per esempio {name2}. Un carattere viene scaricato solo quando lo scegli."
   }
 }

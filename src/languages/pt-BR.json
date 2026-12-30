@@ -73,6 +73,14 @@
     "apps.notesDescription": "Registre notas, páginas, seções, listas e ideias.",
     "language.allInstalled": "Todos os idiomas estão instalados.",
     "common.zoomIn": "Ampliar",
-    "common.zoomOut": "Reduzir"
+    "common.zoomOut": "Reduzir",
+    "language.typingFontTitle": "Fonte de digitação",
+    "language.typingFontDescription": "A fonte do novo texto que você digita. As fontes que já estão neste computador aparecem na lista. Outras fontes gratuitas podem ser baixadas da lista de fontes quando você as escolher.",
+    "language.typingFontUsual": "Fonte habitual do Brightdesk",
+    "language.followComputer": "Usar o idioma deste computador",
+    "language.followComputerHelp": "Os menus, a ortografia, o ditado e a fonte de digitação são definidos pelo idioma e pela região deste computador. Se você alterar algum deles, sua escolha será mantida.",
+    "language.menuFallback": "Os menus aparecem em inglês porque ainda não há tradução para {name}.",
+    "language.dictationUnavailable": "O ditado em {name} ainda não está disponível offline. O ditado continua escrevendo em inglês.",
+    "language.fontSuggestion": "Há fontes gratuitas para {name} na lista de fontes, por exemplo {name2}. Uma fonte só é baixada quando você a escolhe."
   }
 }

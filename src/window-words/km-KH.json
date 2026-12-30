@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "ឯកសារនេះពិតជាមិនមែនជាឯកសារ {name1} ទេ ទោះបីឈ្មោះរបស់វាបញ្ចប់ដោយ .{name2} ក៏ដោយ។",
   "This file is not really a .{name} file.": "ឯកសារនេះពិតជាមិនមែនជាឯកសារ .{name} ទេ។",
   "{name} found something harmful in this file, so it was not imported.": "{name} បានរកឃើញអ្វីមួយដែលគ្រោះថ្នាក់នៅក្នុងឯកសារនេះ ដូច្នេះវាមិនត្រូវបាននាំចូលទេ។",
-  "This kind of file cannot be a template here. Choose a {name} file.": "ឯកសារប្រភេទនេះមិនអាចជាគំរូនៅទីនេះទេ។ ជ្រើសរើសឯកសារ {name}។"
+  "This kind of file cannot be a template here. Choose a {name} file.": "ឯកសារប្រភេទនេះមិនអាចជាគំរូនៅទីនេះទេ។ ជ្រើសរើសឯកសារ {name}។",
+  "Typing font": "ពុម្ពអក្សរសម្រាប់សរសេរ",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "ពុម្ពអក្សរសម្រាប់អត្ថបទថ្មីដែលអ្នកវាយ។ ពុម្ពអក្សរដែលមាននៅលើកុំព្យូទ័រនេះរួចហើយត្រូវបានបង្ហាញ។ ពុម្ពអក្សរឥតគិតថ្លៃផ្សេងទៀតអាចទាញយកពីបញ្ជីពុម្ពអក្សរនៅពេលអ្នកជ្រើសរើសវា។",
+  "Brightdesk’s usual font": "ពុម្ពអក្សរធម្មតារបស់ Brightdesk",
+  "Use this computer’s language": "ប្រើភាសារបស់កុំព្យូទ័រនេះ",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "ម៉ឺនុយ អក្ខរាវិរុទ្ធ ការនិយាយសរសេរ និងពុម្ពអក្សរសម្រាប់សរសេរ ត្រូវបានកំណត់តាមភាសា និងតំបន់របស់កុំព្យូទ័រនេះ។ ប្រសិនបើអ្នកប្ដូរអ្វីមួយក្នុងចំណោមទាំងនេះ ជម្រើសរបស់អ្នកនឹងត្រូវបានរក្សាទុក។",
+  "Menus are shown in English because there is no translation for {name} yet.": "ម៉ឺនុយត្រូវបានបង្ហាញជាភាសាអង់គ្លេស ព្រោះមិនទាន់មានការបកប្រែសម្រាប់ {name} នៅឡើយ។",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "ការនិយាយសរសេរជា {name} មិនទាន់អាចប្រើដោយគ្មានអ៊ីនធឺណិតនៅឡើយទេ។ ការនិយាយសរសេរនៅតែវាយជាភាសាអង់គ្លេស។",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "ពុម្ពអក្សរឥតគិតថ្លៃសម្រាប់ {name} មាននៅក្នុងបញ្ជីពុម្ពអក្សរ ឧទាហរណ៍ {name2}។ ពុម្ពអក្សរត្រូវបានទាញយកតែនៅពេលអ្នកជ្រើសរើសវាប៉ុណ្ណោះ។"
 }

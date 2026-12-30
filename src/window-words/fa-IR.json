@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "این فایل در واقع فایل {name1} نیست، هرچند نامش به .{name2} ختم می‌شود.",
   "This file is not really a .{name} file.": "این فایل در واقع فایل .{name} نیست.",
   "{name} found something harmful in this file, so it was not imported.": "{name} چیز مخربی در این فایل پیدا کرد، بنابراین وارد نشد.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "این نوع فایل نمی‌تواند اینجا الگو باشد. یک فایل {name} انتخاب کنید."
+  "This kind of file cannot be a template here. Choose a {name} file.": "این نوع فایل نمی‌تواند اینجا الگو باشد. یک فایل {name} انتخاب کنید.",
+  "Typing font": "قلم تایپ",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "قلمی که برای متن تازه‌ای که تایپ می‌کنید به کار می‌رود. قلم‌هایی که روی این رایانه هستند فهرست شده‌اند. قلم‌های رایگان دیگر را می‌توانید هنگام انتخاب از فهرست قلم‌ها بارگیری کنید.",
+  "Brightdesk’s usual font": "قلم معمول Brightdesk",
+  "Use this computer’s language": "استفاده از زبان این رایانه",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "منوها، غلط‌یابی، دیکته صوتی و قلم تایپ بر اساس زبان و منطقه این رایانه تنظیم می‌شوند. اگر هر کدام را تغییر دهید، انتخاب شما حفظ می‌شود.",
+  "Menus are shown in English because there is no translation for {name} yet.": "منوها به انگلیسی نشان داده می‌شوند، زیرا هنوز ترجمه‌ای برای {name} وجود ندارد.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "دیکته صوتی به {name} هنوز به‌صورت آفلاین در دسترس نیست. دیکته صوتی همچنان انگلیسی می‌نویسد.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "قلم‌های رایگان برای {name} در فهرست قلم‌ها هستند، برای نمونه {name2}. قلم تنها زمانی بارگیری می‌شود که آن را انتخاب کنید."
 }

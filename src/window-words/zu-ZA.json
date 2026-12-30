@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "Leli fayela empeleni akulona ifayela le-{name1}, nakuba igama lalo liphela nge-.{name2}.",
   "This file is not really a .{name} file.": "Leli fayela empeleni akulona ifayela le-.{name}.",
   "{name} found something harmful in this file, so it was not imported.": "I-{name} ithole okuthile okuyingozi kuleli fayela, ngakho alingeniswanga.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "Lolu hlobo lwefayela alukwazi ukuba yisifanekiso lapha. Khetha ifayela le-{name}."
+  "This kind of file cannot be a template here. Choose a {name} file.": "Lolu hlobo lwefayela alukwazi ukuba yisifanekiso lapha. Khetha ifayela le-{name}.",
+  "Typing font": "Ifonti yokubhala",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Ifonti yombhalo omusha owuthayiphayo. Amafonti asevele ekhona kule khompyutha ayabonakala. Amanye amafonti amahhala angalandwa ohlwini lwamafonti lapho uwakhetha.",
+  "Brightdesk’s usual font": "Ifonti evamile ye-Brightdesk",
+  "Use this computer’s language": "Sebenzisa ulimi lwale khompyutha",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Amamenyu, ukupela, ukubhala ngezwi nefonti yokubhala kusethwa ngokolimi nesifunda sale khompyutha. Uma ushintsha noma yikuphi kwakho, ukukhetha kwakho kuyagcinwa.",
+  "Menus are shown in English because there is no translation for {name} yet.": "Amamenyu aboniswa ngesiNgisi ngoba akukabi khona ukuhumusha kwe-{name}.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "Ukubhala ngezwi nge-{name} akukatholakali ngaphandle kwe-inthanethi okwamanje. Ukubhala ngezwi kusathayipha isiNgisi.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Amafonti amahhala e-{name} asohlwini lwamafonti, isibonelo {name2}. Ifonti ilandwa kuphela lapho uyikhetha."
 }

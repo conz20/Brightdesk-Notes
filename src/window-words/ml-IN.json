@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "ഈ ഫയലിന്റെ പേര് .{name2} എന്ന് അവസാനിച്ചാലും ഇത് യഥാർത്ഥത്തിൽ ഒരു {name1} ഫയലല്ല.",
   "This file is not really a .{name} file.": "ഈ ഫയൽ യഥാർത്ഥത്തിൽ ഒരു .{name} ഫയലല്ല.",
   "{name} found something harmful in this file, so it was not imported.": "{name} ഈ ഫയലിൽ ദോഷകരമായ എന്തോ കണ്ടെത്തി, അതിനാൽ ഇത് ഇമ്പോർട്ട് ചെയ്തില്ല.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "ഈ തരം ഫയൽ ഇവിടെ ടെംപ്ലേറ്റ് ആകാൻ കഴിയില്ല. ഒരു {name} ഫയൽ തിരഞ്ഞെടുക്കുക."
+  "This kind of file cannot be a template here. Choose a {name} file.": "ഈ തരം ഫയൽ ഇവിടെ ടെംപ്ലേറ്റ് ആകാൻ കഴിയില്ല. ഒരു {name} ഫയൽ തിരഞ്ഞെടുക്കുക.",
+  "Typing font": "എഴുതാനുള്ള ഫോണ്ട്",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "നിങ്ങൾ ടൈപ്പ് ചെയ്യുന്ന പുതിയ വാചകത്തിനുള്ള ഫോണ്ട്. ഈ കമ്പ്യൂട്ടറിൽ ഇതിനകം ഉള്ള ഫോണ്ടുകൾ കാണിച്ചിരിക്കുന്നു. മറ്റ് സൗജന്യ ഫോണ്ടുകൾ നിങ്ങൾ തിരഞ്ഞെടുക്കുമ്പോൾ ഫോണ്ട് പട്ടികയിൽ നിന്ന് ഡൗൺലോഡ് ചെയ്യാം.",
+  "Brightdesk’s usual font": "Brightdesk-ന്റെ സാധാരണ ഫോണ്ട്",
+  "Use this computer’s language": "ഈ കമ്പ്യൂട്ടറിന്റെ ഭാഷ ഉപയോഗിക്കുക",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "മെനുകൾ, അക്ഷരവിന്യാസം, പറഞ്ഞെഴുത്ത്, എഴുതാനുള്ള ഫോണ്ട് എന്നിവ ഈ കമ്പ്യൂട്ടറിന്റെ ഭാഷയും പ്രദേശവും അനുസരിച്ച് ക്രമീകരിക്കുന്നു. ഇവയിൽ ഏതെങ്കിലും മാറ്റിയാൽ നിങ്ങളുടെ തിരഞ്ഞെടുപ്പ് നിലനിർത്തും.",
+  "Menus are shown in English because there is no translation for {name} yet.": "{name} എന്നതിന് ഇതുവരെ വിവർത്തനം ഇല്ലാത്തതിനാൽ മെനുകൾ ഇംഗ്ലീഷിൽ കാണിക്കുന്നു.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} ഭാഷയിൽ പറഞ്ഞെഴുത്ത് ഇതുവരെ ഓഫ്‌ലൈനായി ലഭ്യമല്ല. പറഞ്ഞെഴുത്ത് ഇപ്പോഴും ഇംഗ്ലീഷ് ടൈപ്പ് ചെയ്യുന്നു.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} എന്നതിനുള്ള സൗജന്യ ഫോണ്ടുകൾ ഫോണ്ട് പട്ടികയിലുണ്ട്, ഉദാഹരണത്തിന് {name2}. നിങ്ങൾ തിരഞ്ഞെടുക്കുമ്പോൾ മാത്രമേ ഫോണ്ട് ഡൗൺലോഡ് ചെയ്യൂ."
 }

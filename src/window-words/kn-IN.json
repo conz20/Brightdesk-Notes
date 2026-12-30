@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "ಈ ಫೈಲ್‌ನ ಹೆಸರು .{name2} ನಲ್ಲಿ ಕೊನೆಗೊಂಡರೂ ಇದು ನಿಜವಾಗಿ {name1} ಫೈಲ್ ಅಲ್ಲ.",
   "This file is not really a .{name} file.": "ಈ ಫೈಲ್ ನಿಜವಾಗಿ .{name} ಫೈಲ್ ಅಲ್ಲ.",
   "{name} found something harmful in this file, so it was not imported.": "{name} ಈ ಫೈಲ್‌ನಲ್ಲಿ ಹಾನಿಕಾರಕವಾದದ್ದನ್ನು ಕಂಡುಹಿಡಿದಿದೆ, ಆದ್ದರಿಂದ ಇದನ್ನು ಆಮದು ಮಾಡಲಾಗಿಲ್ಲ.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "ಈ ರೀತಿಯ ಫೈಲ್ ಇಲ್ಲಿ ಟೆಂಪ್ಲೇಟ್ ಆಗಲು ಸಾಧ್ಯವಿಲ್ಲ. ಒಂದು {name} ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ."
+  "This kind of file cannot be a template here. Choose a {name} file.": "ಈ ರೀತಿಯ ಫೈಲ್ ಇಲ್ಲಿ ಟೆಂಪ್ಲೇಟ್ ಆಗಲು ಸಾಧ್ಯವಿಲ್ಲ. ಒಂದು {name} ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ.",
+  "Typing font": "ಬರೆಯುವ ಫಾಂಟ್",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "ನೀವು ಟೈಪ್ ಮಾಡುವ ಹೊಸ ಪಠ್ಯಕ್ಕಾಗಿ ಫಾಂಟ್. ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಈಗಾಗಲೇ ಇರುವ ಫಾಂಟ್‌ಗಳನ್ನು ಪಟ್ಟಿ ಮಾಡಲಾಗಿದೆ. ಇತರ ಉಚಿತ ಫಾಂಟ್‌ಗಳನ್ನು ನೀವು ಆಯ್ಕೆ ಮಾಡಿದಾಗ ಫಾಂಟ್ ಪಟ್ಟಿಯಿಂದ ಡೌನ್‌ಲೋಡ್ ಮಾಡಬಹುದು.",
+  "Brightdesk’s usual font": "Brightdesk ನ ಸಾಮಾನ್ಯ ಫಾಂಟ್",
+  "Use this computer’s language": "ಈ ಕಂಪ್ಯೂಟರ್‌ನ ಭಾಷೆಯನ್ನು ಬಳಸಿ",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "ಮೆನುಗಳು, ಕಾಗುಣಿತ, ಡಿಕ್ಟೇಶನ್ ಮತ್ತು ಬರೆಯುವ ಫಾಂಟ್ ಅನ್ನು ಈ ಕಂಪ್ಯೂಟರ್‌ನ ಭಾಷೆ ಮತ್ತು ಪ್ರದೇಶದಿಂದ ಹೊಂದಿಸಲಾಗುತ್ತದೆ. ಇವುಗಳಲ್ಲಿ ಯಾವುದನ್ನಾದರೂ ಬದಲಾಯಿಸಿದರೆ ನಿಮ್ಮ ಆಯ್ಕೆಯನ್ನು ಉಳಿಸಲಾಗುತ್ತದೆ.",
+  "Menus are shown in English because there is no translation for {name} yet.": "{name} ಗೆ ಇನ್ನೂ ಅನುವಾದ ಇಲ್ಲದ ಕಾರಣ ಮೆನುಗಳನ್ನು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ತೋರಿಸಲಾಗಿದೆ.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} ನಲ್ಲಿ ಡಿಕ್ಟೇಶನ್ ಇನ್ನೂ ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿ ಲಭ್ಯವಿಲ್ಲ. ಡಿಕ್ಟೇಶನ್ ಇನ್ನೂ ಇಂಗ್ಲಿಷ್ ಅನ್ನು ಟೈಪ್ ಮಾಡುತ್ತದೆ.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} ಗಾಗಿ ಉಚಿತ ಫಾಂಟ್‌ಗಳು ಫಾಂಟ್ ಪಟ್ಟಿಯಲ್ಲಿವೆ, ಉದಾಹರಣೆಗೆ {name2}. ನೀವು ಆಯ್ಕೆ ಮಾಡಿದಾಗ ಮಾತ್ರ ಫಾಂಟ್ ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತದೆ."
 }

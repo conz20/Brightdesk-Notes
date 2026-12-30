@@ -73,6 +73,14 @@
     "apps.notesDescription": "רושמים תזכורות, רשימות ומחשבות מהיומיום.",
     "language.allInstalled": "כל חבילות השפה בקטלוג זה מותקנות.",
     "common.zoomIn": "הגדלת התצוגה",
-    "common.zoomOut": "הקטנת התצוגה"
+    "common.zoomOut": "הקטנת התצוגה",
+    "language.typingFontTitle": "גופן הקלדה",
+    "language.typingFontDescription": "הגופן לטקסט חדש שאתם מקלידים. מוצגים הגופנים שכבר נמצאים במחשב הזה. אפשר להוריד גופנים חינמיים אחרים מרשימת הגופנים כשבוחרים בהם.",
+    "language.typingFontUsual": "הגופן הרגיל של Brightdesk",
+    "language.followComputer": "שימוש בשפת המחשב הזה",
+    "language.followComputerHelp": "התפריטים, בדיקת האיות, ההכתבה וגופן ההקלדה נקבעים לפי השפה והאזור של המחשב הזה. אם תשנו אחד מהם, הבחירה שלכם תישמר.",
+    "language.menuFallback": "התפריטים מוצגים באנגלית כי עדיין אין תרגום ל{name}.",
+    "language.dictationUnavailable": "הכתבה ב{name} עדיין אינה זמינה במצב לא מקוון. ההכתבה ממשיכה לכתוב באנגלית.",
+    "language.fontSuggestion": "ברשימת הגופנים יש גופנים חינמיים ל{name}, למשל {name2}. גופן מורד רק כשבוחרים בו."
   }
 }

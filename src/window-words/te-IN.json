@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "ఈ ఫైల్ పేరు .{name2} తో ముగిసినా, ఇది నిజానికి {name1} ఫైల్ కాదు.",
   "This file is not really a .{name} file.": "ఈ ఫైల్ నిజానికి .{name} ఫైల్ కాదు.",
   "{name} found something harmful in this file, so it was not imported.": "{name} ఈ ఫైల్‌లో హానికరమైనది కనుగొంది, కాబట్టి ఇది దిగుమతి చేయబడలేదు.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "ఈ రకమైన ఫైల్ ఇక్కడ టెంప్లేట్ కాలేదు. ఒక {name} ఫైల్‌ను ఎంచుకోండి."
+  "This kind of file cannot be a template here. Choose a {name} file.": "ఈ రకమైన ఫైల్ ఇక్కడ టెంప్లేట్ కాలేదు. ఒక {name} ఫైల్‌ను ఎంచుకోండి.",
+  "Typing font": "రాసే ఫాంట్",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "మీరు టైప్ చేసే కొత్త వచనం కోసం ఫాంట్. ఈ కంప్యూటర్‌లో ఇప్పటికే ఉన్న ఫాంట్‌లు జాబితాలో ఉన్నాయి. ఇతర ఉచిత ఫాంట్‌లను మీరు ఎంచుకున్నప్పుడు ఫాంట్ జాబితా నుండి డౌన్‌లోడ్ చేయవచ్చు.",
+  "Brightdesk’s usual font": "Brightdesk సాధారణ ఫాంట్",
+  "Use this computer’s language": "ఈ కంప్యూటర్ భాషను ఉపయోగించు",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "మెనూలు, స్పెల్లింగ్, డిక్టేషన్ మరియు రాసే ఫాంట్ ఈ కంప్యూటర్ భాష మరియు ప్రాంతం ప్రకారం సెట్ చేయబడతాయి. వీటిలో దేనినైనా మార్చితే మీ ఎంపిక అలాగే ఉంటుంది.",
+  "Menus are shown in English because there is no translation for {name} yet.": "{name} కోసం ఇంకా అనువాదం లేనందున మెనూలు ఆంగ్లంలో చూపబడుతున్నాయి.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "{name}లో డిక్టేషన్ ఇంకా ఆఫ్‌లైన్‌లో అందుబాటులో లేదు. డిక్టేషన్ ఇప్పటికీ ఆంగ్లాన్ని టైప్ చేస్తుంది.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} కోసం ఉచిత ఫాంట్‌లు ఫాంట్ జాబితాలో ఉన్నాయి, ఉదాహరణకు {name2}. మీరు ఎంచుకున్నప్పుడు మాత్రమే ఫాంట్ డౌన్‌లోడ్ అవుతుంది."
 }

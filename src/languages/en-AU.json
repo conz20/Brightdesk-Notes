@@ -403,6 +403,14 @@
     "notes.templateWarmPaper": "Warm paper",
     "notes.templateBluePaper": "Blue paper",
     "notes.templateGreenPaper": "Green paper",
-    "notes.templateLavenderPaper": "Lavender paper"
+    "notes.templateLavenderPaper": "Lavender paper",
+    "language.typingFontTitle": "Typing font",
+    "language.typingFontDescription": "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.",
+    "language.typingFontUsual": "Brightdesk’s usual font",
+    "language.followComputer": "Use this computer’s language",
+    "language.followComputerHelp": "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.",
+    "language.menuFallback": "Menus are shown in English because there is no translation for {name} yet.",
+    "language.dictationUnavailable": "Dictation in {name} is not available offline yet. Dictation still types English.",
+    "language.fontSuggestion": "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it."
   }
 }

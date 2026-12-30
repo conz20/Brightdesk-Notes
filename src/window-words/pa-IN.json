@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "ਇਹ ਫ਼ਾਈਲ ਅਸਲ ਵਿੱਚ {name1} ਫ਼ਾਈਲ ਨਹੀਂ ਹੈ, ਭਾਵੇਂ ਇਸ ਦਾ ਨਾਮ .{name2} 'ਤੇ ਖ਼ਤਮ ਹੁੰਦਾ ਹੈ।",
   "This file is not really a .{name} file.": "ਇਹ ਫ਼ਾਈਲ ਅਸਲ ਵਿੱਚ .{name} ਫ਼ਾਈਲ ਨਹੀਂ ਹੈ।",
   "{name} found something harmful in this file, so it was not imported.": "{name} ਨੂੰ ਇਸ ਫ਼ਾਈਲ ਵਿੱਚ ਕੁਝ ਨੁਕਸਾਨਦੇਹ ਮਿਲਿਆ, ਇਸ ਲਈ ਇਹ ਆਯਾਤ ਨਹੀਂ ਕੀਤੀ ਗਈ।",
-  "This kind of file cannot be a template here. Choose a {name} file.": "ਇਸ ਕਿਸਮ ਦੀ ਫ਼ਾਈਲ ਇੱਥੇ ਟੈਂਪਲੇਟ ਨਹੀਂ ਬਣ ਸਕਦੀ। ਇੱਕ {name} ਫ਼ਾਈਲ ਚੁਣੋ।"
+  "This kind of file cannot be a template here. Choose a {name} file.": "ਇਸ ਕਿਸਮ ਦੀ ਫ਼ਾਈਲ ਇੱਥੇ ਟੈਂਪਲੇਟ ਨਹੀਂ ਬਣ ਸਕਦੀ। ਇੱਕ {name} ਫ਼ਾਈਲ ਚੁਣੋ।",
+  "Typing font": "ਲਿਖਣ ਵਾਲਾ ਫ਼ੌਂਟ",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "ਤੁਹਾਡੇ ਵੱਲੋਂ ਟਾਈਪ ਕੀਤੇ ਨਵੇਂ ਲਿਖਤ ਲਈ ਫ਼ੌਂਟ। ਇਸ ਕੰਪਿਊਟਰ ਉੱਤੇ ਪਹਿਲਾਂ ਤੋਂ ਮੌਜੂਦ ਫ਼ੌਂਟ ਦਿਖਾਏ ਗਏ ਹਨ। ਹੋਰ ਮੁਫ਼ਤ ਫ਼ੌਂਟ ਤੁਹਾਡੇ ਚੁਣਨ ਉੱਤੇ ਫ਼ੌਂਟ ਸੂਚੀ ਤੋਂ ਡਾਊਨਲੋਡ ਕੀਤੇ ਜਾ ਸਕਦੇ ਹਨ।",
+  "Brightdesk’s usual font": "Brightdesk ਦਾ ਆਮ ਫ਼ੌਂਟ",
+  "Use this computer’s language": "ਇਸ ਕੰਪਿਊਟਰ ਦੀ ਭਾਸ਼ਾ ਵਰਤੋ",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "ਮੀਨੂ, ਸਪੈਲਿੰਗ, ਬੋਲ ਕੇ ਲਿਖਾਉਣਾ ਅਤੇ ਲਿਖਣ ਵਾਲਾ ਫ਼ੌਂਟ ਇਸ ਕੰਪਿਊਟਰ ਦੀ ਭਾਸ਼ਾ ਅਤੇ ਖੇਤਰ ਮੁਤਾਬਕ ਸੈੱਟ ਹੁੰਦੇ ਹਨ। ਇਨ੍ਹਾਂ ਵਿੱਚੋਂ ਕੁਝ ਵੀ ਬਦਲੋ ਤਾਂ ਤੁਹਾਡੀ ਚੋਣ ਰੱਖੀ ਜਾਂਦੀ ਹੈ।",
+  "Menus are shown in English because there is no translation for {name} yet.": "ਮੀਨੂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਦਿਖਾਏ ਗਏ ਹਨ ਕਿਉਂਕਿ {name} ਲਈ ਹਾਲੇ ਕੋਈ ਅਨੁਵਾਦ ਨਹੀਂ ਹੈ।",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} ਵਿੱਚ ਬੋਲ ਕੇ ਲਿਖਾਉਣਾ ਹਾਲੇ ਔਫ਼ਲਾਈਨ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਬੋਲ ਕੇ ਲਿਖਾਉਣਾ ਹਾਲੇ ਵੀ ਅੰਗਰੇਜ਼ੀ ਟਾਈਪ ਕਰਦਾ ਹੈ।",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} ਲਈ ਮੁਫ਼ਤ ਫ਼ੌਂਟ ਫ਼ੌਂਟ ਸੂਚੀ ਵਿੱਚ ਹਨ, ਉਦਾਹਰਨ ਲਈ {name2}। ਫ਼ੌਂਟ ਸਿਰਫ਼ ਤੁਹਾਡੇ ਚੁਣਨ ਉੱਤੇ ਹੀ ਡਾਊਨਲੋਡ ਹੁੰਦਾ ਹੈ।"
 }

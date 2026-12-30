@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "Denne filen er egentlig ikke en {name1}-fil, selv om navnet slutter på .{name2}.",
   "This file is not really a .{name} file.": "Denne filen er egentlig ikke en .{name}-fil.",
   "{name} found something harmful in this file, so it was not imported.": "{name} fant noe skadelig i filen, så den ble ikke importert.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "Denne typen fil kan ikke være en mal her. Velg en {name}-fil."
+  "This kind of file cannot be a template here. Choose a {name} file.": "Denne typen fil kan ikke være en mal her. Velg en {name}-fil.",
+  "Typing font": "Skrift for skriving",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Skriften for ny tekst du skriver. Skrifter som allerede finnes på denne datamaskinen, vises. Andre gratis skrifter kan lastes ned fra skriftlisten når du velger dem.",
+  "Brightdesk’s usual font": "Brightdesks vanlige skrift",
+  "Use this computer’s language": "Bruk språket på denne datamaskinen",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Menyer, staving, diktering og skriften for skriving settes etter språket og regionen på denne datamaskinen. Hvis du endrer noe av dette, beholdes valget ditt.",
+  "Menus are shown in English because there is no translation for {name} yet.": "Menyene vises på engelsk fordi det ennå ikke finnes noen oversettelse for {name}.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "Diktering på {name} er ennå ikke tilgjengelig uten nett. Diktering skriver fortsatt engelsk.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Gratis skrifter for {name} finnes i skriftlisten, for eksempel {name2}. En skrift lastes bare ned når du velger den."
 }

@@ -73,6 +73,14 @@
     "apps.notesDescription": "Ṣàkọsílẹ̀ àwọn ìránnilétí, àkójọ àti èrò ojoojúmọ́.",
     "language.allInstalled": "A ti fi gbogbo àkópọ̀ èdè inú kátálọ́ọ̀gì yìí sórí ẹ̀rọ.",
     "common.zoomIn": "Fà súnmọ́",
-    "common.zoomOut": "Sún jìnnà"
+    "common.zoomOut": "Sún jìnnà",
+    "language.typingFontTitle": "Fọ́ǹtì títẹ̀",
+    "language.typingFontDescription": "Fọ́ǹtì fún ọ̀rọ̀ tuntun tí o tẹ̀. A ṣe àkójọ àwọn fọ́ǹtì tí ó ti wà lórí kọ̀ǹpútà yìí. A lè ṣe ìgbàsílẹ̀ àwọn fọ́ǹtì ọ̀fẹ́ mìíràn láti inú àkójọ fọ́ǹtì nígbà tí o bá yàn wọ́n.",
+    "language.typingFontUsual": "Fọ́ǹtì Brightdesk tó wọ́pọ̀",
+    "language.followComputer": "Lo èdè kọ̀ǹpútà yìí",
+    "language.followComputerHelp": "A ṣètò àwọn àkójọ àṣàyàn, àyẹ̀wò sípẹ́lì, kíkọ pẹ̀lú ohùn àti fọ́ǹtì títẹ̀ láti èdè àti agbègbè kọ̀ǹpútà yìí. Bí o bá yí èyíkéyìí padà, a ó pa àṣàyàn rẹ mọ́.",
+    "language.menuFallback": "Àwọn àkójọ àṣàyàn wà ní Gẹ̀ẹ́sì nítorí kò tíì sí ìtumọ̀ fún {name}.",
+    "language.dictationUnavailable": "Kíkọ pẹ̀lú ohùn ní {name} kò tíì wà láìsí íntánẹ́ẹ̀tì. Kíkọ pẹ̀lú ohùn ṣì ń kọ Gẹ̀ẹ́sì.",
+    "language.fontSuggestion": "Àwọn fọ́ǹtì ọ̀fẹ́ fún {name} wà nínú àkójọ fọ́ǹtì, fún àpẹẹrẹ {name2}. A máa ń ṣe ìgbàsílẹ̀ fọ́ǹtì nígbà tí o bá yàn án nìkan."
   }
 }

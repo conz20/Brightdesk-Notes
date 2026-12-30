@@ -73,6 +73,14 @@
     "apps.notesDescription": "Simpan catatan, halaman, bagian, daftar, dan ide.",
     "language.allInstalled": "Semua bahasa sudah terpasang.",
     "common.zoomIn": "Perbesar",
-    "common.zoomOut": "Perkecil"
+    "common.zoomOut": "Perkecil",
+    "language.typingFontTitle": "Font pengetikan",
+    "language.typingFontDescription": "Font untuk teks baru yang Anda ketik. Font yang sudah ada di komputer ini ditampilkan. Font gratis lainnya dapat diunduh dari daftar font saat Anda memilihnya.",
+    "language.typingFontUsual": "Font biasa Brightdesk",
+    "language.followComputer": "Gunakan bahasa komputer ini",
+    "language.followComputerHelp": "Menu, ejaan, dikte, dan font pengetikan diatur menurut bahasa dan wilayah komputer ini. Jika Anda mengubah salah satunya, pilihan Anda tetap disimpan.",
+    "language.menuFallback": "Menu ditampilkan dalam bahasa Inggris karena belum ada terjemahan untuk {name}.",
+    "language.dictationUnavailable": "Dikte dalam {name} belum tersedia secara offline. Dikte tetap mengetik dalam bahasa Inggris.",
+    "language.fontSuggestion": "Font gratis untuk {name} ada di daftar font, misalnya {name2}. Font hanya diunduh saat Anda memilihnya."
   }
 }

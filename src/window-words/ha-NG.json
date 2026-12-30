@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "Wannan fayil ba fayil ɗin {name1} ba ne da gaske, ko da yake sunansa ya ƙare da .{name2}.",
   "This file is not really a .{name} file.": "Wannan fayil ba fayil ɗin .{name} ba ne da gaske.",
   "{name} found something harmful in this file, so it was not imported.": "{name} ya sami wani abu mai cutarwa a cikin wannan fayil, don haka ba a shigo da shi ba.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "Irin wannan fayil ba zai iya zama samfuri a nan ba. Zaɓi fayil ɗin {name}."
+  "This kind of file cannot be a template here. Choose a {name} file.": "Irin wannan fayil ba zai iya zama samfuri a nan ba. Zaɓi fayil ɗin {name}.",
+  "Typing font": "Rubutun bugawa",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Rubutun da ake amfani da shi don sabon rubutun da kake bugawa. An jera rubutun da ke kan wannan kwamfuta. Za a iya sauke wasu rubutun kyauta daga jerin rubutun idan ka zaɓe su.",
+  "Brightdesk’s usual font": "Rubutun Brightdesk na yau da kullum",
+  "Use this computer’s language": "Yi amfani da harshen wannan kwamfuta",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Ana saita menu, rubutun kalmomi, rubutu da murya da rubutun bugawa daga harshe da yankin wannan kwamfuta. Idan ka canza ɗaya daga cikinsu, za a riƙe zaɓinka.",
+  "Menus are shown in English because there is no translation for {name} yet.": "Ana nuna menu da Turanci saboda babu fassarar {name} tukuna.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "Rubutu da murya a {name} bai samu ba tare da intanet ba tukuna. Rubutu da murya yana ci gaba da rubuta Turanci.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Akwai rubutun kyauta na {name} a jerin rubutun, misali {name2}. Ana sauke rubutu ne kawai idan ka zaɓe shi."
 }

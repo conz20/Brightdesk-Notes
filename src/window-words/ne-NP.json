@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "यो फाइलको नाम .{name2} मा अन्त्य भए पनि यो वास्तवमा {name1} फाइल होइन।",
   "This file is not really a .{name} file.": "यो फाइल वास्तवमा .{name} फाइल होइन।",
   "{name} found something harmful in this file, so it was not imported.": "{name} ले यो फाइलमा केही हानिकारक भेट्टायो, त्यसैले यो आयात गरिएन।",
-  "This kind of file cannot be a template here. Choose a {name} file.": "यस प्रकारको फाइल यहाँ टेम्प्लेट हुन सक्दैन। एउटा {name} फाइल छान्नुहोस्।"
+  "This kind of file cannot be a template here. Choose a {name} file.": "यस प्रकारको फाइल यहाँ टेम्प्लेट हुन सक्दैन। एउटा {name} फाइल छान्नुहोस्।",
+  "Typing font": "लेख्ने फन्ट",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "तपाईंले टाइप गर्ने नयाँ पाठका लागि फन्ट। यो कम्प्युटरमा पहिले नै भएका फन्टहरू देखाइएका छन्। अन्य निःशुल्क फन्टहरू तपाईंले छान्दा फन्ट सूचीबाट डाउनलोड गर्न सकिन्छ।",
+  "Brightdesk’s usual font": "Brightdesk को सामान्य फन्ट",
+  "Use this computer’s language": "यो कम्प्युटरको भाषा प्रयोग गर्नुहोस्",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "मेनु, हिज्जे, बोलेर लेख्ने सुविधा र लेख्ने फन्ट यो कम्प्युटरको भाषा र क्षेत्र अनुसार मिलाइन्छ। तीमध्ये कुनै पनि परिवर्तन गर्नुभयो भने तपाईंको छनोट राखिन्छ।",
+  "Menus are shown in English because there is no translation for {name} yet.": "{name} का लागि अझै अनुवाद नभएकाले मेनुहरू अङ्ग्रेजीमा देखाइएका छन्।",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} मा बोलेर लेख्ने सुविधा अझै अफलाइन उपलब्ध छैन। बोलेर लेख्ने सुविधाले अझै अङ्ग्रेजी टाइप गर्छ।",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} का लागि निःशुल्क फन्टहरू फन्ट सूचीमा छन्, उदाहरणका लागि {name2}। फन्ट तपाईंले छानेपछि मात्र डाउनलोड हुन्छ।"
 }

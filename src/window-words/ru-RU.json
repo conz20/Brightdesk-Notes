@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "На самом деле это не файл {name1}, хотя его имя заканчивается на .{name2}.",
   "This file is not really a .{name} file.": "На самом деле это не файл .{name}.",
   "{name} found something harmful in this file, so it was not imported.": "{name} обнаружил в этом файле что-то вредоносное, поэтому он не был импортирован.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "Файл такого типа не может быть шаблоном здесь. Выберите файл {name}."
+  "This kind of file cannot be a template here. Choose a {name} file.": "Файл такого типа не может быть шаблоном здесь. Выберите файл {name}.",
+  "Typing font": "Шрифт для ввода",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Шрифт для нового текста, который вы вводите. Показаны шрифты, которые уже есть на этом компьютере. Другие бесплатные шрифты можно скачать из списка шрифтов, когда вы их выберете.",
+  "Brightdesk’s usual font": "Обычный шрифт Brightdesk",
+  "Use this computer’s language": "Использовать язык этого компьютера",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Меню, проверка орфографии, диктовка и шрифт для ввода настраиваются по языку и региону этого компьютера. Если вы измените что-то из этого, ваш выбор сохранится.",
+  "Menus are shown in English because there is no translation for {name} yet.": "Меню показаны на английском, потому что перевода на язык «{name}» пока нет.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "Диктовка на языке «{name}» пока недоступна без интернета. Диктовка по-прежнему пишет по-английски.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Бесплатные шрифты для языка «{name}» есть в списке шрифтов, например {name2}. Шрифт скачивается только тогда, когда вы его выбираете."
 }

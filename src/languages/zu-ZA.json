@@ -73,6 +73,14 @@
     "apps.notesDescription": "Bhala izikhumbuzi, izinhlu nemicabango yansuku zonke.",
     "language.allInstalled": "Wonke amaphakethe olimi akulolu hlu ayafakwa.",
     "common.zoomIn": "Sondeza",
-    "common.zoomOut": "Qhelisa"
+    "common.zoomOut": "Qhelisa",
+    "language.typingFontTitle": "Ifonti yokubhala",
+    "language.typingFontDescription": "Ifonti yombhalo omusha owuthayiphayo. Amafonti asevele ekhona kule khompyutha ayabonakala. Amanye amafonti amahhala angalandwa ohlwini lwamafonti lapho uwakhetha.",
+    "language.typingFontUsual": "Ifonti evamile ye-Brightdesk",
+    "language.followComputer": "Sebenzisa ulimi lwale khompyutha",
+    "language.followComputerHelp": "Amamenyu, ukupela, ukubhala ngezwi nefonti yokubhala kusethwa ngokolimi nesifunda sale khompyutha. Uma ushintsha noma yikuphi kwakho, ukukhetha kwakho kuyagcinwa.",
+    "language.menuFallback": "Amamenyu aboniswa ngesiNgisi ngoba akukabi khona ukuhumusha kwe-{name}.",
+    "language.dictationUnavailable": "Ukubhala ngezwi nge-{name} akukatholakali ngaphandle kwe-inthanethi okwamanje. Ukubhala ngezwi kusathayipha isiNgisi.",
+    "language.fontSuggestion": "Amafonti amahhala e-{name} asohlwini lwamafonti, isibonelo {name2}. Ifonti ilandwa kuphela lapho uyikhetha."
   }
 }

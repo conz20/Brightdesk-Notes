@@ -70,3 +70,18 @@ Linux x64 was checked by hand with Node.js 26.14.0, Rust 1.97.0 and Electron 45.
 The internet is replaced by a local stand-in that records every request made by the windows and by the program behind them. Nothing was requested until new fonts were asked for, and then only `raw.githubusercontent.com` was contacted. Automatic updates stay switched off until a release exists.
 
 **Still outstanding:** upgrading from an older version (no earlier release exists, so the same version was installed again), Intel Macs, and importing and exporting files through the installed window while offline. With every network connection removed from the test computer, the full test suite passes, including a font download that drops halfway.
+
+## Computer language detection, 27 December 2026
+
+Branch `feat/computer-language-2026-12-27`, made from main at `6c4c5a0d6924fff4e7b191efc4ca4de051297c50`.
+
+- **What it does:** the first start reads only the computer's own settings (Electron `app.getPreferredSystemLanguages()`, `app.getSystemLocale()`, `app.getLocale()` and `app.getLocaleCountryCode()`) and sets the menu, spelling, dictation and typing-font languages. No network request is made; the end-to-end check records every request the window makes that is not inside Brightdesk and expects none.
+- **Offline:** the language packs, dictionaries, speech files and fonts it chooses from are all already on the computer. A font that would need a download is only named, never loaded.
+- **Commands and results (Linux, Ubuntu 24.04 container, x64, Node.js 26.14.0, Electron from package-lock):**
+  - `node --test tests/language-detection.test.js` — 17 of 17 passed. Without this change the file fails, because `src/language-detection.js` does not exist.
+  - `npm test` — 953 tests: 945 passed, 0 failed, 8 skipped (the 4 end-to-end checks of this change, which need a display, and 4 that were skipped before).
+  - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a npm run test:offline` — 6 of 6 passed, the existing offline acceptance and font checks included.
+  - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a node --test tests/language-detection.e2e.test.js` — 4 of 4 passed: German, Thai, Welsh and Arabic computers; no requests outside the computer.
+- **Windows and macOS:** outstanding until the Offline acceptance workflow on this pull request has run there. A test on Linux is not evidence for them.
+- **Not yet done:** menus for the 59 catalogue languages that have no translation yet (marked "none yet" in the catalogue); the 33 translated menu packs are machine-made and marked as not yet checked by a native speaker; spelling for a language without a Brightdesk dictionary on Windows and Linux; dictation in languages without an offline speech model.
+

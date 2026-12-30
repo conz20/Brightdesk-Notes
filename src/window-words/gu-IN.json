@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "આ ફાઇલ ખરેખર {name1} ફાઇલ નથી, ભલે તેનું નામ .{name2} પર સમાપ્ત થાય છે.",
   "This file is not really a .{name} file.": "આ ફાઇલ ખરેખર .{name} ફાઇલ નથી.",
   "{name} found something harmful in this file, so it was not imported.": "{name} ને આ ફાઇલમાં કંઈક હાનિકારક મળ્યું, તેથી તે આયાત કરવામાં આવી નહીં.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "આ પ્રકારની ફાઇલ અહીં ટેમ્પ્લેટ બની શકતી નથી. {name} ફાઇલ પસંદ કરો."
+  "This kind of file cannot be a template here. Choose a {name} file.": "આ પ્રકારની ફાઇલ અહીં ટેમ્પ્લેટ બની શકતી નથી. {name} ફાઇલ પસંદ કરો.",
+  "Typing font": "લખવાનો ફૉન્ટ",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "તમે લખો તે નવા લખાણ માટેનો ફૉન્ટ. આ કમ્પ્યુટર પર પહેલેથી રહેલા ફૉન્ટ બતાવવામાં આવે છે. અન્ય મફત ફૉન્ટ તમે પસંદ કરો ત્યારે ફૉન્ટ સૂચિમાંથી ડાઉનલોડ કરી શકાય છે.",
+  "Brightdesk’s usual font": "Brightdeskનો સામાન્ય ફૉન્ટ",
+  "Use this computer’s language": "આ કમ્પ્યુટરની ભાષા વાપરો",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "મેનૂ, જોડણી, બોલીને લખવું અને લખવાનો ફૉન્ટ આ કમ્પ્યુટરની ભાષા અને પ્રદેશ પ્રમાણે ગોઠવાય છે. તેમાંથી કંઈ પણ બદલો તો તમારી પસંદગી રાખવામાં આવે છે.",
+  "Menus are shown in English because there is no translation for {name} yet.": "મેનૂ અંગ્રેજીમાં બતાવવામાં આવે છે કારણ કે {name} માટે હજી અનુવાદ નથી.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "{name}માં બોલીને લખવું હજી ઑફલાઇન ઉપલબ્ધ નથી. બોલીને લખવું હજી અંગ્રેજી લખે છે.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} માટે મફત ફૉન્ટ ફૉન્ટ સૂચિમાં છે, ઉદાહરણ તરીકે {name2}. ફૉન્ટ ફક્ત ત્યારે જ ડાઉનલોડ થાય છે જ્યારે તમે તેને પસંદ કરો."
 }

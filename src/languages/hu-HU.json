@@ -73,6 +73,14 @@
     "apps.notesDescription": "Jegyezze fel emlékeztetőit, listáit és mindennapi gondolatait.",
     "language.allInstalled": "A katalógus összes nyelvi csomagja telepítve van.",
     "common.zoomIn": "Nagyítás",
-    "common.zoomOut": "Kicsinyítés"
+    "common.zoomOut": "Kicsinyítés",
+    "language.typingFontTitle": "Írási betűtípus",
+    "language.typingFontDescription": "Az új, begépelt szöveg betűtípusa. A számítógépen már meglévő betűtípusok szerepelnek a listán. Más ingyenes betűtípusok a betűtípuslistából tölthetők le, amikor kiválasztja őket.",
+    "language.typingFontUsual": "A Brightdesk szokásos betűtípusa",
+    "language.followComputer": "A számítógép nyelvének használata",
+    "language.followComputerHelp": "A menük, a helyesírás, a diktálás és az írási betűtípus a számítógép nyelve és régiója szerint áll be. Ha bármelyiket módosítja, a választása megmarad.",
+    "language.menuFallback": "A menük angolul jelennek meg, mert {name} nyelvre még nincs fordítás.",
+    "language.dictationUnavailable": "A diktálás {name} nyelven még nem érhető el offline. A diktálás továbbra is angolul ír.",
+    "language.fontSuggestion": "{name} nyelvhez ingyenes betűtípusok találhatók a betűtípuslistában, például {name2}. Egy betűtípus csak akkor töltődik le, ha kiválasztja."
   }
 }

@@ -73,6 +73,14 @@
     "apps.notesDescription": "Debe ihe ncheta, ndepụta na echiche kwa ụbọchị.",
     "language.allInstalled": "Ngwugwu asụsụ niile dị na katalọgụ a ka etinyere.",
     "common.zoomIn": "Buwanye",
-    "common.zoomOut": "Belata"
+    "common.zoomOut": "Belata",
+    "language.typingFontTitle": "Mkpụrụedemede maka ide ihe",
+    "language.typingFontDescription": "Mkpụrụedemede maka ederede ọhụrụ ị na-ede. E depụtara mkpụrụedemede dị na kọmputa a. Enwere ike ibudata mkpụrụedemede efu ndị ọzọ site na ndepụta mkpụrụedemede mgbe ị họọrọ ha.",
+    "language.typingFontUsual": "Mkpụrụedemede Brightdesk na-ejikarị",
+    "language.followComputer": "Jiri asụsụ kọmputa a",
+    "language.followComputerHelp": "A na-edozi menu, nsụpe, kwuo ka e dee na mkpụrụedemede maka ide ihe site n'asụsụ na mpaghara kọmputa a. Ọ bụrụ na ị gbanwee nke ọ bụla n'ime ha, a ga-edebe nhọrọ gị.",
+    "language.menuFallback": "A na-egosi menu n'asụsụ Bekee n'ihi na enwebeghị ntụgharị maka {name}.",
+    "language.dictationUnavailable": "Kwuo ka e dee n'asụsụ {name} adịbeghị na-enweghị ịntanetị. Kwuo ka e dee ka na-ede Bekee.",
+    "language.fontSuggestion": "Mkpụrụedemede efu maka {name} dị na ndepụta mkpụrụedemede, dịka ọmụmaatụ {name2}. A na-ebudata mkpụrụedemede naanị mgbe ị họọrọ ya."
   }
 }

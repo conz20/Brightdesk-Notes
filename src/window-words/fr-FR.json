@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "Ce fichier n’est pas vraiment un fichier {name1}, même si son nom se termine par .{name2}.",
   "This file is not really a .{name} file.": "Ce fichier n’est pas vraiment un fichier .{name}.",
   "{name} found something harmful in this file, so it was not imported.": "{name} a trouvé quelque chose de dangereux dans ce fichier, il n’a donc pas été importé.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "Ce type de fichier ne peut pas servir de modèle ici. Choisissez un fichier {name}."
+  "This kind of file cannot be a template here. Choose a {name} file.": "Ce type de fichier ne peut pas servir de modèle ici. Choisissez un fichier {name}.",
+  "Typing font": "Police de saisie",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "La police du nouveau texte que vous tapez. Les polices déjà présentes sur cet ordinateur sont listées. D’autres polices gratuites peuvent être téléchargées depuis la liste des polices quand vous les choisissez.",
+  "Brightdesk’s usual font": "Police habituelle de Brightdesk",
+  "Use this computer’s language": "Utiliser la langue de cet ordinateur",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Les menus, l’orthographe, la dictée et la police de saisie sont réglés selon la langue et la région de cet ordinateur. Si vous modifiez l’un d’eux, votre choix est conservé.",
+  "Menus are shown in English because there is no translation for {name} yet.": "Les menus sont affichés en anglais, car il n’existe pas encore de traduction en {name}.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "La dictée en {name} n’est pas encore disponible hors connexion. La dictée écrit toujours en anglais.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Des polices gratuites pour {name} figurent dans la liste des polices, par exemple {name2}. Une police n’est téléchargée que si vous la choisissez."
 }

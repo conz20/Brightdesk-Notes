@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "Hindi talaga {name1} file ang file na ito, kahit nagtatapos sa .{name2} ang pangalan nito.",
   "This file is not really a .{name} file.": "Hindi talaga .{name} file ang file na ito.",
   "{name} found something harmful in this file, so it was not imported.": "May nakitang mapanganib ang {name} sa file na ito, kaya hindi ito na-import.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "Hindi maaaring maging template dito ang ganitong uri ng file. Pumili ng {name} file."
+  "This kind of file cannot be a template here. Choose a {name} file.": "Hindi maaaring maging template dito ang ganitong uri ng file. Pumili ng {name} file.",
+  "Typing font": "Font sa pag-type",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Ang font para sa bagong tekstong ita-type mo. Nakalista ang mga font na nasa computer na ito. Maaaring i-download ang iba pang libreng font mula sa listahan ng font kapag pinili mo ang mga ito.",
+  "Brightdesk’s usual font": "Karaniwang font ng Brightdesk",
+  "Use this computer’s language": "Gamitin ang wika ng computer na ito",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Itinatakda ang mga menu, spelling, pagdidikta at font sa pag-type ayon sa wika at rehiyon ng computer na ito. Kapag binago mo ang alinman sa mga ito, mananatili ang pinili mo.",
+  "Menus are shown in English because there is no translation for {name} yet.": "Nasa Ingles ang mga menu dahil wala pang salin para sa {name}.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "Hindi pa available offline ang pagdidikta sa {name}. Ingles pa rin ang tina-type ng pagdidikta.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "May mga libreng font para sa {name} sa listahan ng font, halimbawa {name2}. Dina-download lang ang font kapag pinili mo ito."
 }

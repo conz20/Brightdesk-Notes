@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "Ez a fájl valójában nem {name1}-fájl, pedig a neve .{name2} végződésű.",
   "This file is not really a .{name} file.": "Ez a fájl valójában nem .{name} fájl.",
   "{name} found something harmful in this file, so it was not imported.": "A(z) {name} valami kártékonyat talált ebben a fájlban, ezért nem lett importálva.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "Ez a fájltípus itt nem lehet sablon. Válasszon egy {name} fájlt."
+  "This kind of file cannot be a template here. Choose a {name} file.": "Ez a fájltípus itt nem lehet sablon. Válasszon egy {name} fájlt.",
+  "Typing font": "Írási betűtípus",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Az új, begépelt szöveg betűtípusa. A számítógépen már meglévő betűtípusok szerepelnek a listán. Más ingyenes betűtípusok a betűtípuslistából tölthetők le, amikor kiválasztja őket.",
+  "Brightdesk’s usual font": "A Brightdesk szokásos betűtípusa",
+  "Use this computer’s language": "A számítógép nyelvének használata",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "A menük, a helyesírás, a diktálás és az írási betűtípus a számítógép nyelve és régiója szerint áll be. Ha bármelyiket módosítja, a választása megmarad.",
+  "Menus are shown in English because there is no translation for {name} yet.": "A menük angolul jelennek meg, mert {name} nyelvre még nincs fordítás.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "A diktálás {name} nyelven még nem érhető el offline. A diktálás továbbra is angolul ír.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} nyelvhez ingyenes betűtípusok találhatók a betűtípuslistában, például {name2}. Egy betűtípus csak akkor töltődik le, ha kiválasztja."
 }

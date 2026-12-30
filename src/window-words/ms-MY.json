@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "Fail ini sebenarnya bukan fail {name1}, walaupun namanya berakhir dengan .{name2}.",
   "This file is not really a .{name} file.": "Fail ini sebenarnya bukan fail .{name}.",
   "{name} found something harmful in this file, so it was not imported.": "{name} menemui sesuatu yang berbahaya dalam fail ini, jadi ia tidak diimport.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "Jenis fail ini tidak boleh menjadi templat di sini. Pilih fail {name}."
+  "This kind of file cannot be a template here. Choose a {name} file.": "Jenis fail ini tidak boleh menjadi templat di sini. Pilih fail {name}.",
+  "Typing font": "Fon taipan",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Fon untuk teks baharu yang anda taip. Fon yang sudah ada pada komputer ini disenaraikan. Fon percuma lain boleh dimuat turun daripada senarai fon apabila anda memilihnya.",
+  "Brightdesk’s usual font": "Fon biasa Brightdesk",
+  "Use this computer’s language": "Gunakan bahasa komputer ini",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Menu, ejaan, imlak dan fon taipan ditetapkan mengikut bahasa dan rantau komputer ini. Jika anda menukar mana-mana satu, pilihan anda dikekalkan.",
+  "Menus are shown in English because there is no translation for {name} yet.": "Menu dipaparkan dalam bahasa Inggeris kerana belum ada terjemahan untuk {name}.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "Imlak dalam {name} belum tersedia di luar talian. Imlak masih menaip bahasa Inggeris.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Fon percuma untuk {name} ada dalam senarai fon, contohnya {name2}. Fon hanya dimuat turun apabila anda memilihnya."
 }

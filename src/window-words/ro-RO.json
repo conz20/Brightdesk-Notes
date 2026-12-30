@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "Acest fișier nu este de fapt un fișier {name1}, deși numele lui se termină în .{name2}.",
   "This file is not really a .{name} file.": "Acest fișier nu este de fapt un fișier .{name}.",
   "{name} found something harmful in this file, so it was not imported.": "{name} a găsit ceva dăunător în acest fișier, așa că nu a fost importat.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "Acest tip de fișier nu poate fi șablon aici. Alegeți un fișier {name}."
+  "This kind of file cannot be a template here. Choose a {name} file.": "Acest tip de fișier nu poate fi șablon aici. Alegeți un fișier {name}.",
+  "Typing font": "Font pentru scriere",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Fontul pentru textul nou pe care îl tastați. Sunt afișate fonturile aflate deja pe acest computer. Alte fonturi gratuite pot fi descărcate din lista de fonturi atunci când le alegeți.",
+  "Brightdesk’s usual font": "Fontul obișnuit Brightdesk",
+  "Use this computer’s language": "Folosește limba acestui computer",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Meniurile, ortografia, dictarea și fontul pentru scriere sunt setate după limba și regiunea acestui computer. Dacă schimbați oricare dintre ele, alegerea dvs. se păstrează.",
+  "Menus are shown in English because there is no translation for {name} yet.": "Meniurile sunt afișate în engleză, deoarece încă nu există o traducere pentru {name}.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "Dictarea în {name} nu este încă disponibilă offline. Dictarea scrie în continuare în engleză.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Fonturi gratuite pentru {name} se află în lista de fonturi, de exemplu {name2}. Un font se descarcă doar atunci când îl alegeți."
 }

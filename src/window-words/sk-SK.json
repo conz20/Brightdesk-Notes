@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "Tento súbor v skutočnosti nie je súbor {name1}, hoci jeho názov končí na .{name2}.",
   "This file is not really a .{name} file.": "Tento súbor v skutočnosti nie je súbor .{name}.",
   "{name} found something harmful in this file, so it was not imported.": "{name} našiel v tomto súbore niečo škodlivé, preto nebol importovaný.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "Tento druh súboru tu nemôže byť šablónou. Vyberte súbor {name}."
+  "This kind of file cannot be a template here. Choose a {name} file.": "Tento druh súboru tu nemôže byť šablónou. Vyberte súbor {name}.",
+  "Typing font": "Písmo na písanie",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Písmo pre nový text, ktorý napíšete. Zobrazujú sa písma, ktoré už sú v tomto počítači. Ďalšie bezplatné písma si môžete stiahnuť zo zoznamu písiem, keď ich vyberiete.",
+  "Brightdesk’s usual font": "Bežné písmo Brightdesk",
+  "Use this computer’s language": "Použiť jazyk tohto počítača",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Ponuky, pravopis, diktovanie a písmo na písanie sa nastavia podľa jazyka a oblasti tohto počítača. Ak niečo z toho zmeníte, vaša voľba zostane zachovaná.",
+  "Menus are shown in English because there is no translation for {name} yet.": "Ponuky sa zobrazujú v angličtine, pretože pre jazyk {name} zatiaľ nie je preklad.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "Diktovanie v jazyku {name} zatiaľ nie je dostupné offline. Diktovanie stále píše po anglicky.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Bezplatné písma pre jazyk {name} sú v zozname písiem, napríklad {name2}. Písmo sa stiahne, len keď ho vyberiete."
 }

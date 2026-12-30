@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "මෙම ගොනුවේ නම .{name2} වලින් අවසන් වුවද, එය ඇත්ත වශයෙන්ම {name1} ගොනුවක් නොවේ.",
   "This file is not really a .{name} file.": "මෙම ගොනුව ඇත්ත වශයෙන්ම .{name} ගොනුවක් නොවේ.",
   "{name} found something harmful in this file, so it was not imported.": "{name} මෙම ගොනුවේ හානිකර යමක් සොයා ගත් බැවින් එය ආයාත නොකරන ලදී.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "මෙවැනි ගොනුවකට මෙහි සැකිල්ලක් විය නොහැක. {name} ගොනුවක් තෝරන්න."
+  "This kind of file cannot be a template here. Choose a {name} file.": "මෙවැනි ගොනුවකට මෙහි සැකිල්ලක් විය නොහැක. {name} ගොනුවක් තෝරන්න.",
+  "Typing font": "ලිවීමේ අකුරු",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "ඔබ ටයිප් කරන නව පෙළ සඳහා අකුරු. මෙම පරිගණකයේ දැනටමත් ඇති අකුරු ලැයිස්තුගත කර ඇත. වෙනත් නොමිලේ අකුරු ඔබ තෝරා ගන්නා විට අකුරු ලැයිස්තුවෙන් බාගත කළ හැක.",
+  "Brightdesk’s usual font": "Brightdesk හි සාමාන්‍ය අකුරු",
+  "Use this computer’s language": "මෙම පරිගණකයේ භාෂාව භාවිත කරන්න",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "මෙනු, අක්ෂර වින්‍යාසය, කියවා ලිවීම සහ ලිවීමේ අකුරු මෙම පරිගණකයේ භාෂාව සහ කලාපය අනුව සකසනු ලැබේ. ඒවායින් කිසිවක් වෙනස් කළහොත් ඔබේ තේරීම තබා ගනී.",
+  "Menus are shown in English because there is no translation for {name} yet.": "{name} සඳහා තවමත් පරිවර්තනයක් නොමැති නිසා මෙනු ඉංග්‍රීසියෙන් පෙන්වයි.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} භාෂාවෙන් කියවා ලිවීම තවමත් නොබැඳි ලෙස ලබා ගත නොහැක. කියවා ලිවීම තවමත් ඉංග්‍රීසි ටයිප් කරයි.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} සඳහා නොමිලේ අකුරු අකුරු ලැයිස්තුවේ ඇත, උදාහරණයක් ලෙස {name2}. අකුරු බාගත වන්නේ ඔබ එය තෝරා ගත් විට පමණි."
 }

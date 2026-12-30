@@ -73,6 +73,14 @@
     "apps.notesDescription": "Notați mementouri, liste și gânduri de zi cu zi.",
     "language.allInstalled": "Toate pachetele de limbă din acest catalog sunt instalate.",
     "common.zoomIn": "Mărire",
-    "common.zoomOut": "Micșorare"
+    "common.zoomOut": "Micșorare",
+    "language.typingFontTitle": "Font pentru scriere",
+    "language.typingFontDescription": "Fontul pentru textul nou pe care îl tastați. Sunt afișate fonturile aflate deja pe acest computer. Alte fonturi gratuite pot fi descărcate din lista de fonturi atunci când le alegeți.",
+    "language.typingFontUsual": "Fontul obișnuit Brightdesk",
+    "language.followComputer": "Folosește limba acestui computer",
+    "language.followComputerHelp": "Meniurile, ortografia, dictarea și fontul pentru scriere sunt setate după limba și regiunea acestui computer. Dacă schimbați oricare dintre ele, alegerea dvs. se păstrează.",
+    "language.menuFallback": "Meniurile sunt afișate în engleză, deoarece încă nu există o traducere pentru {name}.",
+    "language.dictationUnavailable": "Dictarea în {name} nu este încă disponibilă offline. Dictarea scrie în continuare în engleză.",
+    "language.fontSuggestion": "Fonturi gratuite pentru {name} se află în lista de fonturi, de exemplu {name2}. Un font se descarcă doar atunci când îl alegeți."
   }
 }

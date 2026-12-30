@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "Denne fil er ikke rigtig en {name1}-fil, selvom navnet slutter på .{name2}.",
   "This file is not really a .{name} file.": "Denne fil er ikke rigtig en .{name}-fil.",
   "{name} found something harmful in this file, so it was not imported.": "{name} fandt noget skadeligt i filen, så den blev ikke importeret.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "Denne type fil kan ikke være en skabelon her. Vælg en {name}-fil."
+  "This kind of file cannot be a template here. Choose a {name} file.": "Denne type fil kan ikke være en skabelon her. Vælg en {name}-fil.",
+  "Typing font": "Skrifttype til skrivning",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Skrifttypen til ny tekst, du skriver. Skrifttyper, der allerede er på denne computer, vises. Andre gratis skrifttyper kan hentes fra skrifttypelisten, når du vælger dem.",
+  "Brightdesk’s usual font": "Brightdesks sædvanlige skrifttype",
+  "Use this computer’s language": "Brug denne computers sprog",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Menuer, stavning, diktering og skrifttypen til skrivning indstilles efter denne computers sprog og område. Hvis du ændrer noget af det, beholdes dit valg.",
+  "Menus are shown in English because there is no translation for {name} yet.": "Menuerne vises på engelsk, fordi der endnu ikke er en oversættelse til {name}.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "Diktering på {name} er endnu ikke tilgængelig offline. Diktering skriver stadig engelsk.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Gratis skrifttyper til {name} findes i skrifttypelisten, for eksempel {name2}. En skrifttype hentes kun, når du vælger den."
 }

@@ -397,6 +397,14 @@
     "notes.templateWarmPaper": "Warmes Papier",
     "notes.templateBluePaper": "Blaues Papier",
     "notes.templateGreenPaper": "Grünes Papier",
-    "notes.templateLavenderPaper": "Lavendelfarbenes Papier"
+    "notes.templateLavenderPaper": "Lavendelfarbenes Papier",
+    "language.typingFontTitle": "Schriftart zum Schreiben",
+    "language.typingFontDescription": "Die Schriftart für neuen Text, den Sie eingeben. Schriftarten, die bereits auf diesem Computer sind, werden aufgeführt. Weitere kostenlose Schriftarten können Sie in der Schriftartenliste herunterladen, wenn Sie sie auswählen.",
+    "language.typingFontUsual": "Übliche Brightdesk-Schriftart",
+    "language.followComputer": "Sprache dieses Computers verwenden",
+    "language.followComputerHelp": "Menüs, Rechtschreibung, Diktieren und die Schriftart zum Schreiben werden nach Sprache und Region dieses Computers eingestellt. Wenn Sie etwas davon ändern, bleibt Ihre Wahl erhalten.",
+    "language.menuFallback": "Die Menüs werden auf Englisch angezeigt, weil es noch keine Übersetzung für {name} gibt.",
+    "language.dictationUnavailable": "Diktieren auf {name} ist offline noch nicht verfügbar. Diktieren schreibt weiterhin Englisch.",
+    "language.fontSuggestion": "Kostenlose Schriftarten für {name} finden Sie in der Schriftartenliste, zum Beispiel {name2}. Eine Schriftart wird nur heruntergeladen, wenn Sie sie auswählen."
   }
 }

@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "此檔案其實不是 {name1} 檔案，雖然其名稱以 .{name2} 結尾。",
   "This file is not really a .{name} file.": "此檔案其實不是 .{name} 檔案。",
   "{name} found something harmful in this file, so it was not imported.": "{name} 在此檔案中發現有害內容，因此未匯入。",
-  "This kind of file cannot be a template here. Choose a {name} file.": "這類檔案無法在這裡作為範本。請選擇 {name} 檔案。"
+  "This kind of file cannot be a template here. Choose a {name} file.": "這類檔案無法在這裡作為範本。請選擇 {name} 檔案。",
+  "Typing font": "輸入字型",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "用於您新輸入文字的字型。列出的是這部電腦上已有的字型。其他免費字型可在選取時從字型清單下載。",
+  "Brightdesk’s usual font": "Brightdesk 常用字型",
+  "Use this computer’s language": "使用這部電腦的語言",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "選單、拼字檢查、聽寫和輸入字型會依這部電腦的語言和地區設定。您變更其中任何一項後，都會保留您的選擇。",
+  "Menus are shown in English because there is no translation for {name} yet.": "由於還沒有{name}翻譯，選單以英文顯示。",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "{name}聽寫暫不支援離線使用。聽寫仍會輸入英文。",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "字型清單中有適用於{name}的免費字型，例如 {name2}。只有在您選取字型時才會下載。"
 }

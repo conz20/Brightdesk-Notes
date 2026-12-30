@@ -73,6 +73,14 @@
     "apps.notesDescription": "ノート、ページ、セクション、リスト、アイデアを記録します。",
     "language.allInstalled": "すべての言語がインストールされています。",
     "common.zoomIn": "拡大",
-    "common.zoomOut": "縮小"
+    "common.zoomOut": "縮小",
+    "language.typingFontTitle": "入力用フォント",
+    "language.typingFontDescription": "新しく入力する文字のフォントです。このコンピューターにあるフォントが表示されます。ほかの無料フォントは、選んだときにフォント一覧からダウンロードできます。",
+    "language.typingFontUsual": "Brightdesk の標準フォント",
+    "language.followComputer": "このコンピューターの言語を使う",
+    "language.followComputerHelp": "メニュー、スペルチェック、音声入力、入力用フォントは、このコンピューターの言語と地域に合わせて設定されます。どれかを変更すると、その選択は保持されます。",
+    "language.menuFallback": "{name} の翻訳がまだないため、メニューは英語で表示されます。",
+    "language.dictationUnavailable": "{name} の音声入力はまだオフラインで利用できません。音声入力は引き続き英語で入力します。",
+    "language.fontSuggestion": "{name} 用の無料フォントはフォント一覧にあります（例: {name2}）。フォントは選んだときだけダウンロードされます。"
   }
 }

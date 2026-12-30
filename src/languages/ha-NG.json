@@ -73,6 +73,14 @@
     "apps.notesDescription": "Rubuta tunatarwa, jeri da tunaninka na yau da kullum.",
     "language.allInstalled": "An shigar da duk fakitin harshe da ke cikin wannan kundin.",
     "common.zoomIn": "Zuƙo kusa",
-    "common.zoomOut": "Zuƙo nesa"
+    "common.zoomOut": "Zuƙo nesa",
+    "language.typingFontTitle": "Rubutun bugawa",
+    "language.typingFontDescription": "Rubutun da ake amfani da shi don sabon rubutun da kake bugawa. An jera rubutun da ke kan wannan kwamfuta. Za a iya sauke wasu rubutun kyauta daga jerin rubutun idan ka zaɓe su.",
+    "language.typingFontUsual": "Rubutun Brightdesk na yau da kullum",
+    "language.followComputer": "Yi amfani da harshen wannan kwamfuta",
+    "language.followComputerHelp": "Ana saita menu, rubutun kalmomi, rubutu da murya da rubutun bugawa daga harshe da yankin wannan kwamfuta. Idan ka canza ɗaya daga cikinsu, za a riƙe zaɓinka.",
+    "language.menuFallback": "Ana nuna menu da Turanci saboda babu fassarar {name} tukuna.",
+    "language.dictationUnavailable": "Rubutu da murya a {name} bai samu ba tare da intanet ba tukuna. Rubutu da murya yana ci gaba da rubuta Turanci.",
+    "language.fontSuggestion": "Akwai rubutun kyauta na {name} a jerin rubutun, misali {name2}. Ana sauke rubutu ne kawai idan ka zaɓe shi."
   }
 }

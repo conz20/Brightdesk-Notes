@@ -73,6 +73,14 @@
     "apps.notesDescription": "Leg herinneringen, lijstjes en dagelijkse gedachten vast.",
     "language.allInstalled": "Alle taalpakketten in deze catalogus zijn geïnstalleerd.",
     "common.zoomIn": "Inzoomen",
-    "common.zoomOut": "Uitzoomen"
+    "common.zoomOut": "Uitzoomen",
+    "language.typingFontTitle": "Lettertype voor typen",
+    "language.typingFontDescription": "Het lettertype voor nieuwe tekst die je typt. Lettertypen die al op deze computer staan, worden getoond. Andere gratis lettertypen kun je downloaden uit de lettertypenlijst wanneer je ze kiest.",
+    "language.typingFontUsual": "Gebruikelijk lettertype van Brightdesk",
+    "language.followComputer": "De taal van deze computer gebruiken",
+    "language.followComputerHelp": "Menu’s, spelling, dicteren en het lettertype voor typen worden ingesteld op de taal en regio van deze computer. Als je er een wijzigt, blijft je keuze bewaard.",
+    "language.menuFallback": "De menu’s staan in het Engels omdat er nog geen vertaling voor {name} is.",
+    "language.dictationUnavailable": "Dicteren in het {name} is nog niet offline beschikbaar. Dicteren typt nog steeds Engels.",
+    "language.fontSuggestion": "Gratis lettertypen voor {name} staan in de lettertypenlijst, bijvoorbeeld {name2}. Een lettertype wordt alleen gedownload als je het kiest."
   }
 }

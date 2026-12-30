@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "Tämä tiedosto ei oikeasti ole {name1}-tiedosto, vaikka sen nimi päättyy .{name2}.",
   "This file is not really a .{name} file.": "Tämä tiedosto ei oikeasti ole .{name}-tiedosto.",
   "{name} found something harmful in this file, so it was not imported.": "{name} löysi tiedostosta jotain haitallista, joten sitä ei tuotu.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "Tällainen tiedosto ei voi olla malli tässä. Valitse {name}-tiedosto."
+  "This kind of file cannot be a template here. Choose a {name} file.": "Tällainen tiedosto ei voi olla malli tässä. Valitse {name}-tiedosto.",
+  "Typing font": "Kirjoitusfontti",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Fontti uudelle kirjoittamallesi tekstille. Tällä tietokoneella jo olevat fontit näytetään. Muita ilmaisia fontteja voi ladata fonttiluettelosta, kun valitset ne.",
+  "Brightdesk’s usual font": "Brightdeskin tavallinen fontti",
+  "Use this computer’s language": "Käytä tämän tietokoneen kieltä",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Valikot, oikeinkirjoitus, sanelu ja kirjoitusfontti asetetaan tämän tietokoneen kielen ja alueen mukaan. Jos muutat jotakin niistä, valintasi säilyy.",
+  "Menus are shown in English because there is no translation for {name} yet.": "Valikot näytetään englanniksi, koska kielelle {name} ei ole vielä käännöstä.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "Sanelu kielellä {name} ei ole vielä käytettävissä ilman yhteyttä. Sanelu kirjoittaa edelleen englantia.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Ilmaisia fontteja kielelle {name} on fonttiluettelossa, esimerkiksi {name2}. Fontti ladataan vain, kun valitset sen."
 }

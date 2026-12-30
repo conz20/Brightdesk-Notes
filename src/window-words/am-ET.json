@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "ይህ ፋይል ስሙ በ.{name2} ቢያልቅም በእውነቱ የ{name1} ፋይል አይደለም።",
   "This file is not really a .{name} file.": "ይህ ፋይል በእውነቱ የ.{name} ፋይል አይደለም።",
   "{name} found something harmful in this file, so it was not imported.": "{name} በዚህ ፋይል ውስጥ ጎጂ ነገር ስላገኘ ፋይሉ አልገባም።",
-  "This kind of file cannot be a template here. Choose a {name} file.": "ይህ አይነት ፋይል እዚህ አብነት ሊሆን አይችልም። የ{name} ፋይል ይምረጡ።"
+  "This kind of file cannot be a template here. Choose a {name} file.": "ይህ አይነት ፋይል እዚህ አብነት ሊሆን አይችልም። የ{name} ፋይል ይምረጡ።",
+  "Typing font": "የመተየቢያ ፊደል",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "ለሚተይቡት አዲስ ጽሑፍ የሚውል ፊደል። በዚህ ኮምፒውተር ላይ ያሉ ፊደላት ተዘርዝረዋል። ሌሎች ነፃ ፊደላትን ሲመርጧቸው ከፊደል ዝርዝሩ ማውረድ ይቻላል።",
+  "Brightdesk’s usual font": "የBrightdesk የተለመደ ፊደል",
+  "Use this computer’s language": "የዚህን ኮምፒውተር ቋንቋ ተጠቀም",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "ምናሌዎች፣ ፊደል ማረሚያ፣ በድምጽ መጻፍ እና የመተየቢያ ፊደል ከዚህ ኮምፒውተር ቋንቋ እና ክልል ይዘጋጃሉ። አንዱን ከቀየሩ ምርጫዎ ይቀመጣል።",
+  "Menus are shown in English because there is no translation for {name} yet.": "ለ{name} ገና ትርጉም ስለሌለ ምናሌዎች በእንግሊዝኛ ይታያሉ።",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "በ{name} በድምጽ መጻፍ ገና ከመስመር ውጭ አይገኝም። በድምጽ መጻፍ አሁንም እንግሊዝኛ ይጽፋል።",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "ለ{name} ነፃ ፊደላት በፊደል ዝርዝሩ ውስጥ አሉ፤ ለምሳሌ {name2}። ፊደል የሚወርደው ሲመርጡት ብቻ ነው።"
 }

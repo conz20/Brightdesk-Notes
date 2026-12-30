@@ -954,5 +954,13 @@
   "This file is not really a {name1} file, even though its name ends in .{name2}.": "File ini sebenarnya bukan file {name1}, meskipun namanya berakhiran .{name2}.",
   "This file is not really a .{name} file.": "File ini sebenarnya bukan file .{name}.",
   "{name} found something harmful in this file, so it was not imported.": "{name} menemukan sesuatu yang berbahaya dalam file ini, jadi file tidak diimpor.",
-  "This kind of file cannot be a template here. Choose a {name} file.": "Jenis file ini tidak dapat menjadi templat di sini. Pilih file {name}."
+  "This kind of file cannot be a template here. Choose a {name} file.": "Jenis file ini tidak dapat menjadi templat di sini. Pilih file {name}.",
+  "Typing font": "Font pengetikan",
+  "The font for new text you type. Fonts already on this computer are listed. Other free fonts can be downloaded from the font list when you choose them.": "Font untuk teks baru yang Anda ketik. Font yang sudah ada di komputer ini ditampilkan. Font gratis lainnya dapat diunduh dari daftar font saat Anda memilihnya.",
+  "Brightdesk’s usual font": "Font biasa Brightdesk",
+  "Use this computer’s language": "Gunakan bahasa komputer ini",
+  "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Menu, ejaan, dikte, dan font pengetikan diatur menurut bahasa dan wilayah komputer ini. Jika Anda mengubah salah satunya, pilihan Anda tetap disimpan.",
+  "Menus are shown in English because there is no translation for {name} yet.": "Menu ditampilkan dalam bahasa Inggris karena belum ada terjemahan untuk {name}.",
+  "Dictation in {name} is not available offline yet. Dictation still types English.": "Dikte dalam {name} belum tersedia secara offline. Dikte tetap mengetik dalam bahasa Inggris.",
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Font gratis untuk {name} ada di daftar font, misalnya {name2}. Font hanya diunduh saat Anda memilihnya."
 }
