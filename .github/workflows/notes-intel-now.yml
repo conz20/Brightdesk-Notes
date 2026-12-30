@@ -1,0 +1,53 @@
+name: Notes on an Intel Mac now
+on:
+  push:
+    branches: [check/notes-intel-now-2026-12-30]
+permissions:
+  contents: read
+jobs:
+  intel:
+    name: Build and check Notes on an Intel Mac
+    runs-on: macos-15-intel
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 26.14.0
+      - run: npm ci --no-audit --no-fund
+      - name: Install the pinned Rust toolchain with both Mac targets
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - name: Build the universal OneNote helper
+        run: |
+          cargo generate-lockfile --manifest-path vendor-onenote/Cargo.toml
+          cargo test --manifest-path vendor-onenote/Cargo.toml --locked
+          for t in aarch64-apple-darwin x86_64-apple-darwin; do
+            cargo build --manifest-path vendor-onenote/Cargo.toml --release --locked --target $t
+          done
+          mkdir -p vendor-onenote/target/release
+          lipo -create vendor-onenote/target/aarch64-apple-darwin/release/brightdesk-onenote-helper vendor-onenote/target/x86_64-apple-darwin/release/brightdesk-onenote-helper -output vendor-onenote/target/release/brightdesk-onenote-helper
+          chmod 755 vendor-onenote/target/release/brightdesk-onenote-helper
+      - run: node scripts/verify-onenote-helper-resource.js
+      - name: Install CMake and Ninja
+        run: python3 -m pip install --upgrade --break-system-packages cmake ninja
+      - run: npm run dist:product:mac
+      - run: node scripts/verify-packaged-onenote-helper.js mac
+      - run: npm run verify:product:mac
+      - name: Install it, use it without internet, install it again and uninstall it on an Intel Mac
+        timeout-minutes: 45
+        run: |
+          test "$(uname -m)" = x86_64
+          node scripts/verify-installer.js mac release/apps/notes
+      - name: Keep the offline acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: notes-intel-evidence
+          path: offline-evidence/**
+          if-no-files-found: warn
+          retention-days: 7
