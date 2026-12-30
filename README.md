@@ -252,7 +252,7 @@ This runs Notes from its source code.
 
 `scripts/verify-installed-acceptance.js` runs the cases of the Brightdesk offline-first test matrix on the program the installer puts in place. `scripts/verify-installer.js` calls it for every installed form (Windows installer, macOS disk image and package, Linux deb package and AppImage), and the installer workflow keeps a report of every case for 30 days (the `Brightdesk-Notes-offline-evidence-<platform>` files of each run). The internet is replaced by a stand-in that refuses requests, or later lets a secure connection begin and hangs up, and keeps the first bytes of each request. It checks:
 
-- OF-003: a notebook, a section and pages are made, edited and reordered; a local text file is attached and opened; search finds the page and the file's words; dictation turns generated sound into words with the bundled speech model (the test computers have no microphone);
+- OF-003: a notebook, a section and pages are made, edited and reordered; a local text file is attached and opened; search finds the page and the file's words; the bundled speech model starts and processes one second of generated sound with no internet, and the report says which words, if any, came out of that made-up sound; recognising real speech is not checked (the test computers have no microphone);
 - OF-004: a Markdown file is imported through the real file field, converted back to Markdown locally and found by search. Writing an export file opens the system's Save window, which an unattended test cannot answer, so that part is not run;
 - OF-005: a backup stopped half way (the `.part` folder its writer leaves) is not offered, the last complete backup opens with every note, and a new one can be made. The notebooks themselves live in Chromium's local storage, whose journal cannot be stopped at a chosen byte from outside;
 - OF-007 and OF-008: an optional font download and the update check fail cleanly offline while typing still saves; after reconnecting, nothing is repeated by itself and asking for new fonts works again without a restart;
@@ -275,6 +275,8 @@ Brightdesk is an independent product; these source imports do not imply Microsof
 ## Installer build script
 
 `scripts/build-app.js` starts electron-builder's own CLI with the running Node.js binary rather than `npx` through a shell, so installer builds on Windows also work from folders whose paths contain spaces or shell characters. `tests/build-app-invocation.test.js` covers this.
+
+The installer builder uses `tar` 8.1.6, the first version with fixes for the high-severity `tar` notices of December 2026. `tar` is a build tool only and is not part of the installed app.
 
 ## README freshness check
 
