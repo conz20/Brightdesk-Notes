@@ -973,5 +973,9 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Diktering på {name} er ennå ikke tilgjengelig uten nett. Diktering skriver fortsatt engelsk.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Gratis skrifter for {name} finnes i skriftlisten, for eksempel {name2}. En skrift lastes bare ned når du velger den.",
   "Collapse the ribbon": "Skjul båndet",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Denne typen fil kan ikke åpnes. Velg en DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML- eller BDESK-fil.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Dette ville gitt mer enn 250 000 celler.",
+  "This file has more than 256 sheets.": "Filen har mer enn 256 ark.",
+  "This file could not be imported.": "Filen kunne ikke importeres.",
   "Always show the ribbon": "Vis alltid båndet"
 }

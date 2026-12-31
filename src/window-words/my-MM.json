@@ -973,5 +973,9 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} ဖြင့် အသံဖြင့် ရေးခြင်းကို အင်တာနက်မပါဘဲ မသုံးနိုင်သေးပါ။ အသံဖြင့် ရေးခြင်းသည် အင်္ဂလိပ်ဘာသာကိုသာ ဆက်ရိုက်ပါသည်။",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} အတွက် အခမဲ့ ဖောင့်များသည် ဖောင့်စာရင်းတွင် ရှိသည်၊ ဥပမာ {name2}။ ဖောင့်ကို သင်ရွေးချယ်မှသာ ဒေါင်းလုဒ်လုပ်သည်။",
   "Collapse the ribbon": "ဖဲကြိုးကို ခေါက်သိမ်းရန်",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "ဤဖိုင်အမျိုးအစားကို ဖွင့်၍မရပါ။ DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML သို့မဟုတ် BDESK ဖိုင်ကို ရွေးပါ။",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "၎င်းသည် ဆဲလ် 250,000 ထက် ပိုများစေမည်။",
+  "This file has more than 256 sheets.": "ဤဖိုင်တွင် စာရွက် 256 ခုထက် ပိုများနေသည်။",
+  "This file could not be imported.": "ဤဖိုင်ကို တင်သွင်း၍မရပါ။",
   "Always show the ribbon": "ဖဲကြိုးကို အမြဲပြရန်"
 }

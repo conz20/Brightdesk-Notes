@@ -973,5 +973,9 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Hindi pa available offline ang pagdidikta sa {name}. Ingles pa rin ang tina-type ng pagdidikta.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "May mga libreng font para sa {name} sa listahan ng font, halimbawa {name2}. Dina-download lang ang font kapag pinili mo ito.",
   "Collapse the ribbon": "I-collapse ang ribbon",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Hindi mabubuksan ang ganitong uri ng file. Pumili ng DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML o BDESK na file.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Lalampas ito sa 250,000 cell.",
+  "This file has more than 256 sheets.": "Mahigit 256 ang sheet ng file na ito.",
+  "This file could not be imported.": "Hindi na-import ang file na ito.",
   "Always show the ribbon": "Palaging ipakita ang ribbon"
 }

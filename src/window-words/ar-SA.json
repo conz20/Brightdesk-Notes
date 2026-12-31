@@ -973,5 +973,9 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "الإملاء الصوتي بـ{name} غير متاح دون اتصال بعد. لا يزال الإملاء الصوتي يكتب بالإنجليزية.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "توجد خطوط مجانية لـ{name} في قائمة الخطوط، مثل {name2}. لا يُنزَّل الخط إلا عند اختيارك له.",
   "Collapse the ribbon": "طي الشريط",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "لا يمكن فتح هذا النوع من الملفات. اختر ملف DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML أو BDESK.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "سيُنشئ هذا أكثر من 250,000 خلية.",
+  "This file has more than 256 sheets.": "يحتوي هذا الملف على أكثر من 256 ورقة.",
+  "This file could not be imported.": "تعذر استيراد هذا الملف.",
   "Always show the ribbon": "إظهار الشريط دائماً"
 }

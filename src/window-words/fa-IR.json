@@ -973,5 +973,9 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "دیکته صوتی به {name} هنوز به‌صورت آفلاین در دسترس نیست. دیکته صوتی همچنان انگلیسی می‌نویسد.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "قلم‌های رایگان برای {name} در فهرست قلم‌ها هستند، برای نمونه {name2}. قلم تنها زمانی بارگیری می‌شود که آن را انتخاب کنید.",
   "Collapse the ribbon": "جمع کردن نوار ابزار",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "این نوع پرونده باز نمی‌شود. یک پروندهٔ DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML یا BDESK انتخاب کنید.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "با این کار بیش از 250,000 خانه ساخته می‌شود.",
+  "This file has more than 256 sheets.": "این پرونده بیش از 256 برگه دارد.",
+  "This file could not be imported.": "این پرونده وارد نشد.",
   "Always show the ribbon": "همیشه نوار ابزار نمایش داده شود"
 }
