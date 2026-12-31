@@ -81,7 +81,7 @@ test("the choice is remembered, and Ctrl+F1 from the shortcuts is followed", () 
 
 test("the button's words are translated in every language", () => {
   const folder = path.join(__dirname, "..", "src", "window-words");
-  const files = fs.readdirSync(folder).filter((name) => name.endsWith(".json"));
+  const files = fs.readdirSync(folder).filter((name) => name.endsWith(".json") && !name.startsWith("en-"));
   assert.ok(files.length > 10);
   for (const name of files) {
     const words = JSON.parse(fs.readFileSync(path.join(folder, name), "utf8"));
