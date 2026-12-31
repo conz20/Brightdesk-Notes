@@ -74,7 +74,7 @@ jobs:
       matrix:
         # Mac machines are scarce on the free plan, so Mac runs once a day and before a release, not on every change.
         os: >-
-          ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+          ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'security/js-yaml-4.3.3-2026-12-31'))
           && '["ubuntu-latest","windows-latest","macos-latest"]'
           || '["ubuntu-latest","windows-latest"]') }}
     runs-on: ${{ matrix.os }}
@@ -138,7 +138,7 @@ jobs:
       matrix:
         # Mac machines are scarce on the free plan, so Mac runs once a day and before a release, not on every change.
         include: >-
-          ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+          ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.head_ref == 'security/js-yaml-4.3.3-2026-12-31'))
           && '[{"platform":"win","runner":"windows-latest","helper_artifact":"brightdesk-onenote-helper-windows-latest"},{"platform":"mac","runner":"macos-latest","helper_artifact":"brightdesk-onenote-helper-macos-latest"},{"platform":"linux","runner":"ubuntu-latest","helper_artifact":"brightdesk-onenote-helper-ubuntu-latest"}]'
           || '[{"platform":"win","runner":"windows-latest","helper_artifact":"brightdesk-onenote-helper-windows-latest"},{"platform":"linux","runner":"ubuntu-latest","helper_artifact":"brightdesk-onenote-helper-ubuntu-latest"}]') }}
     runs-on: ${{ matrix.runner }}
@@ -200,7 +200,7 @@ jobs:
           retention-days: 14
   intel-mac:
     name: Check the mac desktop installer on an Intel Mac
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' || (github.event_name == 'pull_request' && github.head_ref == 'security/js-yaml-4.3.3-2026-12-31')
     needs: build
     runs-on: macos-15-intel
     timeout-minutes: 60
