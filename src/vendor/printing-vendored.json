@@ -1,12 +1,13 @@
 {
   "note": "Copied by Brightdesk-Printing/scripts/sync-to-product.mjs. Do not edit these files here.",
-  "source": "dc5b2a9942b00cd12e5b18d26e63aaa8d69a984a",
+  "source": "ff193db5ffd0ddaa8cb81447786ff15772624b68",
   "files": {
     "brightdesk-printing/desktop/package.json": "8005a3491db7d92f36ac66369861589f9c47123d3a7c71e643fc2c06168cd45a",
-    "brightdesk-printing/desktop/print-page.js": "de1cae14ac0c7129859e181d04e604a5dfc3174b21fc95ea3edd66409226cacc",
+    "brightdesk-printing/desktop/print-page.js": "5932bc2681922b58cc5c05edff89884411da36d668781a53f520a62d9d9d3cbb",
     "brightdesk-printing/desktop/print-paper.js": "2eee25a84ab20acfba01803786087ce467fbde7ef6f0adb71368105ed08b7022",
-    "brightdesk-printing/desktop/print-service.js": "f3594471a054a5012c82a9cbf5e3be1e117bccda057ecabaa15ee320af5a6586",
+    "brightdesk-printing/desktop/print-service.js": "fcb34a8ffccb37ac4a6225ca6b764534b7fabe2d976ce31932ed23b2e60abc84",
     "brightdesk-printing/desktop/print-settings.js": "999cc8d71dad864fffa6644a90a20de1816758ce95d63dc6e16a9b8293ef6c19",
+    "brightdesk-printing/desktop/safe-save.js": "16b66f9d6e93ca48fbdb8fb6ce5765b6284d2e3c2d30c5a5e71ce53eb0abbc7f",
     "brightdesk-printing/src/printer-capabilities.mjs": "6a24741301ad2d82f9c7e3edb589e019d21212206d4ea9a60bb52c54c72a1c05",
     "brightdesk-printing/src/printer-settings.mjs": "facf5beee3d95d761998d7cfac76c14ceb733db3edfa8da0c6b76cded2cc8eb4",
     "brightdesk-printing/src/printer-states.mjs": "284b442a35382a008db110813b89c3a1a7ad152fb882c9123aedcbb04293b71d",

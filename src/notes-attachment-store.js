@@ -3,6 +3,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { writeFileSafely } = require('./safe-save');
 
 const DEFAULT_MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 const MAX_SEARCHABLE_TEXT_BYTES = 1024 * 1024;
@@ -94,7 +95,7 @@ function hashBuffer(buffer) {
 // Without a vault every file is an ordinary file.
 const OPEN_VAULT = { openBytes: bytes => bytes, isSealed: () => false };
 
-function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAULT_MAX_ATTACHMENT_BYTES, vault = OPEN_VAULT } = {}) {
+function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAULT_MAX_ATTACHMENT_BYTES, vault = OPEN_VAULT, io = fs } = {}) {
   if (typeof baseDirectory !== 'string' || !baseDirectory.trim()) {
     throw new Error('A local attachment storage directory is required.');
   }
@@ -154,9 +155,7 @@ function createNotesAttachmentStore({ baseDirectory, maxAttachmentBytes = DEFAUL
 
   // The new form is written beside the old one first, so a sudden stop never leaves half a file.
   async function replaceFile(target, bytes) {
-    const beside = `${target}.new`;
-    await fs.writeFile(beside, bytes, { mode: 0o600 });
-    await fs.rename(beside, target);
+    await writeFileSafely(target, bytes, io);
   }
 
   async function sealFile(metadata, protection) {

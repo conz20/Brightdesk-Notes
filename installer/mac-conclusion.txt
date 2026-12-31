@@ -1,3 +1,11 @@
 Brightdesk has been installed.
 
 You can open Brightdesk from your Applications folder.
+
+The first time you open Brightdesk Notes, macOS may say it cannot check it for harmful software. This is because this version is not yet signed by Apple. To open it:
+
+1. Open System Settings and click Privacy & Security.
+2. Scroll down to Security, find the message about Brightdesk Notes and click Open Anyway.
+3. Click Open Anyway again and enter your Mac password.
+
+After that, Brightdesk Notes opens normally every time.
