@@ -5,7 +5,7 @@ const SAVE = 0;
 const CANCEL = 2;
 
 // finish(choice) asks the page to save or discard, and resolves true when the window may close.
-function guardUnsavedClose({ window, productName, showMessageBox, finish, onCancelled = () => {}, onFinished = () => {} }) {
+function guardUnsavedClose({ window, productName, showMessageBox, finish, words = () => ({}), onCancelled = () => {}, onFinished = () => {} }) {
   let unsaved = false;
   let failed = false;
   let asking = false;
@@ -19,17 +19,21 @@ function guardUnsavedClose({ window, productName, showMessageBox, finish, onCanc
   async function ask() {
     asking = true;
     try {
+      const chosen = words();
+      const say = text => (chosen[text] || text).replaceAll('{name}', productName);
       const { response } = await showMessageBox({
         type: 'question',
-        buttons: ['Save', "Don't save", 'Cancel'],
+        buttons: [say('Save'), say("Don't save"), say('Cancel')],
         defaultId: SAVE,
         cancelId: CANCEL,
         noLink: true,
         title: productName,
-        message: 'Do you want to save your changes?',
-        detail: failed
-          ? `${productName} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.`
-          : "AutoSave is off. If you don't save, your latest changes will be lost."
+        message: say('Do you want to save your changes?'),
+        detail: say(
+          failed
+            ? "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost."
+            : "AutoSave is off. If you don't save, your latest changes will be lost."
+        )
       });
       if (response === CANCEL) {
         onCancelled();

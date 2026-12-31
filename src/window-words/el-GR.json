@@ -974,5 +974,9 @@
   "Restart": "Επανεκκίνηση",
   "Some saved work in {name} was damaged": "Κάποια αποθηκευμένη εργασία στο {name} ήταν κατεστραμμένη",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "Το {name} δεν μπόρεσε να την ανοίξει και ξεκίνησε χωρίς αυτήν. Ένα αντίγραφο της κατεστραμμένης εργασίας διατηρείται σε αυτόν τον υπολογιστή.",
-  "Save the damaged copy as a file": "Αποθήκευση του κατεστραμμένου αντιγράφου ως αρχείο"
+  "Save the damaged copy as a file": "Αποθήκευση του κατεστραμμένου αντιγράφου ως αρχείο",
+  "Do you want to save your changes?": "Θέλετε να αποθηκεύσετε τις αλλαγές σας;",
+  "Don't save": "Να μην αποθηκευτούν",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Αυτόματη αποθήκευση: ανενεργή. Αν δεν αποθηκεύσετε, οι τελευταίες αλλαγές σας θα χαθούν.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "Το {name} δεν μπόρεσε να αποθηκεύσει τις τελευταίες αλλαγές σας. Επιλέξτε «Αποθήκευση» για να δοκιμάσετε ξανά. Αν δεν αποθηκεύσετε, θα χαθούν."
 }

@@ -974,5 +974,9 @@
   "Restart": "ફરી શરૂ કરો",
   "Some saved work in {name} was damaged": "{name}માં સાચવેલું કેટલુંક કામ બગડી ગયું હતું",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} તેને ખોલી શક્યું નહીં, તેથી તેના વિના શરૂ થયું છે. બગડેલા કામની એક નકલ આ કમ્પ્યુટર પર રાખેલી છે.",
-  "Save the damaged copy as a file": "બગડેલી નકલને ફાઇલ તરીકે સાચવો"
+  "Save the damaged copy as a file": "બગડેલી નકલને ફાઇલ તરીકે સાચવો",
+  "Do you want to save your changes?": "શું તમે તમારા ફેરફારો સાચવવા માંગો છો?",
+  "Don't save": "સાચવશો નહીં",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "ઑટોસેવ બંધ છે. જો તમે સાચવશો નહીં, તો તમારા તાજેતરના ફેરફારો ગુમાવી દેશો.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} તમારા તાજેતરના ફેરફારો સાચવી શક્યું નહીં. ફરી પ્રયાસ કરવા “સાચવો” પસંદ કરો. જો તમે સાચવશો નહીં, તો તે ગુમાવી દેશો."
 }

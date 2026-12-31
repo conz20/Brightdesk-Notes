@@ -974,5 +974,9 @@
   "Restart": "Mulakan semula",
   "Some saved work in {name} was damaged": "Sebahagian kerja yang disimpan dalam {name} telah rosak",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} tidak dapat membukanya, jadi ia dimulakan tanpa kerja itu. Salinan kerja yang rosak disimpan pada komputer ini.",
-  "Save the damaged copy as a file": "Simpan salinan yang rosak sebagai fail"
+  "Save the damaged copy as a file": "Simpan salinan yang rosak sebagai fail",
+  "Do you want to save your changes?": "Adakah anda mahu menyimpan perubahan anda?",
+  "Don't save": "Jangan simpan",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "AutoSimpan dimatikan. Jika anda tidak menyimpan, perubahan terkini anda akan hilang.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} tidak dapat menyimpan perubahan terkini anda. Pilih \"Simpan\" untuk mencuba lagi. Jika anda tidak menyimpan, perubahan itu akan hilang."
 }

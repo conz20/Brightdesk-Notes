@@ -974,5 +974,9 @@
   "Restart": "הפעלה מחדש",
   "Some saved work in {name} was damaged": "חלק מהעבודה השמורה ב-{name} נפגם",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} לא הצליח לפתוח אותה, ולכן נפתח בלעדיה. עותק של העבודה הפגומה נשמר במחשב זה.",
-  "Save the damaged copy as a file": "שמירת העותק הפגום כקובץ"
+  "Save the damaged copy as a file": "שמירת העותק הפגום כקובץ",
+  "Do you want to save your changes?": "האם לשמור את השינויים?",
+  "Don't save": "לא לשמור",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "שמירה אוטומטית: כבוי. אם לא תשמרו, השינויים האחרונים יאבדו.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} לא הצליח לשמור את השינויים האחרונים. יש לבחור „שמירה” כדי לנסות שוב. אם לא תשמרו, הם יאבדו."
 }

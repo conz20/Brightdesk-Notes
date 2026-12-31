@@ -974,5 +974,9 @@
   "Restart": "دوبارہ شروع کریں",
   "Some saved work in {name} was damaged": "{name} میں محفوظ کچھ کام خراب ہو گیا تھا",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} اسے کھول نہیں سکا، اس لیے اس کے بغیر شروع ہوا ہے۔ خراب کام کی ایک نقل اس کمپیوٹر پر رکھی گئی ہے۔",
-  "Save the damaged copy as a file": "خراب نقل کو فائل کے طور پر محفوظ کریں"
+  "Save the damaged copy as a file": "خراب نقل کو فائل کے طور پر محفوظ کریں",
+  "Do you want to save your changes?": "کیا آپ اپنی تبدیلیاں محفوظ کرنا چاہتے ہیں؟",
+  "Don't save": "محفوظ نہ کریں",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "خودکار محفوظ بند ہے۔ اگر آپ محفوظ نہیں کرتے تو آپ کی تازہ ترین تبدیلیاں ضائع ہو جائیں گی۔",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} آپ کی تازہ ترین تبدیلیاں محفوظ نہیں کر سکا۔ دوبارہ کوشش کے لیے ”محفوظ کریں“ منتخب کریں۔ اگر آپ محفوظ نہیں کرتے تو وہ ضائع ہو جائیں گی۔"
 }

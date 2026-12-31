@@ -974,5 +974,9 @@
   "Restart": "ಮರುಪ್ರಾರಂಭಿಸಿ",
   "Some saved work in {name} was damaged": "{name} ನಲ್ಲಿ ಉಳಿಸಿದ ಕೆಲವು ಕೆಲಸ ಹಾನಿಗೊಂಡಿತ್ತು",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} ಅದನ್ನು ತೆರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ, ಆದ್ದರಿಂದ ಅದಿಲ್ಲದೆ ಪ್ರಾರಂಭವಾಗಿದೆ. ಹಾನಿಗೊಂಡ ಕೆಲಸದ ಪ್ರತಿಯನ್ನು ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ಇರಿಸಲಾಗಿದೆ.",
-  "Save the damaged copy as a file": "ಹಾನಿಗೊಂಡ ಪ್ರತಿಯನ್ನು ಫೈಲ್ ಆಗಿ ಉಳಿಸಿ"
+  "Save the damaged copy as a file": "ಹಾನಿಗೊಂಡ ಪ್ರತಿಯನ್ನು ಫೈಲ್ ಆಗಿ ಉಳಿಸಿ",
+  "Do you want to save your changes?": "ನಿಮ್ಮ ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಲು ಬಯಸುವಿರಾ?",
+  "Don't save": "ಉಳಿಸಬೇಡಿ",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "ಸ್ವಯಂ ಉಳಿಸುವಿಕೆ ಆಫ್ ಆಗಿದೆ. ನೀವು ಉಳಿಸದಿದ್ದರೆ, ನಿಮ್ಮ ಇತ್ತೀಚಿನ ಬದಲಾವಣೆಗಳು ಕಳೆದುಹೋಗುತ್ತವೆ.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} ನಿಮ್ಮ ಇತ್ತೀಚಿನ ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು “ಉಳಿಸಿ” ಆಯ್ಕೆಮಾಡಿ. ನೀವು ಉಳಿಸದಿದ್ದರೆ, ಅವು ಕಳೆದುಹೋಗುತ್ತವೆ."
 }

@@ -974,5 +974,9 @@
   "Restart": "మళ్లీ ప్రారంభించు",
   "Some saved work in {name} was damaged": "{name}లో సేవ్ చేసిన కొంత పని పాడైంది",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} దాన్ని తెరవలేకపోయింది, కాబట్టి అది లేకుండా ప్రారంభమైంది. పాడైన పని యొక్క కాపీ ఈ కంప్యూటర్‌లో ఉంచబడింది.",
-  "Save the damaged copy as a file": "పాడైన కాపీని ఫైల్‌గా సేవ్ చేయండి"
+  "Save the damaged copy as a file": "పాడైన కాపీని ఫైల్‌గా సేవ్ చేయండి",
+  "Do you want to save your changes?": "మీ మార్పులను సేవ్ చేయాలనుకుంటున్నారా?",
+  "Don't save": "సేవ్ చేయవద్దు",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "ఆటోసేవ్ ఆఫ్‌లో ఉంది. మీరు సేవ్ చేయకపోతే, మీ తాజా మార్పులు కోల్పోతారు.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} మీ తాజా మార్పులను సేవ్ చేయలేకపోయింది. మళ్లీ ప్రయత్నించడానికి “సేవ్ చేయి” ఎంచుకోండి. మీరు సేవ్ చేయకపోతే, అవి కోల్పోతారు."
 }

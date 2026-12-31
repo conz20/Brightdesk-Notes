@@ -974,5 +974,9 @@
   "Restart": "Reiniciar",
   "Some saved work in {name} was damaged": "Parte del trabajo guardado en {name} estaba dañado",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} no pudo abrirlo, por lo que se ha iniciado sin él. En este equipo se conserva una copia del trabajo dañado.",
-  "Save the damaged copy as a file": "Guardar la copia dañada como archivo"
+  "Save the damaged copy as a file": "Guardar la copia dañada como archivo",
+  "Do you want to save your changes?": "¿Desea guardar los cambios?",
+  "Don't save": "No guardar",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Autoguardado está desactivado. Si no guarda, perderá los últimos cambios.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} no pudo guardar los últimos cambios. Elija «Guardar» para intentarlo de nuevo. Si no guarda, se perderán."
 }

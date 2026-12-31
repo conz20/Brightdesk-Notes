@@ -974,5 +974,9 @@
   "Restart": "再起動",
   "Some saved work in {name} was damaged": "{name} に保存した作業の一部が破損していました",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} で開けなかったため、その作業なしで起動しました。破損した作業のコピーは、このコンピューターに保管されています。",
-  "Save the damaged copy as a file": "破損したコピーをファイルとして保存"
+  "Save the damaged copy as a file": "破損したコピーをファイルとして保存",
+  "Do you want to save your changes?": "変更を保存しますか?",
+  "Don't save": "保存しない",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "自動保存はオフです。保存しないと、最新の変更は失われます。",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} は最新の変更を保存できませんでした。もう一度試すには「保存」を選んでください。保存しないと、変更は失われます。"
 }

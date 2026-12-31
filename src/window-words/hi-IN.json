@@ -974,5 +974,9 @@
   "Restart": "फिर से शुरू करें",
   "Some saved work in {name} was damaged": "{name} में सहेजा गया कुछ काम खराब हो गया था",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} इसे खोल नहीं सका, इसलिए इसके बिना शुरू हुआ है। खराब हुए काम की एक प्रति इस कंप्यूटर पर रखी गई है।",
-  "Save the damaged copy as a file": "खराब प्रति को फ़ाइल के रूप में सहेजें"
+  "Save the damaged copy as a file": "खराब प्रति को फ़ाइल के रूप में सहेजें",
+  "Do you want to save your changes?": "क्या आप अपने बदलाव सहेजना चाहते हैं?",
+  "Don't save": "न सहेजें",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "ऑटो सेव बंद है। अगर आप नहीं सहेजते, तो आपके नवीनतम बदलाव खो जाएँगे।",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} आपके नवीनतम बदलाव नहीं सहेज सका। फिर से कोशिश करने के लिए “सहेजें” चुनें। अगर आप नहीं सहेजते, तो वे खो जाएँगे।"
 }

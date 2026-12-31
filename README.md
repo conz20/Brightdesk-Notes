@@ -334,7 +334,7 @@ If the Notes window stops working, `src/frame/window-recovery.js` says so and of
 
 `tests/window-recovery.e2e.test.js` stops the real window by force and looks for the saved work afterwards. It runs with the offline acceptance tests.
 
-When a save fails, closing the window says so and keeps it open until the work is saved or the person chooses otherwise.
+When a save fails, closing the window says so and keeps it open until the work is saved or the person chooses otherwise. The question is in the language chosen for the menus.
 
 Saved work that cannot be read is never written over. Brightdesk Notes keeps the damaged copy on this computer, starts without it, says so in the chosen language and offers to save the copy as a file. The next damaged copy takes its place.
 

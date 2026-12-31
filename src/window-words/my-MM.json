@@ -974,5 +974,9 @@
   "Restart": "ပြန်လည်စတင်ရန်",
   "Some saved work in {name} was damaged": "{name} တွင် သိမ်းဆည်းထားသော အလုပ်အချို့ ပျက်စီးနေသည်",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} က ၎င်းကို ဖွင့်မရသဖြင့် ၎င်းမပါဘဲ စတင်ထားသည်။ ပျက်စီးသော အလုပ်၏ မိတ္တူကို ဤကွန်ပျူတာတွင် သိမ်းထားသည်။",
-  "Save the damaged copy as a file": "ပျက်စီးသော မိတ္တူကို ဖိုင်အဖြစ် သိမ်းဆည်းရန်"
+  "Save the damaged copy as a file": "ပျက်စီးသော မိတ္တူကို ဖိုင်အဖြစ် သိမ်းဆည်းရန်",
+  "Do you want to save your changes?": "သင့်ပြောင်းလဲမှုများကို သိမ်းဆည်းလိုပါသလား။",
+  "Don't save": "မသိမ်းဆည်းပါ",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "အလိုအလျောက် သိမ်းဆည်းခြင်း ပိတ်ထားသည်။ မသိမ်းဆည်းပါက သင့်နောက်ဆုံးပြောင်းလဲမှုများ ပျောက်ဆုံးပါမည်။",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} က သင့်နောက်ဆုံးပြောင်းလဲမှုများကို မသိမ်းဆည်းနိုင်ခဲ့ပါ။ ထပ်မံကြိုးစားရန် “သိမ်းရန်” ကို ရွေးပါ။ မသိမ်းဆည်းပါက ၎င်းတို့ ပျောက်ဆုံးပါမည်။"
 }

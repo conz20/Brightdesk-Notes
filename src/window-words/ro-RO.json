@@ -974,5 +974,9 @@
   "Restart": "Repornire",
   "Some saved work in {name} was damaged": "O parte din lucrările salvate în {name} era deteriorată",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} nu a putut să o deschidă, așa că a pornit fără ea. O copie a lucrărilor deteriorate este păstrată pe acest computer.",
-  "Save the damaged copy as a file": "Salvați copia deteriorată ca fișier"
+  "Save the damaged copy as a file": "Salvați copia deteriorată ca fișier",
+  "Do you want to save your changes?": "Doriți să salvați modificările?",
+  "Don't save": "Nu salvați",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Salvare automată: dezactivat. Dacă nu salvați, ultimele modificări se vor pierde.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} nu a putut salva ultimele modificări. Alegeți „Salvare” pentru a încerca din nou. Dacă nu salvați, se vor pierde."
 }

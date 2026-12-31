@@ -974,5 +974,9 @@
   "Restart": "Starta om",
   "Some saved work in {name} was damaged": "En del sparat arbete i {name} var skadat",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} kunde inte öppna det och startade därför utan det. En kopia av det skadade arbetet finns kvar på den här datorn.",
-  "Save the damaged copy as a file": "Spara den skadade kopian som en fil"
+  "Save the damaged copy as a file": "Spara den skadade kopian som en fil",
+  "Do you want to save your changes?": "Vill du spara dina ändringar?",
+  "Don't save": "Spara inte",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Spara automatiskt är av. Om du inte sparar går dina senaste ändringar förlorade.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} kunde inte spara dina senaste ändringar. Välj \"Spara\" för att försöka igen. Om du inte sparar går de förlorade."
 }
