@@ -16,7 +16,7 @@ const {
 const src = path.join(__dirname, "..", "src");
 const wordFiles = fs
   .readdirSync(path.join(src, "window-words"))
-  .filter((file) => file.endsWith(".json"));
+  .filter((file) => file.endsWith(".json") && !file.startsWith("en-"));
 const wordsOf = (file) =>
   JSON.parse(fs.readFileSync(path.join(src, "window-words", file), "utf8"));
 

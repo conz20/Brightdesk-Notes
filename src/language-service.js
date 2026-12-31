@@ -2,6 +2,13 @@
 
 const BUILTIN_LANGUAGES = [
   { code: 'en-AU', name: 'English (Australia)', nativeName: 'English (Australia)', file: 'en-AU.json', proofingCode: 'en-AU', isDefault: true },
+  { code: 'en-US', name: 'English (United States)', nativeName: 'English (United States)', file: 'en-US.json', proofingCode: 'en', isDefault: false },
+  { code: 'en-GB', name: 'English (United Kingdom)', nativeName: 'English (United Kingdom)', file: 'en-GB.json', proofingCode: 'en-GB', isDefault: false },
+  { code: 'en-CA', name: 'English (Canada)', nativeName: 'English (Canada)', file: 'en-CA.json', proofingCode: 'en-CA', isDefault: false },
+  { code: 'en-NZ', name: 'English (New Zealand)', nativeName: 'English (New Zealand)', file: 'en-NZ.json', proofingCode: 'en-AU', isDefault: false },
+  { code: 'en-IE', name: 'English (Ireland)', nativeName: 'English (Ireland)', file: 'en-IE.json', proofingCode: 'en-GB', isDefault: false },
+  { code: 'en-ZA', name: 'English (South Africa)', nativeName: 'English (South Africa)', file: 'en-ZA.json', proofingCode: 'en-ZA', isDefault: false },
+  { code: 'en-IN', name: 'English (India)', nativeName: 'English (India)', file: 'en-IN.json', proofingCode: 'en-GB', isDefault: false },
   { code: 'fr-FR', name: 'French (France)', nativeName: 'Français (France)', file: 'fr-FR.json', proofingCode: 'fr', isDefault: false },
   { code: 'de-DE', name: 'German (Germany)', nativeName: 'Deutsch (Deutschland)', file: 'de-DE.json', proofingCode: 'de', isDefault: false },
   { code: 'es-ES', name: 'Spanish (Spain)', nativeName: 'Español (España)', file: 'es-ES.json', proofingCode: 'es', isDefault: false },

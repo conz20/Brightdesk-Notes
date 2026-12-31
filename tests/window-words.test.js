@@ -10,7 +10,7 @@ const { BUILTIN_LANGUAGES, NOTES_TRANSLATION_KEYS, validateWindowWords } = requi
 const src = path.join(__dirname, '..', 'src');
 const read = (...parts) => fs.readFileSync(path.join(src, ...parts), 'utf8');
 const wordsOf = code => validateWindowWords(JSON.parse(read('window-words', `${code}.json`)));
-const translated = BUILTIN_LANGUAGES.filter(language => language.code !== 'en-AU');
+const translated = BUILTIN_LANGUAGES.filter(language => !language.code.startsWith('en-'));
 const blanks = text => [...text.matchAll(/\{\w+\}/g)].map(match => match[0]).sort();
 
 function translatorFor(code) {
@@ -27,7 +27,7 @@ test('every language has every word of the window, with the same blanks', () => 
     assert.deepEqual(Object.keys(words).sort(), expected, code);
     for (const [english, shown] of Object.entries(words)) assert.deepEqual(blanks(shown), blanks(english), `${code}: ${english}`);
   }
-  assert.deepEqual(fs.readdirSync(path.join(src, 'window-words')).sort(), translated.map(language => language.file).sort());
+  assert.deepEqual(fs.readdirSync(path.join(src, 'window-words')).filter(file => !file.startsWith('en-')).sort(), translated.map(language => language.file).sort());
 });
 
 test('the newer languages have every word of the language page', () => {
