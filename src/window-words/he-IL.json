@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "ברשימת הגופנים יש גופנים חינמיים ל{name}, למשל {name2}. גופן מורד רק כשבוחרים בו.",
   "Colour of the selected ink": "צבע הדיו שנבחר",
   "Thickness of the selected ink": "עובי הדיו שנבחר",
-  "Changed {count} ink strokes.": "שונו {count} קווי דיו."
+  "Changed {count} ink strokes.": "שונו {count} קווי דיו.",
+  "Collapse the ribbon": "כווץ את רצועת הכלים",
+  "Always show the ribbon": "הצג תמיד את רצועת הכלים"
 }

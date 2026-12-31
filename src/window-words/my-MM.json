@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} အတွက် အခမဲ့ ဖောင့်များသည် ဖောင့်စာရင်းတွင် ရှိသည်၊ ဥပမာ {name2}။ ဖောင့်ကို သင်ရွေးချယ်မှသာ ဒေါင်းလုဒ်လုပ်သည်။",
   "Colour of the selected ink": "ရွေးထားသော မင်အရောင်",
   "Thickness of the selected ink": "ရွေးထားသော မင်အထူ",
-  "Changed {count} ink strokes.": "မင်ကြောင်း {count} ကြောင်း ပြောင်းပြီး။"
+  "Changed {count} ink strokes.": "မင်ကြောင်း {count} ကြောင်း ပြောင်းပြီး။",
+  "Collapse the ribbon": "ဖဲကြိုးကို ခေါက်သိမ်းရန်",
+  "Always show the ribbon": "ဖဲကြိုးကို အမြဲပြရန်"
 }

@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "ពុម្ពអក្សរឥតគិតថ្លៃសម្រាប់ {name} មាននៅក្នុងបញ្ជីពុម្ពអក្សរ ឧទាហរណ៍ {name2}។ ពុម្ពអក្សរត្រូវបានទាញយកតែនៅពេលអ្នកជ្រើសរើសវាប៉ុណ្ណោះ។",
   "Colour of the selected ink": "ពណ៌ទឹកខ្មៅដែលបានជ្រើស",
   "Thickness of the selected ink": "កម្រាស់ទឹកខ្មៅដែលបានជ្រើស",
-  "Changed {count} ink strokes.": "បានប្ដូរខ្សែទឹកខ្មៅ {count}។"
+  "Changed {count} ink strokes.": "បានប្ដូរខ្សែទឹកខ្មៅ {count}។",
+  "Collapse the ribbon": "បង្រួមខ្សែបូ",
+  "Always show the ribbon": "បង្ហាញខ្សែបូជានិច្ច"
 }

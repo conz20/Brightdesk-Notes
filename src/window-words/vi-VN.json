@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Có phông chữ miễn phí cho {name} trong danh sách phông chữ, ví dụ {name2}. Phông chữ chỉ được tải xuống khi bạn chọn.",
   "Colour of the selected ink": "Màu mực đã chọn",
   "Thickness of the selected ink": "Độ dày mực đã chọn",
-  "Changed {count} ink strokes.": "Đã đổi {count} nét mực."
+  "Changed {count} ink strokes.": "Đã đổi {count} nét mực.",
+  "Collapse the ribbon": "Thu gọn dải băng",
+  "Always show the ribbon": "Luôn hiện dải băng"
 }

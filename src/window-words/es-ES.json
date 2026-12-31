@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "En la lista de fuentes hay fuentes gratuitas para {name}, por ejemplo {name2}. Una fuente solo se descarga cuando la eliges.",
   "Colour of the selected ink": "Color de la tinta seleccionada",
   "Thickness of the selected ink": "Grosor de la tinta seleccionada",
-  "Changed {count} ink strokes.": "Se cambiaron {count} trazos de tinta."
+  "Changed {count} ink strokes.": "Se cambiaron {count} trazos de tinta.",
+  "Collapse the ribbon": "Contraer la cinta de opciones",
+  "Always show the ribbon": "Mostrar siempre la cinta de opciones"
 }

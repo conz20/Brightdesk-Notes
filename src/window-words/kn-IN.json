@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} ಗಾಗಿ ಉಚಿತ ಫಾಂಟ್‌ಗಳು ಫಾಂಟ್ ಪಟ್ಟಿಯಲ್ಲಿವೆ, ಉದಾಹರಣೆಗೆ {name2}. ನೀವು ಆಯ್ಕೆ ಮಾಡಿದಾಗ ಮಾತ್ರ ಫಾಂಟ್ ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತದೆ.",
   "Colour of the selected ink": "ಆಯ್ಕೆ ಮಾಡಿದ ಶಾಯಿಯ ಬಣ್ಣ",
   "Thickness of the selected ink": "ಆಯ್ಕೆ ಮಾಡಿದ ಶಾಯಿಯ ದಪ್ಪ",
-  "Changed {count} ink strokes.": "{count} ಶಾಯಿ ಗೆರೆಗಳನ್ನು ಬದಲಾಯಿಸಲಾಗಿದೆ."
+  "Changed {count} ink strokes.": "{count} ಶಾಯಿ ಗೆರೆಗಳನ್ನು ಬದಲಾಯಿಸಲಾಗಿದೆ.",
+  "Collapse the ribbon": "ರಿಬ್ಬನ್ ಮಡಚಿ",
+  "Always show the ribbon": "ರಿಬ್ಬನ್ ಅನ್ನು ಯಾವಾಗಲೂ ತೋರಿಸಿ"
 }

@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} மொழிக்கான இலவச எழுத்துருக்கள் எழுத்துருப் பட்டியலில் உள்ளன, எடுத்துக்காட்டாக {name2}. நீங்கள் தேர்ந்தெடுத்தால் மட்டுமே எழுத்துரு பதிவிறக்கப்படும்.",
   "Colour of the selected ink": "தேர்ந்தெடுத்த மையின் நிறம்",
   "Thickness of the selected ink": "தேர்ந்தெடுத்த மையின் தடிமன்",
-  "Changed {count} ink strokes.": "{count} மை கோடுகள் மாற்றப்பட்டன."
+  "Changed {count} ink strokes.": "{count} மை கோடுகள் மாற்றப்பட்டன.",
+  "Collapse the ribbon": "ரிப்பனைச் சுருக்கு",
+  "Always show the ribbon": "ரிப்பனை எப்போதும் காட்டு"
 }

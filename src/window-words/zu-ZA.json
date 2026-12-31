@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Amafonti amahhala e-{name} asohlwini lwamafonti, isibonelo {name2}. Ifonti ilandwa kuphela lapho uyikhetha.",
   "Colour of the selected ink": "Umbala woyinki okhethiwe",
   "Thickness of the selected ink": "Ubukhulu boyinki okhethiwe",
-  "Changed {count} ink strokes.": "Kushintshwe imigqa kayinki engu-{count}."
+  "Changed {count} ink strokes.": "Kushintshwe imigqa kayinki engu-{count}.",
+  "Collapse the ribbon": "Goqa iribhoni",
+  "Always show the ribbon": "Bonisa iribhoni njalo"
 }

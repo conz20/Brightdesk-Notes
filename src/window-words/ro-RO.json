@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Fonturi gratuite pentru {name} se află în lista de fonturi, de exemplu {name2}. Un font se descarcă doar atunci când îl alegeți.",
   "Colour of the selected ink": "Culoarea cernelii selectate",
   "Thickness of the selected ink": "Grosimea cernelii selectate",
-  "Changed {count} ink strokes.": "Au fost modificate {count} linii de cerneală."
+  "Changed {count} ink strokes.": "Au fost modificate {count} linii de cerneală.",
+  "Collapse the ribbon": "Restrângeți panglica",
+  "Always show the ribbon": "Afișați întotdeauna panglica"
 }

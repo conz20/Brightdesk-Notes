@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} కోసం ఉచిత ఫాంట్‌లు ఫాంట్ జాబితాలో ఉన్నాయి, ఉదాహరణకు {name2}. మీరు ఎంచుకున్నప్పుడు మాత్రమే ఫాంట్ డౌన్‌లోడ్ అవుతుంది.",
   "Colour of the selected ink": "ఎంచుకున్న సిరా రంగు",
   "Thickness of the selected ink": "ఎంచుకున్న సిరా మందం",
-  "Changed {count} ink strokes.": "{count} సిరా గీతలు మార్చబడ్డాయి."
+  "Changed {count} ink strokes.": "{count} సిరా గీతలు మార్చబడ్డాయి.",
+  "Collapse the ribbon": "రిబ్బన్‌ను కుదించండి",
+  "Always show the ribbon": "రిబ్బన్‌ను ఎల్లప్పుడూ చూపించండి"
 }

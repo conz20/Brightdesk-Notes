@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Ilmaisia fontteja kielelle {name} on fonttiluettelossa, esimerkiksi {name2}. Fontti ladataan vain, kun valitset sen.",
   "Colour of the selected ink": "Valitun musteen väri",
   "Thickness of the selected ink": "Valitun musteen paksuus",
-  "Changed {count} ink strokes.": "Muutettiin {count} mustevetoa."
+  "Changed {count} ink strokes.": "Muutettiin {count} mustevetoa.",
+  "Collapse the ribbon": "Kutista valintanauha",
+  "Always show the ribbon": "Näytä valintanauha aina"
 }

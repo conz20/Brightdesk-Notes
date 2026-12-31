@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Akwai rubutun kyauta na {name} a jerin rubutun, misali {name2}. Ana sauke rubutu ne kawai idan ka zaɓe shi.",
   "Colour of the selected ink": "Launin tawadar da aka zaɓa",
   "Thickness of the selected ink": "Kaurin tawadar da aka zaɓa",
-  "Changed {count} ink strokes.": "An canza layukan tawada {count}."
+  "Changed {count} ink strokes.": "An canza layukan tawada {count}.",
+  "Collapse the ribbon": "Naɗe ribbon",
+  "Always show the ribbon": "Koyaushe nuna ribbon"
 }

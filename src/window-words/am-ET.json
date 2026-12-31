@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "ለ{name} ነፃ ፊደላት በፊደል ዝርዝሩ ውስጥ አሉ፤ ለምሳሌ {name2}። ፊደል የሚወርደው ሲመርጡት ብቻ ነው።",
   "Colour of the selected ink": "የተመረጠው ቀለም",
   "Thickness of the selected ink": "የተመረጠው ውፍረት",
-  "Changed {count} ink strokes.": "{count} የቀለም መስመሮች ተቀይረዋል።"
+  "Changed {count} ink strokes.": "{count} የቀለም መስመሮች ተቀይረዋል።",
+  "Collapse the ribbon": "ሪባኑን ሰብስብ",
+  "Always show the ribbon": "ሪባኑን ሁልጊዜ አሳይ"
 }

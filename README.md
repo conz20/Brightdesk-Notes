@@ -91,6 +91,7 @@ These are configured build targets, not confirmation that a package has passed i
 
 - Work in the Notes window: a ribbon with File, Home, Insert and more, notebooks and pages at the side, and the page itself, in light and dark.
 - The ribbon always fits the window: when it is narrow, small buttons keep only their icons (their names stay as tips), then whole groups fold into one button that opens them.
+- The ribbon can be collapsed to its tabs and shown again, with the button at the end of the tab row, Ctrl+F1, or by double-clicking a tab. While collapsed, clicking a tab opens its commands over the page until one is used. The choice is remembered.
 - Turn AutoSave on or off at the top left. When it is off, changes wait for Save, the title bar shows "Not saved", and closing asks whether to save.
 - Undo and Redo take back any change, one step at a time.
 - Dictate in 19 languages into any text box, and choose the language in the dictation bar. Speech becomes text on this computer, with no internet, and no sound is kept. Accuracy differs between languages. If unclear sound makes the speech files repeat themselves, the repeat is typed once.
@@ -164,7 +165,7 @@ The macOS installer is universal: it runs on Apple-chip and Intel Macs. After th
 
 ## Run from source
 
-Use Node.js **26.14.0**.
+Use Node.js **26.15.1**.
 
 The current `main` branch pins Electron **45.8.2**, which embeds Node.js **24.24.0**. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**. Brightdesk Voice is installed from its pinned Git revision over HTTPS, so a fresh install does not need GitHub SSH keys. Electron's bundled runtime is separate from the development runtime. The separate consolidated toolchain update in [Brightdesk Notes PR #51](https://github.com/conz20/Brightdesk-Notes/pull/51) remains a draft and is not treated as merged or verified.
 
@@ -198,7 +199,7 @@ MIT does not grant a general right to present a modified build as an official Br
 
 ## CI and installer build cadence
 
-The routine private-repository validation pipeline is prepared in [`.circleci/config.yml`](.circleci/config.yml). It uses pinned Node.js **26.14.0** and Rust **1.100.1**, runs the Node.js tests, Rust formatting/tests/Clippy, Linux native-helper build, release preflight, dependency audit and README freshness check. It is configured for the `main` branch only and uses one medium Linux Docker job.
+The routine private-repository validation pipeline is prepared in [`.circleci/config.yml`](.circleci/config.yml). It uses pinned Node.js **26.15.1** and Rust **1.100.1**, runs the Node.js tests, Rust formatting/tests/Clippy, Linux native-helper build, release preflight, dependency audit and README freshness check. It is configured for the `main` branch only and uses one medium Linux Docker job.
 
 **Activation is required:** the repository owner must create or sign in to a CircleCI Free account, connect GitHub, and grant the CircleCI GitHub App access to **Brightdesk-Notes only**. This gives CircleCI access to the private source code so it can check out and validate the repository. CircleCI's published Free plan currently states no credit card is required, includes 30,000 credits per month (up to 3,000 minutes on the medium Docker resource class used here), and supports up to five active users. Free credits are capped; builds stop when they are exhausted. Do not select a paid plan or purchase extra credits. See [CircleCI Free pricing](https://circleci.com/pricing/) and [CircleCI's GitHub connection steps](https://circleci.com/docs/guides/getting-started/create-project/).
 
@@ -254,7 +255,7 @@ This runs Notes from its source code.
 `scripts/verify-installed-acceptance.js` runs the cases of the Brightdesk offline-first test matrix on the program the installer puts in place. `scripts/verify-installer.js` calls it for every installed form (Windows installer, macOS disk image and package, Linux deb package and AppImage), and the installer workflow keeps a report of every case for 30 days (the `Brightdesk-Notes-offline-evidence-<platform>` files of each run). The internet is replaced by a stand-in that refuses requests, or later lets a secure connection begin and hangs up, and keeps the first bytes of each request. It checks:
 
 - OF-003: a notebook, a section and pages are made, edited and reordered; a local text file is attached and opened; search finds the page and the file's words; the bundled speech model starts and processes one second of generated sound with no internet, and the report says which words, if any, came out of that made-up sound; recognising real speech is not checked (the test computers have no microphone);
-- OF-004: a Markdown file is imported through the real file field, converted back to Markdown locally and found by search. Writing an export file opens the system's Save window, which an unattended test cannot answer, so that part is not run;
+- OF-004: a Markdown file is imported through the real file field, converted back to Markdown locally and found by search. "OF-004 export file" then presses Export Markdown in the installed program, answers the system's Save window inside the program's main process (reached with `--inspect`, nothing in Notes changed for the test) and reads the Markdown file back from disk; if the main process cannot be reached, that case is recorded as not run;
 - OF-005: a backup stopped half way (the `.part` folder its writer leaves) is not offered, the last complete backup opens with every note, and a new one can be made. The notebooks themselves live in Chromium's local storage, whose journal cannot be stopped at a chosen byte from outside;
 - OF-007 and OF-008: an optional font download and the update check fail cleanly offline while typing still saves; after reconnecting, nothing is repeated by itself and asking for new fonts works again without a restart;
 - OF-010: unique marker words in notes, file names and folders appear in no request, and only the update and Brightdesk-Fonts addresses are asked for;
@@ -277,7 +278,9 @@ Brightdesk is an independent product; these source imports do not imply Microsof
 
 `scripts/build-app.js` starts electron-builder's own CLI with the running Node.js binary rather than `npx` through a shell, so installer builds on Windows also work from folders whose paths contain spaces or shell characters. `tests/build-app-invocation.test.js` covers this.
 
-The installer builder uses `tar` 8.1.6, the first version with fixes for the high-severity `tar` notices of December 2026. `tar` is a build tool only and is not part of the installed app.
+The installer builder uses `tar` 8.2.3, which fixes the high-severity `tar` notices of December 2026, including those published late in the month. `tar` is a build tool only and is not part of the installed app.
+
+Saving and exporting never write into the old file. `src/safe-save.js` writes a complete new file beside it, flushes it to the disk and only then gives it the old file's name, so a save that stops half-way leaves the last saved file whole.
 
 ## README freshness check
 
@@ -393,7 +396,7 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 
 ## Local Rust engine
 
-OneNote sections, notebooks and packages are read and written on this computer by a small Rust program. Exported notebooks name Brightdesk Notes as the author of each paragraph, as Microsoft's format requires, and never the person. They have been read back by an independent reader; opening them in Microsoft OneNote itself is not yet checked. Every installer build starts the packaged program and checks that Rust exports a notebook and reads it back inside it, on Windows, macOS and Linux. Rust works only on this computer and has no network access.
+OneNote sections, notebooks and packages are read and written on this computer by a small Rust program. Exported notebooks name Brightdesk Notes as the author of each paragraph, as Microsoft's format requires, and never the person. They have been read back by an independent reader; opening them in Microsoft OneNote itself is not yet checked. Every installer build starts the packaged program and checks that Rust exports a notebook and reads it back inside it, on Windows, macOS and Linux. Rust works only on this computer and has no network access. If the OneNote helper crashes without an answer, Brightdesk Notes starts it once more on a fresh private copy of the files. If it stops again, a plain message says that nothing was changed; the technical reason is written only to the local program log. There is no JavaScript OneNote reader or writer, so OneNote files need this helper. All other notebook work does not.
 
 ## When the Mac checks run
 

@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} için ücretsiz yazı tipleri yazı tipi listesinde bulunur, örneğin {name2}. Yazı tipi yalnızca siz seçtiğinizde indirilir.",
   "Colour of the selected ink": "Seçili mürekkebin rengi",
   "Thickness of the selected ink": "Seçili mürekkebin kalınlığı",
-  "Changed {count} ink strokes.": "{count} mürekkep çizgisi değiştirildi."
+  "Changed {count} ink strokes.": "{count} mürekkep çizgisi değiştirildi.",
+  "Collapse the ribbon": "Şeridi daralt",
+  "Always show the ribbon": "Şeridi her zaman göster"
 }

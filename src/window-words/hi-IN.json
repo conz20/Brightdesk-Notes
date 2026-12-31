@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} के लिए निःशुल्क फ़ॉन्ट फ़ॉन्ट सूची में हैं, जैसे {name2}। फ़ॉन्ट केवल तभी डाउनलोड होता है जब आप उसे चुनते हैं।",
   "Colour of the selected ink": "चुनी गई स्याही का रंग",
   "Thickness of the selected ink": "चुनी गई स्याही की मोटाई",
-  "Changed {count} ink strokes.": "{count} स्याही रेखाएँ बदली गईं।"
+  "Changed {count} ink strokes.": "{count} स्याही रेखाएँ बदली गईं।",
+  "Collapse the ribbon": "रिबन संक्षिप्त करें",
+  "Always show the ribbon": "रिबन हमेशा दिखाएँ"
 }

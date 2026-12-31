@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "字型清單中有適用於{name}的免費字型，例如 {name2}。只有在您選取字型時才會下載。",
   "Colour of the selected ink": "所選筆跡的色彩",
   "Thickness of the selected ink": "所選筆跡的粗細",
-  "Changed {count} ink strokes.": "已變更 {count} 條筆跡。"
+  "Changed {count} ink strokes.": "已變更 {count} 條筆跡。",
+  "Collapse the ribbon": "摺疊功能區",
+  "Always show the ribbon": "一律顯示功能區"
 }

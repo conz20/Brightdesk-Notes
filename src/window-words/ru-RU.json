@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Бесплатные шрифты для языка «{name}» есть в списке шрифтов, например {name2}. Шрифт скачивается только тогда, когда вы его выбираете.",
   "Colour of the selected ink": "Цвет выделенных рукописных штрихов",
   "Thickness of the selected ink": "Толщина выделенных рукописных штрихов",
-  "Changed {count} ink strokes.": "Изменено штрихов: {count}."
+  "Changed {count} ink strokes.": "Изменено штрихов: {count}.",
+  "Collapse the ribbon": "Свернуть ленту",
+  "Always show the ribbon": "Всегда показывать ленту"
 }

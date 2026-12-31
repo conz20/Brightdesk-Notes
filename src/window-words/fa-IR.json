@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "قلم‌های رایگان برای {name} در فهرست قلم‌ها هستند، برای نمونه {name2}. قلم تنها زمانی بارگیری می‌شود که آن را انتخاب کنید.",
   "Colour of the selected ink": "رنگ جوهر انتخاب‌شده",
   "Thickness of the selected ink": "ضخامت جوهر انتخاب‌شده",
-  "Changed {count} ink strokes.": "{count} خط جوهر تغییر کرد."
+  "Changed {count} ink strokes.": "{count} خط جوهر تغییر کرد.",
+  "Collapse the ribbon": "جمع کردن نوار ابزار",
+  "Always show the ribbon": "همیشه نوار ابزار نمایش داده شود"
 }

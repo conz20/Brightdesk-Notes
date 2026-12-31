@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} کے لیے مفت فونٹ فونٹ کی فہرست میں ہیں، مثلاً {name2}۔ فونٹ صرف تب ڈاؤن لوڈ ہوتا ہے جب آپ اسے منتخب کریں۔",
   "Colour of the selected ink": "منتخب سیاہی کا رنگ",
   "Thickness of the selected ink": "منتخب سیاہی کی موٹائی",
-  "Changed {count} ink strokes.": "سیاہی کی {count} لکیریں تبدیل ہو گئیں۔"
+  "Changed {count} ink strokes.": "سیاہی کی {count} لکیریں تبدیل ہو گئیں۔",
+  "Collapse the ribbon": "ربن سمیٹیں",
+  "Always show the ribbon": "ربن ہمیشہ دکھائیں"
 }

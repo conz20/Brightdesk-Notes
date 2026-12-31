@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Àwọn fọ́ǹtì ọ̀fẹ́ fún {name} wà nínú àkójọ fọ́ǹtì, fún àpẹẹrẹ {name2}. A máa ń ṣe ìgbàsílẹ̀ fọ́ǹtì nígbà tí o bá yàn án nìkan.",
   "Colour of the selected ink": "Àwọ̀ yíǹkì tí a yàn",
   "Thickness of the selected ink": "Nípọn yíǹkì tí a yàn",
-  "Changed {count} ink strokes.": "A ti yí ìlà yíǹkì {count} padà."
+  "Changed {count} ink strokes.": "A ti yí ìlà yíǹkì {count} padà.",
+  "Collapse the ribbon": "Ká ribbon pọ̀",
+  "Always show the ribbon": "Máa fi ribbon hàn nígbà gbogbo"
 }

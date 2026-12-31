@@ -3,7 +3,7 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { runOneNoteHelper } = require('./notes-onenote-helper');
+const { runOneNoteHelper, retryStoppedHelper } = require('./notes-onenote-helper');
 const {
   serialiseOneNoteExportManifest,
   LIMITS: MANIFEST_LIMITS
@@ -197,7 +197,11 @@ async function createOneNoteExportStaging(options = {}) {
 }
 
 
-async function validateOneNoteExportManifest(options = {}) {
+function validateOneNoteExportManifest(options = {}) {
+  return retryStoppedHelper(() => validateOneNoteExportManifestOnce(options), options.signal);
+}
+
+async function validateOneNoteExportManifestOnce(options) {
   const helperPath = options.helperPath;
   const manifest = options.manifest;
   if (typeof helperPath !== 'string' || !path.isAbsolute(helperPath)) {
@@ -291,7 +295,12 @@ function validateGeneratedOutputPath(value) {
   return parts;
 }
 
-async function writeOneNoteExportNotebook(options = {}) {
+// The helper runs before anything is written to the chosen folder, so a second start cannot leave two notebooks.
+function writeOneNoteExportNotebook(options = {}) {
+  return retryStoppedHelper(() => writeOneNoteExportNotebookOnce(options), options.signal);
+}
+
+async function writeOneNoteExportNotebookOnce(options) {
   const helperPath = options.helperPath;
   const parentDirectory = options.selectedParentDirectory;
   const manifest = options.manifest;

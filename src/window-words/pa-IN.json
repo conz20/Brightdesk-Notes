@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} ਲਈ ਮੁਫ਼ਤ ਫ਼ੌਂਟ ਫ਼ੌਂਟ ਸੂਚੀ ਵਿੱਚ ਹਨ, ਉਦਾਹਰਨ ਲਈ {name2}। ਫ਼ੌਂਟ ਸਿਰਫ਼ ਤੁਹਾਡੇ ਚੁਣਨ ਉੱਤੇ ਹੀ ਡਾਊਨਲੋਡ ਹੁੰਦਾ ਹੈ।",
   "Colour of the selected ink": "ਚੁਣੀ ਸਿਆਹੀ ਦਾ ਰੰਗ",
   "Thickness of the selected ink": "ਚੁਣੀ ਸਿਆਹੀ ਦੀ ਮੋਟਾਈ",
-  "Changed {count} ink strokes.": "{count} ਸਿਆਹੀ ਲਕੀਰਾਂ ਬਦਲੀਆਂ ਗਈਆਂ।"
+  "Changed {count} ink strokes.": "{count} ਸਿਆਹੀ ਲਕੀਰਾਂ ਬਦਲੀਆਂ ਗਈਆਂ।",
+  "Collapse the ribbon": "ਰਿਬਨ ਸਮੇਟੋ",
+  "Always show the ribbon": "ਰਿਬਨ ਹਮੇਸ਼ਾ ਦਿਖਾਓ"
 }

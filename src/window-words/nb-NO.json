@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Gratis skrifter for {name} finnes i skriftlisten, for eksempel {name2}. En skrift lastes bare ned når du velger den.",
   "Colour of the selected ink": "Farge på valgt blekk",
   "Thickness of the selected ink": "Tykkelse på valgt blekk",
-  "Changed {count} ink strokes.": "Endret {count} blekkstreker."
+  "Changed {count} ink strokes.": "Endret {count} blekkstreker.",
+  "Collapse the ribbon": "Skjul båndet",
+  "Always show the ribbon": "Vis alltid båndet"
 }

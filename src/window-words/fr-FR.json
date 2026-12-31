@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Des polices gratuites pour {name} figurent dans la liste des polices, par exemple {name2}. Une police n’est téléchargée que si vous la choisissez.",
   "Colour of the selected ink": "Couleur de l’encre sélectionnée",
   "Thickness of the selected ink": "Épaisseur de l’encre sélectionnée",
-  "Changed {count} ink strokes.": "{count} traits modifiés."
+  "Changed {count} ink strokes.": "{count} traits modifiés.",
+  "Collapse the ribbon": "Réduire le ruban",
+  "Always show the ribbon": "Toujours afficher le ruban"
 }

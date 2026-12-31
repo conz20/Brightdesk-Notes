@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Nell’elenco dei caratteri ci sono caratteri gratuiti per {name}, per esempio {name2}. Un carattere viene scaricato solo quando lo scegli.",
   "Colour of the selected ink": "Colore dell'inchiostro selezionato",
   "Thickness of the selected ink": "Spessore dell'inchiostro selezionato",
-  "Changed {count} ink strokes.": "Modificati {count} tratti di inchiostro."
+  "Changed {count} ink strokes.": "Modificati {count} tratti di inchiostro.",
+  "Collapse the ribbon": "Comprimi la barra multifunzione",
+  "Always show the ribbon": "Mostra sempre la barra multifunzione"
 }

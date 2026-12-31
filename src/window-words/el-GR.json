@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Δωρεάν γραμματοσειρές για {name} υπάρχουν στη λίστα γραμματοσειρών, για παράδειγμα {name2}. Μια γραμματοσειρά λαμβάνεται μόνο όταν την επιλέξετε.",
   "Colour of the selected ink": "Χρώμα του επιλεγμένου μελανιού",
   "Thickness of the selected ink": "Πάχος του επιλεγμένου μελανιού",
-  "Changed {count} ink strokes.": "Άλλαξαν {count} πινελιές μελανιού."
+  "Changed {count} ink strokes.": "Άλλαξαν {count} πινελιές μελανιού.",
+  "Collapse the ribbon": "Σύμπτυξη της κορδέλας",
+  "Always show the ribbon": "Να εμφανίζεται πάντα η κορδέλα"
 }

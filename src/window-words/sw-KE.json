@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Fonti za bure za {name} ziko kwenye orodha ya fonti, kwa mfano {name2}. Fonti hupakuliwa tu unapoichagua.",
   "Colour of the selected ink": "Rangi ya wino uliochaguliwa",
   "Thickness of the selected ink": "Unene wa wino uliochaguliwa",
-  "Changed {count} ink strokes.": "Mistari {count} ya wino imebadilishwa."
+  "Changed {count} ink strokes.": "Mistari {count} ya wino imebadilishwa.",
+  "Collapse the ribbon": "Kunja utepe",
+  "Always show the ribbon": "Onyesha utepe kila wakati"
 }

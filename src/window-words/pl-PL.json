@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Bezpłatne czcionki dla języka {name} są na liście czcionek, na przykład {name2}. Czcionka jest pobierana tylko wtedy, gdy ją wybierzesz.",
   "Colour of the selected ink": "Kolor zaznaczonego atramentu",
   "Thickness of the selected ink": "Grubość zaznaczonego atramentu",
-  "Changed {count} ink strokes.": "Zmieniono pociągnięcia atramentu: {count}."
+  "Changed {count} ink strokes.": "Zmieniono pociągnięcia atramentu: {count}.",
+  "Collapse the ribbon": "Zwiń wstążkę",
+  "Always show the ribbon": "Zawsze pokazuj wstążkę"
 }

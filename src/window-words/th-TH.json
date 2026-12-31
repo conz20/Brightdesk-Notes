@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "มีแบบอักษรฟรีสำหรับ{name}ในรายการแบบอักษร เช่น {name2} แบบอักษรจะดาวน์โหลดเมื่อคุณเลือกเท่านั้น",
   "Colour of the selected ink": "สีของหมึกที่เลือก",
   "Thickness of the selected ink": "ความหนาของหมึกที่เลือก",
-  "Changed {count} ink strokes.": "เปลี่ยนเส้นหมึก {count} เส้นแล้ว"
+  "Changed {count} ink strokes.": "เปลี่ยนเส้นหมึก {count} เส้นแล้ว",
+  "Collapse the ribbon": "ยุบ Ribbon",
+  "Always show the ribbon": "แสดง Ribbon เสมอ"
 }

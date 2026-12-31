@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Bezplatná písma pro jazyk {name} najdete v seznamu písem, například {name2}. Písmo se stáhne, jen když ho vyberete.",
   "Colour of the selected ink": "Barva vybraného inkoustu",
   "Thickness of the selected ink": "Tloušťka vybraného inkoustu",
-  "Changed {count} ink strokes.": "Změněno tahů inkoustu: {count}."
+  "Changed {count} ink strokes.": "Změněno tahů inkoustu: {count}.",
+  "Collapse the ribbon": "Sbalit pás karet",
+  "Always show the ribbon": "Vždy zobrazovat pás karet"
 }

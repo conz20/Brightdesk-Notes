@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} എന്നതിനുള്ള സൗജന്യ ഫോണ്ടുകൾ ഫോണ്ട് പട്ടികയിലുണ്ട്, ഉദാഹരണത്തിന് {name2}. നിങ്ങൾ തിരഞ്ഞെടുക്കുമ്പോൾ മാത്രമേ ഫോണ്ട് ഡൗൺലോഡ് ചെയ്യൂ.",
   "Colour of the selected ink": "തിരഞ്ഞെടുത്ത മഷിയുടെ നിറം",
   "Thickness of the selected ink": "തിരഞ്ഞെടുത്ത മഷിയുടെ കനം",
-  "Changed {count} ink strokes.": "{count} മഷി വരകൾ മാറ്റി."
+  "Changed {count} ink strokes.": "{count} മഷി വരകൾ മാറ്റി.",
+  "Collapse the ribbon": "റിബൺ ചുരുക്കുക",
+  "Always show the ribbon": "റിബൺ എപ്പോഴും കാണിക്കുക"
 }

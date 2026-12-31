@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name}-এর জন্য বিনামূল্যের ফন্ট ফন্ট তালিকায় আছে, যেমন {name2}। আপনি বেছে নিলেই কেবল ফন্ট ডাউনলোড হয়।",
   "Colour of the selected ink": "নির্বাচিত কালির রং",
   "Thickness of the selected ink": "নির্বাচিত কালির পুরুত্ব",
-  "Changed {count} ink strokes.": "{count}টি কালির রেখা বদলানো হয়েছে।"
+  "Changed {count} ink strokes.": "{count}টি কালির রেখা বদলানো হয়েছে।",
+  "Collapse the ribbon": "রিবন সংকুচিত করুন",
+  "Always show the ribbon": "সর্বদা রিবন দেখান"
 }

@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Gratis lettertypen voor {name} staan in de lettertypenlijst, bijvoorbeeld {name2}. Een lettertype wordt alleen gedownload als je het kiest.",
   "Colour of the selected ink": "Kleur van de geselecteerde inkt",
   "Thickness of the selected ink": "Dikte van de geselecteerde inkt",
-  "Changed {count} ink strokes.": "{count} inktstreken gewijzigd."
+  "Changed {count} ink strokes.": "{count} inktstreken gewijzigd.",
+  "Collapse the ribbon": "Lint samenvouwen",
+  "Always show the ribbon": "Lint altijd weergeven"
 }

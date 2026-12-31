@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Fon percuma untuk {name} ada dalam senarai fon, contohnya {name2}. Fon hanya dimuat turun apabila anda memilihnya.",
   "Colour of the selected ink": "Warna dakwat yang dipilih",
   "Thickness of the selected ink": "Ketebalan dakwat yang dipilih",
-  "Changed {count} ink strokes.": "{count} lorekan dakwat ditukar."
+  "Changed {count} ink strokes.": "{count} lorekan dakwat ditukar.",
+  "Collapse the ribbon": "Runtuhkan reben",
+  "Always show the ribbon": "Sentiasa tunjukkan reben"
 }

@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} සඳහා නොමිලේ අකුරු අකුරු ලැයිස්තුවේ ඇත, උදාහරණයක් ලෙස {name2}. අකුරු බාගත වන්නේ ඔබ එය තෝරා ගත් විට පමණි.",
   "Colour of the selected ink": "තෝරාගත් තීන්තවල වර්ණය",
   "Thickness of the selected ink": "තෝරාගත් තීන්තවල ඝනකම",
-  "Changed {count} ink strokes.": "තීන්ත රේඛා {count}ක් වෙනස් කළා."
+  "Changed {count} ink strokes.": "තීන්ත රේඛා {count}ක් වෙනස් කළා.",
+  "Collapse the ribbon": "රිබනය හකුළන්න",
+  "Always show the ribbon": "රිබනය සැමවිටම පෙන්වන්න"
 }

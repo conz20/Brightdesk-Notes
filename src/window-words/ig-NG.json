@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Mkpụrụedemede efu maka {name} dị na ndepụta mkpụrụedemede, dịka ọmụmaatụ {name2}. A na-ebudata mkpụrụedemede naanị mgbe ị họọrọ ya.",
   "Colour of the selected ink": "Agba ink ahọpụtara",
   "Thickness of the selected ink": "Ọkpụrụkpụ ink ahọpụtara",
-  "Changed {count} ink strokes.": "Agbanwere ahịrị ink {count}."
+  "Changed {count} ink strokes.": "Agbanwere ahịrị ink {count}.",
+  "Collapse the ribbon": "Kpachie ribbon",
+  "Always show the ribbon": "Na-egosi ribbon mgbe niile"
 }

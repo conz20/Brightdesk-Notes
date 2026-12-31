@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name}용 무료 글꼴은 글꼴 목록에 있습니다(예: {name2}). 글꼴은 선택할 때만 다운로드됩니다.",
   "Colour of the selected ink": "선택한 잉크 색",
   "Thickness of the selected ink": "선택한 잉크 두께",
-  "Changed {count} ink strokes.": "잉크 획 {count}개를 변경했습니다."
+  "Changed {count} ink strokes.": "잉크 획 {count}개를 변경했습니다.",
+  "Collapse the ribbon": "리본 축소",
+  "Always show the ribbon": "항상 리본 표시"
 }

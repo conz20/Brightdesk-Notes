@@ -966,5 +966,7 @@
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Kostenlose Schriftarten für {name} finden Sie in der Schriftartenliste, zum Beispiel {name2}. Eine Schriftart wird nur heruntergeladen, wenn Sie sie auswählen.",
   "Colour of the selected ink": "Farbe der ausgewählten Freihandstriche",
   "Thickness of the selected ink": "Stärke der ausgewählten Freihandstriche",
-  "Changed {count} ink strokes.": "{count} Striche geändert."
+  "Changed {count} ink strokes.": "{count} Striche geändert.",
+  "Collapse the ribbon": "Menüband reduzieren",
+  "Always show the ribbon": "Menüband immer anzeigen"
 }
