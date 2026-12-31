@@ -2,8 +2,8 @@
 (() => {
   "use strict";
 
-  // English uses its own speech files. The rest share the Whisper base files.
-  // A language is listed only if those files got at most about 4 words in 10 wrong in Whisper's published FLEURS results.
+  // English and Thai use their own speech files. The rest share the Whisper base files.
+  // A language that shares them is listed only if those files got at most about 4 words in 10 wrong in Whisper's published FLEURS results.
   const LANGUAGES = Object.freeze(
     [
       ["en", "English"],
