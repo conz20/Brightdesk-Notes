@@ -1055,5 +1055,10 @@
   "Keep this pen": "保留這支畫筆",
   "Ruler": "直尺",
   "Draw along the edge of the ruler for a straight line": "沿著直尺邊緣繪製即可畫出直線",
-  "Select page": "選取頁面"
+  "Select page": "選取頁面",
+  "Linked notes": "連結筆記",
+  "Link each paragraph you write to what you are reading": "將您寫的每個段落連結到正在閱讀的內容",
+  "Start": "開始",
+  "Stop": "停止",
+  "Enter a web address or a link to a page": "請輸入網址或頁面連結"
 }

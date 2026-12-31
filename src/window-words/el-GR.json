@@ -1055,5 +1055,10 @@
   "Keep this pen": "Διατήρηση αυτής της πένας",
   "Ruler": "Χάρακας",
   "Draw along the edge of the ruler for a straight line": "Σχεδιάστε κατά μήκος της άκρης του χάρακα για ευθεία γραμμή",
-  "Select page": "Επιλογή σελίδας"
+  "Select page": "Επιλογή σελίδας",
+  "Linked notes": "Συνδεδεμένες σημειώσεις",
+  "Link each paragraph you write to what you are reading": "Σύνδεση κάθε παραγράφου που γράφετε με αυτό που διαβάζετε",
+  "Start": "Έναρξη",
+  "Stop": "Διακοπή",
+  "Enter a web address or a link to a page": "Εισαγάγετε μια διεύθυνση ιστού ή τον σύνδεσμο μιας σελίδας"
 }

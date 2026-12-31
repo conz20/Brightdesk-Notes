@@ -1055,5 +1055,10 @@
   "Keep this pen": "இந்தப் பேனாவை வைத்திரு",
   "Ruler": "அளவுகோல்",
   "Draw along the edge of the ruler for a straight line": "நேர்கோட்டிற்கு அளவுகோலின் விளிம்பில் வரையவும்",
-  "Select page": "பக்கத்தைத் தேர்ந்தெடு"
+  "Select page": "பக்கத்தைத் தேர்ந்தெடு",
+  "Linked notes": "இணைக்கப்பட்ட குறிப்புகள்",
+  "Link each paragraph you write to what you are reading": "நீங்கள் எழுதும் ஒவ்வொரு பத்தியையும் நீங்கள் படிப்பதுடன் இணைக்கவும்",
+  "Start": "தொடங்கு",
+  "Stop": "நிறுத்து",
+  "Enter a web address or a link to a page": "இணைய முகவரி அல்லது பக்கத்தின் இணைப்பை உள்ளிடவும்"
 }

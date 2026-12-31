@@ -1055,5 +1055,10 @@
   "Keep this pen": "Säilytä tämä kynä",
   "Ruler": "Viivain",
   "Draw along the edge of the ruler for a straight line": "Piirrä viivaimen reunaa pitkin, niin viivasta tulee suora",
-  "Select page": "Valitse sivu"
+  "Select page": "Valitse sivu",
+  "Linked notes": "Linkitetyt muistiinpanot",
+  "Link each paragraph you write to what you are reading": "Linkitä jokainen kirjoittamasi kappale siihen, mitä luet",
+  "Start": "Aloita",
+  "Stop": "Lopeta",
+  "Enter a web address or a link to a page": "Kirjoita verkko-osoite tai sivun linkki"
 }

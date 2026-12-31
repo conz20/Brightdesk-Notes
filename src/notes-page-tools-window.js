@@ -951,6 +951,7 @@
     switchNotebook,
     showRecent,
     checkAccessibility,
+    result,
     replay,
     addPens,
     addColours,

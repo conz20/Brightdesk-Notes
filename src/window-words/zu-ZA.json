@@ -1055,5 +1055,10 @@
   "Keep this pen": "Gcina leli peni",
   "Ruler": "Irula",
   "Draw along the edge of the ruler for a straight line": "Dweba eceleni konqenqema lwerula ukuze uthole umugqa oqondile",
-  "Select page": "Khetha ikhasi"
+  "Select page": "Khetha ikhasi",
+  "Linked notes": "Amanothi axhunyiwe",
+  "Link each paragraph you write to what you are reading": "Xhuma isigaba ngasinye osibhalayo nalokho okufundayo",
+  "Start": "Qala",
+  "Stop": "Misa",
+  "Enter a web address or a link to a page": "Faka ikheli lewebhu noma isixhumanisi sekhasi"
 }

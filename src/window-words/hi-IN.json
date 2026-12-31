@@ -1055,5 +1055,10 @@
   "Keep this pen": "यह पेन रखें",
   "Ruler": "रूलर",
   "Draw along the edge of the ruler for a straight line": "सीधी रेखा के लिए रूलर के किनारे के साथ खींचें",
-  "Select page": "पेज चुनें"
+  "Select page": "पेज चुनें",
+  "Linked notes": "लिंक किए गए नोट",
+  "Link each paragraph you write to what you are reading": "आपके लिखे हर पैराग्राफ़ को उससे जोड़ें जो आप पढ़ रहे हैं",
+  "Start": "शुरू करें",
+  "Stop": "रोकें",
+  "Enter a web address or a link to a page": "कोई वेब पता या पेज का लिंक दर्ज करें"
 }

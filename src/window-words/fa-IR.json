@@ -1055,5 +1055,10 @@
   "Keep this pen": "نگه داشتن این قلم",
   "Ruler": "خط‌کش",
   "Draw along the edge of the ruler for a straight line": "برای خط صاف، در امتداد لبهٔ خط‌کش بکشید",
-  "Select page": "انتخاب صفحه"
+  "Select page": "انتخاب صفحه",
+  "Linked notes": "یادداشت‌های پیوندی",
+  "Link each paragraph you write to what you are reading": "پیوند دادن هر پاراگرافی که می‌نویسید به آنچه می‌خوانید",
+  "Start": "شروع",
+  "Stop": "توقف",
+  "Enter a web address or a link to a page": "یک نشانی وب یا پیوند یک صفحه را وارد کنید"
 }

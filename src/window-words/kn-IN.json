@@ -1055,5 +1055,10 @@
   "Keep this pen": "ಈ ಪೆನ್ ಇಟ್ಟುಕೊಳ್ಳಿ",
   "Ruler": "ರೂಲರ್",
   "Draw along the edge of the ruler for a straight line": "ನೇರ ಗೆರೆಗಾಗಿ ರೂಲರ್‌ನ ಅಂಚಿನ ಉದ್ದಕ್ಕೂ ಬರೆಯಿರಿ",
-  "Select page": "ಪುಟವನ್ನು ಆಯ್ಕೆಮಾಡಿ"
+  "Select page": "ಪುಟವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+  "Linked notes": "ಲಿಂಕ್ ಮಾಡಿದ ಟಿಪ್ಪಣಿಗಳು",
+  "Link each paragraph you write to what you are reading": "ನೀವು ಬರೆಯುವ ಪ್ರತಿ ಪ್ಯಾರಾಗ್ರಾಫ್ ಅನ್ನು ನೀವು ಓದುತ್ತಿರುವುದಕ್ಕೆ ಲಿಂಕ್ ಮಾಡಿ",
+  "Start": "ಪ್ರಾರಂಭಿಸಿ",
+  "Stop": "ನಿಲ್ಲಿಸಿ",
+  "Enter a web address or a link to a page": "ವೆಬ್ ವಿಳಾಸ ಅಥವಾ ಪುಟದ ಲಿಂಕ್ ನಮೂದಿಸಿ"
 }

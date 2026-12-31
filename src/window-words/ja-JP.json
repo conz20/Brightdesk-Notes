@@ -1055,5 +1055,10 @@
   "Keep this pen": "このペンを残す",
   "Ruler": "定規",
   "Draw along the edge of the ruler for a straight line": "定規の端に沿って描くと直線になります",
-  "Select page": "ページを選択"
+  "Select page": "ページを選択",
+  "Linked notes": "リンク ノート",
+  "Link each paragraph you write to what you are reading": "書いた段落を、読んでいるものにリンクします",
+  "Start": "開始",
+  "Stop": "停止",
+  "Enter a web address or a link to a page": "Web アドレスまたはページへのリンクを入力してください"
 }

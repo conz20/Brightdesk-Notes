@@ -1055,5 +1055,10 @@
   "Keep this pen": "Keep this pen",
   "Ruler": "Ruler",
   "Draw along the edge of the ruler for a straight line": "Draw along the edge of the ruler for a straight line",
-  "Select page": "Select page"
+  "Select page": "Select page",
+  "Linked notes": "Linked notes",
+  "Link each paragraph you write to what you are reading": "Link each paragraph you write to what you are reading",
+  "Start": "Start",
+  "Stop": "Stop",
+  "Enter a web address or a link to a page": "Enter a web address or a link to a page"
 }

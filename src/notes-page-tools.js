@@ -315,7 +315,26 @@
     return [ruler.x + along * Math.cos(turn) - across * Math.sin(turn), ruler.y + along * Math.sin(turn) + across * Math.cos(turn)];
   }
 
+  /* ---------- linked notes ---------- */
+  // What a person names as their source: a web address, or the copied link of a page. Anything else is null.
+  function linkedSource(typed, titleOf) {
+    const text = String(typed).trim();
+    const page = /^brightdesk-notes:([0-9a-f-]{36})$/i.exec(text);
+    if (page) {
+      const title = titleOf(page[1]);
+      return title === null ? null : { address: text, name: title.slice(0, 60) };
+    }
+    if (!text || text.length > 2000 || /\s/.test(text)) return null;
+    const hasScheme = /^https?:\/\//i.test(text);
+    // Without https:// it must at least look like example.com, so a plain word is not taken for a site.
+    if (!hasScheme && !/^[^/:@]+\.[^/:@.]{2,}(?:[/:?#]|$)/.test(text)) return null;
+    const url = URL.parse(hasScheme ? text : `https://${text}`);
+    if (!url || url.username || url.password) return null;
+    return { address: url.href, name: url.hostname.replace(/^www\./, '') };
+  }
+
   return Object.freeze({
+    linkedSource,
     rulerSide,
     alongRuler,
     answerFor,

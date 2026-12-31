@@ -1055,5 +1055,10 @@
   "Keep this pen": "આ પેન રાખો",
   "Ruler": "ફૂટપટ્ટી",
   "Draw along the edge of the ruler for a straight line": "સીધી રેખા માટે ફૂટપટ્ટીની ધારે દોરો",
-  "Select page": "પૃષ્ઠ પસંદ કરો"
+  "Select page": "પૃષ્ઠ પસંદ કરો",
+  "Linked notes": "લિંક કરેલી નોંધો",
+  "Link each paragraph you write to what you are reading": "તમે લખો તે દરેક ફકરાને તમે જે વાંચો છો તેની સાથે જોડો",
+  "Start": "શરૂ કરો",
+  "Stop": "રોકો",
+  "Enter a web address or a link to a page": "વેબ સરનામું અથવા પૃષ્ઠની લિંક દાખલ કરો"
 }

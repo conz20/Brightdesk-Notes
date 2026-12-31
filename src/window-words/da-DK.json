@@ -1055,5 +1055,10 @@
   "Keep this pen": "Behold denne pen",
   "Ruler": "Lineal",
   "Draw along the edge of the ruler for a straight line": "Tegn langs linealens kant for at få en lige linje",
-  "Select page": "Vælg side"
+  "Select page": "Vælg side",
+  "Linked notes": "Sammenkædede noter",
+  "Link each paragraph you write to what you are reading": "Knyt hvert afsnit, du skriver, til det, du læser",
+  "Start": "Start",
+  "Stop": "Stop",
+  "Enter a web address or a link to a page": "Angiv en webadresse eller et link til en side"
 }

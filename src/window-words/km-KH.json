@@ -1055,5 +1055,10 @@
   "Keep this pen": "រក្សាទុកប៊ិចនេះ",
   "Ruler": "បន្ទាត់",
   "Draw along the edge of the ruler for a straight line": "គូរតាមគែមបន្ទាត់ដើម្បីបានខ្សែត្រង់",
-  "Select page": "ជ្រើសរើសទំព័រ"
+  "Select page": "ជ្រើសរើសទំព័រ",
+  "Linked notes": "កំណត់ចំណាំដែលបានភ្ជាប់",
+  "Link each paragraph you write to what you are reading": "ភ្ជាប់កថាខណ្ឌនីមួយៗដែលអ្នកសរសេរទៅនឹងអ្វីដែលអ្នកកំពុងអាន",
+  "Start": "ចាប់ផ្តើម",
+  "Stop": "ឈប់",
+  "Enter a web address or a link to a page": "បញ្ចូលអាសយដ្ឋានគេហទំព័រ ឬតំណទៅទំព័រ"
 }

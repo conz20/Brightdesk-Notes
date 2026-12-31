@@ -484,6 +484,34 @@ async function work(window) {
   result.pick.copies = await run(`const pages = activeNotesSection().pages; const files = pages.flatMap(page => page.attachments || []).map(file => file.id);
     return { added: pages.length - ${pagesBefore}, files: files.length, own: new Set(files).size === files.length, picked: document.querySelectorAll('#notes-page-list [aria-pressed]').length };`);
 
+  // Linked notes: what is written while a source is named gets a link to it, and what was there does not
+  await run(`const service = window.BrightdeskNotesService; const section = activeNotesSection();
+    getNotesWorkspace().activePageId = service.createPage(activeNotesNotebook(), section.id, { title: 'Reading', content: '<p>Old words</p>', format: 'html' }).id; persist(); renderNotesWorkspace();`);
+  await tab('review');
+  await pressButton('Linked notes');
+  const nameSource = async words => {
+    await run(`const box = $('notes-linked-source'); box.value = ${JSON.stringify(words)}; box.focus();`);
+    await press('Enter');
+    await wait(150);
+  };
+  await nameSource('not a source');
+  result.linked = { refused: await run("return [$('notes-linked-problem').textContent !== '', window.BrightdeskNotesLinked.isOn()];") };
+  await nameSource('example.com/article');
+  await run("getSelection().selectAllChildren($('notes-editor')); getSelection().collapseToEnd();");
+  await typeKeys('\nFirst new\nSecond new');
+  await wait(300);
+  result.linked.whileWriting = await run("return [...$('notes-editor').querySelectorAll('a')].map(link => link.parentElement.textContent);");
+  await picture('linked');
+  await pressButton('Stop');
+  await run("getSelection().selectAllChildren($('notes-editor')); getSelection().collapseToEnd();");
+  await wait(300);
+  await run('renderNotesWorkspace();');
+  result.linked.kept = await run(
+    "return [...$('notes-editor').children].map(block => [block.textContent.replace(/\\s+/g, ' ').trim(), block.querySelector('a')?.getAttribute('href') || '']);"
+  );
+  result.linked.saved = await run('return (activeNotesPage().content.match(/https:\\/\\/example\\.com\\/article/g) || []).length;');
+  result.linked.listed = await run("return $('notes-linked-list').children.length;");
+
   // The colour of the window, in light and in dark
   await tab('view');
   const bannerColour = () => run("return getComputedStyle(document.querySelector('.bd-topbar')).backgroundColor;");

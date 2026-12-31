@@ -1055,5 +1055,10 @@
   "Keep this pen": "Behåll den här pennan",
   "Ruler": "Linjal",
   "Draw along the edge of the ruler for a straight line": "Rita längs linjalens kant för att få en rak linje",
-  "Select page": "Markera sida"
+  "Select page": "Markera sida",
+  "Linked notes": "Länkade anteckningar",
+  "Link each paragraph you write to what you are reading": "Länka varje stycke du skriver till det du läser",
+  "Start": "Starta",
+  "Stop": "Stoppa",
+  "Enter a web address or a link to a page": "Ange en webbadress eller en länk till en sida"
 }

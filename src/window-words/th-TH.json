@@ -1055,5 +1055,10 @@
   "Keep this pen": "เก็บปากกานี้ไว้",
   "Ruler": "ไม้บรรทัด",
   "Draw along the edge of the ruler for a straight line": "วาดตามขอบไม้บรรทัดเพื่อให้ได้เส้นตรง",
-  "Select page": "เลือกหน้า"
+  "Select page": "เลือกหน้า",
+  "Linked notes": "บันทึกที่ลิงก์",
+  "Link each paragraph you write to what you are reading": "ลิงก์ทุกย่อหน้าที่คุณเขียนกับสิ่งที่คุณกำลังอ่าน",
+  "Start": "เริ่ม",
+  "Stop": "หยุด",
+  "Enter a web address or a link to a page": "ป้อนที่อยู่เว็บหรือลิงก์ไปยังหน้า"
 }

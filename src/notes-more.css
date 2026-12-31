@@ -193,3 +193,9 @@ html.bd-notes .notes-ruler output { min-width: 34px; font-size: 12px; font-varia
 html.bd-notes .notes-ruler button { height: 20px; padding: 0 8px; color: inherit; background: #fff; border: 1px solid #6d7d87; border-radius: 4px; font-size: 11.5px; line-height: 1; cursor: pointer; }
 @media print { html.bd-notes .notes-ruler-stage { display: none; } }
 html.bd-notes #notes-page-list button[aria-pressed="true"] { background: var(--bd-tint); box-shadow: inset 0 0 0 1.5px var(--bd-accent2); }
+html.bd-notes .notes-window .notes-linked-label { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; font-weight: 600; }
+html.bd-notes .notes-window .notes-linked-label input { box-sizing: border-box; width: 100%; height: 32px; padding: 0 9px; color: var(--bd-ink); background: var(--bd-page, transparent); border: 1px solid var(--bd-line); border-radius: 5px; font: inherit; font-weight: 400; }
+html.bd-notes .notes-window :is(#notes-linked-start, #notes-linked-stop):not([hidden]) { align-self: flex-start; min-width: 84px; height: 32px; padding: 0 16px; border: 1px solid var(--bd-fill); border-radius: 5px; font: inherit; font-size: 13px; cursor: pointer; }
+html.bd-notes .notes-window #notes-linked-start { color: #fff; background: var(--bd-fill); }
+html.bd-notes .notes-window #notes-linked-stop { color: var(--bd-ink); background: transparent; }
+html.bd-notes .notes-window #notes-linked-problem:empty { display: none; }

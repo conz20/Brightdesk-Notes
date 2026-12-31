@@ -1055,5 +1055,10 @@
   "Keep this pen": "Ponechať toto pero",
   "Ruler": "Pravítko",
   "Draw along the edge of the ruler for a straight line": "Rovnú čiaru nakreslíte pozdĺž hrany pravítka",
-  "Select page": "Vybrať stránku"
+  "Select page": "Vybrať stránku",
+  "Linked notes": "Prepojené poznámky",
+  "Link each paragraph you write to what you are reading": "Prepojiť každý napísaný odsek s tým, čo čítate",
+  "Start": "Spustiť",
+  "Stop": "Zastaviť",
+  "Enter a web address or a link to a page": "Zadajte webovú adresu alebo odkaz na stránku"
 }

@@ -1055,5 +1055,10 @@
   "Keep this pen": "এই কলমটি রাখুন",
   "Ruler": "রুলার",
   "Draw along the edge of the ruler for a straight line": "সোজা রেখার জন্য রুলারের কিনারা বরাবর আঁকুন",
-  "Select page": "পৃষ্ঠা নির্বাচন করুন"
+  "Select page": "পৃষ্ঠা নির্বাচন করুন",
+  "Linked notes": "লিঙ্ক করা নোট",
+  "Link each paragraph you write to what you are reading": "আপনার লেখা প্রতিটি অনুচ্ছেদ আপনি যা পড়ছেন তার সঙ্গে যুক্ত করুন",
+  "Start": "শুরু করুন",
+  "Stop": "থামান",
+  "Enter a web address or a link to a page": "একটি ওয়েব ঠিকানা বা পৃষ্ঠার লিঙ্ক লিখুন"
 }

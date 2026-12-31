@@ -1055,5 +1055,10 @@
   "Keep this pen": "이 펜 보관",
   "Ruler": "눈금자",
   "Draw along the edge of the ruler for a straight line": "눈금자 가장자리를 따라 그리면 직선이 됩니다",
-  "Select page": "페이지 선택"
+  "Select page": "페이지 선택",
+  "Linked notes": "연결된 노트",
+  "Link each paragraph you write to what you are reading": "작성하는 각 단락을 읽고 있는 내용에 연결합니다",
+  "Start": "시작",
+  "Stop": "중지",
+  "Enter a web address or a link to a page": "웹 주소나 페이지 링크를 입력하세요"
 }

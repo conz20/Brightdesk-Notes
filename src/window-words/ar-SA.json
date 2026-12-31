@@ -1055,5 +1055,10 @@
   "Keep this pen": "الاحتفاظ بهذا القلم",
   "Ruler": "مسطرة",
   "Draw along the edge of the ruler for a straight line": "ارسم على طول حافة المسطرة للحصول على خط مستقيم",
-  "Select page": "تحديد الصفحة"
+  "Select page": "تحديد الصفحة",
+  "Linked notes": "ملاحظات مرتبطة",
+  "Link each paragraph you write to what you are reading": "ربط كل فقرة تكتبها بما تقرؤه",
+  "Start": "بدء",
+  "Stop": "إيقاف",
+  "Enter a web address or a link to a page": "أدخل عنوان ويب أو رابط صفحة"
 }

@@ -415,6 +415,7 @@
       const details = group(toolbar, 'Page');
       large(details, 'lock', activeNotesPage()?.locked ? 'Unlock page' : 'Lock page', window.BrightdeskNotesPage.toggleLock);
       large(details, 'list', 'Details', () => showPane('details', 'Page details'), { hint: 'Tags, reminder, files and links to this page' });
+      large(details, 'link', 'Linked notes', window.BrightdeskNotesLinked.show, { hint: 'Link each paragraph you write to what you are reading' });
       large(details, 'people', 'Access', () => showPane('access', 'Access'), {
         hint: 'Who should have access when you choose to share'
       });
@@ -498,6 +499,7 @@
     if (!page) return;
     document.querySelectorAll('#notes-wrap :is(.notes-nav-item, .notes-section-tab)').forEach(item => item.classList.add('bd-side-item'));
     window.BrightdeskNotesPick.show();
+    window.BrightdeskNotesLinked.follow();
     sections.arrange(getNotesWorkspace(), activeNotesNotebook(), activeNotesSection());
     $('notes-section-group-list').hidden = !(activeNotesNotebook().sectionGroups || []).length;
     const changed = new Date(page.updatedAt || page.createdAt || Date.now());
@@ -746,6 +748,7 @@
     buildPane();
     window.BrightdeskNotesTools.start((id, part) => pane.add(id, part));
     window.BrightdeskNotesPage.start((id, part) => pane.add(id, part));
+    window.BrightdeskNotesLinked.start((id, part) => pane.add(id, part));
     buildColumns(panel);
     const choose = id => value => {
       const list = $(id);

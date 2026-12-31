@@ -1055,5 +1055,10 @@
   "Keep this pen": "ይህን እስክሪብቶ አቆይ",
   "Ruler": "ማስመሪያ",
   "Draw along the edge of the ruler for a straight line": "ቀጥ ያለ መስመር ለማግኘት በማስመሪያው ጠርዝ ላይ ይሳሉ",
-  "Select page": "ገጽ ምረጥ"
+  "Select page": "ገጽ ምረጥ",
+  "Linked notes": "የተያያዙ ማስታወሻዎች",
+  "Link each paragraph you write to what you are reading": "የሚጽፉትን እያንዳንዱን አንቀጽ ከሚያነቡት ጋር ያያይዙ",
+  "Start": "ጀምር",
+  "Stop": "አቁም",
+  "Enter a web address or a link to a page": "የድር አድራሻ ወይም የገጽ አገናኝ ያስገቡ"
 }

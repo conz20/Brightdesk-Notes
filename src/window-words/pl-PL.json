@@ -1055,5 +1055,10 @@
   "Keep this pen": "Zachowaj to pióro",
   "Ruler": "Linijka",
   "Draw along the edge of the ruler for a straight line": "Rysuj wzdłuż krawędzi linijki, aby uzyskać prostą linię",
-  "Select page": "Zaznacz stronę"
+  "Select page": "Zaznacz stronę",
+  "Linked notes": "Połączone notatki",
+  "Link each paragraph you write to what you are reading": "Łącz każdy pisany akapit z tym, co czytasz",
+  "Start": "Rozpocznij",
+  "Stop": "Zatrzymaj",
+  "Enter a web address or a link to a page": "Wpisz adres internetowy lub link do strony"
 }

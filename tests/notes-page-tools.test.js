@@ -168,6 +168,27 @@ test('pages that are picked together move or go together, or not at all', () => 
   assert.throws(() => notes.recyclePages(notebook, ['nothing'], OWNER), /could not be found/);
 });
 
+test('a source for linked notes is a web address or a page, and nothing else', () => {
+  const id = '3f2b8c1e-5d4a-4f6b-8a7c-9d0e1f2a3b4c';
+  const titleOf = page => (page === id ? 'Rome' : null);
+  assert.deepEqual(tools.linkedSource(' https://www.example.com/a?b=1#c ', titleOf), { address: 'https://www.example.com/a?b=1#c', name: 'example.com' });
+  assert.deepEqual(tools.linkedSource('example.com/article', titleOf), { address: 'https://example.com/article', name: 'example.com' });
+  assert.deepEqual(tools.linkedSource(`brightdesk-notes:${id}`, titleOf), { address: `brightdesk-notes:${id}`, name: 'Rome' });
+  for (const wrong of [
+    '',
+    'book',
+    'two words',
+    'javascript:alert(1)',
+    'file:///etc/passwd',
+    'data:text/html,x',
+    'https://me:word@example.com',
+    'me@example.com',
+    'https://',
+    `brightdesk-notes:${id.replace('3', '4')}`
+  ])
+    assert.equal(tools.linkedSource(wrong, titleOf), null, wrong);
+});
+
 test('a pen beside the ruler follows its edge, and any other pen is left alone', () => {
   const ruler = { x: 200, y: 100, angle: 0, length: 300, thick: 40 };
   assert.equal(tools.rulerSide([150, 75], ruler), -1);
