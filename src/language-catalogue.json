@@ -320,7 +320,8 @@
     "microsoft",
     "google"
    ],
-   "menus": "English (Australia) wording"
+   "menus": "original English, United States spelling",
+   "menuPack": "en-US"
   },
   {
    "tag": "en-GB",
@@ -334,7 +335,8 @@
     "microsoft",
     "google"
    ],
-   "menus": "English (Australia) wording"
+   "menus": "original English, Australian spelling",
+   "menuPack": "en-GB"
   },
   {
    "tag": "en-AU",
@@ -348,6 +350,76 @@
     "brightdesk"
    ],
    "menus": "original English"
+  },
+  {
+   "tag": "en-CA",
+   "name": "English (Canada)",
+   "nativeName": "English (Canada)",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "brightdesk"
+   ],
+   "menus": "original English, Canadian spelling",
+   "menuPack": "en-CA"
+  },
+  {
+   "tag": "en-NZ",
+   "name": "English (New Zealand)",
+   "nativeName": "English (New Zealand)",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "brightdesk"
+   ],
+   "menus": "original English, Australian spelling",
+   "menuPack": "en-NZ"
+  },
+  {
+   "tag": "en-IE",
+   "name": "English (Ireland)",
+   "nativeName": "English (Ireland)",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "brightdesk"
+   ],
+   "menus": "original English, Australian spelling",
+   "menuPack": "en-IE"
+  },
+  {
+   "tag": "en-ZA",
+   "name": "English (South Africa)",
+   "nativeName": "English (South Africa)",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "brightdesk"
+   ],
+   "menus": "original English, Australian spelling",
+   "menuPack": "en-ZA"
+  },
+  {
+   "tag": "en-IN",
+   "name": "English (India)",
+   "nativeName": "English (India)",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "brightdesk"
+   ],
+   "menus": "original English, Australian spelling",
+   "menuPack": "en-IN"
   },
   {
    "tag": "et-EE",
