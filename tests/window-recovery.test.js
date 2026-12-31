@@ -170,7 +170,8 @@ test("the message is in the chosen language", async () => {
 
 test("every language has the whole message", async () => {
   const english = new Set(["Restart", "Close", "Work you have saved is safe."]);
-  for (const file of fs.readdirSync(folder)) {
+  // The kinds of English are checked in english-variants.test.js.
+  for (const file of fs.readdirSync(folder).filter((name) => !name.startsWith("en-"))) {
     const words = readWords(folder, file.replace(".json", ""));
     const { calls, stop } = openWindow({ unsaved: true, words: () => words });
     for (let i = 0; i < 3; i += 1) await stop();
