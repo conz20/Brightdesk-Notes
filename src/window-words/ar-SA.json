@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "ربط كل فقرة تكتبها بما تقرؤه",
   "Start": "بدء",
   "Stop": "إيقاف",
-  "Enter a web address or a link to a page": "أدخل عنوان ويب أو رابط صفحة"
+  "Enter a web address or a link to a page": "أدخل عنوان ويب أو رابط صفحة",
+  "Link notes to sound": "ربط الملاحظات بالصوت",
+  "What you write while recording gets a time you can click to hear that moment": "ما تكتبه أثناء التسجيل يحصل على وقت يمكنك النقر عليه لسماع تلك اللحظة",
+  "The recording is no longer on this page": "لم يعد التسجيل في هذه الصفحة"
 }

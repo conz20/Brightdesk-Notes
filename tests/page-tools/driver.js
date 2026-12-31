@@ -12,6 +12,8 @@ const profile = process.env.BRIGHTDESK_TOOLS_PROFILE;
 const resultFile = process.env.BRIGHTDESK_TOOLS_RESULT;
 const pictures = process.env.BRIGHTDESK_TOOLS_PICTURES;
 app.setPath('userData', profile);
+// A pretend microphone that beeps, so recording is tested without a real one.
+app.commandLine.appendSwitch('use-fake-device-for-media-stream');
 app.setAppPath(root);
 const terms = fs.readFileSync(path.join(root, 'TERMS_AND_CONDITIONS.txt'), 'utf8');
 fs.writeFileSync(
@@ -511,6 +513,52 @@ async function work(window) {
   );
   result.linked.saved = await run('return (activeNotesPage().content.match(/https:\\/\\/example\\.com\\/article/g) || []).length;');
   result.linked.listed = await run("return $('notes-linked-list').children.length;");
+
+  // Notes linked to a moment in a recording: written while recording, and clicked afterwards
+  await run(`const service = window.BrightdeskNotesService; const section = activeNotesSection();
+    getNotesWorkspace().activePageId = service.createPage(activeNotesNotebook(), section.id, { title: 'Lecture', content: '<p>Before</p>', format: 'html' }).id; persist(); renderNotesWorkspace();`);
+  await run('await window.BrightdeskNotesRecorder.start();');
+  result.moments = { recording: await run('return window.BrightdeskNotesRecorder.isOn();') };
+  await run("$('notes-editor').focus(); getSelection().selectAllChildren($('notes-editor')); getSelection().collapseToEnd();");
+  await wait(4500);
+  await typeKeys('\nEarly words');
+  await wait(2000);
+  await typeKeys('\nLater words');
+  await picture('recording');
+  result.moments.offered = await run("return document.querySelector('.notes-recorder-choice input').checked;");
+  await run('await window.BrightdeskNotesRecorder.stop();');
+  await wait(500);
+  const moments = () =>
+    run(
+      "return [...$('notes-editor').querySelectorAll('a')].map(link => [link.parentElement.textContent.split('▶')[0].trim(), link.textContent, link.getAttribute('href')]);"
+    );
+  const found = await moments();
+  const [sound] = await run('return activeNotesPage().attachments;');
+  const secondsOf = link => Number(link[2].split('#')[1]);
+  result.moments.words = found.map(link => link[0]);
+  result.moments.right =
+    found.length === 2 &&
+    found.every(link => link[2].startsWith(`brightdesk-notes:${sound.id}#`)) &&
+    secondsOf(found[0]) >= 1 &&
+    secondsOf(found[1]) > secondsOf(found[0]);
+  await run('renderNotesWorkspace();');
+  result.moments.kept = (await moments()).length;
+  await run("$('notes-editor').querySelectorAll('a')[1].click();");
+  await wait(2500);
+  result.moments.played =
+    found.length === 2 &&
+    (await run(
+      `const player = document.querySelector('.notes-moment-bar audio'); return Boolean(player) && player.currentTime >= ${secondsOf(found[1] || ['', '', '#0'])};`
+    ));
+  await tab('insert');
+  await picture('moments');
+  await run("document.querySelector('.notes-moment-bar button')?.click();");
+  // A copy of the page plays its own copy of the recording.
+  await run("await window.BrightdeskNotesPage.duplicate('page');");
+  await wait(600);
+  result.moments.copied = await run(
+    "const page = activeNotesPage(); return page.title.startsWith('Lecture') && page.attachments.length === 1 && page.content.split(page.attachments[0].id + '#').length === 3;"
+  );
 
   // The colour of the window, in light and in dark
   await tab('view');

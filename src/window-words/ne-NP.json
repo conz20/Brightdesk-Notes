@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "तपाईंले लेख्ने प्रत्येक अनुच्छेदलाई तपाईंले पढिरहेको कुरासँग जोड्नुहोस्",
   "Start": "सुरु गर्नुहोस्",
   "Stop": "रोक्नुहोस्",
-  "Enter a web address or a link to a page": "वेब ठेगाना वा पृष्ठको लिंक प्रविष्ट गर्नुहोस्"
+  "Enter a web address or a link to a page": "वेब ठेगाना वा पृष्ठको लिंक प्रविष्ट गर्नुहोस्",
+  "Link notes to sound": "टिपोटलाई ध्वनिसँग जोड्नुहोस्",
+  "What you write while recording gets a time you can click to hear that moment": "रेकर्ड गर्दा तपाईंले लेखेको कुराले एउटा समय पाउँछ, जसमा क्लिक गरेर त्यो क्षण सुन्न सकिन्छ",
+  "The recording is no longer on this page": "रेकर्डिङ अब यो पृष्ठमा छैन"
 }

@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "നിങ്ങൾ എഴുതുന്ന ഓരോ ഖണ്ഡികയും നിങ്ങൾ വായിക്കുന്നതുമായി ലിങ്ക് ചെയ്യുക",
   "Start": "ആരംഭിക്കുക",
   "Stop": "നിർത്തുക",
-  "Enter a web address or a link to a page": "ഒരു വെബ് വിലാസമോ പേജിന്റെ ലിങ്കോ നൽകുക"
+  "Enter a web address or a link to a page": "ഒരു വെബ് വിലാസമോ പേജിന്റെ ലിങ്കോ നൽകുക",
+  "Link notes to sound": "കുറിപ്പുകൾ ശബ്ദവുമായി ലിങ്ക് ചെയ്യുക",
+  "What you write while recording gets a time you can click to hear that moment": "റെക്കോർഡ് ചെയ്യുമ്പോൾ നിങ്ങൾ എഴുതുന്നതിന് ഒരു സമയം ലഭിക്കും, അതിൽ ക്ലിക്ക് ചെയ്ത് ആ നിമിഷം കേൾക്കാം",
+  "The recording is no longer on this page": "റെക്കോർഡിംഗ് ഇപ്പോൾ ഈ പേജിൽ ഇല്ല"
 }

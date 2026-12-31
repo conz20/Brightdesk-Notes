@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "ភ្ជាប់កថាខណ្ឌនីមួយៗដែលអ្នកសរសេរទៅនឹងអ្វីដែលអ្នកកំពុងអាន",
   "Start": "ចាប់ផ្តើម",
   "Stop": "ឈប់",
-  "Enter a web address or a link to a page": "បញ្ចូលអាសយដ្ឋានគេហទំព័រ ឬតំណទៅទំព័រ"
+  "Enter a web address or a link to a page": "បញ្ចូលអាសយដ្ឋានគេហទំព័រ ឬតំណទៅទំព័រ",
+  "Link notes to sound": "ភ្ជាប់កំណត់ចំណាំទៅសំឡេង",
+  "What you write while recording gets a time you can click to hear that moment": "អ្វីដែលអ្នកសរសេរពេលកំពុងថត ទទួលបានពេលវេលាដែលអាចចុចដើម្បីស្តាប់ខណៈនោះ",
+  "The recording is no longer on this page": "ការថតលែងមាននៅលើទំព័រនេះទៀតហើយ"
 }

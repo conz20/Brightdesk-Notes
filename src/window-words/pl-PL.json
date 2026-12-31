@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "Łącz każdy pisany akapit z tym, co czytasz",
   "Start": "Rozpocznij",
   "Stop": "Zatrzymaj",
-  "Enter a web address or a link to a page": "Wpisz adres internetowy lub link do strony"
+  "Enter a web address or a link to a page": "Wpisz adres internetowy lub link do strony",
+  "Link notes to sound": "Połącz notatki z dźwiękiem",
+  "What you write while recording gets a time you can click to hear that moment": "To, co piszesz podczas nagrywania, otrzymuje czas, który można kliknąć, aby usłyszeć tę chwilę",
+  "The recording is no longer on this page": "Nagrania nie ma już na tej stronie"
 }

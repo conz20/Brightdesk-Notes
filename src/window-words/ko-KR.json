@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "작성하는 각 단락을 읽고 있는 내용에 연결합니다",
   "Start": "시작",
   "Stop": "중지",
-  "Enter a web address or a link to a page": "웹 주소나 페이지 링크를 입력하세요"
+  "Enter a web address or a link to a page": "웹 주소나 페이지 링크를 입력하세요",
+  "Link notes to sound": "노트를 소리에 연결",
+  "What you write while recording gets a time you can click to hear that moment": "녹음 중에 쓴 내용에 시간이 붙으며, 클릭하면 그 순간을 들을 수 있습니다",
+  "The recording is no longer on this page": "녹음이 이 페이지에 더 이상 없습니다"
 }

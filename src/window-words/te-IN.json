@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "మీరు రాసే ప్రతి పేరాను మీరు చదువుతున్న దానికి లింక్ చేయండి",
   "Start": "ప్రారంభించు",
   "Stop": "ఆపు",
-  "Enter a web address or a link to a page": "వెబ్ చిరునామా లేదా పేజీ లింక్‌ను నమోదు చేయండి"
+  "Enter a web address or a link to a page": "వెబ్ చిరునామా లేదా పేజీ లింక్‌ను నమోదు చేయండి",
+  "Link notes to sound": "గమనికలను ధ్వనికి లింక్ చేయి",
+  "What you write while recording gets a time you can click to hear that moment": "రికార్డింగ్ సమయంలో మీరు రాసిన దానికి ఒక సమయం వస్తుంది, దానిపై క్లిక్ చేసి ఆ క్షణాన్ని వినవచ్చు",
+  "The recording is no longer on this page": "రికార్డింగ్ ఇప్పుడు ఈ పేజీలో లేదు"
 }

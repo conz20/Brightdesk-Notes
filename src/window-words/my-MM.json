@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "သင်ရေးသော စာပိုဒ်တိုင်းကို သင်ဖတ်နေသည့်အရာနှင့် ချိတ်ဆက်ရန်",
   "Start": "စတင်ရန်",
   "Stop": "ရပ်ရန်",
-  "Enter a web address or a link to a page": "ဝဘ်လိပ်စာ သို့မဟုတ် စာမျက်နှာလင့်ခ်ကို ထည့်ပါ"
+  "Enter a web address or a link to a page": "ဝဘ်လိပ်စာ သို့မဟုတ် စာမျက်နှာလင့်ခ်ကို ထည့်ပါ",
+  "Link notes to sound": "မှတ်စုများကို အသံနှင့် ချိတ်ဆက်ရန်",
+  "What you write while recording gets a time you can click to hear that moment": "အသံဖမ်းနေစဉ် သင်ရေးသည့်အရာတွင် အချိန်ပါလာပြီး ၎င်းကိုနှိပ်၍ ထိုအခိုက်အတန့်ကို နားထောင်နိုင်သည်",
+  "The recording is no longer on this page": "အသံဖမ်းချက်သည် ဤစာမျက်နှာတွင် မရှိတော့ပါ"
 }

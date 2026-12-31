@@ -969,7 +969,8 @@ Compared with the source, not only its documents. No NoteCraft code, artwork or 
 - [x] Page lock, text direction, back and forward, recent edits, switch notebook, duplicate, page levels, links to pages.
 - [x] Turning and describing pictures, accessibility check, ink replay, calendar files, folders of Markdown notes (Obsidian).
 - [ ] Thesaurus. It needs a word list with a licence that suits Brightdesk.
-- [ ] Live captions, and notes linked to a moment in a recording.
+- [x] Notes linked to a moment in a recording.
+- [ ] Live captions.
 - [ ] A second note window. Two windows must first be able to save the same notebooks safely.
 - [ ] Key tips on every command, and choosing the commands on the ribbon.
 - [x] Saved pens, and cropping pictures.

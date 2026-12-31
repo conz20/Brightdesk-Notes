@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "書いた段落を、読んでいるものにリンクします",
   "Start": "開始",
   "Stop": "停止",
-  "Enter a web address or a link to a page": "Web アドレスまたはページへのリンクを入力してください"
+  "Enter a web address or a link to a page": "Web アドレスまたはページへのリンクを入力してください",
+  "Link notes to sound": "メモを音声にリンク",
+  "What you write while recording gets a time you can click to hear that moment": "録音中に書いた内容には時刻が付き、クリックするとその瞬間を聞けます",
+  "The recording is no longer on this page": "録音はこのページにはもうありません"
 }

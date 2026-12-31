@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "Vincular cada párrafo que escriba con lo que está leyendo",
   "Start": "Iniciar",
   "Stop": "Detener",
-  "Enter a web address or a link to a page": "Escriba una dirección web o el enlace de una página"
+  "Enter a web address or a link to a page": "Escriba una dirección web o el enlace de una página",
+  "Link notes to sound": "Vincular notas al sonido",
+  "What you write while recording gets a time you can click to hear that moment": "Lo que escriba mientras graba recibe un tiempo en el que puede hacer clic para oír ese momento",
+  "The recording is no longer on this page": "La grabación ya no está en esta página"
 }

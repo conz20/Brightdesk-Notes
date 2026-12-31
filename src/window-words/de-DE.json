@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "Jeden neuen Absatz mit dem verknüpfen, was Sie gerade lesen",
   "Start": "Starten",
   "Stop": "Beenden",
-  "Enter a web address or a link to a page": "Geben Sie eine Webadresse oder den Link zu einer Seite ein"
+  "Enter a web address or a link to a page": "Geben Sie eine Webadresse oder den Link zu einer Seite ein",
+  "Link notes to sound": "Notizen mit Ton verknüpfen",
+  "What you write while recording gets a time you can click to hear that moment": "Was Sie während der Aufnahme schreiben, erhält eine Zeit, die Sie anklicken können, um den Moment zu hören",
+  "The recording is no longer on this page": "Die Aufnahme ist nicht mehr auf dieser Seite"
 }

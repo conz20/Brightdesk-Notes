@@ -500,6 +500,7 @@
     document.querySelectorAll('#notes-wrap :is(.notes-nav-item, .notes-section-tab)').forEach(item => item.classList.add('bd-side-item'));
     window.BrightdeskNotesPick.show();
     window.BrightdeskNotesLinked.follow();
+    window.BrightdeskNotesMoments.follow();
     sections.arrange(getNotesWorkspace(), activeNotesNotebook(), activeNotesSection());
     $('notes-section-group-list').hidden = !(activeNotesNotebook().sectionGroups || []).length;
     const changed = new Date(page.updatedAt || page.createdAt || Date.now());

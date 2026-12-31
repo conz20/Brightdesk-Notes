@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "将您写的每个段落链接到正在阅读的内容",
   "Start": "开始",
   "Stop": "停止",
-  "Enter a web address or a link to a page": "请输入网址或页面链接"
+  "Enter a web address or a link to a page": "请输入网址或页面链接",
+  "Link notes to sound": "将笔记链接到声音",
+  "What you write while recording gets a time you can click to hear that moment": "录音时写下的内容会带有时间，点击即可听到那一刻",
+  "The recording is no longer on this page": "此页面上已没有该录音"
 }

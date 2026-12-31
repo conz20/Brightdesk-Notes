@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "तुम्ही लिहिलेला प्रत्येक परिच्छेद तुम्ही वाचत असलेल्या गोष्टीशी जोडा",
   "Start": "सुरू करा",
   "Stop": "थांबवा",
-  "Enter a web address or a link to a page": "वेब पत्ता किंवा पानाची लिंक टाका"
+  "Enter a web address or a link to a page": "वेब पत्ता किंवा पानाची लिंक टाका",
+  "Link notes to sound": "नोंदी आवाजाशी जोडा",
+  "What you write while recording gets a time you can click to hear that moment": "रेकॉर्डिंग करताना तुम्ही जे लिहिता त्याला एक वेळ मिळते, ज्यावर क्लिक करून तो क्षण ऐकता येतो",
+  "The recording is no longer on this page": "रेकॉर्डिंग आता या पानावर नाही"
 }

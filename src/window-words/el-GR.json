@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "Σύνδεση κάθε παραγράφου που γράφετε με αυτό που διαβάζετε",
   "Start": "Έναρξη",
   "Stop": "Διακοπή",
-  "Enter a web address or a link to a page": "Εισαγάγετε μια διεύθυνση ιστού ή τον σύνδεσμο μιας σελίδας"
+  "Enter a web address or a link to a page": "Εισαγάγετε μια διεύθυνση ιστού ή τον σύνδεσμο μιας σελίδας",
+  "Link notes to sound": "Σύνδεση σημειώσεων με ήχο",
+  "What you write while recording gets a time you can click to hear that moment": "Ό,τι γράφετε κατά την εγγραφή παίρνει έναν χρόνο στον οποίο κάνετε κλικ για να ακούσετε εκείνη τη στιγμή",
+  "The recording is no longer on this page": "Η εγγραφή δεν βρίσκεται πλέον σε αυτήν τη σελίδα"
 }

@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "將您寫的每個段落連結到正在閱讀的內容",
   "Start": "開始",
   "Stop": "停止",
-  "Enter a web address or a link to a page": "請輸入網址或頁面連結"
+  "Enter a web address or a link to a page": "請輸入網址或頁面連結",
+  "Link notes to sound": "將筆記連結到聲音",
+  "What you write while recording gets a time you can click to hear that moment": "錄音時寫下的內容會帶有時間，按一下即可聽到那一刻",
+  "The recording is no longer on this page": "此頁面上已沒有該錄音"
 }

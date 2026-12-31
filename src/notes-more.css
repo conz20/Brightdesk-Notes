@@ -199,3 +199,9 @@ html.bd-notes .notes-window :is(#notes-linked-start, #notes-linked-stop):not([hi
 html.bd-notes .notes-window #notes-linked-start { color: #fff; background: var(--bd-fill); }
 html.bd-notes .notes-window #notes-linked-stop { color: var(--bd-ink); background: transparent; }
 html.bd-notes .notes-window #notes-linked-problem:empty { display: none; }
+html.bd-notes .notes-moment-bar { position: fixed; z-index: 60; bottom: 40px; left: 50%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; transform: translateX(-50%); color: var(--bd-ink); background: var(--bd-ribbon); border: 1px solid var(--bd-line); border-radius: 10px; box-shadow: 0 8px 28px rgb(0 0 0 / 24%); }
+html.bd-notes .notes-moment-bar audio { width: 340px; height: 36px; }
+html.bd-notes .notes-moment-bar video { max-width: 420px; max-height: 260px; border-radius: 6px; }
+html.bd-notes .notes-moment-bar button { height: 32px; padding: 0 14px; color: var(--bd-ink); background: transparent; border: 1px solid var(--bd-line); border-radius: 5px; font: inherit; font-size: 13px; cursor: pointer; }
+@media print { html.bd-notes .notes-moment-bar { display: none; } }
+html.bd-notes .notes-recorder .notes-recorder-choice { display: flex; align-items: center; gap: 6px; margin: 0; color: inherit; font-size: 12.5px; white-space: nowrap; cursor: pointer; }

@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "நீங்கள் எழுதும் ஒவ்வொரு பத்தியையும் நீங்கள் படிப்பதுடன் இணைக்கவும்",
   "Start": "தொடங்கு",
   "Stop": "நிறுத்து",
-  "Enter a web address or a link to a page": "இணைய முகவரி அல்லது பக்கத்தின் இணைப்பை உள்ளிடவும்"
+  "Enter a web address or a link to a page": "இணைய முகவரி அல்லது பக்கத்தின் இணைப்பை உள்ளிடவும்",
+  "Link notes to sound": "குறிப்புகளை ஒலியுடன் இணை",
+  "What you write while recording gets a time you can click to hear that moment": "பதிவின் போது நீங்கள் எழுதுவதற்கு ஒரு நேரம் கிடைக்கும்; அதைக் கிளிக் செய்து அந்தத் தருணத்தைக் கேட்கலாம்",
+  "The recording is no longer on this page": "பதிவு இனி இந்தப் பக்கத்தில் இல்லை"
 }

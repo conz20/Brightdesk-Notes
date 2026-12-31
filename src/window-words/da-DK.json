@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "Knyt hvert afsnit, du skriver, til det, du læser",
   "Start": "Start",
   "Stop": "Stop",
-  "Enter a web address or a link to a page": "Angiv en webadresse eller et link til en side"
+  "Enter a web address or a link to a page": "Angiv en webadresse eller et link til en side",
+  "Link notes to sound": "Knyt noter til lyd",
+  "What you write while recording gets a time you can click to hear that moment": "Det, du skriver under optagelsen, får et tidspunkt, du kan klikke på for at høre øjeblikket",
+  "The recording is no longer on this page": "Optagelsen er ikke længere på denne side"
 }

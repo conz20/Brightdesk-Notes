@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "Prepojiť každý napísaný odsek s tým, čo čítate",
   "Start": "Spustiť",
   "Stop": "Zastaviť",
-  "Enter a web address or a link to a page": "Zadajte webovú adresu alebo odkaz na stránku"
+  "Enter a web address or a link to a page": "Zadajte webovú adresu alebo odkaz na stránku",
+  "Link notes to sound": "Prepojiť poznámky so zvukom",
+  "What you write while recording gets a time you can click to hear that moment": "Čo napíšete počas nahrávania, dostane čas, na ktorý môžete kliknúť a vypočuť si danú chvíľu",
+  "The recording is no longer on this page": "Nahrávka už na tejto stránke nie je"
 }

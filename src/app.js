@@ -5232,6 +5232,7 @@ $('notes-editor').addEventListener('click',event=>{
   if (!anchor) return;
   event.preventDefault();
   const href = anchor.getAttribute('href') || '';
+  if (window.BrightdeskNotesMoments.play(href)) return;
   if (href.startsWith('brightdesk-notes:')) {
     openNotesInternalPage(href.slice('brightdesk-notes:'.length));
     return;

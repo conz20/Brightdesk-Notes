@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "የሚጽፉትን እያንዳንዱን አንቀጽ ከሚያነቡት ጋር ያያይዙ",
   "Start": "ጀምር",
   "Stop": "አቁም",
-  "Enter a web address or a link to a page": "የድር አድራሻ ወይም የገጽ አገናኝ ያስገቡ"
+  "Enter a web address or a link to a page": "የድር አድራሻ ወይም የገጽ አገናኝ ያስገቡ",
+  "Link notes to sound": "ማስታወሻዎችን ከድምፅ ጋር ያያይዙ",
+  "What you write while recording gets a time you can click to hear that moment": "ሲቀዱ የሚጽፉት ነገር ጊዜ ያገኛል፤ እሱን ጠቅ በማድረግ ያንን ቅጽበት መስማት ይችላሉ",
+  "The recording is no longer on this page": "ቅጂው ከእንግዲህ በዚህ ገጽ ላይ የለም"
 }

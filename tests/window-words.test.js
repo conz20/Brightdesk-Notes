@@ -240,8 +240,8 @@ test('menus, panels and short template lines found by the deeper German check ar
 });
 
 test('the page tools, Table tools and Find on page are shown in every language', () => {
-  const shown = new Set(['Table tools', 'Rows and columns', 'Cells', 'Find on page', 'No matches', '{count} of {count2}', 'Whole year', 'Lock page', 'Unlock page', 'Ruler', 'Draw along the edge of the ruler for a straight line', 'Rotate', 'Select page', 'Move page to section', '{count} pages', '{count} pages are now in {name}', 'Linked notes', 'Link each paragraph you write to what you are reading', 'Source', 'Start', 'Stop', 'Enter a web address or a link to a page']);
-  for (const file of ['notes-page-tools-window.js', 'notes-table-tools.js', 'notes-find-window.js', 'notes-ruler-window.js', 'notes-pick-window.js', 'notes-linked-window.js']) {
+  const shown = new Set(['Table tools', 'Rows and columns', 'Cells', 'Find on page', 'No matches', '{count} of {count2}', 'Whole year', 'Lock page', 'Unlock page', 'Ruler', 'Draw along the edge of the ruler for a straight line', 'Rotate', 'Select page', 'Move page to section', '{count} pages', '{count} pages are now in {name}', 'Linked notes', 'Link each paragraph you write to what you are reading', 'Source', 'Start', 'Stop', 'Enter a web address or a link to a page', 'Link notes to sound', 'What you write while recording gets a time you can click to hear that moment', 'The recording is no longer on this page', 'Close']);
+  for (const file of ['notes-page-tools-window.js', 'notes-table-tools.js', 'notes-find-window.js', 'notes-ruler-window.js', 'notes-pick-window.js', 'notes-linked-window.js', 'notes-moments-window.js']) {
     // Captions, titles, messages, and the names in the lists of tools.
     for (const [, words] of read(file).matchAll(/(?:\b(?:caption|title|text|placeholder|action): |\b(?:say|add|ask|menu|tool|large)\((?:\w+, )?(?:'\w+', )?|\['(?:[a-zA-Z]+|.)', )'([A-Z][^'\\n]*[a-z][^'\\n]*)'/g)) shown.add(words);
   }

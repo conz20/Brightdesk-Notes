@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "پیوند دادن هر پاراگرافی که می‌نویسید به آنچه می‌خوانید",
   "Start": "شروع",
   "Stop": "توقف",
-  "Enter a web address or a link to a page": "یک نشانی وب یا پیوند یک صفحه را وارد کنید"
+  "Enter a web address or a link to a page": "یک نشانی وب یا پیوند یک صفحه را وارد کنید",
+  "Link notes to sound": "پیوند یادداشت‌ها با صدا",
+  "What you write while recording gets a time you can click to hear that moment": "آنچه هنگام ضبط می‌نویسید زمانی می‌گیرد که با کلیک روی آن، همان لحظه را می‌شنوید",
+  "The recording is no longer on this page": "این ضبط دیگر در این صفحه نیست"
 }

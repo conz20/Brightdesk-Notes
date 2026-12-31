@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "ลิงก์ทุกย่อหน้าที่คุณเขียนกับสิ่งที่คุณกำลังอ่าน",
   "Start": "เริ่ม",
   "Stop": "หยุด",
-  "Enter a web address or a link to a page": "ป้อนที่อยู่เว็บหรือลิงก์ไปยังหน้า"
+  "Enter a web address or a link to a page": "ป้อนที่อยู่เว็บหรือลิงก์ไปยังหน้า",
+  "Link notes to sound": "ลิงก์บันทึกกับเสียง",
+  "What you write while recording gets a time you can click to hear that moment": "สิ่งที่คุณเขียนขณะบันทึกเสียงจะมีเวลาให้คลิกเพื่อฟังช่วงนั้น",
+  "The recording is no longer on this page": "ไม่มีการบันทึกเสียงนี้ในหน้านี้แล้ว"
 }

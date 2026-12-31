@@ -333,7 +333,22 @@
     return { address: url.href, name: url.hostname.replace(/^www\./, '') };
   }
 
+  /* ---------- a moment in a recording ---------- */
+  const clockTime = seconds => {
+    const parts = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, Math.floor(seconds) % 60];
+    const shown = parts[0] ? parts : parts.slice(1);
+    return shown.map((part, index) => (index ? String(part).padStart(2, '0') : String(part))).join(':');
+  };
+  const momentAddress = (fileId, seconds) => `brightdesk-notes:${fileId}#${Math.max(0, Math.floor(seconds))}`;
+  function readMoment(address) {
+    const found = /^brightdesk-notes:([0-9a-f-]{36})#(\d{1,6})$/i.exec(String(address));
+    return found ? { id: found[1], seconds: Number(found[2]) } : null;
+  }
+
   return Object.freeze({
+    clockTime,
+    momentAddress,
+    readMoment,
     linkedSource,
     rulerSide,
     alongRuler,

@@ -189,6 +189,14 @@ test('a source for linked notes is a web address or a page, and nothing else', (
     assert.equal(tools.linkedSource(wrong, titleOf), null, wrong);
 });
 
+test('a moment in a recording has an address that reads back', () => {
+  const id = '3f2b8c1e-5d4a-4f6b-8a7c-9d0e1f2a3b4c';
+  assert.deepEqual([0, 9, 75, 3725].map(tools.clockTime), ['0:00', '0:09', '1:15', '1:02:05']);
+  assert.equal(tools.momentAddress(id, 75.9), `brightdesk-notes:${id}#75`);
+  assert.deepEqual(tools.readMoment(tools.momentAddress(id, 75)), { id, seconds: 75 });
+  for (const other of [`brightdesk-notes:${id}`, `https://example.com/#75`, `brightdesk-notes:${id}#x`, '']) assert.equal(tools.readMoment(other), null, other);
+});
+
 test('a pen beside the ruler follows its edge, and any other pen is left alone', () => {
   const ruler = { x: 200, y: 100, angle: 0, length: 300, thick: 40 };
   assert.equal(tools.rulerSide([150, 75], ruler), -1);

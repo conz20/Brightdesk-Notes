@@ -1060,5 +1060,8 @@
   "Link each paragraph you write to what you are reading": "Пов’язувати кожен новий абзац із тим, що ви читаєте",
   "Start": "Почати",
   "Stop": "Зупинити",
-  "Enter a web address or a link to a page": "Введіть вебадресу або посилання на сторінку"
+  "Enter a web address or a link to a page": "Введіть вебадресу або посилання на сторінку",
+  "Link notes to sound": "Пов’язати нотатки зі звуком",
+  "What you write while recording gets a time you can click to hear that moment": "Написане під час запису отримує час, який можна натиснути, щоб почути цю мить",
+  "The recording is no longer on this page": "Цього запису більше немає на сторінці"
 }
