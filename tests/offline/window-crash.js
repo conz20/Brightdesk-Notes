@@ -71,6 +71,13 @@ const run = (win, code) =>
   );
 const ready = `for (let i = 0; i < 100 && !document.getElementById('${steps.editorId}'); i += 1) await wait(200);`;
 
+// On GitHub's Linux machines forcefullyCrashRenderer leaves the window running, so its process is ended directly.
+function stopWindow(win) {
+  if (process.platform === "linux")
+    process.kill(win.webContents.getOSProcessId(), "SIGKILL");
+  else win.webContents.forcefullyCrashRenderer();
+}
+
 async function crashAndReturn() {
   const terms = await until(() => showing("terms.html"), "the agreement");
   await run(
@@ -94,7 +101,7 @@ async function crashAndReturn() {
     await wait(1500);`,
   );
   result.foundBefore = await run(product, steps.search(WORDS));
-  product.webContents.forcefullyCrashRenderer();
+  stopWindow(product);
   await until(() => result.messages.length, "the restart message");
   await until(() => showing("index.html"), "the window to start again");
   result.savedAfter = await run(
@@ -118,7 +125,7 @@ async function crashAndReturn() {
     () => run(product, "return document.body.innerText.includes('Automatisch speichern');"),
     "German words in the window",
   );
-  product.webContents.forcefullyCrashRenderer();
+  stopWindow(product);
   await until(() => result.messages.length > 1, "the restart message in German");
   await until(() => showing("index.html"), "the window to start once more");
   result.savedAtEnd = await run(
