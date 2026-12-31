@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Đọc chính tả bằng {name} chưa dùng được khi ngoại tuyến. Đọc chính tả vẫn gõ tiếng Anh.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Có phông chữ miễn phí cho {name} trong danh sách phông chữ, ví dụ {name2}. Phông chữ chỉ được tải xuống khi bạn chọn.",
   "Collapse the ribbon": "Thu gọn dải băng",
-  "Always show the ribbon": "Luôn hiện dải băng"
+  "Always show the ribbon": "Luôn hiện dải băng",
+  "{name} stopped and needs to restart": "{name} đã dừng và cần khởi động lại",
+  "{name} keeps stopping": "{name} liên tục bị dừng",
+  "Work you have saved is safe.": "Công việc bạn đã lưu vẫn an toàn.",
+  "Changes you had not saved may be lost.": "Những thay đổi bạn chưa lưu có thể bị mất.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Nếu lại bị dừng, hãy đóng {name}, khởi động lại máy tính rồi mở lại.",
+  "Restart": "Khởi động lại"
 }

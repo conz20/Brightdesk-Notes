@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} மொழியில் குரல் தட்டச்சு இன்னும் இணையமின்றிக் கிடைக்கவில்லை. குரல் தட்டச்சு இன்னும் ஆங்கிலத்தில் எழுதுகிறது.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} மொழிக்கான இலவச எழுத்துருக்கள் எழுத்துருப் பட்டியலில் உள்ளன, எடுத்துக்காட்டாக {name2}. நீங்கள் தேர்ந்தெடுத்தால் மட்டுமே எழுத்துரு பதிவிறக்கப்படும்.",
   "Collapse the ribbon": "ரிப்பனைச் சுருக்கு",
-  "Always show the ribbon": "ரிப்பனை எப்போதும் காட்டு"
+  "Always show the ribbon": "ரிப்பனை எப்போதும் காட்டு",
+  "{name} stopped and needs to restart": "{name} நின்றுவிட்டது, மீண்டும் தொடங்க வேண்டும்",
+  "{name} keeps stopping": "{name} திரும்பத் திரும்ப நின்றுவிடுகிறது",
+  "Work you have saved is safe.": "நீங்கள் சேமித்த வேலை பாதுகாப்பாக உள்ளது.",
+  "Changes you had not saved may be lost.": "நீங்கள் சேமிக்காத மாற்றங்கள் இழக்கப்படலாம்.",
+  "If it stops again, close {name}, restart your computer and open it again.": "இது மீண்டும் நின்றால், {name} ஐ மூடி, உங்கள் கணினியை மீண்டும் தொடங்கி, அதை மீண்டும் திறக்கவும்.",
+  "Restart": "மீண்டும் தொடங்கு"
 }

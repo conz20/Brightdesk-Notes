@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name}-এ শ্রুতিলিখন এখনও অফলাইনে পাওয়া যায় না। শ্রুতিলিখন এখনও ইংরেজিতে লেখে।",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name}-এর জন্য বিনামূল্যের ফন্ট ফন্ট তালিকায় আছে, যেমন {name2}। আপনি বেছে নিলেই কেবল ফন্ট ডাউনলোড হয়।",
   "Collapse the ribbon": "রিবন সংকুচিত করুন",
-  "Always show the ribbon": "সর্বদা রিবন দেখান"
+  "Always show the ribbon": "সর্বদা রিবন দেখান",
+  "{name} stopped and needs to restart": "{name} বন্ধ হয়ে গেছে এবং আবার চালু করা দরকার",
+  "{name} keeps stopping": "{name} বারবার বন্ধ হয়ে যাচ্ছে",
+  "Work you have saved is safe.": "আপনার সংরক্ষিত কাজ নিরাপদ আছে।",
+  "Changes you had not saved may be lost.": "যেসব পরিবর্তন সংরক্ষণ করেননি, সেগুলো হারিয়ে যেতে পারে।",
+  "If it stops again, close {name}, restart your computer and open it again.": "আবার বন্ধ হলে {name} বন্ধ করুন, কম্পিউটার আবার চালু করুন এবং এটি আবার খুলুন।",
+  "Restart": "আবার চালু করুন"
 }

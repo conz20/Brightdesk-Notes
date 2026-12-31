@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "الإملاء الصوتي بـ{name} غير متاح دون اتصال بعد. لا يزال الإملاء الصوتي يكتب بالإنجليزية.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "توجد خطوط مجانية لـ{name} في قائمة الخطوط، مثل {name2}. لا يُنزَّل الخط إلا عند اختيارك له.",
   "Collapse the ribbon": "طي الشريط",
-  "Always show the ribbon": "إظهار الشريط دائماً"
+  "Always show the ribbon": "إظهار الشريط دائماً",
+  "{name} stopped and needs to restart": "توقف {name} ويحتاج إلى إعادة التشغيل",
+  "{name} keeps stopping": "يتوقف {name} بشكل متكرر",
+  "Work you have saved is safe.": "عملك المحفوظ في أمان.",
+  "Changes you had not saved may be lost.": "قد تُفقد التغييرات التي لم تحفظها.",
+  "If it stops again, close {name}, restart your computer and open it again.": "إذا توقف مرة أخرى، فأغلق {name} وأعد تشغيل الكمبيوتر ثم افتحه من جديد.",
+  "Restart": "إعادة التشغيل"
 }

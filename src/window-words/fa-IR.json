@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "دیکته صوتی به {name} هنوز به‌صورت آفلاین در دسترس نیست. دیکته صوتی همچنان انگلیسی می‌نویسد.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "قلم‌های رایگان برای {name} در فهرست قلم‌ها هستند، برای نمونه {name2}. قلم تنها زمانی بارگیری می‌شود که آن را انتخاب کنید.",
   "Collapse the ribbon": "جمع کردن نوار ابزار",
-  "Always show the ribbon": "همیشه نوار ابزار نمایش داده شود"
+  "Always show the ribbon": "همیشه نوار ابزار نمایش داده شود",
+  "{name} stopped and needs to restart": "{name} متوقف شد و باید دوباره راه‌اندازی شود",
+  "{name} keeps stopping": "{name} مرتب متوقف می‌شود",
+  "Work you have saved is safe.": "کارهایی که ذخیره کرده‌اید محفوظ است.",
+  "Changes you had not saved may be lost.": "تغییراتی که ذخیره نکرده بودید ممکن است از دست بروند.",
+  "If it stops again, close {name}, restart your computer and open it again.": "اگر دوباره متوقف شد، {name} را ببندید، رایانه را دوباره راه‌اندازی کنید و آن را دوباره باز کنید.",
+  "Restart": "راه‌اندازی دوباره"
 }

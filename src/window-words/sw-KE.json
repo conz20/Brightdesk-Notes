@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Imla kwa {name} bado haipatikani nje ya mtandao. Imla bado huandika Kiingereza.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Fonti za bure za {name} ziko kwenye orodha ya fonti, kwa mfano {name2}. Fonti hupakuliwa tu unapoichagua.",
   "Collapse the ribbon": "Kunja utepe",
-  "Always show the ribbon": "Onyesha utepe kila wakati"
+  "Always show the ribbon": "Onyesha utepe kila wakati",
+  "{name} stopped and needs to restart": "{name} imesimama na inahitaji kuanzishwa upya",
+  "{name} keeps stopping": "{name} inaendelea kusimama",
+  "Work you have saved is safe.": "Kazi uliyohifadhi iko salama.",
+  "Changes you had not saved may be lost.": "Mabadiliko ambayo hukuhifadhi yanaweza kupotea.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Ikisimama tena, funga {name}, uwashe upya kompyuta yako kisha uifungue tena.",
+  "Restart": "Anzisha upya"
 }

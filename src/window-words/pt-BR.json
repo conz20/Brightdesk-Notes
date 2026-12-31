@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "O ditado em {name} ainda não está disponível offline. O ditado continua escrevendo em inglês.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Há fontes gratuitas para {name} na lista de fontes, por exemplo {name2}. Uma fonte só é baixada quando você a escolhe.",
   "Collapse the ribbon": "Recolher a faixa de opções",
-  "Always show the ribbon": "Sempre mostrar a faixa de opções"
+  "Always show the ribbon": "Sempre mostrar a faixa de opções",
+  "{name} stopped and needs to restart": "O {name} parou e precisa ser reiniciado",
+  "{name} keeps stopping": "O {name} para repetidamente",
+  "Work you have saved is safe.": "O trabalho que você salvou está seguro.",
+  "Changes you had not saved may be lost.": "As alterações que você não salvou podem ser perdidas.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Se ele parar de novo, feche o {name}, reinicie o computador e abra-o novamente.",
+  "Restart": "Reiniciar"
 }

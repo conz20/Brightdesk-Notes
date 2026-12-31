@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Rubutu da murya a {name} bai samu ba tare da intanet ba tukuna. Rubutu da murya yana ci gaba da rubuta Turanci.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Akwai rubutun kyauta na {name} a jerin rubutun, misali {name2}. Ana sauke rubutu ne kawai idan ka zaɓe shi.",
   "Collapse the ribbon": "Naɗe ribbon",
-  "Always show the ribbon": "Koyaushe nuna ribbon"
+  "Always show the ribbon": "Koyaushe nuna ribbon",
+  "{name} stopped and needs to restart": "{name} ya tsaya kuma yana buƙatar sake farawa",
+  "{name} keeps stopping": "{name} yana ta tsayawa",
+  "Work you have saved is safe.": "Aikin da ka ajiye yana nan lafiya.",
+  "Changes you had not saved may be lost.": "Canje-canjen da ba ka ajiye ba za su iya ɓacewa.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Idan ya sake tsayawa, rufe {name}, sake kunna kwamfutarka sannan ka sake buɗe shi.",
+  "Restart": "Sake farawa"
 }

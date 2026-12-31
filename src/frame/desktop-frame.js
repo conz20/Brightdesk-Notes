@@ -3,7 +3,7 @@
 // The desktop side of the shared Brightdesk window: its title bar, the question before closing, email and dictation.
 const path = require('node:path');
 const { guardUnsavedClose } = require('./unsaved-close-guard');
-const { recoverStoppedWindow } = require('./window-recovery');
+const { recoverStoppedWindow, readWords } = require('./window-recovery');
 const { buildEmailLink } = require('./email-link');
 const { createPrintService } = require('../vendor/brightdesk-printing/desktop/print-service');
 const { createSpeechService } = require('./speech-service');
@@ -21,6 +21,7 @@ function createDesktopFrame({ electron, productName, accent }) {
   let closeReady = null;
   let quitting = false;
   let unsavedChanges = false;
+  let windowLanguage = 'en-AU';
   let microphoneUntil = 0;
   let cameraUntil = 0;
   let lastPdfPath = null;
@@ -55,6 +56,9 @@ function createDesktopFrame({ electron, productName, accent }) {
   handle('window:unsaved', unsaved => {
     unsavedChanges = unsaved === true;
     guard.setUnsaved(unsavedChanges);
+  });
+  handle('window:language', code => {
+    windowLanguage = code;
   });
   handle('window:close-ready', ready => closeReady?.(ready === true));
   handle('window:title-bar-dark', dark => {
@@ -167,7 +171,8 @@ function createDesktopFrame({ electron, productName, accent }) {
         window,
         productName,
         showMessageBox: options => dialog.showMessageBox(window, options),
-        hadUnsavedChanges: () => unsavedChanges
+        hadUnsavedChanges: () => unsavedChanges,
+        words: () => readWords(path.join(__dirname, '..', 'window-words'), windowLanguage)
       });
       window.webContents.on('render-process-gone', () => {
         unsavedChanges = false;

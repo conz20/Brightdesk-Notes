@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} में डिक्टेशन अभी ऑफ़लाइन उपलब्ध नहीं है। डिक्टेशन अब भी अंग्रेज़ी में लिखता है।",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} के लिए निःशुल्क फ़ॉन्ट फ़ॉन्ट सूची में हैं, जैसे {name2}। फ़ॉन्ट केवल तभी डाउनलोड होता है जब आप उसे चुनते हैं।",
   "Collapse the ribbon": "रिबन संक्षिप्त करें",
-  "Always show the ribbon": "रिबन हमेशा दिखाएँ"
+  "Always show the ribbon": "रिबन हमेशा दिखाएँ",
+  "{name} stopped and needs to restart": "{name} बंद हो गया है और इसे फिर से शुरू करना होगा",
+  "{name} keeps stopping": "{name} बार-बार बंद हो रहा है",
+  "Work you have saved is safe.": "आपका सहेजा गया काम सुरक्षित है।",
+  "Changes you had not saved may be lost.": "जो बदलाव आपने नहीं सहेजे थे, वे खो सकते हैं।",
+  "If it stops again, close {name}, restart your computer and open it again.": "अगर यह फिर बंद हो, तो {name} को बंद करें, अपना कंप्यूटर फिर से शुरू करें और इसे दोबारा खोलें।",
+  "Restart": "फिर से शुरू करें"
 }

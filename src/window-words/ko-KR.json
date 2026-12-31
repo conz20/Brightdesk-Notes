@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} 받아쓰기는 아직 오프라인에서 사용할 수 없습니다. 받아쓰기는 계속 영어로 입력합니다.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name}용 무료 글꼴은 글꼴 목록에 있습니다(예: {name2}). 글꼴은 선택할 때만 다운로드됩니다.",
   "Collapse the ribbon": "리본 축소",
-  "Always show the ribbon": "항상 리본 표시"
+  "Always show the ribbon": "항상 리본 표시",
+  "{name} stopped and needs to restart": "{name}이(가) 중지되어 다시 시작해야 합니다",
+  "{name} keeps stopping": "{name}이(가) 계속 중지됩니다",
+  "Work you have saved is safe.": "저장한 작업은 안전합니다.",
+  "Changes you had not saved may be lost.": "저장하지 않은 변경 내용은 손실될 수 있습니다.",
+  "If it stops again, close {name}, restart your computer and open it again.": "다시 중지되면 {name}을(를) 닫고 컴퓨터를 다시 시작한 다음 다시 여세요.",
+  "Restart": "다시 시작"
 }

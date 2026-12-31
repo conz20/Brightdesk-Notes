@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "הכתבה ב{name} עדיין אינה זמינה במצב לא מקוון. ההכתבה ממשיכה לכתוב באנגלית.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "ברשימת הגופנים יש גופנים חינמיים ל{name}, למשל {name2}. גופן מורד רק כשבוחרים בו.",
   "Collapse the ribbon": "כווץ את רצועת הכלים",
-  "Always show the ribbon": "הצג תמיד את רצועת הכלים"
+  "Always show the ribbon": "הצג תמיד את רצועת הכלים",
+  "{name} stopped and needs to restart": "{name} הפסיק לפעול ויש להפעיל אותו מחדש",
+  "{name} keeps stopping": "{name} מפסיק לפעול שוב ושוב",
+  "Work you have saved is safe.": "העבודה ששמרת בטוחה.",
+  "Changes you had not saved may be lost.": "שינויים שלא נשמרו עלולים ללכת לאיבוד.",
+  "If it stops again, close {name}, restart your computer and open it again.": "אם זה קורה שוב, יש לסגור את {name}, להפעיל מחדש את המחשב ולפתוח אותו שוב.",
+  "Restart": "הפעלה מחדש"
 }

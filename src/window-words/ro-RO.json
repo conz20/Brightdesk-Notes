@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Dictarea în {name} nu este încă disponibilă offline. Dictarea scrie în continuare în engleză.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Fonturi gratuite pentru {name} se află în lista de fonturi, de exemplu {name2}. Un font se descarcă doar atunci când îl alegeți.",
   "Collapse the ribbon": "Restrângeți panglica",
-  "Always show the ribbon": "Afișați întotdeauna panglica"
+  "Always show the ribbon": "Afișați întotdeauna panglica",
+  "{name} stopped and needs to restart": "{name} s-a oprit și trebuie repornit",
+  "{name} keeps stopping": "{name} se oprește în mod repetat",
+  "Work you have saved is safe.": "Lucrările salvate sunt în siguranță.",
+  "Changes you had not saved may be lost.": "Modificările nesalvate se pot pierde.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Dacă se oprește din nou, închideți {name}, reporniți computerul și deschideți-l din nou.",
+  "Restart": "Repornire"
 }

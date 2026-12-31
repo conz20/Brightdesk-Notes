@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Sanelu kielellä {name} ei ole vielä käytettävissä ilman yhteyttä. Sanelu kirjoittaa edelleen englantia.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Ilmaisia fontteja kielelle {name} on fonttiluettelossa, esimerkiksi {name2}. Fontti ladataan vain, kun valitset sen.",
   "Collapse the ribbon": "Kutista valintanauha",
-  "Always show the ribbon": "Näytä valintanauha aina"
+  "Always show the ribbon": "Näytä valintanauha aina",
+  "{name} stopped and needs to restart": "{name} lakkasi toimimasta ja se on käynnistettävä uudelleen",
+  "{name} keeps stopping": "{name} lakkaa toimimasta toistuvasti",
+  "Work you have saved is safe.": "Tallentamasi työ on turvassa.",
+  "Changes you had not saved may be lost.": "Tallentamattomat muutokset voivat kadota.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Jos näin käy uudelleen, sulje {name}, käynnistä tietokone uudelleen ja avaa se sitten taas.",
+  "Restart": "Käynnistä uudelleen"
 }

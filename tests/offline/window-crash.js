@@ -90,6 +90,25 @@ async function crashAndReturn() {
     result.foundAfter = await run(product, steps.search(WORDS));
     if (!result.foundAfter) await sleep(1000);
   }
+  // The same again after choosing German, as a person does in the language settings.
+  await run(
+    product,
+    `await window.brightdesk.installLanguagePack('de-DE'); localStorage.setItem('brightdesk-display-language', 'de-DE');`,
+  );
+  product.webContents.reload();
+  await sleep(1000);
+  await until(() => showing("index.html"), "the window to open in German");
+  await until(
+    () => run(product, "return document.body.innerText.includes('Automatisch speichern');"),
+    "German words in the window",
+  );
+  product.webContents.forcefullyCrashRenderer();
+  await until(() => result.messages.length > 1, "the restart message in German");
+  await until(() => showing("index.html"), "the window to start once more");
+  result.savedAtEnd = await run(
+    product,
+    `return (localStorage.getItem('${steps.storageKey}') || '').includes('${WORDS}');`,
+  );
 }
 
 app.whenReady().then(async () => {

@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name}听写暂不支持离线使用。听写仍然输入英语。",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "字体列表中有适用于{name}的免费字体，例如 {name2}。只有在你选择字体时才会下载。",
   "Collapse the ribbon": "折叠功能区",
-  "Always show the ribbon": "始终显示功能区"
+  "Always show the ribbon": "始终显示功能区",
+  "{name} stopped and needs to restart": "{name} 已停止运行，需要重新启动",
+  "{name} keeps stopping": "{name} 屡次停止运行",
+  "Work you have saved is safe.": "您已保存的工作是安全的。",
+  "Changes you had not saved may be lost.": "未保存的更改可能会丢失。",
+  "If it stops again, close {name}, restart your computer and open it again.": "如果再次停止运行，请关闭 {name}，重新启动计算机，然后再次打开。",
+  "Restart": "重新启动"
 }

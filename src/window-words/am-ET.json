@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "በ{name} በድምጽ መጻፍ ገና ከመስመር ውጭ አይገኝም። በድምጽ መጻፍ አሁንም እንግሊዝኛ ይጽፋል።",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "ለ{name} ነፃ ፊደላት በፊደል ዝርዝሩ ውስጥ አሉ፤ ለምሳሌ {name2}። ፊደል የሚወርደው ሲመርጡት ብቻ ነው።",
   "Collapse the ribbon": "ሪባኑን ሰብስብ",
-  "Always show the ribbon": "ሪባኑን ሁልጊዜ አሳይ"
+  "Always show the ribbon": "ሪባኑን ሁልጊዜ አሳይ",
+  "{name} stopped and needs to restart": "{name} ቆሟል እና እንደገና መጀመር አለበት",
+  "{name} keeps stopping": "{name} በተደጋጋሚ ይቆማል",
+  "Work you have saved is safe.": "ያስቀመጡት ሥራ ደህንነቱ የተጠበቀ ነው።",
+  "Changes you had not saved may be lost.": "ያላስቀመጧቸው ለውጦች ሊጠፉ ይችላሉ።",
+  "If it stops again, close {name}, restart your computer and open it again.": "እንደገና ከቆመ {name}ን ዝጉ፣ ኮምፒውተርዎን እንደገና ያስጀምሩ እና እንደገና ይክፈቱት።",
+  "Restart": "እንደገና አስጀምር"
 }

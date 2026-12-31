@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Hindi pa available offline ang pagdidikta sa {name}. Ingles pa rin ang tina-type ng pagdidikta.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "May mga libreng font para sa {name} sa listahan ng font, halimbawa {name2}. Dina-download lang ang font kapag pinili mo ito.",
   "Collapse the ribbon": "I-collapse ang ribbon",
-  "Always show the ribbon": "Palaging ipakita ang ribbon"
+  "Always show the ribbon": "Palaging ipakita ang ribbon",
+  "{name} stopped and needs to restart": "Huminto ang {name} at kailangang i-restart",
+  "{name} keeps stopping": "Paulit-ulit na humihinto ang {name}",
+  "Work you have saved is safe.": "Ligtas ang gawang na-save mo.",
+  "Changes you had not saved may be lost.": "Maaaring mawala ang mga pagbabagong hindi mo na-save.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Kung huminto ulit ito, isara ang {name}, i-restart ang computer mo at buksan itong muli.",
+  "Restart": "I-restart"
 }

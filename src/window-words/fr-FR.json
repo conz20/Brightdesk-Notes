@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "La dictée en {name} n’est pas encore disponible hors connexion. La dictée écrit toujours en anglais.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Des polices gratuites pour {name} figurent dans la liste des polices, par exemple {name2}. Une police n’est téléchargée que si vous la choisissez.",
   "Collapse the ribbon": "Réduire le ruban",
-  "Always show the ribbon": "Toujours afficher le ruban"
+  "Always show the ribbon": "Toujours afficher le ruban",
+  "{name} stopped and needs to restart": "{name} s’est arrêté et doit redémarrer",
+  "{name} keeps stopping": "{name} s’arrête à répétition",
+  "Work you have saved is safe.": "Le travail que vous avez enregistré est en sécurité.",
+  "Changes you had not saved may be lost.": "Les modifications non enregistrées peuvent être perdues.",
+  "If it stops again, close {name}, restart your computer and open it again.": "S’il s’arrête encore, fermez {name}, redémarrez votre ordinateur et ouvrez-le à nouveau.",
+  "Restart": "Redémarrer"
 }

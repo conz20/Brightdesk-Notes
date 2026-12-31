@@ -3,13 +3,15 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
-const { recoverStoppedWindow } = require("../src/frame/window-recovery");
+const fs = require("node:fs");
+const path = require("node:path");
+const { recoverStoppedWindow, readWords } = require("../src/frame/window-recovery");
 
 const RESTART = 0;
 const CLOSE = 1;
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-function openWindow({ answer = RESTART, unsaved = false } = {}) {
+function openWindow({ answer = RESTART, unsaved = false, words } = {}) {
   const calls = { shown: [], reloads: 0, closes: 0 };
   const webContents = Object.assign(new EventEmitter(), {
     reload: () => {
@@ -36,6 +38,7 @@ function openWindow({ answer = RESTART, unsaved = false } = {}) {
       };
     },
     hadUnsavedChanges: () => unsaved,
+    words,
     now: () => clock.time,
   });
   const stop = async (reason = "crashed") => {
@@ -133,4 +136,46 @@ test("a window closed while the message is open is left alone", async () => {
   await stop();
   assert.equal(calls.reloads, 0);
   assert.equal(calls.closes, 0);
+});
+
+const folder = path.join(__dirname, "..", "src", "window-words");
+
+test("the message is in the chosen language", async () => {
+  const words = readWords(folder, "de-DE");
+  const { calls, stop } = openWindow({ unsaved: true, words: () => words });
+  await stop();
+  assert.equal(
+    calls.shown[0].message,
+    "Brightdesk Notes funktioniert nicht mehr und muss neu gestartet werden",
+  );
+  assert.equal(
+    calls.shown[0].detail,
+    "Ihre gespeicherte Arbeit ist sicher. Nicht gespeicherte Änderungen können verloren gehen.",
+  );
+  assert.deepEqual(calls.shown[0].buttons, ["Neu starten", "Schließen"]);
+});
+
+test("every language has the whole message", async () => {
+  const english = new Set(["Restart", "Close", "Work you have saved is safe."]);
+  for (const file of fs.readdirSync(folder)) {
+    const words = readWords(folder, file.replace(".json", ""));
+    const { calls, stop } = openWindow({ unsaved: true, words: () => words });
+    for (let i = 0; i < 3; i += 1) await stop();
+    const { message, detail, buttons } = calls.shown[2];
+    assert.ok(message.includes("Brightdesk Notes"), `${file}: ${message}`);
+    assert.ok(detail.includes("Brightdesk Notes"), `${file}: ${detail}`);
+    assert.doesNotMatch(`${message} ${detail}`, /\{|keeps stopping|you had not saved|If it stops/, file);
+    for (const button of buttons) assert.ok(button && !english.has(button), `${file}: ${button}`);
+  }
+});
+
+test("words that cannot be read leave the message in English", async () => {
+  for (const code of ["en-AU", "xx-XX", "../../package", undefined]) assert.deepEqual(readWords(folder, code), {});
+  const { calls, stop } = openWindow({
+    words: () => {
+      throw new Error("damaged");
+    },
+  });
+  await stop();
+  assert.equal(calls.shown[0].message, "Brightdesk Notes stopped and needs to restart");
 });

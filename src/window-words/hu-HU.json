@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "A diktálás {name} nyelven még nem érhető el offline. A diktálás továbbra is angolul ír.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} nyelvhez ingyenes betűtípusok találhatók a betűtípuslistában, például {name2}. Egy betűtípus csak akkor töltődik le, ha kiválasztja.",
   "Collapse the ribbon": "Menüszalag összecsukása",
-  "Always show the ribbon": "Menüszalag megjelenítése mindig"
+  "Always show the ribbon": "Menüszalag megjelenítése mindig",
+  "{name} stopped and needs to restart": "A(z) {name} leállt, és újra kell indítani",
+  "{name} keeps stopping": "A(z) {name} ismételten leáll",
+  "Work you have saved is safe.": "Az elmentett munkája biztonságban van.",
+  "Changes you had not saved may be lost.": "A nem mentett módosítások elveszhetnek.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Ha újra leáll, zárja be a következőt: {name}, indítsa újra a számítógépet, majd nyissa meg ismét.",
+  "Restart": "Újraindítás"
 }

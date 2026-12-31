@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Diktering på {name} är ännu inte tillgänglig offline. Dikteringen skriver fortfarande engelska.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Kostnadsfria teckensnitt för {name} finns i teckensnittslistan, till exempel {name2}. Ett teckensnitt laddas bara ned när du väljer det.",
   "Collapse the ribbon": "Dölj menyfliksområdet",
-  "Always show the ribbon": "Visa alltid menyfliksområdet"
+  "Always show the ribbon": "Visa alltid menyfliksområdet",
+  "{name} stopped and needs to restart": "{name} slutade fungera och måste startas om",
+  "{name} keeps stopping": "{name} slutar fungera gång på gång",
+  "Work you have saved is safe.": "Det arbete du har sparat är säkert.",
+  "Changes you had not saved may be lost.": "Ändringar som du inte hade sparat kan gå förlorade.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Om det händer igen stänger du {name}, startar om datorn och öppnar det igen.",
+  "Restart": "Starta om"
 }

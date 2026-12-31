@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Kíkọ pẹ̀lú ohùn ní {name} kò tíì wà láìsí íntánẹ́ẹ̀tì. Kíkọ pẹ̀lú ohùn ṣì ń kọ Gẹ̀ẹ́sì.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Àwọn fọ́ǹtì ọ̀fẹ́ fún {name} wà nínú àkójọ fọ́ǹtì, fún àpẹẹrẹ {name2}. A máa ń ṣe ìgbàsílẹ̀ fọ́ǹtì nígbà tí o bá yàn án nìkan.",
   "Collapse the ribbon": "Ká ribbon pọ̀",
-  "Always show the ribbon": "Máa fi ribbon hàn nígbà gbogbo"
+  "Always show the ribbon": "Máa fi ribbon hàn nígbà gbogbo",
+  "{name} stopped and needs to restart": "{name} ti dúró, ó sì nílò láti tún bẹ̀rẹ̀",
+  "{name} keeps stopping": "{name} ń dúró léraléra",
+  "Work you have saved is safe.": "Iṣẹ́ tí o ti fi pamọ́ wà ní ààbò.",
+  "Changes you had not saved may be lost.": "Àwọn ìyípadà tí o kò fi pamọ́ lè sọnù.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Tí ó bá tún dúró, pa {name}, tún kọ̀ǹpútà rẹ bẹ̀rẹ̀, kí o sì tún ṣí i.",
+  "Restart": "Tún bẹ̀rẹ̀"
 }

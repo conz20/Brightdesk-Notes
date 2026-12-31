@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Kwuo ka e dee n'asụsụ {name} adịbeghị na-enweghị ịntanetị. Kwuo ka e dee ka na-ede Bekee.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Mkpụrụedemede efu maka {name} dị na ndepụta mkpụrụedemede, dịka ọmụmaatụ {name2}. A na-ebudata mkpụrụedemede naanị mgbe ị họọrọ ya.",
   "Collapse the ribbon": "Kpachie ribbon",
-  "Always show the ribbon": "Na-egosi ribbon mgbe niile"
+  "Always show the ribbon": "Na-egosi ribbon mgbe niile",
+  "{name} stopped and needs to restart": "{name} akwụsịla ma kwesị ịmalitegharị",
+  "{name} keeps stopping": "{name} na-akwụsị ugboro ugboro",
+  "Work you have saved is safe.": "Ọrụ ị chekwara dị nchebe.",
+  "Changes you had not saved may be lost.": "Mgbanwe ndị ị na-echekwabeghị nwere ike ịla n'iyi.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Ọ bụrụ na ọ kwụsị ọzọ, mechie {name}, malitegharịa kọmputa gị ma meghee ya ọzọ.",
+  "Restart": "Malitegharịa"
 }

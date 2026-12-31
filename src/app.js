@@ -4734,6 +4734,8 @@ function showDisplayLanguage() {
   // Labels such as Bold come from the language pack itself, so their English names are read from there.
   const names = Object.entries(pack?.translations || {}).filter(([key]) => /^(?:common|ribbon)\./.test(key) && english[key]);
   window.BrightdeskWindowWords.setWords(pack?.windowWords, Object.fromEntries(names.map(([key, shown]) => [shown, english[key]])), wordsInNotebooks);
+  // If the window ever stops, the message about it is in the same language.
+  void window.brightdesk?.setWindowLanguage?.(state.displayLanguage)?.catch(error => console.warn('The window language could not be kept.', error));
 }
 // The language of this computer sets the menus, spelling, dictation and typing font the first time
 // Notes opens. Only this computer's own settings are read, and nothing is sent anywhere. A setting the

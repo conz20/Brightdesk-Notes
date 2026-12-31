@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Diktering på {name} er ennå ikke tilgjengelig uten nett. Diktering skriver fortsatt engelsk.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Gratis skrifter for {name} finnes i skriftlisten, for eksempel {name2}. En skrift lastes bare ned når du velger den.",
   "Collapse the ribbon": "Skjul båndet",
-  "Always show the ribbon": "Vis alltid båndet"
+  "Always show the ribbon": "Vis alltid båndet",
+  "{name} stopped and needs to restart": "{name} sluttet å virke og må startes på nytt",
+  "{name} keeps stopping": "{name} slutter å virke gjentatte ganger",
+  "Work you have saved is safe.": "Arbeidet du har lagret, er trygt.",
+  "Changes you had not saved may be lost.": "Endringer du ikke hadde lagret, kan gå tapt.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Hvis det skjer igjen, lukker du {name}, starter datamaskinen på nytt og åpner det igjen.",
+  "Restart": "Start på nytt"
 }

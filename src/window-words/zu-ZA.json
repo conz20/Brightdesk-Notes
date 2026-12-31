@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Ukubhala ngezwi nge-{name} akukatholakali ngaphandle kwe-inthanethi okwamanje. Ukubhala ngezwi kusathayipha isiNgisi.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Amafonti amahhala e-{name} asohlwini lwamafonti, isibonelo {name2}. Ifonti ilandwa kuphela lapho uyikhetha.",
   "Collapse the ribbon": "Goqa iribhoni",
-  "Always show the ribbon": "Bonisa iribhoni njalo"
+  "Always show the ribbon": "Bonisa iribhoni njalo",
+  "{name} stopped and needs to restart": "I-{name} imile futhi idinga ukuqalwa kabusha",
+  "{name} keeps stopping": "I-{name} iyaqhubeka nokuma",
+  "Work you have saved is safe.": "Umsebenzi owulondolozile uphephile.",
+  "Changes you had not saved may be lost.": "Izinguquko obungazilondolozile zingase zilahleke.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Uma ima futhi, vala i-{name}, uqale kabusha ikhompyutha yakho bese uyivula futhi.",
+  "Restart": "Qala kabusha"
 }

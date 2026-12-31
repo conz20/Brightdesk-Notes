@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Diktování v jazyce {name} zatím není dostupné offline. Diktování dál píše anglicky.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Bezplatná písma pro jazyk {name} najdete v seznamu písem, například {name2}. Písmo se stáhne, jen když ho vyberete.",
   "Collapse the ribbon": "Sbalit pás karet",
-  "Always show the ribbon": "Vždy zobrazovat pás karet"
+  "Always show the ribbon": "Vždy zobrazovat pás karet",
+  "{name} stopped and needs to restart": "{name} přestal fungovat a je třeba ho restartovat",
+  "{name} keeps stopping": "{name} opakovaně přestává fungovat",
+  "Work you have saved is safe.": "Uložená práce je v bezpečí.",
+  "Changes you had not saved may be lost.": "Neuložené změny mohou být ztraceny.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Pokud se to stane znovu, zavřete {name}, restartujte počítač a otevřete ho znovu.",
+  "Restart": "Restartovat"
 }

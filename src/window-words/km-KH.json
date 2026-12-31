@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "ការនិយាយសរសេរជា {name} មិនទាន់អាចប្រើដោយគ្មានអ៊ីនធឺណិតនៅឡើយទេ។ ការនិយាយសរសេរនៅតែវាយជាភាសាអង់គ្លេស។",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "ពុម្ពអក្សរឥតគិតថ្លៃសម្រាប់ {name} មាននៅក្នុងបញ្ជីពុម្ពអក្សរ ឧទាហរណ៍ {name2}។ ពុម្ពអក្សរត្រូវបានទាញយកតែនៅពេលអ្នកជ្រើសរើសវាប៉ុណ្ណោះ។",
   "Collapse the ribbon": "បង្រួមខ្សែបូ",
-  "Always show the ribbon": "បង្ហាញខ្សែបូជានិច្ច"
+  "Always show the ribbon": "បង្ហាញខ្សែបូជានិច្ច",
+  "{name} stopped and needs to restart": "{name} បានឈប់ ហើយត្រូវចាប់ផ្ដើមឡើងវិញ",
+  "{name} keeps stopping": "{name} នៅតែឈប់ម្ដងហើយម្ដងទៀត",
+  "Work you have saved is safe.": "ការងារដែលអ្នកបានរក្សាទុកមានសុវត្ថិភាព។",
+  "Changes you had not saved may be lost.": "ការផ្លាស់ប្ដូរដែលអ្នកមិនបានរក្សាទុកអាចបាត់បង់។",
+  "If it stops again, close {name}, restart your computer and open it again.": "ប្រសិនបើវាឈប់ម្ដងទៀត សូមបិទ {name} ចាប់ផ្ដើមកុំព្យូទ័ររបស់អ្នកឡើងវិញ ហើយបើកវាម្ដងទៀត។",
+  "Restart": "ចាប់ផ្ដើមឡើងវិញ"
 }

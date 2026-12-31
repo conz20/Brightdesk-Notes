@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "การพิมพ์ด้วยเสียงเป็น{name}ยังใช้แบบออฟไลน์ไม่ได้ การพิมพ์ด้วยเสียงยังคงพิมพ์เป็นภาษาอังกฤษ",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "มีแบบอักษรฟรีสำหรับ{name}ในรายการแบบอักษร เช่น {name2} แบบอักษรจะดาวน์โหลดเมื่อคุณเลือกเท่านั้น",
   "Collapse the ribbon": "ยุบ Ribbon",
-  "Always show the ribbon": "แสดง Ribbon เสมอ"
+  "Always show the ribbon": "แสดง Ribbon เสมอ",
+  "{name} stopped and needs to restart": "{name} หยุดทำงานและต้องเริ่มใหม่",
+  "{name} keeps stopping": "{name} หยุดทำงานซ้ำๆ",
+  "Work you have saved is safe.": "งานที่คุณบันทึกไว้ปลอดภัย",
+  "Changes you had not saved may be lost.": "การเปลี่ยนแปลงที่ยังไม่ได้บันทึกอาจสูญหาย",
+  "If it stops again, close {name}, restart your computer and open it again.": "หากหยุดทำงานอีก ให้ปิด {name} รีสตาร์ทคอมพิวเตอร์ แล้วเปิดใหม่อีกครั้ง",
+  "Restart": "เริ่มใหม่"
 }

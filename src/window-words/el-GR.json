@@ -965,5 +965,11 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Η υπαγόρευση σε {name} δεν είναι ακόμη διαθέσιμη εκτός σύνδεσης. Η υπαγόρευση εξακολουθεί να γράφει Αγγλικά.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Δωρεάν γραμματοσειρές για {name} υπάρχουν στη λίστα γραμματοσειρών, για παράδειγμα {name2}. Μια γραμματοσειρά λαμβάνεται μόνο όταν την επιλέξετε.",
   "Collapse the ribbon": "Σύμπτυξη της κορδέλας",
-  "Always show the ribbon": "Να εμφανίζεται πάντα η κορδέλα"
+  "Always show the ribbon": "Να εμφανίζεται πάντα η κορδέλα",
+  "{name} stopped and needs to restart": "Το {name} σταμάτησε και πρέπει να επανεκκινηθεί",
+  "{name} keeps stopping": "Το {name} σταματά επανειλημμένα",
+  "Work you have saved is safe.": "Η εργασία που έχετε αποθηκεύσει είναι ασφαλής.",
+  "Changes you had not saved may be lost.": "Οι αλλαγές που δεν είχατε αποθηκεύσει μπορεί να χαθούν.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Αν σταματήσει ξανά, κλείστε το {name}, επανεκκινήστε τον υπολογιστή και ανοίξτε το ξανά.",
+  "Restart": "Επανεκκίνηση"
 }
