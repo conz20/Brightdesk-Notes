@@ -343,6 +343,10 @@ The Files page of the Brightdesk Suite lists what was worked on last. For that, 
 Opening the program while it is already open now shows the open window. Two copies at once could not both save their work.
 
 
+### Button names in a narrow window
+
+When the window is too narrow for every name, small buttons show only their icon. Buttons without an icon, such as Heading 1, Heading 2 and Normal, keep their name. `tests/ribbon-fit.test.js` checks this.
+
 ### Readable text
 
 The hint in an empty box, the hint on an empty page, the number in the recycle bin and the name on every section tab have colours chosen for this: all can be read in light and dark mode (a contrast of at least 4.5 to 1). `tests/readable-text.test.js` checks this.
