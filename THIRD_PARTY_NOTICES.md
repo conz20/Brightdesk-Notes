@@ -12245,6 +12245,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Thai speech model
+
+Brightdesk bundles the Thai Zipformer speech model by Yifan Yang (`icefall-asr-gigaspeech2-th-zipformer-2024-06-20`), converted to ONNX for the sherpa-onnx project, for dictation in Thai. It is offered under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0. The full text of that licence is included in this file. It was trained on the GigaSpeech 2 recordings, which are not included. Its files are unmodified and are checked against pinned SHA-256 values when Brightdesk is packaged.
+
 ## Local voice-conversion runtime
 
 Brightdesk Voice provides optional, fully local RVC audio-to-audio conversion. Its native host and oneDNN CPU runtime are built on the target operating system and packaged under resources/native-host. No voice model weights, source voices, recordings, or model downloads are bundled by Brightdesk.
@@ -12286,7 +12290,3 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
-
-## Thai speech model
-
-Brightdesk bundles the Thai Zipformer speech model by Yifan Yang (`icefall-asr-gigaspeech2-th-zipformer-2024-06-20`), converted to ONNX for the sherpa-onnx project, for dictation in Thai. It is offered under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0. It was trained on the GigaSpeech 2 recordings, which are not included. Its files are unmodified and are checked against pinned SHA-256 values when Brightdesk is packaged.
