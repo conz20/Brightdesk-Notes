@@ -2897,7 +2897,14 @@ function createNotesPage(parentPageId = null, templateId = 'blank') {
     parentPageId
   });
   const workspace = getNotesWorkspace(); workspace.activePageId = page.id;
-  persist(); renderNotesWorkspace(); $('notes-page-title').focus(); $('notes-page-title').select();
+  persist(); renderNotesWorkspace(); chooseNotesPageTitle();
+}
+// A page can be made before the window is ready. Its title is not on the screen then, so it waits for the cursor.
+let isNotesTitleWaiting = false;
+function chooseNotesPageTitle() {
+  const title = $('notes-page-title');
+  title.focus(); title.select();
+  isNotesTitleWaiting = document.activeElement !== title;
 }
 
 // A page made from a template someone imported. Its words were read from a Word file; they are cleaned like pasted HTML.
@@ -5417,10 +5424,12 @@ $('platform').textContent=`Brightdesk desktop · ${window.brightdesk.platform}`;
   // Draw the work before waiting for the fonts. Listing them can take many seconds, and until the work is drawn
   // there is nothing to type in.
   render();
+  if (isNotesTitleWaiting) chooseNotesPageTitle();
   state.fontFamilies = await readFontFamilies();
   applyTypingFont();
   try { await followComputerLanguage(); } catch (error) { console.warn('The language of this computer could not be used.', error); }
   // The work is already on screen, and drawing it again would interrupt someone who is typing.
   if (state.view !== 'workspace') render();
+  if (isNotesTitleWaiting) chooseNotesPageTitle();
   if (state.app === 'notes') await syncNotesReminders();
 })();
