@@ -972,6 +972,9 @@
   "Menus are shown in English because there is no translation for {name} yet.": "Menus are shown in English because there is no translation for {name} yet.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Dictation in {name} is not available offline yet. Dictation still types English.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.",
+  "Colour of the selected ink": "Color of the selected ink",
+  "Thickness of the selected ink": "Thickness of the selected ink",
+  "Changed {count} ink strokes.": "Changed {count} ink strokes.",
   "Collapse the ribbon": "Collapse the ribbon",
   "Always show the ribbon": "Always show the ribbon"
 }
