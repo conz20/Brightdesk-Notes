@@ -963,5 +963,7 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Les menus, l’orthographe, la dictée et la police de saisie sont réglés selon la langue et la région de cet ordinateur. Si vous modifiez l’un d’eux, votre choix est conservé.",
   "Menus are shown in English because there is no translation for {name} yet.": "Les menus sont affichés en anglais, car il n’existe pas encore de traduction en {name}.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "La dictée en {name} n’est pas encore disponible hors connexion. La dictée écrit toujours en anglais.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Des polices gratuites pour {name} figurent dans la liste des polices, par exemple {name2}. Une police n’est téléchargée que si vous la choisissez."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Des polices gratuites pour {name} figurent dans la liste des polices, par exemple {name2}. Une police n’est téléchargée que si vous la choisissez.",
+  "Collapse the ribbon": "Réduire le ruban",
+  "Always show the ribbon": "Toujours afficher le ruban"
 }

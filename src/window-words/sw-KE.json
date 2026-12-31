@@ -963,5 +963,7 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Menyu, tahajia, imla na fonti ya kuandika huwekwa kulingana na lugha na eneo la kompyuta hii. Ukibadilisha chochote kati ya hivyo, chaguo lako huhifadhiwa.",
   "Menus are shown in English because there is no translation for {name} yet.": "Menyu zinaonyeshwa kwa Kiingereza kwa sababu bado hakuna tafsiri ya {name}.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Imla kwa {name} bado haipatikani nje ya mtandao. Imla bado huandika Kiingereza.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Fonti za bure za {name} ziko kwenye orodha ya fonti, kwa mfano {name2}. Fonti hupakuliwa tu unapoichagua."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Fonti za bure za {name} ziko kwenye orodha ya fonti, kwa mfano {name2}. Fonti hupakuliwa tu unapoichagua.",
+  "Collapse the ribbon": "Kunja utepe",
+  "Always show the ribbon": "Onyesha utepe kila wakati"
 }

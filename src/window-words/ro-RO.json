@@ -963,5 +963,7 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Meniurile, ortografia, dictarea și fontul pentru scriere sunt setate după limba și regiunea acestui computer. Dacă schimbați oricare dintre ele, alegerea dvs. se păstrează.",
   "Menus are shown in English because there is no translation for {name} yet.": "Meniurile sunt afișate în engleză, deoarece încă nu există o traducere pentru {name}.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Dictarea în {name} nu este încă disponibilă offline. Dictarea scrie în continuare în engleză.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Fonturi gratuite pentru {name} se află în lista de fonturi, de exemplu {name2}. Un font se descarcă doar atunci când îl alegeți."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Fonturi gratuite pentru {name} se află în lista de fonturi, de exemplu {name2}. Un font se descarcă doar atunci când îl alegeți.",
+  "Collapse the ribbon": "Restrângeți panglica",
+  "Always show the ribbon": "Afișați întotdeauna panglica"
 }
