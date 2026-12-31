@@ -88,7 +88,7 @@
   },
   "dependencies": {
     "@brightdesk/voice": "git+https://github.com/conz20/Brightdesk-Voice.git#328c6205256a4d6c256624cfd071b21e8a8b868f",
-    "docx": "9.18.0",
+    "docx": "9.21.0",
     "electron-updater": "6.8.12",
     "exceljs": "4.4.0",
     "fast-xml-parser": "5.12.1",
