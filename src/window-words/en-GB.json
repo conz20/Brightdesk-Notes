@@ -973,5 +973,6 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Dictation in {name} is not available offline yet. Dictation still types English.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.",
   "Collapse the ribbon": "Collapse the ribbon",
-  "Always show the ribbon": "Always show the ribbon"
+  "Always show the ribbon": "Always show the ribbon",
+  "Formatting for the selected text": "Formatting for the selected text"
 }

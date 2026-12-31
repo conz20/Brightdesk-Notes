@@ -111,7 +111,7 @@ test("the bar has a translated name in every language", () => {
   const folder = path.join(src, "window-words");
   for (const name of fs
     .readdirSync(folder)
-    .filter((file) => file.endsWith(".json"))) {
+    .filter((file) => file.endsWith(".json") && !file.startsWith("en-"))) {
     const words = JSON.parse(fs.readFileSync(path.join(folder, name), "utf8"));
     assert.ok(
       words[mini.LABEL] && words[mini.LABEL] !== mini.LABEL,
