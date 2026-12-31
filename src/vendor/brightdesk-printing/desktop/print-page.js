@@ -14,6 +14,8 @@
 .bd-print-go:disabled { opacity: .5; cursor: default; }
 .bd-print-top label { display: flex; align-items: center; gap: 9px; margin: 0; }
 .bd-print-top input { width: 66px; }
+.bd-print-side { display: grid; flex: 1; align-content: space-between; justify-items: start; min-width: 0; min-height: 84px; }
+.bd-print-side .bd-print-link { margin: 0; text-align: left; }
 .bd-print-box { display: grid; grid-template-columns: 30px minmax(0, 1fr) 12px; align-items: center; gap: 10px; box-sizing: border-box; width: 100%; min-height: 46px; margin: 0 0 6px; padding: 5px 10px; color: var(--fa-ink); background: var(--fa-field); border: 1px solid var(--fa-rule); border-radius: 3px; text-align: left; cursor: pointer; }
 .bd-print-box:hover:not(:disabled) { border-color: var(--fa-accent); }
 .bd-print-box:disabled { opacity: .5; cursor: default; }
@@ -37,6 +39,12 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
 .bd-print-menu .is-tick::before { content: ""; justify-self: center; width: 5px; height: 10px; }
 .bd-print-menu .is-tick[aria-checked="true"] { background: transparent; border-color: transparent; }
 .bd-print-menu .is-tick[aria-checked="true"]::before { border: solid var(--fa-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.bd-print-help { width: min(460px, calc(100vw - 32px)); padding: 18px 22px 20px; line-height: 1.45; }
+.bd-print-help h2 { margin: 0 0 12px; font-size: 18px; font-weight: 600; }
+.bd-print-help dl { margin: 0 0 16px; }
+.bd-print-help dt { font-weight: 600; }
+.bd-print-help dd { margin: 0 0 10px; color: var(--fa-quiet); }
+.bd-print-help button { display: inline-block; width: auto; min-height: 32px; padding: 4px 16px; border-color: var(--fa-rule); text-align: center; }
 .bd-print-view { display: grid; grid-template-rows: minmax(0, 1fr) 36px; min-width: 0; min-height: 0; }
 .bd-print-desk { display: flex; min-height: 0; padding: 22px; overflow: auto; background: var(--fa-desk); }
 .bd-print-desk[aria-busy="true"] .bd-print-sheet { opacity: .55; }
@@ -78,6 +86,16 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
     offline: 'Sent, but the printer is offline. It prints when the printer is back.'
   };
   const GONE = 'Not found';
+  // Each part starts with words the person sees on the Print page.
+  const helpParts = pageWord => [
+    ['Preview', 'This is how the paper will look. It changes as you choose.'],
+    [pageWord === 'slide' ? 'Slides' : 'Pages', 'Type the numbers you want, such as 1, 3-5. Leave it empty to print everything.'],
+    [PDF_PRINTER.caption, 'No printer? This makes a file you can keep, send or take to a print shop.'],
+    [ADD_PRINTER.caption, 'Use this when your printer is not in the list.'],
+    [STATES.paused, 'Start the printer again in the printer settings of this computer. Your job waits.'],
+    [STATES.offline, 'Check that the printer is switched on and connected. Your job waits.'],
+    [STATES.refusing, 'Check the printer for paper, ink or an error light, or choose another printer.']
+  ];
   const NOT_KNOWN = Object.freeze({ colour: null, twoSided: null });
   const PRINTER_KEY = 'brightdesk-printer';
   const MARGINS_KEY = 'brightdesk-print-margins';
@@ -164,6 +182,9 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       value: 1
     });
     copies.setAttribute('aria-label', 'Copies');
+    const help = make('button', { type: 'button', className: 'bd-print-link', text: 'Help with printing' });
+    help.setAttribute('aria-haspopup', 'dialog');
+    help.addEventListener('click', () => openHelp());
     const boxes = make('div');
     const pagesInput = make('input', {
       type: 'text',
@@ -392,6 +413,34 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       list.style.top = `${Math.max(46, Math.min(at.bottom + 2, window.innerHeight - list.offsetHeight - 8))}px`;
       (list.querySelector('[aria-checked="true"]') || list.querySelector('button'))?.focus();
       return list;
+    }
+
+    // It is one of the menus of this page, so Escape and a click beside it close only the help.
+    function openHelp() {
+      const list = openMenu(help, 'Help with printing', place => {
+        place.classList.add('bd-print-help');
+        const done = make('button', { type: 'button', text: 'Close' });
+        done.addEventListener('click', () => {
+          list.hidePopover();
+          help.focus();
+        });
+        place.append(
+          make('h2', { text: 'Help with printing' }),
+          make(
+            'dl',
+            {},
+            helpParts(product.pageWord).flatMap(([word, meaning]) => [make('dt', { text: word }), make('dd', { text: meaning })])
+          ),
+          done
+        );
+      });
+      list.setAttribute('role', 'dialog');
+      // Wider than the button it belongs to, and always whole inside the window.
+      list.style.width = '';
+      const at = help.getBoundingClientRect();
+      list.style.left = `${Math.max(16, Math.min(at.left, window.innerWidth - list.offsetWidth - 16))}px`;
+      list.style.top = `${Math.max(46, Math.min(at.bottom + 4, window.innerHeight - list.offsetHeight - 8))}px`;
+      list.scrollTop = 0;
     }
 
     function item(list, { caption, note, drawing: drawn, current, tick }, pick) {
@@ -871,7 +920,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
     root.append(
       make('div', { className: 'bd-print-choices' }, [
         make('h1', { text: 'Print' }),
-        make('div', { className: 'bd-print-top' }, [go, make('label', {}, ['Copies:', copies])]),
+        make('div', { className: 'bd-print-top' }, [go, make('div', { className: 'bd-print-side' }, [make('label', {}, ['Copies:', copies]), help])]),
         boxes,
         said
       ]),

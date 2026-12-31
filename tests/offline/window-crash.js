@@ -33,6 +33,14 @@ dialog.showMessageBox = async (...values) => {
 const COPY = `${process.env.BRIGHTDESK_CRASH_RESULT}.copy.txt`;
 dialog.showSaveDialog = async () => ({ canceled: false, filePath: COPY });
 
+// What the system said about each stop, for the report when something is missing.
+const stops = [];
+app.on("web-contents-created", (_event, contents) =>
+  contents.on("render-process-gone", (_stop, details) =>
+    stops.push(`${details.reason} (${details.exitCode})`),
+  ),
+);
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function until(check, what) {
   const end = Date.now() + 30000;
@@ -41,7 +49,12 @@ async function until(check, what) {
     if (value) return value;
     await sleep(200);
   }
-  throw new Error(`Timed out waiting for ${what}.`);
+  const states = BrowserWindow.getAllWindows().map((w) =>
+    w.webContents.isCrashed() ? "stopped" : "running",
+  );
+  throw new Error(
+    `Timed out waiting for ${what}. Stops: ${stops.join(", ") || "none"}. Windows: ${states.join(", ") || "none"}.`,
+  );
 }
 const showing = (file) =>
   BrowserWindow.getAllWindows().find(

@@ -8,6 +8,7 @@ const RESTART = 0;
 const CLOSE = 1;
 const OFTEN = 3;
 const OFTEN_WITHIN_MS = 2 * 60 * 1000;
+const CLOSING_MS = 1000;
 
 // The words of the chosen language. English is what the program is written in, and what is left
 // when the words cannot be read, so the message is always shown.
@@ -30,20 +31,29 @@ function recoverStoppedWindow({
   hadUnsavedChanges = () => false,
   words = () => ({}),
   now = Date.now,
+  waitForClosing = () =>
+    new Promise((resolve) => setTimeout(resolve, CLOSING_MS)),
 }) {
   let stops = [];
   let asking = false;
 
-  window.webContents.on("render-process-gone", (event, details) => {
-    // A window that closes in the ordinary way ends cleanly.
-    if (details?.reason === "clean-exit" || asking || window.isDestroyed())
+  window.webContents.on("render-process-gone", async (event, details) => {
+    if (asking || window.isDestroyed()) return;
+    asking = true;
+    const unsaved = hadUnsavedChanges();
+    // An ordinary close ends cleanly, but Linux can also report a window that stopped as a clean
+    // exit. A window that is really closing is gone a moment later; one that stopped stays blank.
+    if (details?.reason === "clean-exit") await waitForClosing();
+    if (window.isDestroyed()) {
+      asking = false;
       return;
+    }
     console.error(
       `The ${productName} window stopped.`,
       details?.reason,
       details?.exitCode,
     );
-    void ask(hadUnsavedChanges());
+    await ask(unsaved);
   });
 
   function chosenWords() {
@@ -56,7 +66,6 @@ function recoverStoppedWindow({
   }
 
   async function ask(unsaved) {
-    asking = true;
     const time = now();
     stops = [...stops.filter((stop) => time - stop < OFTEN_WITHIN_MS), time];
     const often = stops.length >= OFTEN;

@@ -11,7 +11,7 @@ const RESTART = 0;
 const CLOSE = 1;
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-function openWindow({ answer = RESTART, unsaved = false, words } = {}) {
+function openWindow({ answer = RESTART, unsaved = false, words, closing } = {}) {
   const calls = { shown: [], reloads: 0, closes: 0 };
   const webContents = Object.assign(new EventEmitter(), {
     reload: () => {
@@ -40,6 +40,7 @@ function openWindow({ answer = RESTART, unsaved = false, words } = {}) {
     hadUnsavedChanges: () => unsaved,
     words,
     now: () => clock.time,
+    waitForClosing: async () => closing?.(window),
   });
   const stop = async (reason = "crashed") => {
     webContents.emit("render-process-gone", {}, { reason, exitCode: 1 });
@@ -87,10 +88,22 @@ test("Close closes the window and does not start it again", async () => {
 });
 
 test("an ordinary close shows nothing", async () => {
-  const { calls, stop } = openWindow();
+  const { calls, stop } = openWindow({
+    closing: (window) => {
+      window.destroyed = true;
+    },
+  });
   await stop("clean-exit");
   assert.equal(calls.shown.length, 0);
   assert.equal(calls.reloads, 0);
+});
+
+test("a window that stays after a clean exit has stopped, and says so", async () => {
+  const { calls, stop } = openWindow({ unsaved: true });
+  await stop("clean-exit");
+  assert.equal(calls.shown.length, 1);
+  assert.match(calls.shown[0].detail, /may be lost/);
+  assert.equal(calls.reloads, 1);
 });
 
 test("a third stop within two minutes says what else to try", async () => {
