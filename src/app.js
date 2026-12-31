@@ -2897,7 +2897,14 @@ function createNotesPage(parentPageId = null, templateId = 'blank') {
     parentPageId
   });
   const workspace = getNotesWorkspace(); workspace.activePageId = page.id;
-  persist(); renderNotesWorkspace(); $('notes-page-title').focus(); $('notes-page-title').select();
+  persist(); renderNotesWorkspace(); chooseNotesPageTitle();
+}
+// A page can be made before the window is ready. Its title is not on the screen then, so it waits for the cursor.
+let isNotesTitleWaiting = false;
+function chooseNotesPageTitle() {
+  const title = $('notes-page-title');
+  title.focus(); title.select();
+  isNotesTitleWaiting = document.activeElement !== title;
 }
 
 // A page made from a template someone imported. Its words were read from a Word file; they are cleaned like pasted HTML.
@@ -5417,5 +5424,6 @@ $('platform').textContent=`Brightdesk desktop · ${window.brightdesk.platform}`;
   applyTypingFont();
   try { await followComputerLanguage(); } catch (error) { console.warn('The language of this computer could not be used.', error); }
   render();
+  if (isNotesTitleWaiting) chooseNotesPageTitle();
   if (state.app === 'notes') await syncNotesReminders();
 })();

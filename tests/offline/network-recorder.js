@@ -230,8 +230,10 @@ async function reopen(result) {
     const search = document.getElementById('notes-search');
     search.value = ${text(`${MARKER}-2`)};
     search.dispatchEvent(new Event('input', { bubbles: true }));
-    await wait(800);
-    return document.querySelectorAll('.notes-search-result').length;`,
+    // A slow computer can take longer than a moment to answer, so wait for the page rather than for a set time.
+    const found = () => document.querySelectorAll('.notes-search-result').length;
+    for (let i = 0; i < 150 && !found(); i += 1) await wait(100);
+    return found();`,
   );
 }
 

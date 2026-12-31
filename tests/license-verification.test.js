@@ -31,6 +31,7 @@ test('MIT Brightdesk and licensed dependencies pass the local verification', () 
   assert.equal(result.packageCount, 2);
   assert.match(fs.readFileSync(paths.outputPath, 'utf8'), /sample-package@1\.2\.3/);
   assert.match(fs.readFileSync(paths.outputPath, 'utf8'), /BSD 2-Clause License/);
+  assert.match(fs.readFileSync(paths.outputPath, 'utf8'), /Thai Zipformer speech model by Yifan Yang/);
 });
 
 test('explicitly unlicensed dependencies are rejected', () => {

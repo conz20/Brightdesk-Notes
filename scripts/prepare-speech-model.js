@@ -9,6 +9,7 @@ const os = require("node:os");
 const path = require("node:path");
 const MODEL = require("../src/frame/speech-model.json");
 const LANGUAGES_MODEL = require("../src/frame/speech-model-languages.json");
+const THAI_MODEL = require("../src/frame/speech-model-thai.json");
 
 const root = path.resolve(__dirname, "..");
 const outputFolder = path.join(root, "release", "speech-model");
@@ -67,10 +68,8 @@ async function prepareModel(model, folder) {
 // English comes first, because fetching it again empties the whole folder.
 async function prepareSpeechModel(folder = outputFolder) {
   await prepareModel(MODEL, folder);
-  await prepareModel(
-    LANGUAGES_MODEL,
-    path.join(folder, LANGUAGES_MODEL.subfolder),
-  );
+  for (const model of [LANGUAGES_MODEL, THAI_MODEL])
+    await prepareModel(model, path.join(folder, model.subfolder));
   return folder;
 }
 
