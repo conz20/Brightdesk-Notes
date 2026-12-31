@@ -1,5 +1,5 @@
 /* Ribbon that fits the window (ribbon-fit.js): icon-only small buttons, then folded groups */
-html.bd-window #toolbar.bd-ribbon-fit-icons .bd-tool-small .bd-caption {
+html.bd-window #toolbar.bd-ribbon-fit-icons .bd-tool-small:has(svg) .bd-caption {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 html.bd-window .bd-group.is-folded > .bd-group-tools { display: none; }

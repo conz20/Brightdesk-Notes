@@ -65,7 +65,7 @@ const BUNDLED_SPEECH_NOTICE_LINES = [
   "SOFTWARE.",
   "```",
   "",
-  "Brightdesk also bundles the multilingual Whisper base speech model by OpenAI, converted to int8 ONNX by the sherpa-onnx project, for dictation in languages other than English. Its files are unmodified and are checked against pinned SHA-256 values when Brightdesk is packaged.",
+  "Brightdesk also bundles the multilingual Whisper base speech model by OpenAI, converted to int8 ONNX by the sherpa-onnx project, for dictation in languages other than English and Thai. Its files are unmodified and are checked against pinned SHA-256 values when Brightdesk is packaged.",
   "",
   "```text",
   "MIT License",
@@ -90,6 +90,10 @@ const BUNDLED_SPEECH_NOTICE_LINES = [
   "OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE",
   "SOFTWARE.",
   "```",
+  "",
+  "## Thai speech model",
+  "",
+  "Brightdesk bundles the Thai Zipformer speech model by Yifan Yang (`icefall-asr-gigaspeech2-th-zipformer-2024-06-20`), converted to ONNX for the sherpa-onnx project, for dictation in Thai. It is offered under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0. The full text of that licence is included in this file. It was trained on the GigaSpeech 2 recordings, which are not included. Its files are unmodified and are checked against pinned SHA-256 values when Brightdesk is packaged.",
 ];
 
 function readJson(filePath, label) {
