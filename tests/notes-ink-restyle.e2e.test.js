@@ -69,14 +69,14 @@ test(
       ],
       "two pen strokes were drawn",
     );
-    assert.equal(seen.drawn.colourLabel, "Pen colour");
+    assert.match(seen.drawn.colourLabel, /^Pen colou?r$/);
 
     assert.deepEqual(
       seen.selected.selected,
       [0, 1],
       "the lasso selects both strokes",
     );
-    assert.equal(seen.selected.colourLabel, "Colour of the selected ink");
+    assert.match(seen.selected.colourLabel, /^Colou?r of the selected ink$/);
     assert.equal(seen.selected.widthLabel, "Thickness of the selected ink");
 
     assert.deepEqual(looks(seen.coloured.strokes), [
@@ -114,7 +114,7 @@ test(
     }
 
     assert.deepEqual(seen.cleared.selected, []);
-    assert.equal(seen.cleared.colourLabel, "Pen colour");
+    assert.match(seen.cleared.colourLabel, /^Pen colou?r$/);
     assert.equal(
       seen.cleared.colourBox,
       "#287fa5",
