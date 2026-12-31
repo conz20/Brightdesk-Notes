@@ -964,5 +964,7 @@
   "Menus are shown in English because there is no translation for {name} yet.": "Nasa Ingles ang mga menu dahil wala pang salin para sa {name}.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Hindi pa available offline ang pagdidikta sa {name}. Ingles pa rin ang tina-type ng pagdidikta.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "May mga libreng font para sa {name} sa listahan ng font, halimbawa {name2}. Dina-download lang ang font kapag pinili mo ito.",
+  "Collapse the ribbon": "I-collapse ang ribbon",
+  "Always show the ribbon": "Palaging ipakita ang ribbon",
   "Formatting for the selected text": "Pag-format para sa napiling teksto"
 }

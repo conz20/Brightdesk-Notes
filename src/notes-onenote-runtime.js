@@ -2,9 +2,13 @@
 
 const path = require('node:path');
 const { prepareOneNoteInput } = require('./notes-onenote-staging');
-const { runOneNoteHelper } = require('./notes-onenote-helper');
+const { runOneNoteHelper, retryStoppedHelper } = require('./notes-onenote-helper');
 
-async function inspectOneNoteFile(options = {}) {
+function inspectOneNoteFile(options = {}) {
+  return retryStoppedHelper(() => inspectOneNoteFileOnce(options), options.signal);
+}
+
+async function inspectOneNoteFileOnce(options) {
   const selectedPath = options.selectedPath;
   const stagingParent = options.stagingParent;
   const helperPath = options.helperPath;

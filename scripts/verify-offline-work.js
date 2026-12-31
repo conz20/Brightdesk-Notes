@@ -78,12 +78,13 @@ async function freePort() {
 }
 
 class Page {
-  static async open(port, match) {
+  // type is 'page' for a window, or 'node' for the program's main process when it is started with --inspect.
+  static async open(port, match, type = 'page') {
     const target = await until(
       `a window matching ${match}`,
       async () => {
         const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-        return targets.find(item => item.type === 'page' && match.test(item.url));
+        return targets.find(item => item.type === type && match.test(item.url));
       },
       60
     );
@@ -294,7 +295,7 @@ const WORK = {
 // Answers { value } or { error }, as the font list in the product receives it.
 const askForNewFonts = page => page.run("() => window.brightdeskFonts.call('refreshCatalogue').catch(error => ({ error: { message: error.message } }))");
 
-function start(program, profile, debugPort, proxyPort) {
+function start(program, profile, debugPort, proxyPort, extra = []) {
   const proxy = `http://127.0.0.1:${proxyPort}`;
   const environment = Object.fromEntries(Object.entries(process.env).filter(([name]) => !/proxy$/i.test(name) && name !== 'NODE_OPTIONS'));
   const child = spawn(
@@ -305,7 +306,8 @@ function start(program, profile, debugPort, proxyPort) {
       '--remote-allow-origins=*',
       `--proxy-server=http://127.0.0.1:${proxyPort}`,
       '--proxy-bypass-list=<-loopback>',
-      ...(process.platform === 'linux' ? ['--no-sandbox'] : [])
+      ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
+      ...extra
     ],
     {
       // Windows and the program behind them use the internet by different routes, so both lead to the stand-in.

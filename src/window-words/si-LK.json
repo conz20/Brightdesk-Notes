@@ -964,5 +964,7 @@
   "Menus are shown in English because there is no translation for {name} yet.": "{name} සඳහා තවමත් පරිවර්තනයක් නොමැති නිසා මෙනු ඉංග්‍රීසියෙන් පෙන්වයි.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} භාෂාවෙන් කියවා ලිවීම තවමත් නොබැඳි ලෙස ලබා ගත නොහැක. කියවා ලිවීම තවමත් ඉංග්‍රීසි ටයිප් කරයි.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} සඳහා නොමිලේ අකුරු අකුරු ලැයිස්තුවේ ඇත, උදාහරණයක් ලෙස {name2}. අකුරු බාගත වන්නේ ඔබ එය තෝරා ගත් විට පමණි.",
+  "Collapse the ribbon": "රිබනය හකුළන්න",
+  "Always show the ribbon": "රිබනය සැමවිටම පෙන්වන්න",
   "Formatting for the selected text": "තෝරාගත් පෙළ සඳහා හැඩසවි ගැන්වීම"
 }

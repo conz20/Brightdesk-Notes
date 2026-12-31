@@ -964,5 +964,7 @@
   "Menus are shown in English because there is no translation for {name} yet.": "I menu sono in inglese perché non esiste ancora una traduzione in {name}.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "La dettatura in {name} non è ancora disponibile offline. La dettatura continua a scrivere in inglese.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Nell’elenco dei caratteri ci sono caratteri gratuiti per {name}, per esempio {name2}. Un carattere viene scaricato solo quando lo scegli.",
+  "Collapse the ribbon": "Comprimi la barra multifunzione",
+  "Always show the ribbon": "Mostra sempre la barra multifunzione",
   "Formatting for the selected text": "Formattazione del testo selezionato"
 }

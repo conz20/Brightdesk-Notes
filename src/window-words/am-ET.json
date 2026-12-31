@@ -964,5 +964,7 @@
   "Menus are shown in English because there is no translation for {name} yet.": "ለ{name} ገና ትርጉም ስለሌለ ምናሌዎች በእንግሊዝኛ ይታያሉ።",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "በ{name} በድምጽ መጻፍ ገና ከመስመር ውጭ አይገኝም። በድምጽ መጻፍ አሁንም እንግሊዝኛ ይጽፋል።",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "ለ{name} ነፃ ፊደላት በፊደል ዝርዝሩ ውስጥ አሉ፤ ለምሳሌ {name2}። ፊደል የሚወርደው ሲመርጡት ብቻ ነው።",
+  "Collapse the ribbon": "ሪባኑን ሰብስብ",
+  "Always show the ribbon": "ሪባኑን ሁልጊዜ አሳይ",
   "Formatting for the selected text": "ለተመረጠው ጽሑፍ ቅርጸት"
 }

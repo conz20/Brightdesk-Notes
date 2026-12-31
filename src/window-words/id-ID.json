@@ -964,5 +964,7 @@
   "Menus are shown in English because there is no translation for {name} yet.": "Menu ditampilkan dalam bahasa Inggris karena belum ada terjemahan untuk {name}.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Dikte dalam {name} belum tersedia secara offline. Dikte tetap mengetik dalam bahasa Inggris.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Font gratis untuk {name} ada di daftar font, misalnya {name2}. Font hanya diunduh saat Anda memilihnya.",
+  "Collapse the ribbon": "Ciutkan pita",
+  "Always show the ribbon": "Selalu tampilkan pita",
   "Formatting for the selected text": "Pemformatan untuk teks yang dipilih"
 }

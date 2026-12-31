@@ -964,5 +964,7 @@
   "Menus are shown in English because there is no translation for {name} yet.": "{name} का लागि अझै अनुवाद नभएकाले मेनुहरू अङ्ग्रेजीमा देखाइएका छन्।",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} मा बोलेर लेख्ने सुविधा अझै अफलाइन उपलब्ध छैन। बोलेर लेख्ने सुविधाले अझै अङ्ग्रेजी टाइप गर्छ।",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} का लागि निःशुल्क फन्टहरू फन्ट सूचीमा छन्, उदाहरणका लागि {name2}। फन्ट तपाईंले छानेपछि मात्र डाउनलोड हुन्छ।",
+  "Collapse the ribbon": "रिबन खुम्च्याउनुहोस्",
+  "Always show the ribbon": "रिबन सधैँ देखाउनुहोस्",
   "Formatting for the selected text": "चयन गरिएको पाठका लागि ढाँचा"
 }

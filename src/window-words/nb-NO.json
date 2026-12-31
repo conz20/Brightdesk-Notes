@@ -964,5 +964,7 @@
   "Menus are shown in English because there is no translation for {name} yet.": "Menyene vises på engelsk fordi det ennå ikke finnes noen oversettelse for {name}.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Diktering på {name} er ennå ikke tilgjengelig uten nett. Diktering skriver fortsatt engelsk.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Gratis skrifter for {name} finnes i skriftlisten, for eksempel {name2}. En skrift lastes bare ned når du velger den.",
+  "Collapse the ribbon": "Skjul båndet",
+  "Always show the ribbon": "Vis alltid båndet",
   "Formatting for the selected text": "Formatering for den merkede teksten"
 }
