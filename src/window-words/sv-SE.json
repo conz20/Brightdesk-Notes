@@ -973,6 +973,10 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Diktering på {name} är ännu inte tillgänglig offline. Dikteringen skriver fortfarande engelska.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Kostnadsfria teckensnitt för {name} finns i teckensnittslistan, till exempel {name2}. Ett teckensnitt laddas bara ned när du väljer det.",
   "Collapse the ribbon": "Dölj menyfliksområdet",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Den här typen av fil kan inte öppnas. Välj en DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML- eller BDESK-fil.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Det skulle bli fler än 250 000 celler.",
+  "This file has more than 256 sheets.": "Filen har fler än 256 blad.",
+  "This file could not be imported.": "Filen kunde inte importeras.",
   "Always show the ribbon": "Visa alltid menyfliksområdet",
   "Formatting for the selected text": "Formatering för den markerade texten"
 }

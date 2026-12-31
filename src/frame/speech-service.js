@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const MODEL = require('./speech-model.json');
 const LANGUAGES_MODEL = require('./speech-model-languages.json');
+const THAI_MODEL = require('./speech-model-thai.json');
 const { isLanguage } = require('./dictation-languages');
 
 const MAX_SAMPLES = 16000 * 15;
@@ -20,6 +21,17 @@ function findSpeechModel(folders, model = MODEL) {
       })
     ) || null
   );
+}
+
+// Thai has its own speech files. A copy without them still types Thai with the shared ones, less accurately.
+const modelsFor = language => (language === 'en' ? [MODEL] : language === 'th' ? [THAI_MODEL, LANGUAGES_MODEL] : [LANGUAGES_MODEL]);
+
+function findSpeechFiles(folders, language) {
+  for (const model of modelsFor(language)) {
+    const folder = findSpeechModel(model.subfolder ? folders.map(parent => path.join(parent, model.subfolder)) : folders, model);
+    if (folder) return { folder, kind: model.kind };
+  }
+  return null;
 }
 
 // fork starts the recognition process. It is stopped when dictation stops, which also frees its memory.
@@ -47,16 +59,10 @@ function createSpeechService({ fork, folders }) {
   return {
     async start(language = 'en') {
       if (!isLanguage(language)) throw new Error('That dictation language is not available.');
-      const folder =
-        language === 'en'
-          ? findSpeechModel(folders)
-          : findSpeechModel(
-              folders.map(parent => path.join(parent, LANGUAGES_MODEL.subfolder)),
-              LANGUAGES_MODEL
-            );
-      if (!folder) throw new Error('The speech files are missing from this copy.');
+      const found = findSpeechFiles(folders, language);
+      if (!found) throw new Error('The speech files are missing from this copy.');
       stop();
-      const started = fork(path.join(__dirname, 'speech-worker.js'), [folder, language]);
+      const started = fork(path.join(__dirname, 'speech-worker.js'), [found.folder, language, ...(found.kind ? [found.kind] : [])]);
       worker = started;
       started.on('message', ({ id, text, error }) => {
         const request = waiting.get(id);

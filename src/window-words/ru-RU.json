@@ -973,6 +973,10 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Диктовка на языке «{name}» пока недоступна без интернета. Диктовка по-прежнему пишет по-английски.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Бесплатные шрифты для языка «{name}» есть в списке шрифтов, например {name2}. Шрифт скачивается только тогда, когда вы его выбираете.",
   "Collapse the ribbon": "Свернуть ленту",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Файлы этого типа открыть нельзя. Выберите файл DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML или BDESK.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Получится более 250 000 ячеек.",
+  "This file has more than 256 sheets.": "В этом файле больше 256 листов.",
+  "This file could not be imported.": "Не удалось импортировать этот файл.",
   "Always show the ribbon": "Всегда показывать ленту",
   "Formatting for the selected text": "Форматирование выделенного текста"
 }

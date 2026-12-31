@@ -20,6 +20,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
 const { openOfficeFile, exportOfficeFile, cleanFileName, ensureExtension } = require('./file-service');
+const { openWithReason } = require('./file-problem');
 const { writeFileSafely } = require('./safe-save');
 const { BUILTIN_LANGUAGES, validateLanguagePack, validateWindowWords, getBuiltinLanguage } = require('./language-service');
 const { readComputerLanguages, languageCatalogue } = require('./computer-language');
@@ -661,7 +662,7 @@ ipcMain.handle('file:open', async event => {
     filters: [{ name: 'Office files', extensions: ['docx','xlsx','xlsm','csv','tsv','pptx','txt','md','html','bdesk'] }, { name: 'All files', extensions: ['*'] }]
   });
   if (result.canceled || !result.filePaths[0]) return null;
-  const opened = await openOfficeFile(result.filePaths[0]);
+  const opened = await openWithReason(openOfficeFile, result.filePaths[0]);
   if (opened?.docs?.notes?.notebooks) return restoreProjectAttachmentData(opened);
   return opened;
 });
@@ -692,7 +693,7 @@ ipcMain.handle('project:open', async event => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   const result = await dialog.showOpenDialog(mainWindow, { properties: ['openFile'], filters: [{ name: 'Brightdesk project', extensions: ['bdesk'] }] });
   if (result.canceled || !result.filePaths[0]) return null;
-  const opened = await openOfficeFile(result.filePaths[0]);
+  const opened = await openWithReason(openOfficeFile, result.filePaths[0]);
   return restoreProjectAttachmentData(opened);
 });
 ipcMain.handle('file:pdf', async (event, payload) => {

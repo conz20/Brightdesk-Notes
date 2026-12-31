@@ -973,6 +973,10 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name}-এ শ্রুতিলিখন এখনও অফলাইনে পাওয়া যায় না। শ্রুতিলিখন এখনও ইংরেজিতে লেখে।",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name}-এর জন্য বিনামূল্যের ফন্ট ফন্ট তালিকায় আছে, যেমন {name2}। আপনি বেছে নিলেই কেবল ফন্ট ডাউনলোড হয়।",
   "Collapse the ribbon": "রিবন সংকুচিত করুন",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "এই ধরনের ফাইল খোলা যায় না। একটি DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML বা BDESK ফাইল বেছে নিন।",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "এতে 250,000টির বেশি সেল হবে।",
+  "This file has more than 256 sheets.": "এই ফাইলে 256টির বেশি শিট আছে।",
+  "This file could not be imported.": "এই ফাইলটি ইমপোর্ট করা যায়নি।",
   "Always show the ribbon": "সর্বদা রিবন দেখান",
   "Formatting for the selected text": "নির্বাচিত লেখার বিন্যাস"
 }
