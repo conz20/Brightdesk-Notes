@@ -42,6 +42,9 @@
     tabs[(now + by + tabs.length) % tabs.length]?.click();
   }
 
+  // On a Mac, Option and an arrow moves the cursor by a word.
+  const notOnMac = () => !/mac/i.test(navigator.platform);
+
   const groups = [
     {
       name: 'Write',
@@ -58,7 +61,8 @@
         { keys: 'Alt+Shift+ArrowRight', does: 'Increase indent', press: 'Increase indent' },
         { keys: 'Alt+Shift+ArrowLeft', does: 'Decrease indent', press: 'Decrease indent' },
         { keys: 'Mod+L', does: 'Align left', press: 'Align left' },
-        { keys: 'Mod+R', does: 'Align right', press: 'Align right' }
+        { keys: 'Mod+R', does: 'Align right', press: 'Align right' },
+        { keys: 'Mod+Shift+V', does: 'Paste text only', press: 'Paste text only' }
       ]
     },
     {
@@ -74,6 +78,12 @@
         { keys: 'Mod+1', does: 'To Do tag', press: 'To Do' },
         { keys: 'Mod+2', does: 'Important tag', press: 'Important' },
         { keys: 'Mod+3', does: 'Question tag', press: 'Question' },
+        { keys: 'Mod+4', does: 'Remember for later tag', run: () => window.BrightdeskNotesPage.markLine('⚑') },
+        { keys: 'Mod+5', does: 'Definition tag', run: () => window.BrightdeskNotesPage.markLine('✎') },
+        { keys: 'Mod+6', does: 'Highlight tag', run: () => window.BrightdeskNotesPage.markLine('✦') },
+        { keys: 'Mod+7', does: 'Contact tag', run: () => window.BrightdeskNotesPage.markLine('☺') },
+        { keys: 'Mod+8', does: 'Address tag', run: () => window.BrightdeskNotesPage.markLine('⌂') },
+        { keys: 'Mod+9', does: 'Phone number tag', run: () => window.BrightdeskNotesPage.markLine('☎') },
         { keys: 'Mod+Shift+1', does: 'Follow up today', run: () => window.BrightdeskNotesTools.followUp('today') },
         { keys: 'Mod+Shift+2', does: 'Follow up tomorrow', run: () => window.BrightdeskNotesTools.followUp('tomorrow') },
         { keys: 'Mod+Shift+3', does: 'Follow up this week', run: () => window.BrightdeskNotesTools.followUp('week') },
@@ -106,6 +116,11 @@
         { keys: 'Ctrl+Shift+Tab', does: 'Previous section', run: () => section(-1) },
         { keys: 'Alt+Shift+ArrowUp', does: 'Move this page up', run: () => reorderNotesPage(-1) },
         { keys: 'Alt+Shift+ArrowDown', does: 'Move this page down', run: () => reorderNotesPage(1) },
+        { keys: 'Mod+Alt+]', does: 'Make this page a subpage', run: () => window.BrightdeskNotesPage.changeLevel(true) },
+        { keys: 'Mod+Alt+[', does: 'Move this page up a level', run: () => window.BrightdeskNotesPage.changeLevel(false) },
+        { keys: 'Mod+G', does: 'Switch notebook', run: () => window.BrightdeskNotesPage.switchNotebook() },
+        { keys: 'Alt+ArrowLeft', does: 'Back to the page before', when: notOnMac, run: () => window.BrightdeskNotesPage.travel(-1) },
+        { keys: 'Alt+ArrowRight', does: 'Forward again', when: notOnMac, run: () => window.BrightdeskNotesPage.travel(1) },
         { keys: 'Mod+Shift+T', does: 'Page title', run: title },
         { keys: 'Mod+Alt+L', does: 'Lock every protected section', run: () => void window.BrightdeskNotesLock.lockAll() }
       ]
@@ -115,6 +130,8 @@
       entries: [
         { keys: 'Mod+E', does: 'Search all notes', builtIn: true },
         { keys: 'Mod+F', does: 'Find', press: 'Find' },
+        { keys: 'F3', does: 'Find on this page, or the next match', run: () => window.BrightdeskNotesFind.step(1) },
+        { keys: 'Shift+F3', does: 'Previous match on this page', run: () => window.BrightdeskNotesFind.step(-1) },
         { keys: 'F7', does: 'Spell check', press: 'Spell check' },
         { keys: 'Mod+Shift+E', does: 'Email this page', builtIn: true },
         { keys: 'Mod+Alt+Space', does: 'Read aloud', run: () => void window.BrightdeskNotesReaderWindow.readAloud() },

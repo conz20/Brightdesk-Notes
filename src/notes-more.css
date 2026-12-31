@@ -125,3 +125,37 @@ html.bd-notes.is-docked .notes-window .notes-page-header { padding: 14px 16px 0;
 html.bd-notes.is-docked .notes-window .notes-rich-editor { margin: 10px 8px; }
 html.bd-notes .notes-undock { display: flex; align-items: center; gap: 6px; height: 27px; padding: 0 10px; color: inherit; background: rgb(255 255 255 / 16%); border: 0; border-radius: 5px; font: inherit; font-size: 12.5px; white-space: nowrap; cursor: pointer; }
 html.bd-notes .notes-undock .icon-accent { stroke: currentColor; }
+
+/* Find on page, code, tables, symbols and locked pages */
+::highlight(notes-found) { color: #1f1f24; background: #ffe58a; }
+::highlight(notes-found-now) { color: #1f1f24; background: #ff9d3c; }
+::highlight(notes-code-word) { color: #0b5cad; }
+::highlight(notes-code-text) { color: #a3390b; }
+::highlight(notes-code-number) { color: #1a6e3c; }
+::highlight(notes-code-note) { color: #5c5c66; }
+html.bd-notes.bd-dark .is-plain ::highlight(notes-code-word) { color: #8cc4ff; }
+html.bd-notes.bd-dark .is-plain ::highlight(notes-code-text) { color: #ffb48f; }
+html.bd-notes.bd-dark .is-plain ::highlight(notes-code-number) { color: #8fdca8; }
+html.bd-notes.bd-dark .is-plain ::highlight(notes-code-note) { color: #b9b9c3; }
+html.bd-notes .notes-find-bar { position: fixed; z-index: 35; display: flex; align-items: center; gap: 4px; padding: 6px 6px 6px 8px; color: var(--bd-ink2); background: var(--bd-field); border: 1px solid var(--bd-rule); border-radius: 8px; box-shadow: 0 6px 20px rgb(0 0 0 / 18%); font-size: 13px; }
+html.bd-notes .notes-find-bar input { box-sizing: border-box; width: 210px; height: 30px; padding: 0 9px; color: inherit; background: var(--bd-field); border: 1px solid var(--bd-track); border-radius: 5px; font: inherit; }
+html.bd-notes .notes-find-bar span { min-width: 74px; padding: 0 6px; color: var(--bd-quiet); text-align: center; white-space: nowrap; }
+html.bd-notes .notes-find-bar button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; color: inherit; background: none; border: 0; border-radius: 5px; cursor: pointer; }
+html.bd-notes .notes-find-bar button:hover { background: var(--bd-hover); }
+html.bd-notes .notes-find-bar :is(input, button):focus-visible { outline: 2px solid var(--bd-accent2); outline-offset: -1px; }
+html.bd-notes .notes-window .notes-rich-editor pre:not(.notes-part, .notes-diagram-source) { margin: 10px 0; padding: 11px 14px; overflow-x: auto; color: var(--bd-ink2); background: var(--bd-hover); border: 1px solid var(--bd-rule); border-radius: 6px; font: 13px/1.6 "Geist Mono", ui-monospace, Consolas, monospace; tab-size: 4; white-space: pre-wrap; }
+html.bd-notes .notes-window .notes-rich-editor:not(.is-plain) pre:not(.notes-part, .notes-diagram-source) { color: #1f1f24; background: rgb(255 255 255 / 60%); border-color: #c9c9d1; }
+html.bd-notes .notes-window .notes-rich-editor.notes-rich-editor.notes-rich-editor :is(td, th)[style*="background-color"], html.bd-notes .notes-window .notes-rich-editor.notes-rich-editor.notes-rich-editor :is(td, th)[style*="background-color"] :not([style*="color"]) { color: #1f1f24; }
+html.bd-notes .notes-window .notes-rich-editor th { font-weight: 650; text-align: start; }
+html.bd-notes .notes-window .notes-rich-editor th:not([style*="background-color"]) { background: color-mix(in srgb, currentColor 7%, transparent); }
+html.bd-notes .notes-symbol-dialog { width: min(560px, 94vw); }
+html.bd-notes .notes-symbols { display: flex; flex-wrap: wrap; gap: 2px; margin: 0 0 8px; padding: 0 0 8px; border-bottom: 1px solid var(--bd-rule); }
+html.bd-notes .notes-symbols button { display: grid; place-items: center; width: 34px; height: 34px; min-width: 0; padding: 0; color: var(--bd-ink2); background: none; border: 0; border-radius: 5px; font-size: 18px; cursor: pointer; }
+html.bd-notes .notes-symbols button:is(:hover, :focus-visible) { background: var(--bd-hover); outline: 2px solid var(--bd-accent2); outline-offset: -2px; }
+html.bd-notes .notes-calendar-field { display: flex; flex-direction: column; gap: 5px; margin: 0 0 12px; color: var(--bd-ink2); font-size: 13px; }
+html.bd-notes .notes-calendar-field.is-check { flex-direction: row; align-items: center; gap: 8px; }
+html.bd-notes .notes-result-list { display: flex; flex-direction: column; gap: 12px; }
+html.bd-notes .notes-result-list h3 { margin: 0 0 5px; color: var(--bd-quiet); font-size: 12.5px; font-weight: 600; }
+html.bd-notes .notes-window .is-shown-problem { outline: 3px solid var(--bd-accent2); outline-offset: 3px; }
+html.bd-notes .is-page-locked :is(.notes-part-tools, [data-notes-canvas-ui="1"]) { display: none; }
+html.bd-notes .notes-window .is-page-locked .notes-rich-editor { cursor: default; }

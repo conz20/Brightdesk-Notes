@@ -159,6 +159,29 @@
   // Pictures that were shown once are kept in memory, so paper and PDF show them without waiting.
   const shownPictures = new Map();
 
+  // Draws a picture turned by a quarter, a half or three quarters.
+  async function turnedAddress(file, degrees) {
+    const key = `${file.id} ${degrees}`;
+    if (!shownPictures.has(key)) {
+      const picture = new Image();
+      picture.src = await pictureAddress(file);
+      await picture.decode();
+      const { naturalWidth: width, naturalHeight: height } = picture;
+      const canvas = document.createElement('canvas');
+      const isSide = degrees % 180 !== 0;
+      canvas.width = isSide ? height : width;
+      canvas.height = isSide ? width : height;
+      const context = canvas.getContext('2d');
+      context.translate(canvas.width / 2, canvas.height / 2);
+      context.rotate((degrees * Math.PI) / 180);
+      context.drawImage(picture, -width / 2, -height / 2);
+      shownPictures.set(key, canvas.toDataURL('image/png'));
+    }
+    return shownPictures.get(key);
+  }
+  const addressOf = (file, degrees) => (degrees ? turnedAddress(file, degrees) : pictureAddress(file));
+  const keyOf = (file, degrees) => (degrees ? `${file.id} ${degrees}` : file.id);
+
   async function pictureAddress(file) {
     if (!shownPictures.has(file.id)) {
       const { mimeType, dataBase64 } = await window.brightdesk.previewNoteAttachment(file);
@@ -229,13 +252,17 @@
       );
   }
 
+  const turnsOf = (page, file) => [
+    ...new Set([0, ...[...String(page.content).matchAll(new RegExp(`${file.id}\\n[^\\n<]*\\n(90|180|270)\\n`, 'g'))].map(found => Number(found[1]))])
+  ];
+
   // Reads the pictures and printouts of pages that are about to be printed.
   const prepare = pages =>
     Promise.allSettled(
       pages.flatMap(page =>
         (page.attachments || [])
           .filter(file => String(page.content).includes(file.id))
-          .flatMap(file => (window.BrightdeskNotesWords.isPicture(file) ? [pictureAddress(file)] : /\.pdf$/i.test(file.fileName) ? [sheetsOf(file)] : []))
+          .flatMap(file => (window.BrightdeskNotesWords.isPicture(file) ? turnsOf(page, file).map(degrees => addressOf(file, degrees)) : /\.pdf$/i.test(file.fileName) ? [sheetsOf(file)] : []))
       )
     );
 
@@ -271,9 +298,33 @@
     view.append(picture, make('div', { className: 'notes-part-tools' }, [...sizes, removeButton(block, view)]));
   }
 
+  // Turning a picture and describing it for people who cannot see it.
+  function pictureTools(block, view) {
+    const { make, ask } = window.BrightdeskFrame;
+    const change = next => {
+      if (window.BrightdeskNotesPage.refuse()) return;
+      block.textContent = rules.writeFile({ ...rules.readFile(block.textContent), ...next });
+      saveActiveNotesPage();
+      view.replaceChildren();
+      void drawFile(block, view, 'picture');
+    };
+    const button = (caption, action) => {
+      const item = make('button', { type: 'button', text: caption });
+      item.addEventListener('click', action);
+      return item;
+    };
+    return [
+      button('Rotate', () => change({ turned: (rules.readFile(block.textContent).turned + 90) % 360 })),
+      button('Describe picture', async () => {
+        const about = await ask('Describe picture', rules.readFile(block.textContent).about, { lines: 3 });
+        if (about !== null && block.isConnected) change({ about });
+      })
+    ];
+  }
+
   async function drawFile(block, view, kind) {
     const { make } = window.BrightdeskFrame;
-    const [id, name] = block.textContent.split('\n');
+    const { id, name, turned, about } = rules.readFile(block.textContent);
     const file = (activeNotesPage()?.attachments || []).find(item => item.id === id);
     const note = make('p', {
       className: 'notes-part-missing',
@@ -291,8 +342,9 @@
       view.append(tools);
       return;
     }
-    if (kind === 'picture' && shownPictures.has(file.id)) {
-      view.append(make('img', { src: shownPictures.get(file.id), alt: name }), tools);
+    if (kind === 'picture') tools.prepend(...pictureTools(block, view));
+    if (kind === 'picture' && shownPictures.has(keyOf(file, turned))) {
+      view.append(make('img', { src: shownPictures.get(keyOf(file, turned)), alt: about || name }), tools);
       return;
     }
     try {
@@ -305,7 +357,7 @@
       } else {
         view.append(
           kind === 'picture'
-            ? make('img', { src: await pictureAddress(file), alt: name })
+            ? make('img', { src: await addressOf(file, turned), alt: about || name })
             : window.BrightdeskNotesRecorder.player(await videoAddress(file), 'video')
         );
       }
@@ -355,7 +407,7 @@
   }
 
   function insertSheet() {
-    if (window.BrightdeskNotesLock.refuse()) return;
+    if (window.BrightdeskNotesPage.refuse()) return;
     const view = insert('sheet', rules.writeSheet(Array.from({ length: 4 }, () => Array(4).fill(''))));
     view.querySelector('td').focus();
     say('Type a number or a formula such as =SUM(A1:A3)');

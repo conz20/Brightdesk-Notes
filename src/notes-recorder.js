@@ -84,7 +84,7 @@
   }
 
   async function start(video = false) {
-    if (session || window.BrightdeskNotesLock.refuse()) return;
+    if (session || window.BrightdeskNotesPage.refuse()) return;
     const page = activeNotesPage();
     if ((page.attachments || []).length >= 20) {
       window.BrightdeskFrame.showMessage('This page already has 20 files. Use another page for the recording.');

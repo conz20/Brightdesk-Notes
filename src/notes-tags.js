@@ -14,6 +14,17 @@
     ['week', 'This week'],
     ['next', 'Next week']
   ];
+  // The tags without a box: the sign in front of the line, and what it means.
+  const SIGNS = {
+    '★': 'important',
+    '?': 'question',
+    '⚑': 'remember',
+    '✎': 'definition',
+    '✦': 'highlight',
+    '☺': 'contact',
+    '⌂': 'address',
+    '☎': 'phone'
+  };
   const ENTITIES = {
     amp: '&',
     lt: '<',
@@ -53,11 +64,10 @@
       .map(line => line.replace(/\s+/g, ' ').trim());
 
   function readLine(line) {
-    const [, sign, rest] = /^([☐☑★?]) ?(.+)$/u.exec(line) || [];
+    const [, sign, rest] = /^([☐☑★?⚑✎✦☺⌂☎])\ufe0f? ?(.+)$/u.exec(line) || [];
     if (!sign) return null;
-    if (sign === '★') return { kind: 'important', done: false, text: rest, due: null };
     // A sentence does not start with a question mark, so this one is the tag.
-    if (sign === '?') return { kind: 'question', done: false, text: rest, due: null };
+    if (SIGNS[sign]) return { kind: SIGNS[sign], done: false, text: rest, due: null };
     const done = sign === '☑';
     const [, day, about] = /^Follow up by (\d{1,2} [A-Z][a-z]{2} \d{4}):? ?(.*)$/.exec(rest) || [];
     const due = day ? readDay(day) : null;
@@ -79,5 +89,5 @@
       .filter(({ reminderAt }) => new Date(reminderAt) > now);
   }
 
-  return Object.freeze({ CHOICES, dueDay, dayText, isLate, inPage, reminders });
+  return Object.freeze({ CHOICES, SIGNS, dueDay, dayText, isLate, inPage, reminders });
 });

@@ -379,6 +379,24 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 - **All of this works without the internet.** Reading uses the PP-OCRv5 mobile model from PaddleOCR (Apache-2.0) and ONNX Runtime Web (MIT). Both are packed with Notes.
 - **OneNote helper in installers.** The installer settings looked for the OneNote helper in an old folder and then left it out. Both are repaired, and `tests/notes-packaging.test.js` checks it.
 
+### Writing, tables, finding and page tools
+
+- **Sums as you type.** Type a sum and an equals sign, such as `3*12.50=`, then a space or Enter, and the answer appears. It knows brackets, powers, percent, roots and a few functions. Text that is not one clear sum is left alone.
+- **Table tools.** A tab that appears while the cursor is in a table: add and delete rows and columns, merge and split cells, cell colours, a header row, sorting, and saving the table as a CSV file. Tab goes to the next cell and adds a row at the end.
+- **Find on page.** F3 marks every match on the open page, also when part of a word is bold, and steps through them. Nothing on the page changes.
+- **More tags.** Remember for later, Definition, Highlight, Contact, Address and Phone number, on Ctrl+4 to Ctrl+9. Find tags can make a summary page with a link to each tagged line. Words in protected sections are left out of it.
+- **More styles.** Headings 3 to 6, Quote, and Code with colours. Clear formatting, and Paste text only (Ctrl+Shift+V).
+- **Symbols, calendars and dates.** Insert has a symbol and emoji picker, a calendar for a month or a whole year, and the date and time in the styles of the chosen language.
+- **Templates of your own.** Insert > New page > Save page as template keeps any page as a template. Right-click a section to choose what its new pages start from.
+- **Lock page.** Review > Lock page keeps the words and drawing of a page as they are until it is unlocked. It is not a password.
+- **Getting around.** Back and Forward (Alt+Left and Alt+Right), Recent edits, Switch notebook (Ctrl+G), Duplicate for pages and sections, Make subpage, Move up a level, and Copy link to page.
+- **Pictures.** Turn a picture, and describe it for people who cannot see it.
+- **Check accessibility.** Review lists pictures without a description, tables without a header row, headings that skip a level, and links that show only an address.
+- **Text direction, ink replay and calendar files.** View sets a page to run from right to left. Draw > Replay draws the ink again from the start. Follow up > Save as calendar file saves open tasks for another calendar program.
+- **Folders of Markdown notes.** File > Open brings in an Obsidian vault or another folder of Markdown notes as a new notebook, with its links, tags and pictures. The folder is only read. Hidden folders and shortcuts to other places are skipped.
+
+All of this works without the internet. It is Brightdesk's own code; NoteCraft was only used to see which tools were missing.
+
 ### More page tools
 
 - **Screen clipping.** Insert > Screen clipping steps aside, shows a picture of the screen and keeps the part you drag over. Any attached picture can also be shown inside the page.

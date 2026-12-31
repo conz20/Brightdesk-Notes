@@ -1,0 +1,405 @@
+// Runs Brightdesk Notes and uses the page tools as a person would, with real key presses.
+// Started by tests/notes-page-tools.e2e.test.js; it writes what it saw to BRIGHTDESK_TOOLS_RESULT.
+'use strict';
+
+const { app, dialog, session } = require('electron');
+const crypto = require('node:crypto');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.join(__dirname, '..', '..');
+const profile = process.env.BRIGHTDESK_TOOLS_PROFILE;
+const resultFile = process.env.BRIGHTDESK_TOOLS_RESULT;
+const pictures = process.env.BRIGHTDESK_TOOLS_PICTURES;
+app.setPath('userData', profile);
+app.setAppPath(root);
+const terms = fs.readFileSync(path.join(root, 'TERMS_AND_CONDITIONS.txt'), 'utf8');
+fs.writeFileSync(
+  path.join(profile, 'terms-acceptance.json'),
+  JSON.stringify({
+    accepted: true,
+    termsSha256: crypto.createHash('sha256').update(terms).digest('hex')
+  })
+);
+dialog.showMessageBox = async () => ({ response: 1 });
+dialog.showOpenDialog = async () => ({
+  canceled: false,
+  filePaths: [process.env.BRIGHTDESK_TOOLS_FOLDER]
+});
+const wait = time => new Promise(resolve => setTimeout(resolve, time));
+
+const requests = [];
+const problems = [];
+app.whenReady().then(() =>
+  session.defaultSession.webRequest.onBeforeRequest((details, answer) => {
+    const inside = /^(?:file|data|blob|devtools|brightdesk[\w-]*):/.test(details.url);
+    if (!inside) requests.push(details.url);
+    answer({ cancel: !inside });
+  })
+);
+
+async function work(window) {
+  const contents = window.webContents;
+  contents.on('console-message', event => {
+    if (event.level === 'error') problems.push(event.message);
+  });
+  const run = code => contents.executeJavaScript(`(async () => { ${code} })()`, true);
+  contents.debugger.attach('1.3');
+  const send = (method, params) => contents.debugger.sendCommand(method, params);
+  const KEYS = {
+    Enter: [13, '\r'],
+    Tab: [9],
+    Escape: [27],
+    ' ': [32, ' '],
+    F3: [114],
+    ArrowLeft: [37]
+  };
+  const press = async (key, modifiers = 0) => {
+    const [code, text] = KEYS[key] || [key.toUpperCase().charCodeAt(0), modifiers ? undefined : key];
+    const common = {
+      key,
+      code: /^[a-z]$/.test(key) ? `Key${key.toUpperCase()}` : /^\d$/.test(key) ? `Digit${key}` : key === ' ' ? 'Space' : key,
+      windowsVirtualKeyCode: code,
+      modifiers
+    };
+    await send('Input.dispatchKeyEvent', {
+      type: text ? 'keyDown' : 'rawKeyDown',
+      ...common,
+      ...(text ? { text } : {})
+    });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', ...common });
+    await wait(60);
+  };
+  const CTRL = 2;
+  const typeKeys = async text => {
+    for (const letter of text) {
+      if (letter === '\n') await press('Enter');
+      else if (letter === ' ') await press(' ');
+      else
+        for (const type of ['keyDown', 'keyUp'])
+          await send('Input.dispatchKeyEvent', {
+            type,
+            key: letter,
+            ...(type === 'keyDown' ? { text: letter } : {})
+          });
+    }
+    await wait(200);
+  };
+  const clickAt = async ({ x, y }) => {
+    for (const type of ['mousePressed', 'mouseReleased'])
+      await send('Input.dispatchMouseEvent', {
+        type,
+        x,
+        y,
+        button: 'left',
+        clickCount: 1
+      });
+    await wait(250);
+  };
+  // Presses a button or menu line that can be seen, by its words.
+  const pressButton = async words => {
+    const spot = await run(`const words = ${JSON.stringify(words)};
+      const all = [...document.querySelectorAll('.bd-menu button, dialog[open] button, #toolbar button, #ribbon-tabs button, .notes-find-bar button, .bd-pane button, .notes-part-tools button')];
+      const button = all.find(item => item.checkVisibility() && window.BrightdeskWindowWords.nameOf(item) === words);
+      if (!button) return null;
+      button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      const box = button.getBoundingClientRect();
+      return { x: box.x + box.width / 2, y: box.y + box.height / 2 };`);
+    if (!spot) throw new Error(`There is no button "${words}"`);
+    await clickAt(spot);
+  };
+  const tab = async name => {
+    await run(`state.ribbonTab = ${JSON.stringify(name)}; renderToolbar();`);
+    await wait(250);
+  };
+  const newPage = async () => {
+    await run(
+      "createNotesPage(null, 'section'); $('notes-editor').focus(); getSelection().selectAllChildren($('notes-editor')); getSelection().collapseToEnd();"
+    );
+    await wait(250);
+  };
+  const saved = () =>
+    run(
+      "return { title: activeNotesPage().title, content: activeNotesPage().content, text: $('notes-editor').innerText, status: $('save-status').textContent };"
+    );
+  const cursorIn = (selector, index = 0) =>
+    run(
+      `$('notes-editor').focus(); const item = $('notes-editor').querySelectorAll(${JSON.stringify(selector)})[${index}]; getSelection().selectAllChildren(item); getSelection().collapseToEnd();`
+    );
+  const picture = async name => {
+    if (!pictures) return;
+    await wait(300);
+    fs.writeFileSync(path.join(pictures, `${name}.png`), (await window.capturePage()).toPNG());
+  };
+
+  window.setContentSize(1500, 950);
+  const end = Date.now() + 30000;
+  while (
+    !(await run("return Boolean(window.BrightdeskNotesPage && document.querySelector('.bd-share') && document.querySelector('#toolbar button'));")) &&
+    Date.now() < end
+  )
+    await wait(300);
+  await wait(1500);
+  await run(
+    "document.querySelector('.bd-file-area') && document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); window.confirm = () => true;"
+  );
+  await wait(400);
+  await press('Escape');
+  await wait(500);
+  const result = {};
+
+  // Sums
+  await newPage();
+  await typeKeys('Paint 3*12.50= \n2+2=\nroom=\n');
+  result.sums = await saved();
+
+  // Tags on lines, and the same one taken off again
+  await newPage();
+  await typeKeys('Passport');
+  await press('4', CTRL);
+  await typeKeys('\nAnn');
+  await press('7', CTRL);
+  await typeKeys('\nNothing');
+  await press('9', CTRL);
+  await press('9', CTRL);
+  result.tagged = await saved();
+  await run('window.BrightdeskNotesTools.findTags();');
+  await wait(300);
+  result.tagPane = await run("return $('notes-tags-list').innerText;");
+  await pressButton('Make a summary page');
+  result.tagPage = await saved();
+
+  // A table: the tab comes with the cursor and goes when it leaves
+  await newPage();
+  await run(
+    "document.execCommand('insertHTML', false, '<table><tbody><tr><td>Name</td><td>Age</td></tr><tr><td>Bo</td><td>10</td></tr><tr><td>Al</td><td>9</td></tr></tbody></table><p>After</p>'); saveActiveNotesPage();"
+  );
+  await cursorIn('td', 3);
+  await wait(300);
+  const tabs = () => run("return [...document.querySelectorAll('#ribbon-tabs button')].map(item => item.textContent);");
+  result.tabsInTable = await tabs();
+  await pressButton('Table tools');
+  await pressButton('Header row');
+  await pressButton('Sort A to Z');
+  result.sorted = await run(
+    "return [...$('notes-editor').querySelectorAll('tr')].map(row => [...row.cells].map(cell => cell.tagName + ':' + cell.textContent));"
+  );
+  await cursorIn('td', 0);
+  await pressButton('Row below');
+  await pressButton('Column right');
+  result.grown = await run("return [...$('notes-editor').querySelectorAll('tr')].map(row => row.cells.length);");
+  await cursorIn('td', 0);
+  await pressButton('Cell colour');
+  await pressButton('Yellow');
+  await pressButton('Merge cells');
+  result.merged = await saved();
+  await picture('table');
+  await run('renderNotesWorkspace();');
+  result.reopened = await run(
+    "const cell = $('notes-editor').querySelector('td[colspan]'); return cell && { span: cell.colSpan, colour: cell.style.backgroundColor };"
+  );
+  await cursorIn('td[colspan]');
+  await wait(200);
+  await pressButton('Table tools');
+  await pressButton('Split cell');
+  await pressButton('Delete column');
+  await pressButton('Delete row');
+  result.shrunk = await run("return [...$('notes-editor').querySelectorAll('tr')].map(row => row.cells.length);");
+  await cursorIn('td:last-child', 1);
+  await press('Tab');
+  result.afterTab = await run("return $('notes-editor').querySelectorAll('tr').length;");
+  await cursorIn('p', (await run("return $('notes-editor').querySelectorAll('p').length;")) - 1);
+  await wait(300);
+  result.tabsAfter = await tabs();
+  result.tabAfter = await run('return state.ribbonTab;');
+
+  // Merging down and across, checked against how the browser itself lays the table out
+  result.grids = await run(`
+    const editor = $('notes-editor');
+    const count = () => { const rows = [...editor.querySelector('table').rows]; const filled = rows.map(() => 0);
+      rows.forEach((row, y) => [...row.cells].forEach(cell => { for (let down = 0; down < cell.rowSpan; down++) filled[y + down] += cell.colSpan; })); return filled; };
+    const at = async (selector, caption) => { getSelection().collapse(editor.querySelector(selector), 0); await new Promise(done => setTimeout(done, 60)); state.ribbonTab = 'table'; renderToolbar();
+      [...document.querySelectorAll('#toolbar button')].find(item => item.textContent === caption).click(); await new Promise(done => setTimeout(done, 60)); return count(); };
+    const table = '<table><tbody><tr><td rowspan="2" class="x">a</td><td>b</td><td>c</td></tr><tr><td colspan="2">d</td></tr><tr><td>e</td><td>f</td><td>g</td></tr></tbody></table><p>x</p>';
+    const all = {};
+    for (const [caption, selector] of [['Row above', 'tr:nth-child(2) td'], ['Row below', 'tr:nth-child(1) td:nth-child(2)'], ['Column left', 'tr:nth-child(3) td:nth-child(3)'], ['Column right', 'tr:nth-child(1) td'], ['Delete row', 'tr:nth-child(1) td:nth-child(2)'], ['Delete column', 'tr:nth-child(3) td:nth-child(2)'], ['Split cell', 'tr:nth-child(1) td'], ['Merge cells', 'tr:nth-child(2) td']]) {
+      editor.innerHTML = table; editor.focus(); all[caption] = await at(selector, caption);
+    }
+    editor.innerHTML = '<p>Done</p>'; saveActiveNotesPage(); return all;`);
+  await run("state.ribbonTab = 'home'; renderToolbar();");
+
+  // Find on page, also when part of the word is bold
+  await newPage();
+  await run(
+    "document.execCommand('insertHTML', false, '<p>Red apple, green ap<b>ple</b></p><p>APPLE pie</p><pre>const apple = 1; // note\\nreturn \"text\";</pre><p>pear</p>'); saveActiveNotesPage(); getSelection().removeAllRanges();"
+  );
+  const before = await saved();
+  await pressButton('Find on page');
+  await typeKeys('apple');
+  result.found = await run("return { count: document.querySelector('.notes-find-bar span').textContent, marks: CSS.highlights.get('notes-found').size };");
+  await press('Enter');
+  await press('F3');
+  result.foundThird = await run("return document.querySelector('.notes-find-bar span').textContent;");
+  await picture('find');
+  await press('Escape');
+  await wait(400);
+  result.afterFind = await run(
+    "return { open: Boolean(document.querySelector('.notes-find-bar')), picked: getSelection().toString(), words: CSS.highlights.get('notes-code-word').size, texts: CSS.highlights.get('notes-code-text').size, notes: CSS.highlights.get('notes-code-note').size };"
+  );
+  result.findChangedNothing = (await saved()).content === before.content;
+
+  // Code: Enter keeps one block, two at the end leave it
+  await newPage();
+  await typeKeys('one');
+  await pressButton('More styles');
+  await pressButton('Code');
+  await typeKeys('\ntwo\n\nout');
+  result.code = (await saved()).content;
+
+  // Symbols, calendar
+  await newPage();
+  await typeKeys('Cost ');
+  await tab('insert');
+  await pressButton('Symbols');
+  await picture('symbols');
+  await pressButton('€');
+  await typeKeys('5');
+  result.symbol = (await saved()).text;
+  await pressButton('Calendar');
+  await run("const field = document.querySelector('dialog[open] input[type=month]'); field.value = '2027-02';");
+  await run("document.querySelector('dialog[open] .is-main').click();");
+  await wait(400);
+  result.calendar = (await saved()).content;
+  await picture('calendar');
+
+  // A template of one's own, used for new pages in this section
+  await run('window.BrightdeskFrame.ask = undefined;').catch(() => {});
+  await run("$('notes-page-title').value = 'Lab'; $('notes-page-title').dispatchEvent(new Event('change'));");
+  await tab('insert');
+  await pressButton('New page');
+  await pressButton('Save page as template');
+  await run("document.querySelector('dialog[open] input').value = 'Lab report'; document.querySelector('dialog[open] .is-main').click();");
+  await wait(300);
+  await run(
+    "window.BrightdeskNotesService.setSectionTemplate(activeNotesNotebook(), activeNotesSection().id, getNotesWorkspace().pageTemplates[0].id, 'local-owner');"
+  );
+  await newPage();
+  result.fromTemplate = await saved();
+  await run("window.BrightdeskNotesService.setSectionTemplate(activeNotesNotebook(), activeNotesSection().id, '', 'local-owner');");
+
+  // A locked page
+  await newPage();
+  await typeKeys('Keep this');
+  await tab('review');
+  await pressButton('Lock page');
+  await run("$('notes-editor').focus();");
+  await typeKeys('X');
+  await run("window.BrightdeskNotesTools.tagLine('sneaky'); $('notes-editor').append('direct'); saveActiveNotesPage();");
+  await wait(200);
+  result.locked = await saved();
+  await picture('locked');
+  await pressButton('Unlock page');
+  await run("$('notes-editor').focus(); getSelection().selectAllChildren($('notes-editor')); getSelection().collapseToEnd();");
+  await typeKeys('!');
+  result.unlocked = await saved();
+
+  // Direction, copies, level, links, back and forward
+  await tab('view');
+  await pressButton('Right to left');
+  result.direction = await run("return [$('notes-editor').dir, activeNotesPage().direction];");
+  const names = "[...document.querySelectorAll('#notes-page-list .notes-nav-item')].map(item => item.textContent + '|' + item.style.paddingLeft)";
+  await run("$('notes-page-title').value = 'Original'; $('notes-page-title').dispatchEvent(new Event('change'));");
+  const count = await run(`return ${names}.length;`);
+  await run("await window.BrightdeskNotesPage.duplicate('page');");
+  result.duplicated = {
+    more: (await run(`return ${names}.length;`)) - count,
+    ...(await saved())
+  };
+  await run('window.BrightdeskNotesPage.changeLevel(true);');
+  result.level = await run('return Boolean(activeNotesPage().parentPageId);');
+  const here = await run('return activeNotesPage().id;');
+  await pressButton('Back');
+  result.back = (await run('return activeNotesPage().id;')) !== here;
+  await pressButton('Forward');
+  result.forward = (await run('return activeNotesPage().id;')) === here;
+  await run('window.BrightdeskNotesPage.copyLink();');
+  await wait(200);
+  result.linkStatus = await run("return $('save-status').textContent;");
+  await newPage();
+  await run("await window.brightdesk.useClipboard('paste');");
+  await wait(500);
+  result.pastedLink = (await saved()).content.includes(`href="brightdesk-notes:${here}"`);
+  await run('window.BrightdeskNotesPage.showRecent();');
+  await picture('recent');
+  result.recent = await run("return $('notes-recent-list').querySelectorAll('button').length;");
+
+  // The accessibility check
+  await newPage();
+  await run(
+    "document.execCommand('insertHTML', false, '<h1>A</h1><h3>B</h3><table><tbody><tr><td>1</td></tr><tr><td>2</td></tr></tbody></table><p><a href=\"https://example.com/\">https://example.com/</a></p>'); saveActiveNotesPage(); window.BrightdeskNotesPage.checkAccessibility();"
+  );
+  result.problems = await run("return [...$('notes-check-list').querySelectorAll('button > span')].map(item => item.textContent);");
+
+  // Drawing replay leaves the drawing as it was
+  await run(
+    "window.BrightdeskNotesService.addInkStroke(activeNotesNotebook(), activeNotesPage().id, { color: '#112233', width: 3, points: [[0.1,0.1],[0.5,0.5],[0.9,0.2]] }, 'local-owner'); persist();"
+  );
+  await tab('draw');
+  await wait(300);
+  const ink = await run('return JSON.stringify(activeNotesPage().inkStrokes);');
+  await pressButton('Replay');
+  await wait(1600);
+  result.replay = (await run('return JSON.stringify(activeNotesPage().inkStrokes);')) === ink;
+  await run("state.notesInkOpen = false; state.ribbonTab = 'home'; renderNotesWorkspace(); renderToolbar();");
+
+  // A folder of Markdown notes
+  await run('await window.BrightdeskNotesPage.importFolder();');
+  await wait(800);
+  result.folder =
+    await run(`const book = activeNotesNotebook(); return { title: book.title, sections: book.sections.map(section => [section.title, section.pages.map(page => page.title)]),
+    home: book.sections[0].pages[0].content, rome: book.sections[1].pages[0], ids: Object.fromEntries(book.sections.flatMap(section => section.pages.map(page => [page.title, page.id]))) };`);
+  await run('openNotesInternalPage(activeNotesNotebook().sections[1].pages[0].id);');
+  await wait(800);
+  result.pictureShown = await run(
+    "const item = $('notes-editor').querySelector('.notes-part-view img'); return item && { alt: item.alt, wide: item.naturalWidth > item.naturalHeight };"
+  );
+  await run(
+    "$('notes-editor').querySelector('.notes-part-view').scrollIntoView(); [...document.querySelectorAll('.notes-part-tools button')].find(item => item.textContent === 'Rotate').click();"
+  );
+  await wait(800);
+  result.pictureTurned = await run(
+    "const item = $('notes-editor').querySelector('.notes-part-view img'); return { wide: item.naturalWidth > item.naturalHeight, kept: activeNotesPage().content.includes('\\n90\\n') };"
+  );
+  await run("await window.BrightdeskNotesPage.duplicate('page');");
+  await wait(600);
+  result.copiedPicture = await run(
+    "const page = activeNotesPage(); return { files: page.attachments.length, shown: Boolean($('notes-editor').querySelector('.notes-part-view img')), own: page.attachments[0].id !== activeNotesNotebook().sections[1].pages[0].attachments[0].id };"
+  );
+
+  // Everything is on the disk, and opens again
+  await run('storeDocuments();');
+  await run("window.BrightdeskNotesService.validateNotesDocument(JSON.parse(localStorage.getItem('brightdesk-docs-v3')).notes);");
+  result.requests = requests;
+  result.problemsInConsole = problems;
+  contents.debugger.detach();
+  fs.writeFileSync(resultFile, JSON.stringify(result));
+}
+
+let started = false;
+app.on('browser-window-created', (_event, window) => {
+  if (started) return;
+  started = true;
+  window.webContents.once('did-finish-load', () =>
+    work(window)
+      .catch(error =>
+        fs.writeFileSync(
+          resultFile,
+          JSON.stringify({
+            error: `${error?.stack || error}\n${problems.join('\n')}`
+          })
+        )
+      )
+      .finally(() => app.exit(0))
+  );
+});
+require(path.join(root, 'src', 'main.js'));

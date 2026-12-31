@@ -18,7 +18,7 @@
 
   /* ---------- file printout ---------- */
   async function addPrintout() {
-    if (window.BrightdeskNotesLock.refuse()) return;
+    if (window.BrightdeskNotesPage.refuse()) return;
     const page = activeNotesPage();
     if ((page.attachments || []).length > 18) {
       say('This page has no room for more files. Use another page for the printout.');
@@ -47,7 +47,7 @@
 
   /* ---------- stickers ---------- */
   function chooseSticker() {
-    if (window.BrightdeskNotesLock.refuse()) return;
+    if (window.BrightdeskNotesPage.refuse()) return;
     const { make, dialog } = window.BrightdeskFrame;
     const stickers = window.BrightdeskNotesStickers;
     const groups = Map.groupBy(stickers.LIST, sticker => sticker.group);

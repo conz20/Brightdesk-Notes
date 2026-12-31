@@ -10,7 +10,17 @@
   const MOST_ROWS = 200;
   const MOST_COLUMNS = 26;
   const MOST_LETTERS = 100_000;
-  const FILE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\n[^\n]{1,255}$/i;
+  const FILE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\n[^\n]{1,255}(?:\n(?:0|90|180|270)\n[^\n]{0,300})?$/i;
+
+  // A picture can also keep how far it is turned and the words that describe it.
+  function readFile(text) {
+    const [id, name, turned = '0', about = ''] = String(text).split('\n');
+    return { id, name, turned: Number(turned), about };
+  }
+  const writeFile = ({ id, name, turned, about }) => {
+    const words = about.replace(/\s+/g, ' ').trim().slice(0, 300);
+    return turned || words ? [id, name, turned, words].join('\n') : `${id}\n${name}`;
+  };
 
   const STICKER = /^[a-z][a-z-]{1,30} (?:small|medium|large)\n[^\n]{1,60}$/;
 
@@ -76,6 +86,8 @@
     addColumn,
     removeColumn,
     paste,
+    readFile,
+    writeFile,
     isSound
   });
 });

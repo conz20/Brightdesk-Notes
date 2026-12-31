@@ -8,7 +8,13 @@
     ['followUp', 'Follow up'],
     ['todo', 'To Do'],
     ['important', 'Important'],
-    ['question', 'Question']
+    ['question', 'Question'],
+    ['remember', 'Remember for later'],
+    ['definition', 'Definition'],
+    ['highlight', 'Highlight'],
+    ['contact', 'Contact'],
+    ['address', 'Address'],
+    ['phone', 'Phone number']
   ];
   const say = words => window.BrightdeskFrame.showMessage(words);
   const plain = error => String(error?.message || error).replace(/^Error invoking remote method '[^']*': (?:Error: )?/, '');
@@ -46,7 +52,7 @@
   }
 
   function followUp(kind) {
-    if (window.BrightdeskNotesLock.refuse()) return;
+    if (window.BrightdeskNotesPage.refuse()) return;
     tagLine(`Follow up by ${tags.dayText(tags.dueDay(kind))}:\u00a0`);
     void syncNotesReminders();
   }
@@ -55,10 +61,7 @@
     window.BrightdeskFrame.menu(
       button,
       'Follow up',
-      tags.CHOICES.map(([kind, caption]) => ({
-        caption,
-        pick: () => followUp(kind)
-      }))
+      [...tags.CHOICES.map(([kind, caption]) => ({ caption, pick: () => followUp(kind) })), { caption: 'Save as calendar file', pick: window.BrightdeskNotesPage.saveCalendarFile }]
     );
 
   // A click on the box in front of a task ticks it, and a second click opens it again.
@@ -105,14 +108,20 @@
     renderNotesWorkspace();
   }
 
-  function listTags() {
-    const { make } = window.BrightdeskFrame;
+  function taggedLines() {
     const done = $('notes-tags-done').checked;
     const found = pagesIn($('notes-tags-scope').value)
       .flatMap(where => tags.inPage(where.page.content).map(tag => ({ ...tag, where })))
       .filter(tag => done || !tag.done);
     const groups = KINDS.map(([kind, caption]) => [caption, found.filter(tag => tag.kind === kind)]).filter(([, list]) => list.length);
     groups.forEach(([, list]) => list.sort((one, two) => one.done - two.done || (one.due || 0) - (two.due || 0)));
+    return groups;
+  }
+
+  function listTags() {
+    const { make } = window.BrightdeskFrame;
+    const groups = taggedLines();
+    $('notes-tags-page').hidden = !groups.length;
     $('notes-tags-list').replaceChildren(
       ...groups.map(([caption, list]) =>
         make('section', {}, [
@@ -162,7 +171,10 @@
     done.id = 'notes-tags-done';
     const list = make('div');
     list.id = 'notes-tags-list';
-    const pane = make('div', { className: 'notes-pane-part' }, [scope, make('label', { className: 'notes-tags-done' }, [done, 'Show finished tasks']), list]);
+    const page = make('button', { type: 'button', className: 'secondary', text: 'Make a summary page' });
+    page.id = 'notes-tags-page';
+    page.addEventListener('click', () => window.BrightdeskNotesPage.makeTagPage(taggedLines()));
+    const pane = make('div', { className: 'notes-pane-part' }, [scope, make('label', { className: 'notes-tags-done' }, [done, 'Show finished tasks']), list, page]);
     pane.id = 'notes-tags-pane';
     scope.addEventListener('change', listTags);
     done.addEventListener('change', listTags);
@@ -246,7 +258,7 @@
   const LINE = 28;
 
   function insertSpace() {
-    if (window.BrightdeskNotesLock.refuse()) return;
+    if (window.BrightdeskNotesPage.refuse()) return;
     const { make } = window.BrightdeskFrame;
     const editor = $('notes-editor');
     const panel = document.querySelector('.notes-editor-panel').getBoundingClientRect();
@@ -312,7 +324,7 @@
 
   /* ---------- screen clipping ---------- */
   async function clipScreen() {
-    if (window.BrightdeskNotesLock.refuse()) return;
+    if (window.BrightdeskNotesPage.refuse()) return;
     if ((activeNotesPage().attachments || []).length >= 20) {
       say('This page already has 20 files. Use another page for the clipping.');
       return;
@@ -417,7 +429,7 @@
   let writing = false;
 
   async function writeOut(file) {
-    if (writing || window.BrightdeskNotesLock.refuse()) return;
+    if (writing || window.BrightdeskNotesPage.refuse()) return;
     const { SAMPLE_RATE, createSegmenter, readPhrase } = window.BrightdeskSpeechSegmenter;
     writing = true;
     const page = activeNotesPage();

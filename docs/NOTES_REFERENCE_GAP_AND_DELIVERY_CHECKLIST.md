@@ -959,3 +959,19 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify representative real .onepkg notebooks created by supported OneNote desktop versions on Windows and macOS.
 
 Verification boundary: this is a source-level implementation and test addition. GitHub Actions hosted runners remain unavailable while the account's private-repository included compute allowance is exhausted. Do not describe .onepkg import as tested or release-verified until the added tests and native desktop checks execute successfully.
+
+## 70. NoteCraft comparison at commit d7eb160 (1 January 2027)
+
+Compared with the source, not only its documents. No NoteCraft code, artwork or wording was copied.
+
+- [x] Sums in text, Table tools, Find on page, six more tags and a tag summary page, headings 3 to 6, quote, coloured code, clear formatting, paste text only.
+- [x] Symbols and emoji, month and year calendars, date styles, own page templates and a template per section.
+- [x] Page lock, text direction, back and forward, recent edits, switch notebook, duplicate, page levels, links to pages.
+- [x] Turning and describing pictures, accessibility check, ink replay, calendar files, folders of Markdown notes (Obsidian).
+- [ ] Thesaurus. It needs a word list with a licence that suits Brightdesk.
+- [ ] Live captions, and notes linked to a moment in a recording.
+- [ ] A second note window. Two windows must first be able to save the same notebooks safely.
+- [ ] Key tips on every command, and choosing the commands on the ribbon.
+- [ ] Saved pens and a ruler, handwriting to equations, cropping pictures, more colour themes.
+- [ ] Linked notes, find by author, picking several pages at once, paper size and columns.
+- Left out on purpose: translation through an online service, folders of online storage services, usage reports, Android, FreeBSD, the browser edition and the command line. They go against the offline contract or the desktop scope.

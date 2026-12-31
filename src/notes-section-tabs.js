@@ -86,6 +86,8 @@ html.bd-notes .notes-top-add:hover { background: var(--bd-hover); }
         { caption: 'Password…', pick: commands.password },
         { caption: 'Move section…', pick: commands.organise },
         { caption: 'Merge into another section…', pick: commands.mergeSection },
+        { caption: 'Template for new pages', pick: commands.sectionTemplate },
+        ...(activeNotesSection().protection ? [] : [{ caption: 'Duplicate', pick: commands.duplicateSection }]),
         { caption: 'Delete section', pick: commands.deleteSection }
       ],
       page: () => [
@@ -95,6 +97,10 @@ html.bd-notes .notes-top-add:hover { background: var(--bd-hover); }
         { caption: 'Move page up', pick: commands.movePageUp },
         { caption: 'Move page down', pick: commands.movePageDown },
         { caption: 'Move page…', pick: commands.organise },
+        { caption: 'Make subpage', pick: commands.makeSubpage },
+        { caption: 'Move up a level', pick: commands.raisePage },
+        { caption: 'Duplicate', pick: commands.duplicatePage },
+        { caption: 'Copy link to page', pick: commands.copyPageLink },
         { caption: 'Email page', pick: commands.email },
         { caption: 'Delete page', pick: commands.deletePage }
       ],

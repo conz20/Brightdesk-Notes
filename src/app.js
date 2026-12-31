@@ -466,9 +466,9 @@ function renderNotesAttachments() {
     };
     if (window.BrightdeskNotesWords.isPicture(attachment)) {
       addMore('Copy words', () => void window.BrightdeskNotesWords.copyWords(attachment));
-      addMore('Show on page', () => { if (!window.BrightdeskNotesLock.refuse()) window.BrightdeskNotesPartsWindow.insertFile('picture', attachment); });
+      addMore('Show on page', () => { if (!window.BrightdeskNotesPage.refuse()) window.BrightdeskNotesPartsWindow.insertFile('picture', attachment); });
     } else if (/\.pdf$/i.test(attachment.fileName)) {
-      addMore('Show on page', () => { if (!window.BrightdeskNotesLock.refuse()) window.BrightdeskNotesPartsWindow.insertFile('printout', attachment); });
+      addMore('Show on page', () => { if (!window.BrightdeskNotesPage.refuse()) window.BrightdeskNotesPartsWindow.insertFile('printout', attachment); });
     } else if (window.BrightdeskNotesRecorder.isSound(attachment)) {
       addMore('Play', async button => {
         button.disabled = true;
@@ -497,7 +497,7 @@ function renderNotesAttachments() {
   });
 }
 async function attachNotesFile() {
-  if (window.BrightdeskNotesLock.refuse()) return;
+  if (window.BrightdeskNotesPage.refuse()) return;
   const workspace = getNotesWorkspace(), notebook = activeNotesNotebook(), page = activeNotesPage();
   if (!notebook || !page) return;
   const notebookId = notebook.id, pageId = page.id;
@@ -2886,7 +2886,8 @@ function createNotesPage(parentPageId = null, templateId = 'blank') {
   if (!notebook) return;
   if (!section) { createNotesSection(); section = activeNotesSection(); }
   if (window.BrightdeskNotesLock.refuse()) return;
-  const template = window.BrightdeskNotesPageTemplates.getPageTemplate(parentPageId ? 'blank' : templateId);
+  const template = (!parentPageId && window.BrightdeskNotesPage.template(templateId)) ||
+    window.BrightdeskNotesPageTemplates.getPageTemplate(parentPageId ? 'blank' : templateId);
   const page = window.BrightdeskNotesService.createPage(notebook, section.id, {
     title: parentPageId ? 'New subpage' : template.title,
     content: template.content,
@@ -3103,7 +3104,11 @@ function safeNotesBlockStyle(element) {
   const probe = document.createElement('div');
   probe.setAttribute('style', element.getAttribute('style') || '');
   const alignment = String(probe.style.textAlign || '').toLowerCase();
-  return ['left', 'center', 'right', 'justify'].includes(alignment) ? `text-align: ${alignment}` : '';
+  const colour = ['TD', 'TH'].includes(element.tagName) ? safeNotesInlineColour(probe.style.backgroundColor) : '';
+  return [
+    ['left', 'center', 'right', 'justify'].includes(alignment) && `text-align: ${alignment}`,
+    colour && `background-color: ${colour}`
+  ].filter(Boolean).join('; ');
 }
 const SAFE_NOTES_EQUATION_SPAN_CLASSES = new Set([
   'notes-equation-fraction',
@@ -3246,7 +3251,7 @@ function safeHtml(html, allowCanvasBlocks = false) {
             child.setAttribute('contenteditable', 'false');
           } else {
             [...child.attributes].forEach(attr => {
-              const isSpan = isCell && (attr.name === 'colspan' || attr.name === 'rowspan') && /^[1-9]\\d{0,2}$/.test(attr.value) && Number(attr.value) <= 100;
+              const isSpan = isCell && (attr.name === 'colspan' || attr.name === 'rowspan') && /^[1-9]\d{0,2}$/.test(attr.value) && Number(attr.value) <= 100;
               if (!isSpan) child.removeAttribute(attr.name);
             });
             if (blockStyle) child.setAttribute('style', blockStyle);
@@ -3960,6 +3965,7 @@ function saveActiveNotesPage() {
   if (!page) return;
   const storedCopy = editor.cloneNode(true);
   storedCopy.querySelectorAll('[data-notes-diagram-render="1"]').forEach(preview => preview.remove());
+  if (page.locked) { window.BrightdeskNotesPage.keepLocked(safeHtml(storedCopy.innerHTML, true)); return; }
   page.content = safeHtml(storedCopy.innerHTML, true);
   page.format = 'html';
   page.updatedAt = new Date().toISOString();
@@ -3981,7 +3987,7 @@ function handleNotesPaste(event) {
   if (!editor) return;
   focusNotesCanvasSelection(editor);
 
-  if (clipboardHtml) {
+  if (clipboardHtml && !(window.BrightdeskNotesPage.takesOnlyText() && plainText)) {
     const safeHtmlContent = safeHtml(clipboardHtml);
     if (safeHtmlContent.trim()) {
       document.execCommand('insertHTML', false, safeHtmlContent);
@@ -5218,7 +5224,7 @@ $('notes-editor').addEventListener('click',event=>{
   }
   window.brightdesk.openExternal(anchor.href).catch(error=>setStatus(`Could not open link: ${error.message}`));
 });
-$('notes-page-title').addEventListener('change',()=>{const page=activeNotesPage();if(page){page.title=$('notes-page-title').value.trim()||'Untitled page';page.updatedAt=new Date().toISOString();persist();renderNotesWorkspace();}});
+$('notes-page-title').addEventListener('change',()=>{const page=activeNotesPage();if(page&&!page.locked){page.title=$('notes-page-title').value.trim()||'Untitled page';page.updatedAt=new Date().toISOString();persist();renderNotesWorkspace();}});
 $('notes-page-tags').addEventListener('change',()=>{const page=activeNotesPage(),notebook=activeNotesNotebook();if(!page||!notebook)return;try{window.BrightdeskNotesService.setPageTags(notebook,page.id,$('notes-page-tags').value.split(','),'local-owner');persist();renderNotesWorkspace();}catch(error){alert(error.message);$('notes-page-tags').value=(page.tags||[]).join(', ');}});
 $('notes-page-background').addEventListener('change',()=>{
   const page=activeNotesPage(),notebook=activeNotesNotebook();if(!page||!notebook)return;

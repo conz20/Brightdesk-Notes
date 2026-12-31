@@ -95,3 +95,16 @@ Branch `fix/rust-failure-fallback-2026-12-30`, made from main at `6c2998b4e15e58
   - `node --test tests/notes-onenote-helper-stopped.test.js` — 7 of 7 passed. Without the change, 5 of them fail. Real programs that crash stand in for the helper.
   - `npm test` — 1019 tests: 1010 passed, 0 failed, 9 skipped.
 - **Windows and macOS:** outstanding until the installer checks on the pull request have run there.
+
+## Writing, table, finding and page tools, 1 January 2027
+
+Branch `feat/notes-writing-and-finding-tools-2027-01-01`, made from main at `4b68348`.
+
+- **What it does:** adds the tools listed in the README under "Writing, tables, finding and page tools". Old notebooks open unchanged; the new values (`locked` and `direction` of a page, `templateId` of a section, `pageTemplates`) are optional and checked when a notebook is opened.
+- **Repaired on the way:** merged table cells lost their merge when a page was saved, because the check for `colspan` and `rowspan` could never match.
+- **Network:** none of these tools makes a request. The real-window check blocks and records everything outside the program and expects an empty list.
+- **Commands and results (Linux x86_64 container, Node.js 26.15.1, Electron 45.8.2):**
+  - `npm test` - 1072 tests: 1062 passed, 0 failed, 10 skipped (real-window checks that need a display, and 4 that were skipped before).
+  - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a npm run test:offline` - 20 of 20 passed, with the new `tests/notes-page-tools.e2e.test.js`.
+- **Windows and macOS:** outstanding until the checks on the pull request have run there. The installed program has not been checked with these tools yet.
+- **Translations:** the 76 new phrases are in all 58 wording files. They are machine-made and not yet checked by native speakers.

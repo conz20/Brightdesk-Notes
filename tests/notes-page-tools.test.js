@@ -1,0 +1,320 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
+const notes = require('../src/notes-service');
+const parts = require('../src/notes-parts');
+const tags = require('../src/notes-tags');
+const tools = require('../src/notes-page-tools');
+const { createNotesAttachmentStore } = require('../src/notes-attachment-store');
+const { readMarkdownFolder, LIMITS } = require('../src/notes-markdown-folder');
+
+const OWNER = 'local-owner';
+// The store looks at the signature of a picture, so this is enough of one.
+const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4]);
+
+test('a sum before an equals sign gets its answer', () => {
+  const sums = {
+    'Paint 3 * 12.50 =': '37.5',
+    '1,000*2=': '2000',
+    'Room 12 5*3=': '15',
+    '50%*80=': '40',
+    '2^3^2=': '512',
+    '-3^2+0=': '-9',
+    'sqrt(16)+1=': '5',
+    '0.1+0.2=': '0.3',
+    '(1+2)×3=': '9',
+    '9÷3−1=': '2',
+    '2*pi=': '6.283185307',
+    '5\u00a0+\u00a05=': '10'
+  };
+  for (const [words, answer] of Object.entries(sums)) assert.equal(tools.answerFor(words), answer, words);
+});
+
+test('text that is not one clear sum gets no answer', () => {
+  for (const words of ['a=', '2026=', '-5=', 'x = 5=', '5/0=', '2x*5+3=', '1,5*2=', '200+10%=', '3+=', '(1+2=', '5+3', '', 'sqrt=', 'constructor(2)+1=']) {
+    assert.equal(tools.answerFor(words), null, words);
+  }
+});
+
+test('a month has whole weeks and every day once, whichever day a week starts on', () => {
+  for (let firstDay = 1; firstDay <= 7; firstDay++) {
+    for (const [year, month, days] of [
+      [2027, 0, 31],
+      [2028, 1, 29],
+      [2027, 1, 28]
+    ]) {
+      const weeks = tools.weeksOf(year, month, firstDay);
+      assert.ok(weeks.every(week => week.length === 7));
+      assert.deepEqual(
+        weeks.flat().filter(Boolean),
+        Array.from({ length: days }, (_, index) => index + 1)
+      );
+      assert.equal(weeks[0].indexOf(1), (new Date(year, month, 1).getDay() - firstDay + 7) % 7);
+    }
+  }
+  const html = tools.calendarHtml(2027, [0], 'en-GB');
+  assert.match(html, /<h2>January 2027<\/h2>/);
+  assert.match(html, /<tr><th>Mon<\/th>/);
+  assert.equal(html.match(/<tr>/g).length, 6);
+});
+
+test('dates are offered in the styles of the chosen language and as year, month and day', () => {
+  const choices = tools.dateChoices(new Date(2027, 0, 5, 9, 30), 'de-DE');
+  assert.ok(choices.includes('5. Januar 2027'));
+  assert.ok(choices.includes('2027-01-05'));
+  assert.equal(new Set(choices).size, choices.length);
+});
+
+test('a calendar file holds each task, with its signs made safe and its lines kept short', () => {
+  const file = tools.calendarFile(
+    [
+      {
+        id: 'one',
+        text: 'Ring Ann; bring cake, plates\nand “ünïcödé” words that go on for a good long while so the line has to be folded',
+        due: new Date(2027, 0, 5),
+        page: 'Party'
+      }
+    ],
+    new Date('2027-01-01T00:00:00.000Z')
+  );
+  assert.match(file, /DTSTAMP:20270101T000000Z\r\nDUE;VALUE=DATE:20270105\r\n/);
+  assert.ok(file.split('\r\n').every(line => Buffer.byteLength(line) <= 75));
+  assert.ok(file.replaceAll('\r\n ', '').includes('SUMMARY:Ring Ann\\; bring cake\\, plates\\nand “ünïcödé” words'));
+  assert.ok(file.endsWith('END:VCALENDAR\r\n'));
+});
+
+test('every tag sign is found, and ordinary lines are not', () => {
+  const html =
+    '<p>⚑ Passport</p><p>✎ Osmosis: water moves</p><p>✦ Big</p><p>☺ Ann</p><p>⌂ 1 High St</p><p>☎ 555 0100</p><p>★ Now</p><p>? Why</p><p>☐ Do</p><p>Plain ☎ text</p>';
+  assert.deepEqual(
+    tags.inPage(html).map(tag => tag.kind),
+    ['remember', 'definition', 'highlight', 'contact', 'address', 'phone', 'important', 'question', 'todo']
+  );
+});
+
+test('a picture keeps its turn and its description, and older pictures still open', () => {
+  const id = '3f2b8c1e-5d4a-4f6b-8a7c-9d0e1f2a3b4c';
+  assert.deepEqual(parts.readFile(`${id}\ncat.png`), {
+    id,
+    name: 'cat.png',
+    turned: 0,
+    about: ''
+  });
+  const text = parts.writeFile({
+    id,
+    name: 'cat.png',
+    turned: 90,
+    about: ' A cat\non a mat '
+  });
+  assert.equal(text, `${id}\ncat.png\n90\nA cat on a mat`);
+  assert.ok(parts.isSound('picture', text));
+  assert.ok(parts.isSound('picture', `${id}\ncat.png`));
+  assert.ok(!parts.isSound('picture', `${id}\ncat.png\n45\nA cat`));
+  assert.equal(parts.writeFile({ id, name: 'cat.png', turned: 0, about: '' }), `${id}\ncat.png`);
+});
+
+function workspaceWithPages() {
+  const workspace = notes.createNotesWorkspace({ ownerId: OWNER });
+  const notebook = workspace.notebooks[0];
+  const section = notebook.sections[0];
+  const [one] = section.pages;
+  const two = notes.createPage(notebook, section.id, {
+    title: 'Two',
+    content: '<p>Two</p>',
+    format: 'html',
+    tags: ['home']
+  });
+  const three = notes.createPage(notebook, section.id, { title: 'Three' });
+  return { workspace, notebook, section, one, two, three };
+}
+const order = section => [...section.pages].sort((a, b) => a.order - b.order).map(page => page.title);
+
+test('a locked page keeps its drawing and words until it is unlocked', () => {
+  const { workspace, notebook, two } = workspaceWithPages();
+  const stroke = {
+    color: '#112233',
+    width: 2,
+    points: [
+      [0, 0],
+      [1, 1]
+    ]
+  };
+  notes.addInkStroke(notebook, two.id, stroke, OWNER);
+  const version = notes.createPageVersion(notebook, two.id, OWNER);
+  notes.setPageLocked(notebook, two.id, true, OWNER);
+  for (const change of [
+    () => notes.addInkStroke(notebook, two.id, stroke, OWNER),
+    () => notes.removeLastInkStroke(notebook, two.id, OWNER),
+    () => notes.removeInkStrokeAt(notebook, two.id, 0, OWNER),
+    () => notes.clearInkStrokes(notebook, two.id, OWNER),
+    () =>
+      notes.updateInkStrokePoints(
+        notebook,
+        two.id,
+        [
+          {
+            index: 0,
+            points: [
+              [0, 0],
+              [0.5, 0.5]
+            ]
+          }
+        ],
+        OWNER
+      ),
+    () => notes.restorePageVersion(notebook, two.id, version.id, OWNER)
+  ])
+    assert.throws(change, { message: notes.LOCKED_PAGE });
+  assert.equal(two.inkStrokes.length, 1);
+  notes.validateNotesDocument(workspace);
+  notes.setPageLocked(notebook, two.id, false, OWNER);
+  notes.addInkStroke(notebook, two.id, stroke, OWNER);
+  assert.equal(two.inkStrokes.length, 2);
+  assert.ok(!('locked' in two));
+});
+
+test('a page goes under the page above it and back to its old level', () => {
+  const { notebook, section, two, three, one } = workspaceWithPages();
+  assert.equal(notes.changePageLevel(notebook, one.id, true, OWNER), false, 'the first page has nothing above it');
+  assert.equal(notes.changePageLevel(notebook, two.id, false, OWNER), false, 'a top page has no higher level');
+  assert.equal(notes.changePageLevel(notebook, two.id, true, OWNER), true);
+  assert.equal(two.parentPageId, one.id);
+  assert.equal(notes.changePageLevel(notebook, three.id, true, OWNER), true);
+  assert.equal(three.parentPageId, one.id);
+  notes.changePageLevel(notebook, two.id, false, OWNER);
+  assert.equal(two.parentPageId, null);
+  assert.equal(order(section).indexOf('Two'), order(section).indexOf(one.title) + 1);
+});
+
+test('a copied page stands after the page it came from and has files of its own', () => {
+  const { workspace, notebook, section, two } = workspaceWithPages();
+  const file = {
+    id: '3f2b8c1e-5d4a-4f6b-8a7c-9d0e1f2a3b4c',
+    fileName: 'cat.png',
+    mimeType: 'image/png',
+    sizeBytes: 1,
+    sha256: 'a'.repeat(64)
+  };
+  const fresh = { ...file, id: '7a2b8c1e-5d4a-4f6b-8a7c-9d0e1f2a3b4d' };
+  two.attachments = [file];
+  two.content = `<pre class="notes-part">${file.id}\ncat.png</pre>`;
+  const copy = notes.duplicatePage(notebook, two.id, new Map([[file.id, fresh]]), OWNER);
+  assert.deepEqual(order(section), ['Quick note', 'Two', 'Two', 'Three']);
+  assert.notEqual(copy.id, two.id);
+  assert.match(copy.content, new RegExp(fresh.id));
+  assert.deepEqual(copy.attachments, [fresh]);
+  copy.tags.push('changed');
+  assert.deepEqual(two.tags, ['home']);
+  notes.validateNotesDocument(workspace);
+});
+
+test('a copied section keeps its page tree, and a section with a password is never copied', () => {
+  const { workspace, notebook, section, two, three } = workspaceWithPages();
+  notes.movePage(notebook, three.id, section.id, two.id, OWNER);
+  const copy = notes.duplicateSection(notebook, section.id, new Map(), OWNER);
+  const child = copy.pages.find(page => page.title === 'Three');
+  assert.equal(copy.pages.find(page => page.id === child.parentPageId).title, 'Two');
+  assert.notEqual(child.parentPageId, two.id);
+  notes.validateNotesDocument(workspace);
+  section.protection = {};
+  assert.throws(() => notes.duplicateSection(notebook, section.id, new Map(), OWNER), /password/);
+});
+
+test('templates of the person are kept with the notebooks, and damaged ones are refused', () => {
+  const { workspace, notebook, section } = workspaceWithPages();
+  const first = notes.savePageTemplate(workspace, {
+    name: 'Lab report',
+    content: '<p>One</p>',
+    backgroundColor: '#fff8e8'
+  });
+  const second = notes.savePageTemplate(workspace, {
+    name: 'lab report',
+    content: '<p>Two</p>'
+  });
+  assert.equal(second.id, first.id, 'the same name replaces the older template');
+  assert.equal(workspace.pageTemplates.length, 1);
+  notes.setSectionTemplate(notebook, section.id, second.id, OWNER);
+  notes.validateNotesDocument(JSON.parse(JSON.stringify(workspace)));
+  assert.equal(notes.removePageTemplate(workspace, second.id), true);
+  notes.validateNotesDocument(workspace);
+  workspace.pageTemplates = [{ ...second, id: '../x' }];
+  assert.throws(() => notes.validateNotesDocument(workspace), /templates are invalid/);
+});
+
+test('notebooks from before these tools open unchanged', () => {
+  const { workspace } = workspaceWithPages();
+  const before = JSON.stringify(workspace);
+  assert.equal(JSON.stringify(notes.migrateNotesDocument(JSON.parse(before))), before);
+});
+
+test('links between Markdown notes are found, and code is left alone', () => {
+  const findNote = tools.linkFinder([{ path: 'Home.md' }, { path: 'Trips/Rome 2026.md' }]);
+  const file = { id: 'f' };
+  const { text, kept } = tools.takeLinks(
+    'See [[Rome 2026|the trip]], [home](Home.md), [[Nowhere]] and [web](https://example.com).\n![[map.png]]\n`[[Home]]`\n```\n[[Home]]\n```\nEnd [[trips/rome 2026#Food]]',
+    { findNote, findFile: name => (name === 'map.png' ? file : null) }
+  );
+  // Embedded files are marked first in each stretch of text, so the order of the list is not the order on the page.
+  assert.deepEqual(kept.map(item => item.words || 'file').sort(), ['file', 'home', 'the trip', 'trips/rome 2026']);
+  assert.match(text, /Nowhere and \[web\]\(https:\/\/example\.com\)/);
+  assert.match(text, /`\[\[Home\]\]`\n```\n\[\[Home\]\]\n```/);
+  const back = tools.putBack(text, kept, item => `<${item.words || 'file'}>`);
+  assert.match(back, /^See <the trip>, <home>, Nowhere/);
+  assert.match(back, /\n<file>\n/);
+});
+
+test('tags are read from the head of a Markdown note', () => {
+  assert.deepEqual(tools.readFrontMatter('---\ntitle: x\ntags: [one, "two"]\n---\nBody'), { tags: ['one', 'two'], text: 'Body' });
+  assert.deepEqual(tools.readFrontMatter('---\ntags:\n  - one\n  - two\nother: 1\n---\nBody'), { tags: ['one', 'two'], text: 'Body' });
+  assert.deepEqual(tools.readFrontMatter('No head'), {
+    tags: [],
+    text: 'No head'
+  });
+});
+
+test('a folder of Markdown notes is read with its pictures, and nothing outside it', async t => {
+  const base = await fs.mkdtemp(path.join(os.tmpdir(), 'brightdesk-folder-'));
+  t.after(() => fs.rm(base, { recursive: true, force: true }));
+  const root = path.join(base, 'My vault');
+  await fs.mkdir(path.join(root, 'Trips', 'files'), { recursive: true });
+  await fs.mkdir(path.join(root, '.obsidian'));
+  await fs.writeFile(path.join(root, '.obsidian', 'hidden.md'), 'hidden');
+  await fs.writeFile(path.join(base, 'secret.png'), PNG);
+  await fs.writeFile(path.join(base, 'secret.md'), 'secret');
+  await fs.writeFile(path.join(root, 'Home.md'), 'Hello ![[../secret.png]] ![x](../secret.png)');
+  await fs.writeFile(path.join(root, 'Trips', 'Rome.md'), '![map](files/my%20map.png) ![[my map.png]]');
+  await fs.writeFile(path.join(root, 'Trips', 'files', 'my map.png'), PNG);
+  if (process.platform !== 'win32') await fs.symlink(path.join(base, 'secret.md'), path.join(root, 'link.md'));
+  const store = createNotesAttachmentStore({
+    baseDirectory: path.join(base, 'store')
+  });
+
+  const read = await readMarkdownFolder(root, { store });
+  assert.equal(read.name, 'My vault');
+  assert.deepEqual(
+    read.pages.map(page => [page.path, page.folder, page.title]),
+    [
+      ['Home.md', '', 'Home'],
+      ['Trips/Rome.md', 'Trips', 'Rome']
+    ]
+  );
+  assert.deepEqual(read.pages[0].attachments, []);
+  const [picture] = read.pages[1].attachments;
+  assert.equal(read.pages[1].attachments.length, 1, 'a picture used twice is kept once');
+  assert.deepEqual(read.pages[1].names, {
+    'files/my%20map.png': picture.id,
+    'my map.png': picture.id
+  });
+  assert.equal(await store.exportBase64(picture), PNG.toString('base64'));
+
+  // When the folder cannot be brought in, no files stay behind.
+  const before = (await fs.readdir(path.join(base, 'store'))).length;
+  await fs.writeFile(path.join(root, 'Trips', 'Zoo.md'), 'x'.repeat(200));
+  await assert.rejects(readMarkdownFolder(root, { store, limits: { ...LIMITS, noteBytes: 100 } }), /too large/);
+  assert.equal((await fs.readdir(path.join(base, 'store'))).length, before);
+  await assert.rejects(readMarkdownFolder(path.join(root, 'Trips', 'files'), { store }), /no Markdown notes/);
+});

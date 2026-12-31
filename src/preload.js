@@ -87,6 +87,8 @@ contextBridge.exposeInMainWorld('brightdesk', {
   addNotePrintout: () => ipcRenderer.invoke('notes:printout:add'),
   readNotePdf: metadata => ipcRenderer.invoke('notes:attachment:pdf', metadata),
   dockNotes: on => ipcRenderer.invoke('notes:dock', on === true),
+  copyNoteAttachment: metadata => ipcRenderer.invoke('notes:attachment:copy', metadata),
+  readMarkdownFolder: () => ipcRenderer.invoke('notes:markdown-folder'),
   captureScreens: () => ipcRenderer.invoke('notes:capture-screens'),
   backUpNotes: (project, daily) => ipcRenderer.invoke('notes:backup:make', project, daily === true),
   listNoteBackups: () => ipcRenderer.invoke('notes:backup:list'),

@@ -34,6 +34,15 @@
     ['line', 'Line'],
     ['arrow', 'Arrow']
   ];
+  const TABS = [
+    ['home', 'Home'],
+    ['insert', 'Insert'],
+    ['draw', 'Draw'],
+    ['history', 'History'],
+    ['review', 'Review'],
+    ['view', 'View'],
+    ['help', 'Help']
+  ];
   let pane = null;
   let date = null;
   let sections = null;
@@ -113,6 +122,7 @@
       'New page',
       [
         { caption: 'Templates with pictures…', pick: () => frame.openNew() },
+        ...window.BrightdeskNotesPage.templateItems(button),
         ...[...$('notes-page-template').options].map(option => ({
           caption: option.text,
           pick: () => createNotesPage(null, option.value)
@@ -282,6 +292,12 @@
           action: () => formatNote('formatBlock', tag)
         }).classList.add(`notes-style-${tag.toLowerCase()}`)
       );
+      const moreStyles = stack(styles.parentElement);
+      preserveNotesSelectionOnControl(
+        tool(moreStyles, { icon: 'dropCap', caption: 'More styles', size: 'small', menu: true, action: window.BrightdeskNotesPage.stylesMenu })
+      );
+      tool(moreStyles, { icon: 'eraser', caption: 'Clear formatting', size: 'small', action: window.BrightdeskNotesPage.clearFormatting });
+      tool(moreStyles, { icon: 'paste', caption: 'Paste text only', size: 'small', action: window.BrightdeskNotesPage.pasteText });
       const tags = stack(group(toolbar, 'Tags'));
       tool(tags, {
         icon: 'check',
@@ -304,7 +320,10 @@
       const follow = stack(tags.parentElement);
       tool(follow, { icon: 'calendar', caption: 'Follow up', size: 'small', menu: true, action: window.BrightdeskNotesTools.followUpMenu });
       tool(follow, { icon: 'find', caption: 'Find tags', size: 'small', action: window.BrightdeskNotesTools.findTags });
-      large(group(toolbar, 'Find'), 'find', 'Find', () => $('notes-search').focus());
+      tool(follow, { icon: 'star', caption: 'More tags', size: 'small', menu: true, action: window.BrightdeskNotesPage.tagsMenu });
+      const find = group(toolbar, 'Find');
+      large(find, 'find', 'Find', () => $('notes-search').focus());
+      large(find, 'page', 'Find on page', window.BrightdeskNotesFind.open);
       window.BrightdeskDictation.addTool(group(toolbar, 'Voice'));
     },
     insert(toolbar) {
@@ -330,6 +349,7 @@
       large(links, 'contents', 'Page link', () => void insertNotesPageLink());
       const more = group(toolbar, 'Symbols & diagrams');
       large(more, 'function', 'Equation', insertNotesEquation);
+      large(more, 'symbol', 'Symbols', window.BrightdeskNotesPage.chooseSymbol);
       large(more, 'groupItems', 'Diagram', () => void insertNotesDiagram());
       large(more, 'sticker', 'Stickers', window.BrightdeskNotesExtras.chooseSticker);
       const small = stack(group(toolbar, 'Page parts'));
@@ -339,6 +359,9 @@
         size: 'small',
         action: () => insertNoteText(new Date().toLocaleDateString())
       });
+      const dates = stack(small.parentElement);
+      tool(dates, { mark: '◷', caption: 'Date and time', size: 'small', menu: true, action: window.BrightdeskNotesPage.dateMenu });
+      tool(dates, { icon: 'grid', caption: 'Calendar', size: 'small', action: window.BrightdeskNotesPage.chooseCalendar });
       tool(small, {
         icon: 'line',
         caption: 'Divider',
@@ -388,7 +411,9 @@
         frame.showMessage(`${count} word${count === 1 ? '' : 's'} on this page`);
       });
       large(group(toolbar, 'Language'), 'language', 'Languages', () => press('manage-languages'));
+      large(proofing, 'accessibility', 'Check accessibility', window.BrightdeskNotesPage.checkAccessibility);
       const details = group(toolbar, 'Page');
+      large(details, 'lock', activeNotesPage()?.locked ? 'Unlock page' : 'Lock page', window.BrightdeskNotesPage.toggleLock);
       large(details, 'list', 'Details', () => showPane('details', 'Page details'), { hint: 'Tags, reminder, files and links to this page' });
       large(details, 'people', 'Access', () => showPane('access', 'Access'), {
         hint: 'Who should have access when you choose to share'
@@ -407,11 +432,21 @@
       large(reading, 'book', 'Immersive Reader', () => void window.BrightdeskNotesReaderWindow.openReader(), {
         hint: 'A calm view with large text, line focus and syllables'
       });
+      const pages = group(toolbar, 'Pages');
+      const steps = stack(pages);
+      tool(steps, { icon: 'readBack', caption: 'Back', size: 'small', action: () => window.BrightdeskNotesPage.travel(-1) });
+      tool(steps, { icon: 'readNext', caption: 'Forward', size: 'small', action: () => window.BrightdeskNotesPage.travel(1) });
+      const jumps = stack(pages);
+      tool(jumps, { icon: 'calendar', caption: 'Recent edits', size: 'small', action: window.BrightdeskNotesPage.showRecent });
+      tool(jumps, { icon: 'book', caption: 'Switch notebook', size: 'small', action: window.BrightdeskNotesPage.switchNotebook });
       const setup = group(toolbar, 'Page setup');
       large(setup, 'ruledPaper', 'Rule lines', window.BrightdeskNotesExtras.paperMenu, { menu: true, hint: 'Lines or a grid on this page' });
       const paper = stack(setup);
       pickFrom(paper, 'Page colour', 'notes-page-background');
       pickFrom(paper, 'Paper pattern', 'notes-page-pattern');
+      const direction = stack(setup);
+      tool(direction, { icon: 'alignLeft', caption: 'Left to right', size: 'small', action: () => window.BrightdeskNotesPage.setDirection('ltr') });
+      tool(direction, { icon: 'alignRight', caption: 'Right to left', size: 'small', action: () => window.BrightdeskNotesPage.setDirection('rtl') });
       const size = group(toolbar, 'Zoom');
       large(size, 'zoomOut', 'Zoom out', () => setZoom(zoom - 10));
       large(size, 'zoomFit', '100%', () => setZoom(100));
@@ -424,6 +459,7 @@
       });
       large(group(toolbar, 'Source'), 'contents', 'Page source', () => press('notes-view-source'));
     },
+    table: toolbar => window.BrightdeskNotesTableTools.addTab(toolbar),
     help(toolbar) {
       frame.addHelpTab(toolbar, 'Brightdesk Notes', 'Your notebooks stay on this device.');
     }
@@ -432,6 +468,7 @@
   // The drawing tools already existed, so they are kept and only given the new look.
   function arrangeDrawTab(toolbar) {
     window.BrightdeskNotesWords.addTools(toolbar);
+    frame.large(frame.group(toolbar, 'Draw'), 'play', 'Replay', window.BrightdeskNotesPage.replay);
     toolbar.querySelectorAll('.ribbon-group').forEach(box => box.classList.add('bd-group'));
     toolbar.querySelectorAll('.ribbon-group-label').forEach(label => {
       label.classList.add('bd-group-label');
@@ -477,6 +514,7 @@
     document.querySelector('.notes-editor-panel').classList.toggle('is-drawing', state.notesInkOpen === true);
     window.BrightdeskNotesLock.arrange();
     window.BrightdeskNotesReaderWindow.check();
+    window.BrightdeskNotesPage.arrange(page);
     if (state.ribbonTab === 'view') renderToolbar();
   }
 
@@ -560,7 +598,7 @@
       return make('div', { className: 'notes-heading' }, [make('span', { text }), button]);
     };
     const add = make('button', { type: 'button', className: 'notes-add-page' }, [frame.icon('plus', 17), 'Add page']);
-    add.addEventListener('click', () => void createNotesPage(null, 'blank'));
+    add.addEventListener('click', () => void createNotesPage(null, 'section'));
     const pages = make('div', { className: 'notes-pages bd-side' }, [add, $('notes-page-list'), $('notes-recycle-panel')]);
     pages.setAttribute('role', 'group');
     pages.setAttribute('aria-label', 'Pages');
@@ -699,6 +737,7 @@
     pane = frame.addPane(panel);
     buildPane();
     window.BrightdeskNotesTools.start((id, part) => pane.add(id, part));
+    window.BrightdeskNotesPage.start((id, part) => pane.add(id, part));
     buildColumns(panel);
     const choose = id => value => {
       const list = $(id);
@@ -713,7 +752,7 @@
     sections = window.BrightdeskNotesSectionTabs.start({
       frame,
       commands: {
-        newPage: () => void createNotesPage(null, 'blank'),
+        newPage: () => void createNotesPage(null, 'section'),
         newSubpage: () => press('notes-add-subpage'),
         newSection: () => void createNotesSection(),
         newSectionGroup: () => void createNotesSectionGroup(),
@@ -725,6 +764,12 @@
         movePageUp: () => reorderNotesPage(-1),
         movePageDown: () => reorderNotesPage(1),
         deletePage: () => press('notes-delete-page'),
+        duplicatePage: () => void window.BrightdeskNotesPage.duplicate('page'),
+        duplicateSection: () => void window.BrightdeskNotesPage.duplicate('section'),
+        copyPageLink: window.BrightdeskNotesPage.copyLink,
+        makeSubpage: () => window.BrightdeskNotesPage.changeLevel(true),
+        raisePage: () => window.BrightdeskNotesPage.changeLevel(false),
+        sectionTemplate: window.BrightdeskNotesPage.chooseSectionTemplate,
         deleteSection: () => void deleteNotesSection(),
         deleteNotebook: () => void deleteNotesNotebook(),
         colourNotebook: choose('notes-notebook-color'),
@@ -752,7 +797,9 @@
         ['Notebook folder', 'Open a notebook saved as a folder', 'notes-import-notecraft'],
         ['Joplin notebook', 'Bring in a notebook from Joplin', 'notes-import-joplin'],
         ['Text or Markdown file', 'Make a page from a text file', 'notes-import-markdown']
-      ].map(([caption, note, id]) => ({ caption, note, pick: () => press(id) })),
+      ]
+        .map(([caption, note, id]) => ({ caption, note, pick: () => press(id) }))
+        .concat({ caption: 'Folder of Markdown notes', note: 'Bring in an Obsidian vault or another folder of notes', pick: () => void window.BrightdeskNotesPage.importFolder() }),
       exportItems: [
         ['Markdown page', 'Saves this page as a Markdown file.', 'notes-export-markdown'],
         ['Notebook folder', 'Saves the whole notebook as a folder of pages and files.', 'notes-export-notecraft'],
@@ -839,15 +886,10 @@
     addLine,
     showPane,
     showDetails: () => showPane('details', 'Page details'),
-    tabs: [
-      ['home', 'Home'],
-      ['insert', 'Insert'],
-      ['draw', 'Draw'],
-      ['history', 'History'],
-      ['review', 'Review'],
-      ['view', 'View'],
-      ['help', 'Help']
-    ],
+    // Table tools is only there while the cursor is in a table.
+    get tabs() {
+      return window.BrightdeskNotesTableTools.isOpen() ? [...TABS.slice(0, -1), ['table', 'Table tools'], TABS.at(-1)] : TABS;
+    },
     renderRibbon: (toolbar, tab) => (ribbon[tab] || ribbon.home)(toolbar)
   });
 })();

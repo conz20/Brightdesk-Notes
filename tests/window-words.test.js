@@ -238,3 +238,20 @@ test('menus, panels and short template lines found by the deeper German check ar
     for (const english of shown) assert.ok(words[english], `${language.code}: no word for ${english}`);
   }
 });
+
+test('the page tools, Table tools and Find on page are shown in every language', () => {
+  const shown = new Set(['Table tools', 'Rows and columns', 'Cells', 'Find on page', 'No matches', '{count} of {count2}', 'Whole year', 'Lock page', 'Unlock page']);
+  for (const file of ['notes-page-tools-window.js', 'notes-table-tools.js', 'notes-find-window.js']) {
+    // Captions, titles, messages, and the names in the lists of tools.
+    for (const [, words] of read(file).matchAll(/(?:\b(?:caption|title|text|placeholder|action): |\b(?:say|add|ask|menu|tool|large)\((?:\w+, )?(?:'\w+', )?|\['(?:[a-zA-Z]+|.)', )'([A-Z][^'\\n]*[a-z][^'\\n]*)'/g)) shown.add(words);
+  }
+  for (const [, words] of read('notes-section-tabs.js').matchAll(/caption: '([^']+)', pick: commands\.(?:duplicate|copyPage|makeSubpage|raisePage|sectionTemplate)/g)) shown.add(words);
+  assert.ok(shown.size > 45, `only ${shown.size} phrases found`);
+  for (const { code } of translated) {
+    const words = wordsOf(code);
+    assert.deepEqual([...shown].filter(english => !Object.hasOwn(words, english)), [], code);
+  }
+  const say = translatorFor('de-DE');
+  assert.equal(say('3 of 12'), '3 von 12');
+  assert.equal(say('Row below'), 'Zeile darunter');
+});

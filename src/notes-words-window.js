@@ -135,7 +135,7 @@
   }
 
   async function inkToText() {
-    if (window.BrightdeskNotesLock.refuse()) return;
+    if (window.BrightdeskNotesPage.refuse()) return;
     const page = activeNotesPage();
     if (!state.notesInkOpen) {
       state.notesInkOpen = true;
