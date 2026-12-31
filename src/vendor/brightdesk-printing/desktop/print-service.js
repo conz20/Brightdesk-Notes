@@ -1,7 +1,7 @@
 'use strict';
 
 // The desktop side of the Print page: the printers of this computer, the preview, printing and saving a PDF.
-const fs = require('node:fs/promises');
+const { writeFileSafely } = require('./safe-save');
 const { readChoices, isPageList, pdfOptions, printJob } = require('./print-settings');
 const { printPaper } = require('./print-paper');
 
@@ -29,7 +29,7 @@ function createPrintService({
   showSaveDialog,
   shell,
   rememberPdf = () => {},
-  writeFile = fs.writeFile,
+  writeFile = writeFileSafely,
   platform = process.platform,
   readStates = askStates,
   readAbilities = askAbilities,
