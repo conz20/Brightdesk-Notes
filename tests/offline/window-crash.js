@@ -119,7 +119,10 @@ async function crashAndReturn() {
   );
   product.webContents.reload();
   await until(() => result.messages.length > 2, "the damaged work message");
-  await until(() => fs.existsSync(COPY), "the saved copy");
+  await until(
+    () => fs.existsSync(COPY) && fs.readFileSync(COPY, "utf8"),
+    "the saved copy",
+  );
   result.copy = fs.readFileSync(COPY, "utf8");
   result.kept = await run(
     product,
