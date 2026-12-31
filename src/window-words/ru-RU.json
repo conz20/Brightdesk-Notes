@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "Сохранённая работа в безопасности.",
   "Changes you had not saved may be lost.": "Несохранённые изменения могут быть потеряны.",
   "If it stops again, close {name}, restart your computer and open it again.": "Если это повторится, закройте {name}, перезагрузите компьютер и откройте программу снова.",
-  "Restart": "Перезапустить"
+  "Restart": "Перезапустить",
+  "Some saved work in {name} was damaged": "Часть работы, сохранённой в {name}, была повреждена",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "Программа {name} не смогла открыть её и запустилась без неё. Копия повреждённой работы хранится на этом компьютере.",
+  "Save the damaged copy as a file": "Сохранить повреждённую копию в файл"
 }

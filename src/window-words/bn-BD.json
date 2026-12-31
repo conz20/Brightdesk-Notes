@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "আপনার সংরক্ষিত কাজ নিরাপদ আছে।",
   "Changes you had not saved may be lost.": "যেসব পরিবর্তন সংরক্ষণ করেননি, সেগুলো হারিয়ে যেতে পারে।",
   "If it stops again, close {name}, restart your computer and open it again.": "আবার বন্ধ হলে {name} বন্ধ করুন, কম্পিউটার আবার চালু করুন এবং এটি আবার খুলুন।",
-  "Restart": "আবার চালু করুন"
+  "Restart": "আবার চালু করুন",
+  "Some saved work in {name} was damaged": "{name}-এ সংরক্ষিত কিছু কাজ ক্ষতিগ্রস্ত হয়েছে",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} এটি খুলতে পারেনি, তাই এটি ছাড়াই শুরু হয়েছে। ক্ষতিগ্রস্ত কাজের একটি অনুলিপি এই কম্পিউটারে রাখা আছে।",
+  "Save the damaged copy as a file": "ক্ষতিগ্রস্ত অনুলিপি ফাইল হিসেবে সংরক্ষণ করুন"
 }

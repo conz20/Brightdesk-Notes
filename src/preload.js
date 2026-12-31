@@ -10,9 +10,10 @@ contextBridge.exposeInMainWorld('brightdesk', {
   version: process.env.npm_package_version || '0.1.0',
   getVersion: () => ipcRenderer.invoke('app:version'),
   openVoiceConversion: () => ipcRenderer.invoke('brightdesk:voice-conversion:open-manager'),
-  setUnsavedChanges: unsaved => ipcRenderer.invoke('window:unsaved', unsaved === true),
+  setUnsavedChanges: (unsaved, failed) => ipcRenderer.invoke('window:unsaved', unsaved === true, failed === true),
   setTitleBarDark: dark => ipcRenderer.invoke('window:title-bar-dark', dark === true),
   setWindowLanguage: code => ipcRenderer.invoke('window:language', String(code)),
+  tellDamagedWork: (texts, language) => ipcRenderer.invoke('work:damaged', texts, language),
   onFinishClose: finish => ipcRenderer.on('window:finish-close', async (_event, choice) => {
     let ready = false;
     try { ready = await finish(choice) === true; } catch (error) { console.error('The file could not be saved before closing.', error); }

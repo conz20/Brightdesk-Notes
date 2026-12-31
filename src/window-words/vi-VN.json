@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "Công việc bạn đã lưu vẫn an toàn.",
   "Changes you had not saved may be lost.": "Những thay đổi bạn chưa lưu có thể bị mất.",
   "If it stops again, close {name}, restart your computer and open it again.": "Nếu lại bị dừng, hãy đóng {name}, khởi động lại máy tính rồi mở lại.",
-  "Restart": "Khởi động lại"
+  "Restart": "Khởi động lại",
+  "Some saved work in {name} was damaged": "Một số công việc đã lưu trong {name} bị hỏng",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} không thể mở phần đó nên đã khởi động mà không có nó. Một bản sao của công việc bị hỏng được giữ trên máy tính này.",
+  "Save the damaged copy as a file": "Lưu bản sao bị hỏng thành tệp"
 }

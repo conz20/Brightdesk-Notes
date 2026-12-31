@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "Збережена робота в безпеці.",
   "Changes you had not saved may be lost.": "Незбережені зміни можуть бути втрачені.",
   "If it stops again, close {name}, restart your computer and open it again.": "Якщо це повториться, закрийте {name}, перезавантажте комп’ютер і відкрийте програму знову.",
-  "Restart": "Перезапустити"
+  "Restart": "Перезапустити",
+  "Some saved work in {name} was damaged": "Частину роботи, збереженої в {name}, було пошкоджено",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "Програма {name} не змогла відкрити її й запустилася без неї. Копія пошкодженої роботи зберігається на цьому комп’ютері.",
+  "Save the damaged copy as a file": "Зберегти пошкоджену копію у файл"
 }

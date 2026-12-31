@@ -48,7 +48,7 @@ test(
     const result = JSON.parse(fs.readFileSync(file, "utf8"));
     assert.equal(result.error, undefined);
     assert.ok(result.foundBefore > 0, `The words were not found before the stop: ${result.foundBefore}`);
-    assert.equal(result.messages.length, 2);
+    assert.equal(result.messages.length, 3);
     assert.equal(
       result.messages[0].message,
       "Brightdesk Notes stopped and needs to restart",
@@ -56,6 +56,13 @@ test(
     assert.match(result.messages[0].detail, /^Work you have saved is safe\./);
   assert.equal(result.savedAfter, true);
   assert.equal(result.savedAtEnd, true);
+  assert.equal(
+    result.messages[2].message,
+    "In Brightdesk Notes war gespeicherte Arbeit beschädigt",
+  );
+  assert.ok(result.damaged.length > 20);
+  assert.equal(result.kept, result.damaged);
+  assert.equal(result.copy, result.damaged);
   assert.equal(
     result.messages[1].message,
     "Brightdesk Notes funktioniert nicht mehr und muss neu gestartet werden",

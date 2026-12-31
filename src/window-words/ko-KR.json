@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "저장한 작업은 안전합니다.",
   "Changes you had not saved may be lost.": "저장하지 않은 변경 내용은 손실될 수 있습니다.",
   "If it stops again, close {name}, restart your computer and open it again.": "다시 중지되면 {name}을(를) 닫고 컴퓨터를 다시 시작한 다음 다시 여세요.",
-  "Restart": "다시 시작"
+  "Restart": "다시 시작",
+  "Some saved work in {name} was damaged": "{name}에 저장된 일부 작업이 손상되었습니다",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name}에서 해당 작업을 열 수 없어 그 작업 없이 시작했습니다. 손상된 작업의 복사본은 이 컴퓨터에 보관되어 있습니다.",
+  "Save the damaged copy as a file": "손상된 복사본을 파일로 저장"
 }

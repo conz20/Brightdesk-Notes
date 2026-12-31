@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "Lucrările salvate sunt în siguranță.",
   "Changes you had not saved may be lost.": "Modificările nesalvate se pot pierde.",
   "If it stops again, close {name}, restart your computer and open it again.": "Dacă se oprește din nou, închideți {name}, reporniți computerul și deschideți-l din nou.",
-  "Restart": "Repornire"
+  "Restart": "Repornire",
+  "Some saved work in {name} was damaged": "O parte din lucrările salvate în {name} era deteriorată",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} nu a putut să o deschidă, așa că a pornit fără ea. O copie a lucrărilor deteriorate este păstrată pe acest computer.",
+  "Save the damaged copy as a file": "Salvați copia deteriorată ca fișier"
 }

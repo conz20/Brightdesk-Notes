@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "Kazi uliyohifadhi iko salama.",
   "Changes you had not saved may be lost.": "Mabadiliko ambayo hukuhifadhi yanaweza kupotea.",
   "If it stops again, close {name}, restart your computer and open it again.": "Ikisimama tena, funga {name}, uwashe upya kompyuta yako kisha uifungue tena.",
-  "Restart": "Anzisha upya"
+  "Restart": "Anzisha upya",
+  "Some saved work in {name} was damaged": "Baadhi ya kazi iliyohifadhiwa katika {name} iliharibika",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} haikuweza kuifungua, kwa hiyo imeanza bila kazi hiyo. Nakala ya kazi iliyoharibika imewekwa kwenye kompyuta hii.",
+  "Save the damaged copy as a file": "Hifadhi nakala iliyoharibika kama faili"
 }

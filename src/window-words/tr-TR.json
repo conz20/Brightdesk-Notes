@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "Kaydettiğiniz çalışmalar güvende.",
   "Changes you had not saved may be lost.": "Kaydetmediğiniz değişiklikler kaybolabilir.",
   "If it stops again, close {name}, restart your computer and open it again.": "Yeniden durursa {name} uygulamasını kapatın, bilgisayarınızı yeniden başlatın ve tekrar açın.",
-  "Restart": "Yeniden başlat"
+  "Restart": "Yeniden başlat",
+  "Some saved work in {name} was damaged": "{name} içinde kayıtlı bazı çalışmalar bozulmuş",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} bunları açamadığı için onlar olmadan başladı. Bozuk çalışmanın bir kopyası bu bilgisayarda tutuluyor.",
+  "Save the damaged copy as a file": "Bozuk kopyayı dosya olarak kaydet"
 }

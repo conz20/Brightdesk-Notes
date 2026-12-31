@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "העבודה ששמרת בטוחה.",
   "Changes you had not saved may be lost.": "שינויים שלא נשמרו עלולים ללכת לאיבוד.",
   "If it stops again, close {name}, restart your computer and open it again.": "אם זה קורה שוב, יש לסגור את {name}, להפעיל מחדש את המחשב ולפתוח אותו שוב.",
-  "Restart": "הפעלה מחדש"
+  "Restart": "הפעלה מחדש",
+  "Some saved work in {name} was damaged": "חלק מהעבודה השמורה ב-{name} נפגם",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} לא הצליח לפתוח אותה, ולכן נפתח בלעדיה. עותק של העבודה הפגומה נשמר במחשב זה.",
+  "Save the damaged copy as a file": "שמירת העותק הפגום כקובץ"
 }

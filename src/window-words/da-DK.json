@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "Det arbejde, du har gemt, er i sikkerhed.",
   "Changes you had not saved may be lost.": "Ændringer, du ikke havde gemt, kan gå tabt.",
   "If it stops again, close {name}, restart your computer and open it again.": "Hvis det sker igen, skal du lukke {name}, genstarte computeren og åbne det igen.",
-  "Restart": "Genstart"
+  "Restart": "Genstart",
+  "Some saved work in {name} was damaged": "Noget gemt arbejde i {name} var beskadiget",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} kunne ikke åbne det og er derfor startet uden det. En kopi af det beskadigede arbejde er gemt på denne computer.",
+  "Save the damaged copy as a file": "Gem den beskadigede kopi som en fil"
 }

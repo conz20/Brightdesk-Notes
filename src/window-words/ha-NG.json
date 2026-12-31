@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "Aikin da ka ajiye yana nan lafiya.",
   "Changes you had not saved may be lost.": "Canje-canjen da ba ka ajiye ba za su iya ɓacewa.",
   "If it stops again, close {name}, restart your computer and open it again.": "Idan ya sake tsayawa, rufe {name}, sake kunna kwamfutarka sannan ka sake buɗe shi.",
-  "Restart": "Sake farawa"
+  "Restart": "Sake farawa",
+  "Some saved work in {name} was damaged": "Wani aikin da aka ajiye a {name} ya lalace",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} bai iya buɗe shi ba, don haka ya fara ba tare da shi ba. An ajiye kwafin aikin da ya lalace a wannan kwamfutar.",
+  "Save the damaged copy as a file": "Ajiye kwafin da ya lalace a matsayin fayil"
 }

@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "ያስቀመጡት ሥራ ደህንነቱ የተጠበቀ ነው።",
   "Changes you had not saved may be lost.": "ያላስቀመጧቸው ለውጦች ሊጠፉ ይችላሉ።",
   "If it stops again, close {name}, restart your computer and open it again.": "እንደገና ከቆመ {name}ን ዝጉ፣ ኮምፒውተርዎን እንደገና ያስጀምሩ እና እንደገና ይክፈቱት።",
-  "Restart": "እንደገና አስጀምር"
+  "Restart": "እንደገና አስጀምር",
+  "Some saved work in {name} was damaged": "በ{name} ውስጥ የተቀመጠ አንዳንድ ሥራ ተበላሽቷል",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} ሊከፍተው ስላልቻለ ያለ እሱ ጀምሯል። የተበላሸው ሥራ ቅጂ በዚህ ኮምፒውተር ላይ ተቀምጧል።",
+  "Save the damaged copy as a file": "የተበላሸውን ቅጂ እንደ ፋይል አስቀምጥ"
 }

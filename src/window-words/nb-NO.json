@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "Arbeidet du har lagret, er trygt.",
   "Changes you had not saved may be lost.": "Endringer du ikke hadde lagret, kan gå tapt.",
   "If it stops again, close {name}, restart your computer and open it again.": "Hvis det skjer igjen, lukker du {name}, starter datamaskinen på nytt og åpner det igjen.",
-  "Restart": "Start på nytt"
+  "Restart": "Start på nytt",
+  "Some saved work in {name} was damaged": "Noe lagret arbeid i {name} var skadet",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} kunne ikke åpne det og startet derfor uten det. En kopi av det skadede arbeidet er beholdt på denne datamaskinen.",
+  "Save the damaged copy as a file": "Lagre den skadede kopien som en fil"
 }

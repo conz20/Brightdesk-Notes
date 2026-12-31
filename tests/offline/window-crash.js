@@ -30,6 +30,9 @@ dialog.showMessageBox = async (...values) => {
   return { response: 0 };
 };
 
+const COPY = `${process.env.BRIGHTDESK_CRASH_RESULT}.copy.txt`;
+dialog.showSaveDialog = async () => ({ canceled: false, filePath: COPY });
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 async function until(check, what) {
   const end = Date.now() + 30000;
@@ -108,6 +111,19 @@ async function crashAndReturn() {
   result.savedAtEnd = await run(
     product,
     `return (localStorage.getItem('${steps.storageKey}') || '').includes('${WORDS}');`,
+  );
+  // The end of the saved work is missing, as after a fault on the disk.
+  result.damaged = await run(
+    product,
+    `const text = localStorage.getItem('${steps.storageKey}').slice(0, -20); localStorage.setItem('${steps.storageKey}', text); return text;`,
+  );
+  product.webContents.reload();
+  await until(() => result.messages.length > 2, "the damaged work message");
+  await until(() => fs.existsSync(COPY), "the saved copy");
+  result.copy = fs.readFileSync(COPY, "utf8");
+  result.kept = await run(
+    product,
+    `return localStorage.getItem('${steps.storageKey}-damaged');`,
   );
 }
 

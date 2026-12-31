@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "您已儲存的工作是安全的。",
   "Changes you had not saved may be lost.": "未儲存的變更可能會遺失。",
   "If it stops again, close {name}, restart your computer and open it again.": "如果再次停止運作，請關閉 {name}，重新啟動電腦，然後再次開啟。",
-  "Restart": "重新啟動"
+  "Restart": "重新啟動",
+  "Some saved work in {name} was damaged": "{name} 中儲存的部分工作已損毀",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} 無法開啟它，因此在沒有它的情況下啟動。損毀工作的複本保留在這部電腦上。",
+  "Save the damaged copy as a file": "將損毀的複本另存為檔案"
 }

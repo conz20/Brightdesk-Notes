@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "Iṣẹ́ tí o ti fi pamọ́ wà ní ààbò.",
   "Changes you had not saved may be lost.": "Àwọn ìyípadà tí o kò fi pamọ́ lè sọnù.",
   "If it stops again, close {name}, restart your computer and open it again.": "Tí ó bá tún dúró, pa {name}, tún kọ̀ǹpútà rẹ bẹ̀rẹ̀, kí o sì tún ṣí i.",
-  "Restart": "Tún bẹ̀rẹ̀"
+  "Restart": "Tún bẹ̀rẹ̀",
+  "Some saved work in {name} was damaged": "Díẹ̀ nínú iṣẹ́ tí a fi pamọ́ sínú {name} ti bàjẹ́",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} kò lè ṣí i, nítorí náà ó bẹ̀rẹ̀ láìsí i. Ẹ̀dà iṣẹ́ tó bàjẹ́ náà wà ní ìpamọ́ lórí kọ̀ǹpútà yìí.",
+  "Save the damaged copy as a file": "Fi ẹ̀dà tó bàjẹ́ pamọ́ gẹ́gẹ́ bí fáìlì"
 }

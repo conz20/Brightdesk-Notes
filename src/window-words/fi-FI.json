@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "Tallentamasi työ on turvassa.",
   "Changes you had not saved may be lost.": "Tallentamattomat muutokset voivat kadota.",
   "If it stops again, close {name}, restart your computer and open it again.": "Jos näin käy uudelleen, sulje {name}, käynnistä tietokone uudelleen ja avaa se sitten taas.",
-  "Restart": "Käynnistä uudelleen"
+  "Restart": "Käynnistä uudelleen",
+  "Some saved work in {name} was damaged": "Osa ohjelmaan {name} tallennetusta työstä oli vahingoittunut",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} ei voinut avata sitä, joten se käynnistyi ilman sitä. Vahingoittuneen työn kopio säilytetään tällä tietokoneella.",
+  "Save the damaged copy as a file": "Tallenna vahingoittunut kopio tiedostona"
 }

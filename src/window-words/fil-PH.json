@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "Ligtas ang gawang na-save mo.",
   "Changes you had not saved may be lost.": "Maaaring mawala ang mga pagbabagong hindi mo na-save.",
   "If it stops again, close {name}, restart your computer and open it again.": "Kung huminto ulit ito, isara ang {name}, i-restart ang computer mo at buksan itong muli.",
-  "Restart": "I-restart"
+  "Restart": "I-restart",
+  "Some saved work in {name} was damaged": "Nasira ang ilang na-save na gawa sa {name}",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "Hindi ito mabuksan ng {name}, kaya nagsimula ito nang wala iyon. May kopya ng nasirang gawa na nakatago sa computer na ito.",
+  "Save the damaged copy as a file": "I-save ang nasirang kopya bilang file"
 }

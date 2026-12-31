@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "کارهایی که ذخیره کرده‌اید محفوظ است.",
   "Changes you had not saved may be lost.": "تغییراتی که ذخیره نکرده بودید ممکن است از دست بروند.",
   "If it stops again, close {name}, restart your computer and open it again.": "اگر دوباره متوقف شد، {name} را ببندید، رایانه را دوباره راه‌اندازی کنید و آن را دوباره باز کنید.",
-  "Restart": "راه‌اندازی دوباره"
+  "Restart": "راه‌اندازی دوباره",
+  "Some saved work in {name} was damaged": "بخشی از کار ذخیره‌شده در {name} آسیب دیده بود",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} نتوانست آن را باز کند و بدون آن شروع شد. یک نسخه از کار آسیب‌دیده در این رایانه نگه داشته شده است.",
+  "Save the damaged copy as a file": "ذخیرهٔ نسخهٔ آسیب‌دیده به‌صورت فایل"
 }

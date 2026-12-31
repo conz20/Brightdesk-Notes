@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "آپ کا محفوظ کردہ کام محفوظ ہے۔",
   "Changes you had not saved may be lost.": "جو تبدیلیاں آپ نے محفوظ نہیں کیں وہ ضائع ہو سکتی ہیں۔",
   "If it stops again, close {name}, restart your computer and open it again.": "اگر یہ دوبارہ رک جائے تو {name} کو بند کریں، اپنا کمپیوٹر دوبارہ شروع کریں اور اسے دوبارہ کھولیں۔",
-  "Restart": "دوبارہ شروع کریں"
+  "Restart": "دوبارہ شروع کریں",
+  "Some saved work in {name} was damaged": "{name} میں محفوظ کچھ کام خراب ہو گیا تھا",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} اسے کھول نہیں سکا، اس لیے اس کے بغیر شروع ہوا ہے۔ خراب کام کی ایک نقل اس کمپیوٹر پر رکھی گئی ہے۔",
+  "Save the damaged copy as a file": "خراب نقل کو فائل کے طور پر محفوظ کریں"
 }

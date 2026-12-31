@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "Ọrụ ị chekwara dị nchebe.",
   "Changes you had not saved may be lost.": "Mgbanwe ndị ị na-echekwabeghị nwere ike ịla n'iyi.",
   "If it stops again, close {name}, restart your computer and open it again.": "Ọ bụrụ na ọ kwụsị ọzọ, mechie {name}, malitegharịa kọmputa gị ma meghee ya ọzọ.",
-  "Restart": "Malitegharịa"
+  "Restart": "Malitegharịa",
+  "Some saved work in {name} was damaged": "Ụfọdụ ọrụ echekwara na {name} mebiri emebi",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} enweghị ike imepe ya, ya mere ọ malitere na-enweghị ya. E debere otu oyiri nke ọrụ ahụ mebiri emebi na kọmputa a.",
+  "Save the damaged copy as a file": "Chekwaa oyiri mebiri emebi dị ka faịlụ"
 }

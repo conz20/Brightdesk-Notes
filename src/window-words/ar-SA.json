@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "عملك المحفوظ في أمان.",
   "Changes you had not saved may be lost.": "قد تُفقد التغييرات التي لم تحفظها.",
   "If it stops again, close {name}, restart your computer and open it again.": "إذا توقف مرة أخرى، فأغلق {name} وأعد تشغيل الكمبيوتر ثم افتحه من جديد.",
-  "Restart": "إعادة التشغيل"
+  "Restart": "إعادة التشغيل",
+  "Some saved work in {name} was damaged": "تعرّض بعض العمل المحفوظ في {name} للتلف",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "تعذّر على {name} فتحه، لذلك بدأ من دونه. توجد نسخة من العمل التالف محفوظة على هذا الكمبيوتر.",
+  "Save the damaged copy as a file": "حفظ النسخة التالفة كملف"
 }

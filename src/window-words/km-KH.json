@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "ការងារដែលអ្នកបានរក្សាទុកមានសុវត្ថិភាព។",
   "Changes you had not saved may be lost.": "ការផ្លាស់ប្ដូរដែលអ្នកមិនបានរក្សាទុកអាចបាត់បង់។",
   "If it stops again, close {name}, restart your computer and open it again.": "ប្រសិនបើវាឈប់ម្ដងទៀត សូមបិទ {name} ចាប់ផ្ដើមកុំព្យូទ័ររបស់អ្នកឡើងវិញ ហើយបើកវាម្ដងទៀត។",
-  "Restart": "ចាប់ផ្ដើមឡើងវិញ"
+  "Restart": "ចាប់ផ្ដើមឡើងវិញ",
+  "Some saved work in {name} was damaged": "ការងារខ្លះដែលបានរក្សាទុកក្នុង {name} បានខូច",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} មិនអាចបើកវាបានទេ ដូច្នេះវាបានចាប់ផ្ដើមដោយគ្មានការងារនោះ។ ច្បាប់ចម្លងនៃការងារដែលខូចត្រូវបានរក្សាទុកក្នុងកុំព្យូទ័រនេះ។",
+  "Save the damaged copy as a file": "រក្សាទុកច្បាប់ចម្លងដែលខូចជាឯកសារ"
 }

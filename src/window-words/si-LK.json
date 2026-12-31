@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "ඔබ සුරැකි වැඩ ආරක්ෂිතයි.",
   "Changes you had not saved may be lost.": "ඔබ නොසුරැකි වෙනස්කම් අහිමි විය හැකිය.",
   "If it stops again, close {name}, restart your computer and open it again.": "එය නැවත නැවතුණහොත්, {name} වසා, ඔබේ පරිගණකය යළි ආරම්භ කර එය නැවත විවෘත කරන්න.",
-  "Restart": "යළි අරඹන්න"
+  "Restart": "යළි අරඹන්න",
+  "Some saved work in {name} was damaged": "{name} හි සුරැකි සමහර වැඩ හානි වී තිබුණි",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} හට එය විවෘත කළ නොහැකි වූ බැවින් එය නොමැතිව ආරම්භ විය. හානි වූ වැඩවල පිටපතක් මෙම පරිගණකයේ තබා ඇත.",
+  "Save the damaged copy as a file": "හානි වූ පිටපත ගොනුවක් ලෙස සුරකින්න"
 }

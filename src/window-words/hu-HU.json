@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "Az elmentett munkája biztonságban van.",
   "Changes you had not saved may be lost.": "A nem mentett módosítások elveszhetnek.",
   "If it stops again, close {name}, restart your computer and open it again.": "Ha újra leáll, zárja be a következőt: {name}, indítsa újra a számítógépet, majd nyissa meg ismét.",
-  "Restart": "Újraindítás"
+  "Restart": "Újraindítás",
+  "Some saved work in {name} was damaged": "A(z) {name} egyes mentett munkái megsérültek",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "A(z) {name} nem tudta megnyitni, ezért nélküle indult el. A sérült munka másolata megmaradt ezen a számítógépen.",
+  "Save the damaged copy as a file": "A sérült másolat mentése fájlként"
 }

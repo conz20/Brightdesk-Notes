@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "Uložená práce je v bezpečí.",
   "Changes you had not saved may be lost.": "Neuložené změny mohou být ztraceny.",
   "If it stops again, close {name}, restart your computer and open it again.": "Pokud se to stane znovu, zavřete {name}, restartujte počítač a otevřete ho znovu.",
-  "Restart": "Restartovat"
+  "Restart": "Restartovat",
+  "Some saved work in {name} was damaged": "Část práce uložené v {name} byla poškozena",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} ji nemohl otevřít, a proto se spustil bez ní. Kopie poškozené práce je uložena v tomto počítači.",
+  "Save the damaged copy as a file": "Uložit poškozenou kopii jako soubor"
 }

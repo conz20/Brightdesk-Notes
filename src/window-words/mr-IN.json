@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "तुम्ही जतन केलेले काम सुरक्षित आहे.",
   "Changes you had not saved may be lost.": "तुम्ही जतन न केलेले बदल गमावले जाऊ शकतात.",
   "If it stops again, close {name}, restart your computer and open it again.": "ते पुन्हा बंद पडल्यास, {name} बंद करा, तुमचा संगणक पुन्हा सुरू करा आणि ते पुन्हा उघडा.",
-  "Restart": "पुन्हा सुरू करा"
+  "Restart": "पुन्हा सुरू करा",
+  "Some saved work in {name} was damaged": "{name} मध्ये जतन केलेले काही काम खराब झाले होते",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} ते उघडू शकले नाही, म्हणून त्याशिवाय सुरू झाले आहे. खराब झालेल्या कामाची प्रत या संगणकावर ठेवली आहे.",
+  "Save the damaged copy as a file": "खराब झालेली प्रत फाइल म्हणून जतन करा"
 }

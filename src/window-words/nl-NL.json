@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "Het werk dat u hebt opgeslagen, is veilig.",
   "Changes you had not saved may be lost.": "Wijzigingen die u niet had opgeslagen, kunnen verloren gaan.",
   "If it stops again, close {name}, restart your computer and open it again.": "Als het opnieuw stopt, sluit u {name}, start u de computer opnieuw op en opent u het weer.",
-  "Restart": "Opnieuw starten"
+  "Restart": "Opnieuw starten",
+  "Some saved work in {name} was damaged": "Een deel van het opgeslagen werk in {name} was beschadigd",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} kon het niet openen en is daarom zonder dat werk gestart. Een kopie van het beschadigde werk wordt op deze computer bewaard.",
+  "Save the damaged copy as a file": "De beschadigde kopie als bestand opslaan"
 }

@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "Zapisana praca jest bezpieczna.",
   "Changes you had not saved may be lost.": "Niezapisane zmiany mogą zostać utracone.",
   "If it stops again, close {name}, restart your computer and open it again.": "Jeśli to się powtórzy, zamknij {name}, uruchom ponownie komputer i otwórz go jeszcze raz.",
-  "Restart": "Uruchom ponownie"
+  "Restart": "Uruchom ponownie",
+  "Some saved work in {name} was damaged": "Część pracy zapisanej w {name} była uszkodzona",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} nie może jej otworzyć, dlatego uruchomiono go bez niej. Kopia uszkodzonej pracy jest przechowywana na tym komputerze.",
+  "Save the damaged copy as a file": "Zapisz uszkodzoną kopię jako plik"
 }

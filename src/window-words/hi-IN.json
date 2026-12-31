@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "आपका सहेजा गया काम सुरक्षित है।",
   "Changes you had not saved may be lost.": "जो बदलाव आपने नहीं सहेजे थे, वे खो सकते हैं।",
   "If it stops again, close {name}, restart your computer and open it again.": "अगर यह फिर बंद हो, तो {name} को बंद करें, अपना कंप्यूटर फिर से शुरू करें और इसे दोबारा खोलें।",
-  "Restart": "फिर से शुरू करें"
+  "Restart": "फिर से शुरू करें",
+  "Some saved work in {name} was damaged": "{name} में सहेजा गया कुछ काम खराब हो गया था",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} इसे खोल नहीं सका, इसलिए इसके बिना शुरू हुआ है। खराब हुए काम की एक प्रति इस कंप्यूटर पर रखी गई है।",
+  "Save the damaged copy as a file": "खराब प्रति को फ़ाइल के रूप में सहेजें"
 }

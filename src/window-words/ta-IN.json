@@ -971,5 +971,8 @@
   "Work you have saved is safe.": "நீங்கள் சேமித்த வேலை பாதுகாப்பாக உள்ளது.",
   "Changes you had not saved may be lost.": "நீங்கள் சேமிக்காத மாற்றங்கள் இழக்கப்படலாம்.",
   "If it stops again, close {name}, restart your computer and open it again.": "இது மீண்டும் நின்றால், {name} ஐ மூடி, உங்கள் கணினியை மீண்டும் தொடங்கி, அதை மீண்டும் திறக்கவும்.",
-  "Restart": "மீண்டும் தொடங்கு"
+  "Restart": "மீண்டும் தொடங்கு",
+  "Some saved work in {name} was damaged": "{name} இல் சேமித்த சில வேலைகள் சேதமடைந்திருந்தன",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} ஆல் அதைத் திறக்க முடியவில்லை, எனவே அது இல்லாமல் தொடங்கியுள்ளது. சேதமடைந்த வேலையின் நகல் இந்தக் கணினியில் வைக்கப்பட்டுள்ளது.",
+  "Save the damaged copy as a file": "சேதமடைந்த நகலைக் கோப்பாகச் சேமி"
 }
