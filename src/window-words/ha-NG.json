@@ -963,5 +963,7 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Ana saita menu, rubutun kalmomi, rubutu da murya da rubutun bugawa daga harshe da yankin wannan kwamfuta. Idan ka canza ɗaya daga cikinsu, za a riƙe zaɓinka.",
   "Menus are shown in English because there is no translation for {name} yet.": "Ana nuna menu da Turanci saboda babu fassarar {name} tukuna.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Rubutu da murya a {name} bai samu ba tare da intanet ba tukuna. Rubutu da murya yana ci gaba da rubuta Turanci.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Akwai rubutun kyauta na {name} a jerin rubutun, misali {name2}. Ana sauke rubutu ne kawai idan ka zaɓe shi."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Akwai rubutun kyauta na {name} a jerin rubutun, misali {name2}. Ana sauke rubutu ne kawai idan ka zaɓe shi.",
+  "Collapse the ribbon": "Naɗe ribbon",
+  "Always show the ribbon": "Koyaushe nuna ribbon"
 }

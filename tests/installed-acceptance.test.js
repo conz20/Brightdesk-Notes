@@ -63,3 +63,105 @@ test('the dictation report does not claim words were recognised from synthetic s
   assert.match(report, /produced the words "you" from synthetic sound/);
   assert.match(report, /speech recognition itself was not verified/);
 });
+// The check answers the system's Save window inside the program's main process. The helpers are sent there as
+// text, so they must work on their own in a fresh context; what they make is compared as plain values.
+const vm = require("node:vm");
+const {
+  answerSaveWindows,
+  restoreSaveWindows,
+} = require("../scripts/verify-installed-acceptance.js");
+
+const plain = (value) => JSON.parse(JSON.stringify(value));
+function freshMainWithSaveWindow() {
+  const calls = [];
+  const own = async (...given) => {
+    calls.push(given);
+    return { canceled: true, filePath: undefined };
+  };
+  const electron = { dialog: { showSaveDialog: own } };
+  const context = vm.createContext({});
+  const run = (helper, value) =>
+    vm.runInContext(`(${helper})`, context)(electron, value);
+  return {
+    electron,
+    own,
+    calls,
+    run,
+    asked: () =>
+      plain(vm.runInContext("globalThis.brightdeskTestSave.asked", context)),
+  };
+}
+
+test("the Save window is answered with the chosen file, and what Notes asked for is noted", async () => {
+  const main = freshMainWithSaveWindow();
+  assert.equal(main.run(answerSaveWindows, { save: ["/work/Page.md"] }), true);
+  const answer = await main.electron.dialog.showSaveDialog(
+    { id: 1 },
+    {
+      defaultPath: "Imported page",
+      filters: [
+        { name: "Markdown", extensions: ["md"] },
+        { name: "Text", extensions: ["txt"] },
+      ],
+    },
+  );
+  assert.deepEqual(plain(answer), {
+    canceled: false,
+    filePath: "/work/Page.md",
+  });
+  assert.deepEqual(main.asked(), [
+    {
+      suggested: "Imported page",
+      extensions: ["md", "txt"],
+      answered: "/work/Page.md",
+    },
+  ]);
+  assert.equal(main.calls.length, 0, "the real Save window never opened");
+});
+
+test("a Save window nobody expected is cancelled, also when it is asked for without a parent window", async () => {
+  const main = freshMainWithSaveWindow();
+  main.run(answerSaveWindows, { save: ["/work/first.md"] });
+  await main.electron.dialog.showSaveDialog({ defaultPath: "First" });
+  const second = await main.electron.dialog.showSaveDialog({
+    defaultPath: "Second",
+  });
+  assert.equal(plain(second).canceled, true);
+  assert.deepEqual(
+    main.asked().map((item) => [item.suggested, item.answered]),
+    [
+      ["First", "/work/first.md"],
+      ["Second", null],
+    ],
+  );
+});
+
+test("the program's own Save window comes back afterwards, and putting it back without answering changes nothing", () => {
+  const main = freshMainWithSaveWindow();
+  assert.equal(main.run(restoreSaveWindows), false);
+  assert.equal(main.electron.dialog.showSaveDialog, main.own);
+  main.run(answerSaveWindows, { save: [] });
+  main.run(answerSaveWindows, { save: [] });
+  assert.notEqual(main.electron.dialog.showSaveDialog, main.own);
+  assert.equal(main.run(restoreSaveWindows), true);
+  assert.equal(
+    main.electron.dialog.showSaveDialog,
+    main.own,
+    "answering twice still restores the real one",
+  );
+});
+
+test("the installed check writes the export file and no longer lists it as not run", () => {
+  const check = require("node:fs").readFileSync(
+    require("node:path").join(
+      __dirname,
+      "..",
+      "scripts",
+      "verify-installed-acceptance.js",
+    ),
+    "utf8",
+  );
+  assert.match(check, /cases\.check\('OF-004 export file'/);
+  assert.match(check, /--inspect=127\.0\.0\.1:\$\{mainPort\}/);
+  assert.doesNotMatch(check, /id: 'OF-004 export file'/);
+});

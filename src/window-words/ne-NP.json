@@ -963,5 +963,7 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "मेनु, हिज्जे, बोलेर लेख्ने सुविधा र लेख्ने फन्ट यो कम्प्युटरको भाषा र क्षेत्र अनुसार मिलाइन्छ। तीमध्ये कुनै पनि परिवर्तन गर्नुभयो भने तपाईंको छनोट राखिन्छ।",
   "Menus are shown in English because there is no translation for {name} yet.": "{name} का लागि अझै अनुवाद नभएकाले मेनुहरू अङ्ग्रेजीमा देखाइएका छन्।",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} मा बोलेर लेख्ने सुविधा अझै अफलाइन उपलब्ध छैन। बोलेर लेख्ने सुविधाले अझै अङ्ग्रेजी टाइप गर्छ।",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} का लागि निःशुल्क फन्टहरू फन्ट सूचीमा छन्, उदाहरणका लागि {name2}। फन्ट तपाईंले छानेपछि मात्र डाउनलोड हुन्छ।"
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} का लागि निःशुल्क फन्टहरू फन्ट सूचीमा छन्, उदाहरणका लागि {name2}। फन्ट तपाईंले छानेपछि मात्र डाउनलोड हुन्छ।",
+  "Collapse the ribbon": "रिबन खुम्च्याउनुहोस्",
+  "Always show the ribbon": "रिबन सधैँ देखाउनुहोस्"
 }

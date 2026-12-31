@@ -7,7 +7,8 @@
 //
 // Cases (see docs/architecture/OFFLINE_FIRST_TEST_EXECUTION_MATRIX.md in Brightdesk-suite):
 //   OF-003 notebooks, sections, pages, editing, organising, a local attachment, local search, dictation
-//   OF-004 importing a Markdown file through the real file field, local Markdown conversion, local search
+//   OF-004 importing a Markdown file through the real file field, local Markdown conversion, local search; the page
+//          saved as a Markdown file through Export Markdown and the system's Save window, and read back from disk
 //   OF-005 a backup interrupted at its write boundary is ignored and the last complete one still opens
 //   OF-007 the update check and an optional font download fail cleanly while work carries on and saves
 //   OF-008 after reconnecting, the optional action works again and nothing is repeated by itself
@@ -73,10 +74,39 @@ class Cases {
   }
 }
 
+// Answers the system's Save window inside the program's main process with the files this check chose, in order;
+// any other Save window is cancelled. Every window asked for is noted, so the check sees which ones Notes opened.
+function answerSaveWindows(electron, chosen) {
+  const { dialog } = electron;
+  const store = (globalThis.brightdeskTestSave ||= { own: dialog.showSaveDialog });
+  store.asked = [];
+  const queue = [...(chosen?.save || [])];
+  dialog.showSaveDialog = async (...given) => {
+    const options = given.length > 1 ? given[given.length - 1] || {} : given[0] || {};
+    const file = queue.shift() || null;
+    store.asked.push({ suggested: String(options.defaultPath || ''), extensions: (options.filters || []).flatMap(filter => filter.extensions || []), answered: file });
+    return file ? { canceled: false, filePath: file } : { canceled: true, filePath: undefined };
+  };
+  return true;
+}
+
+// Puts the program's own Save window back.
+function restoreSaveWindows(electron) {
+  const store = globalThis.brightdeskTestSave;
+  if (!store) return false;
+  electron.dialog.showSaveDialog = store.own;
+  return true;
+}
+
+// Runs one of the helpers above in the program's main process, with Electron as the main process sees it.
+const inMain = action => `value => (${action})(process.mainModule.require('electron'), value)`;
+
 // Accepts the Terms when the program asks for them (Linux packages do on first launch) and opens the work window.
+// The main process is opened for inspection too, so the check can answer the system's Save window there.
 async function openProduct(program, profile, internet) {
   const port = await freePort();
-  const child = start(program, profile, port, internet.port);
+  const mainPort = await freePort();
+  const child = start(program, profile, port, internet.port, [`--inspect=127.0.0.1:${mainPort}`]);
   const first = await Page.open(port, /(terms|index)\.html/i);
   if (/terms\.html/i.test(first.url)) {
     await until('the Terms', () =>
@@ -97,6 +127,7 @@ async function openProduct(program, profile, internet) {
   await until('Brightdesk Notes to finish opening', () => page.run("() => document.readyState === 'complete' && !!document.getElementById('notes-editor') && typeof getNotesWorkspace === 'function'"), 60);
   await pause(1500);
   await leaveHome(page);
+  page.mainPort = mainPort;
   return { child, page };
 }
 
@@ -245,7 +276,36 @@ async function main() {
       if (!markdown.includes(words.imported)) throw new Error(`The local Markdown conversion lost the words: ${markdown.slice(0, 200)}`);
       const found = await search(page, `${M}-md`);
       await clearSearch(page);
-      return `the file became a page, converted back to Markdown locally and was found by search (${found}). Writing an exported file opens the system's Save window, which an unattended test cannot answer, so the export file itself was not written.`;
+      return `the file became a page, converted back to Markdown locally and was found by search (${found}). Writing the exported file is checked next, in "OF-004 export file".`;
+    });
+
+    await cases.check('OF-004 export file', 'Save the imported page as a Markdown file through Export Markdown and the system\u2019s Save window, and read the file back from disk', async () => {
+      let main;
+      try {
+        main = await Page.open(page.mainPort, /./, 'node');
+      } catch (error) {
+        return { notRun: `The program's main process could not be reached with --inspect (${error.message}), so the system's Save window could not be answered.` };
+      }
+      const file = path.join(work, `Exported ${M}`, `Page ${M}.md`);
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      const asked = internet.asked.length;
+      try {
+        await main.run(inMain(answerSaveWindows), { save: [file] });
+        // The page from the import is the open one; Export Markdown is the button the File page's "Markdown page" uses.
+        await page.run("() => document.getElementById('notes-export-markdown').click()");
+        const windows = await until("the system's Save window", async () => {
+          const list = await main.run('() => globalThis.brightdeskTestSave.asked');
+          return list.length && list;
+        }, 20);
+        const text = await until('the Markdown file on disk', () => fs.existsSync(file) && fs.readFileSync(file, 'utf8'), 20);
+        if (windows.length !== 1 || !windows[0].extensions.includes('md')) throw new Error(`Notes asked for these Save windows: ${JSON.stringify(windows)}`);
+        if (!text.includes(words.imported)) throw new Error(`The Markdown file lost the words: ${text.slice(0, 200)}`);
+        if (internet.asked.length !== asked) throw new Error(`Exporting asked the internet for: ${JSON.stringify(internet.asked.slice(asked))}`);
+        return `in the installed program, Export Markdown opened the system's Save window (suggested "${windows[0].suggested}", file types: ${windows[0].extensions.join(', ')}); the test answered it with "${path.basename(file)}", and the file Notes wrote holds the imported words (${text.length} characters, read back from disk), with nothing asked of the internet. The window was answered inside the program's main process, reached with --inspect, because an unattended test cannot click it.`;
+      } finally {
+        await main.run(inMain(restoreSaveWindows)).catch(() => {});
+        main.close();
+      }
     });
 
     // A complete backup now, for the interrupted-backup case after the restart.
@@ -424,7 +484,6 @@ async function main() {
     });
 
     report.notRun = [
-      { id: 'OF-004 export file', reason: 'Writing an export file needs the system Save window.' },
       { id: 'OF-007 language-resource download', reason: 'Brightdesk Notes offers no online language-resource download; its language packs and dictionaries are bundled.' },
       { id: 'OF-012 interrupted migration', reason: 'The move to notebooks is done in memory and written by the next save; there is no separate migration write to interrupt.' }
     ];
@@ -451,7 +510,7 @@ async function main() {
   console.log(`No offline acceptance case failed on ${label} (${report.platform}).${open.length ? ` Not passed and recorded as such: ${open.join(', ')}.` : ''}`);
 }
 
-module.exports = { findWords, openProduct, dictationReport };
+module.exports = { findWords, openProduct, dictationReport, answerSaveWindows, restoreSaveWindows };
 
 if (require.main === module)
   main().then(

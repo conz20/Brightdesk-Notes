@@ -11,6 +11,7 @@
     '.bd-file',
     '.bd-share',
     '.bd-keys-button',
+    '.bd-ribbon-display',
     '#ribbon-tabs',
     '#toolbar',
     '#notes-wrap',

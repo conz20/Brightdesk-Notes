@@ -963,5 +963,7 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "Menu’s, spelling, dicteren en het lettertype voor typen worden ingesteld op de taal en regio van deze computer. Als je er een wijzigt, blijft je keuze bewaard.",
   "Menus are shown in English because there is no translation for {name} yet.": "De menu’s staan in het Engels omdat er nog geen vertaling voor {name} is.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Dicteren in het {name} is nog niet offline beschikbaar. Dicteren typt nog steeds Engels.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Gratis lettertypen voor {name} staan in de lettertypenlijst, bijvoorbeeld {name2}. Een lettertype wordt alleen gedownload als je het kiest."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Gratis lettertypen voor {name} staan in de lettertypenlijst, bijvoorbeeld {name2}. Een lettertype wordt alleen gedownload als je het kiest.",
+  "Collapse the ribbon": "Lint samenvouwen",
+  "Always show the ribbon": "Lint altijd weergeven"
 }

@@ -963,5 +963,7 @@
   "Menus, spelling, dictation and the typing font are set from this computer’s language and region. Change any of them and your choice is kept.": "A na-edozi menu, nsụpe, kwuo ka e dee na mkpụrụedemede maka ide ihe site n'asụsụ na mpaghara kọmputa a. Ọ bụrụ na ị gbanwee nke ọ bụla n'ime ha, a ga-edebe nhọrọ gị.",
   "Menus are shown in English because there is no translation for {name} yet.": "A na-egosi menu n'asụsụ Bekee n'ihi na enwebeghị ntụgharị maka {name}.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Kwuo ka e dee n'asụsụ {name} adịbeghị na-enweghị ịntanetị. Kwuo ka e dee ka na-ede Bekee.",
-  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Mkpụrụedemede efu maka {name} dị na ndepụta mkpụrụedemede, dịka ọmụmaatụ {name2}. A na-ebudata mkpụrụedemede naanị mgbe ị họọrọ ya."
+  "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Mkpụrụedemede efu maka {name} dị na ndepụta mkpụrụedemede, dịka ọmụmaatụ {name2}. A na-ebudata mkpụrụedemede naanị mgbe ị họọrọ ya.",
+  "Collapse the ribbon": "Kpachie ribbon",
+  "Always show the ribbon": "Na-egosi ribbon mgbe niile"
 }

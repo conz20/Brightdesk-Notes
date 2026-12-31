@@ -3,7 +3,7 @@ version: 2.1
 jobs:
   notes-validation:
     docker:
-      - image: cimg/node:26.14.0
+      - image: cimg/node:26.15.1
     resource_class: medium
     steps:
       - checkout
@@ -38,7 +38,7 @@ jobs:
             fi
             echo "README freshness check passed."
       - run:
-          name: Verify Node.js 26.14.0 and dependency lock
+          name: Verify Node.js 26.15.1 and dependency lock
           command: |
             set -euo pipefail
             node --version
