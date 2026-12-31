@@ -975,5 +975,6 @@ Compared with the source, not only its documents. No NoteCraft code, artwork or 
 - [x] Saved pens, and cropping pictures.
 - [x] A ruler, and seven window colours in light and dark.
 - [ ] Handwriting to equations.
-- [ ] Linked notes, find by author, picking several pages at once, paper size and columns.
+- [x] Picking several pages at once, to move, duplicate or delete them. The Print page already offers the paper sizes.
+- [ ] Linked notes, find by author, and columns.
 - Left out on purpose: translation through an online service, folders of online storage services, usage reports, Android, FreeBSD, the browser edition and the command line. They go against the offline contract or the desktop scope.

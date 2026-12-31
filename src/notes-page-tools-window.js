@@ -477,20 +477,24 @@
     }
   }
 
-  async function duplicate(what) {
+  // Several picked pages are copied together, or none is: the copies are tried on a copy of the notebook first.
+  async function duplicate(what, pageIds = [activeNotesPage().id]) {
     if (window.BrightdeskNotesLock.refuse()) return;
     saveActiveNotesPage();
     const notebook = activeNotesNotebook();
     const section = activeNotesSection();
-    const page = activeNotesPage();
     let files = null;
     try {
-      files = await copyFiles(what === 'page' ? [page] : section.pages);
+      files = await copyFiles(what === 'page' ? section.pages.filter(item => pageIds.includes(item.id)) : section.pages);
       // The notebook can have been closed or locked while its files were copied.
       const now = getNotesWorkspace().notebooks.find(item => item.id === notebook.id);
       const workspace = getNotesWorkspace();
-      if (what === 'page') workspace.activePageId = service.duplicatePage(now, page.id, files, OWNER).id;
-      else {
+      if (what === 'page') {
+        const trial = structuredClone(now);
+        for (const id of pageIds) service.duplicatePage(trial, id, files, OWNER);
+        const copies = pageIds.map(id => service.duplicatePage(now, id, files, OWNER));
+        workspace.activePageId = copies[0].id;
+      } else {
         const copy = service.duplicateSection(now, section.id, files, OWNER);
         workspace.activeSectionId = copy.id;
         workspace.activePageId = copy.pages[0].id;

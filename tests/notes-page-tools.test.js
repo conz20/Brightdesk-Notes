@@ -140,6 +140,34 @@ test('a picture keeps the part that is shown, also when it is turned', () => {
     assert.equal(parts.writeFile({ ...file, crop }), `${file.id}\ncat.png`);
 });
 
+test('pages that are picked together move or go together, or not at all', () => {
+  const { notebook, section: from } = workspaceWithPages();
+  const to = notes.createSection(notebook, { title: 'To' });
+  const add = (title, parentPageId = null) => notes.createPage(notebook, from.id, { title, parentPageId }).id;
+  const [one, two, three] = [add('One'), add('Two'), add('Three')];
+  const under = add('Under two', two);
+  const keep = add('Keep');
+  const before = to.pages.length;
+  notes.movePages(notebook, [one, two, under], to.id, OWNER);
+  assert.deepEqual(
+    to.pages.slice(before).map(page => page.title),
+    ['One', 'Two', 'Under two'],
+    'in the order of the list'
+  );
+  assert.equal(notes.getPage(notebook, under).parentPageId, two, 'a page under a picked page stays under it');
+
+  // A section keeps a page, so moving all of them is refused before the first one has moved.
+  const all = from.pages.map(page => page.id);
+  const same = JSON.stringify(notebook);
+  assert.throws(() => notes.movePages(notebook, all, to.id, OWNER), /at least one page/);
+  assert.equal(JSON.stringify(notebook), same);
+
+  notes.recyclePages(notebook, [three, keep], OWNER);
+  assert.deepEqual(notebook.recycleBin.map(entry => entry.title).sort(), ['Keep', 'Three']);
+  assert.ok(!from.pages.some(page => [three, keep].includes(page.id)));
+  assert.throws(() => notes.recyclePages(notebook, ['nothing'], OWNER), /could not be found/);
+});
+
 test('a pen beside the ruler follows its edge, and any other pen is left alone', () => {
   const ruler = { x: 200, y: 100, angle: 0, length: 300, thick: 40 };
   assert.equal(tools.rulerSide([150, 75], ruler), -1);

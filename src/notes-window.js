@@ -497,6 +497,7 @@
     const page = activeNotesPage();
     if (!page) return;
     document.querySelectorAll('#notes-wrap :is(.notes-nav-item, .notes-section-tab)').forEach(item => item.classList.add('bd-side-item'));
+    window.BrightdeskNotesPick.show();
     sections.arrange(getNotesWorkspace(), activeNotesNotebook(), activeNotesSection());
     $('notes-section-group-list').hidden = !(activeNotesNotebook().sectionGroups || []).length;
     const changed = new Date(page.updatedAt || page.createdAt || Date.now());
@@ -771,6 +772,7 @@
         movePageUp: () => reorderNotesPage(-1),
         movePageDown: () => reorderNotesPage(1),
         deletePage: () => press('notes-delete-page'),
+        selectPage: window.BrightdeskNotesPick.begin,
         duplicatePage: () => void window.BrightdeskNotesPage.duplicate('page'),
         duplicateSection: () => void window.BrightdeskNotesPage.duplicate('section'),
         copyPageLink: window.BrightdeskNotesPage.copyLink,
@@ -806,7 +808,11 @@
         ['Text or Markdown file', 'Make a page from a text file', 'notes-import-markdown']
       ]
         .map(([caption, note, id]) => ({ caption, note, pick: () => press(id) }))
-        .concat({ caption: 'Folder of Markdown notes', note: 'Bring in an Obsidian vault or another folder of notes', pick: () => void window.BrightdeskNotesPage.importFolder() }),
+        .concat({
+          caption: 'Folder of Markdown notes',
+          note: 'Bring in an Obsidian vault or another folder of notes',
+          pick: () => void window.BrightdeskNotesPage.importFolder()
+        }),
       exportItems: [
         ['Markdown page', 'Saves this page as a Markdown file.', 'notes-export-markdown'],
         ['Notebook folder', 'Saves the whole notebook as a folder of pages and files.', 'notes-export-notecraft'],

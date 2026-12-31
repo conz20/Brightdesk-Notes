@@ -94,6 +94,7 @@ html.bd-notes .notes-top-add:hover { background: var(--bd-hover); }
         { caption: 'New page  (Ctrl+N)', pick: commands.newPage },
         { caption: 'New subpage', pick: commands.newSubpage },
         { caption: 'Rename page', pick: commands.renamePage },
+        { caption: 'Select page', pick: commands.selectPage },
         { caption: 'Move page up', pick: commands.movePageUp },
         { caption: 'Move page down', pick: commands.movePageDown },
         { caption: 'Move page…', pick: commands.organise },

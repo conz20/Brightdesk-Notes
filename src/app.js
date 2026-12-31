@@ -1432,6 +1432,7 @@ function renderNotesWorkspace() {
       const button = document.createElement('button'); button.type = 'button';
       button.className = `notes-nav-item notes-page-nav-item${item.id === page.id ? ' active' : ''}`;
       button.style.paddingLeft = `${10 + depth * 16}px`; button.textContent = item.title;
+      button.dataset.pageId = item.id;
       button.addEventListener('click', () => { workspace.activePageId = item.id; persist(); renderNotesWorkspace(); });
       pageList.append(button); addPageTree(item.id, depth + 1);
     });

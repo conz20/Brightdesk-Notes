@@ -433,6 +433,57 @@ async function work(window) {
     "const page = activeNotesPage(); return { files: page.attachments.length, shown: Boolean($('notes-editor').querySelector('.notes-part-view img')), own: page.attachments[0].id !== activeNotesNotebook().sections[1].pages[0].attachments[0].id };"
   );
 
+  // Several pages at once: Ctrl picks one more, Shift picks everything between
+  await run(`const service = window.BrightdeskNotesService; const book = activeNotesNotebook(); const section = activeNotesSection();
+    for (const title of ['Pick A', 'Pick B', 'Pick C', 'Pick D', 'Pick E']) service.createPage(book, section.id, { title });
+    getNotesWorkspace().activePageId = section.pages.find(page => page.title === 'Pick A').id; persist(); renderNotesWorkspace();`);
+  const pageButton = name =>
+    run(`const button = [...document.querySelectorAll('#notes-page-list button')].find(item => item.textContent === ${JSON.stringify(name)});
+    button.scrollIntoView({ block: 'nearest' }); const box = button.getBoundingClientRect(); return { x: box.x + 40, y: box.y + box.height / 2 };`);
+  const clickPage = async (name, modifiers = 0, button = 'left') => {
+    const spot = await pageButton(name);
+    for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, ...spot, button, clickCount: 1, modifiers });
+    await wait(150);
+  };
+  const pickedNow = () => run("return [...document.querySelectorAll('#notes-page-list [aria-pressed=true]')].map(item => item.textContent);");
+  const titles = () => run("return activeNotesSection().pages.map(page => page.title).filter(title => title.startsWith('Pick'));");
+  await clickPage('Pick C', 2);
+  result.pick = { withControl: await pickedNow() };
+  await clickPage('Pick C', 0, 'right');
+  await picture('pick');
+  await pressButton('Move page');
+  await wait(200);
+  await picture('pick-move');
+  result.pick.goesTo = await run("return document.querySelector('dialog[open] select').selectedOptions[0].text;");
+  await run("document.querySelector('dialog[open] .is-main').click();");
+  await wait(400);
+  result.pick.afterMove = await titles();
+  result.pick.arrived = await run(
+    `return activeNotesNotebook().sections.find(section => section.title === ${JSON.stringify(result.pick.goesTo)}).pages.map(page => page.title).filter(title => title.startsWith('Pick'));`
+  );
+  await clickPage('Pick B');
+  result.pick.afterClick = await pickedNow();
+  await clickPage('Pick E', 8);
+  result.pick.withShift = await pickedNow();
+  await clickPage('Pick D', 2);
+  await run("document.querySelector('#notes-page-list [aria-pressed=true]').focus();");
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Delete', code: 'Delete', windowsVirtualKeyCode: 46 });
+  await wait(200);
+  await run("document.querySelector('dialog[open] .is-main').click();");
+  await wait(400);
+  result.pick.afterDelete = await titles();
+  result.pick.inBin = await run('return activeNotesNotebook().recycleBin.map(entry => entry.title).sort();');
+
+  // Copies of picked pages have files of their own
+  await clickPage('Pick D');
+  await clickPage('Rome', 2);
+  const pagesBefore = await run('return activeNotesSection().pages.length;');
+  await clickPage('Rome', 0, 'right');
+  await pressButton('Duplicate');
+  await wait(1000);
+  result.pick.copies = await run(`const pages = activeNotesSection().pages; const files = pages.flatMap(page => page.attachments || []).map(file => file.id);
+    return { added: pages.length - ${pagesBefore}, files: files.length, own: new Set(files).size === files.length, picked: document.querySelectorAll('#notes-page-list [aria-pressed]').length };`);
+
   // The colour of the window, in light and in dark
   await tab('view');
   const bannerColour = () => run("return getComputedStyle(document.querySelector('.bd-topbar')).backgroundColor;");

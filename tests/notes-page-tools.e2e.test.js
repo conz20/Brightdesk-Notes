@@ -169,6 +169,18 @@ test('the page tools work in the real window without the internet', { skip: !ena
     assert.equal(seen.ruler.added, 1);
     assert.ok(seen.ruler.points >= 5 && seen.ruler.long, JSON.stringify(seen.ruler));
     assert.ok(seen.ruler.bend < 1e-9, 'a line along the ruler is straight');
+    assert.deepEqual(seen.pick.withControl, ['Pick A', 'Pick C']);
+    assert.deepEqual(
+      [seen.pick.afterMove, seen.pick.arrived],
+      [
+        ['Pick B', 'Pick D', 'Pick E'],
+        ['Pick A', 'Pick C']
+      ]
+    );
+    assert.deepEqual([seen.pick.afterClick, seen.pick.withShift], [[], ['Pick B', 'Pick D', 'Pick E']]);
+    assert.deepEqual([seen.pick.afterDelete, seen.pick.inBin], [['Pick D'], ['Pick B', 'Pick E']]);
+    assert.deepEqual([seen.pick.copies.added, seen.pick.copies.own, seen.pick.copies.picked], [2, true, 0]);
+    assert.ok(seen.pick.copies.files >= 2, 'the picture is copied too');
     assert.deepEqual([seen.rulerAngle, seen.rulerGone], ['30°', true]);
     assert.deepEqual(seen.colour, { usual: 'rgb(11, 100, 128)', green: 'rgb(47, 110, 29)', kept: 'green', back: true });
   });

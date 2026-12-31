@@ -1477,10 +1477,12 @@
   }
 
   function isIsoTimestamp(value) {
-    return typeof value === 'string' &&
+    return (
+      typeof value === 'string' &&
       /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value) &&
       Number.isFinite(Date.parse(value)) &&
-      new Date(value).toISOString() === value;
+      new Date(value).toISOString() === value
+    );
   }
 
   function setPageTags(notebook, pageId, tags, actorId) {
@@ -1609,6 +1611,34 @@
       pageCount: entry.pages.length
     };
   }
+
+  // Pages that are picked together. A page under another picked page goes along with it, so only the upper one is named.
+  function upperPages(notebook, pageIds) {
+    const picked = new Set(pageIds);
+    const hasPickedParent = page => {
+      const seen = new Set();
+      for (let above = page.parentPageId; above && !seen.has(above); above = getPage(notebook, above)?.parentPageId) {
+        if (picked.has(above)) return true;
+        seen.add(above);
+      }
+      return false;
+    };
+    return [...picked].filter(id => {
+      const page = getPage(notebook, id);
+      if (!page) throw new Error('The target page could not be found.');
+      return !hasPickedParent(page);
+    });
+  }
+  // Either every page follows or none does: the work is tried on a copy of the notebook first.
+  function forEveryPage(notebook, pageIds, work) {
+    const upper = upperPages(notebook, pageIds);
+    const trial = JSON.parse(JSON.stringify(notebook));
+    for (const id of upper) work(trial, id);
+    return upper.map(id => work(notebook, id));
+  }
+  const movePages = (notebook, pageIds, sectionId, actorId, options = {}) =>
+    forEveryPage(notebook, pageIds, (book, id) => movePage(book, id, sectionId, null, actorId, options));
+  const recyclePages = (notebook, pageIds, actorId, options = {}) => forEveryPage(notebook, pageIds, (book, id) => recyclePage(book, id, actorId, options));
 
   // A section is deleted by sending its pages to the recycle bin, so every page can still be restored.
   function recycleSection(notebook, sectionId, actorId, options = {}) {
@@ -1909,6 +1939,7 @@
     mergeSections,
     createPage,
     movePage,
+    movePages,
     movePageSibling,
     createPageVersion,
     restorePageVersion,
@@ -1929,6 +1960,7 @@
     renameSection,
     removePage,
     recyclePage,
+    recyclePages,
     listRecycledPages,
     restoreRecycledPage,
     permanentlyDeleteRecycledPage,
