@@ -8,9 +8,10 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-if (require('../package.json').name !== 'brightdesk-suite') {
-  test('integrated suite release workflow checks are excluded from standalone product repositories', { skip: 'Standalone apps use their own product installer workflow.' }, () => {});
-} else {
+// Checks marked suiteTest are about files that only Brightdesk-suite has. All others run in every product.
+const isSuite = require('../package.json').name === 'brightdesk-suite';
+const suiteTest = isSuite ? test : () => {};
+if (!isSuite) test('integrated suite release workflow checks are excluded from standalone product repositories', { skip: 'Standalone apps use their own product installer workflow.' }, () => {});
 
 test('Dependabot checks npm dependencies and GitHub Actions weekly', () => {
   const workflow = read('.github/dependabot.yml');
@@ -19,7 +20,7 @@ test('Dependabot checks npm dependencies and GitHub Actions weekly', () => {
   assert.equal((workflow.match(/interval: weekly/g) || []).length, 2);
 });
 
-test('scheduled dependency audit prepares and verifies a lockfile before blocking high severity vulnerabilities', () => {
+suiteTest('scheduled dependency audit prepares and verifies a lockfile before blocking high severity vulnerabilities', () => {
   const workflow = read('.github/workflows/security-audit.yml');
   assert.match(workflow, /cron:/);
   assert.match(workflow, /node-version: 26\.15\.1/);
@@ -29,7 +30,7 @@ test('scheduled dependency audit prepares and verifies a lockfile before blockin
   assert.match(workflow, /npm audit --audit-level=high/);
 });
 
-test('daily quality workflow checks the integrated suite without publishing a release', () => {
+suiteTest('daily quality workflow checks the integrated suite without publishing a release', () => {
   const workflow = read('.github/workflows/continuous-quality.yml');
   assert.ok(workflow.includes("cron: '15 4 * * *'"));
   assert.ok(workflow.includes("if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository"));
@@ -45,7 +46,7 @@ test('daily quality workflow checks the integrated suite without publishing a re
   assert.equal(workflow.includes('contents: write'), false);
 });
 
-test('release workflow builds all three platforms sequentially on the self-hosted Mac without GitHub artifacts', () => {
+suiteTest('release workflow builds all three platforms sequentially on the self-hosted Mac without GitHub artifacts', () => {
   const workflow = read('.github/workflows/build-release.yml');
   assert.ok(workflow.includes('runs-on: [self-hosted, macOS, ARM64]'));
   assert.equal((workflow.match(/runs-on: \[self-hosted, macOS, ARM64\]/g) || []).length, 1);
@@ -79,7 +80,7 @@ test('release workflow builds all three platforms sequentially on the self-hoste
   assert.equal(workflow.includes('publish-release:'), false);
 });
 
-test('code-signing secrets are limited to their relevant platform build steps', () => {
+suiteTest('code-signing secrets are limited to their relevant platform build steps', () => {
   const workflow = read('.github/workflows/build-release.yml');
   assert.equal(workflow.includes('pull_request:'), false);
   const windows = workflow.split('- name: Build Windows suite and all ten standalone apps')[1].split('- name: Build Linux suite and all ten standalone apps')[0];
@@ -94,7 +95,7 @@ test('code-signing secrets are limited to their relevant platform build steps', 
   assert.match(mac, /secrets\.APPLE_APP_SPECIFIC_PASSWORD/);
 });
 
-test('Windows cross-build uses Wine 10.4 to avoid the Apple Silicon Docker memory assertion', () => {
+suiteTest('Windows cross-build uses Wine 10.4 to avoid the Apple Silicon Docker memory assertion', () => {
   const helper = read('scripts/build-in-docker.sh');
   assert.match(helper, /docker run --rm --platform linux\/amd64/);
   assert.match(helper, /--user/);
@@ -130,7 +131,7 @@ test('Windows cross-build uses Wine 10.4 to avoid the Apple Silicon Docker memor
   assert.equal(workflow.includes('wineboot --init'), false, 'the actual Windows packaging run is the Wine integration test');
 });
 
-test('platform installer folders are assembled locally with dependency lock metadata retained', () => {
+suiteTest('platform installer folders are assembled locally with dependency lock metadata retained', () => {
   const workflow = read('.github/workflows/build-release.yml');
   const collector = read('scripts/collect-platform-build.js');
   for (const label of ['Linux', 'Windows', 'macOS']) assert.ok(collector.includes(label));
@@ -143,7 +144,7 @@ test('platform installer folders are assembled locally with dependency lock meta
   const verifier = read('scripts/verify-release-artifacts.js');
   assert.match(verifier, /Brightdesk-SHA256SUMS-\$\{platform\.toUpperCase\(\)\}/);
 });
-test('Node.js runtime is pinned consistently to the current 24 LTS patch', () => {
+suiteTest('Node.js runtime is pinned consistently to the current 24 LTS patch', () => {
   const manifest = JSON.parse(read('package.json'));
   assert.equal(manifest.engines.node, '26.15.1');
   assert.equal(read('.nvmrc').trim(), '26.15.1');
@@ -165,9 +166,8 @@ test('all customer installer build commands explicitly disable implicit publishi
   }
 });
 
-test('new automatic installer checks replace stale builds without cancelling manual release runs', () => {
+suiteTest('new automatic installer checks replace stale builds without cancelling manual release runs', () => {
   const workflow = read('.github/workflows/build-release.yml');
   assert.match(workflow, /group: brightdesk-installer-build-\$\{\{ github\.ref \}\}-\$\{\{ github\.event_name \}\}/);
   assert.match(workflow, /cancel-in-progress: \$\{\{ github\.event_name != 'workflow_dispatch' \}\}/);
 });
-}
