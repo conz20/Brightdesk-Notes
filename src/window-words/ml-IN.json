@@ -973,6 +973,10 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} ഭാഷയിൽ പറഞ്ഞെഴുത്ത് ഇതുവരെ ഓഫ്‌ലൈനായി ലഭ്യമല്ല. പറഞ്ഞെഴുത്ത് ഇപ്പോഴും ഇംഗ്ലീഷ് ടൈപ്പ് ചെയ്യുന്നു.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} എന്നതിനുള്ള സൗജന്യ ഫോണ്ടുകൾ ഫോണ്ട് പട്ടികയിലുണ്ട്, ഉദാഹരണത്തിന് {name2}. നിങ്ങൾ തിരഞ്ഞെടുക്കുമ്പോൾ മാത്രമേ ഫോണ്ട് ഡൗൺലോഡ് ചെയ്യൂ.",
   "Collapse the ribbon": "റിബൺ ചുരുക്കുക",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "ഈ തരം ഫയൽ തുറക്കാനാകില്ല. ഒരു DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML അല്ലെങ്കിൽ BDESK ഫയൽ തിരഞ്ഞെടുക്കുക.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "ഇത് 250,000-ൽ കൂടുതൽ സെല്ലുകൾ ഉണ്ടാക്കും.",
+  "This file has more than 256 sheets.": "ഈ ഫയലിൽ 256-ൽ കൂടുതൽ ഷീറ്റുകളുണ്ട്.",
+  "This file could not be imported.": "ഈ ഫയൽ ഇമ്പോർട്ട് ചെയ്യാനായില്ല.",
   "Always show the ribbon": "റിബൺ എപ്പോഴും കാണിക്കുക",
   "Formatting for the selected text": "തിരഞ്ഞെടുത്ത വാചകത്തിനുള്ള ഫോർമാറ്റിംഗ്"
 }

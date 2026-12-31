@@ -973,6 +973,10 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "O ditado em {name} ainda não está disponível offline. O ditado continua escrevendo em inglês.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Há fontes gratuitas para {name} na lista de fontes, por exemplo {name2}. Uma fonte só é baixada quando você a escolhe.",
   "Collapse the ribbon": "Recolher a faixa de opções",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Este tipo de arquivo não pode ser aberto. Escolha um arquivo DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML ou BDESK.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Isso criaria mais de 250.000 células.",
+  "This file has more than 256 sheets.": "Este arquivo tem mais de 256 planilhas.",
+  "This file could not be imported.": "Não foi possível importar este arquivo.",
   "Always show the ribbon": "Sempre mostrar a faixa de opções",
   "Formatting for the selected text": "Formatação do texto selecionado"
 }

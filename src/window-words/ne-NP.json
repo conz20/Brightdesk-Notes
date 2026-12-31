@@ -973,6 +973,10 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} मा बोलेर लेख्ने सुविधा अझै अफलाइन उपलब्ध छैन। बोलेर लेख्ने सुविधाले अझै अङ्ग्रेजी टाइप गर्छ।",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} का लागि निःशुल्क फन्टहरू फन्ट सूचीमा छन्, उदाहरणका लागि {name2}। फन्ट तपाईंले छानेपछि मात्र डाउनलोड हुन्छ।",
   "Collapse the ribbon": "रिबन खुम्च्याउनुहोस्",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "यस प्रकारको फाइल खोल्न सकिँदैन। DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML वा BDESK फाइल छान्नुहोस्।",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "यसले 250,000 भन्दा बढी सेल बनाउनेछ।",
+  "This file has more than 256 sheets.": "यो फाइलमा 256 भन्दा बढी पाना छन्।",
+  "This file could not be imported.": "यो फाइल आयात गर्न सकिएन।",
   "Always show the ribbon": "रिबन सधैँ देखाउनुहोस्",
   "Formatting for the selected text": "चयन गरिएको पाठका लागि ढाँचा"
 }
