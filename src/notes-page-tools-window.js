@@ -767,6 +767,45 @@
     });
   }
 
+  /* ---------- the colour of the window ---------- */
+  const COLOUR = 'brightdesk-notes-colour';
+  const COLOURS = [
+    ['teal', 'Teal'],
+    ['blue', 'Blue'],
+    ['green', 'Green'],
+    ['orange', 'Orange'],
+    ['red', 'Red'],
+    ['pink', 'Pink'],
+    ['grey', 'Grey']
+  ];
+  const windowColour = () => {
+    const kept = localStorage.getItem(COLOUR);
+    return COLOURS.some(([id]) => id === kept) ? kept : 'teal';
+  };
+  function showColour() {
+    const now = windowColour();
+    for (const [id] of COLOURS) document.documentElement.classList.toggle(`bd-colour-${id}`, id === now);
+  }
+
+  function addColours(toolbar) {
+    const { group, stack, tool, make } = window.BrightdeskFrame;
+    const rows = stack(group(toolbar, 'Colour'), 'bd-rows');
+    const lines = [stack(rows, 'bd-row'), stack(rows, 'bd-row')];
+    COLOURS.forEach(([id, name], index) => {
+      const button = tool(lines[index < 4 ? 0 : 1], {
+        caption: name,
+        pressed: windowColour() === id,
+        action: () => {
+          localStorage.setItem(COLOUR, id);
+          showColour();
+          renderToolbar();
+        }
+      });
+      button.append(make('span', { className: `notes-window-colour bd-colour-${id}` }));
+    });
+  }
+  showColour();
+
   /* ---------- a folder of Markdown notes ---------- */
   function pageFrom(note, ids, findNote) {
     const { tags, text } = rules.readFrontMatter(note.text);
@@ -910,6 +949,7 @@
     checkAccessibility,
     replay,
     addPens,
+    addColours,
     importFolder
   });
 })();

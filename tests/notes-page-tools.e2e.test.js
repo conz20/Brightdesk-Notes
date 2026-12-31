@@ -166,6 +166,11 @@ test('the page tools work in the real window without the internet', { skip: !ena
     assert.deepEqual(seen.problems, ['Table without a header row', 'Heading that skips a level', 'Link that shows only its address']);
     assert.ok(seen.replay);
     assert.deepEqual(seen.pen, ['#b3261e', 6, 'pen', 1], 'a kept pen can be used again');
+    assert.equal(seen.ruler.added, 1);
+    assert.ok(seen.ruler.points >= 5 && seen.ruler.long, JSON.stringify(seen.ruler));
+    assert.ok(seen.ruler.bend < 1e-9, 'a line along the ruler is straight');
+    assert.deepEqual([seen.rulerAngle, seen.rulerGone], ['30°', true]);
+    assert.deepEqual(seen.colour, { usual: 'rgb(11, 100, 128)', green: 'rgb(47, 110, 29)', kept: 'green', back: true });
   });
 
   await t.test('a folder of Markdown notes becomes a notebook with working links and pictures', () => {

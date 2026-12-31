@@ -973,6 +973,7 @@ Compared with the source, not only its documents. No NoteCraft code, artwork or 
 - [ ] A second note window. Two windows must first be able to save the same notebooks safely.
 - [ ] Key tips on every command, and choosing the commands on the ribbon.
 - [x] Saved pens, and cropping pictures.
-- [ ] A ruler, handwriting to equations, more colour themes.
+- [x] A ruler, and seven window colours in light and dark.
+- [ ] Handwriting to equations.
 - [ ] Linked notes, find by author, picking several pages at once, paper size and columns.
 - Left out on purpose: translation through an online service, folders of online storage services, usage reports, Android, FreeBSD, the browser edition and the command line. They go against the offline contract or the desktop scope.

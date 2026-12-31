@@ -425,6 +425,7 @@
     },
     view(toolbar) {
       frame.addAppearance(toolbar);
+      window.BrightdeskNotesPage.addColours(toolbar);
       const reading = group(toolbar, 'Reading');
       large(reading, 'speak', 'Read aloud', () => void window.BrightdeskNotesReaderWindow.readAloud(), {
         hint: 'Reads the page with a voice of this computer, from the cursor or only what is selected'
@@ -469,7 +470,12 @@
   function arrangeDrawTab(toolbar) {
     window.BrightdeskNotesWords.addTools(toolbar);
     window.BrightdeskNotesPage.addPens(toolbar);
-    frame.large(frame.group(toolbar, 'Draw'), 'play', 'Replay', window.BrightdeskNotesPage.replay);
+    const draw = frame.group(toolbar, 'Draw');
+    frame.large(draw, 'ruler', 'Ruler', window.BrightdeskNotesRuler.toggle, {
+      hint: 'Draw along the edge of the ruler for a straight line',
+      pressed: window.BrightdeskNotesRuler.isOpen()
+    });
+    frame.large(draw, 'play', 'Replay', window.BrightdeskNotesPage.replay);
     toolbar.querySelectorAll('.ribbon-group').forEach(box => box.classList.add('bd-group'));
     toolbar.querySelectorAll('.ribbon-group-label').forEach(label => {
       label.classList.add('bd-group-label');

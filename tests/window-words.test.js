@@ -240,8 +240,8 @@ test('menus, panels and short template lines found by the deeper German check ar
 });
 
 test('the page tools, Table tools and Find on page are shown in every language', () => {
-  const shown = new Set(['Table tools', 'Rows and columns', 'Cells', 'Find on page', 'No matches', '{count} of {count2}', 'Whole year', 'Lock page', 'Unlock page']);
-  for (const file of ['notes-page-tools-window.js', 'notes-table-tools.js', 'notes-find-window.js']) {
+  const shown = new Set(['Table tools', 'Rows and columns', 'Cells', 'Find on page', 'No matches', '{count} of {count2}', 'Whole year', 'Lock page', 'Unlock page', 'Ruler', 'Draw along the edge of the ruler for a straight line', 'Rotate']);
+  for (const file of ['notes-page-tools-window.js', 'notes-table-tools.js', 'notes-find-window.js', 'notes-ruler-window.js']) {
     // Captions, titles, messages, and the names in the lists of tools.
     for (const [, words] of read(file).matchAll(/(?:\b(?:caption|title|text|placeholder|action): |\b(?:say|add|ask|menu|tool|large)\((?:\w+, )?(?:'\w+', )?|\['(?:[a-zA-Z]+|.)', )'([A-Z][^'\\n]*[a-z][^'\\n]*)'/g)) shown.add(words);
   }

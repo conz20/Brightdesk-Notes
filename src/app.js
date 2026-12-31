@@ -671,6 +671,7 @@ function renderNotesInk() {
   }
   canvas.hidden = !state.notesInkOpen;
   hint.hidden = !state.notesInkOpen;
+  window.BrightdeskNotesRuler?.place();
   $('notes-ink-controls').hidden = !state.notesInkOpen;
   const highlighter = state.notesInkTool === 'highlighter';
   const inkColour = highlighter ? state.notesHighlighterColor : state.notesInkColor;
@@ -814,12 +815,15 @@ function startNotesInk(event) {
     tool: state.notesInkTool,
     points: [point]
   };
+  // Beside the ruler, the stroke begins on its edge.
+  const first = window.BrightdeskNotesRuler?.begin(point, canvas, state.notesActiveInkStroke.width) || point;
+  state.notesActiveInkStroke.points = [first];
   const rect = canvas.getBoundingClientRect(), context = canvas.getContext('2d');
   context.save();
   context.globalAlpha = state.notesActiveInkStroke.tool === 'highlighter' ? 0.35 : 1;
   context.fillStyle = state.notesActiveInkStroke.color;
   context.beginPath();
-  context.arc(point[0] * rect.width, point[1] * rect.height, Math.max(1, state.notesActiveInkStroke.width / 2), 0, Math.PI * 2);
+  context.arc(first[0] * rect.width, first[1] * rect.height, Math.max(1, state.notesActiveInkStroke.width / 2), 0, Math.PI * 2);
   context.fill();
   context.restore();
 }
@@ -853,7 +857,9 @@ function continueNotesInk(event) {
   event.preventDefault();
   if (stroke.points.length >= 5000) { finishNotesInk(); return; }
   const canvas = $('notes-ink-canvas'), rect = canvas.getBoundingClientRect();
-  const previous = stroke.points[stroke.points.length - 1], next = inkPointFromEvent(event,canvas);
+  const pen = inkPointFromEvent(event,canvas);
+  const previous = stroke.points[stroke.points.length - 1], next = window.BrightdeskNotesRuler ? window.BrightdeskNotesRuler.follow(pen, canvas, stroke.width) : pen;
+  if (!next) return;
   stroke.points.push(next);
   drawInkStroke(canvas.getContext('2d'), { ...stroke, points: [previous, next] }, rect.width, rect.height);
 }

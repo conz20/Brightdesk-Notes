@@ -1052,5 +1052,7 @@
   "Heading 6": "Címsor 6",
   "Crop": "Körbevágás",
   "My pens": "Saját tollak",
-  "Keep this pen": "Toll megtartása"
+  "Keep this pen": "Toll megtartása",
+  "Ruler": "Vonalzó",
+  "Draw along the edge of the ruler for a straight line": "Egyenes vonalhoz rajzoljon a vonalzó éle mentén"
 }

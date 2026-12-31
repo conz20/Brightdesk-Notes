@@ -1052,5 +1052,7 @@
   "Heading 6": "หัวเรื่อง 6",
   "Crop": "ครอบตัด",
   "My pens": "ปากกาของฉัน",
-  "Keep this pen": "เก็บปากกานี้ไว้"
+  "Keep this pen": "เก็บปากกานี้ไว้",
+  "Ruler": "ไม้บรรทัด",
+  "Draw along the edge of the ruler for a straight line": "วาดตามขอบไม้บรรทัดเพื่อให้ได้เส้นตรง"
 }

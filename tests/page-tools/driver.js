@@ -357,6 +357,36 @@ async function work(window) {
   result.pen = await run(
     "return [state.notesInkColor, state.notesInkWidth, state.notesInkTool, JSON.parse(localStorage.getItem('brightdesk-notes-pens')).length];"
   );
+  // The ruler lies in the middle. A shaky line along its upper edge comes out straight.
+  await pressButton('Ruler');
+  await wait(200);
+  const bar = await run(
+    "const box = document.querySelector('.notes-ruler').getBoundingClientRect(); return { x: box.x, y: box.y, width: box.width, height: box.height };"
+  );
+  const penAt = (type, across, down) =>
+    send('Input.dispatchMouseEvent', { type, x: bar.x + bar.width * across, y: bar.y + down, button: 'left', buttons: 1, clickCount: 1 });
+  const strokesBefore = await run('return activeNotesPage().inkStrokes.length;');
+  await penAt('mousePressed', 0.2, -8);
+  for (const [across, down] of [
+    [0.3, -14],
+    [0.45, -3],
+    [0.6, -12],
+    [0.8, -5]
+  ])
+    await penAt('mouseMoved', across, down);
+  await penAt('mouseReleased', 0.8, -5);
+  await wait(200);
+  await picture('ruler');
+  result.ruler = await run(`const strokes = activeNotesPage().inkStrokes; const points = strokes.at(-1).points;
+    const heights = points.map(point => point[1]);
+    return { added: strokes.length - ${strokesBefore}, points: points.length, bend: Math.max(...heights) - Math.min(...heights), long: points.at(-1)[0] - points[0][0] > 0.2 };`);
+  await run("document.querySelector('.notes-ruler button').click(); document.querySelector('.notes-ruler button').click();");
+  await picture('ruler-turned');
+  result.rulerAngle = await run("return document.querySelector('.notes-ruler output').textContent;");
+  await pressButton('Ruler');
+  result.rulerGone = await run("return !document.querySelector('.notes-ruler');");
+  // The kept drawing is put back, so that replay is still compared with it.
+  await run(`activeNotesPage().inkStrokes = ${ink}; renderNotesInk();`);
   await pressButton('Replay');
   await wait(1600);
   result.replay = (await run('return JSON.stringify(activeNotesPage().inkStrokes);')) === ink;
@@ -402,6 +432,22 @@ async function work(window) {
   result.copiedPicture = await run(
     "const page = activeNotesPage(); return { files: page.attachments.length, shown: Boolean($('notes-editor').querySelector('.notes-part-view img')), own: page.attachments[0].id !== activeNotesNotebook().sections[1].pages[0].attachments[0].id };"
   );
+
+  // The colour of the window, in light and in dark
+  await tab('view');
+  const bannerColour = () => run("return getComputedStyle(document.querySelector('.bd-topbar')).backgroundColor;");
+  const usual = await bannerColour();
+  await pressButton('Green');
+  await wait(300);
+  result.colour = { usual, green: await bannerColour(), kept: await run("return localStorage.getItem('brightdesk-notes-colour');") };
+  await picture('colour');
+  await pressButton('Dark');
+  await wait(500);
+  await picture('colour-dark');
+  await pressButton('Light');
+  await pressButton('Teal');
+  await wait(300);
+  result.colour.back = (await bannerColour()) === usual;
 
   // Everything is on the disk, and opens again
   await run('storeDocuments();');

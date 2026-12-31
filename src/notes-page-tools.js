@@ -293,7 +293,31 @@
 
   const putBack = (html, kept, show) => html.replace(new RegExp(`${MARK}(\\d+)${MARK}`, 'g'), (_, index) => show(kept[Number(index)]));
 
+  /* ---------- the ruler ---------- */
+  const NEAR_RULER = 18;
+  // How far a point is along the ruler and across it, measured from its middle.
+  function onRuler([x, y], { x: middleX, y: middleY, angle }) {
+    const turn = (angle * Math.PI) / 180;
+    const [across, down] = [x - middleX, y - middleY];
+    return [across * Math.cos(turn) + down * Math.sin(turn), down * Math.cos(turn) - across * Math.sin(turn)];
+  }
+  // The edge that a pen beside the ruler belongs to: -1, 1, or 0 when it is not beside it.
+  function rulerSide(point, ruler) {
+    const [along, across] = onRuler(point, ruler);
+    const isBeside = Math.abs(along) <= ruler.length / 2 && Math.abs(Math.abs(across) - ruler.thick / 2) <= NEAR_RULER;
+    return isBeside ? Math.sign(across) : 0;
+  }
+  // The nearest place on that edge. The gap keeps half of a thick line from going under the ruler.
+  function alongRuler(point, ruler, side, gap = 0) {
+    const turn = (ruler.angle * Math.PI) / 180;
+    const along = Math.max(-ruler.length / 2, Math.min(ruler.length / 2, onRuler(point, ruler)[0]));
+    const across = side * (ruler.thick / 2 + gap);
+    return [ruler.x + along * Math.cos(turn) - across * Math.sin(turn), ruler.y + along * Math.sin(turn) + across * Math.cos(turn)];
+  }
+
   return Object.freeze({
+    rulerSide,
+    alongRuler,
     answerFor,
     weeksOf,
     firstDayOf,

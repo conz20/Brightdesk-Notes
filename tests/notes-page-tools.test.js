@@ -140,6 +140,45 @@ test('a picture keeps the part that is shown, also when it is turned', () => {
     assert.equal(parts.writeFile({ ...file, crop }), `${file.id}\ncat.png`);
 });
 
+test('a pen beside the ruler follows its edge, and any other pen is left alone', () => {
+  const ruler = { x: 200, y: 100, angle: 0, length: 300, thick: 40 };
+  assert.equal(tools.rulerSide([150, 75], ruler), -1);
+  assert.equal(tools.rulerSide([150, 128], ruler), 1);
+  assert.equal(tools.rulerSide([150, 30], ruler), 0, 'too far away');
+  assert.equal(tools.rulerSide([20, 75], ruler), 0, 'past its end');
+  assert.deepEqual(tools.alongRuler([150, 61], ruler, -1, 3), [150, 77]);
+  assert.deepEqual(tools.alongRuler([900, 61], ruler, -1), [350, 80], 'the line ends where the ruler ends');
+  // Turned by any angle, every place is on one straight line.
+  const slanted = { ...ruler, angle: 30 };
+  const places = [
+    [80, 40],
+    [190, 60],
+    [260, 180]
+  ].map(point => tools.alongRuler(point, slanted, 1));
+  const slope = (one, two) => (two[1] - one[1]) / (two[0] - one[0]);
+  assert.ok(Math.abs(slope(places[0], places[1]) - Math.tan(Math.PI / 6)) < 1e-9);
+  assert.ok(Math.abs(slope(places[1], places[2]) - Math.tan(Math.PI / 6)) < 1e-9);
+});
+
+test('white words can be read on every window colour, and each colour can be read on the window', async () => {
+  const css = await fs.readFile(path.join(__dirname, '..', 'src', 'notes-more.css'), 'utf8');
+  const light = hex => {
+    const [r, g, b] = hex.match(/[0-9a-f]{2}/gi).map(part => {
+      const value = Number.parseInt(part, 16) / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (one, two) => (Math.max(light(one), light(two)) + 0.05) / (Math.min(light(one), light(two)) + 0.05);
+  const colours = [...css.matchAll(/bd-notes(\.bd-dark)?\.bd-colour-(\w+) \{ --bd-accent2: (#\w{6});(?: --bd-fill: #\w{6};)? --bd-tint: (#\w{6})/g)];
+  assert.equal(colours.length, 12);
+  for (const [, dark, name, strong, pale] of colours) {
+    if (!dark) assert.ok(contrast(strong, '#ffffff') >= 4.5, `${name} under white words`);
+    assert.ok(contrast(strong, dark ? '#2a2a2e' : '#f0f0f2') >= 4.5, `${name} on the window`);
+    assert.ok(contrast(dark ? '#f1f1f4' : '#232327', pale) >= 4.5, `words on pale ${name}`);
+  }
+});
+
 function workspaceWithPages() {
   const workspace = notes.createNotesWorkspace({ ownerId: OWNER });
   const notebook = workspace.notebooks[0];
