@@ -964,5 +964,7 @@
   "Menus are shown in English because there is no translation for {name} yet.": "{name} కోసం ఇంకా అనువాదం లేనందున మెనూలు ఆంగ్లంలో చూపబడుతున్నాయి.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name}లో డిక్టేషన్ ఇంకా ఆఫ్‌లైన్‌లో అందుబాటులో లేదు. డిక్టేషన్ ఇప్పటికీ ఆంగ్లాన్ని టైప్ చేస్తుంది.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} కోసం ఉచిత ఫాంట్‌లు ఫాంట్ జాబితాలో ఉన్నాయి, ఉదాహరణకు {name2}. మీరు ఎంచుకున్నప్పుడు మాత్రమే ఫాంట్ డౌన్‌లోడ్ అవుతుంది.",
+  "Collapse the ribbon": "రిబ్బన్‌ను కుదించండి",
+  "Always show the ribbon": "రిబ్బన్‌ను ఎల్లప్పుడూ చూపించండి",
   "Formatting for the selected text": "ఎంచుకున్న వచనానికి ఫార్మాటింగ్"
 }

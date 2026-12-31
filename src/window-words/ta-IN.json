@@ -964,5 +964,7 @@
   "Menus are shown in English because there is no translation for {name} yet.": "{name} மொழிபெயர்ப்பு இன்னும் இல்லாததால் பட்டிகள் ஆங்கிலத்தில் காட்டப்படுகின்றன.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} மொழியில் குரல் தட்டச்சு இன்னும் இணையமின்றிக் கிடைக்கவில்லை. குரல் தட்டச்சு இன்னும் ஆங்கிலத்தில் எழுதுகிறது.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} மொழிக்கான இலவச எழுத்துருக்கள் எழுத்துருப் பட்டியலில் உள்ளன, எடுத்துக்காட்டாக {name2}. நீங்கள் தேர்ந்தெடுத்தால் மட்டுமே எழுத்துரு பதிவிறக்கப்படும்.",
+  "Collapse the ribbon": "ரிப்பனைச் சுருக்கு",
+  "Always show the ribbon": "ரிப்பனை எப்போதும் காட்டு",
   "Formatting for the selected text": "தேர்ந்தெடுத்த உரைக்கான வடிவமைப்பு"
 }

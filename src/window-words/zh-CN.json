@@ -964,5 +964,7 @@
   "Menus are shown in English because there is no translation for {name} yet.": "由于还没有{name}翻译，菜单以英语显示。",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name}听写暂不支持离线使用。听写仍然输入英语。",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "字体列表中有适用于{name}的免费字体，例如 {name2}。只有在你选择字体时才会下载。",
+  "Collapse the ribbon": "折叠功能区",
+  "Always show the ribbon": "始终显示功能区",
   "Formatting for the selected text": "所选文本的格式"
 }

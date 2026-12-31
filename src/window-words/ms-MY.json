@@ -964,5 +964,7 @@
   "Menus are shown in English because there is no translation for {name} yet.": "Menu dipaparkan dalam bahasa Inggeris kerana belum ada terjemahan untuk {name}.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Imlak dalam {name} belum tersedia di luar talian. Imlak masih menaip bahasa Inggeris.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Fon percuma untuk {name} ada dalam senarai fon, contohnya {name2}. Fon hanya dimuat turun apabila anda memilihnya.",
+  "Collapse the ribbon": "Runtuhkan reben",
+  "Always show the ribbon": "Sentiasa tunjukkan reben",
   "Formatting for the selected text": "Pemformatan untuk teks yang dipilih"
 }

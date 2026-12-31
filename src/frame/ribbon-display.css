@@ -1,0 +1,17 @@
+/* Showing and hiding the ribbon (ribbon-display.js) */
+html.bd-window .bd-ribbon-display {
+  display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 28px; height: 27px; margin: 0 6px 0 4px;
+  padding: 0; color: var(--bd-ink2); background: none; border: 1px solid transparent; border-radius: 4px; cursor: pointer;
+}
+html.bd-window .bd-ribbon-display:hover { background: var(--bd-tint); }
+html.bd-window .bd-ribbon-display:focus-visible { outline: 2px solid var(--bd-accent2); outline-offset: 1px; }
+html.bd-window .bd-ribbon-display-mark {
+  width: 7px; height: 7px; margin-top: 4px; border-left: 1.5px solid currentColor; border-top: 1.5px solid currentColor; transform: rotate(45deg);
+}
+html.bd-window.bd-ribbon-hidden .bd-ribbon-display-mark { margin-top: -3px; transform: rotate(225deg); }
+html.bd-window.bd-ribbon-hidden #toolbar { display: none; }
+html.bd-window.bd-ribbon-hidden.bd-ribbon-peek .workspace { position: relative; }
+html.bd-window.bd-ribbon-hidden.bd-ribbon-peek #toolbar {
+  position: absolute; z-index: 55; right: 0; left: 0; display: flex;
+  border-bottom: 1px solid var(--bd-rule); box-shadow: 0 8px 18px rgba(0, 0, 0, .18);
+}

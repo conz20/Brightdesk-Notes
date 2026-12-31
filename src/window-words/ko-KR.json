@@ -964,5 +964,7 @@
   "Menus are shown in English because there is no translation for {name} yet.": "{name} 번역이 아직 없어 메뉴가 영어로 표시됩니다.",
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} 받아쓰기는 아직 오프라인에서 사용할 수 없습니다. 받아쓰기는 계속 영어로 입력합니다.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name}용 무료 글꼴은 글꼴 목록에 있습니다(예: {name2}). 글꼴은 선택할 때만 다운로드됩니다.",
+  "Collapse the ribbon": "리본 축소",
+  "Always show the ribbon": "항상 리본 표시",
   "Formatting for the selected text": "선택한 텍스트 서식"
 }
