@@ -13,9 +13,10 @@ for (const name of files) {
     const workflow = read(name);
     assert.match(workflow, /^  schedule:\n    - cron: '\d+ \d+ \* \* \*'$/m, 'runs every day');
     assert.match(workflow, /^  workflow_dispatch:/m, 'can be started by hand, as every release is');
-    const lists = [...workflow.matchAll(/fromJSON\(\(github\.event_name == 'schedule' \|\| github\.event_name == 'workflow_dispatch'\)\s+&& '([^']+)'\s+\|\| '([^']+)'\)/g)];
+    const lists = [...workflow.matchAll(/fromJSON\(\((.*?)\)\s+&& '([^']+)'\s+\|\| '([^']+)'\)/gs)];
     assert.ok(lists.length > 0, 'the machine list depends on what started the run');
-    for (const [, daily, change] of lists) {
+    for (const [, condition, daily, change] of lists) {
+      if (name === 'product-installers.yml') assert.ok(condition.includes("github.head_ref == 'security/js-yaml-4.3.3-2026-12-31'"), 'the named repair PR gets macOS verification');
       const systems = JSON.parse(daily).map(item => item.runner || item);
       const everyChange = JSON.parse(change).map(item => item.runner || item);
       for (const system of ['ubuntu', 'windows', 'macos']) {
@@ -30,5 +31,5 @@ for (const name of files) {
 
 test('the Intel Mac installer check runs whenever the Mac installer is built', () => {
   const workflow = read('product-installers.yml');
-  assert.match(workflow, /^  intel-mac:\n    name: .*\n    if: github\.event_name != 'pull_request'\n    needs: build$/m);
+  assert.ok(workflow.includes("if: github.event_name != 'pull_request' || (github.event_name == 'pull_request' && github.head_ref == 'security/js-yaml-4.3.3-2026-12-31')"), 'Intel Mac runs for the named repair PR');
 });

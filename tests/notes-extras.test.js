@@ -232,6 +232,64 @@ test('files of a protected section stay locked in a backup', async t => {
   assert.doesNotMatch(copy.toString('latin1'), /milk/);
 });
 
+
+function stopAttachmentReplaceAt(step) {
+  const stopped = Object.assign(new Error(`stopped at ${step}`), { code: 'EIO' });
+  return {
+    ...fs,
+    async open(target, flags, mode) {
+      if (step === 'open' && flags === 'wx') throw stopped;
+      const handle = await fs.open(target, flags, mode);
+      if (flags !== 'wx') return handle;
+      let written = 0;
+      return {
+        async write(buffer, offset, length, position) {
+          if (step === 'write' && written > 0) throw stopped;
+          const size = step === 'write' ? Math.max(1, Math.floor(length / 2)) : length;
+          const result = await handle.write(buffer, offset, size, position);
+          written += result.bytesWritten;
+          return result;
+        },
+        async sync() {
+          if (step === 'sync') throw stopped;
+          return handle.sync();
+        },
+        close: () => handle.close()
+      };
+    },
+    async rename(from, to) {
+      if (step === 'rename') throw stopped;
+      return fs.rename(from, to);
+    }
+  };
+}
+
+test('replacing a Notes attachment after recovery keeps the old file whole if interrupted', async t => {
+  const folder = await place(t);
+  const baseDirectory = path.join(folder, 'attachments');
+  const original = createNotesAttachmentStore({ baseDirectory });
+  const file = await original.importBytes('list.txt', Buffer.from('the complete old attachment'));
+  const target = await original.resolvePath(file);
+
+  for (const step of ['open', 'write', 'sync', 'rename']) {
+    const interrupted = createNotesAttachmentStore({
+      baseDirectory,
+      io: stopAttachmentReplaceAt(step)
+    });
+    await assert.rejects(
+      interrupted.putBack(file.id + '.txt', Buffer.from('the replacement attachment')),
+      new RegExp(`stopped at ${step}`)
+    );
+    assert.equal(await fs.readFile(target, 'utf8'), 'the complete old attachment', `the old attachment survives ${step}`);
+    assert.deepEqual(await fs.readdir(baseDirectory), [path.basename(target)], `no partial attachment remains after ${step}`);
+  }
+
+  const healthy = createNotesAttachmentStore({ baseDirectory });
+  await healthy.putBack(file.id + '.txt', Buffer.from('the replacement attachment'));
+  assert.equal(await fs.readFile(target, 'utf8'), 'the replacement attachment');
+  assert.deepEqual(await fs.readdir(baseDirectory), [path.basename(target)]);
+});
+
 test('a recording with pictures is known as a video', async t => {
   const store = createNotesAttachmentStore({ baseDirectory: await place(t) });
   const head = Buffer.from([0x1a, 0x45, 0xdf, 0xa3]);
