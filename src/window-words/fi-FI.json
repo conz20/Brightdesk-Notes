@@ -965,5 +965,9 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Sanelu kielellä {name} ei ole vielä käytettävissä ilman yhteyttä. Sanelu kirjoittaa edelleen englantia.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Ilmaisia fontteja kielelle {name} on fonttiluettelossa, esimerkiksi {name2}. Fontti ladataan vain, kun valitset sen.",
   "Collapse the ribbon": "Kutista valintanauha",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Tällaista tiedostoa ei voi avata. Valitse DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML- tai BDESK-tiedosto.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Tästä tulisi yli 250 000 solua.",
+  "This file has more than 256 sheets.": "Tässä tiedostossa on yli 256 taulukkoa.",
+  "This file could not be imported.": "Tätä tiedostoa ei voitu tuoda.",
   "Always show the ribbon": "Näytä valintanauha aina"
 }

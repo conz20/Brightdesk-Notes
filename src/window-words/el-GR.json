@@ -965,5 +965,9 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Η υπαγόρευση σε {name} δεν είναι ακόμη διαθέσιμη εκτός σύνδεσης. Η υπαγόρευση εξακολουθεί να γράφει Αγγλικά.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Δωρεάν γραμματοσειρές για {name} υπάρχουν στη λίστα γραμματοσειρών, για παράδειγμα {name2}. Μια γραμματοσειρά λαμβάνεται μόνο όταν την επιλέξετε.",
   "Collapse the ribbon": "Σύμπτυξη της κορδέλας",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Αυτό το είδος αρχείου δεν μπορεί να ανοίξει. Επιλέξτε ένα αρχείο DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML ή BDESK.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Έτσι θα δημιουργούνταν πάνω από 250.000 κελιά.",
+  "This file has more than 256 sheets.": "Αυτό το αρχείο έχει περισσότερα από 256 φύλλα.",
+  "This file could not be imported.": "Δεν ήταν δυνατή η εισαγωγή αυτού του αρχείου.",
   "Always show the ribbon": "Να εμφανίζεται πάντα η κορδέλα"
 }

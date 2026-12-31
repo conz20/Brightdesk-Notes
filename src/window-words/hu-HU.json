@@ -965,5 +965,9 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "A diktálás {name} nyelven még nem érhető el offline. A diktálás továbbra is angolul ír.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} nyelvhez ingyenes betűtípusok találhatók a betűtípuslistában, például {name2}. Egy betűtípus csak akkor töltődik le, ha kiválasztja.",
   "Collapse the ribbon": "Menüszalag összecsukása",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Az ilyen fájl nem nyitható meg. Válasszon DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML vagy BDESK fájlt.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Ezzel több mint 250 000 cella keletkezne.",
+  "This file has more than 256 sheets.": "Ebben a fájlban több mint 256 munkalap van.",
+  "This file could not be imported.": "Ezt a fájlt nem sikerült importálni.",
   "Always show the ribbon": "Menüszalag megjelenítése mindig"
 }

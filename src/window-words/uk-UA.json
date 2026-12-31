@@ -965,5 +965,9 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Диктування мовою «{name}» поки що недоступне без інтернету. Диктування й далі пише англійською.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Безкоштовні шрифти для мови «{name}» є у списку шрифтів, наприклад {name2}. Шрифт завантажується лише тоді, коли ви його вибираєте.",
   "Collapse the ribbon": "Згорнути стрічку",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Файл такого типу відкрити не можна. Виберіть файл DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML або BDESK.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Вийде понад 250 000 клітинок.",
+  "This file has more than 256 sheets.": "У цьому файлі понад 256 аркушів.",
+  "This file could not be imported.": "Не вдалося імпортувати цей файл.",
   "Always show the ribbon": "Завжди показувати стрічку"
 }

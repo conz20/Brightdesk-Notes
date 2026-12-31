@@ -965,5 +965,9 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Rubutu da murya a {name} bai samu ba tare da intanet ba tukuna. Rubutu da murya yana ci gaba da rubuta Turanci.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Akwai rubutun kyauta na {name} a jerin rubutun, misali {name2}. Ana sauke rubutu ne kawai idan ka zaɓe shi.",
   "Collapse the ribbon": "Naɗe ribbon",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Ba za a iya buɗe irin wannan fayil ba. Zaɓi fayil na DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML ko BDESK.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Wannan zai yi fiye da sel 250,000.",
+  "This file has more than 256 sheets.": "Wannan fayil yana da takardu fiye da 256.",
+  "This file could not be imported.": "Ba a iya shigo da wannan fayil ba.",
   "Always show the ribbon": "Koyaushe nuna ribbon"
 }

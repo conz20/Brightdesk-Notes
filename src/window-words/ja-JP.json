@@ -965,5 +965,9 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name} の音声入力はまだオフラインで利用できません。音声入力は引き続き英語で入力します。",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "{name} 用の無料フォントはフォント一覧にあります（例: {name2}）。フォントは選んだときだけダウンロードされます。",
   "Collapse the ribbon": "リボンを折りたたむ",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "この種類のファイルは開けません。DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML、BDESK のいずれかのファイルを選んでください。",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "250,000 セルを超えてしまいます。",
+  "This file has more than 256 sheets.": "このファイルには 256 枚を超えるシートがあります。",
+  "This file could not be imported.": "このファイルはインポートできませんでした。",
   "Always show the ribbon": "常にリボンを表示する"
 }

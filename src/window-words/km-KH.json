@@ -965,5 +965,9 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "ការនិយាយសរសេរជា {name} មិនទាន់អាចប្រើដោយគ្មានអ៊ីនធឺណិតនៅឡើយទេ។ ការនិយាយសរសេរនៅតែវាយជាភាសាអង់គ្លេស។",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "ពុម្ពអក្សរឥតគិតថ្លៃសម្រាប់ {name} មាននៅក្នុងបញ្ជីពុម្ពអក្សរ ឧទាហរណ៍ {name2}។ ពុម្ពអក្សរត្រូវបានទាញយកតែនៅពេលអ្នកជ្រើសរើសវាប៉ុណ្ណោះ។",
   "Collapse the ribbon": "បង្រួមខ្សែបូ",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "មិនអាចបើកឯកសារប្រភេទនេះបានទេ។ សូមជ្រើសឯកសារ DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML ឬ BDESK។",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "ការនេះនឹងបង្កើតក្រឡាលើសពី 250,000។",
+  "This file has more than 256 sheets.": "ឯកសារនេះមានសន្លឹកច្រើនជាង 256។",
+  "This file could not be imported.": "មិនអាចនាំចូលឯកសារនេះបានទេ។",
   "Always show the ribbon": "បង្ហាញខ្សែបូជានិច្ច"
 }

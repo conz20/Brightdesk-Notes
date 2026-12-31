@@ -965,5 +965,9 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "{name}听写暂不支持离线使用。听写仍然输入英语。",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "字体列表中有适用于{name}的免费字体，例如 {name2}。只有在你选择字体时才会下载。",
   "Collapse the ribbon": "折叠功能区",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "无法打开这种文件。请选择 DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML 或 BDESK 文件。",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "这将产生超过 250,000 个单元格。",
+  "This file has more than 256 sheets.": "此文件的工作表超过 256 个。",
+  "This file could not be imported.": "无法导入此文件。",
   "Always show the ribbon": "始终显示功能区"
 }
