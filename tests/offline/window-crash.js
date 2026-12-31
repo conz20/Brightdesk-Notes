@@ -1,0 +1,106 @@
+"use strict";
+
+// Loaded into the real Notes before it starts (electron -r). It adds some words, stops the window's
+// process by force, answers the restart message as a person would, and looks for the words.
+const fs = require("node:fs");
+const { app, dialog, BrowserWindow } = require("electron");
+// How a person starts a page and finds it again in Notes.
+const steps = {
+  storageKey: 'brightdesk-docs-v3',
+  editorId: 'notes-editor',
+  startNewWork: "document.getElementById('notes-add-page').click(); await wait(600);",
+  search: words => `
+    const search = document.getElementById('notes-search');
+    search.value = ${JSON.stringify(words)};
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    await wait(1200);
+    return document.querySelectorAll('.notes-search-result').length;`
+};
+
+const WORDS = "Kept after the window stopped";
+const result = { messages: [] };
+app.commandLine.appendSwitch("proxy-server", "127.0.0.1:9");
+dialog.showMessageBox = async (...values) => {
+  const options = values.at(-1);
+  result.messages.push({
+    message: options.message,
+    detail: options.detail,
+    buttons: options.buttons,
+  });
+  return { response: 0 };
+};
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function until(check, what) {
+  const end = Date.now() + 30000;
+  while (Date.now() < end) {
+    const value = await check();
+    if (value) return value;
+    await sleep(200);
+  }
+  throw new Error(`Timed out waiting for ${what}.`);
+}
+const showing = (file) =>
+  BrowserWindow.getAllWindows().find(
+    (w) =>
+      !w.isDestroyed() &&
+      !w.webContents.isCrashed() &&
+      !w.webContents.isLoading() &&
+      w.webContents.getURL().endsWith(file),
+  );
+const run = (win, code) =>
+  win.webContents.executeJavaScript(
+    `(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)); ${code} })()`,
+    true,
+  );
+const ready = `for (let i = 0; i < 100 && !document.getElementById('${steps.editorId}'); i += 1) await wait(200);`;
+
+async function crashAndReturn() {
+  const terms = await until(() => showing("terms.html"), "the agreement");
+  await run(
+    terms,
+    `
+    for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight) { e.scrollTop = e.scrollHeight; e.dispatchEvent(new Event('scroll')); }
+    const tick = document.querySelector('input[type=checkbox]'); if (tick && !tick.checked) tick.click();
+    await wait(300); setTimeout(() => document.getElementById('accept').click(), 100);`,
+  );
+  const product = await until(
+    () => showing("index.html"),
+    "the Notes window",
+  );
+  await run(
+    product,
+    `${ready} ${steps.startNewWork} 
+    const editor = document.getElementById('${steps.editorId}');
+    editor.focus();
+    editor.insertAdjacentHTML('beforeend', '<p>${WORDS}</p>');
+    editor.dispatchEvent(new Event('input', { bubbles: true }));
+    await wait(1500);`,
+  );
+  result.foundBefore = await run(product, steps.search(WORDS));
+  product.webContents.forcefullyCrashRenderer();
+  await until(() => result.messages.length, "the restart message");
+  await until(() => showing("index.html"), "the window to start again");
+  result.savedAfter = await run(
+    product,
+    `return (localStorage.getItem('${steps.storageKey}') || '').includes('${WORDS}');`,
+  );
+  await run(product, ready);
+  for (let i = 0; i < 10 && !result.foundAfter; i += 1) {
+    result.foundAfter = await run(product, steps.search(WORDS));
+    if (!result.foundAfter) await sleep(1000);
+  }
+}
+
+app.whenReady().then(async () => {
+  try {
+    await crashAndReturn();
+  } catch (error) {
+    result.error = String(error?.stack || error);
+  }
+  fs.writeFileSync(
+    process.env.BRIGHTDESK_CRASH_RESULT,
+    JSON.stringify(result, null, 2),
+  );
+  app.exit(0);
+});
