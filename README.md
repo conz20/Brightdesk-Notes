@@ -157,6 +157,16 @@ Installers are built and verified by this repository's release workflow. Publish
 
 The complete ten-product desktop suite remains available from [Brightdesk-suite](https://github.com/conz20/Brightdesk-suite).
 
+### Opening Brightdesk Notes on a Mac for the first time
+
+The Mac installers are not yet signed by Apple, so the first time you open Brightdesk Notes, macOS stops it and says it cannot check it for harmful software. Brightdesk works the same once it is open, including dictation. To open it the first time:
+
+1. Open **System Settings** and click **Privacy & Security**.
+2. Scroll down to **Security**, find the message about Brightdesk Notes and click **Open Anyway**.
+3. Click **Open Anyway** again and enter your Mac password.
+
+After that, Brightdesk Notes opens normally every time. macOS asks once for the microphone the first time you dictate. Since macOS Sequoia, Control-clicking the product and choosing Open no longer gets past this check, so use the steps above. The same steps appear on the last screen of the Mac installer.
+
 ## Quality and security
 
 Pull requests and pushes run one Ubuntu-based product validation job, including the dependency lock, third-party licence, release-preflight and high-severity dependency checks. Windows/macOS cross-platform tests and native-helper checks are separate owner-triggered workflows so they do not consume the private Actions allowance on every push. Dependabot checks npm packages and GitHub Actions weekly.
