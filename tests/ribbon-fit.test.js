@@ -71,7 +71,7 @@ test("hidden button names stay readable to screen readers, and an opened group f
   const style = read("frame/ribbon-fit.css");
   assert.match(
     style,
-    /bd-ribbon-fit-icons \.bd-tool-small \.bd-caption \{\s*position: absolute;[^}]*clip-path: inset\(50%\)/,
+    /bd-ribbon-fit-icons \.bd-tool-small:has\(svg\) \.bd-caption \{\s*position: absolute;[^}]*clip-path: inset\(50%\)/,
   );
   assert.match(
     style,
@@ -90,4 +90,18 @@ test("after folding, folded groups open again wherever they now fit, so no space
   const source = read("frame/ribbon-fit.js");
   assert.match(source, /const used = applyUntilFits\(overflows, stepsFor\(toolbar\)\);\s*refill\(toolbar, overflows\);/);
   assert.match(source, /unfold\(group\);\s*if \(overflows\(\)\) fold\(group\);/);
+});
+
+test("a small button without an icon keeps its name when the ribbon is tight", () => {
+  const style = read("frame/ribbon-fit.css");
+  const hiding = [
+    ...style.matchAll(/([^{}]*bd-ribbon-fit-icons[^{}]*\.bd-caption)\s*\{/g),
+  ].map(([, selector]) => selector.trim());
+  assert.ok(hiding.length > 0, "nothing hides the names");
+  for (const selector of hiding)
+    assert.match(
+      selector,
+      /\.bd-tool-small:has\(svg\)/,
+      `${selector} also empties buttons that have no icon`,
+    );
 });
