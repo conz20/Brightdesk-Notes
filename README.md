@@ -345,7 +345,7 @@ Opening the program while it is already open now shows the open window. Two copi
 
 ### Readable text
 
-The hint in an empty box, the number in the recycle bin and the name on every section tab have colours chosen for this: all can be read in light and dark mode (a contrast of at least 4.5 to 1). `tests/readable-text.test.js` checks this.
+The hint in an empty box, the hint on an empty page, the number in the recycle bin and the name on every section tab have colours chosen for this: all can be read in light and dark mode (a contrast of at least 4.5 to 1). `tests/readable-text.test.js` checks this.
 
 ### Mac microphone and camera permission
 
