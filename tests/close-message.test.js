@@ -48,7 +48,8 @@ test("closing with AutoSave off still says so", async () => {
 
 test("the question is in every language, with its own words for Save", async () => {
   const english = await ask({}, true, true);
-  for (const file of fs.readdirSync(folder)) {
+  // The kinds of English are checked in english-variants.test.js.
+  for (const file of fs.readdirSync(folder).filter((name) => !name.startsWith("en-"))) {
     const words = readWords(folder, file.replace(".json", ""));
     for (const failed of [true, false]) {
       const shown = await ask(words, true, failed);
