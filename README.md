@@ -346,7 +346,7 @@ Opening the program while it is already open now shows the open window. Two copi
 
 ### Readable text
 
-The hint in an empty box, the number in the recycle bin and the name on every section tab have colours chosen for this: all can be read in light and dark mode (a contrast of at least 4.5 to 1). `tests/readable-text.test.js` checks this.
+The hint in an empty box, the hint on an empty page, the number in the recycle bin and the name on every section tab have colours chosen for this: all can be read in light and dark mode (a contrast of at least 4.5 to 1). `tests/readable-text.test.js` checks this.
 
 ### Mac microphone and camera permission
 
@@ -401,3 +401,11 @@ OneNote sections, notebooks and packages are read and written on this computer b
 ## When the Mac checks run
 
 Windows and Linux checks run on every change to Brightdesk Notes. The Mac checks run once a day, early in the morning Sydney time, and in every run started by hand, which includes every release. The free GitHub plan has few Mac machines, and running them on every change held all work up for more than a day. A fault that affects only Mac can therefore reach `main` and be found the next morning. The project owner approved this on 28 December 2026.
+
+### Dependency security note
+
+The build-time `js-yaml` dependency is locked to patched version `4.3.3` to address GHSA-2xrw-5p2q-h55j. Electron Builder remains pinned at `26.18.1`. This is a dependency and lockfile security update only; it does not change the product UI, customer data formats or application workflows.
+
+### Stage 2 attachment replacement protection
+
+Notes attachment replacement during restore, lock/unlock and recovery now uses the same flushed, atomic safe-save helper as document exports. The new failure-injection test stops the actual attachment replacement at file creation, partial write, flush and rename, verifies the previously stored attachment stays byte-for-byte intact with no partial file left behind, then confirms a subsequent replacement succeeds. Attachment IDs, file formats and the Notes customer workflow are unchanged.

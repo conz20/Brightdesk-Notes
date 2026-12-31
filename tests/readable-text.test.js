@@ -68,3 +68,20 @@ test('the number in the recycle bin can be read in light and dark mode', () => {
   assert.ok(variable('color') && variable('background'), 'the number does not follow the window');
   for (const [mode, set] of [['light', light], ['dark', dark]]) readable(parts(set[variable('color')]), parts(set[variable('background')]), `the number in ${mode} mode`);
 });
+
+test('the hint on an empty page can be read on every page colour, in light and dark mode', () => {
+  const page = 'html.bd-notes .notes-window .notes-rich-editor';
+  const plain = /(?:^|[;\s])color:\s*var\((--bd-[a-z0-9]+)\)/.exec(rule(styles, `${page}.is-plain:empty::before`))?.[1];
+  assert.ok(plain, 'the hint on a plain page does not follow the window');
+  for (const [mode, set] of [['light', light], ['dark', dark]]) {
+    for (const behind of ['--bd-field', '--bd-panel', '--bd-ribbon'].filter(x => set[x])) readable(parts(set[plain]), parts(set[behind]), `the hint on a plain page in ${mode} mode`);
+  }
+  // A coloured page keeps its light paper in dark mode, so its hint stays dark.
+  const ink = /(?:^|[;\s])color:\s*(#[0-9a-f]{6})/i.exec(rule(styles, `${page}:empty::before`))?.[1];
+  assert.ok(ink, 'the hint on a coloured page has no colour of its own');
+  const html = read('index.html');
+  const start = html.indexOf('id="notes-page-background"');
+  const papers = [...html.slice(start, html.indexOf('</select>', start)).matchAll(/value="(#[0-9a-f]{6})"/gi)].map(([, colour]) => colour);
+  assert.ok(papers.length >= 3, `only ${papers.length} page colours found`);
+  for (const paper of papers) readable(parts(ink), parts(paper), `the hint on ${paper} paper`);
+});
