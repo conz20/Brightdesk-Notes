@@ -165,6 +165,7 @@ test('the page tools work in the real window without the internet', { skip: !ena
   await t.test('the accessibility check names each problem, and replay leaves the drawing alone', () => {
     assert.deepEqual(seen.problems, ['Table without a header row', 'Heading that skips a level', 'Link that shows only its address']);
     assert.ok(seen.replay);
+    assert.deepEqual(seen.pen, ['#b3261e', 6, 'pen', 1], 'a kept pen can be used again');
   });
 
   await t.test('a folder of Markdown notes becomes a notebook with working links and pictures', () => {
@@ -179,6 +180,7 @@ test('the page tools work in the real window without the internet', { skip: !ena
     assert.ok(rome.content.includes(`brightdesk-notes:${ids.Home}`), rome.content);
     assert.deepEqual(seen.pictureShown, { alt: 'Old town', wide: true });
     assert.deepEqual(seen.pictureTurned, { wide: false, kept: true });
+    assert.deepEqual(seen.pictureCropped, { size: [20, 20], crop: [0, 0, 100, 50] });
     assert.deepEqual(seen.copiedPicture, {
       files: 1,
       shown: true,

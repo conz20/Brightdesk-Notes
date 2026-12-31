@@ -159,3 +159,10 @@ html.bd-notes .notes-result-list h3 { margin: 0 0 5px; color: var(--bd-quiet); f
 html.bd-notes .notes-window .is-shown-problem { outline: 3px solid var(--bd-accent2); outline-offset: 3px; }
 html.bd-notes .is-page-locked :is(.notes-part-tools, [data-notes-canvas-ui="1"]) { display: none; }
 html.bd-notes .notes-window .is-page-locked .notes-rich-editor { cursor: default; }
+html.bd-notes .notes-crop-dialog { width: fit-content; max-width: 94vw; }
+html.bd-notes .notes-crop-stage { position: relative; width: fit-content; margin: 0 auto 12px; overflow: hidden; cursor: crosshair; touch-action: none; user-select: none; }
+html.bd-notes .notes-crop-stage:focus-visible { outline: 2px solid var(--bd-accent2); outline-offset: 3px; }
+html.bd-notes .notes-crop-stage img { display: block; min-width: 200px; max-width: min(860px, 86vw); max-height: 62vh; }
+html.bd-notes .notes-crop-stage i { position: absolute; box-sizing: border-box; border: 2px solid #fff; outline: 2px solid #0b6480; box-shadow: 0 0 0 9999px rgb(0 0 0 / 45%); pointer-events: none; }
+html.bd-notes .notes-pen-line { display: block; width: 20px; border-radius: 7px; box-shadow: 0 0 0 1px rgb(128 128 128 / 45%); }
+html.bd-notes .notes-pen-line.is-marker { border-radius: 1px; opacity: .55; }

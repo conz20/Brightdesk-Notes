@@ -468,6 +468,7 @@
   // The drawing tools already existed, so they are kept and only given the new look.
   function arrangeDrawTab(toolbar) {
     window.BrightdeskNotesWords.addTools(toolbar);
+    window.BrightdeskNotesPage.addPens(toolbar);
     frame.large(frame.group(toolbar, 'Draw'), 'play', 'Replay', window.BrightdeskNotesPage.replay);
     toolbar.querySelectorAll('.ribbon-group').forEach(box => box.classList.add('bd-group'));
     toolbar.querySelectorAll('.ribbon-group-label').forEach(label => {

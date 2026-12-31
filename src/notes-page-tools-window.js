@@ -709,6 +709,64 @@
     requestAnimationFrame(draw);
   }
 
+  /* ---------- pens to use again ---------- */
+  const PENS = 'brightdesk-notes-pens';
+  const MOST_PENS = 10;
+
+  function pens() {
+    try {
+      const list = JSON.parse(localStorage.getItem(PENS) || '[]');
+      const sound = pen => ['pen', 'highlighter'].includes(pen?.tool) && /^#[0-9a-f]{6}$/i.test(pen.color) && pen.width >= 1 && pen.width <= 20;
+      return Array.isArray(list) ? list.filter(sound).slice(0, MOST_PENS) : [];
+    } catch {
+      return [];
+    }
+  }
+  const keepPens = list => {
+    localStorage.setItem(PENS, JSON.stringify(list));
+    renderToolbar();
+  };
+  const samePen = (one, two) => one.tool === two.tool && one.color.toLowerCase() === two.color.toLowerCase() && one.width === two.width;
+
+  function usePen(pen) {
+    const isMarker = pen.tool === 'highlighter';
+    state[isMarker ? 'notesHighlighterColor' : 'notesInkColor'] = pen.color;
+    state[isMarker ? 'notesHighlighterWidth' : 'notesInkWidth'] = pen.width;
+    selectNotesInkTool(pen.tool);
+  }
+
+  function addPens(toolbar) {
+    const { group, large, stack, tool, menu, make } = window.BrightdeskFrame;
+    const box = group(toolbar, 'My pens');
+    const isMarker = state.notesInkTool === 'highlighter';
+    const now = {
+      tool: isMarker ? 'highlighter' : 'pen',
+      color: isMarker ? state.notesHighlighterColor : state.notesInkColor,
+      width: isMarker ? state.notesHighlighterWidth : state.notesInkWidth
+    };
+    const list = pens();
+    large(box, 'plus', 'Keep this pen', () => {
+      if (!list.some(pen => samePen(pen, now))) keepPens([...list, now].slice(-MOST_PENS));
+    });
+    if (!list.length) return;
+    const rows = stack(box, 'bd-rows');
+    const lines = [stack(rows, 'bd-row'), stack(rows, 'bd-row')];
+    list.forEach((pen, index) => {
+      const name = t(pen.tool === 'pen' ? 'notes.penTool' : 'notes.highlighter');
+      const button = tool(lines[index % 2], { caption: `${name}, ${pen.color}, ${pen.width} px`, pressed: samePen(pen, now), action: () => usePen(pen) });
+      const line = make('span', { className: `notes-pen-line${pen.tool === 'pen' ? '' : ' is-marker'}` });
+      line.style.background = pen.color;
+      line.style.height = `${Math.min(14, Math.max(2, pen.width))}px`;
+      button.append(line);
+      button.addEventListener('contextmenu', event => {
+        event.preventDefault();
+        menu(button, name, [{ caption: 'Remove', pick: () => keepPens(list.filter(item => item !== pen)) }]);
+      });
+      // Delete does the same from the keyboard.
+      button.addEventListener('keydown', event => event.key === 'Delete' && keepPens(list.filter(item => item !== pen)));
+    });
+  }
+
   /* ---------- a folder of Markdown notes ---------- */
   function pageFrom(note, ids, findNote) {
     const { tags, text } = rules.readFrontMatter(note.text);
@@ -851,6 +909,7 @@
     showRecent,
     checkAccessibility,
     replay,
+    addPens,
     importFolder
   });
 })();

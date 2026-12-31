@@ -390,7 +390,8 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 - **Templates of your own.** Insert > New page > Save page as template keeps any page as a template. Right-click a section to choose what its new pages start from.
 - **Lock page.** Review > Lock page keeps the words and drawing of a page as they are until it is unlocked. It is not a password.
 - **Getting around.** Back and Forward (Alt+Left and Alt+Right), Recent edits, Switch notebook (Ctrl+G), Duplicate for pages and sections, Make subpage, Move up a level, and Copy link to page.
-- **Pictures.** Turn a picture, and describe it for people who cannot see it.
+- **Pictures.** Turn a picture, show only a part of it, and describe it for people who cannot see it. The attached file itself never changes.
+- **My pens.** Draw > Keep this pen remembers up to ten pens with their colour and thickness. Right-click one, or press Delete on it, to remove it.
 - **Check accessibility.** Review lists pictures without a description, tables without a header row, headings that skip a level, and links that show only an address.
 - **Text direction, ink replay and calendar files.** View sets a page to run from right to left. Draw > Replay draws the ink again from the start. Follow up > Save as calendar file saves open tasks for another calendar program.
 - **Folders of Markdown notes.** File > Open brings in an Obsidian vault or another folder of Markdown notes as a new notebook, with its links, tags and pictures. The folder is only read. Hidden folders and shortcuts to other places are skipped.

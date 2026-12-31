@@ -107,4 +107,4 @@ Branch `feat/notes-writing-and-finding-tools-2027-01-01`, made from main at `4b6
   - `npm test` - 1072 tests: 1062 passed, 0 failed, 10 skipped (real-window checks that need a display, and 4 that were skipped before).
   - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a npm run test:offline` - 20 of 20 passed, with the new `tests/notes-page-tools.e2e.test.js`.
 - **Windows and macOS:** outstanding until the checks on the pull request have run there. The installed program has not been checked with these tools yet.
-- **Translations:** the 76 new phrases are in all 58 wording files. They are machine-made and not yet checked by native speakers.
+- **Translations:** the 79 new phrases are in all 58 wording files. They are machine-made and not yet checked by native speakers.

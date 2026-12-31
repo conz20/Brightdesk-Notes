@@ -102,7 +102,8 @@ test('a picture keeps its turn and its description, and older pictures still ope
     id,
     name: 'cat.png',
     turned: 0,
-    about: ''
+    about: '',
+    crop: null
   });
   const text = parts.writeFile({
     id,
@@ -115,6 +116,28 @@ test('a picture keeps its turn and its description, and older pictures still ope
   assert.ok(parts.isSound('picture', `${id}\ncat.png`));
   assert.ok(!parts.isSound('picture', `${id}\ncat.png\n45\nA cat`));
   assert.equal(parts.writeFile({ id, name: 'cat.png', turned: 0, about: '' }), `${id}\ncat.png`);
+});
+
+test('a picture keeps the part that is shown, also when it is turned', () => {
+  const file = { id: '3f2b8c1e-5d4a-4f6b-8a7c-9d0e1f2a3b4c', name: 'cat.png', turned: 0, about: '' };
+  const text = parts.writeFile({ ...file, crop: [10, 20, 30, 40] });
+  assert.equal(text, `${file.id}\ncat.png\n0\n\n10 20 30 40`);
+  assert.ok(parts.isSound('picture', text));
+  assert.deepEqual(parts.readFile(text).crop, [10, 20, 30, 40]);
+  assert.deepEqual(parts.turnCrop([10, 20, 30, 40]), [40, 10, 40, 30]);
+  assert.deepEqual(
+    [1, 2, 3, 4].reduce(crop => parts.turnCrop(crop), [10, 20, 30, 40]),
+    [10, 20, 30, 40],
+    'four turns bring it back'
+  );
+  // The whole picture, and frames that do not fit, are not kept.
+  for (const crop of [
+    [0, 0, 100, 100],
+    [80, 0, 30, 50],
+    [0, 0, 2, 50],
+    [1.5, 0, 50, 50]
+  ])
+    assert.equal(parts.writeFile({ ...file, crop }), `${file.id}\ncat.png`);
 });
 
 function workspaceWithPages() {

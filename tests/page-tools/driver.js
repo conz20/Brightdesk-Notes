@@ -347,6 +347,16 @@ async function work(window) {
   await tab('draw');
   await wait(300);
   const ink = await run('return JSON.stringify(activeNotesPage().inkStrokes);');
+  await run("state.notesInkColor = '#b3261e'; state.notesInkWidth = 6; selectNotesInkTool('pen');");
+  await wait(200);
+  await pressButton('Keep this pen');
+  await run("state.notesInkColor = '#287fa5'; state.notesInkWidth = 2; selectNotesInkTool('pen');");
+  await wait(200);
+  await picture('pens');
+  await run("document.querySelector('.notes-pen-line').closest('button').click();");
+  result.pen = await run(
+    "return [state.notesInkColor, state.notesInkWidth, state.notesInkTool, JSON.parse(localStorage.getItem('brightdesk-notes-pens')).length];"
+  );
   await pressButton('Replay');
   await wait(1600);
   result.replay = (await run('return JSON.stringify(activeNotesPage().inkStrokes);')) === ink;
@@ -369,6 +379,23 @@ async function work(window) {
   await wait(800);
   result.pictureTurned = await run(
     "const item = $('notes-editor').querySelector('.notes-part-view img'); return { wide: item.naturalWidth > item.naturalHeight, kept: activeNotesPage().content.includes('\\n90\\n') };"
+  );
+  // The picture now stands upright, 20 by 40. A frame over its upper half leaves 20 by 20.
+  await pressButton('Crop');
+  const stage = await run(
+    "const box = document.querySelector('.notes-crop-stage').getBoundingClientRect(); return { x: box.x, y: box.y, width: box.width, height: box.height };"
+  );
+  const drag = (type, across, down) =>
+    send('Input.dispatchMouseEvent', { type, x: stage.x + stage.width * across, y: stage.y + stage.height * down, button: 'left', buttons: 1, clickCount: 1 });
+  await drag('mousePressed', 0.001, 0.001);
+  await drag('mouseMoved', 0.6, 0.3);
+  await drag('mouseMoved', 0.999, 0.5);
+  await drag('mouseReleased', 0.999, 0.5);
+  await picture('crop');
+  await run("document.querySelector('dialog[open] .is-main').click();");
+  await wait(600);
+  result.pictureCropped = await run(
+    "const item = $('notes-editor').querySelector('.notes-part-view img'); return { size: [item.naturalWidth, item.naturalHeight], crop: window.BrightdeskNotesParts.readFile($('notes-editor').querySelector('pre.notes-part').textContent).crop };"
   );
   await run("await window.BrightdeskNotesPage.duplicate('page');");
   await wait(600);
