@@ -34,7 +34,30 @@ The stylesheet is packaged with the desktop product and does not load from GitHu
 
 ## Languages
 
-The Notes window, with its ribbon, menus, panes, pop-up windows and File area, can be shown in 59 languages: English (Australia), English for the United States, the United Kingdom, Canada, New Zealand, Ireland, South Africa and India (the same words, with each country's spelling, such as color and organize in American English), Amharic, Arabic, Bengali, Burmese, Chinese (Simplified and Traditional), Czech, Danish, Dutch, Filipino, Finnish, French, German, Greek, Gujarati, Hausa, Hebrew, Hindi, Hungarian, Igbo, Indonesian, Italian, Japanese, Kannada, Khmer, Korean, Malay, Malayalam, Marathi, Nepali, Norwegian (Bokmål), Persian, Polish, Portuguese (Brazil), Punjabi, Romanian, Russian, Sinhala, Slovak, Spanish, Swahili, Swedish, Tamil, Telugu, Thai, Turkish, Ukrainian, Urdu, Vietnamese, Yoruba and Zulu. Arabic, Hebrew, Persian and Urdu are shown right to left.
+The Notes window, with its ribbon, menus, panes, pop-up windows and File area, can be shown in 59 languages. The eight kinds of English differ only in spelling. Arabic, Hebrew, Persian and Urdu are shown right to left.
+
+| No. | Language | No. | Language | No. | Language |
+| ---: | --- | ---: | --- | ---: | --- |
+| 1 | English (Australia) | 21 | German (Germany): Deutsch (Deutschland) | 41 | Polish: Polski |
+| 2 | English (United States) | 22 | Greek: Ελληνικά | 42 | Portuguese (Brazil): Português (Brasil) |
+| 3 | English (United Kingdom) | 23 | Gujarati: ગુજરાતી | 43 | Punjabi: ਪੰਜਾਬੀ |
+| 4 | English (Canada) | 24 | Hausa | 44 | Romanian: Română |
+| 5 | English (New Zealand) | 25 | Hebrew: עברית | 45 | Russian: Русский |
+| 6 | English (Ireland) | 26 | Hindi: हिन्दी | 46 | Sinhala: සිංහල |
+| 7 | English (South Africa) | 27 | Hungarian: Magyar | 47 | Slovak: Slovenčina |
+| 8 | English (India) | 28 | Igbo: Asụsụ Igbo | 48 | Spanish (Spain): Español (España) |
+| 9 | Amharic: አማርኛ | 29 | Indonesian: Bahasa Indonesia | 49 | Swahili: Kiswahili |
+| 10 | Arabic: العربية | 30 | Italian: Italiano | 50 | Swedish: Svenska |
+| 11 | Bengali: বাংলা | 31 | Japanese: 日本語 | 51 | Tamil: தமிழ் |
+| 12 | Burmese: မြန်မာ | 32 | Kannada: ಕನ್ನಡ | 52 | Telugu: తెలుగు |
+| 13 | Chinese (Simplified): 简体中文 | 33 | Khmer: ខ្មែរ | 53 | Thai: ไทย |
+| 14 | Chinese (Traditional): 繁體中文 | 34 | Korean: 한국어 | 54 | Turkish: Türkçe |
+| 15 | Czech: Čeština | 35 | Malay: Bahasa Melayu | 55 | Ukrainian: Українська |
+| 16 | Danish: Dansk | 36 | Malayalam: മലയാളം | 56 | Urdu: اردو |
+| 17 | Dutch: Nederlands | 37 | Marathi: मराठी | 57 | Vietnamese: Tiếng Việt |
+| 18 | Filipino | 38 | Nepali: नेपाली | 58 | Yoruba: Yorùbá |
+| 19 | Finnish: Suomi | 39 | Norwegian: Norsk bokmål | 59 | Zulu: isiZulu |
+| 20 | French (France): Français (France) | 40 | Persian: فارسی |  |  |
 
 - **Follows this computer the first time it opens.** Notes reads the computer's own language and region (never the internet, an address or any online service) and sets four things: the menu language, the spelling language, the dictation language and a typing font for that language's writing system. Each can be changed under Help, Languages, and a choice the person makes is kept: detection never changes it again. **Use this computer's language** on the same page follows the computer once more. Somebody who already used Notes before keeps their settings.
 - When the computer's language has no menus yet, the menus are in English and the language page says so. Spelling, dictation and the font are still set where this copy has them. Dictation types English unless an offline speech model for the language is in this copy, and the language page says when it is not.
