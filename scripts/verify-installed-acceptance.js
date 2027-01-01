@@ -392,13 +392,18 @@ async function main() {
       let choices = [];
       let typed = '';
       // The checker of Windows starts with the first word, so type again until it answers.
-      for (let i = 0; i < 12 && choices.length < 4; i += 1) {
-        await page.run("() => { const box = document.getElementById('spelling-box'); document.querySelector('.bd-spelling-menu')?.hidePopover(); box.value = ''; box.focus(); }");
-        for (const key of 'recieved here ') {
-          await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key, text: key });
-          await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key });
+      // A slow checker, such as macOS on an Intel Mac, marks the word a while after typing, and typing again starts it over.
+      // So type now and then, and otherwise only open the menu again, for up to about 40 seconds.
+      for (let i = 0; i < 24 && choices.length < 4; i += 1) {
+        await page.run("() => document.querySelector('.bd-spelling-menu')?.hidePopover()");
+        if (i % 6 === 0) {
+          await page.run("() => { const box = document.getElementById('spelling-box'); box.value = ''; box.focus(); }");
+          for (const key of 'recieved here ') {
+            await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key, text: key });
+            await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key });
+          }
         }
-        await new Promise(done => setTimeout(done, 1000));
+        await new Promise(done => setTimeout(done, 1200));
         for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x: 240, y: 318, button: 'right', clickCount: 1 });
         await new Promise(done => setTimeout(done, 500));
         choices = await page.run("() => [...document.querySelectorAll('.bd-spelling-menu button')].map(button => button.textContent)");
