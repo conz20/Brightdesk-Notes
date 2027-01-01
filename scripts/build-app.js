@@ -26,10 +26,12 @@ function electronBuilderCli() {
 
 function builderInvocation(appId, platform, { root = path.resolve(__dirname, '..'), env = process.env } = {}) {
   if (!apps.has(appId) || !targets[platform]) return null;
+  // electron-builder signs nothing for a pull request unless it is told to. Without a certificate there is nothing to protect.
+  const signing = platform === 'mac' && !env.CSC_LINK && !env.CSC_NAME ? { CSC_FOR_PULL_REQUEST: 'true' } : {};
   return {
     command: process.execPath,
     args: [electronBuilderCli(), ...targets[platform], '--publish', 'never', '--config', path.join(root, 'electron-builder.app.config.js')],
-    options: { cwd: root, stdio: 'inherit', env: { ...env, BRIGHTDESK_APP_ID: appId } }
+    options: { cwd: root, stdio: 'inherit', env: { ...env, BRIGHTDESK_APP_ID: appId, ...signing } }
   };
 }
 

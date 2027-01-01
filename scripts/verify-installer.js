@@ -17,7 +17,8 @@ if (!folder || !fs.existsSync(folder)) throw new Error('Give the folder with the
 
 const releaseFolder = path.resolve(folder);
 process.env.BRIGHTDESK_APP_ID = path.basename(releaseFolder);
-const { productName } = require('../electron-builder.app.config.js');
+const { appId, productName } = require('../electron-builder.app.config.js');
+const { verifyMacSignature } = require('./verify-mac-signature.js');
 
 const pause = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const say = message => console.log(`[${productName}] ${message}`);
@@ -149,6 +150,7 @@ for (const way of { win: windows, mac, linux }[platform]()) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-customer-'));
   say(`${way.label}: installing`);
   const program = way.install();
+  if (platform === 'mac') verifyMacSignature(path.resolve(program, '../../..'), appId);
   useOffline(program, profile);
   say(`${way.label}: running the offline acceptance cases`);
   acceptOffline(program, way.label);

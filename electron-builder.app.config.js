@@ -41,6 +41,7 @@ const readingFiles = [
 
 const appName = appNames[appId];
 const appSlug = appSlugs[appId];
+const hasAppleCertificate = Boolean(process.env.CSC_LINK || process.env.CSC_NAME);
 
 module.exports = {
   appId: `org.brightdesk.${appId}`,
@@ -75,6 +76,10 @@ module.exports = {
     license: 'TERMS_AND_CONDITIONS.txt'
   },
   mac: {
+    // Until there is an Apple certificate, the product signs itself. With only the signature Electron came with,
+    // macOS cannot remember that the person allowed the microphone, and asks again and again.
+    // What is in Resources keeps its own signature: the voice files are checked against fixed checksums.
+    ...(hasAppleCertificate ? {} : { identity: '-', hardenedRuntime: false, signIgnore: ['\\.app/Contents/Resources/'] }),
     x64ArchFiles: 'Contents/Resources/native-host/dictation/**',
     icon: 'installer/icons/icon.icns',
     target: ['dmg', 'pkg', 'zip'],
