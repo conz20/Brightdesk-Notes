@@ -114,3 +114,12 @@ Branch `fix/rust-failure-fallback-2026-12-30`, made from main at `6c2998b4e15e58
 - **What changed:** every computer now sends the same word. `tests/update-privacy.test.js` runs the real library and reads the headers it would send.
 - **Also:** the steps for getting past a macOS security warning are gone from the install window, the installer's last screen and the README (owner's decision, 1 January 2027).
 - **Checked on Linux x86_64, Node.js 26.15.1.** An installed copy, Windows and macOS: outstanding.
+
+## Typing before the fonts are listed, 1 January 2027
+
+Branch `fix/typing-before-fonts-2027-01-01`.
+
+- **What went wrong:** the start-up waited for the list of fonts before it drew the work, so on a computer that is slow to list them there was nothing to type in.
+- **What changed:** the language is set first, then the work is drawn, then the fonts are read. The work is not drawn again when they arrive, so typing is not interrupted.
+- **Test:** `tests/slow-start.e2e.test.js` holds the list of fonts back and types meanwhile. It fails without the change and passes with it (Linux x86_64 container, Node.js 26.15.1).
+- **Windows and macOS:** outstanding until the offline checks have run there with this change.
