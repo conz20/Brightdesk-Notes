@@ -73,6 +73,60 @@
       "sha256": "5b369561da2c13c038e2a0fef1961ffd0f16ba374e5f94db49863c52bee484d0",
       "licence": "GPL-2.0 OR LGPL-2.1 OR MPL-1.1",
       "convertedFrom": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/da"
+    },
+    "cs": {
+      "file": "cs-CZ-3-0.bdic",
+      "sha256": "72f611fab36a24a335f611fae00a402c49e1309627d2fca289879c85e03a46d1",
+      "licence": "GPL-2.0",
+      "convertedFrom": "Ubuntu 24.04 package hunspell-cs 1:24.2.1-1"
+    },
+    "id": {
+      "file": "id-ID-3-0.bdic",
+      "sha256": "4c5967ec65907a49a175e497661a69ef56f1a413d81b954ea790b933696ecb68",
+      "licence": "LGPL-3.0",
+      "convertedFrom": "Ubuntu 24.04 package hunspell-id 1:24.2.1-1"
+    },
+    "ko": {
+      "file": "ko-3-0.bdic",
+      "sha256": "c3f96ac68d24d9e50a9cfb4054842093d41d5c923229770a4fcd525c12f180bb",
+      "licence": "GPL-3.0-or-later",
+      "convertedFrom": "Ubuntu 24.04 package hunspell-ko 0.7.94-2"
+    },
+    "nb": {
+      "file": "nb-NO-3-0.bdic",
+      "sha256": "7912467f909bfd26aefeec4b461d88fab22ddc5b6528bb6340c445ffd8ed6215",
+      "licence": "GPL-2.0",
+      "convertedFrom": "Ubuntu 24.04 package hunspell-no 1:24.2.1-1"
+    },
+    "pl": {
+      "file": "pl-PL-3-0.bdic",
+      "sha256": "32682fa3eb3ad1782d0fe0dc36a8a8694ee3473fcd0d7b81bf421fb9961bb4b3",
+      "licence": "GPL OR LGPL OR MPL OR Apache-2.0 OR CC-SA-1.0",
+      "convertedFrom": "Ubuntu 24.04 package hunspell-pl 1:24.2.1-1"
+    },
+    "pt-BR": {
+      "file": "pt-BR-3-0.bdic",
+      "sha256": "67332b54ac8327742f801ba2398d6a2c6973551e88a924073bf9f52c2e7dbd44",
+      "licence": "LGPL-3.0 OR MPL",
+      "convertedFrom": "Ubuntu 24.04 package hunspell-pt-br 1:24.2.1-1"
+    },
+    "sk": {
+      "file": "sk-SK-3-0.bdic",
+      "sha256": "e80c2a037814de2604647d364d1b4786fd7a92c1d2938cde655e6fa5c4d116a2",
+      "licence": "GPL-2.0 OR LGPL-2.1 OR MPL-1.1",
+      "convertedFrom": "Ubuntu 24.04 package hunspell-sk 1:24.2.1-1"
+    },
+    "uk": {
+      "file": "uk-UA-5-0.bdic",
+      "sha256": "dfa2b9d9239c463616c2996c3d7502de9189e16325e0163f50adde607865d86f",
+      "licence": "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1",
+      "convertedFrom": "Ubuntu 24.04 package hunspell-uk 1:24.2.1-1"
+    },
+    "vi": {
+      "file": "vi-VN-3-0.bdic",
+      "sha256": "858298a3b84834190ec37071d03694543e8e8c8b196aa1e748441c832d69a4be",
+      "licence": "GPL-2.0",
+      "convertedFrom": "Ubuntu 24.04 package hunspell-vi 1:24.2.1-1"
     }
   }
 }

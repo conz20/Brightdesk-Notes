@@ -48,7 +48,7 @@ test('English follows the English of the computer, and another language has its 
   assert.equal(spellingLanguageFor('en-AU', ['de-DE']), 'en-AU');
   assert.equal(spellingLanguageFor('en-AU', []), 'en-AU');
   assert.equal(spellingLanguageFor('fr', ['en-US']), 'fr');
-  assert.equal(spellingLanguageFor('pl', ['en-US']), null);
+  assert.equal(spellingLanguageFor('fi', ['en-US']), null);
 });
 
 test('a language without a word list is not checked with the list of another one', t => {
@@ -56,13 +56,13 @@ test('a language without a word list is not checked with the list of another one
   t.after(() => fs.rmSync(userData, { recursive: true, force: true }));
   const choose = (platform, proofingCode) => {
     let set = null;
-    const session = { availableSpellCheckerLanguages: ['en-AU', 'pl'], setSpellCheckerLanguages: languages => { set = languages; } };
+    const session = { availableSpellCheckerLanguages: ['en-AU', 'fi'], setSpellCheckerLanguages: languages => { set = languages; } };
     return [chooseSpellingLanguage({ session, proofingCode, computerLanguages: ['en-AU'], userData, platform }), set];
   };
   assert.deepEqual(choose('linux', 'en-AU'), ['en-AU', ['en-AU']]);
   assert.deepEqual(choose('linux', 'fr'), ['fr', ['fr']]);
   assert.deepEqual(choose('win32', 'fr'), ['fr', ['fr']]);
-  assert.deepEqual(choose('linux', 'pl'), [null, []]);
-  assert.deepEqual(choose('win32', 'pl'), ['pl', ['pl']]);
+  assert.deepEqual(choose('linux', 'fi'), [null, []]);
+  assert.deepEqual(choose('win32', 'fi'), ['fi', ['fi']]);
   assert.deepEqual(choose('win32', 'am'), [null, []]);
 });
