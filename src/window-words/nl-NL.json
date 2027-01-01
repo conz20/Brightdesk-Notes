@@ -973,5 +973,9 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Dicteren in het {name} is nog niet offline beschikbaar. Dicteren typt nog steeds Engels.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Gratis lettertypen voor {name} staan in de lettertypenlijst, bijvoorbeeld {name2}. Een lettertype wordt alleen gedownload als je het kiest.",
   "Collapse the ribbon": "Lint samenvouwen",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Dit soort bestand kan niet worden geopend. Kies een DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML- of BDESK-bestand.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Dit zou meer dan 250.000 cellen opleveren.",
+  "This file has more than 256 sheets.": "Dit bestand heeft meer dan 256 bladen.",
+  "This file could not be imported.": "Dit bestand kon niet worden geïmporteerd.",
   "Always show the ribbon": "Lint altijd weergeven"
 }
