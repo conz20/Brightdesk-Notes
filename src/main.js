@@ -8,12 +8,14 @@ const { SPELLING_LANGUAGES, chooseSpellingLanguage, connectSpellingMenu, placeDi
 const { keepOfficialLanguageCopy } = require('./language-pack-store');
 const { keepSavedWorkOnDisk } = require('./storage-durability');
 const { keepRecentWork, openOnlyOnce } = require('./recent-work');
+const { connectWaitingFile, createWaitingFile } = require('./open-from-computer');
 
 blockSpellCheckDownloads(app);
 if (process.platform !== 'darwin') placeDictionaries(app.getPath('userData'));
 keepSavedWorkOnDisk(app);
 const packageConfig = require('../package.json');
-openOnlyOnce(app, BrowserWindow);
+const waitingFile = createWaitingFile();
+openOnlyOnce(app, BrowserWindow, waitingFile);
 keepRecentWork(app, ipcMain, packageConfig.brightdeskAppId);
 const { APP_SLUGS } = require('./standalone-downloads');
 const path = require('node:path');
@@ -662,10 +664,14 @@ ipcMain.handle('file:open', async event => {
     filters: [{ name: 'Office files', extensions: ['docx','xlsx','xlsm','csv','tsv','pptx','txt','md','html','bdesk'] }, { name: 'All files', extensions: ['*'] }]
   });
   if (result.canceled || !result.filePaths[0]) return null;
-  const opened = await openWithReason(openOfficeFile, result.filePaths[0]);
+  return openChosen(result.filePaths[0]);
+});
+async function openChosen(filePath) {
+  const opened = await openWithReason(openOfficeFile, filePath);
   if (opened?.docs?.notes?.notebooks) return restoreProjectAttachmentData(opened);
   return opened;
-});
+}
+connectWaitingFile({ ipcMain, isMain: senderIsMain, waitingFile, open: openChosen });
 ipcMain.handle('file:export', async (event, payload) => {
   if (!senderIsMain(event)) throw new Error('Invalid sender.');
   if (!payload || !['pages','sheets','slides','notes'].includes(payload.kind)) throw new Error('Unsupported export request.');

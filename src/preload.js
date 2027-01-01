@@ -58,6 +58,10 @@ contextBridge.exposeInMainWorld('brightdesk', {
     }
   },
   openFile: () => ipcRenderer.invoke('file:open'),
+  onFileWaiting: tell => ipcRenderer.on('file:waiting', () => tell()),
+  isFileWaiting: () => ipcRenderer.invoke('file:is-waiting'),
+  openWaitingFile: () => ipcRenderer.invoke('file:open-waiting'),
+  forgetWaitingFile: () => ipcRenderer.invoke('file:forget-waiting'),
   // Imported templates. The window refers to them only by id; it never sees where they are kept.
   templates: Object.freeze({
     list: () => ipcRenderer.invoke('templates:list'),

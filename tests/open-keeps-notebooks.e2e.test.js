@@ -23,6 +23,7 @@ function runNotes() {
   const profile = path.join(folder, "profile");
   fs.mkdirSync(profile);
   fs.writeFileSync(path.join(folder, "shopping.txt"), "\uFEFFMilk and bread");
+  fs.writeFileSync(path.join(folder, "plans.md"), "# Plans\n\n- Paint");
   const project = (docs) => JSON.stringify({ title: "Project", docs });
   fs.writeFileSync(
     path.join(folder, "project.bdesk"),
@@ -71,7 +72,7 @@ test(
   "opening a file never loses the notebooks",
   { skip: !enabled && "set BRIGHTDESK_OFFLINE_E2E=1 to run it" },
   () => {
-    const { before, text, otherProduct, broken, noBackup, project } =
+    const { before, text, markdown, otherProduct, broken, noBackup, project } =
       runNotes();
     assert.deepEqual(before.books, ["My notebook 7731"]);
     assert.equal(
@@ -88,6 +89,11 @@ test(
       [...before.pages, "shopping"].sort(),
     );
     assert.ok(text.kept);
+    assert.deepEqual(markdown.said, []);
+    assert.deepEqual(
+      [...markdown.pages].sort(),
+      [...text.pages, "plans"].sort(),
+    );
 
     // A file of another product, a broken project, and a project when no backup can be made: a reason, and no change.
     for (const [name, seen] of Object.entries({
@@ -96,8 +102,8 @@ test(
       noBackup,
     })) {
       assert.equal(seen.said.length, 1, `${name} should give one reason`);
-      assert.deepEqual(seen.books, text.books, name);
-      assert.deepEqual(seen.pages, text.pages, name);
+      assert.deepEqual(seen.books, markdown.books, name);
+      assert.deepEqual(seen.pages, markdown.pages, name);
       assert.ok(seen.kept, name);
     }
 
