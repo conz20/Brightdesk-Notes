@@ -9,6 +9,7 @@ const BUILTIN_LANGUAGES = [
   { code: 'en-IE', name: 'English (Ireland)', nativeName: 'English (Ireland)', file: 'en-IE.json', proofingCode: 'en-GB', isDefault: false },
   { code: 'en-ZA', name: 'English (South Africa)', nativeName: 'English (South Africa)', file: 'en-ZA.json', proofingCode: 'en-ZA', isDefault: false },
   { code: 'en-IN', name: 'English (India)', nativeName: 'English (India)', file: 'en-IN.json', proofingCode: 'en-GB', isDefault: false },
+  { code: 'en-SG', name: 'English (Singapore)', nativeName: 'English (Singapore)', file: 'en-SG.json', proofingCode: 'en-GB', isDefault: false },
   { code: 'fr-FR', name: 'French (France)', nativeName: 'Français (France)', file: 'fr-FR.json', proofingCode: 'fr', isDefault: false },
   { code: 'de-DE', name: 'German (Germany)', nativeName: 'Deutsch (Deutschland)', file: 'de-DE.json', proofingCode: 'de', isDefault: false },
   { code: 'es-ES', name: 'Spanish (Spain)', nativeName: 'Español (España)', file: 'es-ES.json', proofingCode: 'es', isDefault: false },

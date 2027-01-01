@@ -59,6 +59,7 @@ test('the region decides the kind of English, Portuguese and Spanish when the la
   assert.equal(detect(['en'], 'GB').spelling.code, 'en-GB');
   assert.equal(detect(['en'], 'AU').spelling.code, 'en-AU');
   assert.equal(detect(['en'], 'AU').menu.code, 'en-AU');
+  assert.deepEqual(detect(['en-SG'], 'SG').menu, { code: 'en-SG', fallback: false }, 'a computer in Singapore opens in its own English');
   assert.equal(detect(['en-US'], 'GB').spelling.code, 'en', 'a language with its own place keeps it');
   assert.equal(detect(['pt'], 'PT').spelling.code, 'pt-PT');
   assert.equal(detect(['pt'], 'BR').spelling.code, 'pt');
