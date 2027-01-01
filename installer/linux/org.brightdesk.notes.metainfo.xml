@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What Linux software centres show about Brightdesk Notes. Check changes with: appstreamcli validate -->
+<component type="desktop-application">
+  <id>org.brightdesk.notes</id>
+  <name>Brightdesk Notes</name>
+  <summary>Keep notes in notebooks offline</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="org.brightdesk">
+    <name>Brightdesk</name>
+  </developer>
+  <description>
+    <p>Brightdesk Notes keeps your notes in notebooks, sections and pages on your own computer. It works without the internet and without an account.</p>
+    <ul>
+      <li>Organise notes in notebooks, sections and pages</li>
+      <li>Search all of your notes and attachments</li>
+      <li>Dictate with speech recognition that stays on your computer</li>
+    </ul>
+    <p>Your files stay on your computer. There are no advertisements and nothing is recorded about how you use it.</p>
+  </description>
+  <launchable type="desktop-id">org.brightdesk.notes.desktop</launchable>
+  <categories>
+    <category>Office</category>
+    <category>TextTools</category>
+  </categories>
+  <url type="homepage">https://github.com/conz20/Brightdesk-Notes</url>
+  <url type="bugtracker">https://github.com/conz20/Brightdesk-Notes/issues</url>
+  <url type="vcs-browser">https://github.com/conz20/Brightdesk-Notes</url>
+  <branding>
+    <color type="primary" scheme_preference="light">#539db9</color>
+    <color type="primary" scheme_preference="dark">#0b6480</color>
+  </branding>
+  <content_rating type="oars-1.1"/>
+</component>

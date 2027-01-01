@@ -139,6 +139,97 @@ The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in
 
 If Notes' own speech files cannot start, Brightdesk Voice takes over for English. It runs the Moonshine model in its own native host, which the installer carries in `native-host/dictation`, and hears the microphone itself, on this computer. `src/frame/speech-backup.js` decides when Voice may help: only for English, and not when the microphone is missing or not allowed. Copies without that folder, such as Intel Macs, keep Notes' own dictation only. Voice dictation was checked in Brightdesk Voice's own CI on Linux, Windows x64 and Apple Silicon macOS with synthetic speech; it has not been tried inside an installed Notes yet.
 
+## Keyboard shortcuts
+
+Press F1 (Fn+F1 on a Mac) to see this list while you work.
+
+| What it does | Mac | Windows | Linux |
+| --- | --- | --- | --- |
+| **Write** |  |  |  |
+| Bold | Cmd+B | Ctrl+B | Ctrl+B |
+| Italic | Cmd+I | Ctrl+I | Ctrl+I |
+| Underline | Cmd+U | Ctrl+U | Ctrl+U |
+| Strikethrough | Option+- | Alt+- | Alt+- |
+| Superscript | Cmd+Shift+= | Ctrl+Shift+= | Ctrl+Shift+= |
+| Subscript | Cmd+Shift+- | Ctrl+Shift+- | Ctrl+Shift+- |
+| Highlight | Cmd+Option+H | Ctrl+Alt+H | Ctrl+Alt+H |
+| Bullets | Cmd+. | Ctrl+. | Ctrl+. |
+| Numbering | Cmd+/ | Ctrl+/ | Ctrl+/ |
+| Increase indent | Option+Shift+Right | Alt+Shift+Right | Alt+Shift+Right |
+| Decrease indent | Option+Shift+Left | Alt+Shift+Left | Alt+Shift+Left |
+| Align left | Cmd+L | Ctrl+L | Ctrl+L |
+| Align right | Cmd+R | Ctrl+R | Ctrl+R |
+| **Headings and tags** |  |  |  |
+| Heading 1 | Cmd+Option+1 | Ctrl+Alt+1 | Ctrl+Alt+1 |
+| Heading 2 | Cmd+Option+2 | Ctrl+Alt+2 | Ctrl+Alt+2 |
+| Heading 3 | Cmd+Option+3 | Ctrl+Alt+3 | Ctrl+Alt+3 |
+| Heading 4 | Cmd+Option+4 | Ctrl+Alt+4 | Ctrl+Alt+4 |
+| Heading 5 | Cmd+Option+5 | Ctrl+Alt+5 | Ctrl+Alt+5 |
+| Heading 6 | Cmd+Option+6 | Ctrl+Alt+6 | Ctrl+Alt+6 |
+| Normal | Cmd+Shift+N | Ctrl+Shift+N | Ctrl+Shift+N |
+| To Do tag | Cmd+1 | Ctrl+1 | Ctrl+1 |
+| Important tag | Cmd+2 | Ctrl+2 | Ctrl+2 |
+| Question tag | Cmd+3 | Ctrl+3 | Ctrl+3 |
+| Follow up today | Cmd+Shift+1 | Ctrl+Shift+1 | Ctrl+Shift+1 |
+| Follow up tomorrow | Cmd+Shift+2 | Ctrl+Shift+2 | Ctrl+Shift+2 |
+| Follow up this week | Cmd+Shift+3 \* | Ctrl+Shift+3 | Ctrl+Shift+3 |
+| Follow up next week | Cmd+Shift+4 \* | Ctrl+Shift+4 | Ctrl+Shift+4 |
+| Find tags | Cmd+Shift+F | Ctrl+Shift+F | Ctrl+Shift+F |
+| **Add to the page** |  |  |  |
+| Link | Cmd+K | Ctrl+K | Ctrl+K |
+| Equation | Option+= | Alt+= | Alt+= |
+| Screen clipping | Cmd+Shift+S | Ctrl+Shift+S | Ctrl+Shift+S |
+| Today's date | Option+Shift+D | Alt+Shift+D | Alt+Shift+D |
+| The time now | Option+Shift+T | Alt+Shift+T | Alt+Shift+T |
+| The date and time | Option+Shift+F | Alt+Shift+F | Alt+Shift+F |
+| **Pages and sections** |  |  |  |
+| New page | Cmd+N | Ctrl+N | Ctrl+N |
+| New page under this one | Cmd+Option+Shift+N | Ctrl+Alt+Shift+N | Ctrl+Alt+Shift+N |
+| New section | Cmd+T | Ctrl+T | Ctrl+T |
+| Next page | Cmd+Fn+Down | Ctrl+Page Down | Ctrl+Page Down |
+| Previous page | Cmd+Fn+Up | Ctrl+Page Up | Ctrl+Page Up |
+| First page | Option+Fn+Left | Alt+Home | Alt+Home |
+| Last page | Option+Fn+Right | Alt+End | Alt+End |
+| Next section | Ctrl+Tab | Ctrl+Tab | Ctrl+Tab |
+| Previous section | Ctrl+Shift+Tab | Ctrl+Shift+Tab | Ctrl+Shift+Tab |
+| Move this page up | Option+Shift+Up | Alt+Shift+Up | Alt+Shift+Up |
+| Move this page down | Option+Shift+Down | Alt+Shift+Down | Alt+Shift+Down |
+| Page title | Cmd+Shift+T | Ctrl+Shift+T | Ctrl+Shift+T |
+| Lock every protected section | Cmd+Option+L | Ctrl+Alt+L | Ctrl+Alt+L |
+| **Find and view** |  |  |  |
+| Search all notes | Cmd+E | Ctrl+E | Ctrl+E |
+| Find | Cmd+F | Ctrl+F | Ctrl+F |
+| Spell check | Fn+F7 | F7 | F7 |
+| Email this page | Cmd+Shift+E | Ctrl+Shift+E | Ctrl+Shift+E |
+| Read aloud | Cmd+Option+Space \* | Ctrl+Alt+Space | Ctrl+Alt+Space |
+| Dock to the side of the screen | Cmd+Option+D \* | Ctrl+Alt+D | Ctrl+Alt+D |
+| Only the page | Fn+F11 \* | F11 | F11 |
+| Zoom to 100% | Cmd+0 | Ctrl+0 | Ctrl+0 |
+| Zoom in | Cmd++ or Cmd+= | Ctrl++ or Ctrl+= | Ctrl++ or Ctrl+= |
+| Zoom out | Cmd+- | Ctrl+- | Ctrl+- |
+| **Everywhere** |  |  |  |
+| Save | Cmd+S | Ctrl+S | Ctrl+S |
+| Open a file | Cmd+O | Ctrl+O | Ctrl+O |
+| Print | Cmd+P | Ctrl+P | Ctrl+P |
+| Undo | Cmd+Z | Ctrl+Z | Ctrl+Z |
+| Redo | Cmd+Y | Ctrl+Y | Ctrl+Y |
+| Cut | Cmd+X | Ctrl+X | Ctrl+X |
+| Copy | Cmd+C | Ctrl+C | Ctrl+C |
+| Paste | Cmd+V | Ctrl+V | Ctrl+V |
+| Search for a command | Option+Q | Alt+Q | Alt+Q |
+| Show or hide the ribbon | Cmd+Fn+F1 | Ctrl+F1 | Ctrl+F1 |
+| Move to the next part of the window | Fn+F6 | F6 | F6 |
+| Move to the previous part of the window | Shift+Fn+F6 | Shift+F6 | Shift+F6 |
+| Save as, or export | Fn+F12 | F12 | F12 |
+| Close the window | Cmd+W | Ctrl+W | Ctrl+W |
+| Start or stop dictation | Option+\` | Alt+\` | Alt+\` |
+| Show this list | Fn+F1 | F1 | F1 |
+| Open a tab | No shortcut | Alt and the letter of the tab | Alt and the letter of the tab |
+
+\* macOS normally uses these keys itself. To use them here, turn off the macOS one in System Settings > Keyboard > Keyboard Shortcuts.
+
+Some Linux desktops also keep a few Alt and Ctrl+Alt keys for themselves. You can change those in the settings of the desktop.
+
 ## Notes workspace and interoperability
 
 - Organise local notebooks into section groups, sections, pages and nested subpages. Start pages from built-in blank, meeting, project, study, lecture, study-guide, to-do, weekly planner, reading, journal, research and Cornell templates, plus Brightdesk-native dot-paper and colour-page styles.
@@ -181,15 +272,11 @@ Installers are built and verified by this repository's release workflow. Publish
 
 The complete ten-product desktop suite remains available from [Brightdesk-suite](https://github.com/conz20/Brightdesk-suite).
 
-### Opening Brightdesk Notes on a Mac for the first time
+### Brightdesk Notes on a Mac
 
-The Mac installers are not yet signed by Apple, so the first time you open Brightdesk Notes, macOS stops it and says it cannot check it for harmful software. Brightdesk works the same once it is open, including dictation. To open it the first time:
+The Mac installers are offered to customers once Apple has approved them and one has opened with no warning on a real Mac. Nobody is asked to change a security setting. macOS asks once for the microphone the first time you dictate.
 
-1. Open **System Settings** and click **Privacy & Security**.
-2. Scroll down to **Security**, find the message about Brightdesk Notes and click **Open Anyway**.
-3. Click **Open Anyway** again and enter your Mac password.
-
-After that, Brightdesk Notes opens normally every time. macOS asks once for the microphone the first time you dictate. Since macOS Sequoia, Control-clicking the product and choosing Open no longer gets past this check, so use the steps above. The same steps appear on the last screen of the Mac installer.
+A check for updates sends nothing about you, your work or your computer: `tests/update-privacy.test.js` checks this.
 
 ## Quality and security
 
@@ -367,6 +454,12 @@ The export safety check now looks for event handlers and unsafe addresses inside
 
 The program used to refuse to start when the language file on the computer differed from its own, which every update with new wording would have caused. `src/language-pack-store.js` now replaces that file with the copy inside the program. A changed file is never used.
 
+### Mac install window and Linux software centres
+
+The `.dmg` opens a window in the colours of the Brightdesk Notes icon. `scripts/make-mac-window.js` draws only the background, from `installer/mac-window/layout.js`; the icon in the window is the product's own. The window still needs to be looked at on a real Mac.
+
+`installer/linux/org.brightdesk.notes.metainfo.xml` is what Linux software centres show about Brightdesk Notes. The `.deb` puts it in place. Screenshots and the release date are added when the first version is published.
+
 ### Installer icon
 
 The Windows, macOS and Linux installers use the icon files in `installer/icons/`, made from `src/branding/icons/notes.svg`. Sizes up to 48 pixels use a simpler drawing, so the icon stays clear on a taskbar. The finished installers still need to be looked at on a real Windows, macOS and Linux computer. The 16 and 32 pixel Mac icons are stored in macOS's classic colour and mask form, because macOS can misread PNG pictures at those sizes. `tests/installer-icon.test.js` checks this, and the daily Mac job asks macOS itself to open every size.
@@ -416,6 +509,7 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 - **Insert space and Format Painter.** Insert space pushes the page down from where you drag. Format Painter copies the look of one text to another, and a double-click keeps it on.
 - **Follow-up tasks and Find Tags.** Follow up adds a task for today, tomorrow, this week or next week, with a reminder at nine in the morning. A click on the box ticks a task. Find tags lists every tag and marks late tasks.
 - **Dated backups.** Notes makes one backup on each day it is used and keeps the newest ten on this computer. History > Backups goes back to one, after backing up the notebooks as they are now. Backups asked for in the same second are made one after another, and each is kept.
+- **Opening a file never loses your notebooks.** File > Open puts a text file on a new page beside your other pages. Opening a Brightdesk project replaces the notebooks, so they are backed up first and the list of backups opens, ready to go back. If the backup cannot be made, or the file has no notebooks in it, nothing changes. `tests/open-keeps-notebooks.e2e.test.js` checks this in the real window.
 - **Read aloud.** View > Read aloud reads the page, or only the words that are selected, with a voice of the computer. The sentence and the word are marked as it reads, and the speed and the voice can be changed. Only voices that work on the computer itself are used, so no words leave it.
 - **Immersive Reader.** View > Immersive Reader shows the page in a calm full view with large text, wide spacing, paper colours, syllables and a line focus, and can read it aloud.
 - **File printout.** Insert > File printout shows the pages of a PDF on the page. Word, Excel and text files get a PDF copy that is made on the computer, with simpler formatting than the original. The file itself is kept with the page.
