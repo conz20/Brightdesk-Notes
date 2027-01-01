@@ -1,0 +1,3 @@
+/* Nothing is drawn until the window has started. Otherwise the page it is built from, the former
+   Suite, shows for a moment each time the window opens. */
+html:not(.bd-window) body { visibility: hidden; }
