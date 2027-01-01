@@ -129,7 +129,7 @@ jobs:
 
   build:
     name: Build ${{ matrix.platform }} desktop installer
-    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true) || github.event_name == 'pull_request' || github.event_name == 'schedule'
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.actor == github.repository_owner && inputs.build_installers == true) || (github.event_name == 'pull_request' && (github.head_ref == 'security/js-yaml-4.3.3-2026-12-31')) || github.event_name == 'schedule'
     needs: [test, rust-helper]
     strategy:
       fail-fast: false
@@ -169,6 +169,9 @@ jobs:
       - name: Install CMake and Ninja
         run: python -m pip install --upgrade cmake ninja
       - run: npm run dist:product:${{ matrix.platform }}
+      - run: npm run verify:voice-native
+      - name: Verify the packaged native voice runtime
+        run: node scripts/verify-native-voice-runtime.js "release/apps/notes/${{ matrix.platform == 'win' && 'win-unpacked/resources' || matrix.platform == 'mac' && 'mac-universal/Brightdesk Notes.app/Contents/Resources' || 'linux-unpacked/resources' }}/native-host" --dictation
       - name: Export and read back a notebook inside the packaged program
         run: node scripts/verify-packaged-onenote-helper.js ${{ matrix.platform }}
       - run: npm run verify:product:${{ matrix.platform }}
