@@ -443,6 +443,8 @@
       tool(jumps, { icon: 'book', caption: 'Switch notebook', size: 'small', action: window.BrightdeskNotesPage.switchNotebook });
       const setup = group(toolbar, 'Page setup');
       large(setup, 'ruledPaper', 'Rule lines', window.BrightdeskNotesExtras.paperMenu, { menu: true, hint: 'Lines or a grid on this page' });
+      const columns = large(setup, 'board', 'Columns', window.BrightdeskNotesPage.columnsMenu, { menu: true });
+      columns.querySelector('svg').innerHTML = '<path d="M4 5h6.5M4 9h6.5M4 13h6.5M4 17h4M13.5 5H20M13.5 9H20M13.5 13H20M13.5 17h4"/>';
       const paper = stack(setup);
       pickFrom(paper, 'Page colour', 'notes-page-background');
       pickFrom(paper, 'Paper pattern', 'notes-page-pattern');
@@ -456,11 +458,21 @@
       large(group(toolbar, 'Organise'), 'board', 'Organise', () => showPane('organise', 'Organise'), {
         hint: 'Move, colour and rename notebooks, sections and pages'
       });
-      const look = group(toolbar, 'Window');
-      large(look, 'dock', 'Dock to side', window.BrightdeskNotesExtras.dock, {
+      const look = stack(group(toolbar, 'Window'));
+      tool(look, {
+        icon: 'dock',
+        caption: 'Dock to side',
+        size: 'small',
+        action: window.BrightdeskNotesExtras.dock,
         hint: 'A small Notes window at the side of the screen, in front of other programs'
       });
-      large(look, 'list', 'Ribbon commands', window.BrightdeskNotesRibbon.show, { hint: 'Choose which commands the ribbon shows' });
+      tool(look, {
+        icon: 'list',
+        caption: 'Ribbon commands',
+        size: 'small',
+        action: window.BrightdeskNotesRibbon.show,
+        hint: 'Choose which commands the ribbon shows'
+      });
       large(group(toolbar, 'Source'), 'contents', 'Page source', () => press('notes-view-source'));
     },
     table: toolbar => window.BrightdeskNotesTableTools.addTab(toolbar),

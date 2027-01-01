@@ -979,6 +979,6 @@ Compared with the source, not only its documents. No NoteCraft code, artwork or 
 - [ ] Handwriting to equations.
 - [x] Picking several pages at once, to move, duplicate or delete them. The Print page already offers the paper sizes.
 - [x] Linked notes, to a web address or a page that the person names.
-- [ ] Columns.
+- [x] One, two or three columns on a page.
 - Left out: find by author. Notes has no accounts and no sharing service, so every page has the same author.
 - Left out on purpose: translation through an online service, folders of online storage services, usage reports, Android, FreeBSD, the browser edition and the command line. They go against the offline contract or the desktop scope.

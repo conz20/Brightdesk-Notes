@@ -204,6 +204,7 @@ test('the page tools work in the real window without the internet', { skip: !ena
       withLetter: 0
     });
     assert.deepEqual(seen.ribbon, { back: 'view', gone: true, draw: true, group: true, shortcut: true, all: true, shortcutShown: true });
+    assert.deepEqual(seen.columns, { before: 1, three: 3, two: 2, kept: [2, 2], printed: [14, '2'], clean: true, otherPage: '' });
     assert.deepEqual([seen.rulerAngle, seen.rulerGone], ['30°', true]);
     assert.deepEqual(seen.colour, { usual: 'rgb(11, 100, 128)', green: 'rgb(47, 110, 29)', kept: 'green', back: true });
   });

@@ -681,6 +681,50 @@ async function work(window) {
   result.ribbon.all = withAll.includes('Bold') && withAll.includes('Dictate');
   result.ribbon.shortcutShown = await boldByKeys('Bold shown');
 
+  // Columns: the words stand beside each other, on the page, after it is drawn again, and in print
+  await run(`const service = window.BrightdeskNotesService; const section = activeNotesSection();
+    const words = '<h2>Morning</h2>' + Array.from({ length: 14 }, (_, index) => '<p>Line ' + (index + 1) + ' of the day, with a few more words behind it.</p>').join('');
+    getNotesWorkspace().activePageId = service.createPage(activeNotesNotebook(), section.id, { title: 'Columns', content: words, format: 'html' }).id; persist(); renderNotesWorkspace();`);
+  // How many different left edges the lines have.
+  const edges = () => run("return new Set([...$('notes-editor').querySelectorAll('p')].map(line => Math.round(line.getBoundingClientRect().left))).size;");
+  result.columns = { before: await edges() };
+  for (const [caption, name] of [
+    ['Three columns', 'three'],
+    ['Two columns', 'two']
+  ]) {
+    await tab('view');
+    await pressButton('Columns');
+    await pressButton(caption);
+    await wait(300);
+    result.columns[name] = await edges();
+  }
+  await picture('columns');
+  await run('renderNotesWorkspace();');
+  result.columns.kept = [await edges(), await run('return activeNotesPage().columns;')];
+  // The paper is a copy of the page that is only there while it is drawn, so it is looked at when it appears.
+  await run(`window.paperColumns = []; window.paperWatch = new MutationObserver(changes => {
+    for (const part of changes.flatMap(change => [...change.addedNodes])) {
+      if (!(part instanceof Element)) continue;
+      for (const copy of [part, ...part.querySelectorAll('.notes-rich-editor')])
+        if (copy.matches('.notes-rich-editor') && copy.id !== 'notes-editor') window.paperColumns.push([copy.querySelectorAll('p').length, getComputedStyle(copy).columnCount]);
+    }
+  }); window.paperWatch.observe(document.body, { childList: true, subtree: true });`);
+  await run("document.querySelector('.bd-file').click();");
+  await wait(300);
+  await run("document.querySelector('.bd-file-area button[data-page=print]').click();");
+  await wait(2500);
+  await picture('columns-print');
+  result.columns.printed = await run('window.paperWatch.disconnect(); return window.paperColumns.at(-1);');
+  await press('Escape');
+  await wait(400);
+  await run("if (document.querySelector('.bd-file-area')?.getClientRects().length) document.querySelector('.bd-file-area button').click();");
+  await wait(300);
+  result.columns.clean = await run("saveActiveNotesPage(); return !/column/.test(activeNotesPage().content.replace(/Columns/g, ''));");
+  await run(
+    "getNotesWorkspace().activePageId = activeNotesSection().pages.find(page => page.title === 'Ribbon' || page.title === 'Bold shown').id; renderNotesWorkspace();"
+  );
+  result.columns.otherPage = await run("return $('notes-editor').style.columns;");
+
   // The colour of the window, in light and in dark
   await tab('view');
   const bannerColour = () => run("return getComputedStyle(document.querySelector('.bd-topbar')).backgroundColor;");

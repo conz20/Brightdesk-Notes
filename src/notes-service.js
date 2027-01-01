@@ -238,6 +238,7 @@
           }
           if (page.locked !== undefined && typeof page.locked !== 'boolean') throw new Error('The page lock is invalid.');
           if (page.direction !== undefined && !['ltr', 'rtl'].includes(page.direction)) throw new Error('The page has an unsupported text direction.');
+          if (page.columns !== undefined && ![2, 3].includes(page.columns)) throw new Error('The page has an unsupported number of columns.');
           if (page.pinnedAt !== undefined && page.pinnedAt !== null && !isIsoTimestamp(page.pinnedAt)) {
             throw new Error('The page pinned date and time are invalid.');
           }
@@ -569,6 +570,16 @@
     return location.page;
   }
 
+  // One column is how every page is, so only two and three are kept.
+  function setPageColumns(notebook, pageId, columns, actorId, options = {}) {
+    if (![1, 2, 3].includes(columns)) throw new Error('Choose one, two or three columns.');
+    const location = editablePage(notebook, pageId, actorId);
+    if (columns === 1) delete location.page.columns;
+    else location.page.columns = columns;
+    touch(location, notebook, options);
+    return location.page;
+  }
+
   /* ---------- page templates of the person's own ---------- */
   function savePageTemplate(workspace, input, options = {}) {
     const templates = workspace.pageTemplates || [];
@@ -625,6 +636,7 @@
       config
     );
     if (page.direction) record.direction = page.direction;
+    if (page.columns) record.columns = page.columns;
     return record;
   }
 
@@ -1914,6 +1926,7 @@
     LOCKED_PAGE,
     setPageLocked,
     setPageDirection,
+    setPageColumns,
     savePageTemplate,
     removePageTemplate,
     setSectionTemplate,

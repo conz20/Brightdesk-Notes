@@ -197,6 +197,19 @@ test('a moment in a recording has an address that reads back', () => {
   for (const other of [`brightdesk-notes:${id}`, `https://example.com/#75`, `brightdesk-notes:${id}#x`, '']) assert.equal(tools.readMoment(other), null, other);
 });
 
+test('a page keeps its columns, a copy has them too, and a wrong number is refused', () => {
+  const { workspace, notebook, two } = workspaceWithPages();
+  notes.setPageColumns(notebook, two.id, 3, OWNER);
+  assert.equal(notes.getPage(notebook, two.id).columns, 3);
+  assert.equal(notes.duplicatePage(notebook, two.id, new Map(), OWNER).columns, 3);
+  notes.validateNotesDocument(workspace);
+  notes.setPageColumns(notebook, two.id, 1, OWNER);
+  assert.ok(!('columns' in notes.getPage(notebook, two.id)), 'one column is how every page is');
+  for (const wrong of [0, 4, 2.5, '2', null]) assert.throws(() => notes.setPageColumns(notebook, two.id, wrong, OWNER), /one, two or three/);
+  two.columns = 9;
+  assert.throws(() => notes.validateNotesDocument(workspace), /number of columns/);
+});
+
 test('a pen beside the ruler follows its edge, and any other pen is left alone', () => {
   const ruler = { x: 200, y: 100, angle: 0, length: 300, thick: 40 };
   assert.equal(tools.rulerSide([150, 75], ruler), -1);

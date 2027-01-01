@@ -68,6 +68,36 @@
     renderNotesWorkspace();
   }
 
+  const COLUMNS = ['One column', 'Two columns', 'Three columns'];
+
+  function columnsMenu(button) {
+    const now = activeNotesPage().columns || 1;
+    window.BrightdeskFrame.menu(
+      button,
+      'Columns',
+      COLUMNS.map((caption, index) => ({
+        caption,
+        current: index + 1 === now,
+        pick() {
+          if (window.BrightdeskNotesLock.refuse()) return;
+          saveActiveNotesPage();
+          service.setPageColumns(activeNotesNotebook(), activeNotesPage().id, index + 1, OWNER);
+          persist();
+          renderNotesWorkspace();
+        }
+      }))
+    );
+  }
+
+  // The columns stand on the page itself, so a printed copy has them too. In a narrow window there are fewer.
+  function showColumns({ columns }) {
+    const { style } = editor();
+    style.columns = columns ? `${columns} 200px` : '';
+    style.columnGap = columns ? '36px' : '';
+    style.columnRule = columns ? '1px solid rgb(128 128 128 / 35%)' : '';
+    editor().classList.toggle('has-columns', Boolean(columns));
+  }
+
   /* ---------- styles and pasting ---------- */
   function stylesMenu(button) {
     const styles = [
@@ -905,6 +935,7 @@
     remember(page);
     if (page.direction) editor().dir = page.direction;
     else editor().removeAttribute('dir');
+    showColumns(page);
     showLock(page);
     window.BrightdeskNotesTableTools.follow();
     window.BrightdeskNotesFind.refresh();
@@ -930,6 +961,7 @@
     keepLocked,
     toggleLock,
     setDirection,
+    columnsMenu,
     stylesMenu,
     clearFormatting,
     pasteText,
