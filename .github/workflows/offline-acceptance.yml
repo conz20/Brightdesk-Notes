@@ -12,6 +12,8 @@ on:
       - 'tests/offline-acceptance.e2e.test.js'
       - 'tests/language-detection.e2e.test.js'
       - 'tests/language-detection/**'
+      - 'tests/key-letters.e2e.test.js'
+      - 'tests/key-letters/**'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/offline-acceptance.yml'

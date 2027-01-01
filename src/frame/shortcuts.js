@@ -334,6 +334,14 @@ html.bd-keys-dark .bd-keys-none { color: #b9b9c3; }
       previousPart: () => movePart(-1)
     };
 
+    // The letters shown over the ribbon listen first, because they take the next key for themselves.
+    const tips = isMac()
+      ? null
+      : window.BrightdeskKeyTips?.start({
+          tabs: () => tabs().map(entry => ({ letter: entry.keys.at(-1), button: tabNames().find(button => nameOf(button) === entry.tab) })),
+          caption: captionOf
+        });
+
     window.addEventListener(
       'keydown',
       event => {
@@ -355,10 +363,12 @@ html.bd-keys-dark .bd-keys-none { color: #b9b9c3; }
         event.preventDefault();
         event.stopImmediatePropagation();
         if (entry.common) common[entry.common]();
-        else if (entry.tab)
+        else if (entry.tab) {
           tabNames()
             .find(button => nameOf(button) === entry.tab)
             ?.click();
+          tips?.openedTab();
+        }
         else if (entry.press) press(entry.press);
         else void entry.run(event);
       },
