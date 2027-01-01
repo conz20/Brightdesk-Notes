@@ -205,3 +205,7 @@ html.bd-notes .notes-moment-bar video { max-width: 420px; max-height: 260px; bor
 html.bd-notes .notes-moment-bar button { height: 32px; padding: 0 14px; color: var(--bd-ink); background: transparent; border: 1px solid var(--bd-line); border-radius: 5px; font: inherit; font-size: 13px; cursor: pointer; }
 @media print { html.bd-notes .notes-moment-bar { display: none; } }
 html.bd-notes .notes-recorder .notes-recorder-choice { display: flex; align-items: center; gap: 6px; margin: 0; color: inherit; font-size: 12.5px; white-space: nowrap; cursor: pointer; }
+.bd-key-tips { position: fixed; inset: 0; width: auto; height: auto; margin: 0; padding: 0; overflow: hidden; background: none; border: 0; pointer-events: none; }
+.bd-key-tips span { position: absolute; min-width: 18px; padding: 1px 4px; transform: translate(-50%, -50%); color: #fff; background: #26262b; border: 1px solid #fff; border-radius: 4px; box-shadow: 0 2px 6px rgb(0 0 0 / 35%); font: 600 11.5px/16px Inter, system-ui, sans-serif; text-align: center; }
+.bd-key-tips span[hidden] { display: none; }
+@media print { .bd-key-tips { display: none; } }

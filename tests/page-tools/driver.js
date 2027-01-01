@@ -560,6 +560,67 @@ async function work(window) {
     "const page = activeNotesPage(); return page.title.startsWith('Lecture') && page.attachments.length === 1 && page.content.split(page.attachments[0].id + '#').length === 3;"
   );
 
+  // Key tips: Alt alone shows the letters, and they press the tabs, the commands and the lines of a menu
+  const alt = async () => {
+    for (const type of ['rawKeyDown', 'keyUp'])
+      await send('Input.dispatchKeyEvent', { type, key: 'Alt', code: 'AltLeft', windowsVirtualKeyCode: 18, modifiers: type === 'keyUp' ? 0 : 1 });
+    await wait(150);
+  };
+  const tips = () => run("return [...document.querySelectorAll('.bd-key-tips span')].map(tip => tip.textContent);");
+  const tipOf = words =>
+    run(
+      `return [...document.querySelectorAll('#toolbar button, .bd-menu button')].find(item => item.getClientRects().length && (item.getAttribute('aria-label') || item.textContent).trim() === ${JSON.stringify(words)})?.dataset.keyTip;`
+    );
+  // How many tips stand on the words of a command.
+  const tipsOnWords = () =>
+    run(`const tips = [...document.querySelectorAll('.bd-key-tips span')].map(tip => tip.getBoundingClientRect());
+      const words = [...document.querySelectorAll('#toolbar .bd-caption')].filter(item => item.getClientRects().length).map(item => item.getBoundingClientRect());
+      return words.filter(one => tips.some(tip => Math.min(one.right, tip.right) - Math.max(one.left, tip.left) > 4 && Math.min(one.bottom, tip.bottom) - Math.max(one.top, tip.top) > 5)).length;`);
+  const tipsTouching = () =>
+    run(`const tips = [...document.querySelectorAll('.bd-key-tips span')].map(tip => tip.getBoundingClientRect());
+      return tips.filter((one, index) => tips.some((tip, other) => other > index && Math.min(one.right, tip.right) - Math.max(one.left, tip.left) > 2 && Math.min(one.bottom, tip.bottom) - Math.max(one.top, tip.top) > 2)).length;`);
+  const pressTip = async tip => {
+    for (const letter of tip || '') await press(letter.toLowerCase());
+    await wait(250);
+  };
+  await run(`const service = window.BrightdeskNotesService; const section = activeNotesSection();
+    getNotesWorkspace().activePageId = service.createPage(activeNotesNotebook(), section.id, { title: 'Keys', content: '<p>Some words</p>', format: 'html' }).id; persist(); renderNotesWorkspace();`);
+  await tab('view');
+  await run("$('notes-editor').focus(); getSelection().selectAllChildren($('notes-editor').querySelector('p'));");
+  await alt();
+  const onTabs = await tips();
+  await picture('tips-tabs');
+  await pressTip('H');
+  const onTools = await tips();
+  await picture('tips-tools');
+  result.tips = {
+    tabs: onTabs.length >= 8 && onTabs.includes('H'),
+    tab: await run('return state.ribbonTab;'),
+    tools: onTools.length > 25 && new Set(onTools).size === onTools.length
+  };
+  result.tips.letter = await tipOf('Bold');
+  result.tips.onWords = await tipsOnWords();
+  result.tips.touching = await tipsTouching();
+  await pressTip(await tipOf('Bold'));
+  result.tips.bold = await run("return /<(b|strong)>|font-weight/.test($('notes-editor').innerHTML) && $('notes-editor').textContent.trim() === 'Some words';");
+  result.tips.closed = (await tips()).length === 0;
+  await alt();
+  await pressTip('H');
+  await pressTip(await tipOf('More styles'));
+  result.tips.menu = await run(
+    "return document.querySelectorAll('.bd-menu button').length > 0 && document.querySelectorAll('.bd-key-tips span').length === document.querySelectorAll('.bd-menu button').length;"
+  );
+  await picture('tips-menu');
+  await press('Escape');
+  result.tips.escaped = (await tips()).length === 0 && (await run("return !document.querySelector('.bd-menu');"));
+  // Alt together with a letter is still the shortcut it was, and shows no tips.
+  await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Alt', code: 'AltLeft', windowsVirtualKeyCode: 18, modifiers: 1 });
+  await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'x', code: 'KeyX', windowsVirtualKeyCode: 88, modifiers: 1 });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'x', code: 'KeyX', windowsVirtualKeyCode: 88, modifiers: 1 });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Alt', code: 'AltLeft', windowsVirtualKeyCode: 18 });
+  await wait(150);
+  result.tips.withLetter = (await tips()).length;
+
   // The colour of the window, in light and in dark
   await tab('view');
   const bannerColour = () => run("return getComputedStyle(document.querySelector('.bd-topbar')).backgroundColor;");

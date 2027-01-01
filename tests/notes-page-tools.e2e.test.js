@@ -190,6 +190,19 @@ test('the page tools work in the real window without the internet', { skip: !ena
     ]);
     assert.deepEqual([seen.linked.saved, seen.linked.listed], [2, 2]);
     assert.deepEqual(seen.moments, { recording: true, offered: true, words: ['Early words', 'Later words'], right: true, kept: 2, played: true, copied: true });
+    assert.deepEqual(seen.tips, {
+      tabs: true,
+      tab: 'home',
+      tools: true,
+      letter: 'B',
+      onWords: 0,
+      touching: 0,
+      bold: true,
+      closed: true,
+      menu: true,
+      escaped: true,
+      withLetter: 0
+    });
     assert.deepEqual([seen.rulerAngle, seen.rulerGone], ['30°', true]);
     assert.deepEqual(seen.colour, { usual: 'rgb(11, 100, 128)', green: 'rgb(47, 110, 29)', kept: 'green', back: true });
   });

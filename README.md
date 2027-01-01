@@ -396,6 +396,7 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 - **Lock page.** Review > Lock page keeps the words and drawing of a page as they are until it is unlocked. It is not a password.
 - **Getting around.** Back and Forward (Alt+Left and Alt+Right), Recent edits, Switch notebook (Ctrl+G), Duplicate for pages and sections, Make subpage, Move up a level, and Copy link to page.
 - **Pictures.** Turn a picture, show only a part of it, and describe it for people who cannot see it. The attached file itself never changes.
+- **Key tips.** Press Alt, or F10, and every tab shows a letter. Press the letter to open the tab, and every command shows one too. Esc goes back.
 - **Notes linked to sound.** What you write while recording gets a small time at its end. Click it to hear what was said then. Untick Link notes to sound on the recording panel to leave the times out.
 - **Linked notes.** Review > Linked notes: name the web address or page you are reading, and each paragraph you write gets a link to it. Notes only keeps the address; it opens in your browser when you click it.
 - **Several pages at once.** Hold Ctrl (Command on a Mac) and click pages in the list, or hold Shift for everything between. Right-click to move, duplicate or delete them together. Deleted pages go to the recycle bin.
