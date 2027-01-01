@@ -72,7 +72,9 @@ async function work(window) {
     await send('Input.dispatchKeyEvent', { type: 'keyUp', ...common });
     await wait(60);
   };
-  const CTRL = 2;
+  // Shortcuts use Command on a Mac. With BRIGHTDESK_TOOLS_AS_MAC the window believes it is on one, to try that elsewhere.
+  const asMac = process.env.BRIGHTDESK_TOOLS_AS_MAC === '1';
+  const CTRL = process.platform === 'darwin' || asMac ? 4 : 2;
   const typeKeys = async text => {
     for (const letter of text) {
       if (letter === '\n') await press('Enter');
@@ -134,6 +136,7 @@ async function work(window) {
     fs.writeFileSync(path.join(pictures, `${name}.png`), (await window.capturePage()).toPNG());
   };
 
+  if (asMac) await send('Emulation.setUserAgentOverride', { userAgent: contents.getUserAgent(), platform: 'MacIntel' });
   window.setContentSize(1500, 950);
   const end = Date.now() + 30000;
   while (
@@ -449,7 +452,7 @@ async function work(window) {
   };
   const pickedNow = () => run("return [...document.querySelectorAll('#notes-page-list [aria-pressed=true]')].map(item => item.textContent);");
   const titles = () => run("return activeNotesSection().pages.map(page => page.title).filter(title => title.startsWith('Pick'));");
-  await clickPage('Pick C', 2);
+  await clickPage('Pick C', CTRL);
   result.pick = { withControl: await pickedNow() };
   await clickPage('Pick C', 0, 'right');
   await picture('pick');
@@ -467,7 +470,7 @@ async function work(window) {
   result.pick.afterClick = await pickedNow();
   await clickPage('Pick E', 8);
   result.pick.withShift = await pickedNow();
-  await clickPage('Pick D', 2);
+  await clickPage('Pick D', CTRL);
   await run("document.querySelector('#notes-page-list [aria-pressed=true]').focus();");
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Delete', code: 'Delete', windowsVirtualKeyCode: 46 });
   await wait(200);
@@ -478,7 +481,7 @@ async function work(window) {
 
   // Copies of picked pages have files of their own
   await clickPage('Pick D');
-  await clickPage('Rome', 2);
+  await clickPage('Rome', CTRL);
   const pagesBefore = await run('return activeNotesSection().pages.length;');
   await clickPage('Rome', 0, 'right');
   await pressButton('Duplicate');
