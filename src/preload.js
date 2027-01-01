@@ -94,6 +94,7 @@ contextBridge.exposeInMainWorld('brightdesk', {
   sealNoteFiles: (files, protection) => ipcRenderer.invoke('notes:vault:seal-files', files, protection),
   releaseNoteFiles: files => ipcRenderer.invoke('notes:vault:release-files', files),
   readPictureWords: picture => ipcRenderer.invoke('notes:read-picture', picture),
+  readInkEquation: lines => ipcRenderer.invoke('notes:read-equation', lines),
   readNoteSound: metadata => ipcRenderer.invoke('notes:attachment:sound', metadata),
   armNotesCamera: () => window.navigator?.userActivation?.isActive === true
     ? ipcRenderer.invoke('camera:arm')

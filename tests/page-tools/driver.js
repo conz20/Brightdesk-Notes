@@ -946,6 +946,31 @@ async function work(window) {
   await wait(300);
   result.colour.back = (await bannerColour()) === usual;
 
+  // A handwritten equation opens in the equation editor, and takes the place of the drawing
+  await tab('draw');
+  const { formulas } = JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/notes-reading/equations.json'), 'utf8'));
+  const written = formulas.find(item => item.answer.startsWith('\\frac{3}'));
+  await run(`const page = activeNotesPage(); state.notesInkOpen = true; renderNotesInk(); const paper = $('notes-ink-canvas').getBoundingClientRect();
+    page.inkStrokes = ${JSON.stringify(written.lines)}.map((line, at) => ({ id: 'ink-' + at, tool: 'pen', color: '#1f2937', width: 2, points: line.map(([x, y]) => [x / paper.width, y / paper.height]) }));
+    state.notesInkSelectedStrokeIndices = []; persist(); renderNotesInk();`);
+  await wait(600);
+  await pressButton('Ink to equation');
+  for (let turn = 0; turn < 60 && !(await run("return $('notes-equation-dialog').open;")); turn++) await wait(250);
+  await picture('ink-to-equation');
+  result.inkEquation = { read: await run("return $('notes-equation-source').value;"), before: await run('return activeNotesPage().inkStrokes.length;') };
+  // The preview shows a fraction as the page does: one number above the other
+  result.inkEquation.preview = await run(
+    "const [over, under] = ['numerator', 'denominator'].map(part => document.querySelector(`#notes-equation-preview .notes-equation-${part}`).getBoundingClientRect()); return under.top >= over.bottom - 2;"
+  );
+  await pressButton('Insert equation');
+  await wait(600);
+  const equationOnPage = () => run('return [/notes-equation-fraction/.test(activeNotesPage().content), activeNotesPage().inkStrokes.length];');
+  result.inkEquation.after = await equationOnPage();
+  await run('document.activeElement?.blur(); document.querySelector(\'.bd-quick [aria-label="Undo"]\').click();');
+  await wait(600);
+  result.inkEquation.undone = await equationOnPage();
+  await run('state.notesInkOpen = false; renderNotesInk(); renderToolbar();');
+
   // Everything is on the disk, and opens again
   await run('storeDocuments();');
   await run("window.BrightdeskNotesService.validateNotesDocument(JSON.parse(localStorage.getItem('brightdesk-docs-v3')).notes);");

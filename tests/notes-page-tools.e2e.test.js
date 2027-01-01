@@ -220,6 +220,7 @@ test('the page tools work in the real window without the internet', { skip: !ena
       light: [false, false],
       lightWords: true
     });
+    assert.deepEqual(seen.inkEquation, { read: '\\frac{3}{4}+\\frac{1}{4}=1', before: 13, preview: true, after: [true, 0], undone: [false, 13] });
     assert.deepEqual(seen.captions, {
       shown: true,
       order: ['Sentence 1.', 'Sentence 2.'],

@@ -1,4 +1,4 @@
-// Finds the words inside pictures, so search can find them, and turns handwriting into typed text.
+// Finds the words inside pictures, so search can find them, and turns handwriting into typed text and equations.
 // The reading happens in the desktop process on this computer.
 (() => {
   'use strict';
@@ -134,8 +134,9 @@
     return canvas;
   }
 
-  async function inkToText() {
-    if (window.BrightdeskNotesPage.refuse()) return;
+  // The pen lines to read, or null when there is nothing to read.
+  function chosenInk() {
+    if (window.BrightdeskNotesPage.refuse()) return null;
     const page = activeNotesPage();
     if (!state.notesInkOpen) {
       state.notesInkOpen = true;
@@ -145,38 +146,60 @@
     const indexes = writtenStrokes(page);
     if (!indexes.length) {
       say('Write something with the pen first.');
-      return;
+      return null;
     }
-    const strokes = indexes.map(index => page.inkStrokes[index]);
-    const paper = $('notes-ink-canvas').getBoundingClientRect();
+    return { page, strokes: indexes.map(index => page.inkStrokes[index]), paper: $('notes-ink-canvas').getBoundingClientRect() };
+  }
+
+  async function readInk(page, read) {
     say('Reading your handwriting…');
     let text;
     try {
-      text = await window.brightdesk.readPictureWords(pixels(drawStrokes(strokes, paper)));
+      text = await read();
     } catch (error) {
       console.warn(error);
       say('The handwriting could not be read.');
-      return;
+      return '';
     }
-    if (activeNotesPage()?.id !== page.id) return;
-    if (!text) {
-      say('No words were found in this handwriting. The drawing stays as it is.');
-      return;
-    }
+    if (activeNotesPage()?.id !== page.id) return '';
+    if (!text) say('No words were found in this handwriting. The drawing stays as it is.');
+    return text;
+  }
+
+  function removeInk(page, strokes) {
     const used = new Set(strokes);
     page.inkStrokes = page.inkStrokes.filter(stroke => !used.has(stroke));
     state.notesInkSelectedStrokeIndices = [];
     state.notesInkSelectionPageId = null;
-    window.BrightdeskProductWindow.addLine(text);
     renderNotesInk();
+  }
+
+  async function inkToText() {
+    const ink = chosenInk();
+    if (!ink) return;
+    const text = await readInk(ink.page, () => window.brightdesk.readPictureWords(pixels(drawStrokes(ink.strokes, ink.paper))));
+    if (!text) return;
+    removeInk(ink.page, ink.strokes);
+    window.BrightdeskProductWindow.addLine(text);
     say('Your handwriting is now text. Undo brings the drawing back');
+  }
+
+  // The equation opens in the equation editor first. The drawing goes only when the equation is put on the page.
+  async function inkToEquation() {
+    const ink = chosenInk();
+    if (!ink) return;
+    const lines = ink.strokes.map(stroke => stroke.points.map(([x, y]) => [x * ink.paper.width, y * ink.paper.height]));
+    const equation = await readInk(ink.page, () => window.brightdesk.readInkEquation(lines));
+    if (equation) openNotesEquationEditor(equation, () => removeInk(ink.page, ink.strokes));
   }
 
   function addTools(toolbar) {
     const { group, large } = window.BrightdeskFrame;
-    large(group(toolbar, 'Convert'), 'inkText', 'Ink to text', () => void inkToText(), {
+    const tools = group(toolbar, 'Convert');
+    large(tools, 'inkText', 'Ink to text', () => void inkToText(), {
       hint: 'Turn handwriting into typed text. Select some of it first to turn only that'
     });
+    large(tools, 'inkEquation', 'Ink to equation', () => void inkToEquation(), { hint: 'Turn handwriting into an equation' });
   }
 
   window.BrightdeskNotesWords = Object.freeze({
@@ -184,6 +207,7 @@
     readAll,
     copyWords,
     inkToText,
+    inkToEquation,
     addTools,
     start: () => setTimeout(() => void readAll(), 4000)
   });

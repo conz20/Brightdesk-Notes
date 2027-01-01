@@ -3679,6 +3679,9 @@ function commitNotesEquation() {
   const dialog = $('notes-equation-dialog');
   if (!source || !dialog) return false;
   try {
+    window.BrightdeskNotesEquations.formatLinearEquation(source.value, t('notes.equationLabel'));
+    state.notesEquationInk?.();
+    state.notesEquationInk = null;
     addNotesEquationToPage(source.value);
     if (dialog.open) dialog.close();
     return true;
@@ -3689,7 +3692,8 @@ function commitNotesEquation() {
   }
 }
 
-function openNotesEquationEditor() {
+// Handwriting opens here as an equation to check. `takeInk` removes the drawing when the equation goes on the page.
+function openNotesEquationEditor(written = '', takeInk = null) {
   const dialog = $('notes-equation-dialog');
   if (!dialog || typeof dialog.showModal !== 'function') {
     const entered = prompt(t('notes.equationPrompt'));
@@ -3705,7 +3709,8 @@ function openNotesEquationEditor() {
   rememberNotesSelection();
   bindNotesEquationDialog(dialog);
   const source = $('notes-equation-source');
-  source.value = '';
+  source.value = written;
+  state.notesEquationInk = takeInk;
   updateNotesEquationPreview();
   if (!dialog.open) dialog.showModal();
   source.focus();

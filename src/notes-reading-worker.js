@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const reading = require('./notes-reading');
+const { LETTERS, readEquation } = require('./notes-ink-math');
 
 const SUREST_NONSENSE = 0.55;
 
@@ -37,7 +38,7 @@ async function createReader() {
     return answer[model.outputNames[0]];
   };
 
-  return async picture => {
+  const read = async picture => {
     const whole = reading.wholePicture(picture);
     const map = await ask(finder, whole);
     const pieces = [];
@@ -48,6 +49,15 @@ async function createReader() {
     }
     return reading.joinLines(pieces);
   };
+
+  // Pen lines of an equation become the notation of the equation editor.
+  const known = LETTERS.map(letter => [letter, letters.indexOf(letter)]).filter(([, number]) => number > 0);
+  const readLine = async (picture, border) => {
+    const { width, height } = picture;
+    const answer = await ask(reader, reading.cutLine(picture, { x: width / 2, y: height / 2, width, height, turn: 0 }));
+    return reading.readPlaces(answer.data, answer.dims[1], answer.dims[2], known).map(({ letter, at }) => ({ letter, x: at * width - border }));
+  };
+  return { read, readEquation: lines => readEquation(lines, readLine) };
 }
 
 module.exports = { createReader };
@@ -59,10 +69,10 @@ if (process.parentPort) {
     turn = turn.then(async () => {
       try {
         starting ||= createReader();
-        const read = await starting;
+        const reader = await starting;
         process.parentPort.postMessage({
           id: data.id,
-          text: await read(data.picture)
+          text: await (data.lines ? reader.readEquation(data.lines) : reader.read(data.picture))
         });
       } catch (error) {
         process.parentPort.postMessage({

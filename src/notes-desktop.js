@@ -50,6 +50,7 @@ function connectNotesDesktop({ electron, isMain, vault, getStore, getWindow }) {
   handle('notes:vault:seal-files', (files, protection) => forEachFile(files, file => getStore().sealFile(file, protection)));
   handle('notes:vault:release-files', files => forEachFile(files, file => getStore().releaseFile(file)));
   handle('notes:read-picture', picture => reading.read(picture));
+  handle('notes:read-equation', lines => reading.readEquation(lines));
   handle('notes:attachment:sound', metadata => getStore().readSound(metadata));
 
   handle('notes:attachment:copy', async metadata => getStore().importBytes(metadata.fileName, Buffer.from(await getStore().exportBase64(metadata), 'base64')));

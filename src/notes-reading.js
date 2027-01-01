@@ -206,6 +206,23 @@ function readLetters(scores, steps, choices, letters) {
   };
 }
 
+// Only these letters count, each with its place across the picture. `known` holds [letter, its number].
+function readPlaces(scores, steps, choices, known) {
+  const found = [];
+  let last = '';
+  for (let step = 0; step < steps; step++) {
+    let best = '';
+    let most = scores[step * choices];
+    for (const [letter, number] of known) {
+      const score = scores[step * choices + number];
+      if (score > most) [best, most] = [letter, score];
+    }
+    if (best && best !== last) found.push({ letter: best, at: (step + 0.5) / steps });
+    last = best;
+  }
+  return found;
+}
+
 // The letters file has one letter on each line. The first line stands for "nothing here".
 const readLetterList = text => text.replace(/\r/g, '').replace(/\n$/, '').split('\n');
 
@@ -225,6 +242,7 @@ module.exports = {
   findLines,
   cutLine,
   readLetters,
+  readPlaces,
   readLetterList,
   joinLines
 };

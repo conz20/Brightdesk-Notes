@@ -404,6 +404,7 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 - **Sound recording.** Insert > Record sound records into the open page, with pause and stop. The recording is a file of the page and plays in Page details. One recording can be about 50 minutes long.
 - **Words in pictures.** Notes reads the words in attached PNG, JPEG, GIF and WebP pictures, so search finds them, and Copy words copies them. Reading works best with English.
 - **Handwriting to text.** Draw > Ink to text turns pen writing, or only the selected part, into typed text. Undo brings the drawing back. Check the result, because unclear writing can be read wrongly.
+- **Handwriting to equations.** Draw > Ink to equation reads fractions, roots, powers, sums and integrals written with the pen, or only the selected part. The result opens in the equation editor with a preview, so it can be corrected before it goes on the page. Undo brings the drawing back. It works offline. Write one equation at a time, with clear letters: unclear writing can be read wrongly.
 - **All of this works without the internet.** Reading uses the PP-OCRv5 mobile model from PaddleOCR (Apache-2.0) and ONNX Runtime Web (MIT). Both are packed with Notes.
 - **OneNote helper in installers.** The installer settings looked for the OneNote helper in an old folder and then left it out. Both are repaired, and `tests/notes-packaging.test.js` checks it.
 
