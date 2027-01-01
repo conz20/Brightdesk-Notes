@@ -610,7 +610,33 @@ async function work(window) {
   };
   for (const name of ['dark', 'light']) {
     await pressButton('Light or dark');
+    if (name === 'dark') {
+      // Stop the sweep in the middle: the left half is dark and the right half is still light.
+      result.look.half = await run(`return new Promise(done => {
+        const end = Date.now() + 5000;
+        const look = () => {
+          const moving = document.getAnimations().filter(item => /view-transition-(old|new)/.test(item.effect?.pseudoElement || '') && item.effect.getTiming().duration === 520);
+          if (moving.length < 2) return Date.now() > end ? done(null) : setTimeout(look, 5);
+          document.getAnimations().forEach(item => { item.pause(); item.currentTime = 260; });
+          const turn = new DOMMatrix(getComputedStyle(document.querySelector('.bd-theme-half svg')).transform);
+          done(Math.round(Math.abs(Math.atan2(turn.b, turn.a)) * 180 / Math.PI));
+        };
+        look();
+      });`);
+      await wait(300);
+      const middle = await window.capturePage();
+      if (pictures) fs.writeFileSync(path.join(pictures, 'half-and-half.png'), middle.toPNG());
+      const { width, height } = middle.getSize();
+      const pixels = middle.toBitmap();
+      const shade = across => {
+        const at = (Math.round(height * 0.75) * width + Math.round(width * across)) * 4;
+        return (pixels[at] + pixels[at + 1] + pixels[at + 2]) / 3;
+      };
+      result.look.halfShades = [shade(0.4) < 90, shade(0.7) > 200];
+      await run('document.getAnimations().forEach(item => item.play());');
+    }
     await wait(1100);
+    result.look.left = await run("return document.getAnimations().filter(item => /view-transition/.test(item.effect?.pseudoElement || '')).length;");
     result.look[name] = [await run(isDark), await there(isDark)];
     result.look[`${name}Words`] =
       await run(`const light = colour => { const [r, g, b] = colour.match(/[\\d.]+/g).map(Number); return (r * 299 + g * 587 + b * 114) / 1000; };
@@ -913,7 +939,9 @@ async function work(window) {
   await pressButton('Light or dark');
   await wait(500);
   await picture('colour-dark');
+  // A click while the new look still sweeps across the window is not lost
   await pressButton('Light or dark');
+  await wait(150);
   await pressButton('Teal');
   await wait(300);
   result.colour.back = (await bannerColour()) === usual;

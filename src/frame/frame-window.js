@@ -56,10 +56,85 @@
     );
   }
 
+  const SWITCH_TIME = 520;
+  const SWITCH_PACE = 'cubic-bezier(.45, 0, .55, 1)';
+
+  // The new look sweeps across the window, so for a moment it is half light and half dark.
+  function switchLook() {
+    // The ribbon is drawn at once: drawn later, a button could go away while it is being clicked.
+    product.renderRibbon();
+    const same = isDark() === document.documentElement.classList.contains('bd-dark');
+    if (same || !document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      applyTheme();
+      return;
+    }
+    turnHalfIcon();
+    const sweep = document.startViewTransition(() => {
+      applyTheme();
+      // Colours that fade by themselves would blur the edge of the sweep.
+      document.getAnimations().forEach(fade => {
+        if (fade instanceof CSSTransition) fade.finish();
+      });
+    });
+    passClicksOn(sweep);
+    sweep.ready.then(
+      () => {
+        const timing = { duration: SWITCH_TIME, easing: SWITCH_PACE, fill: 'both' };
+        const still = { opacity: [1, 1], mixBlendMode: ['normal', 'normal'] };
+        const move = (part, steps) => document.documentElement.animate(steps, { ...timing, pseudoElement: `::view-transition${part}` });
+        const moves = [
+          move('-old(root)', still),
+          move('-new(root)', { ...still, clipPath: ['inset(0 100% 0 0)', 'inset(0 0 0 0)'] })
+        ];
+        void sweep.finished.then(() => moves.forEach(item => item.cancel()));
+      },
+      // A second click, or a hidden window, ends the sweep early. The look has changed all the same.
+      () => {}
+    );
+  }
+
+  // While the look sweeps, a picture of the window lies over it and catches every click.
+  // So a press ends the sweep at once, and the click goes to what is under it.
+  function passClicksOn(sweep) {
+    const root = document.documentElement;
+    const done = new AbortController();
+    let pressed = false;
+    window.addEventListener(
+      'mousedown',
+      event => {
+        if (event.target !== root) return;
+        // Keep the place in the page while a button is used.
+        event.preventDefault();
+        pressed = true;
+        sweep.skipTransition();
+      },
+      { capture: true, signal: done.signal }
+    );
+    window.addEventListener(
+      'click',
+      event => {
+        if (!pressed) return;
+        done.abort();
+        event.stopImmediatePropagation();
+        void sweep.finished.then(() => document.elementFromPoint(event.clientX, event.clientY)?.click());
+      },
+      { capture: true, signal: done.signal }
+    );
+    void sweep.finished.then(() => {
+      if (!pressed) done.abort();
+    });
+  }
+
+  const halfIcon = () => document.querySelector('.bd-theme-half svg');
+  const halfTurn = dark => `rotate(${dark ? 180 : 0}deg)`;
+
+  function turnHalfIcon() {
+    halfIcon()?.animate({ transform: [halfTurn(!isDark()), halfTurn(isDark())] }, { duration: SWITCH_TIME, easing: SWITCH_PACE });
+  }
+
   function setTheme(theme) {
     localStorage.setItem(THEME_KEY, theme);
-    applyTheme();
-    product.renderRibbon();
+    switchLook();
   }
 
   /* ---------- AutoSave ---------- */
@@ -534,10 +609,7 @@
         save();
       }
     });
-    systemDark.addEventListener('change', () => {
-      applyTheme();
-      product.renderRibbon();
-    });
+    systemDark.addEventListener('change', switchLook);
     applyTheme();
     // The window opens on Home once the product has added the rest of its window.
     setTimeout(() => fileArea.openAtStart());
@@ -545,14 +617,21 @@
 
   function addAppearance(toolbar) {
     const tools = group(toolbar, 'Appearance');
-    // One button for light and dark: it shows the look of now, and a click changes to the other one.
-    tool(tools, {
-      icon: isDark() ? 'theme-dark' : 'theme-light',
+    // One button for light and dark: a circle, half and half, that turns over when the look changes.
+    const half = tool(tools, {
+      icon: 'theme-half',
       caption: 'Light or dark',
       size: 'large',
-      pressed: currentTheme() !== 'system',
+      pressed: currentTheme() === 'dark',
       action: () => setTheme(isDark() ? 'light' : 'dark')
     });
+    half.classList.add('bd-theme-half');
+    const circle = half.querySelector('svg');
+    const filled = circle.firstChild.cloneNode();
+    filled.setAttribute('d', 'M12 3a9 9 0 0 1 0 18z');
+    filled.setAttribute('fill', 'currentColor');
+    circle.append(filled);
+    circle.style.transform = halfTurn(isDark());
     tool(tools, {
       icon: 'theme-system',
       caption: 'Match my computer',
