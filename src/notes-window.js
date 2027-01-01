@@ -743,6 +743,7 @@
       }
     });
     const editor = $('notes-editor');
+    startNotesMiniToolbar(editor);
     frame.start({
       id: 'notes',
       searchBox: 'notes-search',
@@ -829,6 +830,35 @@
       event.preventDefault();
       event.stopPropagation();
       document.querySelector(`.bd-quick [aria-label="${key === 'y' || event.shiftKey ? 'Redo' : 'Undo'}"]`).click();
+    });
+  }
+
+  // The small formatting bar over text selected with the mouse, as in OneNote. Its buttons are the Home
+  // ribbon's own commands, so the bar and the ribbon always do the same thing.
+  function startNotesMiniToolbar(editor) {
+    const mini = window.BrightdeskMiniToolbar;
+    if (!mini) return;
+    const paint = (caption, list, command) => button =>
+      menu(
+        button,
+        caption,
+        list.map(([name, value]) => ({ caption: name, swatch: value, pick: () => applyNotesTextStyle(command, value) }))
+      );
+    mini.start({
+      editor,
+      fill: bar => {
+        tool(bar, { mark: 'B', markClass: 'is-bold', caption: 'Bold', action: () => formatNote('bold') });
+        tool(bar, { mark: 'I', markClass: 'is-italic', caption: 'Italic', action: () => formatNote('italic') });
+        tool(bar, { mark: 'U', markClass: 'is-underline', caption: 'Underline', action: () => formatNote('underline') });
+        [
+          tool(bar, { icon: 'painter', caption: 'Highlight', menu: true, action: paint('Highlight', MARKERS, 'hiliteColor') }),
+          tool(bar, { mark: 'A', markClass: 'is-coloured', caption: 'Text colour', menu: true, action: paint('Text colour', TEXT_COLOURS, 'foreColor') })
+        ].forEach(preserveNotesSelectionOnControl);
+        tool(bar, { icon: 'bullets', caption: 'Bullets', action: () => formatNote('insertUnorderedList') });
+        tool(bar, { icon: 'numbering', caption: 'Numbering', action: () => formatNote('insertOrderedList') });
+        tool(bar, { icon: 'outdent', caption: 'Decrease indent', action: () => formatNotesParagraph('outdent') });
+        tool(bar, { icon: 'indent', caption: 'Increase indent', action: () => formatNotesParagraph('indent') });
+      }
     });
   }
 
