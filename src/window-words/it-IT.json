@@ -986,5 +986,9 @@
   "Restart": "Riavvia",
   "Some saved work in {name} was damaged": "Parte del lavoro salvato in {name} era danneggiata",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} non è riuscito ad aprirla e si è avviato senza. Una copia del lavoro danneggiato è conservata su questo computer.",
-  "Save the damaged copy as a file": "Salva la copia danneggiata come file"
+  "Save the damaged copy as a file": "Salva la copia danneggiata come file",
+  "Do you want to save your changes?": "Vuoi salvare le modifiche?",
+  "Don't save": "Non salvare",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Salvataggio automatico: disattivato. Se non salvi, le ultime modifiche andranno perse.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} non è riuscito a salvare le ultime modifiche. Scegli \"Salva\" per riprovare. Se non salvi, andranno perse."
 }

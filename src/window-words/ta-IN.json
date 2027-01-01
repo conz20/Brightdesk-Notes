@@ -986,5 +986,9 @@
   "Restart": "மீண்டும் தொடங்கு",
   "Some saved work in {name} was damaged": "{name} இல் சேமித்த சில வேலைகள் சேதமடைந்திருந்தன",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} ஆல் அதைத் திறக்க முடியவில்லை, எனவே அது இல்லாமல் தொடங்கியுள்ளது. சேதமடைந்த வேலையின் நகல் இந்தக் கணினியில் வைக்கப்பட்டுள்ளது.",
-  "Save the damaged copy as a file": "சேதமடைந்த நகலைக் கோப்பாகச் சேமி"
+  "Save the damaged copy as a file": "சேதமடைந்த நகலைக் கோப்பாகச் சேமி",
+  "Do you want to save your changes?": "உங்கள் மாற்றங்களைச் சேமிக்க விரும்புகிறீர்களா?",
+  "Don't save": "சேமிக்க வேண்டாம்",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "தானியங்கு சேமிப்பு முடக்கப்பட்டுள்ளது. சேமிக்கவில்லை என்றால், உங்கள் சமீபத்திய மாற்றங்கள் இழக்கப்படும்.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} ஆல் உங்கள் சமீபத்திய மாற்றங்களைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்க “சேமி” என்பதைத் தேர்ந்தெடுக்கவும். சேமிக்கவில்லை என்றால், அவை இழக்கப்படும்."
 }

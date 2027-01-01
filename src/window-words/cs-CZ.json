@@ -986,5 +986,9 @@
   "Restart": "Restartovat",
   "Some saved work in {name} was damaged": "Část práce uložené v {name} byla poškozena",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} ji nemohl otevřít, a proto se spustil bez ní. Kopie poškozené práce je uložena v tomto počítači.",
-  "Save the damaged copy as a file": "Uložit poškozenou kopii jako soubor"
+  "Save the damaged copy as a file": "Uložit poškozenou kopii jako soubor",
+  "Do you want to save your changes?": "Chcete uložit změny?",
+  "Don't save": "Neukládat",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Automatické ukládání: vypnuto. Pokud změny neuložíte, ztratíte ty nejnovější.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} nemohl uložit vaše nejnovější změny. Zkuste to znovu volbou „Uložit“. Pokud je neuložíte, budou ztraceny."
 }

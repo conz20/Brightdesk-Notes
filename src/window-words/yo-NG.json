@@ -986,5 +986,9 @@
   "Restart": "Tún bẹ̀rẹ̀",
   "Some saved work in {name} was damaged": "Díẹ̀ nínú iṣẹ́ tí a fi pamọ́ sínú {name} ti bàjẹ́",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} kò lè ṣí i, nítorí náà ó bẹ̀rẹ̀ láìsí i. Ẹ̀dà iṣẹ́ tó bàjẹ́ náà wà ní ìpamọ́ lórí kọ̀ǹpútà yìí.",
-  "Save the damaged copy as a file": "Fi ẹ̀dà tó bàjẹ́ pamọ́ gẹ́gẹ́ bí fáìlì"
+  "Save the damaged copy as a file": "Fi ẹ̀dà tó bàjẹ́ pamọ́ gẹ́gẹ́ bí fáìlì",
+  "Do you want to save your changes?": "Ṣé o fẹ́ fi àwọn ìyípadà rẹ pamọ́?",
+  "Don't save": "Má fi pamọ́",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Ìfipamọ́ aládàáṣe ti wà ní pípa. Tí o kò bá fi pamọ́, àwọn ìyípadà rẹ tuntun jùlọ yóò sọnù.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} kò lè fi àwọn ìyípadà rẹ tuntun jùlọ pamọ́. Yan \"Fi pamọ́\" láti tún gbìyànjú. Tí o kò bá fi pamọ́, wọn yóò sọnù."
 }

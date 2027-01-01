@@ -986,5 +986,9 @@
   "Restart": "Restart",
   "Some saved work in {name} was damaged": "Some saved work in {name} was damaged",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.",
-  "Save the damaged copy as a file": "Save the damaged copy as a file"
+  "Save the damaged copy as a file": "Save the damaged copy as a file",
+  "Do you want to save your changes?": "Do you want to save your changes?",
+  "Don't save": "Don't save",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "AutoSave is off. If you don't save, your latest changes will be lost.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost."
 }

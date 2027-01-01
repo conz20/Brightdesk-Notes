@@ -986,5 +986,9 @@
   "Restart": "යළි අරඹන්න",
   "Some saved work in {name} was damaged": "{name} හි සුරැකි සමහර වැඩ හානි වී තිබුණි",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} හට එය විවෘත කළ නොහැකි වූ බැවින් එය නොමැතිව ආරම්භ විය. හානි වූ වැඩවල පිටපතක් මෙම පරිගණකයේ තබා ඇත.",
-  "Save the damaged copy as a file": "හානි වූ පිටපත ගොනුවක් ලෙස සුරකින්න"
+  "Save the damaged copy as a file": "හානි වූ පිටපත ගොනුවක් ලෙස සුරකින්න",
+  "Do you want to save your changes?": "ඔබේ වෙනස්කම් සුරැකීමට අවශ්‍යද?",
+  "Don't save": "සුරකින්න එපා",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "ස්වයං සුරැකීම අක්‍රියයි. ඔබ සුරැකුවේ නැත්නම්, ඔබේ නවතම වෙනස්කම් අහිමි වේ.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} හට ඔබේ නවතම වෙනස්කම් සුරැකීමට නොහැකි විය. නැවත උත්සාහ කිරීමට “සුරකින්න” තෝරන්න. ඔබ සුරැකුවේ නැත්නම්, ඒවා අහිමි වේ."
 }

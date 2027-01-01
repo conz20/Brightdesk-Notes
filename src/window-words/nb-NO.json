@@ -986,5 +986,9 @@
   "Restart": "Start på nytt",
   "Some saved work in {name} was damaged": "Noe lagret arbeid i {name} var skadet",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} kunne ikke åpne det og startet derfor uten det. En kopi av det skadede arbeidet er beholdt på denne datamaskinen.",
-  "Save the damaged copy as a file": "Lagre den skadede kopien som en fil"
+  "Save the damaged copy as a file": "Lagre den skadede kopien som en fil",
+  "Do you want to save your changes?": "Vil du lagre endringene?",
+  "Don't save": "Ikke lagre",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Autolagring er av. Hvis du ikke lagrer, går de siste endringene tapt.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} kunne ikke lagre de siste endringene dine. Velg «Lagre» for å prøve igjen. Hvis du ikke lagrer, går de tapt."
 }

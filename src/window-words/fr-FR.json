@@ -986,5 +986,9 @@
   "Restart": "Redémarrer",
   "Some saved work in {name} was damaged": "Une partie du travail enregistré dans {name} était endommagée",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} n’a pas pu l’ouvrir et a donc démarré sans ce travail. Une copie du travail endommagé est conservée sur cet ordinateur.",
-  "Save the damaged copy as a file": "Enregistrer la copie endommagée dans un fichier"
+  "Save the damaged copy as a file": "Enregistrer la copie endommagée dans un fichier",
+  "Do you want to save your changes?": "Voulez-vous enregistrer vos modifications ?",
+  "Don't save": "Ne pas enregistrer",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Enregistrement auto : désactivé. Si vous n’enregistrez pas, vos dernières modifications seront perdues.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} n’a pas pu enregistrer vos dernières modifications. Choisissez « Enregistrer » pour réessayer. Si vous n’enregistrez pas, elles seront perdues."
 }

@@ -986,5 +986,9 @@
   "Restart": "ਮੁੜ ਚਾਲੂ ਕਰੋ",
   "Some saved work in {name} was damaged": "{name} ਵਿੱਚ ਸੰਭਾਲਿਆ ਕੁਝ ਕੰਮ ਖਰਾਬ ਹੋ ਗਿਆ ਸੀ",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} ਇਸਨੂੰ ਖੋਲ੍ਹ ਨਹੀਂ ਸਕਿਆ, ਇਸ ਲਈ ਇਸ ਤੋਂ ਬਿਨਾਂ ਸ਼ੁਰੂ ਹੋਇਆ ਹੈ। ਖਰਾਬ ਹੋਏ ਕੰਮ ਦੀ ਇੱਕ ਕਾਪੀ ਇਸ ਕੰਪਿਊਟਰ 'ਤੇ ਰੱਖੀ ਗਈ ਹੈ।",
-  "Save the damaged copy as a file": "ਖਰਾਬ ਕਾਪੀ ਨੂੰ ਫਾਈਲ ਵਜੋਂ ਸੰਭਾਲੋ"
+  "Save the damaged copy as a file": "ਖਰਾਬ ਕਾਪੀ ਨੂੰ ਫਾਈਲ ਵਜੋਂ ਸੰਭਾਲੋ",
+  "Do you want to save your changes?": "ਕੀ ਤੁਸੀਂ ਆਪਣੀਆਂ ਤਬਦੀਲੀਆਂ ਸੰਭਾਲਣਾ ਚਾਹੁੰਦੇ ਹੋ?",
+  "Don't save": "ਨਾ ਸੰਭਾਲੋ",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "ਆਟੋ-ਸੇਵ ਬੰਦ ਹੈ। ਜੇ ਤੁਸੀਂ ਨਹੀਂ ਸੰਭਾਲਦੇ, ਤਾਂ ਤੁਹਾਡੀਆਂ ਤਾਜ਼ਾ ਤਬਦੀਲੀਆਂ ਗੁੰਮ ਹੋ ਜਾਣਗੀਆਂ।",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} ਤੁਹਾਡੀਆਂ ਤਾਜ਼ਾ ਤਬਦੀਲੀਆਂ ਨਹੀਂ ਸੰਭਾਲ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਲਈ “ਸੰਭਾਲੋ” ਚੁਣੋ। ਜੇ ਤੁਸੀਂ ਨਹੀਂ ਸੰਭਾਲਦੇ, ਤਾਂ ਉਹ ਗੁੰਮ ਹੋ ਜਾਣਗੀਆਂ।"
 }

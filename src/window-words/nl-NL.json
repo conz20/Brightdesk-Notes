@@ -986,5 +986,9 @@
   "Restart": "Opnieuw starten",
   "Some saved work in {name} was damaged": "Een deel van het opgeslagen werk in {name} was beschadigd",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} kon het niet openen en is daarom zonder dat werk gestart. Een kopie van het beschadigde werk wordt op deze computer bewaard.",
-  "Save the damaged copy as a file": "De beschadigde kopie als bestand opslaan"
+  "Save the damaged copy as a file": "De beschadigde kopie als bestand opslaan",
+  "Do you want to save your changes?": "Wilt u uw wijzigingen opslaan?",
+  "Don't save": "Niet opslaan",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Automatisch opslaan staat uit. Als u niet opslaat, gaan uw laatste wijzigingen verloren.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} kon uw laatste wijzigingen niet opslaan. Kies 'Opslaan' om het opnieuw te proberen. Als u niet opslaat, gaan ze verloren."
 }

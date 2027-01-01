@@ -986,5 +986,9 @@
   "Restart": "Sake farawa",
   "Some saved work in {name} was damaged": "Wani aikin da aka ajiye a {name} ya lalace",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} bai iya buɗe shi ba, don haka ya fara ba tare da shi ba. An ajiye kwafin aikin da ya lalace a wannan kwamfutar.",
-  "Save the damaged copy as a file": "Ajiye kwafin da ya lalace a matsayin fayil"
+  "Save the damaged copy as a file": "Ajiye kwafin da ya lalace a matsayin fayil",
+  "Do you want to save your changes?": "Kana so ka ajiye canje-canjenka?",
+  "Don't save": "Kada a ajiye",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Adanawa ta atomatik a kashe yake. Idan ba ka ajiye ba, za ka rasa sabbin canje-canjenka.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} bai iya ajiye sabbin canje-canjenka ba. Zaɓi \"Ajiye\" don sake gwadawa. Idan ba ka ajiye ba, za su ɓace."
 }

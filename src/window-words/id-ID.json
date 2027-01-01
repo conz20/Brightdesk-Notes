@@ -986,5 +986,9 @@
   "Restart": "Mulai ulang",
   "Some saved work in {name} was damaged": "Sebagian pekerjaan yang disimpan di {name} rusak",
   "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} tidak dapat membukanya, sehingga dimulai tanpa pekerjaan itu. Salinan pekerjaan yang rusak disimpan di komputer ini.",
-  "Save the damaged copy as a file": "Simpan salinan yang rusak sebagai file"
+  "Save the damaged copy as a file": "Simpan salinan yang rusak sebagai file",
+  "Do you want to save your changes?": "Apakah Anda ingin menyimpan perubahan?",
+  "Don't save": "Jangan simpan",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Simpan otomatis nonaktif. Jika tidak menyimpan, perubahan terbaru Anda akan hilang.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} tidak dapat menyimpan perubahan terbaru Anda. Pilih \"Simpan\" untuk mencoba lagi. Jika tidak menyimpan, perubahan itu akan hilang."
 }
