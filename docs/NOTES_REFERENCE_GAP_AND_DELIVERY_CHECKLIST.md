@@ -968,7 +968,7 @@ Compared with the source, not only its documents. No NoteCraft code, artwork or 
 - [x] Symbols and emoji, month and year calendars, date styles, own page templates and a template per section.
 - [x] Page lock, text direction, back and forward, recent edits, switch notebook, duplicate, page levels, links to pages.
 - [x] Turning and describing pictures, accessibility check, ink replay, calendar files, folders of Markdown notes (Obsidian).
-- [ ] Thesaurus. It needs a word list with a licence that suits Brightdesk.
+- [x] Thesaurus for English, from WordNet 3.1. Its licence allows use, changes and distribution and comes with the list.
 - [x] Notes linked to a moment in a recording.
 - [ ] Live captions.
 - [ ] A second note window. Two windows must first be able to save the same notebooks safely.

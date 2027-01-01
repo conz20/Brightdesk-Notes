@@ -406,6 +406,7 @@
         { pressed: page.spellcheck }
       );
       if (state.installedDictionaries.length) large(proofing, 'find', 'Check with dictionary', () => void checkCurrentDocumentSpelling());
+      large(proofing, 'book', 'Thesaurus', window.BrightdeskNotesThesaurus.show, { hint: 'Find English words with a similar meaning' });
       large(proofing, 'count', 'Word count', () => {
         const count = currentDocumentText().trim().match(/\S+/g)?.length || 0;
         frame.showMessage(`${count} word${count === 1 ? '' : 's'} on this page`);
@@ -765,6 +766,7 @@
     window.BrightdeskNotesTools.start((id, part) => pane.add(id, part));
     window.BrightdeskNotesPage.start((id, part) => pane.add(id, part));
     window.BrightdeskNotesLinked.start((id, part) => pane.add(id, part));
+    window.BrightdeskNotesThesaurus.start((id, part) => pane.add(id, part));
     buildColumns(panel);
     const choose = id => value => {
       const list = $(id);

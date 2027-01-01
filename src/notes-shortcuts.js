@@ -133,6 +133,7 @@
         { keys: 'F3', does: 'Find on this page, or the next match', run: () => window.BrightdeskNotesFind.step(1) },
         { keys: 'Shift+F3', does: 'Previous match on this page', run: () => window.BrightdeskNotesFind.step(-1) },
         { keys: 'F7', does: 'Spell check', press: 'Spell check' },
+        { keys: 'Shift+F7', does: 'Thesaurus', run: () => window.BrightdeskNotesThesaurus.show() },
         { keys: 'Mod+Shift+E', does: 'Email this page', builtIn: true },
         { keys: 'Mod+Alt+Space', does: 'Read aloud', run: () => void window.BrightdeskNotesReaderWindow.readAloud() },
         { keys: 'Mod+Alt+D', does: 'Dock to the side of the screen', run: () => window.BrightdeskNotesExtras.dock() },

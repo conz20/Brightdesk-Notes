@@ -222,3 +222,21 @@ html.bd-notes .notes-ribbon-list input { flex: none; width: 16px; height: 16px; 
 .notes-rich-editor.has-columns :is(table, pre, img, blockquote, li, .notes-part-view) { break-inside: avoid; }
 .notes-rich-editor.has-columns :is(h1, h2, h3, h4, h5, h6) { break-after: avoid; }
 .notes-rich-editor.has-columns > :first-child { margin-top: 0; }
+
+/* Thesaurus */
+html.bd-notes .notes-window .notes-thesaurus-ask { display: flex; gap: 6px; }
+html.bd-notes .notes-window #notes-thesaurus-box { box-sizing: border-box; flex: 1; min-width: 0; height: 32px; padding: 0 9px; color: var(--bd-ink); background: var(--bd-page, transparent); border: 1px solid var(--bd-line); border-radius: 5px; font: inherit; }
+html.bd-notes .notes-window #notes-thesaurus-find { height: 32px; padding: 0 14px; color: #fff; background: var(--bd-fill); border: 1px solid var(--bd-fill); border-radius: 5px; font: inherit; font-size: 13px; cursor: pointer; }
+html.bd-notes .notes-window #notes-thesaurus-state:empty { display: none; }
+html.bd-notes .notes-window .notes-thesaurus-part { padding: 10px 0 8px; border-top: 1px solid var(--bd-line); }
+html.bd-notes .notes-window .notes-thesaurus-part:first-child { border-top: 0; }
+html.bd-notes .notes-window .notes-thesaurus-meaning { margin: 0 0 4px; font-size: 12.5px; line-height: 1.45; opacity: .85; }
+html.bd-notes .notes-window .notes-thesaurus-meaning em { font-weight: 600; }
+html.bd-notes .notes-window .notes-thesaurus-part h4 { margin: 8px 0 2px; font-size: 12px; font-weight: 600; }
+html.bd-notes .notes-window .notes-thesaurus-line { display: flex; align-items: center; border-radius: 5px; }
+html.bd-notes .notes-window .notes-thesaurus-line:is(:hover, :focus-within) { background: color-mix(in srgb, var(--bd-ink) 8%, transparent); }
+html.bd-notes .notes-window .notes-thesaurus-line button { color: var(--bd-ink); background: transparent; border: 0; border-radius: 5px; font: inherit; cursor: pointer; }
+html.bd-notes .notes-window .notes-thesaurus-word { flex: 1; min-width: 0; padding: 5px 8px; text-align: start; overflow-wrap: anywhere; }
+html.bd-notes .notes-window .notes-thesaurus-more { display: grid; place-items: center; width: 28px; height: 28px; opacity: .6; }
+html.bd-notes .notes-window .notes-thesaurus-more svg { width: 15px; height: 15px; }
+html.bd-notes .notes-window .notes-thesaurus-line button:focus-visible { outline: 2px solid var(--bd-fill); outline-offset: -2px; }

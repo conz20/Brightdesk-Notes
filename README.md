@@ -420,6 +420,7 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 - **Getting around.** Back and Forward (Alt+Left and Alt+Right), Recent edits, Switch notebook (Ctrl+G), Duplicate for pages and sections, Make subpage, Move up a level, and Copy link to page.
 - **Pictures.** Turn a picture, show only a part of it, and describe it for people who cannot see it. The attached file itself never changes.
 - **Columns.** View > Columns sets a page in one, two or three columns, on the screen and in print.
+- **Thesaurus.** Review > Thesaurus, or Shift+F7, lists English words that mean the same as the chosen word, with opposites. Choosing one puts it on the page, and Undo takes it back. It works offline and is for English only. The words are from WordNet 3.1 by Princeton University, with crude and abusive words and most names left out (`src/thesaurus/`, made by `scripts/build-thesaurus.js`).
 - **Ribbon commands.** View > Ribbon commands: untick a command and it leaves the ribbon at once. Its keyboard shortcut keeps working, and Show all commands brings everything back.
 - **Key tips.** Press Alt, or F10, and every tab shows a letter. Press the letter to open the tab, and every command shows one too. Esc goes back.
 - **Notes linked to sound.** What you write while recording gets a small time at its end. Click it to hear what was said then. Untick Link notes to sound on the recording panel to leave the times out.

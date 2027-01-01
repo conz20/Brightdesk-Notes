@@ -189,6 +189,13 @@ test('the page tools work in the real window without the internet', { skip: !ena
       ['Second new ↗ example.com', 'https://example.com/article']
     ]);
     assert.deepEqual([seen.linked.saved, seen.linked.listed], [2, 2]);
+    assert.deepEqual(seen.thesaurus, {
+      asked: ['Happy', 'Opposites'],
+      chosen: ['A Golden day', 'Golden', true],
+      undone: 'A Happy day',
+      unknown: ['No matches', 0, 'A Happy day'],
+      locked: 'A Happy day'
+    });
     assert.deepEqual(seen.moments, { recording: true, offered: true, words: ['Early words', 'Later words'], right: true, kept: 2, played: true, copied: true });
     assert.deepEqual(seen.tips, {
       tabs: true,

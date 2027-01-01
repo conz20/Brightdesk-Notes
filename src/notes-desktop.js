@@ -9,6 +9,7 @@ const { createNotesBackups } = require('./notes-backups');
 const { createDock } = require('./notes-dock');
 const { createPrintouts, createPaperMaker, FILTERS } = require('./notes-printouts');
 const { readMarkdownFolder } = require('./notes-markdown-folder');
+const thesaurus = require('./thesaurus');
 const { openOfficeFile } = require('./file-service');
 
 function connectNotesDesktop({ electron, isMain, vault, getStore, getWindow }) {
@@ -56,6 +57,8 @@ function connectNotesDesktop({ electron, isMain, vault, getStore, getWindow }) {
     const { canceled, filePaths } = await dialog.showOpenDialog(getWindow(), { properties: ['openDirectory'] });
     return canceled || !filePaths[0] ? null : readMarkdownFolder(filePaths[0], { store: getStore() });
   });
+
+  handle('notes:thesaurus', word => thesaurus.lookUp(word));
 
   handle('notes:attachment:pdf', metadata => getStore().readPdf(metadata));
 

@@ -515,6 +515,37 @@ async function work(window) {
   result.linked.saved = await run('return (activeNotesPage().content.match(/https:\\/\\/example\\.com\\/article/g) || []).length;');
   result.linked.listed = await run("return $('notes-linked-list').children.length;");
 
+  // Thesaurus: the word at the cursor is looked up, and a chosen word takes its place
+  await run(`const service = window.BrightdeskNotesService; const section = activeNotesSection();
+    getNotesWorkspace().activePageId = service.createPage(activeNotesNotebook(), section.id, { title: 'Letter', content: '<p>A <b>Happy</b> day</p>', format: 'html' }).id; persist(); renderNotesWorkspace();`);
+  await tab('review');
+  await run("$('notes-editor').focus(); getSelection().collapse($('notes-editor').querySelector('b').firstChild, 2);");
+  await pressButton('Thesaurus');
+  await wait(900);
+  const choose = word => run(`[...document.querySelectorAll('.notes-thesaurus-word')].find(button => button.textContent === ${JSON.stringify(word)}).click();`);
+  result.thesaurus = { asked: await run("return [$('notes-thesaurus-box').value, document.querySelector('.notes-thesaurus-part h4')?.textContent];") };
+  await picture('thesaurus');
+  await choose('blissful');
+  await choose('golden');
+  result.thesaurus.chosen = await run(
+    "return [$('notes-editor').textContent, $('notes-editor').querySelector('b')?.textContent, activeNotesPage().content.includes('Golden')];"
+  );
+  await run("document.execCommand('undo'); document.execCommand('undo');");
+  result.thesaurus.undone = await run("return $('notes-editor').textContent;");
+  await run("$('notes-thesaurus-box').value = 'qzxv'; $('notes-thesaurus-box').focus();");
+  await press('Enter');
+  await wait(200);
+  result.thesaurus.unknown = await run(
+    "return [$('notes-thesaurus-state').textContent, document.querySelectorAll('.notes-thesaurus-part').length, $('notes-editor').textContent];"
+  );
+  await run("$('notes-thesaurus-box').value = 'quickly'; $('notes-thesaurus-find').click();");
+  await wait(200);
+  await run('window.BrightdeskNotesPage.toggleLock();');
+  await run("document.querySelector('.notes-thesaurus-word').click();");
+  await wait(200);
+  result.thesaurus.locked = await run("return $('notes-editor').textContent;");
+  await run('window.BrightdeskNotesPage.toggleLock();');
+
   // Notes linked to a moment in a recording: written while recording, and clicked afterwards
   await run(`const service = window.BrightdeskNotesService; const section = activeNotesSection();
     getNotesWorkspace().activePageId = service.createPage(activeNotesNotebook(), section.id, { title: 'Lecture', content: '<p>Before</p>', format: 'html' }).id; persist(); renderNotesWorkspace();`);

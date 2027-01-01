@@ -121,5 +121,6 @@ contextBridge.exposeInMainWorld('brightdesk', {
   useSpellingMenu: choice => ipcRenderer.invoke('spelling:use', choice),
   listDictionaries: () => ipcRenderer.invoke('dictionaries:list'),
   listDictionaryCatalogue: () => ipcRenderer.invoke('dictionaries:catalog'),
-  checkSpelling: (payload) => ipcRenderer.invoke('dictionaries:check', payload)
+  checkSpelling: (payload) => ipcRenderer.invoke('dictionaries:check', payload),
+  lookUpWord: word => ipcRenderer.invoke('notes:thesaurus', String(word))
 });
