@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "Αυτό το αρχείο έχει περισσότερα από 256 φύλλα.",
   "This file could not be imported.": "Δεν ήταν δυνατή η εισαγωγή αυτού του αρχείου.",
   "Always show the ribbon": "Να εμφανίζεται πάντα η κορδέλα",
+  "Formatting for the selected text": "Μορφοποίηση για το επιλεγμένο κείμενο",
   "{name} stopped and needs to restart": "Το {name} σταμάτησε και πρέπει να επανεκκινηθεί",
   "{name} keeps stopping": "Το {name} σταματά επανειλημμένα",
   "Work you have saved is safe.": "Η εργασία που έχετε αποθηκεύσει είναι ασφαλής.",

@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "Leli fayela linamashidi angaphezu kuka-256.",
   "This file could not be imported.": "Leli fayela alikwazanga ukungeniswa.",
   "Always show the ribbon": "Bonisa iribhoni njalo",
+  "Formatting for the selected text": "Ukufometha kombhalo okhethiwe",
   "{name} stopped and needs to restart": "I-{name} imile futhi idinga ukuqalwa kabusha",
   "{name} keeps stopping": "I-{name} iyaqhubeka nokuma",
   "Work you have saved is safe.": "Umsebenzi owulondolozile uphephile.",

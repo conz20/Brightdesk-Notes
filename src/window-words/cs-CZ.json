@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "Tento soubor má více než 256 listů.",
   "This file could not be imported.": "Tento soubor se nepodařilo importovat.",
   "Always show the ribbon": "Vždy zobrazovat pás karet",
+  "Formatting for the selected text": "Formátování vybraného textu",
   "{name} stopped and needs to restart": "{name} přestal fungovat a je třeba ho restartovat",
   "{name} keeps stopping": "{name} opakovaně přestává fungovat",
   "Work you have saved is safe.": "Uložená práce je v bezpečí.",

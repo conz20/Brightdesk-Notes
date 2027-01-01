@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "يحتوي هذا الملف على أكثر من 256 ورقة.",
   "This file could not be imported.": "تعذر استيراد هذا الملف.",
   "Always show the ribbon": "إظهار الشريط دائماً",
+  "Formatting for the selected text": "تنسيق النص المحدد",
   "{name} stopped and needs to restart": "توقف {name} ويحتاج إلى إعادة التشغيل",
   "{name} keeps stopping": "يتوقف {name} بشكل متكرر",
   "Work you have saved is safe.": "عملك المحفوظ في أمان.",

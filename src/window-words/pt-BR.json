@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "Este arquivo tem mais de 256 planilhas.",
   "This file could not be imported.": "Não foi possível importar este arquivo.",
   "Always show the ribbon": "Sempre mostrar a faixa de opções",
+  "Formatting for the selected text": "Formatação do texto selecionado",
   "{name} stopped and needs to restart": "O {name} parou e precisa ser reiniciado",
   "{name} keeps stopping": "O {name} para repetidamente",
   "Work you have saved is safe.": "O trabalho que você salvou está seguro.",

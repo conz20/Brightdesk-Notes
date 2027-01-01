@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "Ten plik ma ponad 256 arkuszy.",
   "This file could not be imported.": "Nie udało się zaimportować tego pliku.",
   "Always show the ribbon": "Zawsze pokazuj wstążkę",
+  "Formatting for the selected text": "Formatowanie zaznaczonego tekstu",
   "{name} stopped and needs to restart": "{name} przestał działać i wymaga ponownego uruchomienia",
   "{name} keeps stopping": "{name} ciągle przestaje działać",
   "Work you have saved is safe.": "Zapisana praca jest bezpieczna.",

@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "このファイルには 256 枚を超えるシートがあります。",
   "This file could not be imported.": "このファイルはインポートできませんでした。",
   "Always show the ribbon": "常にリボンを表示する",
+  "Formatting for the selected text": "選択したテキストの書式",
   "{name} stopped and needs to restart": "{name} が停止しました。再起動が必要です",
   "{name} keeps stopping": "{name} が繰り返し停止しています",
   "Work you have saved is safe.": "保存した作業は安全です。",

@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "Dit bestand heeft meer dan 256 bladen.",
   "This file could not be imported.": "Dit bestand kon niet worden geïmporteerd.",
   "Always show the ribbon": "Lint altijd weergeven",
+  "Formatting for the selected text": "Opmaak voor de geselecteerde tekst",
   "{name} stopped and needs to restart": "{name} is gestopt en moet opnieuw worden gestart",
   "{name} keeps stopping": "{name} stopt steeds opnieuw",
   "Work you have saved is safe.": "Het werk dat u hebt opgeslagen, is veilig.",

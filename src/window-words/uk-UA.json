@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "У цьому файлі понад 256 аркушів.",
   "This file could not be imported.": "Не вдалося імпортувати цей файл.",
   "Always show the ribbon": "Завжди показувати стрічку",
+  "Formatting for the selected text": "Форматування виділеного тексту",
   "{name} stopped and needs to restart": "Програма {name} зупинилася, і її потрібно перезапустити",
   "{name} keeps stopping": "Програма {name} постійно зупиняється",
   "Work you have saved is safe.": "Збережена робота в безпеці.",

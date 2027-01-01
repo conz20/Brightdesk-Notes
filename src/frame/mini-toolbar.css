@@ -1,0 +1,12 @@
+/* The small formatting bar over selected text (mini-toolbar.js) */
+html.bd-window .bd-mini-toolbar {
+  position: fixed; z-index: 60; display: flex; align-items: center; gap: 2px; padding: 4px;
+  color: var(--bd-ink2); background: var(--bd-ribbon); border: 1px solid var(--bd-rule); border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .2); transition: opacity .12s ease-out, translate .12s ease-out;
+}
+html.bd-window .bd-mini-toolbar .bd-tool { height: 28px; min-width: 28px; }
+@starting-style {
+  html.bd-window .bd-mini-toolbar { opacity: 0; translate: 0 4px; }
+  html.bd-window .bd-mini-toolbar.is-below { translate: 0 -4px; }
+}
+@media (prefers-reduced-motion: reduce) { html.bd-window .bd-mini-toolbar { transition: none; } }

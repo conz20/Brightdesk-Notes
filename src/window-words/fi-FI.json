@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "Tässä tiedostossa on yli 256 taulukkoa.",
   "This file could not be imported.": "Tätä tiedostoa ei voitu tuoda.",
   "Always show the ribbon": "Näytä valintanauha aina",
+  "Formatting for the selected text": "Valitun tekstin muotoilu",
   "{name} stopped and needs to restart": "{name} lakkasi toimimasta ja se on käynnistettävä uudelleen",
   "{name} keeps stopping": "{name} lakkaa toimimasta toistuvasti",
   "Work you have saved is safe.": "Tallentamasi työ on turvassa.",

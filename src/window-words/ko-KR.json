@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "이 파일에는 시트가 256개보다 많습니다.",
   "This file could not be imported.": "이 파일을 가져올 수 없습니다.",
   "Always show the ribbon": "항상 리본 표시",
+  "Formatting for the selected text": "선택한 텍스트 서식",
   "{name} stopped and needs to restart": "{name}이(가) 중지되어 다시 시작해야 합니다",
   "{name} keeps stopping": "{name}이(가) 계속 중지됩니다",
   "Work you have saved is safe.": "저장한 작업은 안전합니다.",

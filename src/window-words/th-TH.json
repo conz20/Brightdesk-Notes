@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "ไฟล์นี้มีมากกว่า 256 แผ่นงาน",
   "This file could not be imported.": "นำเข้าไฟล์นี้ไม่ได้",
   "Always show the ribbon": "แสดง Ribbon เสมอ",
+  "Formatting for the selected text": "การจัดรูปแบบสำหรับข้อความที่เลือก",
   "{name} stopped and needs to restart": "{name} หยุดทำงานและต้องเริ่มใหม่",
   "{name} keeps stopping": "{name} หยุดทำงานซ้ำๆ",
   "Work you have saved is safe.": "งานที่คุณบันทึกไว้ปลอดภัย",

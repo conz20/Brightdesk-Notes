@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "Ebben a fájlban több mint 256 munkalap van.",
   "This file could not be imported.": "Ezt a fájlt nem sikerült importálni.",
   "Always show the ribbon": "Menüszalag megjelenítése mindig",
+  "Formatting for the selected text": "A kijelölt szöveg formázása",
   "{name} stopped and needs to restart": "A(z) {name} leállt, és újra kell indítani",
   "{name} keeps stopping": "A(z) {name} ismételten leáll",
   "Work you have saved is safe.": "Az elmentett munkája biztonságban van.",

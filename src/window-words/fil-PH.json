@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "Mahigit 256 ang sheet ng file na ito.",
   "This file could not be imported.": "Hindi na-import ang file na ito.",
   "Always show the ribbon": "Palaging ipakita ang ribbon",
+  "Formatting for the selected text": "Pag-format para sa napiling teksto",
   "{name} stopped and needs to restart": "Huminto ang {name} at kailangang i-restart",
   "{name} keeps stopping": "Paulit-ulit na humihinto ang {name}",
   "Work you have saved is safe.": "Ligtas ang gawang na-save mo.",

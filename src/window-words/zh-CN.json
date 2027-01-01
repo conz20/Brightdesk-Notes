@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "此文件的工作表超过 256 个。",
   "This file could not be imported.": "无法导入此文件。",
   "Always show the ribbon": "始终显示功能区",
+  "Formatting for the selected text": "所选文本的格式",
   "{name} stopped and needs to restart": "{name} 已停止运行，需要重新启动",
   "{name} keeps stopping": "{name} 屡次停止运行",
   "Work you have saved is safe.": "您已保存的工作是安全的。",

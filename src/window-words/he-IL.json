@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "בקובץ זה יש יותר מ-256 גיליונות.",
   "This file could not be imported.": "לא ניתן היה לייבא קובץ זה.",
   "Always show the ribbon": "הצג תמיד את רצועת הכלים",
+  "Formatting for the selected text": "עיצוב הטקסט שנבחר",
   "{name} stopped and needs to restart": "{name} הפסיק לפעול ויש להפעיל אותו מחדש",
   "{name} keeps stopping": "{name} מפסיק לפעול שוב ושוב",
   "Work you have saved is safe.": "העבודה ששמרת בטוחה.",

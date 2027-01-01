@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "Filen har fler än 256 blad.",
   "This file could not be imported.": "Filen kunde inte importeras.",
   "Always show the ribbon": "Visa alltid menyfliksområdet",
+  "Formatting for the selected text": "Formatering för den markerade texten",
   "{name} stopped and needs to restart": "{name} slutade fungera och måste startas om",
   "{name} keeps stopping": "{name} slutar fungera gång på gång",
   "Work you have saved is safe.": "Det arbete du har sparat är säkert.",

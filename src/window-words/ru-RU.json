@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "В этом файле больше 256 листов.",
   "This file could not be imported.": "Не удалось импортировать этот файл.",
   "Always show the ribbon": "Всегда показывать ленту",
+  "Formatting for the selected text": "Форматирование выделенного текста",
   "{name} stopped and needs to restart": "Программа {name} остановилась, и её нужно перезапустить",
   "{name} keeps stopping": "Программа {name} постоянно останавливается",
   "Work you have saved is safe.": "Сохранённая работа в безопасности.",

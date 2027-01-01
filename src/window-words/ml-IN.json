@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "ഈ ഫയലിൽ 256-ൽ കൂടുതൽ ഷീറ്റുകളുണ്ട്.",
   "This file could not be imported.": "ഈ ഫയൽ ഇമ്പോർട്ട് ചെയ്യാനായില്ല.",
   "Always show the ribbon": "റിബൺ എപ്പോഴും കാണിക്കുക",
+  "Formatting for the selected text": "തിരഞ്ഞെടുത്ത വാചകത്തിനുള്ള ഫോർമാറ്റിംഗ്",
   "{name} stopped and needs to restart": "{name} നിലച്ചു, വീണ്ടും ആരംഭിക്കേണ്ടതുണ്ട്",
   "{name} keeps stopping": "{name} ആവർത്തിച്ച് നിലയ്ക്കുന്നു",
   "Work you have saved is safe.": "നിങ്ങൾ സംരക്ഷിച്ച ജോലി സുരക്ഷിതമാണ്.",

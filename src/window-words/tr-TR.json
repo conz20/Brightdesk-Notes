@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "Bu dosyada 256’dan fazla sayfa var.",
   "This file could not be imported.": "Bu dosya içe aktarılamadı.",
   "Always show the ribbon": "Şeridi her zaman göster",
+  "Formatting for the selected text": "Seçili metin için biçimlendirme",
   "{name} stopped and needs to restart": "{name} durdu ve yeniden başlatılması gerekiyor",
   "{name} keeps stopping": "{name} sürekli duruyor",
   "Work you have saved is safe.": "Kaydettiğiniz çalışmalar güvende.",

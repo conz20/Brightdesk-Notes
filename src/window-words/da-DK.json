@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "Filen har mere end 256 ark.",
   "This file could not be imported.": "Filen kunne ikke importeres.",
   "Always show the ribbon": "Vis altid båndet",
+  "Formatting for the selected text": "Formatering af den markerede tekst",
   "{name} stopped and needs to restart": "{name} holdt op med at fungere og skal genstartes",
   "{name} keeps stopping": "{name} holder gentagne gange op med at fungere",
   "Work you have saved is safe.": "Det arbejde, du har gemt, er i sikkerhed.",

@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "මෙම ගොනුවේ පත්‍ර 256කට වඩා ඇත.",
   "This file could not be imported.": "මෙම ගොනුව ආයාත කළ නොහැකි විය.",
   "Always show the ribbon": "රිබනය සැමවිටම පෙන්වන්න",
+  "Formatting for the selected text": "තෝරාගත් පෙළ සඳහා හැඩසවි ගැන්වීම",
   "{name} stopped and needs to restart": "{name} නැවතී ඇති අතර යළි ආරම්භ කළ යුතුය",
   "{name} keeps stopping": "{name} නැවත නැවතත් නවතී",
   "Work you have saved is safe.": "ඔබ සුරැකි වැඩ ආරක්ෂිතයි.",

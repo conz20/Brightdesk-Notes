@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "ይህ ፋይል ከ256 በላይ ሉሆች አሉት።",
   "This file could not be imported.": "ይህን ፋይል ማስመጣት አልተቻለም።",
   "Always show the ribbon": "ሪባኑን ሁልጊዜ አሳይ",
+  "Formatting for the selected text": "ለተመረጠው ጽሑፍ ቅርጸት",
   "{name} stopped and needs to restart": "{name} ቆሟል እና እንደገና መጀመር አለበት",
   "{name} keeps stopping": "{name} በተደጋጋሚ ይቆማል",
   "Work you have saved is safe.": "ያስቀመጡት ሥራ ደህንነቱ የተጠበቀ ነው።",

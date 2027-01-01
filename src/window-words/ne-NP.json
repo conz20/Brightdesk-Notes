@@ -978,6 +978,7 @@
   "This file has more than 256 sheets.": "यो फाइलमा 256 भन्दा बढी पाना छन्।",
   "This file could not be imported.": "यो फाइल आयात गर्न सकिएन।",
   "Always show the ribbon": "रिबन सधैँ देखाउनुहोस्",
+  "Formatting for the selected text": "चयन गरिएको पाठका लागि ढाँचा",
   "{name} stopped and needs to restart": "{name} बन्द भयो र यसलाई पुनः सुरु गर्नुपर्छ",
   "{name} keeps stopping": "{name} बारम्बार बन्द भइरहेको छ",
   "Work you have saved is safe.": "तपाईंले सुरक्षित गर्नुभएको काम सुरक्षित छ।",
