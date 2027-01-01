@@ -189,7 +189,7 @@ The Mac installers are not yet signed by Apple, so the first time you open Brigh
 2. Scroll down to **Security**, find the message about Brightdesk Notes and click **Open Anyway**.
 3. Click **Open Anyway** again and enter your Mac password.
 
-After that, Brightdesk Notes opens normally every time. macOS asks once for the microphone the first time you dictate. Since macOS Sequoia, Control-clicking the product and choosing Open no longer gets past this check, so use the steps above. The same steps appear on the last screen of the Mac installer.
+After that, Brightdesk Notes opens normally every time. macOS asks once for the microphone the first time you dictate. Since macOS Sequoia, Control-clicking the product and choosing Open no longer gets past this check, so use the steps above. The same steps appear on the last screen of the Mac installer, in the language your Mac uses: each of the display languages Brightdesk Notes offers has its own translation, and any other language shows English.
 
 ## Quality and security
 
