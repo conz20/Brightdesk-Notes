@@ -31,11 +31,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Mac machines are scarce on the free plan, so Mac runs once a day and before a release, not on every change.
+        # The owner asked for the Mac to be checked on every change, as well as once a day and before a release.
         os: >-
-          ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-          && '["ubuntu-latest","windows-latest","macos-latest"]'
-          || '["ubuntu-latest","windows-latest"]') }}
+          ${{ fromJSON('["ubuntu-latest","windows-latest","macos-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:

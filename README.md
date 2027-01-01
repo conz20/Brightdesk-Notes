@@ -424,3 +424,7 @@ The build-time `js-yaml` dependency is locked to patched version `4.3.3` to addr
 ### Stage 2 attachment replacement protection
 
 Notes attachment replacement during restore, lock/unlock and recovery now uses the same flushed, atomic safe-save helper as document exports. The new failure-injection test stops the actual attachment replacement at file creation, partial write, flush and rename, verifies the previously stored attachment stays byte-for-byte intact with no partial file left behind, then confirms a subsequent replacement succeeds. Attachment IDs, file formats and the Notes customer workflow are unchanged.
+
+## Mac checks on every change
+
+Every pull request now runs the Mac checks too: the Mac installer is built, installed and used offline on Apple silicon and on an Intel Mac, alongside Windows and Linux. The daily check and runs started by hand are unchanged, and publishing a release still happens only when the owner starts it.

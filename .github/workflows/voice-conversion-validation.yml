@@ -37,11 +37,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Mac machines are scarce on the free plan, so Mac runs once a day and before a release, not on every change.
+        # The owner asked for the Mac to be checked on every change, as well as once a day and before a release.
         include: >-
-          ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-          && '[{"platform":"win","platform_label":"Windows x64","runner":"windows-latest","resources_dir":"win-unpacked/resources"},{"platform":"mac","platform_label":"macOS universal2","runner":"macos-latest","resources_dir":"mac-universal/Brightdesk Notes.app/Contents/Resources"},{"platform":"linux","platform_label":"Linux x64","runner":"ubuntu-latest","resources_dir":"linux-unpacked/resources"}]'
-          || '[{"platform":"win","platform_label":"Windows x64","runner":"windows-latest","resources_dir":"win-unpacked/resources"},{"platform":"linux","platform_label":"Linux x64","runner":"ubuntu-latest","resources_dir":"linux-unpacked/resources"}]') }}
+          ${{ fromJSON('[{"platform":"win","platform_label":"Windows x64","runner":"windows-latest","resources_dir":"win-unpacked/resources"},{"platform":"mac","platform_label":"macOS universal2","runner":"macos-latest","resources_dir":"mac-universal/Brightdesk Notes.app/Contents/Resources"},{"platform":"linux","platform_label":"Linux x64","runner":"ubuntu-latest","resources_dir":"linux-unpacked/resources"}]') }}
     steps:
       - name: Keep the exact committed line endings
         if: matrix.platform == 'win'
