@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "ရွေးထားသော မင်အထူ",
   "Changed {count} ink strokes.": "မင်ကြောင်း {count} ကြောင်း ပြောင်းပြီး။",
   "Collapse the ribbon": "ဖဲကြိုးကို ခေါက်သိမ်းရန်",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "ဤဖိုင်အမျိုးအစားကို ဖွင့်၍မရပါ။ DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML သို့မဟုတ် BDESK ဖိုင်ကို ရွေးပါ။",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "၎င်းသည် ဆဲလ် 250,000 ထက် ပိုများစေမည်။",
+  "This file has more than 256 sheets.": "ဤဖိုင်တွင် စာရွက် 256 ခုထက် ပိုများနေသည်။",
+  "This file could not be imported.": "ဤဖိုင်ကို တင်သွင်း၍မရပါ။",
   "Always show the ribbon": "ဖဲကြိုးကို အမြဲပြရန်"
 }

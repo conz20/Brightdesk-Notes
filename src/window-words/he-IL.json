@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "עובי הדיו שנבחר",
   "Changed {count} ink strokes.": "שונו {count} קווי דיו.",
   "Collapse the ribbon": "כווץ את רצועת הכלים",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "אי אפשר לפתוח קובץ מסוג זה. יש לבחור קובץ DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML או BDESK.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "זה ייצור יותר מ-250,000 תאים.",
+  "This file has more than 256 sheets.": "בקובץ זה יש יותר מ-256 גיליונות.",
+  "This file could not be imported.": "לא ניתן היה לייבא קובץ זה.",
   "Always show the ribbon": "הצג תמיד את רצועת הכלים"
 }

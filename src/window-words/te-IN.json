@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "ఎంచుకున్న సిరా మందం",
   "Changed {count} ink strokes.": "{count} సిరా గీతలు మార్చబడ్డాయి.",
   "Collapse the ribbon": "రిబ్బన్‌ను కుదించండి",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "ఈ రకమైన ఫైల్‌ను తెరవలేరు. DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML లేదా BDESK ఫైల్‌ను ఎంచుకోండి.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "దీని వల్ల 2,50,000 కంటే ఎక్కువ సెల్‌లు అవుతాయి.",
+  "This file has more than 256 sheets.": "ఈ ఫైల్‌లో 256 కంటే ఎక్కువ షీట్‌లు ఉన్నాయి.",
+  "This file could not be imported.": "ఈ ఫైల్‌ను దిగుమతి చేయడం సాధ్యం కాలేదు.",
   "Always show the ribbon": "రిబ్బన్‌ను ఎల్లప్పుడూ చూపించండి"
 }

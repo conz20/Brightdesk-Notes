@@ -8,10 +8,23 @@ const MAX_SAMPLES = 16000 * 15;
 const MOST_TOKENS_PER_SECOND = '15';
 const folder = process.argv[2];
 const language = process.argv[3] || 'en';
+const kind = process.argv[4];
 const file = name => path.join(folder, name);
 let recognizer = null;
 
-const speechFiles = () =>
+const thaiFiles = () => ({
+  transducer: {
+    encoder: file('encoder-epoch-12-avg-5.int8.onnx'),
+    decoder: file('decoder-epoch-12-avg-5.onnx'),
+    joiner: file('joiner-epoch-12-avg-5.int8.onnx')
+  },
+  tokens: file('tokens.txt')
+});
+
+// The Thai files write the vowel sara am as two characters. It is typed as the one character a Thai keyboard gives.
+const tidy = text => (kind === 'transducer' ? text.replace(/\u0e4d\u0e32/g, '\u0e33') : text);
+
+const sharedFiles = () =>
   language === 'en'
     ? {
         moonshine: {
@@ -37,7 +50,7 @@ function start() {
   const sherpa = require('sherpa-onnx');
   recognizer = sherpa.createOfflineRecognizer({
     modelConfig: {
-      ...speechFiles(),
+      ...(kind === 'transducer' ? thaiFiles() : sharedFiles()),
       numThreads: 1,
       debug: 0
     }
@@ -48,10 +61,10 @@ function recognise(samples) {
   if (!(samples instanceof Float32Array) || !samples.length || samples.length > MAX_SAMPLES) throw new Error('That sound cannot be used.');
   const stream = recognizer.createStream();
   try {
-    if (language !== 'en') stream.setOption('max_tokens_per_second', MOST_TOKENS_PER_SECOND);
+    if (language !== 'en' && kind !== 'transducer') stream.setOption('max_tokens_per_second', MOST_TOKENS_PER_SECOND);
     stream.acceptWaveform(16000, samples);
     recognizer.decode(stream);
-    return recognizer.getResult(stream).text;
+    return tidy(recognizer.getResult(stream).text);
   } finally {
     stream.free();
   }

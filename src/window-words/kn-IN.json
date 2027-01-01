@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "ಆಯ್ಕೆ ಮಾಡಿದ ಶಾಯಿಯ ದಪ್ಪ",
   "Changed {count} ink strokes.": "{count} ಶಾಯಿ ಗೆರೆಗಳನ್ನು ಬದಲಾಯಿಸಲಾಗಿದೆ.",
   "Collapse the ribbon": "ರಿಬ್ಬನ್ ಮಡಚಿ",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "ಈ ರೀತಿಯ ಫೈಲ್ ತೆರೆಯಲು ಆಗುವುದಿಲ್ಲ. DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML ಅಥವಾ BDESK ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "ಇದರಿಂದ 2,50,000 ಕ್ಕಿಂತ ಹೆಚ್ಚು ಸೆಲ್‌ಗಳಾಗುತ್ತವೆ.",
+  "This file has more than 256 sheets.": "ಈ ಫೈಲ್‌ನಲ್ಲಿ 256 ಕ್ಕಿಂತ ಹೆಚ್ಚು ಹಾಳೆಗಳಿವೆ.",
+  "This file could not be imported.": "ಈ ಫೈಲ್ ಆಮದು ಮಾಡಲು ಆಗಲಿಲ್ಲ.",
   "Always show the ribbon": "ರಿಬ್ಬನ್ ಅನ್ನು ಯಾವಾಗಲೂ ತೋರಿಸಿ"
 }

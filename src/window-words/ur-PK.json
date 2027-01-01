@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "منتخب سیاہی کی موٹائی",
   "Changed {count} ink strokes.": "سیاہی کی {count} لکیریں تبدیل ہو گئیں۔",
   "Collapse the ribbon": "ربن سمیٹیں",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "اس قسم کی فائل نہیں کھل سکتی۔ DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML یا BDESK فائل منتخب کریں۔",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "اس سے 250,000 سے زیادہ خانے بن جائیں گے۔",
+  "This file has more than 256 sheets.": "اس فائل میں 256 سے زیادہ شیٹس ہیں۔",
+  "This file could not be imported.": "یہ فائل امپورٹ نہیں ہو سکی۔",
   "Always show the ribbon": "ربن ہمیشہ دکھائیں"
 }

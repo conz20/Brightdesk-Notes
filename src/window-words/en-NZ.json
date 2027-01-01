@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "Thickness of the selected ink",
   "Changed {count} ink strokes.": "Changed {count} ink strokes.",
   "Collapse the ribbon": "Collapse the ribbon",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "This file holds more than 250,000 cells, which is the most a workbook can hold.",
+  "This file has more than 256 sheets.": "This file has more than 256 sheets.",
+  "This file could not be imported.": "This file could not be imported.",
   "Always show the ribbon": "Always show the ribbon"
 }

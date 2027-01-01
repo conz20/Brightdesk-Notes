@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "Stärke der ausgewählten Freihandstriche",
   "Changed {count} ink strokes.": "{count} Striche geändert.",
   "Collapse the ribbon": "Menüband reduzieren",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Diese Art von Datei kann nicht geöffnet werden. Wählen Sie eine Datei vom Typ DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML oder BDESK.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Das ergäbe mehr als 250.000 Zellen.",
+  "This file has more than 256 sheets.": "Diese Datei hat mehr als 256 Blätter.",
+  "This file could not be imported.": "Diese Datei konnte nicht importiert werden.",
   "Always show the ribbon": "Menüband immer anzeigen"
 }

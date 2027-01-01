@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "Grubość zaznaczonego atramentu",
   "Changed {count} ink strokes.": "Zmieniono pociągnięcia atramentu: {count}.",
   "Collapse the ribbon": "Zwiń wstążkę",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Nie można otworzyć tego rodzaju pliku. Wybierz plik DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML lub BDESK.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Powstałoby ponad 250 000 komórek.",
+  "This file has more than 256 sheets.": "Ten plik ma ponad 256 arkuszy.",
+  "This file could not be imported.": "Nie udało się zaimportować tego pliku.",
   "Always show the ribbon": "Zawsze pokazuj wstążkę"
 }

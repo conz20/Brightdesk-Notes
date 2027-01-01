@@ -2925,7 +2925,14 @@ function createNotesPage(parentPageId = null, templateId = 'blank') {
     parentPageId
   });
   const workspace = getNotesWorkspace(); workspace.activePageId = page.id;
-  persist(); renderNotesWorkspace(); $('notes-page-title').focus(); $('notes-page-title').select();
+  persist(); renderNotesWorkspace(); chooseNotesPageTitle();
+}
+// A page can be made before the window is ready. Its title is not on the screen then, so it waits for the cursor.
+let isNotesTitleWaiting = false;
+function chooseNotesPageTitle() {
+  const title = $('notes-page-title');
+  title.focus(); title.select();
+  isNotesTitleWaiting = document.activeElement !== title;
 }
 
 // A page made from a template someone imported. Its words were read from a Word file; they are cleaned like pasted HTML.
@@ -5195,7 +5202,7 @@ function importProject(data){
   state.app=kind; state.ribbonTab='home';
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-async function openFile(){try{const data=await window.brightdesk.openFile();if(!data)return;importProject(data);persist();render();if(state.app==='notes')await syncNotesReminders();setStatus('File opened');}catch(error){alert(`Could not open file: ${error.message}`);}}
+async function openFile(){try{const data=await window.brightdesk.openFile();if(!data)return;importProject(data);persist();render();if(state.app==='notes')await syncNotesReminders();setStatus('File opened');}catch(error){alert(`Could not open file: ${window.BrightdeskWindowWords.say(error.message)}`);}}
 async function saveProject(){try{const result=await window.brightdesk.saveProject({title:$('doc-title').value,docs:window.BrightdeskNotesLock.saved(state.docs)});if(!result?.canceled)setStatus('Project saved');}catch(error){alert(`Could not save project: ${error.message}`);}}
 function setApp(app){if((launchAppId && app !== launchAppId) || !(configs[app] || genericConfigs[app]) || !installedApp(app))return;state.app=app;state.view='workspace';state.ribbonTab='home';render();persist();if(app==='notes')syncNotesReminders();}
 
@@ -5453,5 +5460,6 @@ $('platform').textContent=`Brightdesk desktop · ${window.brightdesk.platform}`;
   applyTypingFont();
   try { await followComputerLanguage(); } catch (error) { console.warn('The language of this computer could not be used.', error); }
   render();
+  if (isNotesTitleWaiting) chooseNotesPageTitle();
   if (state.app === 'notes') await syncNotesReminders();
 })();

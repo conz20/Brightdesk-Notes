@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "තෝරාගත් තීන්තවල ඝනකම",
   "Changed {count} ink strokes.": "තීන්ත රේඛා {count}ක් වෙනස් කළා.",
   "Collapse the ribbon": "රිබනය හකුළන්න",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "මෙවැනි ගොනුවක් විවෘත කළ නොහැක. DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML හෝ BDESK ගොනුවක් තෝරන්න.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "මෙය කොටු 250,000කට වඩා සාදනු ඇත.",
+  "This file has more than 256 sheets.": "මෙම ගොනුවේ පත්‍ර 256කට වඩා ඇත.",
+  "This file could not be imported.": "මෙම ගොනුව ආයාත කළ නොහැකි විය.",
   "Always show the ribbon": "රිබනය සැමවිටම පෙන්වන්න"
 }

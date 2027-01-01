@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "سُمك الحبر المحدد",
   "Changed {count} ink strokes.": "تم تغيير {count} من خطوط الحبر.",
   "Collapse the ribbon": "طي الشريط",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "لا يمكن فتح هذا النوع من الملفات. اختر ملف DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML أو BDESK.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "سيُنشئ هذا أكثر من 250,000 خلية.",
+  "This file has more than 256 sheets.": "يحتوي هذا الملف على أكثر من 256 ورقة.",
+  "This file could not be imported.": "تعذر استيراد هذا الملف.",
   "Always show the ribbon": "إظهار الشريط دائماً"
 }

@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "የተመረጠው ውፍረት",
   "Changed {count} ink strokes.": "{count} የቀለም መስመሮች ተቀይረዋል።",
   "Collapse the ribbon": "ሪባኑን ሰብስብ",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "ይህ ዓይነት ፋይል ሊከፈት አይችልም። DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML ወይም BDESK ፋይል ይምረጡ።",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "ይህ ከ250,000 በላይ ሕዋሶችን ይሠራል።",
+  "This file has more than 256 sheets.": "ይህ ፋይል ከ256 በላይ ሉሆች አሉት።",
+  "This file could not be imported.": "ይህን ፋይል ማስመጣት አልተቻለም።",
   "Always show the ribbon": "ሪባኑን ሁልጊዜ አሳይ"
 }

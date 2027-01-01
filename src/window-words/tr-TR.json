@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "Seçili mürekkebin kalınlığı",
   "Changed {count} ink strokes.": "{count} mürekkep çizgisi değiştirildi.",
   "Collapse the ribbon": "Şeridi daralt",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Bu tür dosya açılamaz. Bir DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML veya BDESK dosyası seçin.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Bu, 250.000’den fazla hücre oluşturur.",
+  "This file has more than 256 sheets.": "Bu dosyada 256’dan fazla sayfa var.",
+  "This file could not be imported.": "Bu dosya içe aktarılamadı.",
   "Always show the ribbon": "Şeridi her zaman göster"
 }

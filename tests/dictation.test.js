@@ -12,6 +12,7 @@ const { createSpeechService, findSpeechModel } = require('../src/frame/speech-se
 const { checkModel } = require('../scripts/prepare-speech-model');
 const MODEL = require('../src/frame/speech-model.json');
 const LANGUAGES_MODEL = require('../src/frame/speech-model-languages.json');
+const THAI_MODEL = require('../src/frame/speech-model-thai.json');
 const { LANGUAGES, pickLanguage } = require('../src/frame/dictation-languages');
 const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
 
@@ -157,6 +158,66 @@ test("another language starts its own speech files, and an unknown one is refuse
   );
 });
 
+test('Thai uses its own speech files, and the shared ones when they are missing', async t => {
+  const folder = fakeModelFolder();
+  t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+  const started = [];
+  const fork = (_script, args) => {
+    const worker = new EventEmitter();
+    worker.kill = () => {};
+    worker.postMessage = ({ id }) => setImmediate(() => worker.emit('message', { id, text: '' }));
+    started.push(args);
+    return worker;
+  };
+  const place = model => {
+    const into = path.join(folder, model.subfolder);
+    fs.mkdirSync(into);
+    for (const { name, size } of model.files) {
+      fs.writeFileSync(path.join(into, name), '');
+      fs.truncateSync(path.join(into, name), size);
+    }
+    return into;
+  };
+  const service = createSpeechService({ fork, folders: [folder] });
+  await assert.rejects(service.start('th'), /speech files are missing/);
+  const shared = place(LANGUAGES_MODEL);
+  await service.start('th');
+  const thai = place(THAI_MODEL);
+  await service.start('th');
+  await service.start('ja');
+  assert.deepEqual(started, [
+    [shared, 'th'],
+    [thai, 'th', 'transducer'],
+    [shared, 'ja']
+  ]);
+});
+
+test('the Thai speech files are named as reviewed, and the vowel sara am is typed as one character', () => {
+  const worker = path.join(__dirname, '../src/frame/speech-worker.js');
+  const engine = require.resolve('sherpa-onnx');
+  const saved = { argv: process.argv, port: process.parentPort, engine: require.cache[engine] };
+  const answers = [];
+  let used;
+  const stream = { setOption: () => assert.fail('the Thai files have no word limit'), acceptWaveform() {}, free() {} };
+  const recognizer = { createStream: () => stream, decode() {}, getResult: () => ({ text: '\u0e0b\u0e49\u0e4d\u0e32' }) };
+  try {
+    require.cache[engine] = { id: engine, filename: engine, loaded: true, exports: { createOfflineRecognizer: ({ modelConfig }) => { used = modelConfig; return recognizer; } } };
+    process.argv = [process.argv[0], worker, 'folder', 'th', 'transducer'];
+    process.parentPort = Object.assign(new EventEmitter(), { postMessage: answer => answers.push(answer) });
+    delete require.cache[require.resolve(worker)];
+    require(worker);
+    process.parentPort.emit('message', { data: { id: 1, samples: new Float32Array(1600) } });
+    assert.deepEqual(answers, [{ id: 1, text: '\u0e0b\u0e49\u0e33' }]);
+    assert.deepEqual([...Object.values(used.transducer), used.tokens].map(name => path.basename(name)).sort(), THAI_MODEL.files.map(({ name }) => name).sort());
+  } finally {
+    process.argv = saved.argv;
+    process.parentPort = saved.port;
+    delete require.cache[require.resolve(worker)];
+    if (saved.engine) require.cache[engine] = saved.engine;
+    else delete require.cache[engine];
+  }
+});
+
 test("words are spaced the way each language writes, and noise labels are not typed", () => {
   assert.equal(spaceBefore("Hallo", "Welt"), " ");
   assert.equal(spaceBefore("Hallo ", "Welt"), "");
@@ -217,7 +278,7 @@ test('dictation stays on this computer', () => {
     assert.doesNotMatch(read(file), /https?:|fetch\(|XMLHttpRequest|WebSocket|writeFile|MediaRecorder|localStorage/, file);
   }
   assert.equal(JSON.parse(read('package.json')).dependencies['sherpa-onnx'], '2.0.4');
-  for (const model of [MODEL, LANGUAGES_MODEL]) assert.match(model.archive.sha256, /^[a-f0-9]{64}$/);
+  for (const model of [MODEL, LANGUAGES_MODEL, THAI_MODEL]) assert.match(model.archive.sha256, /^[a-f0-9]{64}$/);
   assert.match(read('electron-builder.app.config.js'), /NSMicrophoneUsageDescription/);
   assert.match(read('electron-builder.app.config.js'), /to: 'speech-model'/);
 });

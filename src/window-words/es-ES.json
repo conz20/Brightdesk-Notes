@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "Grosor de la tinta seleccionada",
   "Changed {count} ink strokes.": "Se cambiaron {count} trazos de tinta.",
   "Collapse the ribbon": "Contraer la cinta de opciones",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Este tipo de archivo no se puede abrir. Elija un archivo DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML o BDESK.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Esto crearía más de 250 000 celdas.",
+  "This file has more than 256 sheets.": "Este archivo tiene más de 256 hojas.",
+  "This file could not be imported.": "No se pudo importar este archivo.",
   "Always show the ribbon": "Mostrar siempre la cinta de opciones"
 }

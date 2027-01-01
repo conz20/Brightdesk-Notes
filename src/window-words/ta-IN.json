@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "தேர்ந்தெடுத்த மையின் தடிமன்",
   "Changed {count} ink strokes.": "{count} மை கோடுகள் மாற்றப்பட்டன.",
   "Collapse the ribbon": "ரிப்பனைச் சுருக்கு",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "இந்த வகைக் கோப்பைத் திறக்க முடியாது. DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML அல்லது BDESK கோப்பைத் தேர்ந்தெடுக்கவும்.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "இது 250,000 க்கும் அதிகமான கலங்களை உருவாக்கும்.",
+  "This file has more than 256 sheets.": "இந்தக் கோப்பில் 256 க்கும் அதிகமான தாள்கள் உள்ளன.",
+  "This file could not be imported.": "இந்தக் கோப்பை இறக்குமதி செய்ய முடியவில்லை.",
   "Always show the ribbon": "ரிப்பனை எப்போதும் காட்டு"
 }

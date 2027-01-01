@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "Unene wa wino uliochaguliwa",
   "Changed {count} ink strokes.": "Mistari {count} ya wino imebadilishwa.",
   "Collapse the ribbon": "Kunja utepe",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Aina hii ya faili haiwezi kufunguliwa. Chagua faili ya DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML au BDESK.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Hii ingetengeneza visanduku zaidi ya 250,000.",
+  "This file has more than 256 sheets.": "Faili hii ina laha zaidi ya 256.",
+  "This file could not be imported.": "Faili hii haikuweza kuingizwa.",
   "Always show the ribbon": "Onyesha utepe kila wakati"
 }

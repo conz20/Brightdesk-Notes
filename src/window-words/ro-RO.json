@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "Grosimea cernelii selectate",
   "Changed {count} ink strokes.": "Au fost modificate {count} linii de cerneală.",
   "Collapse the ribbon": "Restrângeți panglica",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Acest tip de fișier nu poate fi deschis. Alegeți un fișier DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML sau BDESK.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Astfel s-ar depăși 250.000 de celule.",
+  "This file has more than 256 sheets.": "Acest fișier are mai mult de 256 de foi.",
+  "This file could not be imported.": "Acest fișier nu a putut fi importat.",
   "Always show the ribbon": "Afișați întotdeauna panglica"
 }

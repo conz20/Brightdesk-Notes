@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "Nípọn yíǹkì tí a yàn",
   "Changed {count} ink strokes.": "A ti yí ìlà yíǹkì {count} padà.",
   "Collapse the ribbon": "Ká ribbon pọ̀",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "A kò lè ṣí irú fáìlì yìí. Yan fáìlì DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML tàbí BDESK.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Èyí máa ṣe ju sẹ́ẹ̀lì 250,000 lọ.",
+  "This file has more than 256 sheets.": "Fáìlì yìí ní ju ìwé 256 lọ.",
+  "This file could not be imported.": "A kò lè kó fáìlì yìí wọlé.",
   "Always show the ribbon": "Máa fi ribbon hàn nígbà gbogbo"
 }

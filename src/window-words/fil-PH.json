@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "Kapal ng napiling tinta",
   "Changed {count} ink strokes.": "Napalitan ang {count} guhit ng tinta.",
   "Collapse the ribbon": "I-collapse ang ribbon",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Hindi mabubuksan ang ganitong uri ng file. Pumili ng DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML o BDESK na file.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Lalampas ito sa 250,000 cell.",
+  "This file has more than 256 sheets.": "Mahigit 256 ang sheet ng file na ito.",
+  "This file could not be imported.": "Hindi na-import ang file na ito.",
   "Always show the ribbon": "Palaging ipakita ang ribbon"
 }

@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "Độ dày mực đã chọn",
   "Changed {count} ink strokes.": "Đã đổi {count} nét mực.",
   "Collapse the ribbon": "Thu gọn dải băng",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Không thể mở loại tệp này. Hãy chọn tệp DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML hoặc BDESK.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Việc này sẽ tạo hơn 250.000 ô.",
+  "This file has more than 256 sheets.": "Tệp này có hơn 256 trang tính.",
+  "This file could not be imported.": "Không thể nhập tệp này.",
   "Always show the ribbon": "Luôn hiện dải băng"
 }

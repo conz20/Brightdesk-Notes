@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "Kaurin tawadar da aka zaɓa",
   "Changed {count} ink strokes.": "An canza layukan tawada {count}.",
   "Collapse the ribbon": "Naɗe ribbon",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Ba za a iya buɗe irin wannan fayil ba. Zaɓi fayil na DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML ko BDESK.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Wannan zai yi fiye da sel 250,000.",
+  "This file has more than 256 sheets.": "Wannan fayil yana da takardu fiye da 256.",
+  "This file could not be imported.": "Ba a iya shigo da wannan fayil ba.",
   "Always show the ribbon": "Koyaushe nuna ribbon"
 }

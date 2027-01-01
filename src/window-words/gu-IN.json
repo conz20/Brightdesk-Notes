@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "પસંદ કરેલી શાહીની જાડાઈ",
   "Changed {count} ink strokes.": "{count} શાહી રેખાઓ બદલાઈ.",
   "Collapse the ribbon": "રિબન સંકુચિત કરો",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "આ પ્રકારની ફાઇલ ખોલી શકાતી નથી. DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML અથવા BDESK ફાઇલ પસંદ કરો.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "આનાથી 2,50,000 કરતાં વધુ કોષો થઈ જશે.",
+  "This file has more than 256 sheets.": "આ ફાઇલમાં 256 કરતાં વધુ શીટ છે.",
+  "This file could not be imported.": "આ ફાઇલ આયાત થઈ શકી નહીં.",
   "Always show the ribbon": "હંમેશા રિબન બતાવો"
 }

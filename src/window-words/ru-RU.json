@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "Толщина выделенных рукописных штрихов",
   "Changed {count} ink strokes.": "Изменено штрихов: {count}.",
   "Collapse the ribbon": "Свернуть ленту",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Файлы этого типа открыть нельзя. Выберите файл DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML или BDESK.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Получится более 250 000 ячеек.",
+  "This file has more than 256 sheets.": "В этом файле больше 256 листов.",
+  "This file could not be imported.": "Не удалось импортировать этот файл.",
   "Always show the ribbon": "Всегда показывать ленту"
 }

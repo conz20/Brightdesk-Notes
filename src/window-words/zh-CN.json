@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "所选墨迹的粗细",
   "Changed {count} ink strokes.": "已更改 {count} 条墨迹。",
   "Collapse the ribbon": "折叠功能区",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "无法打开这种文件。请选择 DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML 或 BDESK 文件。",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "这将产生超过 250,000 个单元格。",
+  "This file has more than 256 sheets.": "此文件的工作表超过 256 个。",
+  "This file could not be imported.": "无法导入此文件。",
   "Always show the ribbon": "始终显示功能区"
 }

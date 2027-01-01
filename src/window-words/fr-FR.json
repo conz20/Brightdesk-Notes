@@ -976,5 +976,9 @@
   "Thickness of the selected ink": "Épaisseur de l’encre sélectionnée",
   "Changed {count} ink strokes.": "{count} traits modifiés.",
   "Collapse the ribbon": "Réduire le ruban",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Ce type de fichier ne peut pas être ouvert. Choisissez un fichier DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML ou BDESK.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Cela ferait plus de 250 000 cellules.",
+  "This file has more than 256 sheets.": "Ce fichier contient plus de 256 feuilles.",
+  "This file could not be imported.": "Ce fichier n’a pas pu être importé.",
   "Always show the ribbon": "Toujours afficher le ruban"
 }

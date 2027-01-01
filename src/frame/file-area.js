@@ -70,6 +70,8 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
 .bd-file-export .bd-file-row { grid-template-columns: 30px minmax(0, 1fr); border-bottom: 0; }
 .bd-file-export .bd-file-row[aria-pressed="true"] { background: var(--fa-tint); box-shadow: inset 0 0 0 1px var(--fa-accent); }
 .bd-file-export h2 { margin-top: 0; }
+.bd-print-go { display: grid; place-items: center; gap: 4px; width: 84px; height: 84px; padding: 8px; color: var(--fa-ink); background: var(--fa-field); border: 1px solid var(--fa-rule); border-radius: 3px; cursor: pointer; }
+.bd-print-go:hover:not(:disabled) { background: var(--fa-tint); border-color: var(--fa-accent); }
 @media (max-width: 1000px) { .bd-file-area { grid-template-columns: 148px minmax(0, 1fr); } .bd-file-rail button { padding: 0 13px; } .bd-file-rail .is-plain { padding-left: 42px; } }
 @media print { .bd-file-area { display: none !important; } }`;
 
