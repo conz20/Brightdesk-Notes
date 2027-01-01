@@ -53,7 +53,7 @@ GitHub does not start jobs for this private repository: its message names failed
 
 Linux x64 was checked by hand with Node.js 26.14.0, Rust 1.97.0 and Electron 45.8.0: format, Clippy with warnings as errors, 48 Rust tests, and a notebook exported and read back inside the packaged program.
 
-**Outstanding:** Windows, macOS, the pinned Rust 1.100.1, and opening an exported notebook in Microsoft OneNote.
+**Outstanding:** Windows, macOS, the pinned Rust 1.101.0, and opening an exported notebook in Microsoft OneNote.
 
 ## Installed product evidence, 20 December 2026
 
