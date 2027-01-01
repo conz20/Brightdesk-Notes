@@ -203,9 +203,18 @@ test('the page tools work in the real window without the internet', { skip: !ena
       fromMain: 'First and second and third',
       oldIsRefused: ['Plan', 'First and second and third'],
       cleaned: [true, false],
+      light: [true, true],
+      dark: [true, true],
       buttons: Array(8).fill(true),
       locked: [false, true],
       closesWithPage: true
+    });
+    assert.deepEqual(seen.look, {
+      buttons: ['Light or dark', 'Match my computer'],
+      dark: [true, true],
+      darkWords: true,
+      light: [false, false],
+      lightWords: true
     });
     assert.deepEqual(seen.captions, {
       shown: true,

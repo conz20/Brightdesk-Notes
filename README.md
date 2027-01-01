@@ -128,7 +128,7 @@ These are configured build targets, not confirmation that a package has passed i
 - **More keyboard shortcuts**: Alt and a letter opens a tab, headings 4 to 6, first and last page, next and previous section and zoom, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Print the current page, section or notebook. Each page starts on new paper.
 - Email your work as text, or save a PDF to attach. Notes opens your own email program; you choose who it goes to and press Send.
-- Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux. The font boxes change with the rest of the window.
+- One button, Light or dark, changes between the two. Match my computer follows the computer. The same design is used on Windows, macOS and Linux. The font boxes change with the rest of the window.
 - Open a section from the coloured tabs above the page. Right-click a notebook, section or page for its menu: new, rename, colour, move, email and delete.
 - Delete a section or a notebook from its right-click menu. Both go to the recycle bin with their pages, and can be restored or removed for good there. The bin keeps up to 50 notebooks.
 - Use OneNote's shortcuts: Ctrl+N new page, Ctrl+T new section, Ctrl+E search, Ctrl+1, 2 and 3 for To Do, Important and Question, Ctrl+Alt+1 and 2 for headings, Ctrl+Shift+N for normal text and Ctrl+Shift+E to email the page. On a Mac, use Command instead of Ctrl.
@@ -422,6 +422,7 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 - **Columns.** View > Columns sets a page in one, two or three columns, on the screen and in print.
 - **Thesaurus.** Review > Thesaurus, or Shift+F7, lists English words that mean the same as the chosen word, with opposites. Choosing one puts it on the page, and Undo takes it back. It works offline and is for English only. The words are from WordNet 3.1 by Princeton University, with crude and abusive words and most names left out (`src/thesaurus/`, made by `scripts/build-thesaurus.js`).
 - **Live captions.** Review > Live captions shows what is said near this computer as text in a bar at the bottom, in the same languages as Dictate. It works offline. Sound is never kept, and the words are gone when the bar closes unless you choose Put on page. It hears the microphone, not the sound of other programs.
+- **Page in new window.** View > Page in new window, or Ctrl+M on Windows and Linux, opens the page in a small window that can stay on top of other programs. Changes show in both windows. Only the main window saves. Drawings show only in the main window, and pages with text boxes open only there.
 - **Ribbon commands.** View > Ribbon commands: untick a command and it leaves the ribbon at once. Its keyboard shortcut keeps working, and Show all commands brings everything back.
 - **Key tips.** Press Alt, or F10, and every tab shows a letter. Press the letter to open the tab, and every command shows one too. Esc goes back.
 - **Notes linked to sound.** What you write while recording gets a small time at its end. Click it to hear what was said then. Untick Link notes to sound on the recording panel to leave the times out.

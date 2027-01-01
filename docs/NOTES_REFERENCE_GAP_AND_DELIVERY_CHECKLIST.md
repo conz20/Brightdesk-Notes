@@ -971,7 +971,7 @@ Compared with the source, not only its documents. No NoteCraft code, artwork or 
 - [x] Thesaurus for English, from WordNet 3.1. Its licence allows use, changes and distribution and comes with the list.
 - [x] Notes linked to a moment in a recording.
 - [x] Live captions from the microphone, with the offline speech files of Dictate. Captions for the sound of other programs are not included.
-- [ ] A second note window. Two windows must first be able to save the same notebooks safely.
+- [x] A second note window for one page. Only the main window saves, so two windows cannot overwrite each other. Drawings and pages with text boxes stay in the main window.
 - [x] Key tips on every tab, command and menu line.
 - [x] Choosing the commands on the ribbon.
 - [x] Saved pens, and cropping pictures.

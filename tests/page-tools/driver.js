@@ -587,7 +587,38 @@ async function work(window) {
   );
   await wait(600);
   result.pageWindow.cleaned = await run('return [/Safe/.test(activeNotesPage().content), /<video|<img|example\\.com/.test(activeNotesPage().content)];');
+  // The words can be read in light and in dark, and the tools are one row above the page.
+  const looks = () =>
+    there(`const shown = selector => getComputedStyle(document.querySelector(selector));
+      const light = colour => { const [r, g, b] = colour.match(/[\\d.]+/g).map(Number); return (r * 299 + g * 587 + b * 114) / 1000; };
+      const tools = document.querySelector('.note-page-tools').getBoundingClientRect();
+      return [Math.abs(light(shown('#note-page-editor').color) - light(shown('.note-page main').backgroundColor)) > 110, tools.height < 60 && tools.width >= innerWidth - 1];`);
+  result.pageWindow.light = await looks();
   if (pictures) fs.writeFileSync(path.join(pictures, 'page-window.png'), (await second.webContents.capturePage()).toPNG());
+  await run("document.documentElement.classList.add('bd-dark');");
+  await wait(1100);
+  result.pageWindow.dark = await looks();
+  if (pictures) fs.writeFileSync(path.join(pictures, 'page-window-dark.png'), (await second.webContents.capturePage()).toPNG());
+  await run("document.documentElement.classList.remove('bd-dark');");
+  await wait(600);
+  // One button for light and dark, and the page window follows
+  const isDark = "return document.documentElement.classList.contains('bd-dark');";
+  result.look = {
+    buttons: await run(
+      "return [...document.querySelectorAll('#toolbar button')].map(button => window.BrightdeskWindowWords.nameOf(button)).filter(name => ['Light', 'Dark', 'Light or dark', 'Match my computer'].includes(name));"
+    )
+  };
+  for (const name of ['dark', 'light']) {
+    await pressButton('Light or dark');
+    await wait(1100);
+    result.look[name] = [await run(isDark), await there(isDark)];
+    result.look[`${name}Words`] =
+      await run(`const light = colour => { const [r, g, b] = colour.match(/[\\d.]+/g).map(Number); return (r * 299 + g * 587 + b * 114) / 1000; };
+      const behind = light(getComputedStyle(document.querySelector('.bd-pane:not([hidden])')).backgroundColor);
+      const words = [...document.querySelectorAll('.notes-thesaurus-word, #notes-thesaurus-box')];
+      return words.length > 1 && words.every(word => Math.abs(light(getComputedStyle(word).color) - behind) > 110);`);
+    await picture(`view-${name}`);
+  }
   result.pageWindow.buttons = await there(
     "return [...document.querySelectorAll('.note-page-tools button')].map(button => Boolean(button.title && (button.textContent || button.querySelector('path, circle, rect, line')?.getAttribute('d') !== 'undefined')));"
   );
@@ -879,10 +910,10 @@ async function work(window) {
   await wait(300);
   result.colour = { usual, green: await bannerColour(), kept: await run("return localStorage.getItem('brightdesk-notes-colour');") };
   await picture('colour');
-  await pressButton('Dark');
+  await pressButton('Light or dark');
   await wait(500);
   await picture('colour-dark');
-  await pressButton('Light');
+  await pressButton('Light or dark');
   await pressButton('Teal');
   await wait(300);
   result.colour.back = (await bannerColour()) === usual;

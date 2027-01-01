@@ -534,7 +534,10 @@
         save();
       }
     });
-    systemDark.addEventListener('change', applyTheme);
+    systemDark.addEventListener('change', () => {
+      applyTheme();
+      product.renderRibbon();
+    });
     applyTheme();
     // The window opens on Home once the product has added the rest of its window.
     setTimeout(() => fileArea.openAtStart());
@@ -542,15 +545,21 @@
 
   function addAppearance(toolbar) {
     const tools = group(toolbar, 'Appearance');
-    THEMES.forEach(([id, caption]) =>
-      tool(tools, {
-        icon: `theme-${id}`,
-        caption,
-        size: 'large',
-        pressed: currentTheme() === id,
-        action: () => setTheme(id)
-      })
-    );
+    // One button for light and dark: it shows the look of now, and a click changes to the other one.
+    tool(tools, {
+      icon: isDark() ? 'theme-dark' : 'theme-light',
+      caption: 'Light or dark',
+      size: 'large',
+      pressed: currentTheme() !== 'system',
+      action: () => setTheme(isDark() ? 'light' : 'dark')
+    });
+    tool(tools, {
+      icon: 'theme-system',
+      caption: 'Match my computer',
+      size: 'large',
+      pressed: currentTheme() === 'system',
+      action: () => setTheme('system')
+    });
   }
 
   // A pane on the right for details and settings, one at a time.
