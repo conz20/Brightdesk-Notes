@@ -196,6 +196,17 @@ test('the page tools work in the real window without the internet', { skip: !ena
       unknown: ['No matches', 0, 'A Happy day'],
       locked: 'A Happy day'
     });
+    assert.deepEqual(seen.pageWindow, {
+      opened: ['First', 'Plan', 'undefined'],
+      toMain: ['First and second', true, true],
+      cursorStays: true,
+      fromMain: 'First and second and third',
+      oldIsRefused: ['Plan', 'First and second and third'],
+      cleaned: [true, false],
+      buttons: Array(8).fill(true),
+      locked: [false, true],
+      closesWithPage: true
+    });
     assert.deepEqual(seen.captions, {
       shown: true,
       order: ['Sentence 1.', 'Sentence 2.'],

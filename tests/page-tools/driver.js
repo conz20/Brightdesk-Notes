@@ -2,7 +2,7 @@
 // Started by tests/notes-page-tools.e2e.test.js; it writes what it saw to BRIGHTDESK_TOOLS_RESULT.
 'use strict';
 
-const { app, dialog, ipcMain, session, systemPreferences } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, session, systemPreferences } = require('electron');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -550,6 +550,59 @@ async function work(window) {
   await wait(200);
   result.thesaurus.locked = await run("return $('notes-editor').textContent;");
   await run('window.BrightdeskNotesPage.toggleLock();');
+
+  // A page in its own window: what is typed in either window reaches the other, and only the main window saves
+  await run(`const service = window.BrightdeskNotesService; const section = activeNotesSection();
+    getNotesWorkspace().activePageId = service.createPage(activeNotesNotebook(), section.id, { title: 'Plan', content: '<p>First</p>', format: 'html' }).id; persist(); renderNotesWorkspace();`);
+  await tab('view');
+  await pressButton('Page in new window');
+  await wait(1800);
+  const second = BrowserWindow.getAllWindows().find(item => item !== window && /note-page\.html/.test(item.webContents.getURL()));
+  const there = code => second.webContents.executeJavaScript(`(async () => { ${code} })()`, true);
+  result.pageWindow = {
+    opened: await there(
+      "return [document.getElementById('note-page-editor').textContent, document.getElementById('note-page-title').value, typeof window.brightdesk];"
+    )
+  };
+  await there(
+    "const page = document.getElementById('note-page-editor'); page.focus(); getSelection().selectAllChildren(page); getSelection().collapseToEnd(); document.execCommand('insertText', false, ' and second');"
+  );
+  await wait(700);
+  result.pageWindow.toMain = await run(
+    "return [$('notes-editor').textContent, /First and second/.test(activeNotesPage().content), JSON.parse(localStorage.getItem('brightdesk-docs-v3')) !== null];"
+  );
+  result.pageWindow.cursorStays = await there(
+    "return getSelection().anchorOffset > 0 && document.getElementById('note-page-editor').textContent === 'First and second';"
+  );
+  await run(
+    "$('notes-editor').focus(); getSelection().selectAllChildren($('notes-editor')); getSelection().collapseToEnd(); document.execCommand('insertText', false, ' and third');"
+  );
+  await wait(900);
+  result.pageWindow.fromMain = await there("return document.getElementById('note-page-editor').textContent;");
+  await there("window.brightdeskNotePage.change({ edition: 1, title: 'Old', html: '<p>Old words</p>' });");
+  await wait(600);
+  result.pageWindow.oldIsRefused = await run("return [activeNotesPage().title, $('notes-editor').textContent];");
+  await there(
+    "const page = document.getElementById('note-page-editor'); page.insertAdjacentHTML('beforeend', '<p>Safe<video></video><img src=\"https://example.com/a.png\"></p>'); page.dispatchEvent(new Event('input', { bubbles: true }));"
+  );
+  await wait(600);
+  result.pageWindow.cleaned = await run('return [/Safe/.test(activeNotesPage().content), /<video|<img|example\\.com/.test(activeNotesPage().content)];');
+  if (pictures) fs.writeFileSync(path.join(pictures, 'page-window.png'), (await second.webContents.capturePage()).toPNG());
+  result.pageWindow.buttons = await there(
+    "return [...document.querySelectorAll('.note-page-tools button')].map(button => Boolean(button.title && (button.textContent || button.querySelector('path, circle, rect, line')?.getAttribute('d') !== 'undefined')));"
+  );
+  await run('window.BrightdeskNotesPage.toggleLock();');
+  await wait(900);
+  result.pageWindow.locked = await there(
+    "return [document.getElementById('note-page-editor').isContentEditable, document.getElementById('note-page-title').readOnly];"
+  );
+  await run('window.BrightdeskNotesPage.toggleLock();');
+  await wait(600);
+  await run(
+    "const section = activeNotesSection(); section.pages = section.pages.filter(item => item.title !== 'Plan'); getNotesWorkspace().activePageId = section.pages[0].id; persist(); renderNotesWorkspace();"
+  );
+  await wait(1200);
+  result.pageWindow.closesWithPage = second.isDestroyed();
 
   // Live captions: the pretend microphone beeps, and a stand-in for the speech files answers each sound
   await run(`const service = window.BrightdeskNotesService; const section = activeNotesSection();

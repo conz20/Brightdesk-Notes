@@ -10,6 +10,7 @@ const { createDock } = require('./notes-dock');
 const { createPrintouts, createPaperMaker, FILTERS } = require('./notes-printouts');
 const { readMarkdownFolder } = require('./notes-markdown-folder');
 const thesaurus = require('./thesaurus');
+const { connectPageWindows } = require('./notes-page-windows');
 const { openOfficeFile } = require('./file-service');
 
 function connectNotesDesktop({ electron, isMain, vault, getStore, getWindow }) {
@@ -58,6 +59,8 @@ function connectNotesDesktop({ electron, isMain, vault, getStore, getWindow }) {
     return canceled || !filePaths[0] ? null : readMarkdownFolder(filePaths[0], { store: getStore() });
   });
 
+  connectPageWindows({ electron, isMain, getWindow });
+  handle('notes:focus', () => getWindow().focus());
   handle('notes:thesaurus', word => thesaurus.lookUp(word));
 
   handle('notes:attachment:pdf', metadata => getStore().readPdf(metadata));

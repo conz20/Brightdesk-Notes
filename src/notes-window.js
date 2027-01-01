@@ -470,6 +470,13 @@
         hint: 'A small Notes window at the side of the screen, in front of other programs'
       });
       tool(look, {
+        icon: 'page',
+        caption: 'Page in new window',
+        size: 'small',
+        action: () => void window.BrightdeskNotesPageWindow.show(),
+        hint: 'Opens this page in a small window of its own. Changes show in both windows'
+      });
+      tool(look, {
         icon: 'list',
         caption: 'Ribbon commands',
         size: 'small',
@@ -769,6 +776,7 @@
     window.BrightdeskNotesPage.start((id, part) => pane.add(id, part));
     window.BrightdeskNotesLinked.start((id, part) => pane.add(id, part));
     window.BrightdeskNotesThesaurus.start((id, part) => pane.add(id, part));
+    window.BrightdeskNotesPageWindow.start();
     buildColumns(panel);
     const choose = id => value => {
       const list = $(id);
