@@ -159,7 +159,12 @@ async function work(window) {
     ['pt-BR', 'escolla', 'escola'],
     ['sk-SK', 'dokumment', 'dokument'],
     ['uk-UA', 'школла', 'школа'],
-    ['vi-VN', 'trườngg', 'trường']
+    ['vi-VN', 'trườngg', 'trường'],
+    // Checked by src/own-spelling.js, and then the built-in checker again in the same window.
+    ['ar-SA', 'مدرسسة', 'مدرسة'],
+    ['hu-HU', 'dokummentum', 'dokumentum'],
+    ['fil-PH', 'paaralann', 'paaralan'],
+    ['fr-FR', 'documment', 'document']
   ];
   for (const [code, wrong, want] of process.platform === 'darwin' ? [] : cases) {
     const chosen = await choose(code);

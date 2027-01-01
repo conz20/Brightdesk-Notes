@@ -74,7 +74,7 @@ test(
         false,
         "Finnish has no word list on Linux yet",
       );
-    if (process.platform !== "darwin") assert.equal(seen.more.length, 22);
+    if (process.platform !== "darwin") assert.equal(seen.more.length, 26);
     for (const { code, want, supported, choices } of seen.more) {
       assert.equal(supported, true, code);
       assert.ok(choices.includes(want), `${code} suggestions: ${choices}`);

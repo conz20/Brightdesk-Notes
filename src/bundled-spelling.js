@@ -6,6 +6,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { MORE_SPELLING_LANGUAGES, placeSpellingList } = require('./more-spelling');
+const { correctionsFor } = require('./own-spelling');
 const { files } = require('./spelling/files.json');
 
 const ENGLISH_LANGUAGES = Object.freeze(['en-AU', 'en-CA', 'en-GB', 'en-US']);
@@ -53,19 +54,11 @@ function spellingLanguageFor(proofingCode, computerLanguages = []) {
 }
 // A right click in a text box opens the menu of src/spelling-menu.js.
 function connectSpellingMenu({ ipcMain, contents, senderIsMain }) {
-  contents.on(
-    "context-menu",
-    (_event, { isEditable, x, y, misspelledWord, dictionarySuggestions }) => {
-      if (isEditable)
-        contents.send("spelling:menu", {
-          x,
-          y,
-          fixes: misspelledWord
-            ? (dictionarySuggestions || []).slice(0, 5)
-            : [],
-        });
-    },
-  );
+  contents.on('context-menu', async (_event, params) => {
+    if (!params.isEditable) return;
+    const corrections = await correctionsFor(params);
+    if (!contents.isDestroyed()) contents.send('spelling:menu', { x: params.x, y: params.y, ...corrections });
+  });
   ipcMain.removeHandler("spelling:use");
   ipcMain.handle("spelling:use", (event, choice) => {
     if (!senderIsMain(event)) throw new Error("Invalid sender.");

@@ -357,6 +357,8 @@ The word lists are the files Electron publishes with version 45.8.2 (`src/spelli
 
 The lists for French, Italian, Russian, Dutch, Swedish, Persian and Romanian are also the files Electron publishes. Those for German, Spanish, Turkish, Greek, Hebrew and Danish are made from the makers' own files with Chromium's converter, and so are those for Czech, Indonesian, Korean, Norwegian, Polish, Brazilian Portuguese, Slovak, Ukrainian and Vietnamese, from the packages of Ubuntu 24.04. `src/spelling/more-languages.json` has their SHA-256 and licences, `README-more-languages.txt` has the notes of their makers, and the source files are in Brightdesk-Localization. `src/more-spelling.js` puts a list where the checker looks when its language is chosen.
 
+Arabic, Hungarian and Filipino are checked by `src/own-spelling.js` on Windows and Linux, because the built-in checker has no good list for them. It runs Hunspell, the engine LibreOffice and Firefox use, in a thread of its own on this computer. `src/own-spelling/` has the engine, the lists and their licences, and each file's SHA-256 is checked before use. With these, 34 of the 60 languages have spelling.
+
 ### NoteCraft export and ordinary text
 
 The export safety check now looks for event handlers and unsafe addresses inside HTML tags only. Pages with ordinary text such as "one = 1" or "Data: 5 rows" can be exported. Event handlers without a space before them, and addresses disguised with HTML codes, are refused as well.
