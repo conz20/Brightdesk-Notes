@@ -43,14 +43,12 @@ test('the English end screen matches installer/mac-conclusion.txt', () => {
   assert.equal(languages.endScreenFor(table.en, productName).trim(), english.trim());
 });
 
-test('every translation names the product and keeps the three numbered steps', () => {
+test('every translation is the two-line end screen with no security-warning steps', () => {
   for (const [lproj, text] of Object.entries(table)) {
-    assert.ok(text.split('{product}').length - 1 >= 3, `${lproj} names the product fewer than 3 times`);
-    for (const step of ['\n1. ', '\n2. ', '\n3. ']) {
-      assert.ok(text.includes(step), `${lproj} is missing step ${step.trim()}`);
-    }
-    assert.ok(text.includes('Open Anyway'), `${lproj} does not name the Open Anyway button`);
-    assert.ok(text.includes('Privacy & Security'), `${lproj} does not name Privacy & Security`);
+    assert.equal(text.trim().split('\n\n').length, 2, `${lproj} should have two lines`);
+    assert.ok(text.includes('Brightdesk'), `${lproj} does not name Brightdesk`);
+    assert.ok(text.includes('Applications'), `${lproj} does not name the Applications folder`);
+    assert.doesNotMatch(text, /open anyway|run anyway|privacy (?:&|and) security/i, lproj);
     assert.doesNotMatch(text, /\{(?!product\})[^}]*\}/, `${lproj} has an unknown {placeholder}`);
   }
 });
@@ -77,7 +75,8 @@ test('an unpacked installer gets one end screen per language and no single Engli
     assert.deepEqual(written, Object.keys(table).sort());
     assert.equal(fs.existsSync(path.join(dir, 'Resources', 'mac-conclusion.txt')), false);
     const french = fs.readFileSync(path.join(dir, 'Resources', 'fr.lproj', 'conclusion.txt'), 'utf8');
-    assert.match(french, /Brightdesk Test/);
+    assert.equal(french, languages.endScreenFor(table.fr, 'Brightdesk Test'));
+    assert.equal(languages.endScreenFor('Open {product} now', 'Brightdesk Test'), 'Open Brightdesk Test now');
     assert.doesNotMatch(french, /\{product\}/);
     assert.match(fs.readFileSync(path.join(dir, 'Distribution'), 'utf8'), /file="conclusion\.txt"/);
   } finally {

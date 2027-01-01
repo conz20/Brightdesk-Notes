@@ -1,7 +1,7 @@
 'use strict';
 
-// Shows the Mac installer's last screen ("Brightdesk has been installed" and how to
-// open it the first time) in the language the person's Mac uses.
+// Shows the Mac installer's last screen ("Brightdesk has been installed" and where to
+// open it) in the language the person's Mac uses.
 //
 // electron-builder gives macOS Installer one end-screen file by its full path, which
 // Installer can only show in one language. After electron-builder has made the .pkg,
