@@ -2,7 +2,7 @@
 // Started by tests/notes-page-tools.e2e.test.js; it writes what it saw to BRIGHTDESK_TOOLS_RESULT.
 'use strict';
 
-const { app, dialog, session } = require('electron');
+const { app, dialog, session, systemPreferences } = require('electron');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -28,6 +28,8 @@ dialog.showOpenDialog = async () => ({
   canceled: false,
   filePaths: [process.env.BRIGHTDESK_TOOLS_FOLDER]
 });
+// A Mac asks the person for the microphone, and nobody is there to answer during a test.
+if (process.platform === 'darwin') systemPreferences.askForMediaAccess = async () => true;
 const wait = time => new Promise(resolve => setTimeout(resolve, time));
 
 const requests = [];
