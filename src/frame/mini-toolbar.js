@@ -159,9 +159,27 @@
       );
       view.addEventListener("resize", hide);
       view.addEventListener("blur", hide);
-      return { hide, isShowing: () => Boolean(bar) };
+      const handle = {
+        editor,
+        hide,
+        isShowing: () => Boolean(bar),
+        // Above a point, for the right-click menu.
+        showAt: (at) => show({ left: at.x, top: at.y, width: 0, height: 0 }),
+      };
+      started.push(handle);
+      return handle;
     }
 
-    return Object.freeze({ placeBar, ribbonBottom, start, LABEL });
+    // Every bar started in this window, so a right-click can find the one under the mouse.
+    const started = [];
+    function showAt(at, doc = globalThis.document) {
+      const place = doc?.elementFromPoint?.(at.x, at.y);
+      const handle = place && started.find((one) => one.editor.contains(place));
+      if (!handle) return false;
+      handle.showAt(at);
+      return true;
+    }
+
+    return Object.freeze({ placeBar, ribbonBottom, start, showAt, LABEL });
   },
 );

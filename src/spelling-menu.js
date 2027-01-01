@@ -62,6 +62,8 @@
     menu.showPopover();
     menu.style.left = `${Math.max(6, Math.min(x, innerWidth - menu.offsetWidth - 6))}px`;
     menu.style.top = `${Math.max(6, Math.min(y + 4, innerHeight - menu.offsetHeight - 6))}px`;
+    // The formatting bar of the page or slide shows above the menu, as Word, PowerPoint and OneNote show it.
+    if (!menu.closest("dialog")) window.BrightdeskMiniToolbar?.showAt({ x, y });
   }
 
   // On macOS and Linux this comes while the button is still down. Letting go would close the menu again.
