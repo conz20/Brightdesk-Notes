@@ -152,7 +152,8 @@ async function firstLaunch(result) {
     await wait(300);
     const accept = document.getElementById('accept');
     if (accept.disabled) throw new Error('The agreement could not be accepted.');
-    accept.click();`,
+    // Accept closes this window, so answer first and press it a moment later.
+    setTimeout(() => accept.click(), 100);`,
   );
   const notes = await until(
     () => windowShowing("index.html"),
