@@ -108,3 +108,22 @@ Branch `feat/notes-writing-and-finding-tools-2027-01-01`, made from main at `4b6
   - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a npm run test:offline` - 20 of 20 passed, with the new `tests/notes-page-tools.e2e.test.js`.
 - **Windows and macOS:** outstanding until the checks on the pull request have run there. The installed program has not been checked with these tools yet.
 - **Translations:** the 113 new phrases are in all 59 wording files. They are machine-made and not yet checked by native speakers.
+
+## Opening a file keeps the notebooks, 1 January 2027
+
+**What was wrong.** File > Open replaced every notebook with the opened file, without a question. Only the backup made once a day was left, so anything written after it was lost. This was seen in the real window with a text file and with a project.
+
+**What happens now.** A text file becomes a new page. A project is checked, the notebooks are backed up, and only then does it take their place. A file of another product, a damaged project, or a backup that cannot be made leaves everything as it was. No network is used.
+
+| Check | Where | Result |
+| --- | --- | --- |
+| `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a node --test tests/open-keeps-notebooks.e2e.test.js` | Linux x64, run from source | Passed. The same test fails without the change. |
+| The same test | Windows, macOS | **Outstanding** |
+| Installed copy | Windows, macOS, Linux | **Outstanding** |
+
+## Update checks send no identifier, 1 January 2027
+
+- **What was wrong:** the update library adds a lasting random number for each computer to every update check, and Brightdesk Notes did not stop it. That breaks section 4 of the contract.
+- **What changed:** every computer now sends the same word. `tests/update-privacy.test.js` runs the real library and reads the headers it would send.
+- **Also:** the steps for getting past a macOS security warning are gone from the install window, the installer's last screen and the README (owner's decision, 1 January 2027).
+- **Checked on Linux x86_64, Node.js 26.15.1.** An installed copy, Windows and macOS: outstanding.
