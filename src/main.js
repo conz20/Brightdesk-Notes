@@ -326,7 +326,7 @@ ipcMain.handle('languages:set-proofing', async (event, code) => {
   if (!pack) throw new Error('Install this language pack before selecting it for proofing.');
   if (process.platform === 'darwin') return { ok: true, usesNativeMacSpellChecker: true, supported: true };
   const proofingCode = pack.proofingCode || pack.code;
-  // Arabic, Filipino and Hungarian are checked by src/own-spelling.js.
+  // Some languages are checked by src/own-spelling.js.
   const language = (await useOwnSpelling(mainWindow.webContents, proofingCode)) || chooseSpellingLanguage({ userData: app.getPath('userData'), session: mainWindow.webContents.session, proofingCode, computerLanguages: app.getPreferredSystemLanguages() });
   if (!language) return { ok: false, supported: false, available: [...SPELLING_LANGUAGES, ...OWN_SPELLING_LANGUAGES] };
   return { ok: true, supported: true, code: language };

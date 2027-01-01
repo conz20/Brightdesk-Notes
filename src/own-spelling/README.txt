@@ -1,8 +1,8 @@
-The spelling checker for Arabic, Filipino and Hungarian
+The spelling checker for Arabic, Filipino, Finnish, Hungarian, Malay and Urdu
 
 The engine and the lists are separate files and keep the licences of their makers. Brightdesk has not changed them.
 The full licence texts are in LICENSES.txt. lists.json has the SHA-256 of every file, which is checked before use.
-The lists are the source files themselves, from the packages of Ubuntu 24.04.
+The lists are the source files themselves. Arabic, Filipino and Hungarian are from the packages of Ubuntu 24.04.
 
 ==============================================================================
 hunspell.mjs - Hunspell 1.7.3 (MPL-1.1 OR GPL-2.0 OR LGPL-2.1), built by @farscrl/hunspell-wasm 1.0.1 (MIT)
@@ -133,3 +133,48 @@ Copyright: 2002-2015 László Németh <nemeth@numbertext.org>
            2010-2018 Németh László és Godó Ferenc
            2011 Nagy Bence <nagybence@tipogral.hu>
 License: GPL-3+ or LGPL-3+ or MPL-2.0+
+
+==============================================================================
+Finnish: fi.aff and fi.dic, from @cspell/dict-fi-fi 1.1.6 - GPL-2.0-only
+==============================================================================
+
+Finnish Hunspell dictionary by Filip Ginter (TurkuNLP), https://github.com/fginter/hunspell-fi, which he releases as
+CC0. He built it from the TurkuNLP Finnish parsebank, and kept the forms that Voikko (https://voikko.puimula.org)
+accepts. cspell-dicts (https://github.com/streetsidesoftware/cspell-dicts, dictionaries/fi_FI) added Finnish names and
+places, and distributes the files with the GNU General Public License, version 2, which is the licence used here.
+Names: avoindata.fi. Places: National Land Survey of Finland, maanmittauslaitos.fi, fetched in October 2024.
+
+==============================================================================
+Malay: ms.aff and ms.dic, from MyEja, 30 October 2012 - GFDL-1.1-or-later AND GPL-1.0-or-later
+==============================================================================
+
+Malay dictionary of MyEja, https://github.com/xanda/MyEja. The words have the GNU Free Documentation License and the
+rules the GNU General Public License, in any version, because the makers name none. Its own note says:
+
+MyEja initial release is based on Malay Spellchecker v0.1
+
+The credits and acknowledgements of the initial 'database' for MyEja goes to:
+
+1) MIMOS Open Source Group for the affix file
+ a) Shahril Saad
+ b) Ismas Suraya
+ c) Rudhuwan Abu Bakar
+ d) Syed Ahmad Shazali 
+
+2) Contributors of Malay root words 
+ a) Profesor Abdullah Hassan - Universiti Perguruan Sultan Idris (UPSI)
+ b) Puan Ainon Mohd.- PTS Publications Sdn Bhd.
+
+
+Malay Spellchecker v0.1's License
+---------------------------------
+This dictionary is covered by the 'GNU Free Documentation License',
+viewable at http://www.gnu.org/copyleft/fdl.html
+
+==============================================================================
+Urdu: ur.aff and ur.dic, from hunspell-ur 0.64 - LGPL-2.0-or-later
+==============================================================================
+
+Urdu Dictionary 0.64 by Kashif Aqeel, https://addons.mozilla.org/firefox/addon/urdu-dictionary/, released under the
+GNU Lesser General Public License, version 2 or later. The words come from www.crulp.org and from contributors at
+www.urduweb.org/mehfil. These are the files in the package hunspell-ur of Fedora and CentOS.

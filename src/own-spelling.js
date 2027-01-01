@@ -1,6 +1,7 @@
 "use strict";
 
-// Spelling for languages the built-in checker does not know: Arabic, Filipino and Hungarian, on Windows and Linux.
+// Spelling for the languages in own-spelling/lists.json, which the built-in checker has no good list for, on Windows
+// and Linux.
 // The engine is Hunspell, which LibreOffice and Firefox use too. It runs in a thread of its own on this computer, so
 // the window never waits for it and nothing is sent anywhere. macOS uses its own checker.
 // The window asks through src/preload.js, which marks the words this module calls wrong.

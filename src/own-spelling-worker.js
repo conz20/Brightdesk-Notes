@@ -69,7 +69,7 @@ async function open(language) {
 const isRight = (word) =>
   withWords([word], (place) => calls.spell(checker, place)) !== 0;
 
-function suggest(word) {
+function suggestFromEngine(word) {
   const list = engine._malloc(POINTER_SIZE);
   try {
     const count = withWords([word], (place) =>
@@ -85,6 +85,24 @@ function suggest(word) {
   } finally {
     engine._free(list);
   }
+}
+
+// The word with one letter less, and with two neighbouring letters changed round.
+function nearWords(word) {
+  const letters = [...word];
+  const near = letters.map((_, i) => letters.toSpliced(i, 1).join(""));
+  for (let i = 1; i < letters.length; i += 1)
+    near.push(letters.with(i - 1, letters[i]).with(i, letters[i - 1]).join(""));
+  return near;
+}
+
+// The engine stops looking after a moment, which is too soon for a list as long as the Finnish one.
+function suggest(word) {
+  const found = suggestFromEngine(word);
+  const missed = nearWords(word).filter(
+    (near) => near.length > 1 && !found.includes(near) && isRight(near),
+  );
+  return [...new Set([...missed, ...found])];
 }
 
 const jobs = {

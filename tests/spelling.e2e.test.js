@@ -70,11 +70,11 @@ test(
     }
     if (process.platform === "linux")
       assert.equal(
-        seen.finnish.supported,
+        seen.withoutList.supported,
         false,
-        "Finnish has no word list on Linux yet",
+        "Swahili has no word list on Linux yet",
       );
-    if (process.platform !== "darwin") assert.equal(seen.more.length, 26);
+    if (process.platform !== "darwin") assert.equal(seen.more.length, 29);
     for (const { code, want, supported, choices } of seen.more) {
       assert.equal(supported, true, code);
       assert.ok(choices.includes(want), `${code} suggestions: ${choices}`);

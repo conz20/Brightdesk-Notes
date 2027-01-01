@@ -32,7 +32,7 @@ const newWindow = () => {
 test.after(() => stopOwnSpelling());
 
 test("the engine and every list are the recorded files, with their licences, and can be chosen in the menus", () => {
-  assert.deepEqual([...OWN_SPELLING_LANGUAGES].sort(), ["ar", "fil", "hu"]);
+  assert.deepEqual([...OWN_SPELLING_LANGUAGES].sort(), ["ar", "fi", "fil", "hu", "ms", "ur"]);
   const notes = fs.readFileSync(path.join(folder, "README.txt"), "utf8");
   for (const { file, sha256 } of [
     engine,
@@ -58,6 +58,8 @@ test("the engine and every list are the recorded files, with their licences, and
     /MOZILLA PUBLIC LICENSE\s+Version 1\.1/i,
     /Mozilla Public License Version 2\.0/i,
     /GNU GENERAL PUBLIC LICENSE\s+Version 2/i,
+    /GNU LESSER GENERAL PUBLIC LICENSE\s+Version 2\.1/i,
+    /GNU Free Documentation License\s+Version 1\.2/i,
     /MIT License/,
   ])
     assert.match(licences, name);
@@ -67,6 +69,9 @@ test("wrong words are found and put right, and right words are left alone", asyn
   const cases = {
     ar: [["مدرسة", "كتاب", "والكتاب", "اللغة"], "مدرسسة", "مدرسة"],
     fil: [["bahay", "paaralan", "maganda"], "paaralann", "paaralan"],
+    fi: [["kirja", "asiakirja", "tietokoneella", "ystävä"], "asiakirrja", "asiakirja"],
+    ms: [["sekolah", "dokumen", "bahasa"], "sekolahh", "sekolah"],
+    ur: [["کتاب", "زبان", "پاکستان"], "کتابب", "کتاب"],
     hu: [
       ["könyv", "dokumentum", "iskolában", "számítógép"],
       "dokummentum",
