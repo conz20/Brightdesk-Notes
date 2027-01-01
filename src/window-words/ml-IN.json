@@ -977,5 +977,6 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "ഇത് 250,000-ൽ കൂടുതൽ സെല്ലുകൾ ഉണ്ടാക്കും.",
   "This file has more than 256 sheets.": "ഈ ഫയലിൽ 256-ൽ കൂടുതൽ ഷീറ്റുകളുണ്ട്.",
   "This file could not be imported.": "ഈ ഫയൽ ഇമ്പോർട്ട് ചെയ്യാനായില്ല.",
-  "Always show the ribbon": "റിബൺ എപ്പോഴും കാണിക്കുക"
+  "Always show the ribbon": "റിബൺ എപ്പോഴും കാണിക്കുക",
+  "Formatting for the selected text": "തിരഞ്ഞെടുത്ത വാചകത്തിനുള്ള ഫോർമാറ്റിംഗ്"
 }

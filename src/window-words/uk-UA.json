@@ -977,5 +977,6 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Вийде понад 250 000 клітинок.",
   "This file has more than 256 sheets.": "У цьому файлі понад 256 аркушів.",
   "This file could not be imported.": "Не вдалося імпортувати цей файл.",
-  "Always show the ribbon": "Завжди показувати стрічку"
+  "Always show the ribbon": "Завжди показувати стрічку",
+  "Formatting for the selected text": "Форматування виділеного тексту"
 }

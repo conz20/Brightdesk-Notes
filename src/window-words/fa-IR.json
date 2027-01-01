@@ -977,5 +977,6 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "با این کار بیش از 250,000 خانه ساخته می‌شود.",
   "This file has more than 256 sheets.": "این پرونده بیش از 256 برگه دارد.",
   "This file could not be imported.": "این پرونده وارد نشد.",
-  "Always show the ribbon": "همیشه نوار ابزار نمایش داده شود"
+  "Always show the ribbon": "همیشه نوار ابزار نمایش داده شود",
+  "Formatting for the selected text": "قالب‌بندی متن انتخاب‌شده"
 }

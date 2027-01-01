@@ -977,5 +977,6 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Έτσι θα δημιουργούνταν πάνω από 250.000 κελιά.",
   "This file has more than 256 sheets.": "Αυτό το αρχείο έχει περισσότερα από 256 φύλλα.",
   "This file could not be imported.": "Δεν ήταν δυνατή η εισαγωγή αυτού του αρχείου.",
-  "Always show the ribbon": "Να εμφανίζεται πάντα η κορδέλα"
+  "Always show the ribbon": "Να εμφανίζεται πάντα η κορδέλα",
+  "Formatting for the selected text": "Μορφοποίηση για το επιλεγμένο κείμενο"
 }

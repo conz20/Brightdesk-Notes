@@ -977,5 +977,6 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "මෙය කොටු 250,000කට වඩා සාදනු ඇත.",
   "This file has more than 256 sheets.": "මෙම ගොනුවේ පත්‍ර 256කට වඩා ඇත.",
   "This file could not be imported.": "මෙම ගොනුව ආයාත කළ නොහැකි විය.",
-  "Always show the ribbon": "රිබනය සැමවිටම පෙන්වන්න"
+  "Always show the ribbon": "රිබනය සැමවිටම පෙන්වන්න",
+  "Formatting for the selected text": "තෝරාගත් පෙළ සඳහා හැඩසවි ගැන්වීම"
 }

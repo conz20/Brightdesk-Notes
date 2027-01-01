@@ -977,5 +977,6 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Dit zou meer dan 250.000 cellen opleveren.",
   "This file has more than 256 sheets.": "Dit bestand heeft meer dan 256 bladen.",
   "This file could not be imported.": "Dit bestand kon niet worden geïmporteerd.",
-  "Always show the ribbon": "Lint altijd weergeven"
+  "Always show the ribbon": "Lint altijd weergeven",
+  "Formatting for the selected text": "Opmaak voor de geselecteerde tekst"
 }

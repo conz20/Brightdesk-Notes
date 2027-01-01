@@ -977,5 +977,6 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "จะทำให้มีมากกว่า 250,000 เซลล์",
   "This file has more than 256 sheets.": "ไฟล์นี้มีมากกว่า 256 แผ่นงาน",
   "This file could not be imported.": "นำเข้าไฟล์นี้ไม่ได้",
-  "Always show the ribbon": "แสดง Ribbon เสมอ"
+  "Always show the ribbon": "แสดง Ribbon เสมอ",
+  "Formatting for the selected text": "การจัดรูปแบบสำหรับข้อความที่เลือก"
 }

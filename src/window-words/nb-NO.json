@@ -977,5 +977,6 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Dette ville gitt mer enn 250 000 celler.",
   "This file has more than 256 sheets.": "Filen har mer enn 256 ark.",
   "This file could not be imported.": "Filen kunne ikke importeres.",
-  "Always show the ribbon": "Vis alltid båndet"
+  "Always show the ribbon": "Vis alltid båndet",
+  "Formatting for the selected text": "Formatering for den merkede teksten"
 }

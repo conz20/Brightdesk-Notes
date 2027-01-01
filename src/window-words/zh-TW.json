@@ -977,5 +977,6 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "這將產生超過 250,000 個儲存格。",
   "This file has more than 256 sheets.": "此檔案的工作表超過 256 個。",
   "This file could not be imported.": "無法匯入此檔案。",
-  "Always show the ribbon": "一律顯示功能區"
+  "Always show the ribbon": "一律顯示功能區",
+  "Formatting for the selected text": "所選文字的格式"
 }

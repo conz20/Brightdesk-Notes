@@ -977,5 +977,6 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "اس سے 250,000 سے زیادہ خانے بن جائیں گے۔",
   "This file has more than 256 sheets.": "اس فائل میں 256 سے زیادہ شیٹس ہیں۔",
   "This file could not be imported.": "یہ فائل امپورٹ نہیں ہو سکی۔",
-  "Always show the ribbon": "ربن ہمیشہ دکھائیں"
+  "Always show the ribbon": "ربن ہمیشہ دکھائیں",
+  "Formatting for the selected text": "منتخب متن کی فارمیٹنگ"
 }

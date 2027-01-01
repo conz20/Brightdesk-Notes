@@ -977,5 +977,6 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Astfel s-ar depăși 250.000 de celule.",
   "This file has more than 256 sheets.": "Acest fișier are mai mult de 256 de foi.",
   "This file could not be imported.": "Acest fișier nu a putut fi importat.",
-  "Always show the ribbon": "Afișați întotdeauna panglica"
+  "Always show the ribbon": "Afișați întotdeauna panglica",
+  "Formatting for the selected text": "Formatarea textului selectat"
 }

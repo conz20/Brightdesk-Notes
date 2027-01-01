@@ -977,5 +977,6 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Việc này sẽ tạo hơn 250.000 ô.",
   "This file has more than 256 sheets.": "Tệp này có hơn 256 trang tính.",
   "This file could not be imported.": "Không thể nhập tệp này.",
-  "Always show the ribbon": "Luôn hiện dải băng"
+  "Always show the ribbon": "Luôn hiện dải băng",
+  "Formatting for the selected text": "Định dạng cho văn bản đã chọn"
 }

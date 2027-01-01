@@ -977,5 +977,6 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Vzniklo by více než 250 000 buněk.",
   "This file has more than 256 sheets.": "Tento soubor má více než 256 listů.",
   "This file could not be imported.": "Tento soubor se nepodařilo importovat.",
-  "Always show the ribbon": "Vždy zobrazovat pás karet"
+  "Always show the ribbon": "Vždy zobrazovat pás karet",
+  "Formatting for the selected text": "Formátování vybraného textu"
 }

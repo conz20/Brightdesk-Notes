@@ -977,5 +977,6 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "આનાથી 2,50,000 કરતાં વધુ કોષો થઈ જશે.",
   "This file has more than 256 sheets.": "આ ફાઇલમાં 256 કરતાં વધુ શીટ છે.",
   "This file could not be imported.": "આ ફાઇલ આયાત થઈ શકી નહીં.",
-  "Always show the ribbon": "હંમેશા રિબન બતાવો"
+  "Always show the ribbon": "હંમેશા રિબન બતાવો",
+  "Formatting for the selected text": "પસંદ કરેલા લખાણ માટે ફોર્મેટિંગ"
 }

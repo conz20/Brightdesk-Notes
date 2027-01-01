@@ -977,5 +977,6 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "250,000 セルを超えてしまいます。",
   "This file has more than 256 sheets.": "このファイルには 256 枚を超えるシートがあります。",
   "This file could not be imported.": "このファイルはインポートできませんでした。",
-  "Always show the ribbon": "常にリボンを表示する"
+  "Always show the ribbon": "常にリボンを表示する",
+  "Formatting for the selected text": "選択したテキストの書式"
 }

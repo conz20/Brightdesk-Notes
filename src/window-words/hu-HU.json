@@ -977,5 +977,6 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Ezzel több mint 250 000 cella keletkezne.",
   "This file has more than 256 sheets.": "Ebben a fájlban több mint 256 munkalap van.",
   "This file could not be imported.": "Ezt a fájlt nem sikerült importálni.",
-  "Always show the ribbon": "Menüszalag megjelenítése mindig"
+  "Always show the ribbon": "Menüszalag megjelenítése mindig",
+  "Formatting for the selected text": "A kijelölt szöveg formázása"
 }

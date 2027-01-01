@@ -977,5 +977,6 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Wannan zai yi fiye da sel 250,000.",
   "This file has more than 256 sheets.": "Wannan fayil yana da takardu fiye da 256.",
   "This file could not be imported.": "Ba a iya shigo da wannan fayil ba.",
-  "Always show the ribbon": "Koyaushe nuna ribbon"
+  "Always show the ribbon": "Koyaushe nuna ribbon",
+  "Formatting for the selected text": "Tsarin rubutun da aka zaɓa"
 }

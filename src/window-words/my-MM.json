@@ -977,5 +977,6 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "၎င်းသည် ဆဲလ် 250,000 ထက် ပိုများစေမည်။",
   "This file has more than 256 sheets.": "ဤဖိုင်တွင် စာရွက် 256 ခုထက် ပိုများနေသည်။",
   "This file could not be imported.": "ဤဖိုင်ကို တင်သွင်း၍မရပါ။",
-  "Always show the ribbon": "ဖဲကြိုးကို အမြဲပြရန်"
+  "Always show the ribbon": "ဖဲကြိုးကို အမြဲပြရန်",
+  "Formatting for the selected text": "ရွေးထားသော စာသားအတွက် ပုံစံချခြင်း"
 }
