@@ -1,0 +1,42 @@
+{
+  "source": "https://github.com/electron/electron/releases/download/v45.8.2/hunspell_dictionaries.zip",
+  "madeFrom": "https://chromium.googlesource.com/chromium/deps/hunspell_dictionaries/+/7829d0c2864eb4a17d3d28e09160621ed1f76728",
+  "sourceFiles": "https://github.com/conz20/Brightdesk-Localization/tree/main/resources/spelling-sources",
+  "languages": {
+    "fr": {
+      "file": "fr-FR-3-0.bdic",
+      "sha256": "6cffc13b549c33d44180a3a7b13943fe0eadfbe80bcdbccc76f67c55c2012968",
+      "licence": "MPL-2.0"
+    },
+    "it": {
+      "file": "it-IT-3-0.bdic",
+      "sha256": "8b83a0d4bba4cfcd4a4e7ee89b703014a00a5c08e721e568a5c552a732827fff",
+      "licence": "GPL-2.0-or-later"
+    },
+    "ru": {
+      "file": "ru-RU-3-0.bdic",
+      "sha256": "92dcc64fb0b0c065b443abf9de6fb58116b2a64c49427d3715fa7536ad1c53b8",
+      "licence": "BSD-3-Clause"
+    },
+    "nl": {
+      "file": "nl-NL-3-0.bdic",
+      "sha256": "43eea1bd8149c1a24f4388ade6a261a981ca2e786e7df12e606295a8024b150e",
+      "licence": "BSD-3-Clause OR CC-BY-3.0"
+    },
+    "sv": {
+      "file": "sv-SE-3-0.bdic",
+      "sha256": "1823f1ae5ed2b1568924894d6447c2efa5bd5510cd71cd4bd2e9e251ff367447",
+      "licence": "LGPL-3.0-only"
+    },
+    "fa": {
+      "file": "fa-IR-9-0.bdic",
+      "sha256": "8c0084622b9ec19f9bb4a024e3df497ecc615a33a095f2e0a5db9eb7a1655031",
+      "licence": "Apache-2.0"
+    },
+    "ro": {
+      "file": "ro-RO-3-0.bdic",
+      "sha256": "0db54e3f28291d0fd28f049a61a76ade5a98591b6ae16cb7113e2561b0760ec4",
+      "licence": "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1"
+    }
+  }
+}

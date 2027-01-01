@@ -131,9 +131,43 @@ async function work(window) {
   if (result.rich.includes('received')) await pick('received');
   result.richFixed = await run(`document.getElementById('spelling-rich').textContent`);
   result.languages = session.defaultSession.getSpellCheckerLanguages();
-  result.french = await run(
-    `window.brightdesk.installLanguagePack('fr-FR').then(() => window.brightdesk.setProofingLanguage('fr-FR'))`,
-  );
+  const choose = (code) =>
+    run(
+      `window.brightdesk.installLanguagePack('${code}').then(() => window.brightdesk.setProofingLanguage('${code}'))`,
+    );
+  // A wrong word in every other language that has a list. A Mac uses its own lists, which may not be there.
+  result.more = [];
+  const cases = [
+    ['fr-FR', 'bonjuor', 'bonjour'],
+    ['it-IT', 'scuolla', 'scuola'],
+    ['ru-RU', 'превет', 'привет'],
+    ['nl-NL', 'boeck', 'boek'],
+    ['sv-SE', 'dokumment', 'dokument'],
+    ['fa-IR', 'کتابب', 'کتاب'],
+    ['ro-RO', 'documment', 'document']
+  ];
+  for (const [code, wrong, want] of process.platform === 'darwin' ? [] : cases) {
+    const chosen = await choose(code);
+    await run(`(() => {
+      const old = document.getElementById('spelling-rich') || document.getElementById('spelling-more');
+      const more = document.createElement('textarea');
+      more.id = 'spelling-more';
+      more.spellcheck = true;
+      more.style.cssText = old.style.cssText;
+      old.replaceWith(more);
+    })()`);
+    let choices = [];
+    for (let i = 0; i < 12; i += 1) {
+      await run(`(() => { const more = document.getElementById('spelling-more'); more.value = ''; more.focus(); })()`);
+      await type(`${wrong} `);
+      await wait(800);
+      choices = await rightClick(225);
+      await run(`${menu}?.hidePopover(); 1`);
+      if (choices.length > 3) break;
+    }
+    result.more.push({ code, want, supported: chosen.supported, choices });
+  }
+  result.german = await choose('de-DE');
   result.asked = asked;
   contents.debugger.detach();
   return result;

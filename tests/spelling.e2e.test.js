@@ -70,10 +70,15 @@ test(
     }
     if (process.platform === "linux")
       assert.equal(
-        seen.french.supported,
+        seen.german.supported,
         false,
-        "French has no word list on Linux yet",
+        "German has no word list on Linux yet",
       );
+    if (process.platform !== "darwin") assert.equal(seen.more.length, 7);
+    for (const { code, want, supported, choices } of seen.more) {
+      assert.equal(supported, true, code);
+      assert.ok(choices.includes(want), `${code} suggestions: ${choices}`);
+    }
     assert.deepEqual(seen.asked, [], "nothing is asked for on the internet");
   },
 );
