@@ -422,6 +422,20 @@
    "menuPack": "en-IN"
   },
   {
+   "tag": "en-SG",
+   "name": "English (Singapore)",
+   "nativeName": "English (Singapore)",
+   "direction": "ltr",
+   "writingSystems": [
+    "Latin"
+   ],
+   "listedBy": [
+    "brightdesk"
+   ],
+   "menus": "original English, Australian spelling",
+   "menuPack": "en-SG"
+  },
+  {
    "tag": "et-EE",
    "name": "Estonian",
    "nativeName": "Eesti",
