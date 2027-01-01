@@ -35,7 +35,7 @@ const state = {
   app: launchAppId || 'pages', view: 'workspace', docs: structuredClone(defaults),
   todoView: 'my-day', todoQuery: '',
   selectedCell: { row: 0, col: 0 }, update: null, ribbonTab: 'home',
-  installedApps: [], setupComplete: false, firstRunSelection: new Set(installableCatalog.map(item => item.id)),
+  installedApps: [], setupComplete: false,
   slideTheme: 'lavender', focusMode: false, editorZoom: 100, sheetZoom: 100,
   languageCatalog: [], installedLanguagePacks: [], spellCheckerLanguages: [], usesNativeMacSpellChecker: false,
   displayLanguage: 'en-AU', proofingLanguage: 'en-AU', notesAccessOpen: false, notesReminderNotificationSupported: null, notesInkOpen: false, notesInkEraserMode: false, notesInkSelectionMode: false, notesInkSelectedStrokeIndices: [], notesInkSelectionPageId: null, notesInkLassoPoints: [], notesActiveInkLasso: null, notesActiveInkMove: null, notesInkColor: '#287fa5', notesInkWidth: 2, notesInkTool: 'pen', notesAutomaticShapesEnabled: localStorage.getItem('brightdesk-notes-automatic-shapes') === 'true', notesHighlighterColor: '#fff2a8', notesHighlighterWidth: 12, notesFontSize: '14', notesTextColour: '#202338', notesHighlightColour: '#fff2a8', notesSelectionRange: null, notesActiveInkStroke: null, notesSectionGroupId: null, notesSearchQuery: '',
@@ -3055,12 +3055,11 @@ function loadLocal() {
       if (!launchAppId) saveAppSetup();
     }
     if (launchAppId) { state.app = launchAppId; state.view = 'workspace'; }
-    else if (!state.setupComplete) state.view = 'manager';
     else if (!installedApp(state.app)) state.app = state.installedApps[0] || 'pages';
     firstLanguageChoice = !localStorage.getItem('brightdesk-display-language');
     state.displayLanguage = localStorage.getItem('brightdesk-display-language') || 'en-AU';
     state.proofingLanguage = localStorage.getItem('brightdesk-proofing-language') || state.displayLanguage;
-  } catch (error) { console.warn('Local project or app settings could not be read.', error); state.view = 'manager'; }
+  } catch (error) { console.warn('Local project or app settings could not be read.', error); state.installedApps = [launchAppId]; state.setupComplete = true; state.app = launchAppId; state.view = 'workspace'; }
 }
 function saveAppSetup() {
   commonJsonStorage.writeJsonValue(localStorage, 'brightdesk-app-setup-v1', { installedApps: state.installedApps, setupComplete: state.setupComplete });
@@ -3309,7 +3308,7 @@ function renderToolbar() {
   const group = (key) => ribbonGroup(toolbar, label(key));
   const addButton = (container, label, action, title = label) => {
     const button = document.createElement('button'); button.className = 'tool'; button.textContent = label; button.title = title;
-    button.addEventListener('click', action); container.append(button); return button;
+    button.addEventListener('click', event => action(event)); container.append(button); return button;
   };
   const app = state.app, tab = state.ribbonTab;
   if (app === 'pages') {
@@ -4629,76 +4628,6 @@ function renderGenericWorkspace() {
   editor.oninput = () => { doc.html = editor.innerHTML; persist(); };
 }
 
-function renderAppManager() {
-  const grid = $('app-manager-grid'); grid.innerHTML = '';
-  $('manager-title').textContent = state.setupComplete ? t('manager.manageTitle') : t('manager.chooseTitle');
-  $('manager-description').textContent = state.setupComplete
-    ? t('manager.manageDesc')
-    : t('manager.chooseDesc');
-  $('manager-note').textContent = t('manager.note');
-  $('finish-app-setup').textContent = state.setupComplete ? t('manager.done') : t('manager.installSelected');
-  catalog.forEach(item => {
-    const canInstall = item.availability === 'available';
-    const selected = state.firstRunSelection.has(item.id);
-    const isInstalled = installedApp(item.id);
-    const card = document.createElement('article'); card.className = 'app-card';
-    const preview = document.createElement('img'); preview.className = 'app-preview'; preview.src = `assets/apps/${item.id}.svg`; preview.alt = `${item.name} example screen`;
-    const header = document.createElement('div'); header.className = 'app-card-header';
-    let icon;
-    if (item.id === 'notes') {
-      icon = document.createElement('img');
-      icon.className = 'app-icon-image app-card-app-icon';
-      icon.src = 'branding/icons/notes.svg';
-      icon.alt = `${item.name} icon`;
-      icon.width = 48; icon.height = 48;
-    } else {
-      icon = document.createElement('span');
-      icon.className = `app-icon ${item.className}`;
-      icon.textContent = item.icon;
-    }
-    const heading = document.createElement('div'); heading.className = 'app-card-heading';
-    const name = document.createElement('b'); name.textContent = item.name;
-    const subtitle = document.createElement('small'); subtitle.textContent = item.subtitle;
-    heading.append(name, subtitle); header.append(icon, heading);
-    const description = document.createElement('p'); description.textContent = item.description;
-    const footer = document.createElement('div'); footer.className = 'app-card-footer';
-    const version = document.createElement('span'); version.className = 'module-version'; version.textContent = `Module ${item.moduleVersion}`;
-    footer.append(version);
-    if (!canInstall) {
-      const comingSoon = document.createElement('span'); comingSoon.className = 'app-state'; comingSoon.textContent = 'In development'; footer.append(comingSoon);
-    } else if (!state.setupComplete) {
-      const label = document.createElement('label'); label.className = 'app-select-label';
-      const check = document.createElement('input'); check.type = 'checkbox'; check.checked = selected; check.addEventListener('change', () => {
-        if (check.checked) state.firstRunSelection.add(item.id); else state.firstRunSelection.delete(item.id);
-        renderAppManager();
-      });
-      label.append(check, document.createTextNode(` ${t('manager.includeApp')}`)); footer.append(label);
-    } else {
-      const action = document.createElement('button'); action.className = isInstalled ? 'secondary small-action' : 'primary small-action';
-      action.textContent = isInstalled ? t('manager.remove') : t('manager.install');
-      action.addEventListener('click', () => toggleAppInstall(item.id)); footer.append(action);
-      const stateTag = document.createElement('span'); stateTag.className = isInstalled ? 'app-state installed' : 'app-state'; stateTag.textContent = isInstalled ? t('manager.inWorkspace') : t('manager.notInstalled');
-      footer.append(stateTag);
-    }
-
-    card.append(preview, header, description, footer); grid.append(card);
-  });
-}
-function toggleAppInstall(id) {
-  if (!installableCatalog.some(item => item.id === id) || launchAppId) return;
-  if (installedApp(id)) {
-    if (state.installedApps.length === 1) { alert('Keep at least one product in your Brightdesk workspace.'); return; }
-    state.installedApps = state.installedApps.filter(appId => appId !== id);
-    if (state.app === id) { state.app = state.installedApps[0]; state.ribbonTab = 'home'; }
-  } else { state.installedApps.push(id); }
-  saveAppSetup(); render();
-}
-function completeAppSetup() {
-  const selected = [...state.firstRunSelection].filter(id => installableCatalog.some(item => item.id === id));
-  if (!selected.length) { alert('Choose at least one product.'); return; }
-  state.installedApps = selected; state.setupComplete = true; state.app = selected[0]; state.view = 'workspace';
-  saveAppSetup(); render();
-}
 
 function installedPack(code) { return state.installedLanguagePacks.find(pack => pack.code === code) || null; }
 function proofingPack() { return installedPack(state.proofingLanguage) || installedPack(state.displayLanguage) || installedPack('en-AU'); }
@@ -4707,17 +4636,6 @@ function updateDocumentLanguage() {
   editor.lang = lang; $('notes-editor').lang = lang;
   sheetWrap.querySelectorAll('input').forEach(input => { input.lang = lang; });
   slideWrap.querySelectorAll('textarea').forEach(input => { input.lang = lang; });
-}
-function syncAppNavigation() {
-  const host = $('dynamic-app-nav'); if (!host) return;
-  host.innerHTML = '';
-  catalog.filter(item => !['pages','sheets','slides','notes'].includes(item.id) && installedApp(item.id)).forEach(item => {
-    const button=document.createElement('button'); button.className='nav'; button.dataset.app=item.id;
-    const icon=document.createElement('span'); icon.className=`app-icon ${item.className}`; icon.textContent=item.icon;
-    const label=document.createElement('span'); const name=document.createElement('b'); name.textContent=item.name; const sub=document.createElement('small'); sub.textContent=item.subtitle;
-    label.append(name,sub); button.append(icon,label);
-    button.addEventListener('click',()=>setApp(item.id)); host.append(button);
-  });
 }
 
 // The names somebody gave notebooks, section groups, sections, pages and tags.
@@ -5068,23 +4986,14 @@ function render() {
     const sidebar = document.querySelector('.sidebar');
     setProductNavigationCompact(Boolean(sidebar?.classList.contains('is-compact')));
   }
-  document.querySelectorAll('.nav[data-app]').forEach(btn => {
-    const appId = btn.dataset.app;
-    const name = btn.querySelector('b'); if (name) name.textContent = t(`apps.${appId}`);
-  });
-  const manager = state.view === 'manager';
   const languages = state.view === 'languages';
-  $('app-manager').hidden = !manager; $('language-manager').hidden = !languages;
-  $('workspace').hidden = manager || languages; $('welcome').hidden = manager || languages || ['todo','lists','forms','planner','database','loop'].includes(state.app);
-  $('app-title').textContent = manager ? t('sidebar.getApps') : (languages ? t('language.title') : (catalog.find(item => item.id === state.app)?.name || state.app));
-  $('top-actions').hidden = manager || languages;
-  if (manager) {
-    $('save-status').textContent = t('manager.manageTitle'); renderAppManager();
-  } else if (languages) {
+  $('language-manager').hidden = !languages;
+  $('workspace').hidden = languages;
+  $('top-actions').hidden = languages;
+  if (languages) {
     $('save-status').textContent = t('language.title'); renderLanguageManager();
   } else {
     const configKey = state.app;
-    const coreWelcome = ['pages','sheets','slides','notes'].includes(configKey); $('welcome-title').textContent = coreWelcome ? t(`welcome.${configKey}Heading`) : (genericConfigs[configKey]?.heading || configKey); $('welcome-desc').textContent = coreWelcome ? t(`welcome.${configKey}Desc`) : (genericConfigs[configKey]?.desc || '');
     editor.setAttribute('data-placeholder', t('common.startTyping'));
     const doc = activeDoc();
     $('doc-title').value = doc.title || defaults[state.app].title;
@@ -5113,12 +5022,6 @@ function render() {
     renderToolbar();
     $('workspace').classList.toggle('focus-mode', state.focusMode);
   }
-  syncAppNavigation();
-  document.querySelectorAll('.nav[data-app]').forEach(btn => {
-    const visible = launchAppId ? btn.dataset.app === launchAppId : installedApp(btn.dataset.app); btn.hidden = !visible; btn.classList.toggle('active', !manager && !languages && btn.dataset.app === state.app);
-  });
-  $('manage-apps').hidden = Boolean(launchAppId);
-  $('manage-apps').classList.toggle('active', manager);
   $('manage-languages').classList.toggle('active', languages);
 }
 function collectDocxBlocks() {
@@ -5178,12 +5081,10 @@ async function openFile(){try{const data=await window.brightdesk.openFile();if(!
 async function saveProject(){try{const result=await window.brightdesk.saveProject({title:$('doc-title').value,docs:window.BrightdeskNotesLock.saved(state.docs)});if(!result?.canceled)setStatus('Project saved');}catch(error){alert(`Could not save project: ${error.message}`);}}
 function setApp(app){if((launchAppId && app !== launchAppId) || !(configs[app] || genericConfigs[app]) || !installedApp(app))return;state.app=app;state.view='workspace';state.ribbonTab='home';render();persist();if(app==='notes')syncNotesReminders();}
 
-document.querySelectorAll('.nav[data-app]').forEach(btn=>btn.addEventListener('click',()=>setApp(btn.dataset.app)));
 $('sidebar-toggle').addEventListener('click', () => {
   const sidebar = document.querySelector('.sidebar');
   if (sidebar) setProductNavigationCompact(!sidebar.classList.contains('is-compact'));
 });
-$('manage-apps').addEventListener('click',()=>{if (launchAppId) return; state.view='manager';render();});
 $('manage-languages').addEventListener('click',openLanguageManager);
 $('manage-voice-conversion').addEventListener('click', async () => {
   const button = $('manage-voice-conversion');
@@ -5202,8 +5103,7 @@ $('follow-computer-language').addEventListener('click',async()=>{
 $('dictionary-search').addEventListener('input',renderAvailableDictionaryCatalogue);
 $('proofing-dictionary').addEventListener('change',event=>{state.selectedDictionary=event.target.value;localStorage.setItem('brightdesk-selected-dictionary',state.selectedDictionary);renderToolbar();});
 $('check-current-document').addEventListener('click',checkCurrentDocumentSpelling);
-$('back-to-apps').addEventListener('click',()=>{state.view=state.setupComplete?'workspace':'manager';render();});
-$('finish-app-setup').addEventListener('click',()=>{if(state.setupComplete){state.view='workspace';render();}else completeAppSetup();});
+$('back-to-apps').addEventListener('click',()=>{state.view='workspace';render();});
 $('doc-title').addEventListener('change',()=>{if(state.app==='notes'){const notebook=activeNotesNotebook();if(notebook)notebook.title=$('doc-title').value.trim()||'My notebook';activeDoc().title=$('doc-title').value;}else activeDoc().title=$('doc-title').value;persist();if(state.app==='notes')renderNotesWorkspace();});
 editor.addEventListener('input',()=>{activeDoc().html=editor.innerHTML;persist();});
 $('notes-editor').addEventListener('input',saveActiveNotesPage);
@@ -5410,7 +5310,6 @@ window.brightdesk.onUpdateState?.(updateState => {
 });
 loadLocal();
 if (launchAppId === 'notes') window.BrightdeskProductWindow.start();
-$('platform').textContent=`Brightdesk desktop · ${window.brightdesk.platform}`;
 (async()=>{
   try {
     const version = await window.brightdesk.getVersion();
