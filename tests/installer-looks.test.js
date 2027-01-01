@@ -41,3 +41,8 @@ test('Linux software centres get details that belong to the installed menu entry
   assert.ok(fs.existsSync(from), from);
   assert.equal(to, '/usr/share/metainfo/org.brightdesk.notes.metainfo.xml');
 });
+
+test('nothing a customer reads gives steps for getting past a security warning', () => {
+  for (const name of ['README.md', 'installer/mac-conclusion.txt', 'installer/mac-welcome.txt', 'scripts/make-mac-window.js'])
+    assert.doesNotMatch(read(name), /open anyway|run anyway|privacy (?:&amp;|&|and) security/i, name);
+});

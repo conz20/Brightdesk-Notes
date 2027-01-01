@@ -39,9 +39,6 @@ const picture = (
     <g fill="none" stroke="${main}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
       <path d="M${middle - reach} ${program.y}H${middle + reach}"/><path d="M${middle + reach - 17} ${program.y - 17}L${middle + reach} ${program.y}L${middle + reach - 17} ${program.y + 17}"/>
     </g>
-    <rect x="32" y="${height - 74}" width="${width - 64}" height="50" rx="12" fill="#fff" stroke="${main}" stroke-opacity=".22"/>
-    <text x="50" y="${height - 53}" font-size="12" font-weight="700" fill="${dark}">Opening it for the first time</text>
-    <text x="50" y="${height - 36}" font-size="12" fill="#3b3b42">If macOS stops it, go to System Settings › Privacy &amp; Security and click Open Anyway.</text>
   </g>
   ${content}
 </svg>`;
