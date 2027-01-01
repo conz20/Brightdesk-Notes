@@ -49,4 +49,4 @@ jobs:
       - name: Install exact locked dependencies
         run: npm ci --no-audit --no-fund
       - name: Run the font tests
-        run: node --test tests/font-network-boundary.test.js tests/font-window-style.test.js tests/window-words.test.js
+        run: node --test tests/font-network-boundary.test.js tests/font-window-style.test.js tests/window-words.test.js tests/installer-icon.test.js
