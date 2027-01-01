@@ -95,3 +95,10 @@ Branch `fix/rust-failure-fallback-2026-12-30`, made from main at `6c2998b4e15e58
   - `node --test tests/notes-onenote-helper-stopped.test.js` — 7 of 7 passed. Without the change, 5 of them fail. Real programs that crash stand in for the helper.
   - `npm test` — 1019 tests: 1010 passed, 0 failed, 9 skipped.
 - **Windows and macOS:** outstanding until the installer checks on the pull request have run there.
+
+## Update checks send no identifier, 1 January 2027
+
+- **What was wrong:** the update library adds a lasting random number for each computer to every update check, and Brightdesk Notes did not stop it. That breaks section 4 of the contract.
+- **What changed:** every computer now sends the same word. `tests/update-privacy.test.js` runs the real library and reads the headers it would send.
+- **Also:** the steps for getting past a macOS security warning are gone from the install window, the installer's last screen and the README (owner's decision, 1 January 2027).
+- **Checked on Linux x86_64, Node.js 26.15.1.** An installed copy, Windows and macOS: outstanding.
