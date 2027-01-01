@@ -4,6 +4,8 @@
   "Off": "ပိတ်",
   "Saved on this device": "ဤစက်ပေါ်တွင် သိမ်းဆည်းထားသည်",
   "Search commands": "အမိန့်များ ရှာဖွေရန်",
+  "Choose which commands the ribbon shows": "ရစ်ဘွန်တွင် ပြသမည့် အမိန့်များကို ရွေးပါ",
+  "Show all commands": "အမိန့်အားလုံးကို ပြရန်",
   "Table tools": "ဇယားကိရိယာများ",
   "Rows and columns": "အတန်းနှင့် ကော်လံများ",
   "Row above": "အပေါ်တွင် အတန်း",

@@ -209,3 +209,13 @@ html.bd-notes .notes-recorder .notes-recorder-choice { display: flex; align-item
 .bd-key-tips span { position: absolute; min-width: 18px; padding: 1px 4px; transform: translate(-50%, -50%); color: #fff; background: #26262b; border: 1px solid #fff; border-radius: 4px; box-shadow: 0 2px 6px rgb(0 0 0 / 35%); font: 600 11.5px/16px Inter, system-ui, sans-serif; text-align: center; }
 .bd-key-tips span[hidden] { display: none; }
 @media print { .bd-key-tips { display: none; } }
+html.bd-notes #toolbar .is-left-out { display: none !important; }
+html.bd-notes .notes-ribbon-dialog { width: min(620px, 94vw); }
+html.bd-notes .notes-ribbon-dialog select { width: 100%; }
+html.bd-notes .notes-ribbon-list { columns: 2; column-gap: 22px; }
+html.bd-notes .notes-ribbon-scroll { max-height: min(52vh, 460px); margin: 14px 0; overflow: hidden auto; }
+html.bd-notes .notes-ribbon-list fieldset { break-inside: avoid; min-width: 0; margin: 0 0 14px; padding: 0; border: 0; }
+html.bd-notes .notes-ribbon-list legend { margin-bottom: 4px; padding: 0; color: var(--bd-quiet); font-size: 12.5px; font-weight: 600; }
+html.bd-notes .notes-ribbon-list label { display: flex; align-items: center; gap: 9px; margin: 0; padding: 5px 8px; border-radius: 5px; font-size: 13.5px; font-weight: 400; cursor: pointer; }
+html.bd-notes .notes-ribbon-list label:hover { background: var(--bd-tint); }
+html.bd-notes .notes-ribbon-list input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--bd-fill); }

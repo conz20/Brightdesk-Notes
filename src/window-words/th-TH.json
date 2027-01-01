@@ -4,6 +4,8 @@
   "Off": "ปิด",
   "Saved on this device": "บันทึกไว้บนอุปกรณ์นี้แล้ว",
   "Search commands": "ค้นหาคำสั่ง",
+  "Choose which commands the ribbon shows": "เลือกคำสั่งที่จะแสดงบนริบบอน",
+  "Show all commands": "แสดงคำสั่งทั้งหมด",
   "Table tools": "เครื่องมือตาราง",
   "Rows and columns": "แถวและคอลัมน์",
   "Row above": "แถวด้านบน",

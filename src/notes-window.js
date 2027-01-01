@@ -456,9 +456,11 @@
       large(group(toolbar, 'Organise'), 'board', 'Organise', () => showPane('organise', 'Organise'), {
         hint: 'Move, colour and rename notebooks, sections and pages'
       });
-      large(group(toolbar, 'Window'), 'dock', 'Dock to side', window.BrightdeskNotesExtras.dock, {
+      const look = group(toolbar, 'Window');
+      large(look, 'dock', 'Dock to side', window.BrightdeskNotesExtras.dock, {
         hint: 'A small Notes window at the side of the screen, in front of other programs'
       });
+      large(look, 'list', 'Ribbon commands', window.BrightdeskNotesRibbon.show, { hint: 'Choose which commands the ribbon shows' });
       large(group(toolbar, 'Source'), 'contents', 'Page source', () => press('notes-view-source'));
     },
     table: toolbar => window.BrightdeskNotesTableTools.addTab(toolbar),
@@ -491,6 +493,7 @@
       if (icon) button.prepend(frame.icon(icon, 17));
       if (['Draw', 'Close drawing'].includes(caption)) button.addEventListener('click', () => renderToolbar());
     });
+    window.BrightdeskNotesRibbon.apply(toolbar, 'draw');
   }
 
   /* ---------- screen ---------- */
@@ -907,6 +910,9 @@
     get tabs() {
       return window.BrightdeskNotesTableTools.isOpen() ? [...TABS.slice(0, -1), ['table', 'Table tools'], TABS.at(-1)] : TABS;
     },
-    renderRibbon: (toolbar, tab) => (ribbon[tab] || ribbon.home)(toolbar)
+    renderRibbon(toolbar, tab) {
+      (ribbon[tab] || ribbon.home)(toolbar);
+      window.BrightdeskNotesRibbon.apply(toolbar, tab);
+    }
   });
 })();

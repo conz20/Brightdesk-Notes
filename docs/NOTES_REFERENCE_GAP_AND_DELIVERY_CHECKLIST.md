@@ -973,7 +973,7 @@ Compared with the source, not only its documents. No NoteCraft code, artwork or 
 - [ ] Live captions.
 - [ ] A second note window. Two windows must first be able to save the same notebooks safely.
 - [x] Key tips on every tab, command and menu line.
-- [ ] Choosing the commands on the ribbon.
+- [x] Choosing the commands on the ribbon.
 - [x] Saved pens, and cropping pictures.
 - [x] A ruler, and seven window colours in light and dark.
 - [ ] Handwriting to equations.

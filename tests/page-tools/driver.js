@@ -52,6 +52,7 @@ async function work(window) {
     Enter: [13, '\r'],
     Tab: [9],
     Escape: [27],
+    Shift: [16],
     ' ': [32, ' '],
     F3: [114],
     ArrowLeft: [37]
@@ -620,6 +621,65 @@ async function work(window) {
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Alt', code: 'AltLeft', windowsVirtualKeyCode: 18 });
   await wait(150);
   result.tips.withLetter = (await tips()).length;
+
+  // Ribbon commands: a command that is left out goes from the ribbon at once, and its shortcut still works
+  await tab('view');
+  await pressButton('Ribbon commands');
+  await wait(200);
+  const setCommand = async (key, on) => {
+    await run(`const box = document.querySelector('[data-command="${key}"]'); if (box.checked !== ${on}) box.click();`);
+    await wait(200);
+  };
+  const openTab = async name => {
+    await run(
+      `const list = document.querySelector('.notes-ribbon-dialog select'); list.value = ${JSON.stringify(name)}; list.dispatchEvent(new Event('change'));`
+    );
+    await wait(250);
+  };
+  const shownTools = () =>
+    run(
+      "return [...document.querySelectorAll('#toolbar button')].filter(item => item.getClientRects().length).map(item => (item.getAttribute('aria-label') || item.textContent).trim());"
+    );
+  const closeDialog = async () => {
+    await run("document.querySelector('dialog[open]').close();");
+    await wait(250);
+  };
+  await openTab('home');
+  await setCommand('home/Basic text/Bold', false);
+  await setCommand('home/Voice/Dictate', false);
+  await picture('ribbon');
+  const without = await shownTools();
+  await openTab('draw');
+  await setCommand('draw/Draw/Replay', false);
+  const drawWithout = await shownTools();
+  await closeDialog();
+  result.ribbon = {
+    back: await run('return state.ribbonTab;'),
+    gone: !without.includes('Bold') && !without.includes('Dictate') && without.includes('Italic'),
+    draw: !drawWithout.includes('Replay') && drawWithout.includes('Ruler')
+  };
+  await tab('home');
+  result.ribbon.group = await run(
+    "return [...document.querySelectorAll('#toolbar .bd-group')].filter(box => box.getClientRects().length).every(box => box.getAttribute('aria-label') !== 'Voice');"
+  );
+  const boldByKeys = async title => {
+    await run(`const service = window.BrightdeskNotesService; const section = activeNotesSection();
+      getNotesWorkspace().activePageId = service.createPage(activeNotesNotebook(), section.id, { title: ${JSON.stringify(title)}, content: '<p>Plain</p>', format: 'html' }).id; persist(); renderNotesWorkspace();
+      $('notes-editor').focus(); getSelection().selectAllChildren($('notes-editor').querySelector('p'));`);
+    await press('Shift');
+    await press('b', CTRL);
+    await wait(150);
+    return run("return /<(b|strong)>|font-weight/.test($('notes-editor').innerHTML);");
+  };
+  result.ribbon.shortcut = await boldByKeys('Bold hidden');
+  await tab('view');
+  await pressButton('Ribbon commands');
+  await pressButton('Show all commands');
+  await closeDialog();
+  await tab('home');
+  const withAll = await shownTools();
+  result.ribbon.all = withAll.includes('Bold') && withAll.includes('Dictate');
+  result.ribbon.shortcutShown = await boldByKeys('Bold shown');
 
   // The colour of the window, in light and in dark
   await tab('view');
