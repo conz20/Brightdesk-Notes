@@ -436,9 +436,9 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 
 OneNote sections, notebooks and packages are read and written on this computer by a small Rust program. Exported notebooks name Brightdesk Notes as the author of each paragraph, as Microsoft's format requires, and never the person. They have been read back by an independent reader; opening them in Microsoft OneNote itself is not yet checked. Every installer build starts the packaged program and checks that Rust exports a notebook and reads it back inside it, on Windows, macOS and Linux. Rust works only on this computer and has no network access. If the OneNote helper crashes without an answer, Brightdesk Notes starts it once more on a fresh private copy of the files. If it stops again, a plain message says that nothing was changed; the technical reason is written only to the local program log. There is no JavaScript OneNote reader or writer, so OneNote files need this helper. All other notebook work does not.
 
-## When the Mac checks run
+## When the checks run
 
-The tests run on every change to Brightdesk Notes, on Linux and, for the window and font tests, on Windows too. The Windows and Linux installers and voice parts are built once a day, early in the morning Sydney time, and in runs started by hand. A release always builds its own installers first, and checks them and their voice parts. Building them on every change held all work up for hours, so a fault in an installer can take up to a day to show. The Mac checks run once a day, early in the morning Sydney time, and in every run started by hand, which includes every release. The free GitHub plan has few Mac machines, and running them on every change held all work up for more than a day. A fault that affects only Mac can therefore reach `main` and be found the next morning. The project owner approved this on 28 December 2026.
+Every check runs on every change to Brightdesk Notes, on Windows, on macOS (Apple silicon and an Intel Mac) and on Linux: the tests, and the installers, which are built, installed and used offline, with their voice parts. The same checks also run once a day, early in the morning Sydney time, and in runs started by hand. A release builds and checks its own installers and their voice parts before anything is published. The owner asked for no check to be skipped, so a change can wait longer for GitHub's machines.
 
 ### Dependency security note
 
@@ -448,6 +448,3 @@ The build-time `js-yaml` dependency is locked to patched version `4.3.3` to addr
 
 Notes attachment replacement during restore, lock/unlock and recovery now uses the same flushed, atomic safe-save helper as document exports. The new failure-injection test stops the actual attachment replacement at file creation, partial write, flush and rename, verifies the previously stored attachment stays byte-for-byte intact with no partial file left behind, then confirms a subsequent replacement succeeds. Attachment IDs, file formats and the Notes customer workflow are unchanged.
 
-## Mac checks on every change
-
-Every pull request now runs the Mac checks too: the Mac installer is built, installed and used offline on Apple silicon and on an Intel Mac, alongside Windows and Linux. The daily check and runs started by hand are unchanged, and publishing a release still happens only when the owner starts it.
