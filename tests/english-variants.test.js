@@ -58,6 +58,7 @@ const VARIANTS = [
   ["en-IE", "English (Ireland)", "en-GB", {}],
   ["en-ZA", "English (South Africa)", "en-ZA", {}],
   ["en-IN", "English (India)", "en-GB", {}],
+  ["en-SG", "English (Singapore)", "en-GB", {}],
 ];
 
 function respell(text, table) {
