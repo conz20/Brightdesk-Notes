@@ -978,5 +978,18 @@
   "This file has more than 256 sheets.": "This file has more than 256 sheets.",
   "This file could not be imported.": "This file could not be imported.",
   "Always show the ribbon": "Always show the ribbon",
-  "Formatting for the selected text": "Formatting for the selected text"
+  "Formatting for the selected text": "Formatting for the selected text",
+  "{name} stopped and needs to restart": "{name} stopped and needs to restart",
+  "{name} keeps stopping": "{name} keeps stopping",
+  "Work you have saved is safe.": "Work you have saved is safe.",
+  "Changes you had not saved may be lost.": "Changes you had not saved may be lost.",
+  "If it stops again, close {name}, restart your computer and open it again.": "If it stops again, close {name}, restart your computer and open it again.",
+  "Restart": "Restart",
+  "Some saved work in {name} was damaged": "Some saved work in {name} was damaged",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.",
+  "Save the damaged copy as a file": "Save the damaged copy as a file",
+  "Do you want to save your changes?": "Do you want to save your changes?",
+  "Don't save": "Don't save",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "AutoSave is off. If you don't save, your latest changes will be lost.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost."
 }
