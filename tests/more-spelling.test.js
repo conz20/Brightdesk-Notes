@@ -26,13 +26,19 @@ const newFolder = (t) => {
 
 test("every list is the recorded file, has its licence beside it and belongs to a language of the menus", () => {
   assert.deepEqual([...MORE_SPELLING_LANGUAGES].sort(), [
+    "da",
+    "de",
+    "el",
+    "es",
     "fa",
     "fr",
+    "he",
     "it",
     "nl",
     "ro",
     "ru",
     "sv",
+    "tr",
   ]);
   const notes = fs.readFileSync(
     path.join(source, "README-more-languages.txt"),
@@ -54,6 +60,7 @@ test("every list is the recorded file, has its licence beside it and belongs to 
   );
   assert.match(licences, /Mozilla Public License Version 2\.0/);
   assert.match(licences, /OpenTaal/);
+  assert.match(licences, /GNU AFFERO GENERAL PUBLIC LICENSE/i);
 });
 
 test("a list is put in place when its language is chosen, and a damaged one is put right", (t) => {
@@ -73,7 +80,7 @@ test("a list is put in place when its language is chosen, and a damaged one is p
 
 test("a language without a list, or a folder that cannot be used, is not said to be in place", (t) => {
   const folder = newFolder(t);
-  assert.equal(placeSpellingList(folder, "de"), false);
+  assert.equal(placeSpellingList(folder, "pl"), false);
   const file = path.join(folder, "a-file");
   fs.writeFileSync(file, "");
   const said = [];

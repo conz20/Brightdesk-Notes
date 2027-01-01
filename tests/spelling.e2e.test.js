@@ -32,7 +32,7 @@ test(
       args.unshift("--no-sandbox");
     const run = spawnSync(require("electron"), args, {
       encoding: "utf8",
-      timeout: 120000,
+      timeout: 300000,
       env: {
         ...process.env,
         BRIGHTDESK_SPELLING_PROFILE: profile,
@@ -70,11 +70,11 @@ test(
     }
     if (process.platform === "linux")
       assert.equal(
-        seen.german.supported,
+        seen.polish.supported,
         false,
-        "German has no word list on Linux yet",
+        "Polish has no word list on Linux yet",
       );
-    if (process.platform !== "darwin") assert.equal(seen.more.length, 7);
+    if (process.platform !== "darwin") assert.equal(seen.more.length, 13);
     for (const { code, want, supported, choices } of seen.more) {
       assert.equal(supported, true, code);
       assert.ok(choices.includes(want), `${code} suggestions: ${choices}`);

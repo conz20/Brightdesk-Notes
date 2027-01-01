@@ -1,7 +1,10 @@
-Spelling word lists for French, Italian, Russian, Dutch, Swedish, Persian and Romanian
+Spelling word lists for 13 languages
 
-Each list keeps the licence of its makers. The lists are separate data files and are not changed by Brightdesk.
-They are the files Electron 45.8.2 publishes, made by the Chromium project from the source files named below.
+Each list keeps the licence of its makers. The lists are separate data files.
+French, Italian, Russian, Dutch, Swedish, Persian and Romanian are the files Electron 45.8.2 publishes, made by the
+Chromium project. German, Spanish, Turkish, Greek, Hebrew and Danish were converted on 1 January 2027 with Chromium's
+convert_dict from https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries
+For Danish, the grammar notes after the words were left out first. No words were changed.
 Source files: https://github.com/conz20/Brightdesk-Localization/tree/main/resources/spelling-sources (also at https://chromium.googlesource.com/chromium/deps/hunspell_dictionaries/+/7829d0c2864eb4a17d3d28e09160621ed1f76728)
 The full licence texts are in LICENSE-electron-dictionaries.txt and LICENSES-more-languages.txt.
 
@@ -847,3 +850,217 @@ Support:
 
   Please direct all your questions on http://groups.google.com/group/rospell mailing
   list, or contact the packager directly.
+
+==============================================================================
+German (de-DE-3-0.bdic) - GPL-2.0-only OR GPL-3.0-only
+==============================================================================
+
+igerman98 - dictionaries for German language
+Copyright (C) 1999-2016 Björn Jacke <bjoern@j3e.de>.
+
+    This program is free software; you can redistribute it and/or modify
+    it under the terms of the GNU General Public License version 2 or 3 as
+    published by the Free Software Foundation.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program; if not, write to the Free Software
+    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+
+==============================================================================
+Spanish (es-ES-3-0.bdic) - GPL-3.0-or-later OR LGPL-3.0-or-later OR MPL-1.1-or-later
+==============================================================================
+
+****************************************************************************
+  **                                                                        **
+  **          Diccionario para corrección ortográfica en español de         **
+  **                      LibreOffice/Apache OpenOffice                     **
+  **                                                                        **
+  ****************************************************************************
+
+Para: es_ES
+
+  ****************************************************************************
+
+                                  Versión 2.8
+
+SUMARIO
+
+1. AUTOR
+2. LICENCIA
+3. COLABORACIÓN
+4. AGRADECIMIENTOS
+
+
+1. AUTOR
+
+   Este diccionario ha sido desarrollado inicialmente por Santiago Bosio;
+quien actualmente coordina el desarrollo de todos los diccionarios localizados.
+
+   El diccionario es un desarrollo completamente nuevo, y NO ESTÁ BASADO en el
+trabajo de Jesús Carretero y Santiago Rodríguez, ni en la versión adaptada al
+formato de MySpell por Richard Holt.
+
+2. LICENCIA
+
+   Este diccionario para corrección ortográfica, integrado por el fichero
+de afijos y la lista de palabras (es_ES[.aff|.dic]) se distribuye
+bajo un triple esquema de licencias disjuntas: GNU GPL versión 3 o posterior,
+GNU LGPL versión 3 o posterior, ó MPL versión 1.1 o posterior. Puede
+seleccionar libremente bajo cuál de estas licencias utilizará este diccionario.
+En el fichero LICENSE.md encontrá más detalles.
+
+3. COLABORACIÓN
+
+   Este diccionario es resultado del trabajo colaborativo de muchas personas.
+La buena noticia es que ¡usted también puede participar!
+
+   ¿Tiene dudas o sugerencias? ¿Desearía ver palabras agregadas, o que se
+realizaran correcciones? Consulte las indicaciones técnicas publicadas en
+CONTRIBUTING.md. Estaremos encantados de atenderle.
+
+4. AGRADECIMIENTOS
+
+   Hay varias personas que han colaborado con aportes o sugerencias a la
+creación de este diccionario. Se agradece especialmente a:
+
+   - Richard Holt.
+   - Marcelo Garrone.
+   - Kevin Hendricks.
+   - Juan Rey Saura.
+   - Carlos Dávila.
+   - Román Gelbort.
+   - J. Eduardo Moreno.
+   - Gonzalo Higuera Díaz.
+   - Ricardo Palomares Martínez.
+   - Sergio Medina.
+   - Ismael Olea.
+   - Alejandro Moreno.
+   - Alexandro Colorado.
+   - Andrés Sánchez.
+   - Juan Rafael Fernández García.
+   - eksperimental.
+   - Ezequiel (ezeperez26).
+   - KNTRO.
+   - Ricardo Berlasso.
+   - Edward Villegas-Pulgarin (cosmocalibur)
+   - y a todos los integrantes de la comunidad en español que proponen mejoras
+     a este diccionario.
+
+==============================================================================
+Turkish (tr-TR-4-0.bdic) - MIT
+==============================================================================
+
+The MIT License (MIT)
+
+Copyright (c) 2014 Harun Reşit Zafer
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==============================================================================
+Greek (el-GR-3-0.bdic) - MPL-1.1 OR GPL-2.0 OR LGPL-2.1
+==============================================================================
+
+name      :  el_GR 0.9 version of the greek dictionary
+dd/mm/yyyy:  14/03/2015
+License   :  MPL 1.1/GPL 2.0/LGPL 2.1
+contact   :  Steve Stavropoulos
+URL       :  http://elspell.math.upatras.gr
+
+Added about 240259 new words in this release (courtesy of Γιώργος Γέγος, with the kind help of Nick Demou).
+
+ Steve Stavropoulos
+
+==================
+
+name      : el_GR (v.003) Enhanced Version
+dd/mm/yyyy: 08/02/2002
+License   : GNU GPL
+contact   : evris@source.gr
+URL       : ispell.source.gr
+-----------------------------------------------
+This dictionary is based on greek wordlist and affixes used by ispell
+(which based on older work of Mitalas and Seraskeris). Many thanks to
+Voula Sanida (voulariba@source.gr) and Panayotis Vryonis (vrypan@yassou.net)
+for their help in converting the affix rules and to all the people that
+contributed words to the vocabulary.
+Evripidis Papakostas (evris@source.gr)
+
+==================
+
+The new Licence:
+
+Version: MPL 1.1/GPL 2.0/LGPL 2.1
+
+The contents of this file are subject to the Mozilla Public License Version
+1.1 (the "License"); you may not use this file except in compliance with
+the License. You may obtain a copy of the License at
+http://www.mozilla.org/MPL/
+
+Software distributed under the License is distributed on an "AS IS" basis,
+WITHOUT WARRANTY OF ANY KIND, either express or implied. See the License
+for the specific language governing rights and limitations under the
+License.
+
+Alternatively, the contents of this file may be used under the terms of
+either the GNU General Public License Version 2 or later (the "GPL"), or
+the GNU Lesser General Public License Version 2.1 or later (the "LGPL"),
+in which case the provisions of the GPL or the LGPL are applicable instead
+of those above. If you wish to allow use of your version of this file only
+under the terms of either the GPL or the LGPL, and not to allow others to
+use your version of this file under the terms of the MPL, indicate your
+decision by deleting the provisions above and replace them with the notice
+and other provisions required by the GPL or the LGPL. If you do not delete
+the provisions above, a recipient may use your version of this file under
+the terms of any one of the MPL, the GPL or the LGPL.
+
+==============================================================================
+Hebrew (he-IL-3-0.bdic) - AGPL-3.0-only
+==============================================================================
+
+Hspell is copyright (C) 2000-2017, Nadav Har'El and Dan Kenigsberg.
+
+It is released to the public under the GNU Affero General Public License
+(AGPL) version 3. See the COPYING file included in this distribution for the
+whole text of the license.
+
+Note that not only the programs in the distribution, but also the
+dictionary files and the generated word lists, are licensed under the AGPL.
+There is no warranty of any kind for the contents of this distribution.
+
+==============================================================================
+Danish (da-DK-3-0.bdic) - GPL-2.0 OR LGPL-2.1 OR MPL-1.1
+==============================================================================
+
+Stavekontrolden - Danish dictionary files for Hunspell and thesaurus files for MyThes
+Version 2.8.034 - 01-11-2023
+da_DK.dic, da_DK.aff, th_da_DK.dat, th_da_DK.idx: © 2020 Foreningen for frit tilgængelige sprogværktøjer - http://www.stavekontrolden.dk
+These files are published under the following open source licenses:
+
+GNU GPL version 2.0 - https://www.gnu.org/licenses/gpl-2.0.html
+GNU LGPL version 2.1 - https://www.gnu.org/licenses/lgpl-2.1.html
+Mozilla MPL version 1.1 - https://www.mozilla.org/en-US/MPL/1.1/
+
+This dictionary is based on data from Det Danske Sprog- og Litteraturselskab
+(The Danish Society for Language and Literature), https://dsl.dk.
+Thanks to Lyngby-Taarbæk Kommune, Gribskov Kommune and Region Midtjylland for financial support to the thesaurus project.

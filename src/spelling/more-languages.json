@@ -37,6 +37,42 @@
       "file": "ro-RO-3-0.bdic",
       "sha256": "0db54e3f28291d0fd28f049a61a76ade5a98591b6ae16cb7113e2561b0760ec4",
       "licence": "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1"
+    },
+    "de": {
+      "file": "de-DE-3-0.bdic",
+      "sha256": "14c3a501b0c684dc3021a6154126a6058ad380b66d098cc48151ff4d1a2eb437",
+      "licence": "GPL-2.0-only OR GPL-3.0-only",
+      "convertedFrom": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/de"
+    },
+    "es": {
+      "file": "es-ES-3-0.bdic",
+      "sha256": "e16117898aec4a623208570b4098f28a78555cf31f6888803a7e36acecb56fda",
+      "licence": "GPL-3.0-or-later OR LGPL-3.0-or-later OR MPL-1.1-or-later",
+      "convertedFrom": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/es"
+    },
+    "tr": {
+      "file": "tr-TR-4-0.bdic",
+      "sha256": "5138ac99d1b81417352187192899daa3b3853bf70824cffe115d0269a1a71692",
+      "licence": "MIT",
+      "convertedFrom": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/tr"
+    },
+    "el": {
+      "file": "el-GR-3-0.bdic",
+      "sha256": "811b9d29bd67f63afc67734a852b5258ba502fa176bd431787f5a0f5eb89116b",
+      "licence": "MPL-1.1 OR GPL-2.0 OR LGPL-2.1",
+      "convertedFrom": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/el"
+    },
+    "he": {
+      "file": "he-IL-3-0.bdic",
+      "sha256": "4364d1eedb7cdc2d93aa9145bd0b4c62a7cae8cea04561d7156027dadf8a3fc0",
+      "licence": "AGPL-3.0-only",
+      "convertedFrom": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/he"
+    },
+    "da": {
+      "file": "da-DK-3-0.bdic",
+      "sha256": "5b369561da2c13c038e2a0fef1961ffd0f16ba374e5f94db49863c52bee484d0",
+      "licence": "GPL-2.0 OR LGPL-2.1 OR MPL-1.1",
+      "convertedFrom": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/da"
     }
   }
 }

@@ -144,7 +144,13 @@ async function work(window) {
     ['nl-NL', 'boeck', 'boek'],
     ['sv-SE', 'dokumment', 'dokument'],
     ['fa-IR', 'کتابب', 'کتاب'],
-    ['ro-RO', 'documment', 'document']
+    ['ro-RO', 'documment', 'document'],
+    ['de-DE', 'schreibben', 'schreiben'],
+    ['es-ES', 'escrivir', 'escribir'],
+    ['tr-TR', 'kitapp', 'kitap'],
+    ['el-GR', 'βιβλλίο', 'βιβλίο'],
+    ['he-IL', 'מחשבבב', 'מחשב'],
+    ['da-DK', 'dokumment', 'dokument']
   ];
   for (const [code, wrong, want] of process.platform === 'darwin' ? [] : cases) {
     const chosen = await choose(code);
@@ -167,7 +173,7 @@ async function work(window) {
     }
     result.more.push({ code, want, supported: chosen.supported, choices });
   }
-  result.german = await choose('de-DE');
+  result.polish = await choose('pl-PL');
   result.asked = asked;
   contents.debugger.detach();
   return result;
