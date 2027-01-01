@@ -973,5 +973,9 @@
   "Dictation in {name} is not available offline yet. Dictation still types English.": "Dyktowanie w języku {name} nie jest jeszcze dostępne offline. Dyktowanie nadal pisze po angielsku.",
   "Free fonts for {name} are in the font list, for example {name2}. A font is downloaded only when you choose it.": "Bezpłatne czcionki dla języka {name} są na liście czcionek, na przykład {name2}. Czcionka jest pobierana tylko wtedy, gdy ją wybierzesz.",
   "Collapse the ribbon": "Zwiń wstążkę",
+  "This kind of file cannot be opened. Choose a DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML or BDESK file.": "Nie można otworzyć tego rodzaju pliku. Wybierz plik DOCX, XLSX, XLSM, CSV, TSV, PPTX, TXT, MD, HTML lub BDESK.",
+  "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Powstałoby ponad 250 000 komórek.",
+  "This file has more than 256 sheets.": "Ten plik ma ponad 256 arkuszy.",
+  "This file could not be imported.": "Nie udało się zaimportować tego pliku.",
   "Always show the ribbon": "Zawsze pokazuj wstążkę"
 }
