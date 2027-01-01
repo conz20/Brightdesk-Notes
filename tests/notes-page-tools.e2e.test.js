@@ -196,6 +196,15 @@ test('the page tools work in the real window without the internet', { skip: !ena
       unknown: ['No matches', 0, 'A Happy day'],
       locked: 'A Happy day'
     });
+    assert.deepEqual(seen.captions, {
+      shown: true,
+      order: ['Sentence 1.', 'Sentence 2.'],
+      seen: true,
+      untouched: 'Start',
+      page: [true, true],
+      closed: [true, 'en,de', true, 'false'],
+      missing: true
+    });
     assert.deepEqual(seen.moments, { recording: true, offered: true, words: ['Early words', 'Later words'], right: true, kept: 2, played: true, copied: true });
     assert.deepEqual(seen.tips, {
       tabs: true,

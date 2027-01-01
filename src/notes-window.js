@@ -411,7 +411,9 @@
         const count = currentDocumentText().trim().match(/\S+/g)?.length || 0;
         frame.showMessage(`${count} word${count === 1 ? '' : 's'} on this page`);
       });
-      large(group(toolbar, 'Language'), 'language', 'Languages', () => press('manage-languages'));
+      const language = group(toolbar, 'Language');
+      large(language, 'language', 'Languages', () => press('manage-languages'));
+      window.BrightdeskNotesCaptions.addTool(language);
       large(proofing, 'accessibility', 'Check accessibility', window.BrightdeskNotesPage.checkAccessibility);
       const details = group(toolbar, 'Page');
       large(details, 'lock', activeNotesPage()?.locked ? 'Unlock page' : 'Lock page', window.BrightdeskNotesPage.toggleLock);

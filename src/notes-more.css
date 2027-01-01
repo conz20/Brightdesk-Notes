@@ -240,3 +240,20 @@ html.bd-notes .notes-window .notes-thesaurus-word { flex: 1; min-width: 0; paddi
 html.bd-notes .notes-window .notes-thesaurus-more { display: grid; place-items: center; width: 28px; height: 28px; opacity: .6; }
 html.bd-notes .notes-window .notes-thesaurus-more svg { width: 15px; height: 15px; }
 html.bd-notes .notes-window .notes-thesaurus-line button:focus-visible { outline: 2px solid var(--bd-fill); outline-offset: -2px; }
+
+/* Live captions */
+html.bd-notes #notes-captions { position: fixed; z-index: 61; right: 0; bottom: 24px; left: 0; box-sizing: border-box; width: min(760px, calc(100vw - 48px)); margin: 0 auto; padding: 14px 18px 10px; color: #fff; background: rgb(20 22 26 / 94%); border: 1px solid rgb(255 255 255 / 16%); border-radius: 12px; box-shadow: 0 8px 26px rgb(0 0 0 / 30%); }
+html.bd-notes:has(.notes-recorder) #notes-captions { bottom: 92px; }
+html.bd-notes .notes-captions-lines { display: flex; flex-direction: column; justify-content: flex-end; min-height: 2.8em; max-height: 38vh; overflow: hidden; line-height: 1.4; }
+html.bd-notes .notes-captions-lines p { margin: 0; opacity: .62; overflow-wrap: anywhere; }
+html.bd-notes .notes-captions-lines p:last-child { opacity: 1; }
+html.bd-notes .notes-captions-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgb(255 255 255 / 16%); }
+html.bd-notes .notes-captions-foot small { color: rgb(255 255 255 / 78%); font-size: 12px; }
+html.bd-notes .notes-captions-foot small + small { margin-inline-end: auto; }
+html.bd-notes .notes-captions-light { width: 10px; height: 10px; background: #ff6b6b; border-radius: 50%; box-shadow: 0 0 0 calc(var(--level, 0) * 7px) rgb(255 107 107 / 34%); }
+html.bd-notes .notes-captions-foot select { max-width: 170px; height: 30px; padding: 0 8px; color: #fff; background: #2b2f36; border: 1px solid rgb(255 255 255 / 24%); border-radius: 6px; font: inherit; font-size: 12.5px; }
+html.bd-notes .notes-captions-foot button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; color: #fff; background: transparent; border: 0; border-radius: 6px; cursor: pointer; }
+html.bd-notes .notes-captions-foot button:hover:enabled { background: rgb(255 255 255 / 14%); }
+html.bd-notes .notes-captions-foot button:disabled { opacity: .4; cursor: default; }
+html.bd-notes .notes-captions-foot :is(button, select):focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+html.bd-notes .notes-captions-foot button svg, html.bd-notes .notes-captions-foot button svg * { stroke: #fff; }

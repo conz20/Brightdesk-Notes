@@ -2,7 +2,7 @@
 // Started by tests/notes-page-tools.e2e.test.js; it writes what it saw to BRIGHTDESK_TOOLS_RESULT.
 'use strict';
 
-const { app, dialog, session } = require('electron');
+const { app, dialog, ipcMain, session } = require('electron');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -545,6 +545,63 @@ async function work(window) {
   await wait(200);
   result.thesaurus.locked = await run("return $('notes-editor').textContent;");
   await run('window.BrightdeskNotesPage.toggleLock();');
+
+  // Live captions: the pretend microphone beeps, and a stand-in for the speech files answers each sound
+  await run(`const service = window.BrightdeskNotesService; const section = activeNotesSection();
+    getNotesWorkspace().activePageId = service.createPage(activeNotesNotebook(), section.id, { title: 'Talk', content: '<p>Start</p>', format: 'html' }).id; persist(); renderNotesWorkspace();`);
+  const speech = { started: [], stopped: 0, heard: 0 };
+  for (const name of ['start', 'recognise', 'stop']) ipcMain.removeHandler(`speech:${name}`);
+  let speechFails = false;
+  ipcMain.handle('speech:start', (_event, language) => {
+    if (speechFails) throw new Error('The speech files are missing from this copy.');
+    speech.started.push(language);
+  });
+  ipcMain.handle('speech:recognise', () => `Sentence ${(speech.heard += 1)}.`);
+  ipcMain.handle('speech:stop', () => {
+    speech.stopped += 1;
+  });
+  const captionBar = "document.querySelector('#notes-captions')";
+  const waitFor = async (code, longest = 30000) => {
+    for (let waited = 0; waited < longest; waited += 250) {
+      if (await run(`return Boolean(${code});`)) return true;
+      await wait(250);
+    }
+    return false;
+  };
+  await tab('review');
+  await pressButton('Live captions');
+  result.captions = { shown: await waitFor(`${captionBar}?.querySelectorAll('.notes-captions-lines p').length >= 2`) };
+  await picture('captions');
+  result.captions.order = await run(`return [...${captionBar}.querySelectorAll('.notes-captions-lines p')].slice(0, 2).map(line => line.textContent);`);
+  // While the microphone listens, the bar can be seen on the File page too.
+  await run("document.querySelector('.bd-file').click();");
+  await wait(400);
+  result.captions.seen = await run(
+    `const place = ${captionBar}.getBoundingClientRect(); return ${captionBar}.contains(document.elementFromPoint(place.left + place.width / 2, place.top + 20));`
+  );
+  await picture('captions-file');
+  await press('Escape');
+  await wait(400);
+  result.captions.untouched = await run("return $('notes-editor').textContent;");
+  await run(`const list = ${captionBar}.querySelector('select'); list.value = 'de'; list.dispatchEvent(new Event('change'));`);
+  await wait(600);
+  await run(`[...${captionBar}.querySelectorAll('button')].find(button => button.title === 'Put on page').click();`);
+  result.captions.page = await run(
+    "return [/^StartSentence 1\\. Sentence 2\\./.test($('notes-editor').textContent), activeNotesPage().content.includes('Sentence 1. Sentence 2.')];"
+  );
+  await run(`[...${captionBar}.querySelectorAll('button')].find(button => button.title === 'Close').click();`);
+  await wait(300);
+  result.captions.closed = [
+    await run(`return ${captionBar} === null;`),
+    speech.started.join(),
+    speech.stopped > 0,
+    await run("return document.querySelector('[data-notes-captions]').getAttribute('aria-pressed');")
+  ];
+  speechFails = true;
+  await pressButton('Live captions');
+  result.captions.missing =
+    (await waitFor(`${captionBar} === null`)) && (await run("return document.body.textContent.includes('The speech files are missing from this copy.');"));
+  speechFails = false;
 
   // Notes linked to a moment in a recording: written while recording, and clicked afterwards
   await run(`const service = window.BrightdeskNotesService; const section = activeNotesSection();

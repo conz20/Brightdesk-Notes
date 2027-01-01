@@ -970,7 +970,7 @@ Compared with the source, not only its documents. No NoteCraft code, artwork or 
 - [x] Turning and describing pictures, accessibility check, ink replay, calendar files, folders of Markdown notes (Obsidian).
 - [x] Thesaurus for English, from WordNet 3.1. Its licence allows use, changes and distribution and comes with the list.
 - [x] Notes linked to a moment in a recording.
-- [ ] Live captions.
+- [x] Live captions from the microphone, with the offline speech files of Dictate. Captions for the sound of other programs are not included.
 - [ ] A second note window. Two windows must first be able to save the same notebooks safely.
 - [x] Key tips on every tab, command and menu line.
 - [x] Choosing the commands on the ribbon.
