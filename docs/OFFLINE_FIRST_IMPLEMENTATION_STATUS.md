@@ -107,3 +107,10 @@ Branch `fix/rust-failure-fallback-2026-12-30`, made from main at `6c2998b4e15e58
 | `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a node --test tests/open-keeps-notebooks.e2e.test.js` | Linux x64, run from source | Passed. The same test fails without the change. |
 | The same test | Windows, macOS | **Outstanding** |
 | Installed copy | Windows, macOS, Linux | **Outstanding** |
+
+## Update checks send no identifier, 1 January 2027
+
+- **What was wrong:** the update library adds a lasting random number for each computer to every update check, and Brightdesk Notes did not stop it. That breaks section 4 of the contract.
+- **What changed:** every computer now sends the same word. `tests/update-privacy.test.js` runs the real library and reads the headers it would send.
+- **Also:** the steps for getting past a macOS security warning are gone from the install window, the installer's last screen and the README (owner's decision, 1 January 2027).
+- **Checked on Linux x86_64, Node.js 26.15.1.** An installed copy, Windows and macOS: outstanding.
