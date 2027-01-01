@@ -380,6 +380,9 @@ async function main() {
 
     await cases.check('OF-011 spelling', 'A wrong word in a text box gets corrections offline', async () => {
       const set = await page.run("() => window.brightdesk.setProofingLanguage('en-AU')");
+      // A test machine with no screen gives no window the focus, so typed keys and spelling marks would not reach the box.
+      await page.send('Page.bringToFront');
+      await page.send('Emulation.setFocusEmulationEnabled', { enabled: true });
       await page.run(`() => {
         const box = document.createElement('textarea');
         box.id = 'spelling-box';
@@ -387,6 +390,7 @@ async function main() {
         (document.querySelector('dialog[open]') || document.body).append(box);
       }`);
       let choices = [];
+      let typed = '';
       // The checker of Windows starts with the first word, so type again until it answers.
       for (let i = 0; i < 12 && choices.length < 4; i += 1) {
         await page.run("() => { const box = document.getElementById('spelling-box'); document.querySelector('.bd-spelling-menu')?.hidePopover(); box.value = ''; box.focus(); }");
@@ -398,9 +402,10 @@ async function main() {
         for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x: 240, y: 318, button: 'right', clickCount: 1 });
         await new Promise(done => setTimeout(done, 500));
         choices = await page.run("() => [...document.querySelectorAll('.bd-spelling-menu button')].map(button => button.textContent)");
+        typed = await page.run("() => document.getElementById('spelling-box').value");
       }
       await page.run("() => { document.querySelector('.bd-spelling-menu')?.hidePopover(); document.getElementById('spelling-box').remove(); }");
-      if (!choices.includes('received')) throw new Error(`Spelling: ${JSON.stringify({ set, choices })}`);
+      if (!choices.includes('received')) throw new Error(`Spelling: ${JSON.stringify({ set, choices, typed })}`);
       return `"recieved" was found wrong and "received" was offered (${set.code || 'the checker of macOS'})`;
     });
 
