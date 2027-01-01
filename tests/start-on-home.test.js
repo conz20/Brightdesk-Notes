@@ -42,7 +42,7 @@ test('the File area opens Home at the start, waits for an open dialog, and offer
   assert.match(area, /startRule\.isOn\(localStorage, product\.name\)/);
   assert.match(area, /addEventListener\('close', openAtStart, \{ once: true \}\)/);
   assert.match(area, /else open\('home'\);/);
-  assert.match(area, /`Show the Home page when \$\{product\.name\} starts`/);
+  assert.match(read('src/frame/settings-pages.js'), /`Show the Home page when \$\{product\.name\} starts`/);
   assert.match(area, /return Object\.freeze\(\{ open, close, openAtStart,/);
 });
 
