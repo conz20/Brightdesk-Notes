@@ -5083,7 +5083,8 @@ function importProject(data){
   state.app=kind; state.ribbonTab='home';
 }
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
-async function openFile(){try{const data=await window.brightdesk.openFile();if(!data)return;if(state.app==='notes'){if(await window.BrightdeskNotesTools.makeRoomFor(data)){setStatus('File opened');return;}state.notesSectionGroupId=null;}importProject(data);persist();render();if(state.app==='notes'){window.BrightdeskFrame.forgetHistory();await syncNotesReminders();if(data.docs)await window.BrightdeskNotesTools.showBackups();}setStatus('File opened');}catch(error){alert(`Could not open file: ${window.BrightdeskWindowWords.say(error.message)}`);}}
+// choose() gives the file, when it was chosen somewhere else than in the Open window.
+async function openFile(choose){try{const data=await (typeof choose==='function'?choose:window.brightdesk.openFile)();if(!data)return;if(state.app==='notes'){if(await window.BrightdeskNotesTools.makeRoomFor(data)){setStatus('File opened');return;}state.notesSectionGroupId=null;}importProject(data);persist();render();if(state.app==='notes'){window.BrightdeskFrame.forgetHistory();await syncNotesReminders();if(data.docs)await window.BrightdeskNotesTools.showBackups();}setStatus('File opened');}catch(error){alert(`Could not open file: ${window.BrightdeskWindowWords.say(error.message)}`);}}
 async function saveProject(){try{const result=await window.brightdesk.saveProject({title:$('doc-title').value,docs:window.BrightdeskNotesLock.saved(state.docs)});if(!result?.canceled)setStatus('Project saved');}catch(error){alert(`Could not save project: ${error.message}`);}}
 function setApp(app){if((launchAppId && app !== launchAppId) || !(configs[app] || genericConfigs[app]) || !installedApp(app))return;state.app=app;state.view='workspace';state.ribbonTab='home';render();persist();if(app==='notes')syncNotesReminders();}
 
@@ -5329,4 +5330,8 @@ if (launchAppId === 'notes') window.BrightdeskProductWindow.start();
   render();
   if (isNotesTitleWaiting) chooseNotesPageTitle();
   if (state.app === 'notes') await syncNotesReminders();
+  if (launchAppId === 'notes') {
+    window.brightdesk.onFileWaiting(() => void window.BrightdeskFrame.openWaitingFile(openFile));
+    await window.BrightdeskFrame.openWaitingFile(openFile);
+  }
 })();

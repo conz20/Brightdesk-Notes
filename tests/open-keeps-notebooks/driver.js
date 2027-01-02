@@ -83,6 +83,7 @@ async function work(window) {
   })()`);
   const result = { before: { ...(await run(LOOK)), rescued: inBackups() } };
   result.text = await open("shopping.txt");
+  result.markdown = await open("plans.md");
   result.otherProduct = await open("plan.bdesk");
   result.broken = await open("broken.bdesk");
 

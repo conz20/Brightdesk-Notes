@@ -536,7 +536,8 @@
   // the notebooks are backed up before anything changes. If either fails, this throws and the notebooks stay as they are.
   // Answers true when the file is on the page and nothing has to be replaced.
   async function makeRoomFor(data) {
-    if (data.kind === 'notes') {
+    // A Markdown file comes as plain words too. They are shown as they were written.
+    if (data.kind === 'notes' || (data.kind === 'pages' && typeof data.text === 'string' && !data.html)) {
       const notebook = activeNotesNotebook();
       const section = activeNotesSection();
       if (!notebook || !section) throw new Error('Open a notebook section before importing a file.');

@@ -2,6 +2,7 @@
 
 const fs = require("node:fs");
 const path = require("node:path");
+const { findFile } = require("./open-from-computer");
 
 // The Brightdesk Suite shows what was worked on last. Each program keeps its own short list for that:
 // a title and a time for each piece of work, on this computer only. The work itself is never copied.
@@ -86,21 +87,40 @@ function keepRecentWork(app, ipcMain, productId) {
 
 // Opening a program that is already open shows its window. A second copy could not save its work,
 // because both copies use the same storage.
-function openOnlyOnce(app, BrowserWindow) {
-  if (!app.requestSingleInstanceLock()) {
+// "waitingFile" keeps a file opened from the computer. The second copy hands it to the one that is open.
+function openOnlyOnce(app, BrowserWindow, waitingFile) {
+  const startArguments = process.argv.slice(1);
+  const sent = waitingFile && { file: findFile(startArguments) };
+  if (!app.requestSingleInstanceLock(sent)) {
     app.exit(0);
     return;
   }
-  app.on("second-instance", () => {
+  waitingFile?.ask(startArguments);
+  const showWindow = () => {
     const windows = BrowserWindow.getAllWindows();
     const target =
       windows.find((window) =>
         /\/(index|terms)\.html/.test(window.webContents.getURL()),
       ) || windows[0];
-    if (!target) return;
+    if (!target) {
+      // On macOS the program can be open without a window. This opens one, as clicking it in the Dock does.
+      if (waitingFile?.isWaiting() && app.isReady()) app.emit("activate");
+      return;
+    }
     if (target.isMinimized()) target.restore();
     target.show();
     target.focus();
+    if (waitingFile?.isWaiting()) target.webContents.send("file:waiting");
+  };
+  app.on("second-instance", (_event, _argv, _folder, given) => {
+    waitingFile?.ask([given?.file]);
+    showWindow();
+  });
+  if (!waitingFile) return;
+  app.on("open-file", (event, file) => {
+    event.preventDefault();
+    waitingFile.ask([file]);
+    showWindow();
   });
 }
 

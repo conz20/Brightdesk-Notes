@@ -1,0 +1,80 @@
+{
+  "engine": {
+    "file": "hunspell.mjs",
+    "sha256": "b2f32ddc4a8289cb10631095bdd9abea8558539810eebc9cf0ed4da2a62f6d68"
+  },
+  "languages": {
+    "ar": {
+      "rules": {
+        "file": "ar.aff",
+        "sha256": "e76aa9c94b8285ca72b37c5d6c513484d2b9e9d393d2c602b5018d612e37e1ee"
+      },
+      "words": {
+        "file": "ar.dic",
+        "sha256": "7aeb0346703918e1702f18e0278021c4d1fe799acea84d676c29eb0a869bad51"
+      },
+      "licence": "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1",
+      "package": "hunspell-ar 3.2-1.2"
+    },
+    "fi": {
+      "rules": {
+        "file": "fi.aff",
+        "sha256": "027d87effa5c4c629e912d22e052d68fba450bd2849401f5459a3da09b86723d"
+      },
+      "words": {
+        "file": "fi.dic",
+        "sha256": "7444f9378bb6187c9b4e9ef3cce1e953f1903848a60bd3f1a1e19642d6fa27b7"
+      },
+      "licence": "GPL-2.0-only",
+      "package": "@cspell/dict-fi-fi 1.1.6"
+    },
+    "fil": {
+      "rules": {
+        "file": "fil.aff",
+        "sha256": "85d26cc4e9de215aaf43d6f9fdc1b07c10001bb88d9d4cbd3dead09c09df95cf"
+      },
+      "words": {
+        "file": "fil.dic",
+        "sha256": "ac3c777290544059e3348d6a14453afeea14f7769317c6051ad4ea5b75b3bf74"
+      },
+      "licence": "GPL-2.0-or-later",
+      "package": "myspell-tl 0.4-0-22"
+    },
+    "hu": {
+      "rules": {
+        "file": "hu.aff",
+        "sha256": "0de3872251cd546fe9d15a49e6d065760168ff8ccbd0fca697ca85481fbaa1ad"
+      },
+      "words": {
+        "file": "hu.dic",
+        "sha256": "36e12a1274a0a3fcd0528c23091c5bcada097c2851bd0435fb81249a6c2367c2"
+      },
+      "licence": "GPL-3.0-or-later OR LGPL-3.0-or-later OR MPL-2.0",
+      "package": "hunspell-hu 1:24.2.1-1"
+    },
+    "ms": {
+      "rules": {
+        "file": "ms.aff",
+        "sha256": "d82337878f2829c1fddf3a6786a58f266f6c4c0392eb64c891b740fbf8e1dfcf"
+      },
+      "words": {
+        "file": "ms.dic",
+        "sha256": "6e4739c7554fff00ac11069bc448ee0b5ba6328edbc051a4695b07a8cc246d85"
+      },
+      "licence": "GFDL-1.1-or-later AND GPL-1.0-or-later",
+      "package": "MyEja, 30 October 2012"
+    },
+    "ur": {
+      "rules": {
+        "file": "ur.aff",
+        "sha256": "2afe2f44e09ab1d2cd49a60d92075a056447a3de1bf8c50a6126e088af45ebe0"
+      },
+      "words": {
+        "file": "ur.dic",
+        "sha256": "d5db8f4c8887471c5ff18b35cb4852c7271e56644ef5d0677e2bd97741d2d429"
+      },
+      "licence": "LGPL-2.0-or-later",
+      "package": "hunspell-ur 0.64"
+    }
+  }
+}
