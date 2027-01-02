@@ -12,6 +12,11 @@ const profile = process.env.BRIGHTDESK_RIBBON_PROFILE;
 const resultFile = process.env.BRIGHTDESK_RIBBON_RESULT;
 app.setPath('userData', profile);
 app.setAppPath(root);
+// The same language on every computer: Windows and macOS do not listen to LANG.
+app.getPreferredSystemLanguages = () => ['en-AU'];
+app.getSystemLocale = () => 'en-AU';
+app.getLocale = () => 'en-AU';
+app.getLocaleCountryCode = () => 'AU';
 const terms = fs.readFileSync(path.join(root, 'TERMS_AND_CONDITIONS.txt'), 'utf8');
 fs.writeFileSync(
   path.join(profile, 'terms-acceptance.json'),
