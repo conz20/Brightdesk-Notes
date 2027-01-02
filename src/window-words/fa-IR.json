@@ -1090,5 +1090,19 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "با این کار بیش از 250,000 خانه ساخته می‌شود.",
   "This file has more than 256 sheets.": "این پرونده بیش از 256 برگه دارد.",
   "This file could not be imported.": "این پرونده وارد نشد.",
-  "Always show the ribbon": "همیشه نوار ابزار نمایش داده شود"
+  "Always show the ribbon": "همیشه نوار ابزار نمایش داده شود",
+  "Formatting for the selected text": "قالب‌بندی متن انتخاب‌شده",
+  "{name} stopped and needs to restart": "{name} متوقف شد و باید دوباره راه‌اندازی شود",
+  "{name} keeps stopping": "{name} مرتب متوقف می‌شود",
+  "Work you have saved is safe.": "کارهایی که ذخیره کرده‌اید محفوظ است.",
+  "Changes you had not saved may be lost.": "تغییراتی که ذخیره نکرده بودید ممکن است از دست بروند.",
+  "If it stops again, close {name}, restart your computer and open it again.": "اگر دوباره متوقف شد، {name} را ببندید، رایانه را دوباره راه‌اندازی کنید و آن را دوباره باز کنید.",
+  "Restart": "راه‌اندازی دوباره",
+  "Some saved work in {name} was damaged": "بخشی از کار ذخیره‌شده در {name} آسیب دیده بود",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} نتوانست آن را باز کند و بدون آن شروع شد. یک نسخه از کار آسیب‌دیده در این رایانه نگه داشته شده است.",
+  "Save the damaged copy as a file": "ذخیرهٔ نسخهٔ آسیب‌دیده به‌صورت فایل",
+  "Do you want to save your changes?": "آیا می‌خواهید تغییرات خود را ذخیره کنید؟",
+  "Don't save": "ذخیره نشود",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "ذخیرهٔ خودکار خاموش است. اگر ذخیره نکنید، آخرین تغییرات شما از دست می‌رود.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} نتوانست آخرین تغییرات شما را ذخیره کند. برای تلاش دوباره «ذخیره» را انتخاب کنید. اگر ذخیره نکنید، از دست می‌روند."
 }

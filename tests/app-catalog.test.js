@@ -174,7 +174,7 @@ suiteTest('the Brightdesk product centre offers a desktop download for all ten p
   assert.match(main, /downloads:standalone-app/);
 });
 
-test('every first-release app has its own original preview artwork and the launcher displays it', () => {
+test('every first-release product has its own original preview artwork', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const root = path.join(__dirname, '..');
@@ -183,7 +183,10 @@ test('every first-release app has its own original preview artwork and the launc
     assert.ok(fs.existsSync(artwork), `missing artwork for ${app.name}`);
     assert.ok(fs.readFileSync(artwork, 'utf8').trimStart().startsWith('<svg'), `invalid SVG artwork for ${app.name}`);
   }
-  const renderer = fs.readFileSync(path.join(root, 'src', 'app.js'), 'utf8');
+});
+
+suiteTest('the launcher displays the preview artwork', () => {
+  const renderer = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'app.js'), 'utf8');
   assert.ok(renderer.includes('assets/apps/${item.id}.svg'));
   assert.ok(renderer.includes('`${item.name} example screen`'));
 });

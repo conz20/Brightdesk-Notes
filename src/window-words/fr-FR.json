@@ -1090,5 +1090,19 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Cela ferait plus de 250 000 cellules.",
   "This file has more than 256 sheets.": "Ce fichier contient plus de 256 feuilles.",
   "This file could not be imported.": "Ce fichier n’a pas pu être importé.",
-  "Always show the ribbon": "Toujours afficher le ruban"
+  "Always show the ribbon": "Toujours afficher le ruban",
+  "Formatting for the selected text": "Mise en forme du texte sélectionné",
+  "{name} stopped and needs to restart": "{name} s’est arrêté et doit redémarrer",
+  "{name} keeps stopping": "{name} s’arrête à répétition",
+  "Work you have saved is safe.": "Le travail que vous avez enregistré est en sécurité.",
+  "Changes you had not saved may be lost.": "Les modifications non enregistrées peuvent être perdues.",
+  "If it stops again, close {name}, restart your computer and open it again.": "S’il s’arrête encore, fermez {name}, redémarrez votre ordinateur et ouvrez-le à nouveau.",
+  "Restart": "Redémarrer",
+  "Some saved work in {name} was damaged": "Une partie du travail enregistré dans {name} était endommagée",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} n’a pas pu l’ouvrir et a donc démarré sans ce travail. Une copie du travail endommagé est conservée sur cet ordinateur.",
+  "Save the damaged copy as a file": "Enregistrer la copie endommagée dans un fichier",
+  "Do you want to save your changes?": "Voulez-vous enregistrer vos modifications ?",
+  "Don't save": "Ne pas enregistrer",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Enregistrement auto : désactivé. Si vous n’enregistrez pas, vos dernières modifications seront perdues.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} n’a pas pu enregistrer vos dernières modifications. Choisissez « Enregistrer » pour réessayer. Si vous n’enregistrez pas, elles seront perdues."
 }

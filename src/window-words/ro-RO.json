@@ -1090,5 +1090,19 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Astfel s-ar depăși 250.000 de celule.",
   "This file has more than 256 sheets.": "Acest fișier are mai mult de 256 de foi.",
   "This file could not be imported.": "Acest fișier nu a putut fi importat.",
-  "Always show the ribbon": "Afișați întotdeauna panglica"
+  "Always show the ribbon": "Afișați întotdeauna panglica",
+  "Formatting for the selected text": "Formatarea textului selectat",
+  "{name} stopped and needs to restart": "{name} s-a oprit și trebuie repornit",
+  "{name} keeps stopping": "{name} se oprește în mod repetat",
+  "Work you have saved is safe.": "Lucrările salvate sunt în siguranță.",
+  "Changes you had not saved may be lost.": "Modificările nesalvate se pot pierde.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Dacă se oprește din nou, închideți {name}, reporniți computerul și deschideți-l din nou.",
+  "Restart": "Repornire",
+  "Some saved work in {name} was damaged": "O parte din lucrările salvate în {name} era deteriorată",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} nu a putut să o deschidă, așa că a pornit fără ea. O copie a lucrărilor deteriorate este păstrată pe acest computer.",
+  "Save the damaged copy as a file": "Salvați copia deteriorată ca fișier",
+  "Do you want to save your changes?": "Doriți să salvați modificările?",
+  "Don't save": "Nu salvați",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Salvare automată: dezactivat. Dacă nu salvați, ultimele modificări se vor pierde.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} nu a putut salva ultimele modificări. Alegeți „Salvare” pentru a încerca din nou. Dacă nu salvați, se vor pierde."
 }

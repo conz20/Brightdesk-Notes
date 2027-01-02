@@ -53,7 +53,7 @@ GitHub does not start jobs for this private repository: its message names failed
 
 Linux x64 was checked by hand with Node.js 26.14.0, Rust 1.97.0 and Electron 45.8.0: format, Clippy with warnings as errors, 48 Rust tests, and a notebook exported and read back inside the packaged program.
 
-**Outstanding:** Windows, macOS, the pinned Rust 1.100.1, and opening an exported notebook in Microsoft OneNote.
+**Outstanding:** Windows, macOS, the pinned Rust 1.101.0, and opening an exported notebook in Microsoft OneNote.
 
 ## Installed product evidence, 20 December 2026
 
@@ -127,3 +127,18 @@ Branch `feat/notes-writing-and-finding-tools-2027-01-01`, made from main at `4b6
 - **What changed:** every computer now sends the same word. `tests/update-privacy.test.js` runs the real library and reads the headers it would send.
 - **Also:** the steps for getting past a macOS security warning are gone from the install window, the installer's last screen and the README (owner's decision, 1 January 2027).
 - **Checked on Linux x86_64, Node.js 26.15.1.** An installed copy, Windows and macOS: outstanding.
+
+## Files opened from the computer, 1 January 2027
+
+Branch `feat/open-from-computer-2027-01-01`.
+
+- **What changed:** TXT, MD and BDESK files open by double-clicking them, or with Open with. File > Open now also takes the Markdown files it lists; before, it refused them.
+- **What is kept:** a text or Markdown file is a new page beside the others. A project replaces the notebooks only after they are backed up. A file that cannot be used changes nothing.
+- **Privacy:** the window is told only that a file is waiting, never its name or place. No network is used, and `scripts/verify-open-file.js` fails if anything about the files leaves the computer.
+
+| Check | Where | Result |
+| --- | --- | --- |
+| `npm test` | Linux x64, Node.js 26.15.1 | Passed |
+| `scripts/verify-open-file.js` with the packed program (not installed from a package) | Linux x64 | Passed: a file at the start, a second one while it is open, and a damaged one |
+| The same script after installing, and the "Open with" entries | Windows, macOS, Linux | **Outstanding** until the installer checks of this branch have run |
+| A real double-click by a person | Windows, macOS, Linux | **Outstanding** |

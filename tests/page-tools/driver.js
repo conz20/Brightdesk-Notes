@@ -608,6 +608,19 @@ async function work(window) {
       "return [...document.querySelectorAll('#toolbar button')].map(button => window.BrightdeskWindowWords.nameOf(button)).filter(name => ['Light', 'Dark', 'Light or dark', 'Match my computer'].includes(name));"
     )
   };
+  // A computer can ask for less motion, as some test machines do. Then the look changes at once.
+  const motion = value => send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] });
+  const sweeps = "document.getAnimations().filter(item => /view-transition/.test(item.effect?.pseudoElement || '')).length";
+  await motion('reduce');
+  const still = [];
+  for (let turn = 0; turn < 2; turn++) {
+    await pressButton('Light or dark');
+    await wait(150);
+    still.push(await run(`return [document.documentElement.classList.contains('bd-dark'), ${sweeps}];`));
+  }
+  result.look.still = still;
+  await motion('no-preference');
+  window.moveTop();
   for (const name of ['dark', 'light']) {
     await pressButton('Light or dark');
     if (name === 'dark') {
@@ -616,7 +629,7 @@ async function work(window) {
         const end = Date.now() + 5000;
         const look = () => {
           const moving = document.getAnimations().filter(item => /view-transition-(old|new)/.test(item.effect?.pseudoElement || '') && item.effect.getTiming().duration === 520);
-          if (moving.length < 2) return Date.now() > end ? done(null) : setTimeout(look, 5);
+          if (moving.length < 2) return Date.now() > end ? done('no sweep: ' + document.visibilityState + ', less motion: ' + matchMedia('(prefers-reduced-motion: reduce)').matches) : setTimeout(look, 5);
           document.getAnimations().forEach(item => { item.pause(); item.currentTime = 260; });
           const turn = new DOMMatrix(getComputedStyle(document.querySelector('.bd-theme-half svg')).transform);
           done(Math.round(Math.abs(Math.atan2(turn.b, turn.a)) * 180 / Math.PI));
@@ -645,6 +658,7 @@ async function work(window) {
       return words.length > 1 && words.every(word => Math.abs(light(getComputedStyle(word).color) - behind) > 110);`);
     await picture(`view-${name}`);
   }
+  await send('Emulation.setEmulatedMedia', { features: [] });
   result.pageWindow.buttons = await there(
     "return [...document.querySelectorAll('.note-page-tools button')].map(button => Boolean(button.title && (button.textContent || button.querySelector('path, circle, rect, line')?.getAttribute('d') !== 'undefined')));"
   );

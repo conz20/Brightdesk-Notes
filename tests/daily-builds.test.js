@@ -18,12 +18,12 @@ function jobHead(workflow, name) {
 const conditionOf = head => / if: (?:>-? )?(.*?)(?= [a-z-]+: |$)/.exec(head)?.[1] ?? '';
 
 for (const name of ['build']) {
-  test(`${name} runs once a day, and not for an ordinary change`, () => {
+  test(`${name} runs on every change, as well as once a day`, () => {
     const condition = conditionOf(jobHead(installers, name));
     assert.ok(condition.includes("github.event_name == 'schedule'"), 'it runs every day');
-    // A change may ask for it only from a repair branch that is named.
-    const ordinary = condition.replaceAll(/\(github\.event_name == 'pull_request' && \((?:github\.head_ref == '[^']+'(?: \|\| )?)+\)\)/g, '');
-    assert.ok(!ordinary.includes(CHANGE), 'an ordinary change does not start it');
+    // The owner asked for nothing to be skipped: every change starts it, not only named branches.
+    assert.ok(condition.includes(CHANGE), 'every change starts it');
+    assert.ok(!/pull_request' && \(github\.head_ref/.test(condition), 'no change is left out');
   });
 }
 
@@ -37,9 +37,9 @@ test('a release still builds its own installers, and the tests still run on ever
   assert.ok(!tests || tests.includes(CHANGE));
 });
 
-test('the voice parts are built once a day and by hand, and not for a change', () => {
+test('the voice parts are built on every change, once a day and by hand', () => {
   const triggers = read('voice-conversion-validation.yml').split(/^permissions:|^jobs:/m)[0];
   assert.match(triggers, /^  schedule:\n    - cron: '\d+ \d+ \* \* \*'$/m);
   assert.match(triggers, /^  workflow_dispatch:/m);
-  assert.doesNotMatch(triggers, /^  pull_request:/m);
+  assert.match(triggers, /^  pull_request:/m);
 });

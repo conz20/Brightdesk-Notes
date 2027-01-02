@@ -1,5 +1,25 @@
 const { contextBridge, ipcRenderer: bridge } = require('electron');
 
+// The built-in checker marks wrong words itself. For the languages of src/own-spelling.js this asks that module.
+// A checker set here stays until the window closes, so afterwards it passes the words on to the built-in one.
+const { ipcRenderer: spellingBridge, webFrame } = require('electron');
+let ownSpelling = null;
+let passesWordsOn = false;
+const followOwnSpelling = () => spellingBridge.on('spelling:own', (_event, language, builtIn) => {
+  ownSpelling = language;
+  if (!language && !passesWordsOn) return;
+  passesWordsOn = true;
+  webFrame.setSpellCheckProvider(language || builtIn, {
+    spellCheck(words, done) {
+      if (ownSpelling) spellingBridge.invoke('spelling:own-check', words).then(done, () => done([]));
+      else done(words.filter(word => webFrame.isWordMisspelled(word)));
+    }
+  });
+});
+// The built-in checker gives no corrections of its own for words that were passed on, so they are asked for.
+const withCorrections = place =>
+  passesWordsOn && !ownSpelling && place.word && !place.fixes.length ? { ...place, fixes: webFrame.getWordSuggestions(place.word).slice(0, 5) } : place;
+
 // Electron puts "Error invoking remote method 'file:open': Error:" before every reason. People see only the reason.
 const ipcRenderer = {
   async invoke(...request) {
@@ -24,8 +44,10 @@ contextBridge.exposeInMainWorld('brightdesk', {
   version: process.env.npm_package_version || '0.1.0',
   getVersion: () => ipcRenderer.invoke('app:version'),
   openVoiceConversion: () => ipcRenderer.invoke('brightdesk:voice-conversion:open-manager'),
-  setUnsavedChanges: unsaved => ipcRenderer.invoke('window:unsaved', unsaved === true),
+  setUnsavedChanges: (unsaved, failed) => ipcRenderer.invoke('window:unsaved', unsaved === true, failed === true),
   setTitleBarDark: dark => ipcRenderer.invoke('window:title-bar-dark', dark === true),
+  setWindowLanguage: code => ipcRenderer.invoke('window:language', String(code)),
+  tellDamagedWork: (texts, language) => ipcRenderer.invoke('work:damaged', texts, language),
   onFinishClose: finish => ipcRenderer.on('window:finish-close', async (_event, choice) => {
     let ready = false;
     try { ready = await finish(choice) === true; } catch (error) { console.error('The file could not be saved before closing.', error); }
@@ -58,6 +80,10 @@ contextBridge.exposeInMainWorld('brightdesk', {
     }
   },
   openFile: () => ipcRenderer.invoke('file:open'),
+  onFileWaiting: tell => ipcRenderer.on('file:waiting', () => tell()),
+  isFileWaiting: () => ipcRenderer.invoke('file:is-waiting'),
+  openWaitingFile: () => ipcRenderer.invoke('file:open-waiting'),
+  forgetWaitingFile: () => ipcRenderer.invoke('file:forget-waiting'),
   // Imported templates. The window refers to them only by id; it never sees where they are kept.
   templates: Object.freeze({
     list: () => ipcRenderer.invoke('templates:list'),
@@ -123,7 +149,7 @@ contextBridge.exposeInMainWorld('brightdesk', {
   listLanguagePacks: () => ipcRenderer.invoke('languages:list'),
   installLanguagePack: (code) => ipcRenderer.invoke('languages:install', code),
   setProofingLanguage: (code) => ipcRenderer.invoke('languages:set-proofing', code),
-  onSpellingMenu: callback => ipcRenderer.on('spelling:menu', (_event, place) => callback(place)),
+  onSpellingMenu: callback => { followOwnSpelling(); ipcRenderer.on('spelling:menu', (_event, place) => callback(withCorrections(place))); },
   useSpellingMenu: choice => ipcRenderer.invoke('spelling:use', choice),
   listDictionaries: () => ipcRenderer.invoke('dictionaries:list'),
   listDictionaryCatalogue: () => ipcRenderer.invoke('dictionaries:catalog'),

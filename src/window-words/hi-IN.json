@@ -1090,5 +1090,19 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "इससे 250,000 से अधिक सेल बनेंगे।",
   "This file has more than 256 sheets.": "इस फ़ाइल में 256 से अधिक शीट हैं।",
   "This file could not be imported.": "यह फ़ाइल आयात नहीं हो सकी।",
-  "Always show the ribbon": "रिबन हमेशा दिखाएँ"
+  "Always show the ribbon": "रिबन हमेशा दिखाएँ",
+  "Formatting for the selected text": "चयनित पाठ के लिए स्वरूपण",
+  "{name} stopped and needs to restart": "{name} बंद हो गया है और इसे फिर से शुरू करना होगा",
+  "{name} keeps stopping": "{name} बार-बार बंद हो रहा है",
+  "Work you have saved is safe.": "आपका सहेजा गया काम सुरक्षित है।",
+  "Changes you had not saved may be lost.": "जो बदलाव आपने नहीं सहेजे थे, वे खो सकते हैं।",
+  "If it stops again, close {name}, restart your computer and open it again.": "अगर यह फिर बंद हो, तो {name} को बंद करें, अपना कंप्यूटर फिर से शुरू करें और इसे दोबारा खोलें।",
+  "Restart": "फिर से शुरू करें",
+  "Some saved work in {name} was damaged": "{name} में सहेजा गया कुछ काम खराब हो गया था",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} इसे खोल नहीं सका, इसलिए इसके बिना शुरू हुआ है। खराब हुए काम की एक प्रति इस कंप्यूटर पर रखी गई है।",
+  "Save the damaged copy as a file": "खराब प्रति को फ़ाइल के रूप में सहेजें",
+  "Do you want to save your changes?": "क्या आप अपने बदलाव सहेजना चाहते हैं?",
+  "Don't save": "न सहेजें",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "ऑटो सेव बंद है। अगर आप नहीं सहेजते, तो आपके नवीनतम बदलाव खो जाएँगे।",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} आपके नवीनतम बदलाव नहीं सहेज सका। फिर से कोशिश करने के लिए “सहेजें” चुनें। अगर आप नहीं सहेजते, तो वे खो जाएँगे।"
 }

@@ -1090,5 +1090,19 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Si creerebbero più di 250.000 celle.",
   "This file has more than 256 sheets.": "Questo file ha più di 256 fogli.",
   "This file could not be imported.": "Impossibile importare questo file.",
-  "Always show the ribbon": "Mostra sempre la barra multifunzione"
+  "Always show the ribbon": "Mostra sempre la barra multifunzione",
+  "Formatting for the selected text": "Formattazione del testo selezionato",
+  "{name} stopped and needs to restart": "{name} si è arrestato e deve essere riavviato",
+  "{name} keeps stopping": "{name} continua ad arrestarsi",
+  "Work you have saved is safe.": "Il lavoro salvato è al sicuro.",
+  "Changes you had not saved may be lost.": "Le modifiche non salvate potrebbero andare perse.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Se si arresta di nuovo, chiudi {name}, riavvia il computer e aprilo di nuovo.",
+  "Restart": "Riavvia",
+  "Some saved work in {name} was damaged": "Parte del lavoro salvato in {name} era danneggiata",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} non è riuscito ad aprirla e si è avviato senza. Una copia del lavoro danneggiato è conservata su questo computer.",
+  "Save the damaged copy as a file": "Salva la copia danneggiata come file",
+  "Do you want to save your changes?": "Vuoi salvare le modifiche?",
+  "Don't save": "Non salvare",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Salvataggio automatico: disattivato. Se non salvi, le ultime modifiche andranno perse.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} non è riuscito a salvare le ultime modifiche. Scegli \"Salva\" per riprovare. Se non salvi, andranno perse."
 }

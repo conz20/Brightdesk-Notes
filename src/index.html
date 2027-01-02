@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="notes-product-window.css" />
   <link rel="stylesheet" href="motion.css" />
   <link rel="stylesheet" href="frame/frame-window.css" media="screen" />
+  <link rel="stylesheet" href="frame/mini-toolbar.css" media="screen" />
   <link rel="stylesheet" href="frame/ribbon-fit.css" media="screen" />
   <link rel="stylesheet" href="frame/ribbon-display.css" media="screen" />
   <link rel="stylesheet" href="notes-window.css" media="screen" />
@@ -23,30 +24,20 @@
 </head>
 <body>
   <aside class="sidebar" id="product-navigation">
-    <div class="brand"><img class="brand-mark-image" src="branding/mark.svg" alt="" aria-hidden="true"><div><b>brightdesk</b><small data-i18n="sidebar.workspace">YOUR WORKSPACE</small></div></div>
     <button class="sidebar-toggle" id="sidebar-toggle" type="button" aria-controls="product-navigation" aria-expanded="true" aria-label="Collapse product navigation" data-i18n-aria-label="notes.navigationCollapse" title="Collapse product navigation" hidden><span data-sidebar-toggle-icon aria-hidden="true">‹</span></button>
-    <div class="section-label" data-i18n="sidebar.yourApps">YOUR PRODUCTS</div>
-    <button class="nav active" data-app="notes"><img class="app-icon-image" src="branding/icons/notes.svg" alt="" aria-hidden="true"><span><b>Brightdesk Notes</b><small>Notes and notebooks</small></span></button>
-    <div id="dynamic-app-nav" hidden></div>
-    <div class="sidebar-divider"></div>
-    <button class="nav manager-nav" id="manage-apps"><span class="app-icon manager-icon">＋</span><span><b data-i18n="sidebar.getApps">Get products</b><small data-i18n="sidebar.installManage">Install and manage</small></span></button>
     <button class="nav manager-nav" id="manage-languages"><span class="app-icon manager-icon">文</span><span><b data-i18n="sidebar.languages">Languages</b><small data-i18n="sidebar.languagePacks">Install language packs</small></span></button>
     <button class="nav manager-nav" id="manage-voice-conversion" type="button">
       <span class="app-icon manager-icon" aria-hidden="true">♫</span><span><b>Voice conversion</b><small>Local models and audio</small></span>
     </button>
     <div class="sidebar-bottom">
-      <div class="free-pill" data-i18n="sidebar.freeIndependent">✦ Free and independent</div>
       <button class="text-button" id="updates-button" data-i18n="sidebar.checkUpdates">Check for updates</button>
-      <small id="platform">Brightdesk desktop</small>
       <small id="version-label">Version 0.1.0</small>
     </div>
   </aside>
   <main class="main">
     <header class="topbar">
-      <div><div class="eyebrow" data-i18n="sidebar.workspace">YOUR WORKSPACE</div><h1 id="app-title">Brightdesk Pages</h1></div>
       <div class="top-actions" id="top-actions"><span class="save-status" id="save-status" data-i18n="top.savedOnDevice">Saved on this device</span><button class="secondary" id="open-button" data-i18n="top.open">Open</button><button class="secondary" id="save-project" data-i18n="top.saveProject">Save project</button><button class="primary" id="export-button" data-i18n="top.export">Export</button></div>
     </header>
-    <section class="welcome" id="welcome"><div><div class="eyebrow" data-i18n="welcome.eyebrow">YOUR WORK. ONE DESKTOP SUITE.</div><h2 id="welcome-title">Make room for your ideas.</h2><p id="welcome-desc">Create, edit and keep your work together in one place.</p></div><div class="welcome-orb">✳</div></section>
     <section class="workspace" id="workspace">
       <div class="document-bar"><input id="doc-title" value="Untitled document" aria-label="Document title" /><span class="local-tag" data-i18n="top.storedLocally">● Stored locally</span></div>
       <div id="ribbon-tabs" class="ribbon-tabs" role="tablist" aria-label="Application ribbon"></div>
@@ -258,11 +249,6 @@
       <section id="database-wrap" class="database-app" aria-label="Brightdesk Database" hidden><aside class="database-sidebar"><div class="database-sidebar-title">TABLES</div><div id="database-table-list" class="database-table-list"></div><form id="database-new-table" class="database-new-table"><input id="database-new-table-name" placeholder="New table name" aria-label="New table name" required><button class="primary" type="submit">Create table</button></form><p class="database-local-note">Your database is saved on this device.</p></aside><div class="database-main"><header class="database-heading"><div><div class="eyebrow">BRIGHTDESK DATABASE</div><h2 id="database-name">My database</h2><p id="database-table-summary">Create tables and manage structured records.</p></div><div class="database-heading-actions"><button id="database-rename-table" class="secondary" type="button">Rename table</button><button id="database-delete-table" class="secondary" type="button">Delete table</button></div></header><div class="database-toolbar"><input id="database-search" type="search" placeholder="Search records" aria-label="Search records"><label>Sort by <select id="database-sort" aria-label="Sort records"><option value="">Default order</option></select></label><button id="database-export" class="secondary" type="button">Export CSV</button></div><div id="database-grid-wrap" class="database-grid-wrap"></div><details class="database-panel"><summary>Manage fields</summary><div id="database-fields-list" class="database-fields-list"></div><form id="database-new-field" class="database-form"><h3>Add a field</h3><input id="database-field-name" placeholder="Field name" aria-label="Field name" required><select id="database-field-type" aria-label="Field type"><option value="text">Text</option><option value="number">Number</option><option value="date">Date</option><option value="email">Email</option><option value="url">Web address</option><option value="checkbox">Checkbox</option><option value="select">Choice list</option></select><input id="database-field-options" placeholder="Choice options, separated by commas" aria-label="Choice options" hidden><label class="database-required-label"><input id="database-field-required" type="checkbox"> Required field</label><button class="primary" type="submit">Add field</button></form></details><details class="database-panel" open><summary>Add a record</summary><form id="database-new-record" class="database-record-form"><div id="database-record-fields" class="database-record-fields"></div><button class="primary" type="submit">Add record</button></form></details><p id="database-status" class="database-status" role="status" aria-live="polite">Saved on this device.</p></div></section>
       <section id="workspace-app-wrap" class="workspace-app" aria-label="Brightdesk Workspace" hidden><aside class="workspace-sidebar"><div class="workspace-brand-row"><b>YOUR WORKSPACES</b><button id="workspace-add" type="button" title="Create workspace">＋</button></div><div id="workspace-list" class="workspace-list"></div><form id="workspace-create-form" class="workspace-create-form" hidden><input id="workspace-create-name" placeholder="Workspace name" aria-label="Workspace name" required><button class="primary" type="submit">Create</button></form><div class="workspace-sidebar-divider"></div><div class="workspace-pages-heading"><b>PAGES</b><button id="workspace-add-page" type="button" title="Add page">＋</button></div><input id="workspace-page-search" type="search" placeholder="Find a page" aria-label="Find a page"><div id="workspace-page-list" class="workspace-page-list"></div><p class="workspace-local-note">Saved locally on this device.</p></aside><div class="workspace-main"><header class="workspace-main-heading"><div><div class="eyebrow">BRIGHTDESK WORKSPACE</div><h2 id="workspace-page-title">Getting started</h2><p id="workspace-name-label">Your workspace</p></div><div class="workspace-heading-actions"><button id="workspace-rename-page" class="secondary" type="button">Rename page</button><button id="workspace-delete-page" class="secondary" type="button">Delete page</button><button id="workspace-rename" class="secondary" type="button">Rename workspace</button><button id="workspace-delete" class="secondary" type="button">Delete workspace</button></div></header><div id="workspace-page-search-results" class="workspace-search-results" hidden></div><div id="workspace-block-list" class="workspace-block-list"></div><form id="workspace-add-block" class="workspace-add-block"><select id="workspace-block-type" aria-label="Content block type"><option value="paragraph">Text</option><option value="heading">Heading</option><option value="bullet">Bullet point</option><option value="callout">Callout</option><option value="checklist">Checklist</option><option value="divider">Divider</option></select><input id="workspace-block-content" placeholder="Write something to add…" aria-label="New block content"><button class="primary" type="submit">Add to page</button></form><p id="workspace-status" class="workspace-status" role="status" aria-live="polite">Your workspace saves on this device.</p></div></section>
     </section>
-    <section class="app-manager" id="app-manager" hidden>
-      <div class="manager-hero"><div><div class="eyebrow" data-i18n="manager.eyebrow">BRIGHTDESK PRODUCT CENTRE</div><h2 id="manager-title">Choose the products you need</h2><p id="manager-description">Set up your workspace with the tools you want to use.</p></div><div class="manager-hero-mark">✳</div></div>
-      <div class="manager-grid" id="app-manager-grid"></div>
-      <div class="manager-bottom"><p id="manager-note">Choose the products you need. Your documents stay on this device, even if you remove a product from your workspace.</p><button class="primary" id="finish-app-setup">Add selected products</button></div>
-    </section>
     <section class="language-manager" id="language-manager" hidden>
       <div class="manager-hero"><div><div class="eyebrow" data-i18n="language.eyebrow">BRIGHTDESK LANGUAGE CENTRE</div><h2 data-i18n="language.title">Language settings</h2><p data-i18n="language.description">Choose the Brightdesk display language and the spelling language you want to use. Language-pack contents and dictionary licences are protected.</p></div><div class="manager-hero-mark">文</div></div>
       <div class="language-settings-grid">
@@ -329,6 +315,7 @@
     </dialog>
     <footer><span id="footer-version">Brightdesk 0.1.0</span> · Independent software · Not affiliated with Microsoft</footer>
   </main>
+  <script src="frame/damaged-work.js"></script>
   <script src="formula.js"></script>
   <script src="page-layout.js"></script>
   <script src="app-catalog.js"></script>
@@ -377,6 +364,7 @@
   <script src="frame/start-on-home.js"></script>
   <script src="frame/file-area.js"></script>
   <script src="frame/frame-window.js"></script>
+  <script src="frame/mini-toolbar.js"></script>
   <script src="frame/ribbon-fit.js"></script>
   <script src="frame/ribbon-display.js"></script>
   <script src="frame/speech-segmenter.js"></script>

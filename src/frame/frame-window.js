@@ -17,6 +17,7 @@
   let saveWord = '';
   let saveWordTimer = null;
   let notSaved = false;
+  let saveFailed = false;
   let fileArea = null;
   let history = null;
 
@@ -142,6 +143,7 @@
     $('bd-autosave').setAttribute('aria-checked', String(enabled));
     $('bd-autosave-word').textContent = enabled ? 'On' : 'Off';
     notSaved = unsaved;
+    saveFailed = failed;
     saveWord = failed ? 'Could not save locally' : unsaved ? 'Not saved' : 'Saved on this device';
     $('save-status').textContent = saveWord;
     remindOnClose();
@@ -150,7 +152,7 @@
   // Work that is still going on, such as a recording, also asks for a moment before the window closes.
   function remindOnClose() {
     void window.brightdesk
-      .setUnsavedChanges(notSaved || product.isBusy?.() === true)
+      .setUnsavedChanges(notSaved || product.isBusy?.() === true, saveFailed)
       .catch(error => console.warn('The close reminder could not be updated.', error));
   }
 
@@ -714,8 +716,37 @@
     help.append(make('p', { className: 'bd-about', text: `${$('version-label').textContent}. Free and independent. ${words}` }));
   }
 
+  // A file opened from the computer, such as by double-clicking it. The notebooks are kept.
+  // openWith(choose) is the product's own way to open a file; choose() gives it the one that is waiting.
+  let openingWaitingFile = false;
+  async function openWaitingFile(openWith) {
+    if (openingWaitingFile) return;
+    const question = document.querySelector('dialog[open]');
+    if (question) {
+      // The answer to the question is dealt with before the file is opened.
+      question.addEventListener('close', () => setTimeout(() => void openWaitingFile(openWith)), { once: true });
+      return;
+    }
+    openingWaitingFile = true;
+    try {
+      // Another file can be asked for while one is being opened.
+      while (await window.brightdesk.isFileWaiting()) {
+        let taken = false;
+        await openWith(() => {
+          taken = true;
+          fileArea.close();
+          return window.brightdesk.openWaitingFile();
+        });
+        if (!taken) await window.brightdesk.forgetWaitingFile();
+      }
+    } finally {
+      openingWaitingFile = false;
+    }
+  }
+
   window.BrightdeskFrame = Object.freeze({
     start,
+    openWaitingFile,
     make,
     icon,
     tool,

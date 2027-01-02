@@ -210,6 +210,11 @@ test('the page tools work in the real window without the internet', { skip: !ena
       closesWithPage: true
     });
     assert.deepEqual([seen.look.half, seen.look.halfShades, seen.look.left], [90, [true, true], 0]);
+    assert.deepEqual(seen.look.still, [
+      [true, 0],
+      [false, 0]
+    ]);
+    delete seen.look.still;
     delete seen.look.half;
     delete seen.look.halfShades;
     delete seen.look.left;
