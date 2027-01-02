@@ -978,5 +978,18 @@
   "This file has more than 256 sheets.": "У цьому файлі понад 256 аркушів.",
   "This file could not be imported.": "Не вдалося імпортувати цей файл.",
   "Always show the ribbon": "Завжди показувати стрічку",
-  "Formatting for the selected text": "Форматування виділеного тексту"
+  "Formatting for the selected text": "Форматування виділеного тексту",
+  "{name} stopped and needs to restart": "Програма {name} зупинилася, і її потрібно перезапустити",
+  "{name} keeps stopping": "Програма {name} постійно зупиняється",
+  "Work you have saved is safe.": "Збережена робота в безпеці.",
+  "Changes you had not saved may be lost.": "Незбережені зміни можуть бути втрачені.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Якщо це повториться, закрийте {name}, перезавантажте комп’ютер і відкрийте програму знову.",
+  "Restart": "Перезапустити",
+  "Some saved work in {name} was damaged": "Частину роботи, збереженої в {name}, було пошкоджено",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "Програма {name} не змогла відкрити її й запустилася без неї. Копія пошкодженої роботи зберігається на цьому комп’ютері.",
+  "Save the damaged copy as a file": "Зберегти пошкоджену копію у файл",
+  "Do you want to save your changes?": "Зберегти зміни?",
+  "Don't save": "Не зберігати",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Автозбереження: вимкнено. Якщо не зберегти, останні зміни буде втрачено.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "Програма {name} не змогла зберегти останні зміни. Виберіть «Зберегти», щоб спробувати ще раз. Якщо не зберегти, їх буде втрачено."
 }

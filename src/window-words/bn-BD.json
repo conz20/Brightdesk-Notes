@@ -978,5 +978,18 @@
   "This file has more than 256 sheets.": "এই ফাইলে 256টির বেশি শিট আছে।",
   "This file could not be imported.": "এই ফাইলটি ইমপোর্ট করা যায়নি।",
   "Always show the ribbon": "সর্বদা রিবন দেখান",
-  "Formatting for the selected text": "নির্বাচিত লেখার বিন্যাস"
+  "Formatting for the selected text": "নির্বাচিত লেখার বিন্যাস",
+  "{name} stopped and needs to restart": "{name} বন্ধ হয়ে গেছে এবং আবার চালু করা দরকার",
+  "{name} keeps stopping": "{name} বারবার বন্ধ হয়ে যাচ্ছে",
+  "Work you have saved is safe.": "আপনার সংরক্ষিত কাজ নিরাপদ আছে।",
+  "Changes you had not saved may be lost.": "যেসব পরিবর্তন সংরক্ষণ করেননি, সেগুলো হারিয়ে যেতে পারে।",
+  "If it stops again, close {name}, restart your computer and open it again.": "আবার বন্ধ হলে {name} বন্ধ করুন, কম্পিউটার আবার চালু করুন এবং এটি আবার খুলুন।",
+  "Restart": "আবার চালু করুন",
+  "Some saved work in {name} was damaged": "{name}-এ সংরক্ষিত কিছু কাজ ক্ষতিগ্রস্ত হয়েছে",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} এটি খুলতে পারেনি, তাই এটি ছাড়াই শুরু হয়েছে। ক্ষতিগ্রস্ত কাজের একটি অনুলিপি এই কম্পিউটারে রাখা আছে।",
+  "Save the damaged copy as a file": "ক্ষতিগ্রস্ত অনুলিপি ফাইল হিসেবে সংরক্ষণ করুন",
+  "Do you want to save your changes?": "আপনি কি আপনার পরিবর্তনগুলো সংরক্ষণ করতে চান?",
+  "Don't save": "সংরক্ষণ করবেন না",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "অটোসেভ বন্ধ আছে। সংরক্ষণ না করলে আপনার সর্বশেষ পরিবর্তনগুলো হারিয়ে যাবে।",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} আপনার সর্বশেষ পরিবর্তনগুলো সংরক্ষণ করতে পারেনি। আবার চেষ্টা করতে “সংরক্ষণ করুন” বেছে নিন। সংরক্ষণ না করলে সেগুলো হারিয়ে যাবে।"
 }

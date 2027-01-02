@@ -978,5 +978,18 @@
   "This file has more than 256 sheets.": "File ini memiliki lebih dari 256 lembar.",
   "This file could not be imported.": "File ini tidak dapat diimpor.",
   "Always show the ribbon": "Selalu tampilkan pita",
-  "Formatting for the selected text": "Pemformatan untuk teks yang dipilih"
+  "Formatting for the selected text": "Pemformatan untuk teks yang dipilih",
+  "{name} stopped and needs to restart": "{name} berhenti dan perlu dimulai ulang",
+  "{name} keeps stopping": "{name} terus berhenti",
+  "Work you have saved is safe.": "Pekerjaan yang sudah Anda simpan aman.",
+  "Changes you had not saved may be lost.": "Perubahan yang belum Anda simpan mungkin hilang.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Jika berhenti lagi, tutup {name}, mulai ulang komputer Anda, lalu buka kembali.",
+  "Restart": "Mulai ulang",
+  "Some saved work in {name} was damaged": "Sebagian pekerjaan yang disimpan di {name} rusak",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} tidak dapat membukanya, sehingga dimulai tanpa pekerjaan itu. Salinan pekerjaan yang rusak disimpan di komputer ini.",
+  "Save the damaged copy as a file": "Simpan salinan yang rusak sebagai file",
+  "Do you want to save your changes?": "Apakah Anda ingin menyimpan perubahan?",
+  "Don't save": "Jangan simpan",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Simpan otomatis nonaktif. Jika tidak menyimpan, perubahan terbaru Anda akan hilang.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} tidak dapat menyimpan perubahan terbaru Anda. Pilih \"Simpan\" untuk mencoba lagi. Jika tidak menyimpan, perubahan itu akan hilang."
 }

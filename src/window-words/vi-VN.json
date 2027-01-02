@@ -978,5 +978,18 @@
   "This file has more than 256 sheets.": "Tệp này có hơn 256 trang tính.",
   "This file could not be imported.": "Không thể nhập tệp này.",
   "Always show the ribbon": "Luôn hiện dải băng",
-  "Formatting for the selected text": "Định dạng cho văn bản đã chọn"
+  "Formatting for the selected text": "Định dạng cho văn bản đã chọn",
+  "{name} stopped and needs to restart": "{name} đã dừng và cần khởi động lại",
+  "{name} keeps stopping": "{name} liên tục bị dừng",
+  "Work you have saved is safe.": "Công việc bạn đã lưu vẫn an toàn.",
+  "Changes you had not saved may be lost.": "Những thay đổi bạn chưa lưu có thể bị mất.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Nếu lại bị dừng, hãy đóng {name}, khởi động lại máy tính rồi mở lại.",
+  "Restart": "Khởi động lại",
+  "Some saved work in {name} was damaged": "Một số công việc đã lưu trong {name} bị hỏng",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} không thể mở phần đó nên đã khởi động mà không có nó. Một bản sao của công việc bị hỏng được giữ trên máy tính này.",
+  "Save the damaged copy as a file": "Lưu bản sao bị hỏng thành tệp",
+  "Do you want to save your changes?": "Bạn có muốn lưu các thay đổi không?",
+  "Don't save": "Không lưu",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Tự động lưu đang tắt. Nếu không lưu, những thay đổi mới nhất của bạn sẽ bị mất.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} không thể lưu những thay đổi mới nhất của bạn. Chọn \"Lưu\" để thử lại. Nếu không lưu, chúng sẽ bị mất."
 }

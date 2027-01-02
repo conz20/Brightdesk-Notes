@@ -978,5 +978,18 @@
   "This file has more than 256 sheets.": "Diese Datei hat mehr als 256 Blätter.",
   "This file could not be imported.": "Diese Datei konnte nicht importiert werden.",
   "Always show the ribbon": "Menüband immer anzeigen",
-  "Formatting for the selected text": "Formatierung für den markierten Text"
+  "Formatting for the selected text": "Formatierung für den markierten Text",
+  "{name} stopped and needs to restart": "{name} funktioniert nicht mehr und muss neu gestartet werden",
+  "{name} keeps stopping": "{name} wird wiederholt beendet",
+  "Work you have saved is safe.": "Ihre gespeicherte Arbeit ist sicher.",
+  "Changes you had not saved may be lost.": "Nicht gespeicherte Änderungen können verloren gehen.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Falls dies erneut geschieht, schließen Sie {name}, starten Sie den Computer neu und öffnen Sie es wieder.",
+  "Restart": "Neu starten",
+  "Some saved work in {name} was damaged": "In {name} war gespeicherte Arbeit beschädigt",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} konnte sie nicht öffnen und wurde deshalb ohne sie gestartet. Eine Kopie der beschädigten Arbeit bleibt auf diesem Computer.",
+  "Save the damaged copy as a file": "Beschädigte Kopie als Datei speichern",
+  "Do you want to save your changes?": "Möchten Sie Ihre Änderungen speichern?",
+  "Don't save": "Nicht speichern",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Automatisch speichern ist ausgeschaltet. Wenn Sie nicht speichern, gehen Ihre letzten Änderungen verloren.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} konnte Ihre letzten Änderungen nicht speichern. Wählen Sie „Speichern“, um es erneut zu versuchen. Wenn Sie nicht speichern, gehen sie verloren."
 }

@@ -978,5 +978,18 @@
   "This file has more than 256 sheets.": "ไฟล์นี้มีมากกว่า 256 แผ่นงาน",
   "This file could not be imported.": "นำเข้าไฟล์นี้ไม่ได้",
   "Always show the ribbon": "แสดง Ribbon เสมอ",
-  "Formatting for the selected text": "การจัดรูปแบบสำหรับข้อความที่เลือก"
+  "Formatting for the selected text": "การจัดรูปแบบสำหรับข้อความที่เลือก",
+  "{name} stopped and needs to restart": "{name} หยุดทำงานและต้องเริ่มใหม่",
+  "{name} keeps stopping": "{name} หยุดทำงานซ้ำๆ",
+  "Work you have saved is safe.": "งานที่คุณบันทึกไว้ปลอดภัย",
+  "Changes you had not saved may be lost.": "การเปลี่ยนแปลงที่ยังไม่ได้บันทึกอาจสูญหาย",
+  "If it stops again, close {name}, restart your computer and open it again.": "หากหยุดทำงานอีก ให้ปิด {name} รีสตาร์ทคอมพิวเตอร์ แล้วเปิดใหม่อีกครั้ง",
+  "Restart": "เริ่มใหม่",
+  "Some saved work in {name} was damaged": "งานบางส่วนที่บันทึกไว้ใน {name} เสียหาย",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} เปิดงานนั้นไม่ได้ จึงเริ่มทำงานโดยไม่มีงานนั้น สำเนาของงานที่เสียหายถูกเก็บไว้ในคอมพิวเตอร์เครื่องนี้",
+  "Save the damaged copy as a file": "บันทึกสำเนาที่เสียหายเป็นไฟล์",
+  "Do you want to save your changes?": "คุณต้องการบันทึกการเปลี่ยนแปลงหรือไม่",
+  "Don't save": "ไม่บันทึก",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "บันทึกอัตโนมัติ ปิดอยู่ หากไม่บันทึก การเปลี่ยนแปลงล่าสุดของคุณจะสูญหาย",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} บันทึกการเปลี่ยนแปลงล่าสุดของคุณไม่ได้ เลือก “บันทึก” เพื่อลองอีกครั้ง หากไม่บันทึก การเปลี่ยนแปลงเหล่านั้นจะสูญหาย"
 }

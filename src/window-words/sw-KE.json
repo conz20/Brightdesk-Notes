@@ -978,5 +978,18 @@
   "This file has more than 256 sheets.": "Faili hii ina laha zaidi ya 256.",
   "This file could not be imported.": "Faili hii haikuweza kuingizwa.",
   "Always show the ribbon": "Onyesha utepe kila wakati",
-  "Formatting for the selected text": "Uumbizaji wa maandishi yaliyochaguliwa"
+  "Formatting for the selected text": "Uumbizaji wa maandishi yaliyochaguliwa",
+  "{name} stopped and needs to restart": "{name} imesimama na inahitaji kuanzishwa upya",
+  "{name} keeps stopping": "{name} inaendelea kusimama",
+  "Work you have saved is safe.": "Kazi uliyohifadhi iko salama.",
+  "Changes you had not saved may be lost.": "Mabadiliko ambayo hukuhifadhi yanaweza kupotea.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Ikisimama tena, funga {name}, uwashe upya kompyuta yako kisha uifungue tena.",
+  "Restart": "Anzisha upya",
+  "Some saved work in {name} was damaged": "Baadhi ya kazi iliyohifadhiwa katika {name} iliharibika",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} haikuweza kuifungua, kwa hiyo imeanza bila kazi hiyo. Nakala ya kazi iliyoharibika imewekwa kwenye kompyuta hii.",
+  "Save the damaged copy as a file": "Hifadhi nakala iliyoharibika kama faili",
+  "Do you want to save your changes?": "Je, ungependa kuhifadhi mabadiliko yako?",
+  "Don't save": "Usihifadhi",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Hifadhi otomatiki imezimwa. Usipohifadhi, mabadiliko yako ya hivi karibuni yatapotea.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} haikuweza kuhifadhi mabadiliko yako ya hivi karibuni. Chagua \"Hifadhi\" ili ujaribu tena. Usipohifadhi, yatapotea."
 }

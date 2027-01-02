@@ -978,5 +978,18 @@
   "This file has more than 256 sheets.": "या फाइलमध्ये 256 पेक्षा जास्त शीट आहेत.",
   "This file could not be imported.": "ही फाइल आयात करता आली नाही.",
   "Always show the ribbon": "रिबन नेहमी दाखवा",
-  "Formatting for the selected text": "निवडलेल्या मजकुरासाठी स्वरूपण"
+  "Formatting for the selected text": "निवडलेल्या मजकुरासाठी स्वरूपण",
+  "{name} stopped and needs to restart": "{name} बंद पडले आहे आणि पुन्हा सुरू करणे आवश्यक आहे",
+  "{name} keeps stopping": "{name} वारंवार बंद पडत आहे",
+  "Work you have saved is safe.": "तुम्ही जतन केलेले काम सुरक्षित आहे.",
+  "Changes you had not saved may be lost.": "तुम्ही जतन न केलेले बदल गमावले जाऊ शकतात.",
+  "If it stops again, close {name}, restart your computer and open it again.": "ते पुन्हा बंद पडल्यास, {name} बंद करा, तुमचा संगणक पुन्हा सुरू करा आणि ते पुन्हा उघडा.",
+  "Restart": "पुन्हा सुरू करा",
+  "Some saved work in {name} was damaged": "{name} मध्ये जतन केलेले काही काम खराब झाले होते",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} ते उघडू शकले नाही, म्हणून त्याशिवाय सुरू झाले आहे. खराब झालेल्या कामाची प्रत या संगणकावर ठेवली आहे.",
+  "Save the damaged copy as a file": "खराब झालेली प्रत फाइल म्हणून जतन करा",
+  "Do you want to save your changes?": "तुम्हाला तुमचे बदल जतन करायचे आहेत का?",
+  "Don't save": "जतन करू नका",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "स्वयं-जतन बंद आहे. तुम्ही जतन केले नाही, तर तुमचे नवीनतम बदल गमावले जातील.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} तुमचे नवीनतम बदल जतन करू शकले नाही. पुन्हा प्रयत्न करण्यासाठी “जतन करा” निवडा. तुम्ही जतन केले नाही, तर ते गमावले जातील."
 }

@@ -978,5 +978,18 @@
   "This file has more than 256 sheets.": "Ebben a fájlban több mint 256 munkalap van.",
   "This file could not be imported.": "Ezt a fájlt nem sikerült importálni.",
   "Always show the ribbon": "Menüszalag megjelenítése mindig",
-  "Formatting for the selected text": "A kijelölt szöveg formázása"
+  "Formatting for the selected text": "A kijelölt szöveg formázása",
+  "{name} stopped and needs to restart": "A(z) {name} leállt, és újra kell indítani",
+  "{name} keeps stopping": "A(z) {name} ismételten leáll",
+  "Work you have saved is safe.": "Az elmentett munkája biztonságban van.",
+  "Changes you had not saved may be lost.": "A nem mentett módosítások elveszhetnek.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Ha újra leáll, zárja be a következőt: {name}, indítsa újra a számítógépet, majd nyissa meg ismét.",
+  "Restart": "Újraindítás",
+  "Some saved work in {name} was damaged": "A(z) {name} egyes mentett munkái megsérültek",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "A(z) {name} nem tudta megnyitni, ezért nélküle indult el. A sérült munka másolata megmaradt ezen a számítógépen.",
+  "Save the damaged copy as a file": "A sérült másolat mentése fájlként",
+  "Do you want to save your changes?": "Szeretné menteni a módosításokat?",
+  "Don't save": "Ne mentse",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Automatikus mentés: kikapcsolva. Ha nem ment, a legutóbbi módosításai elvesznek.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "A(z) {name} nem tudta menteni a legutóbbi módosításait. Az újrapróbálkozáshoz válassza ezt: „Mentés”. Ha nem ment, elvesznek."
 }
