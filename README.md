@@ -365,7 +365,7 @@ The Electron main process validates the configured product ID against the shared
 - after closing and reopening, all the work is still there and local search finds it;
 - no request carries the notes, and nothing tries to reach anywhere except the official update locations. In the current run, Notes made no network attempts at all.
 
-The installed-program check (`scripts/verify-offline-work.js`) accepts that the Windows and macOS installers collect the Terms agreement during installation, so the installed program opens straight into the product there. On Linux the check still requires the first-launch Terms window.
+The installed-program check (`scripts/verify-offline-work.js`) accepts that the Windows and macOS installers collect the Terms agreement during installation, so the installed program opens straight into the product there. On Linux the check still requires the first-launch Terms window. When the check of an installed product cannot find the work it made, its message says whether the work is still in the saved files (`scripts/verify-saved-files.js`).
 
 If that check cannot find the note it made, it lists the saved files before and after Notes was opened again and says which of them hold the note. This separates a note missing from the disk from a note that Notes did not load.
 
