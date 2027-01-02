@@ -1077,5 +1077,18 @@
   "none": "aucun",
   "Customise the ribbon": "Personnaliser le ruban",
   "Reset": "Réinitialiser",
-  "Customise status bar": "Personnaliser la barre d’état"
+  "Customise status bar": "Personnaliser la barre d’état",
+  "Your ribbon": "Votre ruban",
+  "New tab": "Nouvel onglet",
+  "New group": "Nouveau groupe",
+  "Rename": "Renommer",
+  "Reset the ribbon": "Réinitialiser le ruban",
+  "You can have up to {count} tabs of your own": "Vous pouvez avoir jusqu’à {count} onglets personnels",
+  "A tab can hold up to {count} groups": "Un onglet peut contenir jusqu’à {count} groupes",
+  "A group can hold up to {count} commands": "Un groupe peut contenir jusqu’à {count} commandes",
+  "{name} is already in this group": "{name} est déjà dans ce groupe",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Ajoutez des commandes à cet onglet dans Fichier, Options, Personnaliser le ruban.",
+  "The ribbon could not be saved on this computer": "Le ruban n’a pas pu être enregistré sur cet ordinateur",
+  "Write a name": "Saisissez un nom",
+  "Developer": "Développeur"
 }

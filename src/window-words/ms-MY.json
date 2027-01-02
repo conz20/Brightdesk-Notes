@@ -1077,5 +1077,18 @@
   "none": "tiada",
   "Customise the ribbon": "Suaikan reben",
   "Reset": "Set semula",
-  "Customise status bar": "Sesuaikan bar status"
+  "Customise status bar": "Sesuaikan bar status",
+  "Your ribbon": "Reben anda",
+  "New tab": "Tab baharu",
+  "New group": "Kumpulan baharu",
+  "Rename": "Namakan semula",
+  "Reset the ribbon": "Set semula reben",
+  "You can have up to {count} tabs of your own": "Anda boleh mempunyai sehingga {count} tab sendiri",
+  "A tab can hold up to {count} groups": "Satu tab boleh memuatkan sehingga {count} kumpulan",
+  "A group can hold up to {count} commands": "Satu kumpulan boleh memuatkan sehingga {count} arahan",
+  "{name} is already in this group": "{name} sudah ada dalam kumpulan ini",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Tambahkan arahan pada tab ini di bawah Fail, Pilihan, Suaikan reben.",
+  "The ribbon could not be saved on this computer": "Reben tidak dapat disimpan pada komputer ini",
+  "Write a name": "Tulis nama",
+  "Developer": "Pembangun"
 }

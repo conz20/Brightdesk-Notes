@@ -1077,5 +1077,18 @@
   "none": "မရှိ",
   "Customise the ribbon": "ဖဲကြိုးကို စိတ်ကြိုက်ပြင်ရန်",
   "Reset": "ပြန်လည်သတ်မှတ်ရန်",
-  "Customise status bar": "အခြေအနေဘားကို စိတ်ကြိုက်ပြင်ရန်"
+  "Customise status bar": "အခြေအနေဘားကို စိတ်ကြိုက်ပြင်ရန်",
+  "Your ribbon": "သင့်ဖဲကြိုး",
+  "New tab": "တဘ်အသစ်",
+  "New group": "အုပ်စုအသစ်",
+  "Rename": "အမည်ပြောင်းရန်",
+  "Reset the ribbon": "ဖဲကြိုးကို ပြန်လည်သတ်မှတ်ရန်",
+  "You can have up to {count} tabs of your own": "ကိုယ်ပိုင်တဘ် {count} ခုအထိ ရှိနိုင်သည်",
+  "A tab can hold up to {count} groups": "တဘ်တစ်ခုတွင် အုပ်စု {count} ခုအထိ ထည့်နိုင်သည်",
+  "A group can hold up to {count} commands": "အုပ်စုတစ်ခုတွင် အမိန့် {count} ခုအထိ ထည့်နိုင်သည်",
+  "{name} is already in this group": "{name} သည် ဤအုပ်စုတွင် ရှိပြီးဖြစ်သည်",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "ဖိုင်၊ ရွေးချယ်စရာများ၊ ဖဲကြိုးကို စိတ်ကြိုက်ပြင်ရန် အောက်တွင် ဤတဘ်သို့ အမိန့်များ ထည့်ပါ။",
+  "The ribbon could not be saved on this computer": "ဤကွန်ပျူတာတွင် ဖဲကြိုးကို သိမ်းမရပါ",
+  "Write a name": "အမည်တစ်ခု ရေးပါ",
+  "Developer": "ဆော့ဖ်ဝဲရေးသူ"
 }

@@ -1077,5 +1077,18 @@
   "none": "کوئی نہیں",
   "Customise the ribbon": "ربن کو حسب منشا بنائیں",
   "Reset": "ری سیٹ کریں",
-  "Customise status bar": "اسٹیٹس بار کو حسب ضرورت بنائیں"
+  "Customise status bar": "اسٹیٹس بار کو حسب ضرورت بنائیں",
+  "Your ribbon": "آپ کا ربن",
+  "New tab": "نیا ٹیب",
+  "New group": "نیا گروپ",
+  "Rename": "نام بدلیں",
+  "Reset the ribbon": "ربن ری سیٹ کریں",
+  "You can have up to {count} tabs of your own": "آپ زیادہ سے زیادہ {count} اپنے ٹیب رکھ سکتے ہیں",
+  "A tab can hold up to {count} groups": "ایک ٹیب میں زیادہ سے زیادہ {count} گروپ ہو سکتے ہیں",
+  "A group can hold up to {count} commands": "ایک گروپ میں زیادہ سے زیادہ {count} کمانڈز ہو سکتی ہیں",
+  "{name} is already in this group": "{name} پہلے ہی اس گروپ میں ہے",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "فائل، اختیارات، ربن کو حسب منشا بنائیں میں جا کر اس ٹیب میں کمانڈز شامل کریں۔",
+  "The ribbon could not be saved on this computer": "ربن اس کمپیوٹر پر محفوظ نہیں ہو سکا",
+  "Write a name": "کوئی نام لکھیں",
+  "Developer": "ڈویلپر"
 }

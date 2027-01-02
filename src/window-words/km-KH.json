@@ -1077,5 +1077,18 @@
   "none": "គ្មាន",
   "Customise the ribbon": "ប្ដូររបារមុខងារតាមចិត្ត",
   "Reset": "កំណត់ឡើងវិញ",
-  "Customise status bar": "ប្ដូររបារស្ថានភាពតាមបំណង"
+  "Customise status bar": "ប្ដូររបារស្ថានភាពតាមបំណង",
+  "Your ribbon": "របារមុខងាររបស់អ្នក",
+  "New tab": "ផ្ទាំងថ្មី",
+  "New group": "ក្រុមថ្មី",
+  "Rename": "ប្ដូរឈ្មោះ",
+  "Reset the ribbon": "កំណត់របារមុខងារឡើងវិញ",
+  "You can have up to {count} tabs of your own": "អ្នកអាចមានផ្ទាំងផ្ទាល់ខ្លួនរហូតដល់ {count}",
+  "A tab can hold up to {count} groups": "ផ្ទាំងមួយអាចមានក្រុមរហូតដល់ {count}",
+  "A group can hold up to {count} commands": "ក្រុមមួយអាចមានពាក្យបញ្ជារហូតដល់ {count}",
+  "{name} is already in this group": "{name} មាននៅក្នុងក្រុមនេះរួចហើយ",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "បន្ថែមពាក្យបញ្ជាទៅផ្ទាំងនេះនៅក្នុង ឯកសារ ជម្រើស ប្ដូររបារមុខងារតាមចិត្ត។",
+  "The ribbon could not be saved on this computer": "មិនអាចរក្សាទុករបារមុខងារនៅលើកុំព្យូទ័រនេះបានទេ",
+  "Write a name": "សរសេរឈ្មោះ",
+  "Developer": "អ្នកអភិវឌ្ឍន៍"
 }

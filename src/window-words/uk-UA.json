@@ -1077,5 +1077,18 @@
   "none": "немає",
   "Customise the ribbon": "Налаштувати стрічку",
   "Reset": "Скинути",
-  "Customise status bar": "Налаштувати рядок стану"
+  "Customise status bar": "Налаштувати рядок стану",
+  "Your ribbon": "Ваша стрічка",
+  "New tab": "Нова вкладка",
+  "New group": "Нова група",
+  "Rename": "Перейменувати",
+  "Reset the ribbon": "Скинути стрічку",
+  "You can have up to {count} tabs of your own": "Можна мати до {count} власних вкладок",
+  "A tab can hold up to {count} groups": "Вкладка може містити до {count} груп",
+  "A group can hold up to {count} commands": "Група може містити до {count} команд",
+  "{name} is already in this group": "«{name}» уже є в цій групі",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Додайте команди на цю вкладку в розділі «Файл», «Параметри», «Налаштувати стрічку».",
+  "The ribbon could not be saved on this computer": "Не вдалося зберегти стрічку на цьому комп’ютері",
+  "Write a name": "Введіть назву",
+  "Developer": "Розробник"
 }

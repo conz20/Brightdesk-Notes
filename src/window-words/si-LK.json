@@ -1077,5 +1077,18 @@
   "none": "කිසිවක් නැත",
   "Customise the ribbon": "රිබනය අභිරුචිකරණය කරන්න",
   "Reset": "යළි සකසන්න",
-  "Customise status bar": "තත්ත්ව තීරුව රිසිකරණය කරන්න"
+  "Customise status bar": "තත්ත්ව තීරුව රිසිකරණය කරන්න",
+  "Your ribbon": "ඔබේ රිබනය",
+  "New tab": "නව ටැබය",
+  "New group": "නව සමූහය",
+  "Rename": "නැවත නම් කරන්න",
+  "Reset the ribbon": "රිබනය යළි සකසන්න",
+  "You can have up to {count} tabs of your own": "ඔබට ඔබේම ටැබ් {count}ක් දක්වා තිබිය හැක",
+  "A tab can hold up to {count} groups": "ටැබයක සමූහ {count}ක් දක්වා තිබිය හැක",
+  "A group can hold up to {count} commands": "සමූහයක විධාන {count}ක් දක්වා තිබිය හැක",
+  "{name} is already in this group": "{name} දැනටමත් මෙම සමූහයේ ඇත",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "ගොනුව, විකල්ප, රිබනය අභිරුචිකරණය කරන්න යටතේ මෙම ටැබයට විධාන එක් කරන්න.",
+  "The ribbon could not be saved on this computer": "මෙම පරිගණකයේ රිබනය සුරැකිය නොහැකි විය",
+  "Write a name": "නමක් ලියන්න",
+  "Developer": "සංවර්ධක"
 }

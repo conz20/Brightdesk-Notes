@@ -1077,5 +1077,18 @@
   "none": "žádné",
   "Customise the ribbon": "Přizpůsobit pás karet",
   "Reset": "Obnovit",
-  "Customise status bar": "Přizpůsobit stavový řádek"
+  "Customise status bar": "Přizpůsobit stavový řádek",
+  "Your ribbon": "Váš pás karet",
+  "New tab": "Nová karta",
+  "New group": "Nová skupina",
+  "Rename": "Přejmenovat",
+  "Reset the ribbon": "Obnovit pás karet",
+  "You can have up to {count} tabs of your own": "Můžete mít až {count} vlastních karet",
+  "A tab can hold up to {count} groups": "Karta může obsahovat až {count} skupin",
+  "A group can hold up to {count} commands": "Skupina může obsahovat až {count} příkazů",
+  "{name} is already in this group": "{name} už v této skupině je",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Přidejte příkazy na tuto kartu v nabídce Soubor, Možnosti, Přizpůsobit pás karet.",
+  "The ribbon could not be saved on this computer": "Pás karet nelze v tomto počítači uložit",
+  "Write a name": "Napište název",
+  "Developer": "Vývojář"
 }

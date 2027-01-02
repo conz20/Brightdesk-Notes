@@ -1077,5 +1077,18 @@
   "none": "ഒന്നുമില്ല",
   "Customise the ribbon": "റിബൺ ഇഷ്ടാനുസൃതമാക്കുക",
   "Reset": "പുനഃസജ്ജമാക്കുക",
-  "Customise status bar": "സ്റ്റാറ്റസ് ബാർ ക്രമീകരിക്കുക"
+  "Customise status bar": "സ്റ്റാറ്റസ് ബാർ ക്രമീകരിക്കുക",
+  "Your ribbon": "നിങ്ങളുടെ റിബൺ",
+  "New tab": "പുതിയ ടാബ്",
+  "New group": "പുതിയ ഗ്രൂപ്പ്",
+  "Rename": "പേര് മാറ്റുക",
+  "Reset the ribbon": "റിബൺ പുനഃസജ്ജമാക്കുക",
+  "You can have up to {count} tabs of your own": "നിങ്ങൾക്ക് പരമാവധി {count} സ്വന്തം ടാബുകൾ ഉണ്ടാക്കാം",
+  "A tab can hold up to {count} groups": "ഒരു ടാബിൽ പരമാവധി {count} ഗ്രൂപ്പുകൾ ഉൾക്കൊള്ളാം",
+  "A group can hold up to {count} commands": "ഒരു ഗ്രൂപ്പിൽ പരമാവധി {count} കമാൻഡുകൾ ഉൾക്കൊള്ളാം",
+  "{name} is already in this group": "{name} ഇതിനകം ഈ ഗ്രൂപ്പിലുണ്ട്",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "ഫയൽ, ഓപ്ഷനുകൾ, റിബൺ ഇഷ്ടാനുസൃതമാക്കുക എന്നതിൽ ഈ ടാബിലേക്ക് കമാൻഡുകൾ ചേർക്കുക.",
+  "The ribbon could not be saved on this computer": "ഈ കമ്പ്യൂട്ടറിൽ റിബൺ സംരക്ഷിക്കാനായില്ല",
+  "Write a name": "ഒരു പേര് എഴുതുക",
+  "Developer": "ഡെവലപ്പർ"
 }

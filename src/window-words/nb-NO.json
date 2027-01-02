@@ -1077,5 +1077,18 @@
   "none": "ingen",
   "Customise the ribbon": "Tilpass båndet",
   "Reset": "Tilbakestill",
-  "Customise status bar": "Tilpass statuslinjen"
+  "Customise status bar": "Tilpass statuslinjen",
+  "Your ribbon": "Ditt bånd",
+  "New tab": "Ny fane",
+  "New group": "Ny gruppe",
+  "Rename": "Gi nytt navn",
+  "Reset the ribbon": "Tilbakestill båndet",
+  "You can have up to {count} tabs of your own": "Du kan ha opptil {count} egne faner",
+  "A tab can hold up to {count} groups": "En fane kan inneholde opptil {count} grupper",
+  "A group can hold up to {count} commands": "En gruppe kan inneholde opptil {count} kommandoer",
+  "{name} is already in this group": "{name} er allerede i denne gruppen",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Legg til kommandoer i denne fanen under Fil, Alternativer, Tilpass båndet.",
+  "The ribbon could not be saved on this computer": "Båndet kunne ikke lagres på denne datamaskinen",
+  "Write a name": "Skriv et navn",
+  "Developer": "Utvikler"
 }

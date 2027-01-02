@@ -1077,5 +1077,18 @@
   "none": "hakuna",
   "Customise the ribbon": "Badilisha utepe upendavyo",
   "Reset": "Weka upya",
-  "Customise status bar": "Geuza upau wa hali kukufaa"
+  "Customise status bar": "Geuza upau wa hali kukufaa",
+  "Your ribbon": "Utepe wako",
+  "New tab": "Kichupo kipya",
+  "New group": "Kikundi kipya",
+  "Rename": "Badilisha jina",
+  "Reset the ribbon": "Weka upya utepe",
+  "You can have up to {count} tabs of your own": "Unaweza kuwa na hadi vichupo {count} vyako",
+  "A tab can hold up to {count} groups": "Kichupo kimoja kinaweza kuwa na hadi vikundi {count}",
+  "A group can hold up to {count} commands": "Kikundi kimoja kinaweza kuwa na hadi amri {count}",
+  "{name} is already in this group": "{name} tayari kiko kwenye kikundi hiki",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Ongeza amri kwenye kichupo hiki chini ya Faili, Chaguo, Badilisha utepe upendavyo.",
+  "The ribbon could not be saved on this computer": "Utepe haukuweza kuhifadhiwa kwenye kompyuta hii",
+  "Write a name": "Andika jina",
+  "Developer": "Msanidi"
 }

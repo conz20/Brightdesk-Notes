@@ -1077,5 +1077,18 @@
   "none": "brak",
   "Customise the ribbon": "Dostosuj wstążkę",
   "Reset": "Przywróć",
-  "Customise status bar": "Dostosuj pasek stanu"
+  "Customise status bar": "Dostosuj pasek stanu",
+  "Your ribbon": "Twoja wstążka",
+  "New tab": "Nowa karta",
+  "New group": "Nowa grupa",
+  "Rename": "Zmień nazwę",
+  "Reset the ribbon": "Przywróć wstążkę",
+  "You can have up to {count} tabs of your own": "Możesz mieć maksymalnie {count} własnych kart",
+  "A tab can hold up to {count} groups": "Karta może zawierać maksymalnie {count} grup",
+  "A group can hold up to {count} commands": "Grupa może zawierać maksymalnie {count} poleceń",
+  "{name} is already in this group": "{name} jest już w tej grupie",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Dodaj polecenia do tej karty w menu Plik, Opcje, Dostosuj wstążkę.",
+  "The ribbon could not be saved on this computer": "Nie udało się zapisać wstążki na tym komputerze",
+  "Write a name": "Wpisz nazwę",
+  "Developer": "Deweloper"
 }

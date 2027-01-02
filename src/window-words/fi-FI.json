@@ -1077,5 +1077,18 @@
   "none": "ei mitään",
   "Customise the ribbon": "Mukauta valintanauhaa",
   "Reset": "Palauta",
-  "Customise status bar": "Mukauta tilariviä"
+  "Customise status bar": "Mukauta tilariviä",
+  "Your ribbon": "Oma valintanauha",
+  "New tab": "Uusi välilehti",
+  "New group": "Uusi ryhmä",
+  "Rename": "Nimeä uudelleen",
+  "Reset the ribbon": "Palauta valintanauha",
+  "You can have up to {count} tabs of your own": "Voit tehdä enintään {count} omaa välilehteä",
+  "A tab can hold up to {count} groups": "Välilehdellä voi olla enintään {count} ryhmää",
+  "A group can hold up to {count} commands": "Ryhmässä voi olla enintään {count} komentoa",
+  "{name} is already in this group": "{name} on jo tässä ryhmässä",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Lisää komentoja tälle välilehdelle kohdassa Tiedosto, Asetukset, Mukauta valintanauhaa.",
+  "The ribbon could not be saved on this computer": "Valintanauhaa ei voitu tallentaa tälle tietokoneelle",
+  "Write a name": "Kirjoita nimi",
+  "Developer": "Kehitystyökalut"
 }

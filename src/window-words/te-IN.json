@@ -1077,5 +1077,18 @@
   "none": "ఏదీ లేదు",
   "Customise the ribbon": "రిబ్బన్‌ను అనుకూలీకరించు",
   "Reset": "రీసెట్ చేయి",
-  "Customise status bar": "స్థితి పట్టీని అనుకూలీకరించండి"
+  "Customise status bar": "స్థితి పట్టీని అనుకూలీకరించండి",
+  "Your ribbon": "మీ రిబ్బన్",
+  "New tab": "కొత్త ట్యాబ్",
+  "New group": "కొత్త సమూహం",
+  "Rename": "పేరు మార్చు",
+  "Reset the ribbon": "రిబ్బన్‌ను రీసెట్ చేయి",
+  "You can have up to {count} tabs of your own": "మీరు గరిష్ఠంగా {count} సొంత ట్యాబ్‌లు ఉంచుకోవచ్చు",
+  "A tab can hold up to {count} groups": "ఒక ట్యాబ్‌లో గరిష్ఠంగా {count} సమూహాలు ఉండవచ్చు",
+  "A group can hold up to {count} commands": "ఒక సమూహంలో గరిష్ఠంగా {count} కమాండ్‌లు ఉండవచ్చు",
+  "{name} is already in this group": "{name} ఇప్పటికే ఈ సమూహంలో ఉంది",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "ఫైల్, ఎంపికలు, రిబ్బన్‌ను అనుకూలీకరించు కింద ఈ ట్యాబ్‌కు కమాండ్‌లను జోడించండి.",
+  "The ribbon could not be saved on this computer": "ఈ కంప్యూటర్‌లో రిబ్బన్‌ను సేవ్ చేయలేకపోయాం",
+  "Write a name": "ఒక పేరు రాయండి",
+  "Developer": "డెవలపర్"
 }

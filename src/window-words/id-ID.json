@@ -1077,5 +1077,18 @@
   "none": "tidak ada",
   "Customise the ribbon": "Sesuaikan pita",
   "Reset": "Atur ulang",
-  "Customise status bar": "Sesuaikan bilah status"
+  "Customise status bar": "Sesuaikan bilah status",
+  "Your ribbon": "Pita Anda",
+  "New tab": "Tab baru",
+  "New group": "Grup baru",
+  "Rename": "Ganti nama",
+  "Reset the ribbon": "Atur ulang pita",
+  "You can have up to {count} tabs of your own": "Anda dapat memiliki hingga {count} tab sendiri",
+  "A tab can hold up to {count} groups": "Satu tab dapat berisi hingga {count} grup",
+  "A group can hold up to {count} commands": "Satu grup dapat berisi hingga {count} perintah",
+  "{name} is already in this group": "{name} sudah ada di grup ini",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Tambahkan perintah ke tab ini di File, Opsi, Sesuaikan pita.",
+  "The ribbon could not be saved on this computer": "Pita tidak dapat disimpan di komputer ini",
+  "Write a name": "Tulis nama",
+  "Developer": "Pengembang"
 }

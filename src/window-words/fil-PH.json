@@ -1077,5 +1077,18 @@
   "none": "wala",
   "Customise the ribbon": "I-customize ang ribbon",
   "Reset": "I-reset",
-  "Customise status bar": "I-customize ang status bar"
+  "Customise status bar": "I-customize ang status bar",
+  "Your ribbon": "Ang ribbon mo",
+  "New tab": "Bagong tab",
+  "New group": "Bagong grupo",
+  "Rename": "Palitan ang pangalan",
+  "Reset the ribbon": "I-reset ang ribbon",
+  "You can have up to {count} tabs of your own": "Puwede kang magkaroon ng hanggang {count} sariling tab",
+  "A tab can hold up to {count} groups": "Ang isang tab ay puwedeng maglaman ng hanggang {count} grupo",
+  "A group can hold up to {count} commands": "Ang isang grupo ay puwedeng maglaman ng hanggang {count} command",
+  "{name} is already in this group": "Nasa grupong ito na ang {name}",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Magdagdag ng mga command sa tab na ito sa File, Options, I-customize ang ribbon.",
+  "The ribbon could not be saved on this computer": "Hindi ma-save ang ribbon sa computer na ito",
+  "Write a name": "Sumulat ng pangalan",
+  "Developer": "Developer"
 }

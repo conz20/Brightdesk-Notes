@@ -1077,5 +1077,18 @@
   "none": "ninguno",
   "Customise the ribbon": "Personalizar la cinta",
   "Reset": "Restablecer",
-  "Customise status bar": "Personalizar la barra de estado"
+  "Customise status bar": "Personalizar la barra de estado",
+  "Your ribbon": "Tu cinta",
+  "New tab": "Pestaña nueva",
+  "New group": "Grupo nuevo",
+  "Rename": "Cambiar nombre",
+  "Reset the ribbon": "Restablecer la cinta",
+  "You can have up to {count} tabs of your own": "Puedes tener hasta {count} pestañas propias",
+  "A tab can hold up to {count} groups": "Una pestaña puede tener hasta {count} grupos",
+  "A group can hold up to {count} commands": "Un grupo puede tener hasta {count} comandos",
+  "{name} is already in this group": "{name} ya está en este grupo",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Añade comandos a esta pestaña en Archivo, Opciones, Personalizar la cinta.",
+  "The ribbon could not be saved on this computer": "No se pudo guardar la cinta en este equipo",
+  "Write a name": "Escribe un nombre",
+  "Developer": "Desarrollador"
 }

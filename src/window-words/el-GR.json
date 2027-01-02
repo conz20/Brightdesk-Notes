@@ -1077,5 +1077,18 @@
   "none": "κανένα",
   "Customise the ribbon": "Προσαρμογή κορδέλας",
   "Reset": "Επαναφορά",
-  "Customise status bar": "Προσαρμογή της γραμμής κατάστασης"
+  "Customise status bar": "Προσαρμογή της γραμμής κατάστασης",
+  "Your ribbon": "Η κορδέλα σας",
+  "New tab": "Νέα καρτέλα",
+  "New group": "Νέα ομάδα",
+  "Rename": "Μετονομασία",
+  "Reset the ribbon": "Επαναφορά κορδέλας",
+  "You can have up to {count} tabs of your own": "Μπορείτε να έχετε έως {count} δικές σας καρτέλες",
+  "A tab can hold up to {count} groups": "Μια καρτέλα μπορεί να έχει έως {count} ομάδες",
+  "A group can hold up to {count} commands": "Μια ομάδα μπορεί να έχει έως {count} εντολές",
+  "{name} is already in this group": "Το {name} υπάρχει ήδη σε αυτή την ομάδα",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Προσθέστε εντολές σε αυτή την καρτέλα από Αρχείο, Επιλογές, Προσαρμογή κορδέλας.",
+  "The ribbon could not be saved on this computer": "Δεν ήταν δυνατή η αποθήκευση της κορδέλας σε αυτόν τον υπολογιστή",
+  "Write a name": "Γράψτε ένα όνομα",
+  "Developer": "Προγραμματιστής"
 }

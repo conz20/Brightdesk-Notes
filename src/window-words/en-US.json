@@ -1077,5 +1077,18 @@
   "none": "none",
   "Customise the ribbon": "Customize the ribbon",
   "Reset": "Reset",
-  "Customise status bar": "Customize status bar"
+  "Customise status bar": "Customize status bar",
+  "Your ribbon": "Your ribbon",
+  "New tab": "New tab",
+  "New group": "New group",
+  "Rename": "Rename",
+  "Reset the ribbon": "Reset the ribbon",
+  "You can have up to {count} tabs of your own": "You can have up to {count} tabs of your own",
+  "A tab can hold up to {count} groups": "A tab can hold up to {count} groups",
+  "A group can hold up to {count} commands": "A group can hold up to {count} commands",
+  "{name} is already in this group": "{name} is already in this group",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Add commands to this tab under File, Options, Customize the ribbon.",
+  "The ribbon could not be saved on this computer": "The ribbon could not be saved on this computer",
+  "Write a name": "Write a name",
+  "Developer": "Developer"
 }

@@ -1077,5 +1077,18 @@
   "none": "nessuno",
   "Customise the ribbon": "Personalizza la barra multifunzione",
   "Reset": "Ripristina",
-  "Customise status bar": "Personalizza la barra di stato"
+  "Customise status bar": "Personalizza la barra di stato",
+  "Your ribbon": "La tua barra multifunzione",
+  "New tab": "Nuova scheda",
+  "New group": "Nuovo gruppo",
+  "Rename": "Rinomina",
+  "Reset the ribbon": "Ripristina la barra multifunzione",
+  "You can have up to {count} tabs of your own": "Puoi avere fino a {count} schede tue",
+  "A tab can hold up to {count} groups": "Una scheda può contenere fino a {count} gruppi",
+  "A group can hold up to {count} commands": "Un gruppo può contenere fino a {count} comandi",
+  "{name} is already in this group": "{name} è già in questo gruppo",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Aggiungi comandi a questa scheda in File, Opzioni, Personalizza la barra multifunzione.",
+  "The ribbon could not be saved on this computer": "Impossibile salvare la barra multifunzione su questo computer",
+  "Write a name": "Scrivi un nome",
+  "Developer": "Sviluppo"
 }

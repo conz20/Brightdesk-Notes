@@ -1077,5 +1077,18 @@
   "none": "ምንም",
   "Customise the ribbon": "ሪባኑን አብጅ",
   "Reset": "ዳግም አስጀምር",
-  "Customise status bar": "የሁኔታ አሞሌን አብጅ"
+  "Customise status bar": "የሁኔታ አሞሌን አብጅ",
+  "Your ribbon": "የእርስዎ ሪባን",
+  "New tab": "አዲስ ትር",
+  "New group": "አዲስ ቡድን",
+  "Rename": "እንደገና ሰይም",
+  "Reset the ribbon": "ሪባኑን ዳግም አስጀምር",
+  "You can have up to {count} tabs of your own": "እስከ {count} የራስዎ ትሮች ሊኖሩዎት ይችላሉ",
+  "A tab can hold up to {count} groups": "አንድ ትር እስከ {count} ቡድኖች ሊይዝ ይችላል",
+  "A group can hold up to {count} commands": "አንድ ቡድን እስከ {count} ትዕዛዞች ሊይዝ ይችላል",
+  "{name} is already in this group": "{name} አስቀድሞ በዚህ ቡድን ውስጥ አለ",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "በፋይል፣ አማራጮች፣ ሪባኑን አብጅ ስር ወደዚህ ትር ትዕዛዞችን ያክሉ።",
+  "The ribbon could not be saved on this computer": "ሪባኑ በዚህ ኮምፒውተር ላይ ሊቀመጥ አልቻለም",
+  "Write a name": "ስም ይጻፉ",
+  "Developer": "ገንቢ"
 }

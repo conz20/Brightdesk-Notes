@@ -1077,5 +1077,18 @@
   "none": "нет",
   "Customise the ribbon": "Настроить ленту",
   "Reset": "Сбросить",
-  "Customise status bar": "Настроить строку состояния"
+  "Customise status bar": "Настроить строку состояния",
+  "Your ribbon": "Ваша лента",
+  "New tab": "Новая вкладка",
+  "New group": "Новая группа",
+  "Rename": "Переименовать",
+  "Reset the ribbon": "Сбросить ленту",
+  "You can have up to {count} tabs of your own": "Можно создать не более {count} своих вкладок",
+  "A tab can hold up to {count} groups": "На вкладке может быть не более {count} групп",
+  "A group can hold up to {count} commands": "В группе может быть не более {count} команд",
+  "{name} is already in this group": "«{name}» уже есть в этой группе",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Добавьте команды на эту вкладку в разделе «Файл», «Параметры», «Настроить ленту».",
+  "The ribbon could not be saved on this computer": "Не удалось сохранить ленту на этом компьютере",
+  "Write a name": "Введите имя",
+  "Developer": "Разработчик"
 }

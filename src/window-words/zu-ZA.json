@@ -1077,5 +1077,18 @@
   "none": "lutho",
   "Customise the ribbon": "Hlela iribhoni ngokwakho",
   "Reset": "Setha kabusha",
-  "Customise status bar": "Yenza ibha yesimo ibe ngeyakho"
+  "Customise status bar": "Yenza ibha yesimo ibe ngeyakho",
+  "Your ribbon": "Iribhoni yakho",
+  "New tab": "Ithebhu entsha",
+  "New group": "Iqembu elisha",
+  "Rename": "Qamba kabusha",
+  "Reset the ribbon": "Setha kabusha iribhoni",
+  "You can have up to {count} tabs of your own": "Ungaba namathebhu akho afinyelela ku-{count}",
+  "A tab can hold up to {count} groups": "Ithebhu ingaba namaqembu afinyelela ku-{count}",
+  "A group can hold up to {count} commands": "Iqembu lingaba nemiyalo efinyelela ku-{count}",
+  "{name} is already in this group": "{name} kakade kuseqenjini",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Engeza imiyalo kule thebhu ngaphansi kokuthi Ifayela, Okukhethwa kukho, Hlela iribhoni ngokwakho.",
+  "The ribbon could not be saved on this computer": "Iribhoni ayikwazanga ukulondolozwa kule khompyutha",
+  "Write a name": "Bhala igama",
+  "Developer": "Umthuthukisi"
 }

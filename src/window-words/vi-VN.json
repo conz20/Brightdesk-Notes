@@ -1077,5 +1077,18 @@
   "none": "không có",
   "Customise the ribbon": "Tùy chỉnh dải băng",
   "Reset": "Đặt lại",
-  "Customise status bar": "Tùy chỉnh thanh trạng thái"
+  "Customise status bar": "Tùy chỉnh thanh trạng thái",
+  "Your ribbon": "Dải băng của bạn",
+  "New tab": "Tab mới",
+  "New group": "Nhóm mới",
+  "Rename": "Đổi tên",
+  "Reset the ribbon": "Đặt lại dải băng",
+  "You can have up to {count} tabs of your own": "Bạn có thể có tối đa {count} tab của riêng mình",
+  "A tab can hold up to {count} groups": "Một tab có thể chứa tối đa {count} nhóm",
+  "A group can hold up to {count} commands": "Một nhóm có thể chứa tối đa {count} lệnh",
+  "{name} is already in this group": "{name} đã có trong nhóm này",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Thêm lệnh vào tab này trong Tệp, Tùy chọn, Tùy chỉnh dải băng.",
+  "The ribbon could not be saved on this computer": "Không thể lưu dải băng trên máy tính này",
+  "Write a name": "Viết một tên",
+  "Developer": "Nhà phát triển"
 }

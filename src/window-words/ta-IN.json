@@ -1077,5 +1077,18 @@
   "none": "ஏதுமில்லை",
   "Customise the ribbon": "ரிப்பனைத் தனிப்பயனாக்கு",
   "Reset": "மீட்டமை",
-  "Customise status bar": "நிலைப் பட்டியைத் தனிப்பயனாக்கு"
+  "Customise status bar": "நிலைப் பட்டியைத் தனிப்பயனாக்கு",
+  "Your ribbon": "உங்கள் ரிப்பன்",
+  "New tab": "புதிய தாவல்",
+  "New group": "புதிய குழு",
+  "Rename": "மறுபெயரிடு",
+  "Reset the ribbon": "ரிப்பனை மீட்டமை",
+  "You can have up to {count} tabs of your own": "அதிகபட்சம் {count} சொந்தத் தாவல்கள் வைத்திருக்கலாம்",
+  "A tab can hold up to {count} groups": "ஒரு தாவலில் அதிகபட்சம் {count} குழுக்கள் இருக்கலாம்",
+  "A group can hold up to {count} commands": "ஒரு குழுவில் அதிகபட்சம் {count} கட்டளைகள் இருக்கலாம்",
+  "{name} is already in this group": "{name} ஏற்கனவே இந்தக் குழுவில் உள்ளது",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "கோப்பு, விருப்பங்கள், ரிப்பனைத் தனிப்பயனாக்கு என்பதில் இந்தத் தாவலில் கட்டளைகளைச் சேர்க்கவும்.",
+  "The ribbon could not be saved on this computer": "இந்தக் கணினியில் ரிப்பனைச் சேமிக்க முடியவில்லை",
+  "Write a name": "ஒரு பெயரை எழுதுங்கள்",
+  "Developer": "டெவலப்பர்"
 }

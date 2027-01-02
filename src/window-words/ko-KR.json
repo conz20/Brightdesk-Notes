@@ -1077,5 +1077,18 @@
   "none": "없음",
   "Customise the ribbon": "리본 사용자 지정",
   "Reset": "재설정",
-  "Customise status bar": "상태 표시줄 사용자 지정"
+  "Customise status bar": "상태 표시줄 사용자 지정",
+  "Your ribbon": "내 리본",
+  "New tab": "새 탭",
+  "New group": "새 그룹",
+  "Rename": "이름 바꾸기",
+  "Reset the ribbon": "리본 재설정",
+  "You can have up to {count} tabs of your own": "나만의 탭은 최대 {count}개까지 만들 수 있습니다",
+  "A tab can hold up to {count} groups": "탭 하나에 그룹을 최대 {count}개까지 넣을 수 있습니다",
+  "A group can hold up to {count} commands": "그룹 하나에 명령을 최대 {count}개까지 넣을 수 있습니다",
+  "{name} is already in this group": "{name}은(는) 이미 이 그룹에 있습니다",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "파일, 옵션, 리본 사용자 지정에서 이 탭에 명령을 추가하세요.",
+  "The ribbon could not be saved on this computer": "이 컴퓨터에 리본을 저장할 수 없습니다",
+  "Write a name": "이름을 입력하세요",
+  "Developer": "개발 도구"
 }

@@ -1077,5 +1077,18 @@
   "none": "niciunul",
   "Customise the ribbon": "Particularizează panglica",
   "Reset": "Resetează",
-  "Customise status bar": "Particularizați bara de stare"
+  "Customise status bar": "Particularizați bara de stare",
+  "Your ribbon": "Panglica dvs.",
+  "New tab": "Filă nouă",
+  "New group": "Grup nou",
+  "Rename": "Redenumește",
+  "Reset the ribbon": "Resetează panglica",
+  "You can have up to {count} tabs of your own": "Puteți avea până la {count} file proprii",
+  "A tab can hold up to {count} groups": "O filă poate conține până la {count} grupuri",
+  "A group can hold up to {count} commands": "Un grup poate conține până la {count} comenzi",
+  "{name} is already in this group": "{name} este deja în acest grup",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Adăugați comenzi în această filă din Fișier, Opțiuni, Particularizează panglica.",
+  "The ribbon could not be saved on this computer": "Panglica nu a putut fi salvată pe acest computer",
+  "Write a name": "Scrieți un nume",
+  "Developer": "Dezvoltator"
 }

@@ -1077,5 +1077,18 @@
   "none": "babu",
   "Customise the ribbon": "Keɓance ribon",
   "Reset": "Sake saitawa",
-  "Customise status bar": "Daidaita sandar matsayi"
+  "Customise status bar": "Daidaita sandar matsayi",
+  "Your ribbon": "Ribon ɗinka",
+  "New tab": "Sabon shafi",
+  "New group": "Sabuwar ƙungiya",
+  "Rename": "Sake suna",
+  "Reset the ribbon": "Sake saita ribon",
+  "You can have up to {count} tabs of your own": "Kana iya samun har shafuka {count} naka",
+  "A tab can hold up to {count} groups": "Shafi ɗaya zai iya ɗaukar ƙungiyoyi har {count}",
+  "A group can hold up to {count} commands": "Ƙungiya ɗaya za ta iya ɗaukar umarni har {count}",
+  "{name} is already in this group": "{name} ya riga ya kasance a wannan ƙungiyar",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Ƙara umarni zuwa wannan shafi a ƙarƙashin Fayil, Zaɓuɓɓuka, Keɓance ribon.",
+  "The ribbon could not be saved on this computer": "Ba a iya ajiye ribon a wannan kwamfuta ba",
+  "Write a name": "Rubuta suna",
+  "Developer": "Mai haɓakawa"
 }

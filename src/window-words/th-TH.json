@@ -1077,5 +1077,18 @@
   "none": "ไม่มี",
   "Customise the ribbon": "กำหนดริบบอนเอง",
   "Reset": "รีเซ็ต",
-  "Customise status bar": "ปรับแต่งแถบสถานะ"
+  "Customise status bar": "ปรับแต่งแถบสถานะ",
+  "Your ribbon": "ริบบอนของคุณ",
+  "New tab": "แท็บใหม่",
+  "New group": "กลุ่มใหม่",
+  "Rename": "เปลี่ยนชื่อ",
+  "Reset the ribbon": "รีเซ็ตริบบอน",
+  "You can have up to {count} tabs of your own": "คุณสร้างแท็บของตัวเองได้สูงสุด {count} แท็บ",
+  "A tab can hold up to {count} groups": "แท็บหนึ่งมีกลุ่มได้สูงสุด {count} กลุ่ม",
+  "A group can hold up to {count} commands": "กลุ่มหนึ่งมีคำสั่งได้สูงสุด {count} คำสั่ง",
+  "{name} is already in this group": "{name} อยู่ในกลุ่มนี้แล้ว",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "เพิ่มคำสั่งลงในแท็บนี้ได้ที่ ไฟล์ ตัวเลือก กำหนดริบบอนเอง",
+  "The ribbon could not be saved on this computer": "ไม่สามารถบันทึกริบบอนในคอมพิวเตอร์เครื่องนี้ได้",
+  "Write a name": "เขียนชื่อ",
+  "Developer": "นักพัฒนา"
 }

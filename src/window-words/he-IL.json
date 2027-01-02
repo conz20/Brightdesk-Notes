@@ -1077,5 +1077,18 @@
   "none": "ללא",
   "Customise the ribbon": "התאמה אישית של רצועת הכלים",
   "Reset": "איפוס",
-  "Customise status bar": "התאמה אישית של שורת המצב"
+  "Customise status bar": "התאמה אישית של שורת המצב",
+  "Your ribbon": "רצועת הכלים שלכם",
+  "New tab": "כרטיסייה חדשה",
+  "New group": "קבוצה חדשה",
+  "Rename": "שינוי שם",
+  "Reset the ribbon": "איפוס רצועת הכלים",
+  "You can have up to {count} tabs of your own": "אפשר ליצור עד {count} כרטיסיות משלכם",
+  "A tab can hold up to {count} groups": "כרטיסייה יכולה להכיל עד {count} קבוצות",
+  "A group can hold up to {count} commands": "קבוצה יכולה להכיל עד {count} פקודות",
+  "{name} is already in this group": "{name} כבר נמצאת בקבוצה הזו",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "הוסיפו פקודות לכרטיסייה הזו דרך קובץ, אפשרויות, התאמה אישית של רצועת הכלים.",
+  "The ribbon could not be saved on this computer": "לא ניתן היה לשמור את רצועת הכלים במחשב הזה",
+  "Write a name": "כתבו שם",
+  "Developer": "מפתחים"
 }

@@ -1077,5 +1077,18 @@
   "none": "yok",
   "Customise the ribbon": "Şeridi özelleştir",
   "Reset": "Sıfırla",
-  "Customise status bar": "Durum çubuğunu özelleştir"
+  "Customise status bar": "Durum çubuğunu özelleştir",
+  "Your ribbon": "Şeridiniz",
+  "New tab": "Yeni sekme",
+  "New group": "Yeni grup",
+  "Rename": "Yeniden adlandır",
+  "Reset the ribbon": "Şeridi sıfırla",
+  "You can have up to {count} tabs of your own": "En fazla {count} kendi sekmeniz olabilir",
+  "A tab can hold up to {count} groups": "Bir sekme en fazla {count} grup içerebilir",
+  "A group can hold up to {count} commands": "Bir grup en fazla {count} komut içerebilir",
+  "{name} is already in this group": "{name} zaten bu grupta",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Bu sekmeye Dosya, Seçenekler, Şeridi özelleştir bölümünden komut ekleyin.",
+  "The ribbon could not be saved on this computer": "Şerit bu bilgisayara kaydedilemedi",
+  "Write a name": "Bir ad yazın",
+  "Developer": "Geliştirici"
 }

@@ -484,7 +484,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
       email: tools.email,
       themes: tools.themes,
       settings: product.settings,
-      ribbon: { id: product.id, tabs: product.tabs, currentTab: product.currentTab, openTab: product.openTab, optional: product.developerTab },
+      ribbon: { id: product.id, tabs: product.tabs, currentTab: product.currentTab, openTab: product.openTab, optional: product.developerTab, ...product.ownRibbon?.page },
       updates: click('updates-button'),
       languages: click('manage-languages'),
       behind: tools.behind,

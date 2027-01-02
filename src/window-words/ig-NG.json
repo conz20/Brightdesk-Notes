@@ -1077,5 +1077,18 @@
   "none": "ọ dịghị",
   "Customise the ribbon": "Hazie ribọn",
   "Reset": "Tọgharịa",
-  "Customise status bar": "Hazie ogwe ọnọdụ"
+  "Customise status bar": "Hazie ogwe ọnọdụ",
+  "Your ribbon": "Ribọn gị",
+  "New tab": "Taabụ ọhụrụ",
+  "New group": "Otu ọhụrụ",
+  "Rename": "Gụgharịa aha",
+  "Reset the ribbon": "Tọgharịa ribọn",
+  "You can have up to {count} tabs of your own": "Ị nwere ike inwe ihe ruru taabụ {count} nke gị",
+  "A tab can hold up to {count} groups": "Otu taabụ nwere ike ijide ihe ruru otu {count}",
+  "A group can hold up to {count} commands": "Otu nwere ike ijide ihe ruru iwu {count}",
+  "{name} is already in this group": "{name} adịlarị n'otu a",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Tinye iwu na taabụ a n'okpuru Faịlụ, Nhọrọ, Hazie ribọn.",
+  "The ribbon could not be saved on this computer": "Enweghị ike ịchekwa ribọn na kọmputa a",
+  "Write a name": "Dee aha",
+  "Developer": "Onye nrụpụta"
 }

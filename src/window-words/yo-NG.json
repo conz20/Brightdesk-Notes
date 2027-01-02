@@ -1077,5 +1077,18 @@
   "none": "kò sí",
   "Customise the ribbon": "Ṣe rìbọ́ọ̀nù bí o ṣe fẹ́",
   "Reset": "Tún ṣètò",
-  "Customise status bar": "Ṣe àtúnṣe ọ̀pá ipò"
+  "Customise status bar": "Ṣe àtúnṣe ọ̀pá ipò",
+  "Your ribbon": "Rìbọ́ọ̀nù rẹ",
+  "New tab": "Táàbù tuntun",
+  "New group": "Ẹgbẹ́ tuntun",
+  "Rename": "Yí orúkọ padà",
+  "Reset the ribbon": "Tún rìbọ́ọ̀nù ṣètò",
+  "You can have up to {count} tabs of your own": "O lè ní tó táàbù {count} tìrẹ",
+  "A tab can hold up to {count} groups": "Táàbù kan lè ní tó ẹgbẹ́ {count}",
+  "A group can hold up to {count} commands": "Ẹgbẹ́ kan lè ní tó àṣẹ {count}",
+  "{name} is already in this group": "{name} ti wà nínú ẹgbẹ́ yìí tẹ́lẹ̀",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Fi àwọn àṣẹ kún táàbù yìí ní Fáìlì, Àwọn àṣàyàn, Ṣe rìbọ́ọ̀nù bí o ṣe fẹ́.",
+  "The ribbon could not be saved on this computer": "Kò ṣeé ṣe láti fi rìbọ́ọ̀nù pamọ́ sórí kọ̀ǹpútà yìí",
+  "Write a name": "Kọ orúkọ kan",
+  "Developer": "Olùgbéejáde"
 }

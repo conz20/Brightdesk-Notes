@@ -692,6 +692,17 @@
   const PLACES = new Set(['activeNotebookId', 'activeSectionId', 'activePageId', 'updatedAt', 'text', 'words']);
   const read = () => JSON.stringify(window.BrightdeskNotesLock.saved(state.docs), (key, value) => (PLACES.has(key) ? undefined : value));
 
+  // The tabs somebody hid or made under File, Options, Customise the ribbon.
+  const ownRibbon = window.BrightdeskOwnRibbon.create({
+    id: 'notes',
+    usual: () => window.BrightdeskProductWindow.tabs,
+    currentTab: () => state.ribbonTab,
+    openTab: id => {
+      state.ribbonTab = id;
+      renderToolbar();
+    }
+  });
+
   function start() {
     const panel = $('notes-wrap');
     document.documentElement.classList.remove('is-product-window');
@@ -812,6 +823,7 @@
       subject: () => $('notes-page-title').value || 'Note',
       emailText: words,
       printed,
+      ownRibbon,
       tabs: () => window.BrightdeskProductWindow.tabs,
       currentTab: () => state.ribbonTab,
       openTab: id => {
@@ -878,6 +890,7 @@
       ['view', 'View'],
       ['help', 'Help']
     ],
-    renderRibbon: (toolbar, tab) => (ribbon[tab] || ribbon.home)(toolbar)
+    shownTabs: () => ownRibbon.tabs(window.BrightdeskProductWindow.tabs),
+    renderRibbon: (toolbar, tab) => ownRibbon.draw(toolbar, tab) || (ribbon[tab] || ribbon.home)(toolbar)
   });
 })();

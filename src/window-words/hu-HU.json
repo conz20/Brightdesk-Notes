@@ -1077,5 +1077,18 @@
   "none": "nincs",
   "Customise the ribbon": "Menüszalag testreszabása",
   "Reset": "Visszaállítás",
-  "Customise status bar": "Állapotsor testreszabása"
+  "Customise status bar": "Állapotsor testreszabása",
+  "Your ribbon": "Az Ön menüszalagja",
+  "New tab": "Új lap",
+  "New group": "Új csoport",
+  "Rename": "Átnevezés",
+  "Reset the ribbon": "Menüszalag visszaállítása",
+  "You can have up to {count} tabs of your own": "Legfeljebb {count} saját lapja lehet",
+  "A tab can hold up to {count} groups": "Egy lapon legfeljebb {count} csoport lehet",
+  "A group can hold up to {count} commands": "Egy csoportban legfeljebb {count} parancs lehet",
+  "{name} is already in this group": "{name} már ebben a csoportban van",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Ehhez a laphoz a Fájl, Beállítások, Menüszalag testreszabása helyen adhat parancsokat.",
+  "The ribbon could not be saved on this computer": "A menüszalagot nem sikerült menteni ezen a számítógépen",
+  "Write a name": "Írjon be egy nevet",
+  "Developer": "Fejlesztőeszközök"
 }

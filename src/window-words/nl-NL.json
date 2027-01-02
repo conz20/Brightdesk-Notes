@@ -1077,5 +1077,18 @@
   "none": "geen",
   "Customise the ribbon": "Lint aanpassen",
   "Reset": "Herstellen",
-  "Customise status bar": "Statusbalk aanpassen"
+  "Customise status bar": "Statusbalk aanpassen",
+  "Your ribbon": "Jouw lint",
+  "New tab": "Nieuw tabblad",
+  "New group": "Nieuwe groep",
+  "Rename": "Naam wijzigen",
+  "Reset the ribbon": "Lint herstellen",
+  "You can have up to {count} tabs of your own": "Je kunt maximaal {count} eigen tabbladen hebben",
+  "A tab can hold up to {count} groups": "Een tabblad kan maximaal {count} groepen bevatten",
+  "A group can hold up to {count} commands": "Een groep kan maximaal {count} opdrachten bevatten",
+  "{name} is already in this group": "{name} staat al in deze groep",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Voeg opdrachten aan dit tabblad toe via Bestand, Opties, Lint aanpassen.",
+  "The ribbon could not be saved on this computer": "Het lint kon niet op deze computer worden bewaard",
+  "Write a name": "Typ een naam",
+  "Developer": "Ontwikkelaars"
 }

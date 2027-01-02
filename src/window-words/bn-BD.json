@@ -1077,5 +1077,18 @@
   "none": "কিছুই না",
   "Customise the ribbon": "রিবন কাস্টমাইজ করুন",
   "Reset": "রিসেট",
-  "Customise status bar": "স্ট্যাটাস বার সাজিয়ে নিন"
+  "Customise status bar": "স্ট্যাটাস বার সাজিয়ে নিন",
+  "Your ribbon": "আপনার রিবন",
+  "New tab": "নতুন ট্যাব",
+  "New group": "নতুন গ্রুপ",
+  "Rename": "নাম বদলান",
+  "Reset the ribbon": "রিবন রিসেট করুন",
+  "You can have up to {count} tabs of your own": "আপনি সর্বোচ্চ {count}টি নিজের ট্যাব রাখতে পারেন",
+  "A tab can hold up to {count} groups": "একটি ট্যাবে সর্বোচ্চ {count}টি গ্রুপ থাকতে পারে",
+  "A group can hold up to {count} commands": "একটি গ্রুপে সর্বোচ্চ {count}টি কমান্ড থাকতে পারে",
+  "{name} is already in this group": "{name} আগে থেকেই এই গ্রুপে আছে",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "ফাইল, অপশন, রিবন কাস্টমাইজ করুন থেকে এই ট্যাবে কমান্ড যোগ করুন।",
+  "The ribbon could not be saved on this computer": "রিবনটি এই কম্পিউটারে সংরক্ষণ করা যায়নি",
+  "Write a name": "একটি নাম লিখুন",
+  "Developer": "ডেভেলপার"
 }

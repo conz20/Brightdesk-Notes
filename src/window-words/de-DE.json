@@ -1077,5 +1077,18 @@
   "none": "keine",
   "Customise the ribbon": "Menüband anpassen",
   "Reset": "Zurücksetzen",
-  "Customise status bar": "Statusleiste anpassen"
+  "Customise status bar": "Statusleiste anpassen",
+  "Your ribbon": "Ihr Menüband",
+  "New tab": "Neue Registerkarte",
+  "New group": "Neue Gruppe",
+  "Rename": "Umbenennen",
+  "Reset the ribbon": "Menüband zurücksetzen",
+  "You can have up to {count} tabs of your own": "Sie können bis zu {count} eigene Registerkarten haben",
+  "A tab can hold up to {count} groups": "Eine Registerkarte kann bis zu {count} Gruppen enthalten",
+  "A group can hold up to {count} commands": "Eine Gruppe kann bis zu {count} Befehle enthalten",
+  "{name} is already in this group": "{name} ist bereits in dieser Gruppe",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Fügen Sie dieser Registerkarte unter Datei, Optionen, Menüband anpassen Befehle hinzu.",
+  "The ribbon could not be saved on this computer": "Das Menüband konnte auf diesem Computer nicht gespeichert werden",
+  "Write a name": "Geben Sie einen Namen ein",
+  "Developer": "Entwicklertools"
 }

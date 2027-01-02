@@ -1077,5 +1077,18 @@
   "none": "nenhum",
   "Customise the ribbon": "Personalizar a faixa de opções",
   "Reset": "Redefinir",
-  "Customise status bar": "Personalizar a barra de status"
+  "Customise status bar": "Personalizar a barra de status",
+  "Your ribbon": "Sua faixa de opções",
+  "New tab": "Nova guia",
+  "New group": "Novo grupo",
+  "Rename": "Renomear",
+  "Reset the ribbon": "Redefinir a faixa de opções",
+  "You can have up to {count} tabs of your own": "Você pode ter até {count} guias próprias",
+  "A tab can hold up to {count} groups": "Uma guia pode ter até {count} grupos",
+  "A group can hold up to {count} commands": "Um grupo pode ter até {count} comandos",
+  "{name} is already in this group": "{name} já está neste grupo",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Adicione comandos a esta guia em Arquivo, Opções, Personalizar a faixa de opções.",
+  "The ribbon could not be saved on this computer": "Não foi possível salvar a faixa de opções neste computador",
+  "Write a name": "Digite um nome",
+  "Developer": "Desenvolvedor"
 }

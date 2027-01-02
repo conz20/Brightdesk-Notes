@@ -3289,9 +3289,11 @@ function ribbonGroup(toolbar, label) {
 }
 function renderRibbonTabs() {
   const tabs = $('ribbon-tabs'); tabs.innerHTML = '';
-  const productTabs = window.BrightdeskFrame?.isStarted() ? window.BrightdeskProductWindow.tabs : (ribbonTabs[state.app] || ['home']).map(tabKey => [tabKey, t(`ribbon.${tabKey}`)]);
-  productTabs.forEach(([tabKey, tab]) => {
+  const productTabs = window.BrightdeskFrame?.isStarted() ? window.BrightdeskProductWindow.shownTabs() : (ribbonTabs[state.app] || ['home']).map(tabKey => [tabKey, t(`ribbon.${tabKey}`)]);
+  productTabs.forEach(([tabKey, tab, isOwn]) => {
     const button = document.createElement('button'); button.className = 'ribbon-tab'; button.textContent = tab;
+    // A name somebody wrote is shown as they wrote it, in every language.
+    if (isOwn) button.dataset.ownWords = '';
     button.setAttribute('role', 'tab'); button.setAttribute('aria-selected', String(state.ribbonTab === tabKey));
     button.classList.toggle('active', state.ribbonTab === tabKey);
     button.addEventListener('click', () => { state.ribbonTab = tabKey; renderToolbar(); }); tabs.append(button);

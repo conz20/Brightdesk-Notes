@@ -1077,5 +1077,18 @@
   "none": "žiadne",
   "Customise the ribbon": "Prispôsobiť pás s nástrojmi",
   "Reset": "Obnoviť",
-  "Customise status bar": "Prispôsobiť stavový riadok"
+  "Customise status bar": "Prispôsobiť stavový riadok",
+  "Your ribbon": "Váš pás s nástrojmi",
+  "New tab": "Nová karta",
+  "New group": "Nová skupina",
+  "Rename": "Premenovať",
+  "Reset the ribbon": "Obnoviť pás s nástrojmi",
+  "You can have up to {count} tabs of your own": "Môžete mať najviac {count} vlastných kariet",
+  "A tab can hold up to {count} groups": "Karta môže obsahovať najviac {count} skupín",
+  "A group can hold up to {count} commands": "Skupina môže obsahovať najviac {count} príkazov",
+  "{name} is already in this group": "{name} už v tejto skupine je",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "Pridajte príkazy na túto kartu v ponuke Súbor, Možnosti, Prispôsobiť pás s nástrojmi.",
+  "The ribbon could not be saved on this computer": "Pás s nástrojmi sa nepodarilo uložiť v tomto počítači",
+  "Write a name": "Napíšte názov",
+  "Developer": "Vývojár"
 }

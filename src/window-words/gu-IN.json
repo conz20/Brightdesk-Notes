@@ -1077,5 +1077,18 @@
   "none": "કંઈ નહીં",
   "Customise the ribbon": "રિબન કસ્ટમાઇઝ કરો",
   "Reset": "રીસેટ કરો",
-  "Customise status bar": "સ્ટેટસ બાર ગોઠવો"
+  "Customise status bar": "સ્ટેટસ બાર ગોઠવો",
+  "Your ribbon": "તમારી રિબન",
+  "New tab": "નવી ટૅબ",
+  "New group": "નવું જૂથ",
+  "Rename": "નામ બદલો",
+  "Reset the ribbon": "રિબન રીસેટ કરો",
+  "You can have up to {count} tabs of your own": "તમે વધુમાં વધુ {count} પોતાની ટૅબ રાખી શકો છો",
+  "A tab can hold up to {count} groups": "એક ટૅબમાં વધુમાં વધુ {count} જૂથ હોઈ શકે",
+  "A group can hold up to {count} commands": "એક જૂથમાં વધુમાં વધુ {count} આદેશ હોઈ શકે",
+  "{name} is already in this group": "{name} પહેલેથી આ જૂથમાં છે",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "ફાઇલ, વિકલ્પો, રિબન કસ્ટમાઇઝ કરો હેઠળ આ ટૅબમાં આદેશો ઉમેરો.",
+  "The ribbon could not be saved on this computer": "રિબન આ કમ્પ્યુટર પર સાચવી શકાઈ નહીં",
+  "Write a name": "નામ લખો",
+  "Developer": "ડેવલપર"
 }

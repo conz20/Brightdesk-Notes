@@ -1077,5 +1077,18 @@
   "none": "なし",
   "Customise the ribbon": "リボンのユーザー設定",
   "Reset": "リセット",
-  "Customise status bar": "ステータス バーをカスタマイズ"
+  "Customise status bar": "ステータス バーをカスタマイズ",
+  "Your ribbon": "あなたのリボン",
+  "New tab": "新しいタブ",
+  "New group": "新しいグループ",
+  "Rename": "名前の変更",
+  "Reset the ribbon": "リボンをリセット",
+  "You can have up to {count} tabs of your own": "独自のタブは最大 {count} 個まで作成できます",
+  "A tab can hold up to {count} groups": "1 つのタブに入れられるグループは最大 {count} 個です",
+  "A group can hold up to {count} commands": "1 つのグループに入れられるコマンドは最大 {count} 個です",
+  "{name} is already in this group": "{name} はすでにこのグループにあります",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "このタブには［ファイル］、［オプション］、［リボンのユーザー設定］でコマンドを追加してください。",
+  "The ribbon could not be saved on this computer": "このコンピューターにリボンを保存できませんでした",
+  "Write a name": "名前を入力してください",
+  "Developer": "開発"
 }

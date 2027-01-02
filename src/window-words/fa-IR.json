@@ -1077,5 +1077,18 @@
   "none": "هیچ",
   "Customise the ribbon": "سفارشی‌سازی نوار",
   "Reset": "بازنشانی",
-  "Customise status bar": "سفارشی کردن نوار وضعیت"
+  "Customise status bar": "سفارشی کردن نوار وضعیت",
+  "Your ribbon": "نوار شما",
+  "New tab": "زبانهٔ جدید",
+  "New group": "گروه جدید",
+  "Rename": "تغییر نام",
+  "Reset the ribbon": "بازنشانی نوار",
+  "You can have up to {count} tabs of your own": "می‌توانید تا {count} زبانهٔ شخصی داشته باشید",
+  "A tab can hold up to {count} groups": "هر زبانه می‌تواند تا {count} گروه داشته باشد",
+  "A group can hold up to {count} commands": "هر گروه می‌تواند تا {count} فرمان داشته باشد",
+  "{name} is already in this group": "{name} از قبل در این گروه هست",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "از پرونده، گزینه‌ها، سفارشی‌سازی نوار به این زبانه فرمان اضافه کنید.",
+  "The ribbon could not be saved on this computer": "نوار در این رایانه ذخیره نشد",
+  "Write a name": "نامی بنویسید",
+  "Developer": "توسعه‌دهنده"
 }

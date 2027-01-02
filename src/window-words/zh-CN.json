@@ -1077,5 +1077,18 @@
   "none": "无",
   "Customise the ribbon": "自定义功能区",
   "Reset": "重置",
-  "Customise status bar": "自定义状态栏"
+  "Customise status bar": "自定义状态栏",
+  "Your ribbon": "你的功能区",
+  "New tab": "新建选项卡",
+  "New group": "新建组",
+  "Rename": "重命名",
+  "Reset the ribbon": "重置功能区",
+  "You can have up to {count} tabs of your own": "最多可以有 {count} 个自己的选项卡",
+  "A tab can hold up to {count} groups": "一个选项卡最多可以有 {count} 个组",
+  "A group can hold up to {count} commands": "一个组最多可以有 {count} 个命令",
+  "{name} is already in this group": "“{name}”已在此组中",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "请在“文件”、“选项”、“自定义功能区”中向此选项卡添加命令。",
+  "The ribbon could not be saved on this computer": "无法在这台电脑上保存功能区",
+  "Write a name": "请输入名称",
+  "Developer": "开发工具"
 }

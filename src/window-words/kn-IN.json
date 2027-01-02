@@ -1077,5 +1077,18 @@
   "none": "ಯಾವುದೂ ಇಲ್ಲ",
   "Customise the ribbon": "ರಿಬ್ಬನ್ ಕಸ್ಟಮೈಸ್ ಮಾಡಿ",
   "Reset": "ಮರುಹೊಂದಿಸಿ",
-  "Customise status bar": "ಸ್ಥಿತಿ ಪಟ್ಟಿಯನ್ನು ಹೊಂದಿಸಿ"
+  "Customise status bar": "ಸ್ಥಿತಿ ಪಟ್ಟಿಯನ್ನು ಹೊಂದಿಸಿ",
+  "Your ribbon": "ನಿಮ್ಮ ರಿಬ್ಬನ್",
+  "New tab": "ಹೊಸ ಟ್ಯಾಬ್",
+  "New group": "ಹೊಸ ಗುಂಪು",
+  "Rename": "ಮರುಹೆಸರಿಸಿ",
+  "Reset the ribbon": "ರಿಬ್ಬನ್ ಮರುಹೊಂದಿಸಿ",
+  "You can have up to {count} tabs of your own": "ನೀವು ಗರಿಷ್ಠ {count} ಸ್ವಂತ ಟ್ಯಾಬ್‌ಗಳನ್ನು ಹೊಂದಬಹುದು",
+  "A tab can hold up to {count} groups": "ಒಂದು ಟ್ಯಾಬ್ ಗರಿಷ್ಠ {count} ಗುಂಪುಗಳನ್ನು ಹೊಂದಬಹುದು",
+  "A group can hold up to {count} commands": "ಒಂದು ಗುಂಪು ಗರಿಷ್ಠ {count} ಆಜ್ಞೆಗಳನ್ನು ಹೊಂದಬಹುದು",
+  "{name} is already in this group": "{name} ಈಗಾಗಲೇ ಈ ಗುಂಪಿನಲ್ಲಿದೆ",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "ಫೈಲ್, ಆಯ್ಕೆಗಳು, ರಿಬ್ಬನ್ ಕಸ್ಟಮೈಸ್ ಮಾಡಿ ಅಡಿಯಲ್ಲಿ ಈ ಟ್ಯಾಬ್‌ಗೆ ಆಜ್ಞೆಗಳನ್ನು ಸೇರಿಸಿ.",
+  "The ribbon could not be saved on this computer": "ಈ ಕಂಪ್ಯೂಟರ್‌ನಲ್ಲಿ ರಿಬ್ಬನ್ ಉಳಿಸಲು ಆಗಲಿಲ್ಲ",
+  "Write a name": "ಹೆಸರನ್ನು ಬರೆಯಿರಿ",
+  "Developer": "ಡೆವಲಪರ್"
 }

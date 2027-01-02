@@ -1077,5 +1077,18 @@
   "none": "ਕੋਈ ਨਹੀਂ",
   "Customise the ribbon": "ਰਿਬਨ ਕਸਟਮਾਈਜ਼ ਕਰੋ",
   "Reset": "ਰੀਸੈੱਟ ਕਰੋ",
-  "Customise status bar": "ਸਥਿਤੀ ਪੱਟੀ ਅਨੁਕੂਲ ਬਣਾਓ"
+  "Customise status bar": "ਸਥਿਤੀ ਪੱਟੀ ਅਨੁਕੂਲ ਬਣਾਓ",
+  "Your ribbon": "ਤੁਹਾਡਾ ਰਿਬਨ",
+  "New tab": "ਨਵੀਂ ਟੈਬ",
+  "New group": "ਨਵਾਂ ਸਮੂਹ",
+  "Rename": "ਨਾਂ ਬਦਲੋ",
+  "Reset the ribbon": "ਰਿਬਨ ਰੀਸੈੱਟ ਕਰੋ",
+  "You can have up to {count} tabs of your own": "ਤੁਸੀਂ ਵੱਧ ਤੋਂ ਵੱਧ {count} ਆਪਣੀਆਂ ਟੈਬਾਂ ਰੱਖ ਸਕਦੇ ਹੋ",
+  "A tab can hold up to {count} groups": "ਇੱਕ ਟੈਬ ਵਿੱਚ ਵੱਧ ਤੋਂ ਵੱਧ {count} ਸਮੂਹ ਹੋ ਸਕਦੇ ਹਨ",
+  "A group can hold up to {count} commands": "ਇੱਕ ਸਮੂਹ ਵਿੱਚ ਵੱਧ ਤੋਂ ਵੱਧ {count} ਕਮਾਂਡਾਂ ਹੋ ਸਕਦੀਆਂ ਹਨ",
+  "{name} is already in this group": "{name} ਪਹਿਲਾਂ ਹੀ ਇਸ ਸਮੂਹ ਵਿੱਚ ਹੈ",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "ਫ਼ਾਈਲ, ਵਿਕਲਪ, ਰਿਬਨ ਕਸਟਮਾਈਜ਼ ਕਰੋ ਹੇਠ ਇਸ ਟੈਬ ਵਿੱਚ ਕਮਾਂਡਾਂ ਜੋੜੋ।",
+  "The ribbon could not be saved on this computer": "ਰਿਬਨ ਇਸ ਕੰਪਿਊਟਰ ’ਤੇ ਸੰਭਾਲਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ",
+  "Write a name": "ਕੋਈ ਨਾਂ ਲਿਖੋ",
+  "Developer": "ਡਿਵੈਲਪਰ"
 }

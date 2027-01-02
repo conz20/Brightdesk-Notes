@@ -1077,5 +1077,18 @@
   "none": "لا يوجد",
   "Customise the ribbon": "تخصيص الشريط",
   "Reset": "إعادة تعيين",
-  "Customise status bar": "تخصيص شريط الحالة"
+  "Customise status bar": "تخصيص شريط الحالة",
+  "Your ribbon": "شريطك",
+  "New tab": "علامة تبويب جديدة",
+  "New group": "مجموعة جديدة",
+  "Rename": "إعادة تسمية",
+  "Reset the ribbon": "إعادة تعيين الشريط",
+  "You can have up to {count} tabs of your own": "يمكنك إنشاء ما يصل إلى {count} من علامات التبويب الخاصة بك",
+  "A tab can hold up to {count} groups": "يمكن أن تحتوي علامة التبويب على {count} مجموعة كحد أقصى",
+  "A group can hold up to {count} commands": "يمكن أن تحتوي المجموعة على {count} أمرًا كحد أقصى",
+  "{name} is already in this group": "{name} موجود بالفعل في هذه المجموعة",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "أضف أوامر إلى علامة التبويب هذه من ملف، خيارات، تخصيص الشريط.",
+  "The ribbon could not be saved on this computer": "تعذّر حفظ الشريط على هذا الكمبيوتر",
+  "Write a name": "اكتب اسمًا",
+  "Developer": "المطور"
 }

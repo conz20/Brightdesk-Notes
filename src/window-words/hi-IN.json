@@ -1077,5 +1077,18 @@
   "none": "कोई नहीं",
   "Customise the ribbon": "रिबन अनुकूलित करें",
   "Reset": "रीसेट करें",
-  "Customise status bar": "स्टेटस बार अनुकूलित करें"
+  "Customise status bar": "स्टेटस बार अनुकूलित करें",
+  "Your ribbon": "आपका रिबन",
+  "New tab": "नया टैब",
+  "New group": "नया समूह",
+  "Rename": "नाम बदलें",
+  "Reset the ribbon": "रिबन रीसेट करें",
+  "You can have up to {count} tabs of your own": "आप अधिकतम {count} अपने टैब रख सकते हैं",
+  "A tab can hold up to {count} groups": "एक टैब में अधिकतम {count} समूह हो सकते हैं",
+  "A group can hold up to {count} commands": "एक समूह में अधिकतम {count} कमांड हो सकते हैं",
+  "{name} is already in this group": "{name} पहले से इस समूह में है",
+  "Add commands to this tab under File, Options, Customise the ribbon.": "फ़ाइल, विकल्प, रिबन अनुकूलित करें में जाकर इस टैब में कमांड जोड़ें।",
+  "The ribbon could not be saved on this computer": "रिबन इस कंप्यूटर पर सहेजा नहीं जा सका",
+  "Write a name": "एक नाम लिखें",
+  "Developer": "डेवलपर"
 }
