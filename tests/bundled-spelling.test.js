@@ -6,14 +6,14 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { SPELLING_LANGUAGES, chooseSpellingLanguage, placeDictionaries, spellingLanguageFor } = require('../src/bundled-spelling');
+const { ENGLISH_LANGUAGES, chooseSpellingLanguage, placeDictionaries, spellingLanguageFor } = require('../src/bundled-spelling');
 
 const source = path.join(__dirname, '..', 'src', 'spelling');
 const { files } = require('../src/spelling/files.json');
 const sha256 = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 
 test('the English word lists are the ones that come with Electron, with their licence', () => {
-  assert.deepEqual(Object.keys(files).map(name => name.slice(0, 5)).sort(), [...SPELLING_LANGUAGES].sort());
+  assert.deepEqual(Object.keys(files).map(name => name.slice(0, 5)).sort(), [...ENGLISH_LANGUAGES].sort());
   for (const [name, hash] of Object.entries(files)) assert.equal(sha256(path.join(source, name)), hash, name);
   assert.match(fs.readFileSync(path.join(source, 'README-english-word-lists.txt'), 'utf8'), /SCOWL/);
   assert.match(fs.readFileSync(path.join(source, 'LICENSE-electron-dictionaries.txt'), 'utf8'), /MOZILLA PUBLIC LICENSE/i);
@@ -39,7 +39,7 @@ test('Notes still starts when the word lists cannot be written', () => {
   assert.doesNotThrow(() => placeDictionaries(file, () => {}));
 });
 
-test('English follows the English of the computer, and other languages have no word list yet', () => {
+test('English follows the English of the computer, and another language has its own list or none', () => {
   assert.equal(spellingLanguageFor('en-AU', ['en-AU']), 'en-AU');
   assert.equal(spellingLanguageFor('en-AU', ['en-US']), 'en-US');
   assert.equal(spellingLanguageFor('en-AU', ['fr-FR', 'en-CA']), 'en-CA');
@@ -47,17 +47,22 @@ test('English follows the English of the computer, and other languages have no w
   assert.equal(spellingLanguageFor('en-AU', ['en-IE']), 'en-GB');
   assert.equal(spellingLanguageFor('en-AU', ['de-DE']), 'en-AU');
   assert.equal(spellingLanguageFor('en-AU', []), 'en-AU');
-  assert.equal(spellingLanguageFor('fr', ['en-US']), null);
+  assert.equal(spellingLanguageFor('fr', ['en-US']), 'fr');
+  assert.equal(spellingLanguageFor('fi', ['en-US']), null);
 });
 
-test('a language without a word list is not checked with the list of another one', () => {
+test('a language without a word list is not checked with the list of another one', t => {
+  const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'brightdesk-spelling-'));
+  t.after(() => fs.rmSync(userData, { recursive: true, force: true }));
   const choose = (platform, proofingCode) => {
     let set = null;
-    const session = { availableSpellCheckerLanguages: ['en-AU', 'fr'], setSpellCheckerLanguages: languages => { set = languages; } };
-    return [chooseSpellingLanguage({ session, proofingCode, computerLanguages: ['en-AU'], platform }), set];
+    const session = { availableSpellCheckerLanguages: ['en-AU', 'fi'], setSpellCheckerLanguages: languages => { set = languages; } };
+    return [chooseSpellingLanguage({ session, proofingCode, computerLanguages: ['en-AU'], userData, platform }), set];
   };
   assert.deepEqual(choose('linux', 'en-AU'), ['en-AU', ['en-AU']]);
-  assert.deepEqual(choose('linux', 'fr'), [null, []]);
+  assert.deepEqual(choose('linux', 'fr'), ['fr', ['fr']]);
   assert.deepEqual(choose('win32', 'fr'), ['fr', ['fr']]);
+  assert.deepEqual(choose('linux', 'fi'), [null, []]);
+  assert.deepEqual(choose('win32', 'fi'), ['fi', ['fi']]);
   assert.deepEqual(choose('win32', 'am'), [null, []]);
 });

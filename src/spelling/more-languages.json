@@ -1,0 +1,132 @@
+{
+  "source": "https://github.com/electron/electron/releases/download/v45.8.2/hunspell_dictionaries.zip",
+  "madeFrom": "https://chromium.googlesource.com/chromium/deps/hunspell_dictionaries/+/7829d0c2864eb4a17d3d28e09160621ed1f76728",
+  "sourceFiles": "https://github.com/conz20/Brightdesk-Localization/tree/main/resources/spelling-sources",
+  "languages": {
+    "fr": {
+      "file": "fr-FR-3-0.bdic",
+      "sha256": "6cffc13b549c33d44180a3a7b13943fe0eadfbe80bcdbccc76f67c55c2012968",
+      "licence": "MPL-2.0"
+    },
+    "it": {
+      "file": "it-IT-3-0.bdic",
+      "sha256": "8b83a0d4bba4cfcd4a4e7ee89b703014a00a5c08e721e568a5c552a732827fff",
+      "licence": "GPL-2.0-or-later"
+    },
+    "ru": {
+      "file": "ru-RU-3-0.bdic",
+      "sha256": "92dcc64fb0b0c065b443abf9de6fb58116b2a64c49427d3715fa7536ad1c53b8",
+      "licence": "BSD-3-Clause"
+    },
+    "nl": {
+      "file": "nl-NL-3-0.bdic",
+      "sha256": "43eea1bd8149c1a24f4388ade6a261a981ca2e786e7df12e606295a8024b150e",
+      "licence": "BSD-3-Clause OR CC-BY-3.0"
+    },
+    "sv": {
+      "file": "sv-SE-3-0.bdic",
+      "sha256": "1823f1ae5ed2b1568924894d6447c2efa5bd5510cd71cd4bd2e9e251ff367447",
+      "licence": "LGPL-3.0-only"
+    },
+    "fa": {
+      "file": "fa-IR-9-0.bdic",
+      "sha256": "8c0084622b9ec19f9bb4a024e3df497ecc615a33a095f2e0a5db9eb7a1655031",
+      "licence": "Apache-2.0"
+    },
+    "ro": {
+      "file": "ro-RO-3-0.bdic",
+      "sha256": "0db54e3f28291d0fd28f049a61a76ade5a98591b6ae16cb7113e2561b0760ec4",
+      "licence": "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1"
+    },
+    "de": {
+      "file": "de-DE-3-0.bdic",
+      "sha256": "14c3a501b0c684dc3021a6154126a6058ad380b66d098cc48151ff4d1a2eb437",
+      "licence": "GPL-2.0-only OR GPL-3.0-only",
+      "convertedFrom": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/de"
+    },
+    "es": {
+      "file": "es-ES-3-0.bdic",
+      "sha256": "e16117898aec4a623208570b4098f28a78555cf31f6888803a7e36acecb56fda",
+      "licence": "GPL-3.0-or-later OR LGPL-3.0-or-later OR MPL-1.1-or-later",
+      "convertedFrom": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/es"
+    },
+    "tr": {
+      "file": "tr-TR-4-0.bdic",
+      "sha256": "5138ac99d1b81417352187192899daa3b3853bf70824cffe115d0269a1a71692",
+      "licence": "MIT",
+      "convertedFrom": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/tr"
+    },
+    "el": {
+      "file": "el-GR-3-0.bdic",
+      "sha256": "811b9d29bd67f63afc67734a852b5258ba502fa176bd431787f5a0f5eb89116b",
+      "licence": "MPL-1.1 OR GPL-2.0 OR LGPL-2.1",
+      "convertedFrom": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/el"
+    },
+    "he": {
+      "file": "he-IL-3-0.bdic",
+      "sha256": "4364d1eedb7cdc2d93aa9145bd0b4c62a7cae8cea04561d7156027dadf8a3fc0",
+      "licence": "AGPL-3.0-only",
+      "convertedFrom": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/he"
+    },
+    "da": {
+      "file": "da-DK-3-0.bdic",
+      "sha256": "5b369561da2c13c038e2a0fef1961ffd0f16ba374e5f94db49863c52bee484d0",
+      "licence": "GPL-2.0 OR LGPL-2.1 OR MPL-1.1",
+      "convertedFrom": "https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/da"
+    },
+    "cs": {
+      "file": "cs-CZ-3-0.bdic",
+      "sha256": "72f611fab36a24a335f611fae00a402c49e1309627d2fca289879c85e03a46d1",
+      "licence": "GPL-2.0",
+      "convertedFrom": "Ubuntu 24.04 package hunspell-cs 1:24.2.1-1"
+    },
+    "id": {
+      "file": "id-ID-3-0.bdic",
+      "sha256": "4c5967ec65907a49a175e497661a69ef56f1a413d81b954ea790b933696ecb68",
+      "licence": "LGPL-3.0",
+      "convertedFrom": "Ubuntu 24.04 package hunspell-id 1:24.2.1-1"
+    },
+    "ko": {
+      "file": "ko-3-0.bdic",
+      "sha256": "c3f96ac68d24d9e50a9cfb4054842093d41d5c923229770a4fcd525c12f180bb",
+      "licence": "GPL-3.0-or-later",
+      "convertedFrom": "Ubuntu 24.04 package hunspell-ko 0.7.94-2"
+    },
+    "nb": {
+      "file": "nb-NO-3-0.bdic",
+      "sha256": "7912467f909bfd26aefeec4b461d88fab22ddc5b6528bb6340c445ffd8ed6215",
+      "licence": "GPL-2.0",
+      "convertedFrom": "Ubuntu 24.04 package hunspell-no 1:24.2.1-1"
+    },
+    "pl": {
+      "file": "pl-PL-3-0.bdic",
+      "sha256": "32682fa3eb3ad1782d0fe0dc36a8a8694ee3473fcd0d7b81bf421fb9961bb4b3",
+      "licence": "GPL OR LGPL OR MPL OR Apache-2.0 OR CC-SA-1.0",
+      "convertedFrom": "Ubuntu 24.04 package hunspell-pl 1:24.2.1-1"
+    },
+    "pt-BR": {
+      "file": "pt-BR-3-0.bdic",
+      "sha256": "67332b54ac8327742f801ba2398d6a2c6973551e88a924073bf9f52c2e7dbd44",
+      "licence": "LGPL-3.0 OR MPL",
+      "convertedFrom": "Ubuntu 24.04 package hunspell-pt-br 1:24.2.1-1"
+    },
+    "sk": {
+      "file": "sk-SK-3-0.bdic",
+      "sha256": "e80c2a037814de2604647d364d1b4786fd7a92c1d2938cde655e6fa5c4d116a2",
+      "licence": "GPL-2.0 OR LGPL-2.1 OR MPL-1.1",
+      "convertedFrom": "Ubuntu 24.04 package hunspell-sk 1:24.2.1-1"
+    },
+    "uk": {
+      "file": "uk-UA-5-0.bdic",
+      "sha256": "dfa2b9d9239c463616c2996c3d7502de9189e16325e0163f50adde607865d86f",
+      "licence": "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1",
+      "convertedFrom": "Ubuntu 24.04 package hunspell-uk 1:24.2.1-1"
+    },
+    "vi": {
+      "file": "vi-VN-3-0.bdic",
+      "sha256": "858298a3b84834190ec37071d03694543e8e8c8b196aa1e748441c832d69a4be",
+      "licence": "GPL-2.0",
+      "convertedFrom": "Ubuntu 24.04 package hunspell-vi 1:24.2.1-1"
+    }
+  }
+}
