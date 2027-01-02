@@ -977,5 +977,19 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "ይህ ከ250,000 በላይ ሕዋሶችን ይሠራል።",
   "This file has more than 256 sheets.": "ይህ ፋይል ከ256 በላይ ሉሆች አሉት።",
   "This file could not be imported.": "ይህን ፋይል ማስመጣት አልተቻለም።",
-  "Always show the ribbon": "ሪባኑን ሁልጊዜ አሳይ"
+  "Always show the ribbon": "ሪባኑን ሁልጊዜ አሳይ",
+  "Formatting for the selected text": "ለተመረጠው ጽሑፍ ቅርጸት",
+  "{name} stopped and needs to restart": "{name} ቆሟል እና እንደገና መጀመር አለበት",
+  "{name} keeps stopping": "{name} በተደጋጋሚ ይቆማል",
+  "Work you have saved is safe.": "ያስቀመጡት ሥራ ደህንነቱ የተጠበቀ ነው።",
+  "Changes you had not saved may be lost.": "ያላስቀመጧቸው ለውጦች ሊጠፉ ይችላሉ።",
+  "If it stops again, close {name}, restart your computer and open it again.": "እንደገና ከቆመ {name}ን ዝጉ፣ ኮምፒውተርዎን እንደገና ያስጀምሩ እና እንደገና ይክፈቱት።",
+  "Restart": "እንደገና አስጀምር",
+  "Some saved work in {name} was damaged": "በ{name} ውስጥ የተቀመጠ አንዳንድ ሥራ ተበላሽቷል",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} ሊከፍተው ስላልቻለ ያለ እሱ ጀምሯል። የተበላሸው ሥራ ቅጂ በዚህ ኮምፒውተር ላይ ተቀምጧል።",
+  "Save the damaged copy as a file": "የተበላሸውን ቅጂ እንደ ፋይል አስቀምጥ",
+  "Do you want to save your changes?": "ለውጦችዎን ማስቀመጥ ይፈልጋሉ?",
+  "Don't save": "አታስቀምጥ",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "ራስ-ማስቀመጥ ጠፍቷል። ካላስቀመጡ የቅርብ ጊዜ ለውጦችዎ ይጠፋሉ።",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} የቅርብ ጊዜ ለውጦችዎን ማስቀመጥ አልቻለም። እንደገና ለመሞከር “አስቀምጥ”ን ይምረጡ። ካላስቀመጡ ይጠፋሉ።"
 }

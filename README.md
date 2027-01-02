@@ -114,6 +114,8 @@ These are configured build targets, not confirmation that a package has passed i
 ## The Notes window
 
 - Work in the Notes window: a ribbon with File, Home, Insert and more, notebooks and pages at the side, and the page itself, in light and dark.
+- Select text with the mouse and a small formatting bar appears just above it, as in OneNote: bold, italic, underline, highlight, text colour, bullets, numbering and indents. It uses the same commands as the Home ribbon and goes away when you type, click elsewhere or scroll.
+- Right-click chosen words and the same formatting bar shows just above the menu, as OneNote does.
 - The ribbon always fits the window: when it is narrow, small buttons keep only their icons (their names stay as tips), then whole groups fold into one button that opens them.
 - The ribbon can be collapsed to its tabs and shown again, with the button at the end of the tab row, Ctrl+F1, or by double-clicking a tab. While collapsed, clicking a tab opens its commands over the page until one is used. The choice is remembered.
 - Turn AutoSave on or off at the top left. When it is off, changes wait for Save, the title bar shows "Not saved", and closing asks whether to save.
@@ -139,6 +141,97 @@ The print preview uses PDF.js 6.5.438 from Mozilla (Apache License 2.0), kept in
 `src/frame/` holds the window shared by the Brightdesk products, and `src/notes-window.js` holds the parts that belong to Notes. Dictation uses `sherpa-onnx` 2.0.4 and the Moonshine Tiny English model, a Thai Zipformer model for Thai, and the multilingual Whisper base model for 17 other languages, which `scripts/prepare-speech-model.js` fetches and checks when Notes is packaged; Notes itself never downloads them. On the three real Thai recordings supplied with the Thai model, it got 14% of characters wrong and Whisper base got 78% wrong. That is a small test, and those recordings may favour the Thai model. Dictation has been checked on Linux only, with a recording played through a pretend microphone. Real microphones, Windows, macOS and Australian accents are still to be tested.
 
 If Notes' own speech files cannot start, Brightdesk Voice takes over for English. It runs the Moonshine model in its own native host, which the installer carries in `native-host/dictation`, and hears the microphone itself, on this computer. `src/frame/speech-backup.js` decides when Voice may help: only for English, and not when the microphone is missing or not allowed. Copies without that folder, such as Intel Macs, keep Notes' own dictation only. Voice dictation was checked in Brightdesk Voice's own CI on Linux, Windows x64 and Apple Silicon macOS with synthetic speech; it has not been tried inside an installed Notes yet.
+
+## Keyboard shortcuts
+
+Press F1 (Fn+F1 on a Mac) to see this list while you work.
+
+| What it does | Mac | Windows | Linux |
+| --- | --- | --- | --- |
+| **Write** |  |  |  |
+| Bold | Cmd+B | Ctrl+B | Ctrl+B |
+| Italic | Cmd+I | Ctrl+I | Ctrl+I |
+| Underline | Cmd+U | Ctrl+U | Ctrl+U |
+| Strikethrough | Option+- | Alt+- | Alt+- |
+| Superscript | Cmd+Shift+= | Ctrl+Shift+= | Ctrl+Shift+= |
+| Subscript | Cmd+Shift+- | Ctrl+Shift+- | Ctrl+Shift+- |
+| Highlight | Cmd+Option+H | Ctrl+Alt+H | Ctrl+Alt+H |
+| Bullets | Cmd+. | Ctrl+. | Ctrl+. |
+| Numbering | Cmd+/ | Ctrl+/ | Ctrl+/ |
+| Increase indent | Option+Shift+Right | Alt+Shift+Right | Alt+Shift+Right |
+| Decrease indent | Option+Shift+Left | Alt+Shift+Left | Alt+Shift+Left |
+| Align left | Cmd+L | Ctrl+L | Ctrl+L |
+| Align right | Cmd+R | Ctrl+R | Ctrl+R |
+| **Headings and tags** |  |  |  |
+| Heading 1 | Cmd+Option+1 | Ctrl+Alt+1 | Ctrl+Alt+1 |
+| Heading 2 | Cmd+Option+2 | Ctrl+Alt+2 | Ctrl+Alt+2 |
+| Heading 3 | Cmd+Option+3 | Ctrl+Alt+3 | Ctrl+Alt+3 |
+| Heading 4 | Cmd+Option+4 | Ctrl+Alt+4 | Ctrl+Alt+4 |
+| Heading 5 | Cmd+Option+5 | Ctrl+Alt+5 | Ctrl+Alt+5 |
+| Heading 6 | Cmd+Option+6 | Ctrl+Alt+6 | Ctrl+Alt+6 |
+| Normal | Cmd+Shift+N | Ctrl+Shift+N | Ctrl+Shift+N |
+| To Do tag | Cmd+1 | Ctrl+1 | Ctrl+1 |
+| Important tag | Cmd+2 | Ctrl+2 | Ctrl+2 |
+| Question tag | Cmd+3 | Ctrl+3 | Ctrl+3 |
+| Follow up today | Cmd+Shift+1 | Ctrl+Shift+1 | Ctrl+Shift+1 |
+| Follow up tomorrow | Cmd+Shift+2 | Ctrl+Shift+2 | Ctrl+Shift+2 |
+| Follow up this week | Cmd+Shift+3 \* | Ctrl+Shift+3 | Ctrl+Shift+3 |
+| Follow up next week | Cmd+Shift+4 \* | Ctrl+Shift+4 | Ctrl+Shift+4 |
+| Find tags | Cmd+Shift+F | Ctrl+Shift+F | Ctrl+Shift+F |
+| **Add to the page** |  |  |  |
+| Link | Cmd+K | Ctrl+K | Ctrl+K |
+| Equation | Option+= | Alt+= | Alt+= |
+| Screen clipping | Cmd+Shift+S | Ctrl+Shift+S | Ctrl+Shift+S |
+| Today's date | Option+Shift+D | Alt+Shift+D | Alt+Shift+D |
+| The time now | Option+Shift+T | Alt+Shift+T | Alt+Shift+T |
+| The date and time | Option+Shift+F | Alt+Shift+F | Alt+Shift+F |
+| **Pages and sections** |  |  |  |
+| New page | Cmd+N | Ctrl+N | Ctrl+N |
+| New page under this one | Cmd+Option+Shift+N | Ctrl+Alt+Shift+N | Ctrl+Alt+Shift+N |
+| New section | Cmd+T | Ctrl+T | Ctrl+T |
+| Next page | Cmd+Fn+Down | Ctrl+Page Down | Ctrl+Page Down |
+| Previous page | Cmd+Fn+Up | Ctrl+Page Up | Ctrl+Page Up |
+| First page | Option+Fn+Left | Alt+Home | Alt+Home |
+| Last page | Option+Fn+Right | Alt+End | Alt+End |
+| Next section | Ctrl+Tab | Ctrl+Tab | Ctrl+Tab |
+| Previous section | Ctrl+Shift+Tab | Ctrl+Shift+Tab | Ctrl+Shift+Tab |
+| Move this page up | Option+Shift+Up | Alt+Shift+Up | Alt+Shift+Up |
+| Move this page down | Option+Shift+Down | Alt+Shift+Down | Alt+Shift+Down |
+| Page title | Cmd+Shift+T | Ctrl+Shift+T | Ctrl+Shift+T |
+| Lock every protected section | Cmd+Option+L | Ctrl+Alt+L | Ctrl+Alt+L |
+| **Find and view** |  |  |  |
+| Search all notes | Cmd+E | Ctrl+E | Ctrl+E |
+| Find | Cmd+F | Ctrl+F | Ctrl+F |
+| Spell check | Fn+F7 | F7 | F7 |
+| Email this page | Cmd+Shift+E | Ctrl+Shift+E | Ctrl+Shift+E |
+| Read aloud | Cmd+Option+Space \* | Ctrl+Alt+Space | Ctrl+Alt+Space |
+| Dock to the side of the screen | Cmd+Option+D \* | Ctrl+Alt+D | Ctrl+Alt+D |
+| Only the page | Fn+F11 \* | F11 | F11 |
+| Zoom to 100% | Cmd+0 | Ctrl+0 | Ctrl+0 |
+| Zoom in | Cmd++ or Cmd+= | Ctrl++ or Ctrl+= | Ctrl++ or Ctrl+= |
+| Zoom out | Cmd+- | Ctrl+- | Ctrl+- |
+| **Everywhere** |  |  |  |
+| Save | Cmd+S | Ctrl+S | Ctrl+S |
+| Open a file | Cmd+O | Ctrl+O | Ctrl+O |
+| Print | Cmd+P | Ctrl+P | Ctrl+P |
+| Undo | Cmd+Z | Ctrl+Z | Ctrl+Z |
+| Redo | Cmd+Y | Ctrl+Y | Ctrl+Y |
+| Cut | Cmd+X | Ctrl+X | Ctrl+X |
+| Copy | Cmd+C | Ctrl+C | Ctrl+C |
+| Paste | Cmd+V | Ctrl+V | Ctrl+V |
+| Search for a command | Option+Q | Alt+Q | Alt+Q |
+| Show or hide the ribbon | Cmd+Fn+F1 | Ctrl+F1 | Ctrl+F1 |
+| Move to the next part of the window | Fn+F6 | F6 | F6 |
+| Move to the previous part of the window | Shift+Fn+F6 | Shift+F6 | Shift+F6 |
+| Save as, or export | Fn+F12 | F12 | F12 |
+| Close the window | Cmd+W | Ctrl+W | Ctrl+W |
+| Start or stop dictation | Option+\` | Alt+\` | Alt+\` |
+| Show this list | Fn+F1 | F1 | F1 |
+| Open a tab | No shortcut | Alt and the letter of the tab | Alt and the letter of the tab |
+
+\* macOS normally uses these keys itself. To use them here, turn off the macOS one in System Settings > Keyboard > Keyboard Shortcuts.
+
+Some Linux desktops also keep a few Alt and Ctrl+Alt keys for themselves. You can change those in the settings of the desktop.
 
 ## Notes workspace and interoperability
 
@@ -182,15 +275,11 @@ Installers are built and verified by this repository's release workflow. Publish
 
 The complete ten-product desktop suite remains available from [Brightdesk-suite](https://github.com/conz20/Brightdesk-suite).
 
-### Opening Brightdesk Notes on a Mac for the first time
+### Brightdesk Notes on a Mac
 
-The Mac installers are not yet signed by Apple, so the first time you open Brightdesk Notes, macOS stops it and says it cannot check it for harmful software. Brightdesk works the same once it is open, including dictation. To open it the first time:
+The Mac installers are offered to customers once Apple has approved them and one has opened with no warning on a real Mac. Nobody is asked to change a security setting. macOS asks once for the microphone the first time you dictate.
 
-1. Open **System Settings** and click **Privacy & Security**.
-2. Scroll down to **Security**, find the message about Brightdesk Notes and click **Open Anyway**.
-3. Click **Open Anyway** again and enter your Mac password.
-
-After that, Brightdesk Notes opens normally every time. macOS asks once for the microphone the first time you dictate. Since macOS Sequoia, Control-clicking the product and choosing Open no longer gets past this check, so use the steps above. The same steps appear on the last screen of the Mac installer.
+A check for updates sends nothing about you, your work or your computer: `tests/update-privacy.test.js` checks this.
 
 ## Quality and security
 
@@ -202,7 +291,7 @@ The macOS installer is universal: it runs on Apple-chip and Intel Macs. After th
 
 Use Node.js **26.15.1**.
 
-The current `main` branch pins Electron **45.8.2**, which embeds Node.js **24.24.0**. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**. Brightdesk Voice is installed from its pinned Git revision over HTTPS, so a fresh install does not need GitHub SSH keys. Electron's bundled runtime is separate from the development runtime. The separate consolidated toolchain update in [Brightdesk Notes PR #51](https://github.com/conz20/Brightdesk-Notes/pull/51) remains a draft and is not treated as merged or verified.
+The current `main` branch pins Electron **45.8.3**, which embeds Node.js **24.24.0**. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**. Brightdesk Voice is installed from its pinned Git revision over HTTPS, so a fresh install does not need GitHub SSH keys. Electron's bundled runtime is separate from the development runtime. The separate consolidated toolchain update in [Brightdesk Notes PR #51](https://github.com/conz20/Brightdesk-Notes/pull/51) remains a draft and is not treated as merged or verified.
 
     npm ci
     npm start
@@ -234,7 +323,7 @@ MIT does not grant a general right to present a modified build as an official Br
 
 ## CI and installer build cadence
 
-The routine private-repository validation pipeline is prepared in [`.circleci/config.yml`](.circleci/config.yml). It uses pinned Node.js **26.15.1** and Rust **1.100.1**, runs the Node.js tests, Rust formatting/tests/Clippy, Linux native-helper build, release preflight, dependency audit and README freshness check. It is configured for the `main` branch only and uses one medium Linux Docker job.
+The routine private-repository validation pipeline is prepared in [`.circleci/config.yml`](.circleci/config.yml). It uses pinned Node.js **26.15.1** and Rust **1.101.0**, runs the Node.js tests, Rust formatting/tests/Clippy, Linux native-helper build, release preflight, dependency audit and README freshness check. It is configured for the `main` branch only and uses one medium Linux Docker job.
 
 **Activation is required:** the repository owner must create or sign in to a CircleCI Free account, connect GitHub, and grant the CircleCI GitHub App access to **Brightdesk-Notes only**. This gives CircleCI access to the private source code so it can check out and validate the repository. CircleCI's published Free plan currently states no credit card is required, includes 30,000 credits per month (up to 3,000 minutes on the medium Docker resource class used here), and supports up to five active users. Free credits are capped; builds stop when they are exhausted. Do not select a paid plan or purchase extra credits. See [CircleCI Free pricing](https://circleci.com/pricing/) and [CircleCI's GitHub connection steps](https://circleci.com/docs/guides/getting-started/create-project/).
 
@@ -354,7 +443,7 @@ On Windows and Linux, Electron's built-in spell checker used to download diction
 
 Wrong words are underlined in red while somebody types. A right click in a text box offers up to five corrections, with Cut, Copy and Paste (`src/spelling-menu.js`). There is no "add to dictionary" yet. Linux does not check other languages. `tests/spelling.e2e.test.js` checks this in the real program, with the offline checks.
 
-The word lists are the files Electron publishes with version 45.8.2 (`src/spelling/files.json` has their SHA-256). They are made from SCOWL. Their licences are beside them.
+The word lists are the files Electron publishes with version 45.8.3 (`src/spelling/files.json` has their SHA-256). They are made from SCOWL. Their licences are beside them.
 
 ### NoteCraft export and ordinary text
 
@@ -364,9 +453,25 @@ The export safety check now looks for event handlers and unsafe addresses inside
 
 `src/storage-durability.js` writes saved work to disk every second. Before this, work shown as saved could be lost if the program was forced to stop within a few seconds. Changes from the last second or so can still be lost.
 
+### A window that stops
+
+If the Notes window stops working, `src/frame/window-recovery.js` says so and offers **Restart** and **Close**. Before this, the window stayed blank without a word. Restart opens the window again with the saved work. Changes that had not been saved, with AutoSave off, may be lost, and the message says so. After three stops within two minutes, it also says what else to try. The message is in the language chosen for the menus, and in English if those words cannot be read. Nothing is sent anywhere.
+
+`tests/window-recovery.e2e.test.js` stops the real window by force and looks for the saved work afterwards. It runs with the offline acceptance tests.
+
+When a save fails, closing the window says so and keeps it open until the work is saved or the person chooses otherwise. The question is in the language chosen for the menus.
+
+Saved work that cannot be read is never written over. Brightdesk Notes keeps the damaged copy on this computer, starts without it, says so in the chosen language and offers to save the copy as a file. The next damaged copy takes its place.
+
 ### Language files after an update
 
 The program used to refuse to start when the language file on the computer differed from its own, which every update with new wording would have caused. `src/language-pack-store.js` now replaces that file with the copy inside the program. A changed file is never used.
+
+### Mac install window and Linux software centres
+
+The `.dmg` opens a window in the colours of the Brightdesk Notes icon. `scripts/make-mac-window.js` draws only the background, from `installer/mac-window/layout.js`; the icon in the window is the product's own. The window still needs to be looked at on a real Mac.
+
+`installer/linux/org.brightdesk.notes.metainfo.xml` is what Linux software centres show about Brightdesk Notes. The `.deb` puts it in place. Screenshots and the release date are added when the first version is published.
 
 ### Installer icon
 
@@ -417,6 +522,7 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 - **Insert space and Format Painter.** Insert space pushes the page down from where you drag. Format Painter copies the look of one text to another, and a double-click keeps it on.
 - **Follow-up tasks and Find Tags.** Follow up adds a task for today, tomorrow, this week or next week, with a reminder at nine in the morning. A click on the box ticks a task. Find tags lists every tag and marks late tasks.
 - **Dated backups.** Notes makes one backup on each day it is used and keeps the newest ten on this computer. History > Backups goes back to one, after backing up the notebooks as they are now. Backups asked for in the same second are made one after another, and each is kept.
+- **Opening a file never loses your notebooks.** File > Open puts a text file on a new page beside your other pages. Opening a Brightdesk project replaces the notebooks, so they are backed up first and the list of backups opens, ready to go back. If the backup cannot be made, or the file has no notebooks in it, nothing changes. `tests/open-keeps-notebooks.e2e.test.js` checks this in the real window.
 - **Read aloud.** View > Read aloud reads the page, or only the words that are selected, with a voice of the computer. The sentence and the word are marked as it reads, and the speed and the voice can be changed. Only voices that work on the computer itself are used, so no words leave it.
 - **Immersive Reader.** View > Immersive Reader shows the page in a calm full view with large text, wide spacing, paper colours, syllables and a line focus, and can read it aloud.
 - **File printout.** Insert > File printout shows the pages of a PDF on the page. Word, Excel and text files get a PDF copy that is made on the computer, with simpler formatting than the original. The file itself is kept with the page.
@@ -437,9 +543,17 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 
 OneNote sections, notebooks and packages are read and written on this computer by a small Rust program. Exported notebooks name Brightdesk Notes as the author of each paragraph, as Microsoft's format requires, and never the person. They have been read back by an independent reader; opening them in Microsoft OneNote itself is not yet checked. Every installer build starts the packaged program and checks that Rust exports a notebook and reads it back inside it, on Windows, macOS and Linux. Rust works only on this computer and has no network access. If the OneNote helper crashes without an answer, Brightdesk Notes starts it once more on a fresh private copy of the files. If it stops again, a plain message says that nothing was changed; the technical reason is written only to the local program log. There is no JavaScript OneNote reader or writer, so OneNote files need this helper. All other notebook work does not.
 
-## When the Mac checks run
+## The former Suite
 
-The tests run on every change to Brightdesk Notes, on Linux and, for the window and font tests, on Windows too. The Windows and Linux installers and voice parts are built once a day, early in the morning Sydney time, and in runs started by hand. A release always builds its own installers first, and checks them and their voice parts. Building them on every change held all work up for hours, so a fault in an installer can take up to a day to show. The Mac checks run once a day, early in the morning Sydney time, and in every run started by hand, which includes every release. The free GitHub plan has few Mac machines, and running them on every change held all work up for more than a day. A fault that affects only Mac can therefore reach `main` and be found the next morning. The project owner approved this on 28 December 2026.
+Brightdesk Notes is a product of its own. The former Suite's welcome page, product list and product centre have been removed. If saved settings cannot be read, Notes still opens.
+
+## While the window opens
+
+Nothing is drawn until the Brightdesk Notes window has started. Before this, the page the window is built from showed for a moment each time the window opened.
+
+## When the checks run
+
+Every check runs on every change to Brightdesk Notes, on Windows, on macOS (Apple silicon and an Intel Mac) and on Linux: the tests, and the installers, which are built, installed and used offline, with their voice parts. The same checks also run once a day, early in the morning Sydney time, and in runs started by hand. A release builds and checks its own installers and their voice parts before anything is published. The owner asked for no check to be skipped, so a change can wait longer for GitHub's machines.
 
 ### Dependency security note
 
@@ -448,3 +562,4 @@ The build-time `js-yaml` dependency is locked to patched version `4.3.3` to addr
 ### Stage 2 attachment replacement protection
 
 Notes attachment replacement during restore, lock/unlock and recovery now uses the same flushed, atomic safe-save helper as document exports. The new failure-injection test stops the actual attachment replacement at file creation, partial write, flush and rename, verifies the previously stored attachment stays byte-for-byte intact with no partial file left behind, then confirms a subsequent replacement succeeds. Attachment IDs, file formats and the Notes customer workflow are unchanged.
+

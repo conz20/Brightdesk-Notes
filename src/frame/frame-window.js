@@ -17,6 +17,7 @@
   let saveWord = '';
   let saveWordTimer = null;
   let notSaved = false;
+  let saveFailed = false;
   let fileArea = null;
   let history = null;
 
@@ -67,6 +68,7 @@
     $('bd-autosave').setAttribute('aria-checked', String(enabled));
     $('bd-autosave-word').textContent = enabled ? 'On' : 'Off';
     notSaved = unsaved;
+    saveFailed = failed;
     saveWord = failed ? 'Could not save locally' : unsaved ? 'Not saved' : 'Saved on this device';
     $('save-status').textContent = saveWord;
     remindOnClose();
@@ -75,7 +77,7 @@
   // Work that is still going on, such as a recording, also asks for a moment before the window closes.
   function remindOnClose() {
     void window.brightdesk
-      .setUnsavedChanges(notSaved || product.isBusy?.() === true)
+      .setUnsavedChanges(notSaved || product.isBusy?.() === true, saveFailed)
       .catch(error => console.warn('The close reminder could not be updated.', error));
   }
 
