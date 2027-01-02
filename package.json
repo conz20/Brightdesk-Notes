@@ -91,7 +91,7 @@
     "docx": "9.21.0",
     "electron-updater": "6.8.12",
     "exceljs": "4.4.0",
-    "fast-xml-parser": "5.12.1",
+    "fast-xml-parser": "5.12.2",
     "jszip": "3.10.2",
     "mammoth": "1.13.1",
     "nspell": "2.1.5",
