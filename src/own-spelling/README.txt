@@ -1,8 +1,12 @@
-The spelling checker for Arabic, Filipino, Finnish, Hungarian, Malay and Urdu
+The spelling checker for 26 languages
 
-The engine and the lists are separate files and keep the licences of their makers. Brightdesk has not changed them.
+Amharic, Arabic, Bengali, Burmese, Filipino, Finnish, Gujarati, Hausa, Hindi, Hungarian, Igbo, Kannada, Khmer,
+Malay, Malayalam, Marathi, Nepali, Punjabi, Sinhala, Swahili, Tamil, Telugu, Thai, Urdu, Yoruba and Zulu.
+
+The engine and the lists are separate files and keep the licences of their makers. Brightdesk has not changed the
+engine or the lists of other makers. It made twenty of the lists itself, as the last part of this file says.
 The full licence texts are in LICENSES.txt. lists.json has the SHA-256 of every file, which is checked before use.
-The lists are the source files themselves. Arabic, Filipino and Hungarian are from the packages of Ubuntu 24.04.
+The lists are the source files themselves; gzip only packs the ones that end in .gz. Arabic, Filipino and Hungarian are from the packages of Ubuntu 24.04.
 
 ==============================================================================
 hunspell.mjs - Hunspell 1.7.3 (MPL-1.1 OR GPL-2.0 OR LGPL-2.1), built by @farscrl/hunspell-wasm 1.0.1 (MIT)
@@ -178,3 +182,71 @@ Urdu: ur.aff and ur.dic, from hunspell-ur 0.64 - LGPL-2.0-or-later
 Urdu Dictionary 0.64 by Kashif Aqeel, https://addons.mozilla.org/firefox/addon/urdu-dictionary/, released under the
 GNU Lesser General Public License, version 2 or later. The words come from www.crulp.org and from contributors at
 www.urduweb.org/mehfil. These are the files in the package hunspell-ur of Fedora and CentOS.
+
+==============================================================================
+Twenty lists made by Brightdesk - GPL-3.0-only
+==============================================================================
+
+Copyright (c) 2027 Brightdesk and the makers named below. Each list as a whole is free software under the GNU General
+Public License, version 3. You can copy, change and share it under that licence, without any warranty.
+
+The lists hold words, not texts. They were collected from the free sources below: a word is in a list when reviewed
+translations use it, or when several texts do. Where an older free list existed, its words were added. The words are also
+written the way a program window hands them to a checker, without joining signs.
+
+All twenty use words from:
+- Android (Android Open Source Project) and LineageOS, translations - Apache-2.0
+- Chromium, translations (The Chromium Authors) - BSD-3-Clause
+- LibreOffice, translations (The Document Foundation and contributors) - MPL-2.0
+- Firefox, translations (Mozilla and contributors) - MPL-2.0
+- MediaWiki, translations (translatewiki.net and contributors) - GPL-2.0-or-later
+- FrequencyWords by Hermit Dave, from OpenSubtitles - CC BY-SA 4.0
+- Unilex by Unicode, Inc. - Unicode-3.0
+- Common Voice sentences (Mozilla and contributors) - CC0-1.0
+- GATITOS by Google - CC BY 4.0
+- the wording of Brightdesk itself
+Not every one of them has every language.
+
+Bengali, Burmese, Gujarati, Hausa, Hindi, Igbo, Kannada, Malayalam, Marathi, Nepali, Punjabi, Swahili, Tamil, Telugu and
+Yoruba also use words from the Bible translations that eBible.org shares freely: of Biblica, the Indian Revised Version by
+Bridge Connectivity Solutions and the Unlocked Literal Bible of unfoldingWord (CC BY-SA 4.0), and in the public domain.
+
+Amharic: am.aff and am.dic.gz
+  Also from the Amharic word list of GNU Aspell (GPL); Keyman's Amharic model by the Ge'ez Frontier Foundation (MIT); Universal Dependencies treebank (CC BY-SA 4.0).
+Bengali: bn.aff and bn.dic.gz
+Gujarati: gu.aff and gu.dic.gz
+  Also from the Gujarati dictionary of the Utkarsh Project, by Kartik Mistry and others (GPL).
+Hausa: ha.aff and ha.dic.gz
+  Also from two Universal Dependencies treebanks by NorthernAutogramm and SouthernAutogramm (CC BY-SA 4.0); afrisauti-sentences (CC0).
+Hindi: hi.aff and hi.dic.gz
+  Also from the Hindi dictionary of janabhaaratii (GPL-2.0-or-later).
+Igbo: ig.aff and ig.dic.gz
+  Also from the dictionary of igbo_api by Ijemma Onwuzulike and contributors (Apache-2.0).
+Khmer: km.aff and km.dic.gz
+  Also from the Khmer dictionary of SBBIC (GPL-3.0).
+Kannada: kn.aff and kn.dic.gz
+  Also from the Kannada word list of GNU Aspell (GPL-3.0-or-later).
+Malayalam: ml.aff and ml.dic.gz
+  Also from the Malayalam dictionary of Santhosh Thottingal, Swathanthra Malayalam Computing (GPL-3.0-or-later); the Malayalam corpus of Swathanthra Malayalam Computing (CC BY-SA 3.0, used under 4.0 as it allows); Universal Dependencies treebank (CC BY-SA 4.0).
+Marathi: mr.aff and mr.dic.gz
+  Also from the Marathi word list of GNU Aspell (GPL-2.0-or-later); Universal Dependencies treebank (CC BY-SA 4.0).
+Burmese: my.aff and my.dic.gz
+  Also from the Burmese dictionary of ThanLwinSoft, with words of Judson's dictionary (LGPL-3.0).
+Nepali: ne.aff and ne.dic.gz
+  Also from the Nepali dictionary of Madan Puraskar Pustakalaya (LGPL-2.1).
+Punjabi: pa.aff and pa.dic.gz
+  Also from the Punjabi word list of GNU Aspell (GPL-2.0-or-later); Universal Dependencies treebank (CC BY-SA 4.0).
+Sinhala: si.aff and si.dic.gz
+  Also from the Sinhala dictionary of Laknath Semage (GPL-3.0-or-later); the Sinhala word list made for AnySoftKeyboard (Apache-2.0); Universal Dependencies treebank (CC BY-SA 4.0).
+Swahili: sw.aff and sw.dic.gz
+  Also from the Swahili dictionary of Jason Githeko and Alberto Escudero-Pascual (LGPL-2.1-or-later).
+Tamil: ta.aff and ta.dic.gz
+  Also from the Tamil word list of GNU Aspell (GPL-2.0-or-later); the word lists of open-tamil by Muthu Annamalai and contributors (MIT).
+Telugu: te.aff and te.dic.gz
+  Also from the Telugu dictionary of IndLinux and Arjuna Rao Chavala (GPL-2.0-or-later); Universal Dependencies treebank (CC BY-SA 4.0).
+Thai: th.aff and th.dic.gz
+  Also from the Thai dictionary of NECTEC (LGPL).
+Yoruba: yo.aff and yo.dic.gz
+  Also from yoruba-text by the Niger-Volta Language Technologies Institute, its folders with a free licence only (GPL-3.0); Universal Dependencies treebank YTB (CC BY-SA 4.0).
+Zulu: zu.aff and zu.dic.gz
+  Also from the Zulu dictionary of Dwayne Bailey and others, Translate.org.za (LGPL-2.1-or-later).

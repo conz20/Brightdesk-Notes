@@ -55,6 +55,9 @@ function ask(type, data) {
   });
 }
 
+// The language whose letters the window looks for. In Chinese and Japanese only English words are checked.
+const splitsLike = (language) => (/^(ja|zh)\b/i.test(language) ? "en-US" : language);
+
 // Checks with the list of this language from now on. Gives the language, or null when there is no list here for it.
 // Then the built-in checker does the work again.
 async function useOwnSpelling(contents, language, warn = console.warn) {
@@ -71,7 +74,7 @@ async function useOwnSpelling(contents, language, warn = console.warn) {
   }
   current = used;
   if (used) contents.session.setSpellCheckerLanguages([]);
-  contents.send("spelling:own", used, language);
+  contents.send("spelling:own", used, splitsLike(language));
   return used;
 }
 

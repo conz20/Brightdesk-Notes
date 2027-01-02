@@ -4,6 +4,18 @@
     "sha256": "b2f32ddc4a8289cb10631095bdd9abea8558539810eebc9cf0ed4da2a62f6d68"
   },
   "languages": {
+    "am": {
+      "rules": {
+        "file": "am.aff",
+        "sha256": "7b1151a89b8c8e31a1ec341734b0be5658eebbf50965d44ec1401770e1817fb6"
+      },
+      "words": {
+        "file": "am.dic.gz",
+        "sha256": "50f19a83de13d7fa3f1d8472f3cc2535f5f12f7efc78be6fab3b7455fd253aed"
+      },
+      "licence": "GPL-3.0-only",
+      "package": "made by Brightdesk, 3 January 2027"
+    },
     "ar": {
       "rules": {
         "file": "ar.aff",
@@ -15,6 +27,18 @@
       },
       "licence": "GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1",
       "package": "hunspell-ar 3.2-1.2"
+    },
+    "bn": {
+      "rules": {
+        "file": "bn.aff",
+        "sha256": "4e5d75ac11b265f954a449e6405aeb61a34d93232aad7190b5f2e33e2489cf65"
+      },
+      "words": {
+        "file": "bn.dic.gz",
+        "sha256": "3a54256f1b4859ea8a76153f2934768bafaf351a8230a89f4a1ba0127ca1e6b9"
+      },
+      "licence": "GPL-3.0-only",
+      "package": "made by Brightdesk, 3 January 2027"
     },
     "fi": {
       "rules": {
@@ -40,6 +64,42 @@
       "licence": "GPL-2.0-or-later",
       "package": "myspell-tl 0.4-0-22"
     },
+    "gu": {
+      "rules": {
+        "file": "gu.aff",
+        "sha256": "99fa916d311c4bb82195cd602b6e0860c63d66d1babcf940fc0308497aa9a797"
+      },
+      "words": {
+        "file": "gu.dic.gz",
+        "sha256": "cf15420b82449443d5e249890adeb6539475f7d4a88f46aff64ae893ff7eb89f"
+      },
+      "licence": "GPL-3.0-only",
+      "package": "made by Brightdesk, 3 January 2027"
+    },
+    "ha": {
+      "rules": {
+        "file": "ha.aff",
+        "sha256": "d402305faed5e8901dacb2a2144db47f601e24e2249a134a3de93684b222ff44"
+      },
+      "words": {
+        "file": "ha.dic.gz",
+        "sha256": "2f1bde3710267ed1981c5b728c128a5860c259c6287bec9b9cf495fc0b904751"
+      },
+      "licence": "GPL-3.0-only",
+      "package": "made by Brightdesk, 3 January 2027"
+    },
+    "hi": {
+      "rules": {
+        "file": "hi.aff",
+        "sha256": "fc470a08686e43125fcad2523ad97994d2aa23a2189c0a4c5fe5424e75fa0aa8"
+      },
+      "words": {
+        "file": "hi.dic.gz",
+        "sha256": "3366b0352e1961af79becb569f761a0c15b0f4b198be4fa8ad9e20143ad12cec"
+      },
+      "licence": "GPL-3.0-only",
+      "package": "made by Brightdesk, 3 January 2027"
+    },
     "hu": {
       "rules": {
         "file": "hu.aff",
@@ -51,6 +111,66 @@
       },
       "licence": "GPL-3.0-or-later OR LGPL-3.0-or-later OR MPL-2.0",
       "package": "hunspell-hu 1:24.2.1-1"
+    },
+    "ig": {
+      "rules": {
+        "file": "ig.aff",
+        "sha256": "84d50af3b1220dddf7894665cc719312003615dde362e3a2af005be996ead06b"
+      },
+      "words": {
+        "file": "ig.dic.gz",
+        "sha256": "424c6678e340e7e5d08a65f6f7521d02caca3c00b07eeecedc257aecfc7f200b"
+      },
+      "licence": "GPL-3.0-only",
+      "package": "made by Brightdesk, 3 January 2027"
+    },
+    "km": {
+      "rules": {
+        "file": "km.aff",
+        "sha256": "07b792d0d592ef3ba547d230a40bf812c4e0e94c0c00249753cfbe8139fb6941"
+      },
+      "words": {
+        "file": "km.dic.gz",
+        "sha256": "38ac562dbb68e9d4758583e64f11923b54d8101c4da0ffe67fe490ed001a230b"
+      },
+      "licence": "GPL-3.0-only",
+      "package": "made by Brightdesk, 3 January 2027"
+    },
+    "kn": {
+      "rules": {
+        "file": "kn.aff",
+        "sha256": "259cb8a1435c79071f0ca627b70e24137fe7ea2798c8da6fe7cf14823a550a5c"
+      },
+      "words": {
+        "file": "kn.dic.gz",
+        "sha256": "34f0acd5348b29f77ef4cad8611ae282a7307ee8f4017093c3c3a5cb7958f74c"
+      },
+      "licence": "GPL-3.0-only",
+      "package": "made by Brightdesk, 3 January 2027"
+    },
+    "ml": {
+      "rules": {
+        "file": "ml.aff",
+        "sha256": "6693e979b00ec4bb038b098be27166f70316fadd7777117bdc52f8625443b543"
+      },
+      "words": {
+        "file": "ml.dic.gz",
+        "sha256": "9da9d2092f692196a0c323792de6a9dce8e7640773a1e07053a481deb0467cec"
+      },
+      "licence": "GPL-3.0-only",
+      "package": "made by Brightdesk, 3 January 2027"
+    },
+    "mr": {
+      "rules": {
+        "file": "mr.aff",
+        "sha256": "549be3545c2fe56f0f7bba7ed02da58e2dc8d44ae58b68c6f610da09e8689989"
+      },
+      "words": {
+        "file": "mr.dic.gz",
+        "sha256": "6e8be1e3de5410313f3804121b110283d983fa5690d4452bce10514f2ce21907"
+      },
+      "licence": "GPL-3.0-only",
+      "package": "made by Brightdesk, 3 January 2027"
     },
     "ms": {
       "rules": {
@@ -64,6 +184,102 @@
       "licence": "GFDL-1.1-or-later AND GPL-1.0-or-later",
       "package": "MyEja, 30 October 2012"
     },
+    "my": {
+      "rules": {
+        "file": "my.aff",
+        "sha256": "253c631c1ce25af4397e824862ba46bc732caf04897c69e2f1a8fec81ba18d06"
+      },
+      "words": {
+        "file": "my.dic.gz",
+        "sha256": "79464dc15ded4f24b554cc445be11b94c6530755885d17f2a9cfc31107f44674"
+      },
+      "licence": "GPL-3.0-only",
+      "package": "made by Brightdesk, 3 January 2027"
+    },
+    "ne": {
+      "rules": {
+        "file": "ne.aff",
+        "sha256": "50c6c3410f8c8b8416e19e9cf8cb5470e34019e466f154f004167578ab258a2c"
+      },
+      "words": {
+        "file": "ne.dic.gz",
+        "sha256": "bcdfa1440067e163f778d8de292dd8485b4dca576f21c459095b1804e8b842ec"
+      },
+      "licence": "GPL-3.0-only",
+      "package": "made by Brightdesk, 3 January 2027"
+    },
+    "pa": {
+      "rules": {
+        "file": "pa.aff",
+        "sha256": "3658b1a33a81551531f07a6a2e2e4691b2003f213905db2d8a15cebab70be99a"
+      },
+      "words": {
+        "file": "pa.dic.gz",
+        "sha256": "528f61631eb56e9c8f1be53ed0dfbda2a16f31cba73ea0f881d23e800ce14b3c"
+      },
+      "licence": "GPL-3.0-only",
+      "package": "made by Brightdesk, 3 January 2027"
+    },
+    "si": {
+      "rules": {
+        "file": "si.aff",
+        "sha256": "d6fb3b4412e3d2a9513733fcc4ea5a9c4f2c6e8f2a555ffc20d81f12eb287344"
+      },
+      "words": {
+        "file": "si.dic.gz",
+        "sha256": "684a7ac0a1651acfd35770c7b62be27b24a7b3a620c7b132b989f1737d04686b"
+      },
+      "licence": "GPL-3.0-only",
+      "package": "made by Brightdesk, 3 January 2027"
+    },
+    "sw": {
+      "rules": {
+        "file": "sw.aff",
+        "sha256": "3647da5a748b002aa0152a8234e6c18ecde395dbf127277c1629c374115ac0ff"
+      },
+      "words": {
+        "file": "sw.dic.gz",
+        "sha256": "8e0ed2af14104a11723f250b3b9fe56db1867a6696c3194dd4da5785c6a27366"
+      },
+      "licence": "GPL-3.0-only",
+      "package": "made by Brightdesk, 3 January 2027"
+    },
+    "ta": {
+      "rules": {
+        "file": "ta.aff",
+        "sha256": "bc2ab45d25d570ef8c00f75797482b245cee9ca38f708a01074b2acd90db4564"
+      },
+      "words": {
+        "file": "ta.dic.gz",
+        "sha256": "377eb56d57bdd147c5896d504ec3728b14dbbce71af1b11fb1919c28a7bed39b"
+      },
+      "licence": "GPL-3.0-only",
+      "package": "made by Brightdesk, 3 January 2027"
+    },
+    "te": {
+      "rules": {
+        "file": "te.aff",
+        "sha256": "c1a24bff6fde90e8cf309839d2b378305d224eeeea684d9304bde4a99779d377"
+      },
+      "words": {
+        "file": "te.dic.gz",
+        "sha256": "ae06bd41981eea8e42fcd70898ad112d41e68c8c2ceac02d5d985dec19072fb0"
+      },
+      "licence": "GPL-3.0-only",
+      "package": "made by Brightdesk, 3 January 2027"
+    },
+    "th": {
+      "rules": {
+        "file": "th.aff",
+        "sha256": "4225fbc18817bb040bbebef54fcce93f5c799abf9b1d576ea7ef1887e3c5eaa5"
+      },
+      "words": {
+        "file": "th.dic.gz",
+        "sha256": "2d441d65d08ee86e56e0efa5747fb024906ded100d56ea5a1b60ad54e9688fea"
+      },
+      "licence": "GPL-3.0-only",
+      "package": "made by Brightdesk, 3 January 2027"
+    },
     "ur": {
       "rules": {
         "file": "ur.aff",
@@ -75,6 +291,30 @@
       },
       "licence": "LGPL-2.0-or-later",
       "package": "hunspell-ur 0.64"
+    },
+    "yo": {
+      "rules": {
+        "file": "yo.aff",
+        "sha256": "b96524965cbcae36d2d3cb58618aa0721bb1f6bd8510eb0889874309b3008a59"
+      },
+      "words": {
+        "file": "yo.dic.gz",
+        "sha256": "09a4796ced3a9710686ce40c15e8135b31061b7cba8e8f8c6ce873b0283e0f91"
+      },
+      "licence": "GPL-3.0-only",
+      "package": "made by Brightdesk, 3 January 2027"
+    },
+    "zu": {
+      "rules": {
+        "file": "zu.aff",
+        "sha256": "e10460d9d37c5b573b33d5e38ea3ccdef1be3fe4e5eb1f7bf204b13831d369e9"
+      },
+      "words": {
+        "file": "zu.dic.gz",
+        "sha256": "192c818a0a23f5358f6f6d86147957686a64027f257444919edac93e6f523a3d"
+      },
+      "licence": "GPL-3.0-only",
+      "package": "made by Brightdesk, 3 January 2027"
     }
   }
 }
