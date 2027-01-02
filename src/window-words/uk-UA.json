@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "Зберегти зміни?",
   "Don't save": "Не зберігати",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "Автозбереження: вимкнено. Якщо не зберегти, останні зміни буде втрачено.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "Програма {name} не змогла зберегти останні зміни. Виберіть «Зберегти», щоб спробувати ще раз. Якщо не зберегти, їх буде втрачено."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "Програма {name} не змогла зберегти останні зміни. Виберіть «Зберегти», щоб спробувати ще раз. Якщо не зберегти, їх буде втрачено.",
+  "{name} could not open your saved work": "{name} не вдалося відкрити вашу збережену роботу",
+  "Nothing new has been saved over it. Restart {name} to try again.": "Поверх неї нічого нового не збережено. Перезапустіть {name}, щоб спробувати ще раз.",
+  "Open without it": "Відкрити без неї"
 }

@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "是否保存更改？",
   "Don't save": "不保存",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "自动保存已关闭。如果不保存，您最近的更改将会丢失。",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} 无法保存您最近的更改。请选择“保存”重试。如果不保存，这些更改将会丢失。"
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} 无法保存您最近的更改。请选择“保存”重试。如果不保存，这些更改将会丢失。",
+  "{name} could not open your saved work": "{name} 无法打开您保存的工作",
+  "Nothing new has been saved over it. Restart {name} to try again.": "没有新内容覆盖它。请重新启动 {name} 再试一次。",
+  "Open without it": "不带该工作打开"
 }

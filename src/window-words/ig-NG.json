@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "Ị chọrọ ịchekwa mgbanwe gị?",
   "Don't save": "Echekwala",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "Nchekwa akpaaka agbanyụọla. Ọ bụrụ na ị chekwaghị, mgbanwe gị ndị kacha ọhụrụ ga-efu.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} enweghị ike ịchekwa mgbanwe gị ndị kacha ọhụrụ. Họrọ \"Chekwaa\" ka ị nwaa ọzọ. Ọ bụrụ na ị chekwaghị, ha ga-efu."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} enweghị ike ịchekwa mgbanwe gị ndị kacha ọhụrụ. Họrọ \"Chekwaa\" ka ị nwaa ọzọ. Ọ bụrụ na ị chekwaghị, ha ga-efu.",
+  "{name} could not open your saved work": "{name} enweghị ike imepe ọrụ gị echekwara",
+  "Nothing new has been saved over it. Restart {name} to try again.": "Ọ dịghị ihe ọhụrụ echekwara n'elu ya. Malitegharịa {name} ka ị nwaa ọzọ.",
+  "Open without it": "Mepee na-enweghị ya"
 }

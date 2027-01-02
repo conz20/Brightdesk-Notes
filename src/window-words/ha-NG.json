@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "Kana so ka ajiye canje-canjenka?",
   "Don't save": "Kada a ajiye",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "Adanawa ta atomatik a kashe yake. Idan ba ka ajiye ba, za ka rasa sabbin canje-canjenka.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} bai iya ajiye sabbin canje-canjenka ba. Zaɓi \"Ajiye\" don sake gwadawa. Idan ba ka ajiye ba, za su ɓace."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} bai iya ajiye sabbin canje-canjenka ba. Zaɓi \"Ajiye\" don sake gwadawa. Idan ba ka ajiye ba, za su ɓace.",
+  "{name} could not open your saved work": "{name} ya kasa buɗe aikinku da aka adana",
+  "Nothing new has been saved over it. Restart {name} to try again.": "Ba a adana wani sabon abu a kansa ba. Sake kunna {name} don sake gwadawa.",
+  "Open without it": "Buɗe ba tare da shi ba"
 }

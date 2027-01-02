@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "آیا می‌خواهید تغییرات خود را ذخیره کنید؟",
   "Don't save": "ذخیره نشود",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "ذخیرهٔ خودکار خاموش است. اگر ذخیره نکنید، آخرین تغییرات شما از دست می‌رود.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} نتوانست آخرین تغییرات شما را ذخیره کند. برای تلاش دوباره «ذخیره» را انتخاب کنید. اگر ذخیره نکنید، از دست می‌روند."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} نتوانست آخرین تغییرات شما را ذخیره کند. برای تلاش دوباره «ذخیره» را انتخاب کنید. اگر ذخیره نکنید، از دست می‌روند.",
+  "{name} could not open your saved work": "{name} نتوانست کار ذخیره‌شدهٔ شما را باز کند",
+  "Nothing new has been saved over it. Restart {name} to try again.": "چیز تازه‌ای روی آن ذخیره نشده است. برای تلاش دوباره، {name} را دوباره راه‌اندازی کنید.",
+  "Open without it": "باز کردن بدون آن"
 }

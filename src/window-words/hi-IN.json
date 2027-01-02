@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "क्या आप अपने बदलाव सहेजना चाहते हैं?",
   "Don't save": "न सहेजें",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "ऑटो सेव बंद है। अगर आप नहीं सहेजते, तो आपके नवीनतम बदलाव खो जाएँगे।",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} आपके नवीनतम बदलाव नहीं सहेज सका। फिर से कोशिश करने के लिए “सहेजें” चुनें। अगर आप नहीं सहेजते, तो वे खो जाएँगे।"
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} आपके नवीनतम बदलाव नहीं सहेज सका। फिर से कोशिश करने के लिए “सहेजें” चुनें। अगर आप नहीं सहेजते, तो वे खो जाएँगे।",
+  "{name} could not open your saved work": "{name} आपका सहेजा हुआ काम नहीं खोल सका",
+  "Nothing new has been saved over it. Restart {name} to try again.": "उसके ऊपर कुछ भी नया सहेजा नहीं गया है। फिर से कोशिश करने के लिए {name} को दोबारा शुरू करें।",
+  "Open without it": "उसके बिना खोलें"
 }

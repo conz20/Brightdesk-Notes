@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "Szeretné menteni a módosításokat?",
   "Don't save": "Ne mentse",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "Automatikus mentés: kikapcsolva. Ha nem ment, a legutóbbi módosításai elvesznek.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "A(z) {name} nem tudta menteni a legutóbbi módosításait. Az újrapróbálkozáshoz válassza ezt: „Mentés”. Ha nem ment, elvesznek."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "A(z) {name} nem tudta menteni a legutóbbi módosításait. Az újrapróbálkozáshoz válassza ezt: „Mentés”. Ha nem ment, elvesznek.",
+  "{name} could not open your saved work": "A {name} nem tudta megnyitni a mentett munkáját",
+  "Nothing new has been saved over it. Restart {name} to try again.": "Semmi új nem került a helyére. Indítsa újra a {name} programot az ismételt próbálkozáshoz.",
+  "Open without it": "Megnyitás nélküle"
 }

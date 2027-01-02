@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "શું તમે તમારા ફેરફારો સાચવવા માંગો છો?",
   "Don't save": "સાચવશો નહીં",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "ઑટોસેવ બંધ છે. જો તમે સાચવશો નહીં, તો તમારા તાજેતરના ફેરફારો ગુમાવી દેશો.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} તમારા તાજેતરના ફેરફારો સાચવી શક્યું નહીં. ફરી પ્રયાસ કરવા “સાચવો” પસંદ કરો. જો તમે સાચવશો નહીં, તો તે ગુમાવી દેશો."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} તમારા તાજેતરના ફેરફારો સાચવી શક્યું નહીં. ફરી પ્રયાસ કરવા “સાચવો” પસંદ કરો. જો તમે સાચવશો નહીં, તો તે ગુમાવી દેશો.",
+  "{name} could not open your saved work": "{name} તમારું સાચવેલું કામ ખોલી શક્યું નહીં",
+  "Nothing new has been saved over it. Restart {name} to try again.": "તેની ઉપર કંઈ નવું સાચવવામાં આવ્યું નથી. ફરી પ્રયાસ કરવા માટે {name} ફરી શરૂ કરો.",
+  "Open without it": "તેના વિના ખોલો"
 }

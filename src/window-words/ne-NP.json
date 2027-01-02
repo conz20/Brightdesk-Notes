@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "के तपाईं आफ्ना परिवर्तनहरू सुरक्षित गर्न चाहनुहुन्छ?",
   "Don't save": "सुरक्षित नगर्नुहोस्",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "स्वतः बचत बन्द छ। सुरक्षित नगरेमा तपाईंका पछिल्ला परिवर्तनहरू हराउनेछन्।",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} ले तपाईंका पछिल्ला परिवर्तनहरू सुरक्षित गर्न सकेन। फेरि प्रयास गर्न “सुरक्षित गर्नुहोस्” छान्नुहोस्। सुरक्षित नगरेमा ती हराउनेछन्।"
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} ले तपाईंका पछिल्ला परिवर्तनहरू सुरक्षित गर्न सकेन। फेरि प्रयास गर्न “सुरक्षित गर्नुहोस्” छान्नुहोस्। सुरक्षित नगरेमा ती हराउनेछन्।",
+  "{name} could not open your saved work": "{name} ले तपाईंको सुरक्षित गरिएको काम खोल्न सकेन",
+  "Nothing new has been saved over it. Restart {name} to try again.": "त्यसमाथि नयाँ केही पनि सुरक्षित गरिएको छैन। फेरि प्रयास गर्न {name} पुनः सुरु गर्नुहोस्।",
+  "Open without it": "त्यो बिना खोल्नुहोस्"
 }

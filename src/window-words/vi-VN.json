@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "Bạn có muốn lưu các thay đổi không?",
   "Don't save": "Không lưu",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "Tự động lưu đang tắt. Nếu không lưu, những thay đổi mới nhất của bạn sẽ bị mất.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} không thể lưu những thay đổi mới nhất của bạn. Chọn \"Lưu\" để thử lại. Nếu không lưu, chúng sẽ bị mất."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} không thể lưu những thay đổi mới nhất của bạn. Chọn \"Lưu\" để thử lại. Nếu không lưu, chúng sẽ bị mất.",
+  "{name} could not open your saved work": "{name} không mở được công việc bạn đã lưu",
+  "Nothing new has been saved over it. Restart {name} to try again.": "Chưa có gì mới được lưu đè lên. Hãy khởi động lại {name} để thử lại.",
+  "Open without it": "Mở mà không có công việc đó"
 }

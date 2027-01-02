@@ -18,7 +18,8 @@ test('page scripts load together without clashing in the shared global scope', (
     apply: () => element()
   });
   const window = { document: new Proxy({}, { get: () => element() }), localStorage: { getItem: () => null, setItem() {} }, crypto: globalThis.crypto, TextEncoder, TextDecoder, URL, setTimeout, console };
-  window.brightdesk = { version: '1.0.0' };
+  window.brightdesk = { version: '1.0.0', expectsSavedWork: () => false };
+  window.addEventListener ??= () => {};
   window.window = window;
   const context = vm.createContext(window);
   assert.equal(scripts.at(-1), 'app.js');

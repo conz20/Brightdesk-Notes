@@ -541,9 +541,12 @@ test('event handlers and unsafe addresses inside tags are still refused', () => 
 });
 
 test('the safety check stays fast on large or deeply nested pages', () => {
-  const started = Date.now();
+  // Time spent by the processor, so waiting for other tests on a busy machine does not count.
+  const started = process.cpuUsage();
   unsafePageContent('<a x="'.repeat(200000));
   unsafePageContent('<a x='.repeat(200000));
   assert.notEqual(unsafePageContent('<a/x='.repeat(200000)), null);
-  assert.ok(Date.now() - started < 5000);
+  const { user, system } = process.cpuUsage(started);
+  const spent = (user + system) / 1000;
+  assert.ok(spent < 5000, `It took ${spent} ms of processor time.`);
 });

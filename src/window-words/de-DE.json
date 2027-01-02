@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "Möchten Sie Ihre Änderungen speichern?",
   "Don't save": "Nicht speichern",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "Automatisch speichern ist ausgeschaltet. Wenn Sie nicht speichern, gehen Ihre letzten Änderungen verloren.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} konnte Ihre letzten Änderungen nicht speichern. Wählen Sie „Speichern“, um es erneut zu versuchen. Wenn Sie nicht speichern, gehen sie verloren."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} konnte Ihre letzten Änderungen nicht speichern. Wählen Sie „Speichern“, um es erneut zu versuchen. Wenn Sie nicht speichern, gehen sie verloren.",
+  "{name} could not open your saved work": "{name} konnte Ihre gespeicherte Arbeit nicht öffnen",
+  "Nothing new has been saved over it. Restart {name} to try again.": "Sie wurde nicht überschrieben. Starten Sie {name} neu, um es noch einmal zu versuchen.",
+  "Open without it": "Ohne sie öffnen"
 }

@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "Voulez-vous enregistrer vos modifications ?",
   "Don't save": "Ne pas enregistrer",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "Enregistrement auto : désactivé. Si vous n’enregistrez pas, vos dernières modifications seront perdues.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} n’a pas pu enregistrer vos dernières modifications. Choisissez « Enregistrer » pour réessayer. Si vous n’enregistrez pas, elles seront perdues."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} n’a pas pu enregistrer vos dernières modifications. Choisissez « Enregistrer » pour réessayer. Si vous n’enregistrez pas, elles seront perdues.",
+  "{name} could not open your saved work": "{name} n’a pas pu ouvrir votre travail enregistré",
+  "Nothing new has been saved over it. Restart {name} to try again.": "Rien de nouveau n’a été enregistré par-dessus. Redémarrez {name} pour réessayer.",
+  "Open without it": "Ouvrir sans ce travail"
 }

@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "តើអ្នកចង់រក្សាទុកការផ្លាស់ប្ដូររបស់អ្នកទេ?",
   "Don't save": "កុំរក្សាទុក",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "រក្សាទុកស្វ័យប្រវត្តិ បានបិទ។ ប្រសិនបើអ្នកមិនរក្សាទុក ការផ្លាស់ប្ដូរចុងក្រោយរបស់អ្នកនឹងបាត់បង់។",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} មិនអាចរក្សាទុកការផ្លាស់ប្ដូរចុងក្រោយរបស់អ្នកបានទេ។ ជ្រើស «រក្សាទុក» ដើម្បីព្យាយាមម្ដងទៀត។ ប្រសិនបើអ្នកមិនរក្សាទុក វានឹងបាត់បង់។"
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} មិនអាចរក្សាទុកការផ្លាស់ប្ដូរចុងក្រោយរបស់អ្នកបានទេ។ ជ្រើស «រក្សាទុក» ដើម្បីព្យាយាមម្ដងទៀត។ ប្រសិនបើអ្នកមិនរក្សាទុក វានឹងបាត់បង់។",
+  "{name} could not open your saved work": "{name} មិនអាចបើកការងារដែលអ្នកបានរក្សាទុកទេ",
+  "Nothing new has been saved over it. Restart {name} to try again.": "គ្មានអ្វីថ្មីត្រូវបានរក្សាទុកជាន់លើវាទេ។ ចាប់ផ្ដើម {name} ឡើងវិញ ដើម្បីព្យាយាមម្ដងទៀត។",
+  "Open without it": "បើកដោយគ្មានវា"
 }

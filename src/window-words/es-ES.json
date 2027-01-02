@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "¿Desea guardar los cambios?",
   "Don't save": "No guardar",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "Autoguardado está desactivado. Si no guarda, perderá los últimos cambios.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} no pudo guardar los últimos cambios. Elija «Guardar» para intentarlo de nuevo. Si no guarda, se perderán."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} no pudo guardar los últimos cambios. Elija «Guardar» para intentarlo de nuevo. Si no guarda, se perderán.",
+  "{name} could not open your saved work": "{name} no pudo abrir su trabajo guardado",
+  "Nothing new has been saved over it. Restart {name} to try again.": "No se ha guardado nada nuevo encima. Reinicie {name} para intentarlo de nuevo.",
+  "Open without it": "Abrir sin él"
 }

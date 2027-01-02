@@ -27,6 +27,10 @@ contextBridge.exposeInMainWorld('brightdesk', {
   setUnsavedChanges: (unsaved, failed) => ipcRenderer.invoke('window:unsaved', unsaved === true, failed === true),
   setTitleBarDark: dark => ipcRenderer.invoke('window:title-bar-dark', dark === true),
   setWindowLanguage: code => ipcRenderer.invoke('window:language', String(code)),
+  // Asked before anything else runs, so the answer has to be there at once.
+  expectsSavedWork: () => bridge.sendSync('work:expected') === true,
+  foundSavedWork: language => ipcRenderer.invoke('work:found', String(language)),
+  tellMissingWork: () => ipcRenderer.invoke('work:missing'),
   tellDamagedWork: (texts, language) => ipcRenderer.invoke('work:damaged', texts, language),
   onFinishClose: finish => ipcRenderer.on('window:finish-close', async (_event, choice) => {
     let ready = false;

@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "هل تريد حفظ التغييرات؟",
   "Don't save": "عدم الحفظ",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "حفظ تلقائي متوقف. إذا لم تحفظ، فستفقد أحدث التغييرات.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "تعذّر على {name} حفظ أحدث التغييرات. اختر «حفظ» للمحاولة مرة أخرى. إذا لم تحفظ، فستُفقد."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "تعذّر على {name} حفظ أحدث التغييرات. اختر «حفظ» للمحاولة مرة أخرى. إذا لم تحفظ، فستُفقد.",
+  "{name} could not open your saved work": "تعذّر على {name} فتح عملك المحفوظ",
+  "Nothing new has been saved over it. Restart {name} to try again.": "لم يُحفظ أي شيء جديد فوقه. أعد تشغيل {name} للمحاولة مرة أخرى.",
+  "Open without it": "فتح بدونه"
 }

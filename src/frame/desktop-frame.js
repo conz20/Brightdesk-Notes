@@ -4,6 +4,7 @@
 const path = require('node:path');
 const { guardUnsavedClose } = require('./unsaved-close-guard');
 const { recoverStoppedWindow, readWords } = require('./window-recovery');
+const { createWorkMemory } = require('./missing-work-message');
 const { tellDamagedWork } = require('./damaged-work-message');
 const { buildEmailLink } = require('./email-link');
 const { createPrintService } = require('../vendor/brightdesk-printing/desktop/print-service');
@@ -70,6 +71,26 @@ function createDesktopFrame({ electron, productName, accent }) {
       words: readWords(path.join(__dirname, '..', 'window-words'), language)
     })
   );
+  let workMemory = null;
+  const savedWork = () =>
+    (workMemory ??= createWorkMemory({
+      folder: app.getPath('userData'),
+      productName,
+      showMessageBox: options => dialog.showMessageBox(window, options),
+      words: code => readWords(path.join(__dirname, '..', 'window-words'), code),
+      reload: () => window?.webContents.reload(),
+      restart: () => {
+        // An AppImage has to be started from its own file, not from the folder it is opened in.
+        app.relaunch(process.env.APPIMAGE ? { execPath: process.env.APPIMAGE } : {});
+        app.exit(0);
+      },
+      close: () => window?.close()
+    }));
+  handle('work:found', language => savedWork().found(language));
+  handle('work:missing', () => savedWork().missing());
+  ipcMain.on('work:expected', event => {
+    event.returnValue = Boolean(window) && event.sender === window.webContents && event.senderFrame === window.webContents.mainFrame && savedWork().expected();
+  });
   handle('window:close-ready', ready => closeReady?.(ready === true));
   handle('window:title-bar-dark', dark => {
     if (process.platform !== 'darwin')

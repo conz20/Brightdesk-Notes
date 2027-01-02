@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "Θέλετε να αποθηκεύσετε τις αλλαγές σας;",
   "Don't save": "Να μην αποθηκευτούν",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "Αυτόματη αποθήκευση: ανενεργή. Αν δεν αποθηκεύσετε, οι τελευταίες αλλαγές σας θα χαθούν.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "Το {name} δεν μπόρεσε να αποθηκεύσει τις τελευταίες αλλαγές σας. Επιλέξτε «Αποθήκευση» για να δοκιμάσετε ξανά. Αν δεν αποθηκεύσετε, θα χαθούν."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "Το {name} δεν μπόρεσε να αποθηκεύσει τις τελευταίες αλλαγές σας. Επιλέξτε «Αποθήκευση» για να δοκιμάσετε ξανά. Αν δεν αποθηκεύσετε, θα χαθούν.",
+  "{name} could not open your saved work": "Το {name} δεν μπόρεσε να ανοίξει την αποθηκευμένη εργασία σας",
+  "Nothing new has been saved over it. Restart {name} to try again.": "Δεν αποθηκεύτηκε τίποτα νέο πάνω της. Επανεκκινήστε το {name} για να δοκιμάσετε ξανά.",
+  "Open without it": "Άνοιγμα χωρίς αυτήν"
 }

@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "変更を保存しますか?",
   "Don't save": "保存しない",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "自動保存はオフです。保存しないと、最新の変更は失われます。",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} は最新の変更を保存できませんでした。もう一度試すには「保存」を選んでください。保存しないと、変更は失われます。"
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} は最新の変更を保存できませんでした。もう一度試すには「保存」を選んでください。保存しないと、変更は失われます。",
+  "{name} could not open your saved work": "{name} は保存した作業を開けませんでした",
+  "Nothing new has been saved over it. Restart {name} to try again.": "新しい内容で上書きされてはいません。{name} を再起動して、もう一度お試しください。",
+  "Open without it": "作業なしで開く"
 }

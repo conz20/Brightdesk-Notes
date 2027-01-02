@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "Vil du gemme dine ændringer?",
   "Don't save": "Gem ikke",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "Gem automatisk er slået fra. Hvis du ikke gemmer, går dine seneste ændringer tabt.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} kunne ikke gemme dine seneste ændringer. Vælg \"Gem\" for at prøve igen. Hvis du ikke gemmer, går de tabt."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} kunne ikke gemme dine seneste ændringer. Vælg \"Gem\" for at prøve igen. Hvis du ikke gemmer, går de tabt.",
+  "{name} could not open your saved work": "{name} kunne ikke åbne dit gemte arbejde",
+  "Nothing new has been saved over it. Restart {name} to try again.": "Der er ikke gemt noget nyt oven i det. Genstart {name} for at prøve igen.",
+  "Open without it": "Åbn uden det"
 }
