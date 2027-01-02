@@ -988,5 +988,18 @@
   "This file has more than 256 sheets.": "Este archivo tiene más de 256 hojas.",
   "This file could not be imported.": "No se pudo importar este archivo.",
   "Always show the ribbon": "Mostrar siempre la cinta de opciones",
-  "Formatting for the selected text": "Formato del texto seleccionado"
+  "Formatting for the selected text": "Formato del texto seleccionado",
+  "{name} stopped and needs to restart": "{name} se ha detenido y debe reiniciarse",
+  "{name} keeps stopping": "{name} se detiene continuamente",
+  "Work you have saved is safe.": "El trabajo que ha guardado está a salvo.",
+  "Changes you had not saved may be lost.": "Los cambios que no había guardado podrían perderse.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Si vuelve a detenerse, cierre {name}, reinicie el equipo y ábralo de nuevo.",
+  "Restart": "Reiniciar",
+  "Some saved work in {name} was damaged": "Parte del trabajo guardado en {name} estaba dañado",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} no pudo abrirlo, por lo que se ha iniciado sin él. En este equipo se conserva una copia del trabajo dañado.",
+  "Save the damaged copy as a file": "Guardar la copia dañada como archivo",
+  "Do you want to save your changes?": "¿Desea guardar los cambios?",
+  "Don't save": "No guardar",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Autoguardado está desactivado. Si no guarda, perderá los últimos cambios.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} no pudo guardar los últimos cambios. Elija «Guardar» para intentarlo de nuevo. Si no guarda, se perderán."
 }

@@ -988,5 +988,18 @@
   "This file has more than 256 sheets.": "此文件的工作表超过 256 个。",
   "This file could not be imported.": "无法导入此文件。",
   "Always show the ribbon": "始终显示功能区",
-  "Formatting for the selected text": "所选文本的格式"
+  "Formatting for the selected text": "所选文本的格式",
+  "{name} stopped and needs to restart": "{name} 已停止运行，需要重新启动",
+  "{name} keeps stopping": "{name} 屡次停止运行",
+  "Work you have saved is safe.": "您已保存的工作是安全的。",
+  "Changes you had not saved may be lost.": "未保存的更改可能会丢失。",
+  "If it stops again, close {name}, restart your computer and open it again.": "如果再次停止运行，请关闭 {name}，重新启动计算机，然后再次打开。",
+  "Restart": "重新启动",
+  "Some saved work in {name} was damaged": "{name} 中保存的部分工作已损坏",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} 无法打开它，因此在没有它的情况下启动。损坏的工作的副本保留在这台计算机上。",
+  "Save the damaged copy as a file": "将损坏的副本另存为文件",
+  "Do you want to save your changes?": "是否保存更改？",
+  "Don't save": "不保存",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "自动保存已关闭。如果不保存，您最近的更改将会丢失。",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} 无法保存您最近的更改。请选择“保存”重试。如果不保存，这些更改将会丢失。"
 }

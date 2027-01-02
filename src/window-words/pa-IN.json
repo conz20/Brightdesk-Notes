@@ -988,5 +988,18 @@
   "This file has more than 256 sheets.": "ਇਸ ਫਾਈਲ ਵਿੱਚ 256 ਤੋਂ ਵੱਧ ਸ਼ੀਟਾਂ ਹਨ।",
   "This file could not be imported.": "ਇਹ ਫਾਈਲ ਇੰਪੋਰਟ ਨਹੀਂ ਹੋ ਸਕੀ।",
   "Always show the ribbon": "ਰਿਬਨ ਹਮੇਸ਼ਾ ਦਿਖਾਓ",
-  "Formatting for the selected text": "ਚੁਣੇ ਗਏ ਲਿਖਤ ਲਈ ਫਾਰਮੈਟਿੰਗ"
+  "Formatting for the selected text": "ਚੁਣੇ ਗਏ ਲਿਖਤ ਲਈ ਫਾਰਮੈਟਿੰਗ",
+  "{name} stopped and needs to restart": "{name} ਬੰਦ ਹੋ ਗਿਆ ਹੈ ਅਤੇ ਇਸਨੂੰ ਮੁੜ ਚਾਲੂ ਕਰਨ ਦੀ ਲੋੜ ਹੈ",
+  "{name} keeps stopping": "{name} ਵਾਰ-ਵਾਰ ਬੰਦ ਹੋ ਰਿਹਾ ਹੈ",
+  "Work you have saved is safe.": "ਤੁਹਾਡਾ ਸੰਭਾਲਿਆ ਕੰਮ ਸੁਰੱਖਿਅਤ ਹੈ।",
+  "Changes you had not saved may be lost.": "ਜਿਹੜੀਆਂ ਤਬਦੀਲੀਆਂ ਤੁਸੀਂ ਨਹੀਂ ਸੰਭਾਲੀਆਂ, ਉਹ ਗੁੰਮ ਹੋ ਸਕਦੀਆਂ ਹਨ।",
+  "If it stops again, close {name}, restart your computer and open it again.": "ਜੇ ਇਹ ਦੁਬਾਰਾ ਬੰਦ ਹੋਵੇ, ਤਾਂ {name} ਨੂੰ ਬੰਦ ਕਰੋ, ਆਪਣਾ ਕੰਪਿਊਟਰ ਮੁੜ ਚਾਲੂ ਕਰੋ ਅਤੇ ਇਸਨੂੰ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ।",
+  "Restart": "ਮੁੜ ਚਾਲੂ ਕਰੋ",
+  "Some saved work in {name} was damaged": "{name} ਵਿੱਚ ਸੰਭਾਲਿਆ ਕੁਝ ਕੰਮ ਖਰਾਬ ਹੋ ਗਿਆ ਸੀ",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} ਇਸਨੂੰ ਖੋਲ੍ਹ ਨਹੀਂ ਸਕਿਆ, ਇਸ ਲਈ ਇਸ ਤੋਂ ਬਿਨਾਂ ਸ਼ੁਰੂ ਹੋਇਆ ਹੈ। ਖਰਾਬ ਹੋਏ ਕੰਮ ਦੀ ਇੱਕ ਕਾਪੀ ਇਸ ਕੰਪਿਊਟਰ 'ਤੇ ਰੱਖੀ ਗਈ ਹੈ।",
+  "Save the damaged copy as a file": "ਖਰਾਬ ਕਾਪੀ ਨੂੰ ਫਾਈਲ ਵਜੋਂ ਸੰਭਾਲੋ",
+  "Do you want to save your changes?": "ਕੀ ਤੁਸੀਂ ਆਪਣੀਆਂ ਤਬਦੀਲੀਆਂ ਸੰਭਾਲਣਾ ਚਾਹੁੰਦੇ ਹੋ?",
+  "Don't save": "ਨਾ ਸੰਭਾਲੋ",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "ਆਟੋ-ਸੇਵ ਬੰਦ ਹੈ। ਜੇ ਤੁਸੀਂ ਨਹੀਂ ਸੰਭਾਲਦੇ, ਤਾਂ ਤੁਹਾਡੀਆਂ ਤਾਜ਼ਾ ਤਬਦੀਲੀਆਂ ਗੁੰਮ ਹੋ ਜਾਣਗੀਆਂ।",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} ਤੁਹਾਡੀਆਂ ਤਾਜ਼ਾ ਤਬਦੀਲੀਆਂ ਨਹੀਂ ਸੰਭਾਲ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਲਈ “ਸੰਭਾਲੋ” ਚੁਣੋ। ਜੇ ਤੁਸੀਂ ਨਹੀਂ ਸੰਭਾਲਦੇ, ਤਾਂ ਉਹ ਗੁੰਮ ਹੋ ਜਾਣਗੀਆਂ।"
 }

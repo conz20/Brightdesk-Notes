@@ -988,5 +988,18 @@
   "This file has more than 256 sheets.": "Faịlụ a nwere ihe karịrị mpempe akwụkwọ 256.",
   "This file could not be imported.": "Enweghị ike ibubata faịlụ a.",
   "Always show the ribbon": "Na-egosi ribbon mgbe niile",
-  "Formatting for the selected text": "Nhazi maka ederede a họpụtara"
+  "Formatting for the selected text": "Nhazi maka ederede a họpụtara",
+  "{name} stopped and needs to restart": "{name} akwụsịla ma kwesị ịmalitegharị",
+  "{name} keeps stopping": "{name} na-akwụsị ugboro ugboro",
+  "Work you have saved is safe.": "Ọrụ ị chekwara dị nchebe.",
+  "Changes you had not saved may be lost.": "Mgbanwe ndị ị na-echekwabeghị nwere ike ịla n'iyi.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Ọ bụrụ na ọ kwụsị ọzọ, mechie {name}, malitegharịa kọmputa gị ma meghee ya ọzọ.",
+  "Restart": "Malitegharịa",
+  "Some saved work in {name} was damaged": "Ụfọdụ ọrụ echekwara na {name} mebiri emebi",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} enweghị ike imepe ya, ya mere ọ malitere na-enweghị ya. E debere otu oyiri nke ọrụ ahụ mebiri emebi na kọmputa a.",
+  "Save the damaged copy as a file": "Chekwaa oyiri mebiri emebi dị ka faịlụ",
+  "Do you want to save your changes?": "Ị chọrọ ịchekwa mgbanwe gị?",
+  "Don't save": "Echekwala",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Nchekwa akpaaka agbanyụọla. Ọ bụrụ na ị chekwaghị, mgbanwe gị ndị kacha ọhụrụ ga-efu.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} enweghị ike ịchekwa mgbanwe gị ndị kacha ọhụrụ. Họrọ \"Chekwaa\" ka ị nwaa ọzọ. Ọ bụrụ na ị chekwaghị, ha ga-efu."
 }

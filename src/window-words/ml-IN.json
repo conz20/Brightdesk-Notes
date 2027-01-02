@@ -988,5 +988,18 @@
   "This file has more than 256 sheets.": "ഈ ഫയലിൽ 256-ൽ കൂടുതൽ ഷീറ്റുകളുണ്ട്.",
   "This file could not be imported.": "ഈ ഫയൽ ഇമ്പോർട്ട് ചെയ്യാനായില്ല.",
   "Always show the ribbon": "റിബൺ എപ്പോഴും കാണിക്കുക",
-  "Formatting for the selected text": "തിരഞ്ഞെടുത്ത വാചകത്തിനുള്ള ഫോർമാറ്റിംഗ്"
+  "Formatting for the selected text": "തിരഞ്ഞെടുത്ത വാചകത്തിനുള്ള ഫോർമാറ്റിംഗ്",
+  "{name} stopped and needs to restart": "{name} നിലച്ചു, വീണ്ടും ആരംഭിക്കേണ്ടതുണ്ട്",
+  "{name} keeps stopping": "{name} ആവർത്തിച്ച് നിലയ്ക്കുന്നു",
+  "Work you have saved is safe.": "നിങ്ങൾ സംരക്ഷിച്ച ജോലി സുരക്ഷിതമാണ്.",
+  "Changes you had not saved may be lost.": "നിങ്ങൾ സംരക്ഷിക്കാത്ത മാറ്റങ്ങൾ നഷ്ടപ്പെട്ടേക്കാം.",
+  "If it stops again, close {name}, restart your computer and open it again.": "ഇത് വീണ്ടും നിലച്ചാൽ, {name} അടയ്ക്കുക, കമ്പ്യൂട്ടർ വീണ്ടും ആരംഭിക്കുക, തുടർന്ന് അത് വീണ്ടും തുറക്കുക.",
+  "Restart": "വീണ്ടും ആരംഭിക്കുക",
+  "Some saved work in {name} was damaged": "{name}-ൽ സംരക്ഷിച്ച ചില ജോലികൾ കേടായിരുന്നു",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name}-ന് അത് തുറക്കാനായില്ല, അതിനാൽ അതില്ലാതെ ആരംഭിച്ചു. കേടായ ജോലിയുടെ ഒരു പകർപ്പ് ഈ കമ്പ്യൂട്ടറിൽ സൂക്ഷിച്ചിട്ടുണ്ട്.",
+  "Save the damaged copy as a file": "കേടായ പകർപ്പ് ഫയലായി സംരക്ഷിക്കുക",
+  "Do you want to save your changes?": "നിങ്ങളുടെ മാറ്റങ്ങൾ സംരക്ഷിക്കണോ?",
+  "Don't save": "സംരക്ഷിക്കരുത്",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "ഓട്ടോസേവ് ഓഫാണ്. സംരക്ഷിച്ചില്ലെങ്കിൽ, നിങ്ങളുടെ ഏറ്റവും പുതിയ മാറ്റങ്ങൾ നഷ്ടപ്പെടും.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name}-ന് നിങ്ങളുടെ ഏറ്റവും പുതിയ മാറ്റങ്ങൾ സംരക്ഷിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കാൻ “സംരക്ഷിക്കുക” തിരഞ്ഞെടുക്കുക. സംരക്ഷിച്ചില്ലെങ്കിൽ അവ നഷ്ടപ്പെടും."
 }

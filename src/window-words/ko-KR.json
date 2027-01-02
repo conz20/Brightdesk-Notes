@@ -988,5 +988,18 @@
   "This file has more than 256 sheets.": "이 파일에는 시트가 256개보다 많습니다.",
   "This file could not be imported.": "이 파일을 가져올 수 없습니다.",
   "Always show the ribbon": "항상 리본 표시",
-  "Formatting for the selected text": "선택한 텍스트 서식"
+  "Formatting for the selected text": "선택한 텍스트 서식",
+  "{name} stopped and needs to restart": "{name}이(가) 중지되어 다시 시작해야 합니다",
+  "{name} keeps stopping": "{name}이(가) 계속 중지됩니다",
+  "Work you have saved is safe.": "저장한 작업은 안전합니다.",
+  "Changes you had not saved may be lost.": "저장하지 않은 변경 내용은 손실될 수 있습니다.",
+  "If it stops again, close {name}, restart your computer and open it again.": "다시 중지되면 {name}을(를) 닫고 컴퓨터를 다시 시작한 다음 다시 여세요.",
+  "Restart": "다시 시작",
+  "Some saved work in {name} was damaged": "{name}에 저장된 일부 작업이 손상되었습니다",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name}에서 해당 작업을 열 수 없어 그 작업 없이 시작했습니다. 손상된 작업의 복사본은 이 컴퓨터에 보관되어 있습니다.",
+  "Save the damaged copy as a file": "손상된 복사본을 파일로 저장",
+  "Do you want to save your changes?": "변경 내용을 저장하시겠습니까?",
+  "Don't save": "저장 안 함",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "자동 저장: 꺼짐. 저장하지 않으면 최근 변경 내용이 손실됩니다.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name}에서 최근 변경 내용을 저장하지 못했습니다. 다시 시도하려면 '저장'을(를) 선택하세요. 저장하지 않으면 변경 내용이 손실됩니다."
 }

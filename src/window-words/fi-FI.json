@@ -988,5 +988,18 @@
   "This file has more than 256 sheets.": "Tässä tiedostossa on yli 256 taulukkoa.",
   "This file could not be imported.": "Tätä tiedostoa ei voitu tuoda.",
   "Always show the ribbon": "Näytä valintanauha aina",
-  "Formatting for the selected text": "Valitun tekstin muotoilu"
+  "Formatting for the selected text": "Valitun tekstin muotoilu",
+  "{name} stopped and needs to restart": "{name} lakkasi toimimasta ja se on käynnistettävä uudelleen",
+  "{name} keeps stopping": "{name} lakkaa toimimasta toistuvasti",
+  "Work you have saved is safe.": "Tallentamasi työ on turvassa.",
+  "Changes you had not saved may be lost.": "Tallentamattomat muutokset voivat kadota.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Jos näin käy uudelleen, sulje {name}, käynnistä tietokone uudelleen ja avaa se sitten taas.",
+  "Restart": "Käynnistä uudelleen",
+  "Some saved work in {name} was damaged": "Osa ohjelmaan {name} tallennetusta työstä oli vahingoittunut",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} ei voinut avata sitä, joten se käynnistyi ilman sitä. Vahingoittuneen työn kopio säilytetään tällä tietokoneella.",
+  "Save the damaged copy as a file": "Tallenna vahingoittunut kopio tiedostona",
+  "Do you want to save your changes?": "Haluatko tallentaa muutokset?",
+  "Don't save": "Älä tallenna",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Automaattinen tallennus ei ole käytössä. Jos et tallenna, viimeisimmät muutoksesi menetetään.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} ei voinut tallentaa viimeisimpiä muutoksiasi. Yritä uudelleen valitsemalla ”Tallenna”. Jos et tallenna, ne menetetään."
 }
