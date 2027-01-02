@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "האם לשמור את השינויים?",
   "Don't save": "לא לשמור",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "שמירה אוטומטית: כבוי. אם לא תשמרו, השינויים האחרונים יאבדו.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} לא הצליח לשמור את השינויים האחרונים. יש לבחור „שמירה” כדי לנסות שוב. אם לא תשמרו, הם יאבדו."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} לא הצליח לשמור את השינויים האחרונים. יש לבחור „שמירה” כדי לנסות שוב. אם לא תשמרו, הם יאבדו.",
+  "{name} could not open your saved work": "{name} לא הצליח לפתוח את העבודה השמורה שלך",
+  "Nothing new has been saved over it. Restart {name} to try again.": "שום דבר חדש לא נשמר מעליה. יש להפעיל מחדש את {name} כדי לנסות שוב.",
+  "Open without it": "פתיחה בלעדיה"
 }

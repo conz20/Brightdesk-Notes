@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "Ṣé o fẹ́ fi àwọn ìyípadà rẹ pamọ́?",
   "Don't save": "Má fi pamọ́",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "Ìfipamọ́ aládàáṣe ti wà ní pípa. Tí o kò bá fi pamọ́, àwọn ìyípadà rẹ tuntun jùlọ yóò sọnù.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} kò lè fi àwọn ìyípadà rẹ tuntun jùlọ pamọ́. Yan \"Fi pamọ́\" láti tún gbìyànjú. Tí o kò bá fi pamọ́, wọn yóò sọnù."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} kò lè fi àwọn ìyípadà rẹ tuntun jùlọ pamọ́. Yan \"Fi pamọ́\" láti tún gbìyànjú. Tí o kò bá fi pamọ́, wọn yóò sọnù.",
+  "{name} could not open your saved work": "{name} kò lè ṣí iṣẹ́ rẹ tí o ti fi pamọ́",
+  "Nothing new has been saved over it. Restart {name} to try again.": "A kò fi ohun tuntun kankan pamọ́ sórí rẹ̀. Tún {name} bẹ̀rẹ̀ láti gbìyànjú lẹ́ẹ̀kan sí i.",
+  "Open without it": "Ṣí láìsí i"
 }

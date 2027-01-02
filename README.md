@@ -462,6 +462,8 @@ When a save fails, closing the window says so and keeps it open until the work i
 
 Saved work that cannot be read is never written over. Brightdesk Notes keeps the damaged copy on this computer, starts without it, says so in the chosen language and offers to save the copy as a file. The next damaged copy takes its place.
 
+Brightdesk Notes remembers that it has opened saved work. If it later opens and finds none, it writes nothing, looks once more, then says so in the chosen language and offers to restart. Choosing to open without the work first keeps a copy of what is on the disk, in a folder beside it whose name starts with `Local Storage kept`.
+
 ### Language files after an update
 
 The program used to refuse to start when the language file on the computer differed from its own, which every update with new wording would have caused. `src/language-pack-store.js` now replaces that file with the copy inside the program. A changed file is never used.

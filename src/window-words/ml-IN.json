@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "നിങ്ങളുടെ മാറ്റങ്ങൾ സംരക്ഷിക്കണോ?",
   "Don't save": "സംരക്ഷിക്കരുത്",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "ഓട്ടോസേവ് ഓഫാണ്. സംരക്ഷിച്ചില്ലെങ്കിൽ, നിങ്ങളുടെ ഏറ്റവും പുതിയ മാറ്റങ്ങൾ നഷ്ടപ്പെടും.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name}-ന് നിങ്ങളുടെ ഏറ്റവും പുതിയ മാറ്റങ്ങൾ സംരക്ഷിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കാൻ “സംരക്ഷിക്കുക” തിരഞ്ഞെടുക്കുക. സംരക്ഷിച്ചില്ലെങ്കിൽ അവ നഷ്ടപ്പെടും."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name}-ന് നിങ്ങളുടെ ഏറ്റവും പുതിയ മാറ്റങ്ങൾ സംരക്ഷിക്കാനായില്ല. വീണ്ടും ശ്രമിക്കാൻ “സംരക്ഷിക്കുക” തിരഞ്ഞെടുക്കുക. സംരക്ഷിച്ചില്ലെങ്കിൽ അവ നഷ്ടപ്പെടും.",
+  "{name} could not open your saved work": "{name} നിങ്ങളുടെ സംരക്ഷിച്ച ജോലി തുറക്കാനായില്ല",
+  "Nothing new has been saved over it. Restart {name} to try again.": "അതിനു മുകളിൽ പുതിയതൊന്നും സംരക്ഷിച്ചിട്ടില്ല. വീണ്ടും ശ്രമിക്കാൻ {name} പുനരാരംഭിക്കുക.",
+  "Open without it": "അതില്ലാതെ തുറക്കുക"
 }

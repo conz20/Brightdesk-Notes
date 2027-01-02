@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "உங்கள் மாற்றங்களைச் சேமிக்க விரும்புகிறீர்களா?",
   "Don't save": "சேமிக்க வேண்டாம்",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "தானியங்கு சேமிப்பு முடக்கப்பட்டுள்ளது. சேமிக்கவில்லை என்றால், உங்கள் சமீபத்திய மாற்றங்கள் இழக்கப்படும்.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} ஆல் உங்கள் சமீபத்திய மாற்றங்களைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்க “சேமி” என்பதைத் தேர்ந்தெடுக்கவும். சேமிக்கவில்லை என்றால், அவை இழக்கப்படும்."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} ஆல் உங்கள் சமீபத்திய மாற்றங்களைச் சேமிக்க முடியவில்லை. மீண்டும் முயற்சிக்க “சேமி” என்பதைத் தேர்ந்தெடுக்கவும். சேமிக்கவில்லை என்றால், அவை இழக்கப்படும்.",
+  "{name} could not open your saved work": "{name} உங்கள் சேமித்த பணியைத் திறக்க முடியவில்லை",
+  "Nothing new has been saved over it. Restart {name} to try again.": "அதன் மேல் புதிதாக எதுவும் சேமிக்கப்படவில்லை. மீண்டும் முயல {name} ஐ மறுதொடக்கம் செய்யவும்.",
+  "Open without it": "அது இல்லாமல் திற"
 }

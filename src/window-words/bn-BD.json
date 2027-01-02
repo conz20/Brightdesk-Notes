@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "আপনি কি আপনার পরিবর্তনগুলো সংরক্ষণ করতে চান?",
   "Don't save": "সংরক্ষণ করবেন না",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "অটোসেভ বন্ধ আছে। সংরক্ষণ না করলে আপনার সর্বশেষ পরিবর্তনগুলো হারিয়ে যাবে।",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} আপনার সর্বশেষ পরিবর্তনগুলো সংরক্ষণ করতে পারেনি। আবার চেষ্টা করতে “সংরক্ষণ করুন” বেছে নিন। সংরক্ষণ না করলে সেগুলো হারিয়ে যাবে।"
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} আপনার সর্বশেষ পরিবর্তনগুলো সংরক্ষণ করতে পারেনি। আবার চেষ্টা করতে “সংরক্ষণ করুন” বেছে নিন। সংরক্ষণ না করলে সেগুলো হারিয়ে যাবে।",
+  "{name} could not open your saved work": "{name} আপনার সংরক্ষিত কাজ খুলতে পারেনি",
+  "Nothing new has been saved over it. Restart {name} to try again.": "এর ওপর নতুন কিছু সংরক্ষণ করা হয়নি। আবার চেষ্টা করতে {name} পুনরায় চালু করুন।",
+  "Open without it": "এটি ছাড়াই খুলুন"
 }

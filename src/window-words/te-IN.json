@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "మీ మార్పులను సేవ్ చేయాలనుకుంటున్నారా?",
   "Don't save": "సేవ్ చేయవద్దు",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "ఆటోసేవ్ ఆఫ్‌లో ఉంది. మీరు సేవ్ చేయకపోతే, మీ తాజా మార్పులు కోల్పోతారు.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} మీ తాజా మార్పులను సేవ్ చేయలేకపోయింది. మళ్లీ ప్రయత్నించడానికి “సేవ్ చేయి” ఎంచుకోండి. మీరు సేవ్ చేయకపోతే, అవి కోల్పోతారు."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} మీ తాజా మార్పులను సేవ్ చేయలేకపోయింది. మళ్లీ ప్రయత్నించడానికి “సేవ్ చేయి” ఎంచుకోండి. మీరు సేవ్ చేయకపోతే, అవి కోల్పోతారు.",
+  "{name} could not open your saved work": "{name} మీరు సేవ్ చేసిన పనిని తెరవలేకపోయింది",
+  "Nothing new has been saved over it. Restart {name} to try again.": "దానిపై కొత్తగా ఏదీ సేవ్ కాలేదు. మళ్లీ ప్రయత్నించడానికి {name}ను పునఃప్రారంభించండి.",
+  "Open without it": "అది లేకుండా తెరవండి"
 }

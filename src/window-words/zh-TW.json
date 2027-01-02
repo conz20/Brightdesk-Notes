@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "要儲存變更嗎？",
   "Don't save": "不儲存",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "自動儲存已關閉。如果不儲存，您最近的變更將會遺失。",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} 無法儲存您最近的變更。請選擇「儲存」再試一次。如果不儲存，這些變更將會遺失。"
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} 無法儲存您最近的變更。請選擇「儲存」再試一次。如果不儲存，這些變更將會遺失。",
+  "{name} could not open your saved work": "{name} 無法開啟您儲存的工作",
+  "Nothing new has been saved over it. Restart {name} to try again.": "沒有新內容覆蓋它。請重新啟動 {name} 再試一次。",
+  "Open without it": "不含該工作直接開啟"
 }

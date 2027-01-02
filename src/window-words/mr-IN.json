@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "तुम्हाला तुमचे बदल जतन करायचे आहेत का?",
   "Don't save": "जतन करू नका",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "स्वयं-जतन बंद आहे. तुम्ही जतन केले नाही, तर तुमचे नवीनतम बदल गमावले जातील.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} तुमचे नवीनतम बदल जतन करू शकले नाही. पुन्हा प्रयत्न करण्यासाठी “जतन करा” निवडा. तुम्ही जतन केले नाही, तर ते गमावले जातील."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} तुमचे नवीनतम बदल जतन करू शकले नाही. पुन्हा प्रयत्न करण्यासाठी “जतन करा” निवडा. तुम्ही जतन केले नाही, तर ते गमावले जातील.",
+  "{name} could not open your saved work": "{name} तुमचे जतन केलेले काम उघडू शकले नाही",
+  "Nothing new has been saved over it. Restart {name} to try again.": "त्यावर काहीही नवीन जतन केलेले नाही. पुन्हा प्रयत्न करण्यासाठी {name} पुन्हा सुरू करा.",
+  "Open without it": "त्याशिवाय उघडा"
 }

@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "Ingabe ufuna ukulondoloza izinguquko zakho?",
   "Don't save": "Ungalondolozi",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "I-Ukulondoloza Okuzenzakalelayo ivaliwe. Uma ungalondolozi, izinguquko zakho zakamuva zizolahleka.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "I-{name} ayikwazanga ukulondoloza izinguquko zakho zakamuva. Khetha \"Londoloza\" ukuze uzame futhi. Uma ungalondolozi, zizolahleka."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "I-{name} ayikwazanga ukulondoloza izinguquko zakho zakamuva. Khetha \"Londoloza\" ukuze uzame futhi. Uma ungalondolozi, zizolahleka.",
+  "{name} could not open your saved work": "I-{name} ayikwazanga ukuvula umsebenzi wakho olondoloziwe",
+  "Nothing new has been saved over it. Restart {name} to try again.": "Akukho okusha okulondolozwe phezu kwawo. Qala kabusha i-{name} ukuze uzame futhi.",
+  "Open without it": "Vula ngaphandle kwawo"
 }

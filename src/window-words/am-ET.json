@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "ለውጦችዎን ማስቀመጥ ይፈልጋሉ?",
   "Don't save": "አታስቀምጥ",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "ራስ-ማስቀመጥ ጠፍቷል። ካላስቀመጡ የቅርብ ጊዜ ለውጦችዎ ይጠፋሉ።",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} የቅርብ ጊዜ ለውጦችዎን ማስቀመጥ አልቻለም። እንደገና ለመሞከር “አስቀምጥ”ን ይምረጡ። ካላስቀመጡ ይጠፋሉ።"
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} የቅርብ ጊዜ ለውጦችዎን ማስቀመጥ አልቻለም። እንደገና ለመሞከር “አስቀምጥ”ን ይምረጡ። ካላስቀመጡ ይጠፋሉ።",
+  "{name} could not open your saved work": "{name} የተቀመጠ ሥራዎን መክፈት አልቻለም",
+  "Nothing new has been saved over it. Restart {name} to try again.": "በላዩ ላይ አዲስ ነገር አልተቀመጠም። እንደገና ለመሞከር {name}ን እንደገና ያስጀምሩ።",
+  "Open without it": "ያለ እሱ ክፈት"
 }

@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "သင့်ပြောင်းလဲမှုများကို သိမ်းဆည်းလိုပါသလား။",
   "Don't save": "မသိမ်းဆည်းပါ",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "အလိုအလျောက် သိမ်းဆည်းခြင်း ပိတ်ထားသည်။ မသိမ်းဆည်းပါက သင့်နောက်ဆုံးပြောင်းလဲမှုများ ပျောက်ဆုံးပါမည်။",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} က သင့်နောက်ဆုံးပြောင်းလဲမှုများကို မသိမ်းဆည်းနိုင်ခဲ့ပါ။ ထပ်မံကြိုးစားရန် “သိမ်းရန်” ကို ရွေးပါ။ မသိမ်းဆည်းပါက ၎င်းတို့ ပျောက်ဆုံးပါမည်။"
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} က သင့်နောက်ဆုံးပြောင်းလဲမှုများကို မသိမ်းဆည်းနိုင်ခဲ့ပါ။ ထပ်မံကြိုးစားရန် “သိမ်းရန်” ကို ရွေးပါ။ မသိမ်းဆည်းပါက ၎င်းတို့ ပျောက်ဆုံးပါမည်။",
+  "{name} could not open your saved work": "{name} သည် သင်သိမ်းထားသော အလုပ်ကို ဖွင့်၍မရပါ",
+  "Nothing new has been saved over it. Restart {name} to try again.": "၎င်းအပေါ်တွင် အသစ်တစ်ခုမျှ ထပ်မသိမ်းထားပါ။ ထပ်စမ်းကြည့်ရန် {name} ကို ပြန်စပါ။",
+  "Open without it": "၎င်းမပါဘဲ ဖွင့်ရန်"
 }

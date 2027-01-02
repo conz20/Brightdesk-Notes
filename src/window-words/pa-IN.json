@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "ਕੀ ਤੁਸੀਂ ਆਪਣੀਆਂ ਤਬਦੀਲੀਆਂ ਸੰਭਾਲਣਾ ਚਾਹੁੰਦੇ ਹੋ?",
   "Don't save": "ਨਾ ਸੰਭਾਲੋ",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "ਆਟੋ-ਸੇਵ ਬੰਦ ਹੈ। ਜੇ ਤੁਸੀਂ ਨਹੀਂ ਸੰਭਾਲਦੇ, ਤਾਂ ਤੁਹਾਡੀਆਂ ਤਾਜ਼ਾ ਤਬਦੀਲੀਆਂ ਗੁੰਮ ਹੋ ਜਾਣਗੀਆਂ।",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} ਤੁਹਾਡੀਆਂ ਤਾਜ਼ਾ ਤਬਦੀਲੀਆਂ ਨਹੀਂ ਸੰਭਾਲ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਲਈ “ਸੰਭਾਲੋ” ਚੁਣੋ। ਜੇ ਤੁਸੀਂ ਨਹੀਂ ਸੰਭਾਲਦੇ, ਤਾਂ ਉਹ ਗੁੰਮ ਹੋ ਜਾਣਗੀਆਂ।"
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} ਤੁਹਾਡੀਆਂ ਤਾਜ਼ਾ ਤਬਦੀਲੀਆਂ ਨਹੀਂ ਸੰਭਾਲ ਸਕਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਲਈ “ਸੰਭਾਲੋ” ਚੁਣੋ। ਜੇ ਤੁਸੀਂ ਨਹੀਂ ਸੰਭਾਲਦੇ, ਤਾਂ ਉਹ ਗੁੰਮ ਹੋ ਜਾਣਗੀਆਂ।",
+  "{name} could not open your saved work": "{name} ਤੁਹਾਡਾ ਸੰਭਾਲਿਆ ਕੰਮ ਨਹੀਂ ਖੋਲ੍ਹ ਸਕਿਆ",
+  "Nothing new has been saved over it. Restart {name} to try again.": "ਇਸ ਦੇ ਉੱਪਰ ਕੁਝ ਵੀ ਨਵਾਂ ਨਹੀਂ ਸੰਭਾਲਿਆ ਗਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰਨ ਲਈ {name} ਨੂੰ ਮੁੜ ਚਾਲੂ ਕਰੋ।",
+  "Open without it": "ਇਸ ਤੋਂ ਬਿਨਾਂ ਖੋਲ੍ਹੋ"
 }

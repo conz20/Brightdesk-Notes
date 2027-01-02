@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "Gusto mo bang i-save ang mga pagbabago mo?",
   "Don't save": "Huwag i-save",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "Naka-off ang AutoSave. Kung hindi ka magse-save, mawawala ang mga pinakabago mong pagbabago.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "Hindi na-save ng {name} ang mga pinakabago mong pagbabago. Piliin ang \"I-save\" para subukang muli. Kung hindi ka magse-save, mawawala ang mga ito."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "Hindi na-save ng {name} ang mga pinakabago mong pagbabago. Piliin ang \"I-save\" para subukang muli. Kung hindi ka magse-save, mawawala ang mga ito.",
+  "{name} could not open your saved work": "Hindi mabuksan ng {name} ang na-save mong gawa",
+  "Nothing new has been saved over it. Restart {name} to try again.": "Walang bagong na-save sa ibabaw nito. I-restart ang {name} para subukan ulit.",
+  "Open without it": "Buksan nang wala ito"
 }

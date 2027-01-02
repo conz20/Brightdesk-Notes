@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "Apakah Anda ingin menyimpan perubahan?",
   "Don't save": "Jangan simpan",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "Simpan otomatis nonaktif. Jika tidak menyimpan, perubahan terbaru Anda akan hilang.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} tidak dapat menyimpan perubahan terbaru Anda. Pilih \"Simpan\" untuk mencoba lagi. Jika tidak menyimpan, perubahan itu akan hilang."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} tidak dapat menyimpan perubahan terbaru Anda. Pilih \"Simpan\" untuk mencoba lagi. Jika tidak menyimpan, perubahan itu akan hilang.",
+  "{name} could not open your saved work": "{name} tidak dapat membuka pekerjaan Anda yang tersimpan",
+  "Nothing new has been saved over it. Restart {name} to try again.": "Tidak ada hal baru yang disimpan menimpanya. Mulai ulang {name} untuk mencoba lagi.",
+  "Open without it": "Buka tanpanya"
 }

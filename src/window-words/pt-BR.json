@@ -991,5 +991,8 @@
   "Do you want to save your changes?": "Deseja salvar suas alterações?",
   "Don't save": "Não salvar",
   "AutoSave is off. If you don't save, your latest changes will be lost.": "Salvamento automático: desativado. Se você não salvar, suas últimas alterações serão perdidas.",
-  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "O {name} não conseguiu salvar suas últimas alterações. Escolha \"Salvar\" para tentar novamente. Se você não salvar, elas serão perdidas."
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "O {name} não conseguiu salvar suas últimas alterações. Escolha \"Salvar\" para tentar novamente. Se você não salvar, elas serão perdidas.",
+  "{name} could not open your saved work": "O {name} não conseguiu abrir seu trabalho salvo",
+  "Nothing new has been saved over it. Restart {name} to try again.": "Nada novo foi salvo por cima dele. Reinicie o {name} para tentar de novo.",
+  "Open without it": "Abrir sem ele"
 }
