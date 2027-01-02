@@ -114,6 +114,8 @@ These are configured build targets, not confirmation that a package has passed i
 ## The Notes window
 
 - Work in the Notes window: a ribbon with File, Home, Insert and more, notebooks and pages at the side, and the page itself, in light and dark.
+- Select text with the mouse and a small formatting bar appears just above it, as in OneNote: bold, italic, underline, highlight, text colour, bullets, numbering and indents. It uses the same commands as the Home ribbon and goes away when you type, click elsewhere or scroll.
+- Right-click chosen words and the same formatting bar shows just above the menu, as OneNote does.
 - The ribbon always fits the window: when it is narrow, small buttons keep only their icons (their names stay as tips), then whole groups fold into one button that opens them.
 - The ribbon can be collapsed to its tabs and shown again, with the button at the end of the tab row, Ctrl+F1, or by double-clicking a tab. While collapsed, clicking a tab opens its commands over the page until one is used. The choice is remembered.
 - Turn AutoSave on or off at the top left. When it is off, changes wait for Save, the title bar shows "Not saved", and closing asks whether to save.
@@ -289,7 +291,7 @@ The macOS installer is universal: it runs on Apple-chip and Intel Macs. After th
 
 Use Node.js **26.15.1**.
 
-The current `main` branch pins Electron **45.8.2**, which embeds Node.js **24.24.0**. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**. Brightdesk Voice is installed from its pinned Git revision over HTTPS, so a fresh install does not need GitHub SSH keys. Electron's bundled runtime is separate from the development runtime. The separate consolidated toolchain update in [Brightdesk Notes PR #51](https://github.com/conz20/Brightdesk-Notes/pull/51) remains a draft and is not treated as merged or verified.
+The current `main` branch pins Electron **45.8.3**, which embeds Node.js **24.24.0**. Word import previews use Mammoth **1.13.1**. Word export uses the docx library **9.18.0**. Brightdesk Voice is installed from its pinned Git revision over HTTPS, so a fresh install does not need GitHub SSH keys. Electron's bundled runtime is separate from the development runtime. The separate consolidated toolchain update in [Brightdesk Notes PR #51](https://github.com/conz20/Brightdesk-Notes/pull/51) remains a draft and is not treated as merged or verified.
 
     npm ci
     npm start
@@ -321,7 +323,7 @@ MIT does not grant a general right to present a modified build as an official Br
 
 ## CI and installer build cadence
 
-The routine private-repository validation pipeline is prepared in [`.circleci/config.yml`](.circleci/config.yml). It uses pinned Node.js **26.15.1** and Rust **1.100.1**, runs the Node.js tests, Rust formatting/tests/Clippy, Linux native-helper build, release preflight, dependency audit and README freshness check. It is configured for the `main` branch only and uses one medium Linux Docker job.
+The routine private-repository validation pipeline is prepared in [`.circleci/config.yml`](.circleci/config.yml). It uses pinned Node.js **26.15.1** and Rust **1.101.0**, runs the Node.js tests, Rust formatting/tests/Clippy, Linux native-helper build, release preflight, dependency audit and README freshness check. It is configured for the `main` branch only and uses one medium Linux Docker job.
 
 **Activation is required:** the repository owner must create or sign in to a CircleCI Free account, connect GitHub, and grant the CircleCI GitHub App access to **Brightdesk-Notes only**. This gives CircleCI access to the private source code so it can check out and validate the repository. CircleCI's published Free plan currently states no credit card is required, includes 30,000 credits per month (up to 3,000 minutes on the medium Docker resource class used here), and supports up to five active users. Free credits are capped; builds stop when they are exhausted. Do not select a paid plan or purchase extra credits. See [CircleCI Free pricing](https://circleci.com/pricing/) and [CircleCI's GitHub connection steps](https://circleci.com/docs/guides/getting-started/create-project/).
 
@@ -441,7 +443,7 @@ On Windows and Linux, Electron's built-in spell checker used to download diction
 
 Wrong words are underlined in red while somebody types. A right click in a text box offers up to five corrections, with Cut, Copy and Paste (`src/spelling-menu.js`). There is no "add to dictionary" yet. Linux does not check other languages. `tests/spelling.e2e.test.js` checks this in the real program, with the offline checks.
 
-The word lists are the files Electron publishes with version 45.8.2 (`src/spelling/files.json` has their SHA-256). They are made from SCOWL. Their licences are beside them.
+The word lists are the files Electron publishes with version 45.8.3 (`src/spelling/files.json` has their SHA-256). They are made from SCOWL. Their licences are beside them.
 
 ### NoteCraft export and ordinary text
 
@@ -450,6 +452,16 @@ The export safety check now looks for event handlers and unsafe addresses inside
 ### Saved work after a sudden stop
 
 `src/storage-durability.js` writes saved work to disk every second. Before this, work shown as saved could be lost if the program was forced to stop within a few seconds. Changes from the last second or so can still be lost.
+
+### A window that stops
+
+If the Notes window stops working, `src/frame/window-recovery.js` says so and offers **Restart** and **Close**. Before this, the window stayed blank without a word. Restart opens the window again with the saved work. Changes that had not been saved, with AutoSave off, may be lost, and the message says so. After three stops within two minutes, it also says what else to try. The message is in the language chosen for the menus, and in English if those words cannot be read. Nothing is sent anywhere.
+
+`tests/window-recovery.e2e.test.js` stops the real window by force and looks for the saved work afterwards. It runs with the offline acceptance tests.
+
+When a save fails, closing the window says so and keeps it open until the work is saved or the person chooses otherwise. The question is in the language chosen for the menus.
+
+Saved work that cannot be read is never written over. Brightdesk Notes keeps the damaged copy on this computer, starts without it, says so in the chosen language and offers to save the copy as a file. The next damaged copy takes its place.
 
 ### Language files after an update
 
@@ -531,13 +543,17 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 
 OneNote sections, notebooks and packages are read and written on this computer by a small Rust program. Exported notebooks name Brightdesk Notes as the author of each paragraph, as Microsoft's format requires, and never the person. They have been read back by an independent reader; opening them in Microsoft OneNote itself is not yet checked. Every installer build starts the packaged program and checks that Rust exports a notebook and reads it back inside it, on Windows, macOS and Linux. Rust works only on this computer and has no network access. If the OneNote helper crashes without an answer, Brightdesk Notes starts it once more on a fresh private copy of the files. If it stops again, a plain message says that nothing was changed; the technical reason is written only to the local program log. There is no JavaScript OneNote reader or writer, so OneNote files need this helper. All other notebook work does not.
 
+## The former Suite
+
+Brightdesk Notes is a product of its own. The former Suite's welcome page, product list and product centre have been removed. If saved settings cannot be read, Notes still opens.
+
 ## While the window opens
 
 Nothing is drawn until the Brightdesk Notes window has started. Before this, the page the window is built from showed for a moment each time the window opened.
 
-## When the Mac checks run
+## When the checks run
 
-The tests run on every change to Brightdesk Notes, on Linux and, for the window and font tests, on Windows too. The Windows and Linux installers and voice parts are built once a day, early in the morning Sydney time, and in runs started by hand. A release always builds its own installers first, and checks them and their voice parts. Building them on every change held all work up for hours, so a fault in an installer can take up to a day to show. The Mac checks run once a day, early in the morning Sydney time, and in every run started by hand, which includes every release. The free GitHub plan has few Mac machines, and running them on every change held all work up for more than a day. A fault that affects only Mac can therefore reach `main` and be found the next morning. The project owner approved this on 28 December 2026.
+Every check runs on every change to Brightdesk Notes, on Windows, on macOS (Apple silicon and an Intel Mac) and on Linux: the tests, and the installers, which are built, installed and used offline, with their voice parts. The same checks also run once a day, early in the morning Sydney time, and in runs started by hand. A release builds and checks its own installers and their voice parts before anything is published. The owner asked for no check to be skipped, so a change can wait longer for GitHub's machines.
 
 ### Dependency security note
 
@@ -546,3 +562,4 @@ The build-time `js-yaml` dependency is locked to patched version `4.3.3` to addr
 ### Stage 2 attachment replacement protection
 
 Notes attachment replacement during restore, lock/unlock and recovery now uses the same flushed, atomic safe-save helper as document exports. The new failure-injection test stops the actual attachment replacement at file creation, partial write, flush and rename, verifies the previously stored attachment stays byte-for-byte intact with no partial file left behind, then confirms a subsequent replacement succeeds. Attachment IDs, file formats and the Notes customer workflow are unchanged.
+

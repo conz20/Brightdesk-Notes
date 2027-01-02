@@ -57,11 +57,11 @@ jobs:
             npm run release:preflight
             npm audit --audit-level=high
       - run:
-          name: Install pinned Rust 1.100.1
+          name: Install pinned Rust 1.101.0
           command: |
             set -euo pipefail
             curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs -o /tmp/rustup-init.sh
-            sh /tmp/rustup-init.sh -y --profile minimal --default-toolchain 1.100.1
+            sh /tmp/rustup-init.sh -y --profile minimal --default-toolchain 1.101.0
             echo 'export PATH="$HOME/.cargo/bin:$PATH"' >> "$BASH_ENV"
       - run:
           name: Test, lint and build the native OneNote helper
@@ -69,13 +69,13 @@ jobs:
           command: |
             set -euo pipefail
             source "$HOME/.cargo/env"
-            rustup component add rustfmt clippy --toolchain 1.100.1
-            rustup run 1.100.1 cargo generate-lockfile --manifest-path vendor-onenote/Cargo.toml
-            rustup run 1.100.1 cargo fmt --manifest-path vendor-onenote/Cargo.toml -- --check
-            rustup run 1.100.1 cargo metadata --manifest-path vendor-onenote/Cargo.toml --locked --format-version 1 --no-deps
-            rustup run 1.100.1 cargo test --manifest-path vendor-onenote/Cargo.toml --locked
-            rustup run 1.100.1 cargo clippy --manifest-path vendor-onenote/Cargo.toml --all-targets --locked -- -D warnings
-            rustup run 1.100.1 cargo build --manifest-path vendor-onenote/Cargo.toml --release --locked
+            rustup component add rustfmt clippy --toolchain 1.101.0
+            rustup run 1.101.0 cargo generate-lockfile --manifest-path vendor-onenote/Cargo.toml
+            rustup run 1.101.0 cargo fmt --manifest-path vendor-onenote/Cargo.toml -- --check
+            rustup run 1.101.0 cargo metadata --manifest-path vendor-onenote/Cargo.toml --locked --format-version 1 --no-deps
+            rustup run 1.101.0 cargo test --manifest-path vendor-onenote/Cargo.toml --locked
+            rustup run 1.101.0 cargo clippy --manifest-path vendor-onenote/Cargo.toml --all-targets --locked -- -D warnings
+            rustup run 1.101.0 cargo build --manifest-path vendor-onenote/Cargo.toml --release --locked
             node scripts/verify-onenote-helper-resource.js
 
 workflows:

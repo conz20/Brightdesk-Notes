@@ -977,5 +977,19 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Bu, 250.000’den fazla hücre oluşturur.",
   "This file has more than 256 sheets.": "Bu dosyada 256’dan fazla sayfa var.",
   "This file could not be imported.": "Bu dosya içe aktarılamadı.",
-  "Always show the ribbon": "Şeridi her zaman göster"
+  "Always show the ribbon": "Şeridi her zaman göster",
+  "Formatting for the selected text": "Seçili metin için biçimlendirme",
+  "{name} stopped and needs to restart": "{name} durdu ve yeniden başlatılması gerekiyor",
+  "{name} keeps stopping": "{name} sürekli duruyor",
+  "Work you have saved is safe.": "Kaydettiğiniz çalışmalar güvende.",
+  "Changes you had not saved may be lost.": "Kaydetmediğiniz değişiklikler kaybolabilir.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Yeniden durursa {name} uygulamasını kapatın, bilgisayarınızı yeniden başlatın ve tekrar açın.",
+  "Restart": "Yeniden başlat",
+  "Some saved work in {name} was damaged": "{name} içinde kayıtlı bazı çalışmalar bozulmuş",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} bunları açamadığı için onlar olmadan başladı. Bozuk çalışmanın bir kopyası bu bilgisayarda tutuluyor.",
+  "Save the damaged copy as a file": "Bozuk kopyayı dosya olarak kaydet",
+  "Do you want to save your changes?": "Değişikliklerinizi kaydetmek istiyor musunuz?",
+  "Don't save": "Kaydetme",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Otomatik kaydetme kapalı. Kaydetmezseniz son değişiklikleriniz kaybolur.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} son değişikliklerinizi kaydedemedi. Yeniden denemek için \"Kaydet\" seçeneğini belirleyin. Kaydetmezseniz kaybolurlar."
 }

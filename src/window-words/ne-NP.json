@@ -977,5 +977,19 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "यसले 250,000 भन्दा बढी सेल बनाउनेछ।",
   "This file has more than 256 sheets.": "यो फाइलमा 256 भन्दा बढी पाना छन्।",
   "This file could not be imported.": "यो फाइल आयात गर्न सकिएन।",
-  "Always show the ribbon": "रिबन सधैँ देखाउनुहोस्"
+  "Always show the ribbon": "रिबन सधैँ देखाउनुहोस्",
+  "Formatting for the selected text": "चयन गरिएको पाठका लागि ढाँचा",
+  "{name} stopped and needs to restart": "{name} बन्द भयो र यसलाई पुनः सुरु गर्नुपर्छ",
+  "{name} keeps stopping": "{name} बारम्बार बन्द भइरहेको छ",
+  "Work you have saved is safe.": "तपाईंले सुरक्षित गर्नुभएको काम सुरक्षित छ।",
+  "Changes you had not saved may be lost.": "तपाईंले सुरक्षित नगर्नुभएका परिवर्तनहरू हराउन सक्छन्।",
+  "If it stops again, close {name}, restart your computer and open it again.": "यो फेरि बन्द भएमा, {name} बन्द गर्नुहोस्, आफ्नो कम्प्युटर पुनः सुरु गर्नुहोस् र यसलाई फेरि खोल्नुहोस्।",
+  "Restart": "पुनः सुरु गर्नुहोस्",
+  "Some saved work in {name} was damaged": "{name} मा सुरक्षित गरिएको केही काम बिग्रिएको थियो",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} ले यसलाई खोल्न सकेन, त्यसैले यो बिना नै सुरु भयो। बिग्रिएको कामको प्रतिलिपि यस कम्प्युटरमा राखिएको छ।",
+  "Save the damaged copy as a file": "बिग्रिएको प्रतिलिपि फाइलको रूपमा सुरक्षित गर्नुहोस्",
+  "Do you want to save your changes?": "के तपाईं आफ्ना परिवर्तनहरू सुरक्षित गर्न चाहनुहुन्छ?",
+  "Don't save": "सुरक्षित नगर्नुहोस्",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "स्वतः बचत बन्द छ। सुरक्षित नगरेमा तपाईंका पछिल्ला परिवर्तनहरू हराउनेछन्।",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} ले तपाईंका पछिल्ला परिवर्तनहरू सुरक्षित गर्न सकेन। फेरि प्रयास गर्न “सुरक्षित गर्नुहोस्” छान्नुहोस्। सुरक्षित नगरेमा ती हराउनेछन्।"
 }

@@ -5,31 +5,40 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
+// The owner asked for every Mac check to run on every change, not only once a day.
 const read = name => fs.readFileSync(path.join(__dirname, '..', '.github', 'workflows', name), 'utf8');
-const files = ['font-checks.yml', 'offline-acceptance.yml', 'product-installers.yml', 'voice-conversion-validation.yml', 'onenote-helper-ci.yml'];
+const files = ["font-checks.yml", "offline-acceptance.yml", "product-installers.yml", "voice-conversion-validation.yml", "onenote-helper-ci.yml"];
+const INSTALLERS = "product-installers.yml";
+const runnersOf = list => JSON.parse(list).map(item => item.runner || item);
 
 for (const name of files) {
-  test(`${name} checks Mac once a day and in runs started by hand, not on every change`, () => {
+  test(`${name} checks the Mac on every change, as well as once a day and by hand`, () => {
     const workflow = read(name);
-    assert.match(workflow, /^  schedule:\n    - cron: '\d+ \d+ \* \* \*'$/m, 'runs every day');
-    assert.match(workflow, /^  workflow_dispatch:/m, 'can be started by hand, as every release is');
-    const lists = [...workflow.matchAll(/fromJSON\(\((.*?)\)\s+&& '([^']+)'\s+\|\| '([^']+)'\)/gs)];
-    assert.ok(lists.length > 0, 'the machine list depends on what started the run');
-    for (const [, condition, daily, change] of lists) {
-      if (name === 'product-installers.yml') assert.ok(condition.includes("github.head_ref == 'security/js-yaml-4.3.3-2026-12-31'"), 'the named repair PR gets macOS verification');
-      const systems = JSON.parse(daily).map(item => item.runner || item);
-      const everyChange = JSON.parse(change).map(item => item.runner || item);
+    assert.ok(workflow.includes('  pull_request:'), 'changes are checked');
+    assert.ok(workflow.includes('  schedule:'), 'the daily check is kept');
+    assert.ok(workflow.includes('  workflow_dispatch:'), 'runs started by hand are kept');
+    assert.ok(!/&&\s*'\[[^']+\]'\s*\|\|\s*'\[[^']+\]'/.test(workflow), 'no list leaves the Mac out of ordinary changes');
+    const lists = [...workflow.matchAll(/fromJSON\('(\[[^']+\])'\)/g)].map(match => runnersOf(match[1]));
+    assert.ok(lists.length > 0, 'the workflow has a platform list');
+    for (const runners of lists) {
       for (const system of ['ubuntu', 'windows', 'macos']) {
-        assert.ok(systems.some(item => item.startsWith(system)), `${system} runs every day`);
+        assert.ok(runners.some(item => item.startsWith(system)), `${system} is in every list`);
       }
-      assert.deepEqual(everyChange, systems.filter(item => !item.startsWith('macos')), 'only Mac is left out for a change');
     }
-    const group = /^concurrency:\n(?:  #.*\n)*  group: (.*)$/m.exec(workflow);
-    if (group) assert.match(group[1], /github\.event_name/, 'a new change does not cancel the daily run');
   });
 }
 
-test('the Intel Mac installer check runs whenever the Mac installer is built', () => {
-  const workflow = read('product-installers.yml');
-  assert.ok(workflow.includes("if: github.event_name != 'pull_request' || (github.event_name == 'pull_request' && github.head_ref == 'security/js-yaml-4.3.3-2026-12-31')"), 'Intel Mac runs for the named repair PR');
+test('the Intel Mac installer check runs on pull requests too', () => {
+  const workflow = read(INSTALLERS);
+  const job = workflow.split(/\n(?=  [A-Za-z0-9_-]+:\s*\n)/).find(part => part.includes('name: Check the mac desktop installer on an Intel Mac'));
+  assert.ok(job, 'the Intel Mac job exists');
+  assert.ok(job.includes('runs-on: macos-15-intel'), 'it runs on an Intel Mac');
+  assert.ok(!/if: github\.event_name != 'pull_request'/.test(job), 'pull requests are not left out');
+});
+
+test('publishing still happens only when the owner starts it by hand', () => {
+  const workflow = read(INSTALLERS);
+  const job = workflow.split(/\n(?=  [A-Za-z0-9_-]+:\s*\n)/).find(part => /name: Publish approved/.test(part));
+  assert.ok(job, 'the publish job exists');
+  assert.match(job, /if: [\s\S]*github\.event_name == 'workflow_dispatch'/, 'only a run started by hand can publish');
 });

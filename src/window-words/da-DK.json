@@ -977,5 +977,19 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Det ville give mere end 250.000 celler.",
   "This file has more than 256 sheets.": "Filen har mere end 256 ark.",
   "This file could not be imported.": "Filen kunne ikke importeres.",
-  "Always show the ribbon": "Vis altid båndet"
+  "Always show the ribbon": "Vis altid båndet",
+  "Formatting for the selected text": "Formatering af den markerede tekst",
+  "{name} stopped and needs to restart": "{name} holdt op med at fungere og skal genstartes",
+  "{name} keeps stopping": "{name} holder gentagne gange op med at fungere",
+  "Work you have saved is safe.": "Det arbejde, du har gemt, er i sikkerhed.",
+  "Changes you had not saved may be lost.": "Ændringer, du ikke havde gemt, kan gå tabt.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Hvis det sker igen, skal du lukke {name}, genstarte computeren og åbne det igen.",
+  "Restart": "Genstart",
+  "Some saved work in {name} was damaged": "Noget gemt arbejde i {name} var beskadiget",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "{name} kunne ikke åbne det og er derfor startet uden det. En kopi af det beskadigede arbejde er gemt på denne computer.",
+  "Save the damaged copy as a file": "Gem den beskadigede kopi som en fil",
+  "Do you want to save your changes?": "Vil du gemme dine ændringer?",
+  "Don't save": "Gem ikke",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Gem automatisk er slået fra. Hvis du ikke gemmer, går dine seneste ændringer tabt.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "{name} kunne ikke gemme dine seneste ændringer. Vælg \"Gem\" for at prøve igen. Hvis du ikke gemmer, går de tabt."
 }
