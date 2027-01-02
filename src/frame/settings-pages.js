@@ -2,6 +2,7 @@
 // The same file is in every Brightdesk product. What only one product has comes from that product's `settings`:
 //   { title, group, drawing, items }, where an item is { caption, about, current, pick }.
 // An item with `current` is turned on and off. One without it opens its own window.
+// The Ribbon and toolbar page is in frame/ribbon-page.js. It uses the product's `ribbon`.
 ((root, factory) => {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -67,7 +68,7 @@ html .bd-file-area .bd-settings-page select { box-sizing: border-box; min-width:
       made.set(page.title, { ...page, ...before, ...(items.length ? { items } : {}) });
     }
     return [...made.values()]
-      .filter(page => page.items?.length || page.pick || page.choose || page.about)
+      .filter(page => page.items?.length || page.pick || page.choose || page.about || page.list)
       .map(page => ({ ...page, group: GROUPS.includes(page.group) ? page.group : 'Document' }));
   }
 
@@ -91,7 +92,8 @@ html .bd-file-area .bd-settings-page select { box-sizing: border-box; min-width:
   }
 
   /* ---------- the window ---------- */
-  function create(product, { make, row, rows, close, show, startRule }) {
+  const RIBBON = 'Ribbon and toolbar';
+  function create(product, { make, row, rows, close, open, show, startRule }) {
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(STYLES);
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
@@ -129,6 +131,7 @@ html .bd-file-area .bd-settings-page select { box-sizing: border-box; min-width:
           },
           { title: 'Appearance', group: 'Display', drawing: 'look', items: product.themes.map(theme => ({ ...theme, isOneOf: true })) },
           ...(product.settings || []),
+          ribbonPage && { title: RIBBON, group: 'Display', drawing: 'ribbon', list: ribbonPage.draw },
           { title: 'Languages', group: 'Language', drawing: 'languages', about: 'Display and spelling languages', pick: product.languages },
           languages && { title: 'Dictate', group: 'Language', drawing: 'dictate', about: 'Dictation language', choose: () => languages.createPicker(() => {}) },
           autosave && {
@@ -151,6 +154,17 @@ html .bd-file-area .bd-settings-page select { box-sizing: border-box; min-width:
       show('options', true);
       document.querySelector('.bd-settings-back, .bd-settings-find')?.focus();
     };
+    const ribbonPage =
+      product.ribbon &&
+      window.BrightdeskRibbonPage.create(product.ribbon, {
+        make,
+        redraw: () => show('options', true),
+        show(before) {
+          open('options');
+          before();
+          go(RIBBON);
+        }
+      });
     const start = page => {
       if (!page.pick) return go(page.title);
       if (!page.stays) close();
@@ -181,8 +195,8 @@ html .bd-file-area .bd-settings-page select { box-sizing: border-box; min-width:
         ? make('label', {}, [make('p', { text: page.about }), page.choose()])
         : page.items
           ? rows(page.items.map(item => line(item)))
-          : make('p', { text: page.about });
-      return [back, make('h1', { text: page.title }), body];
+          : page.about && make('p', { text: page.about });
+      return [back, make('h1', { text: page.title }), ...(page.list ? page.list(body) : [body])];
     }
 
     function allPages() {
@@ -230,6 +244,7 @@ html .bd-file-area .bd-settings-page select { box-sizing: border-box; min-width:
         if (!keepsPlace) {
           opened = null;
           wanted = '';
+          ribbonPage?.begin();
         }
         const page = opened && pages().find(one => one.title === opened);
         return make('section', { className: 'bd-file-page bd-settings-page' }, page ? onePage(page) : allPages());

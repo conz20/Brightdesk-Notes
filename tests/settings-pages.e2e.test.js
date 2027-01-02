@@ -27,14 +27,16 @@ test(
       if (process.platform === 'linux' && process.getuid?.() === 0) args.unshift('--no-sandbox');
       const run = spawnSync(require('electron'), args, {
         encoding: 'utf8',
-        timeout: 120000,
+        timeout: 180000,
         env: { ...process.env, HOME: profile, BRIGHTDESK_SETTINGS_PROFILE: profile, BRIGHTDESK_SETTINGS_RESULT: resultFile }
       });
       assert.ok(
         fs.existsSync(resultFile),
         `The window did not finish (exit ${run.status}, signal ${run.signal}).\n${(run.stderr || '').split('\n').slice(-15).join('\n')}`
       );
-      const { error, problems, requests, groups, pages, found, none, shortcuts } = JSON.parse(fs.readFileSync(resultFile, 'utf8'));
+      const { error, problems, requests, groups, pages, found, none, shortcuts, ribbon, onRibbon, ticks, toolbar } = JSON.parse(
+        fs.readFileSync(resultFile, 'utf8')
+      );
       assert.equal(error, undefined, error);
       assert.deepEqual(problems, []);
       assert.deepEqual(requests, [], 'nothing leaves this computer');
@@ -43,13 +45,62 @@ test(
         ['Display', 'Language', 'Document', 'Product']
       );
       const all = groups.flatMap(([, names]) => names);
-      for (const name of ['Start up', 'Appearance', 'Languages', 'Dictate', 'Save', 'Print', 'Keyboard shortcuts', 'Check for updates', 'Privacy'])
+      for (const name of [
+        'Start up',
+        'Appearance',
+        'Ribbon and toolbar',
+        'Languages',
+        'Dictate',
+        'Save',
+        'Print',
+        'Keyboard shortcuts',
+        'Check for updates',
+        'Privacy'
+      ])
         assert.ok(all.includes(name), `${name} is missing from ${all.join(', ')}`);
       for (const [name, { changed }] of Object.entries(pages))
         for (const [setting, before, after] of changed) {
           if (name === 'Appearance') assert.equal(after, 'true', setting);
           else assert.notEqual(after, before, `${name}: ${setting} did not change`);
         }
+      // The Developer tab has its line too, without a tick, while it is not on the ribbon.
+      const waiting = ribbon.list.some(({ level, name }) => level === 1 && name === 'Developer') ? 1 : 0;
+      assert.equal(ribbon.closed, onRibbon.length + waiting, 'closed, the list shows one line for each tab');
+      if (waiting) assert.ok(!ticks.before.includes('Developer'), 'the Developer tab is hidden until it is ticked');
+      assert.ok(ribbon.open > ribbon.closed, 'the arrow opens a tab');
+      assert.deepEqual(
+        ribbon.list.filter(line => !line.hasPicture),
+        [],
+        'every line has a picture'
+      );
+      const listed = [];
+      for (const { level, name } of ribbon.list) {
+        if (level === 1) listed.push([]);
+        listed.at(-1).push(name);
+      }
+      const shown = listed.filter(([tab]) => tab !== 'Developer');
+      onRibbon.forEach(([tab, ...names], at) => {
+        assert.equal(shown[at][0], tab);
+        for (const name of names) assert.ok(shown[at].includes(name), `${name} is on ${tab} but not in the list: ${shown[at].join(', ')}`);
+      });
+      if (ticks.hidden) {
+        assert.equal(ticks.homeIsFixed, true, 'Home always stays');
+        assert.deepEqual(ticks.hidden, [ticks.before[0], ...ticks.before.slice(2)], 'the tick box takes the tab away');
+        assert.deepEqual(ticks.again, ticks.before, 'and brings it back');
+      } else assert.equal(ticks.homeIsFixed, null, 'one tab needs no tick box');
+      const usual = ['Save', 'Undo', 'Redo'];
+      const dots = 'Quick Access Toolbar';
+      const { wanted, other } = toolbar;
+      assert.deepEqual(toolbar.before, [...usual, dots]);
+      assert.deepEqual(toolbar.added, [...usual, wanted, other, dots]);
+      assert.deepEqual(toolbar.moved, [...usual, other, wanted, dots]);
+      assert.deepEqual(toolbar.removed, [...usual, wanted, dots]);
+      assert.deepEqual(toolbar.withoutUndo, ['Save', 'Redo', wanted, dots]);
+      assert.ok(toolbar.pressed.includes(wanted), `${wanted} was not pressed on the ribbon: ${toolbar.pressed}`);
+      assert.equal(toolbar.tabAfter, toolbar.tabBefore, 'the open tab stays open');
+      assert.deepEqual(toolbar.reloaded, [...usual, wanted, dots], 'the toolbar is the same after the window loads again');
+      assert.equal(toolbar.hasPicture, true);
+      assert.deepEqual(toolbar.dots, ['Ribbon and toolbar', dots]);
       assert.deepEqual(found, ['AutoSave']);
       assert.deepEqual(none, [[], true]);
       assert.match(pages.Privacy.words, /Your work stays on this computer/);
