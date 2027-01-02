@@ -42,12 +42,6 @@ const app = fs.readFileSync(path.join(src, 'app.js'), 'utf8');
 test('visible product workspaces and manager views receive a shared entrance motion', () => {
   for (const id of [
     'workspace',
-    'todo-wrap',
-    'lists-wrap',
-    'forms-wrap',
-    'planner-wrap',
-    'database-wrap',
-    'workspace-app-wrap',
     'app-manager',
     'language-manager'
   ]) assert.ok(motion.includes('#' + id + ':not([hidden])'), 'missing motion for #' + id);

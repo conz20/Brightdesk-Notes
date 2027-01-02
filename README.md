@@ -460,6 +460,8 @@ If the Notes window stops working, `src/frame/window-recovery.js` says so and of
 
 When a save fails, closing the window says so and keeps it open until the work is saved or the person chooses otherwise. The question is in the language chosen for the menus.
 
+Brightdesk Notes holds only its own screens. Work that an earlier version saved for another product is kept as it was.
+
 Saved work that cannot be read is never written over. Brightdesk Notes keeps the damaged copy on this computer, starts without it, says so in the chosen language and offers to save the copy as a file. The next damaged copy takes its place.
 
 ### Language files after an update
