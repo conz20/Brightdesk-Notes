@@ -13,10 +13,10 @@
 .bd-print-go:hover:not(:disabled) { background: var(--fa-tint); border-color: var(--fa-accent); }
 .bd-print-go:disabled { opacity: .5; cursor: default; }
 .bd-print-go span { font-weight: 600; }
-.bd-print-top label { display: flex; align-items: center; gap: 9px; margin: 0; }
-.bd-print-top input { width: 66px; }
-.bd-print-side { display: grid; flex: 1; align-content: space-between; justify-items: start; min-width: 0; min-height: 84px; }
-.bd-print-side .bd-print-link { margin: 0; text-align: left; }
+.bd-print-top label { display: flex; align-items: center; gap: 9px; max-width: 100%; margin: 0; }
+.bd-print-top input { flex: 0 1 66px; width: 66px; min-width: 46px; }
+.bd-print-side { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; align-content: space-between; justify-items: start; min-width: 0; min-height: 84px; }
+.bd-print-side .bd-print-link { margin: 0; text-align: start; }
 .bd-print-box { display: grid; grid-template-columns: 34px minmax(0, 1fr) 12px; align-items: center; gap: 9px; box-sizing: border-box; width: 100%; min-height: 48px; margin: 0 0 4px; padding: 4px 10px 4px 7px; color: var(--fa-ink); background: var(--fa-field); border: 1px solid var(--fa-rule); border-radius: 3px; text-align: left; cursor: pointer; }
 .bd-print-box:hover:not(:disabled) { border-color: var(--fa-accent); }
 .bd-print-box:disabled { opacity: .5; cursor: default; }
@@ -27,7 +27,7 @@
 .bd-print-pages { gap: 4px; margin: 6px 0; }
 .bd-print-pages label { flex: 1; min-width: 0; }
 .bd-print-pages input { flex: 1; min-width: 0; }
-.bd-print-link { display: block; margin: 0 0 4px auto; padding: 2px 0; color: var(--fa-accent); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.bd-print-link { display: block; margin: 0 0 4px auto; padding: 2px 0; color: var(--fa-accent); background: none; border: 0; text-align: end; text-decoration: underline; cursor: pointer; }
 .bd-print-head { display: flex; align-items: center; justify-content: space-between; }
 .bd-print-info { display: grid; flex: 0 0 auto; place-items: center; width: 24px; height: 24px; margin: 0 -4px 0 0; padding: 0; color: var(--fa-accent); background: none; border: 0; border-radius: 50%; cursor: pointer; }
 .bd-print-info:hover { background: var(--fa-tint); }
@@ -63,19 +63,20 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
 .bd-print-help dt { font-weight: 600; }
 .bd-print-help dd { margin: 0 0 10px; color: var(--fa-quiet); }
 .bd-print-help button { display: inline-block; width: auto; min-height: 32px; padding: 4px 16px; border-color: var(--fa-rule); text-align: center; }
-.bd-print-view { display: grid; grid-template-rows: minmax(0, 1fr) 36px; min-width: 0; min-height: 0; }
+.bd-print-view { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 36px; min-width: 0; min-height: 0; }
 .bd-print-desk { display: flex; min-height: 0; padding: 22px; overflow: auto; background: var(--fa-desk); }
 .bd-print-desk[aria-busy="true"] .bd-print-sheet { opacity: .55; }
 .bd-print-sheet { position: relative; flex: 0 0 auto; margin: auto; background: #fff; box-shadow: 0 1px 8px rgba(0, 0, 0, .3); }
 .bd-print-sheet canvas { position: absolute; display: block; }
 .bd-print-sheet.is-grey canvas { filter: grayscale(1); }
 .bd-print-desk > p { margin: auto; }
-.bd-print-bar { display: flex; align-items: center; gap: 7px; padding: 0 14px; color: var(--fa-quiet); border-top: 1px solid var(--fa-rule); }
+.bd-print-bar { display: flex; align-items: center; gap: 7px; padding: 0 14px; color: var(--fa-quiet); border-top: 1px solid var(--fa-rule); white-space: nowrap; }
 .bd-print-bar button { min-width: 26px; height: 25px; padding: 0 7px; color: var(--fa-ink); background: transparent; border: 0; border-radius: 3px; cursor: pointer; }
 .bd-print-bar button:hover:not(:disabled) { background: var(--fa-tint); }
 .bd-print-bar button:disabled { opacity: .4; cursor: default; }
 .bd-print-bar input[type="text"] { width: 42px; height: 24px; text-align: center; }
-.bd-print-bar input[type="range"] { width: 120px; accent-color: var(--fa-accent); }
+.bd-print-bar .bd-print-picture { margin: auto; }
+.bd-print-bar input[type="range"] { flex: 0 1 120px; width: 120px; min-width: 40px; accent-color: var(--fa-accent); }
 .bd-print-bar .is-step { padding: 0; font-size: 17px; line-height: 1; }
 .bd-print-bar .is-space { flex: 1; }
 .bd-print-own-margins { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin: 0 0 8px; }
@@ -185,6 +186,8 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
     notesPage: () => [paper(7, 3, 18, 26), part('rect', 'block', { x: 9.5, y: 6, width: 13, height: 9, rx: 0.5 }), text(9.5, 19, 13, 3)],
     outline: () => [paper(7, 3, 18, 26), part('path', 'strong', { d: 'M10 8h11M10 17h11' }), text(12.5, 11, 9, 2), text(12.5, 20, 9, 2)],
     handout: ({ count = 3 }) => (count === 1 || PER_HANDOUT[count] ? handout(count) : handout(3)),
+    fit: () => [part('rect', 'line', { x: 9, y: 7, width: 14, height: 18, rx: 1 }), part('path', 'line', { d: 'M3 9V3h6M23 3h6v6M29 23v6h-6M9 29H3v-6' })],
+    fitWidth: () => [part('rect', 'line', { x: 7, y: 5, width: 18, height: 22, rx: 1 }), part('path', 'line', { d: 'M2 5v22M30 5v22M11 16h10M14 12.500L10.500 16l3.500 3.500M18 12.500l3.500 3.500-3.500 3.500' })],
     info: () => [part('circle', 'line', { cx: 16, cy: 16, r: 10.5 }), part('path', 'line', { d: 'M16 15v6.500M16 10.700v.100' })]
   };
   // How many slides go side by side on a handout.
@@ -390,16 +393,11 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
     });
     place.setAttribute('aria-label', 'Sheet number');
     const total = make('span');
-    const fit = make('button', {
-      type: 'button',
-      text: 'Fit',
-      title: 'Show the whole sheet'
-    });
-    const fitWidth = make('button', {
-      type: 'button',
-      text: 'Fit width',
-      title: 'Show the whole width'
-    });
+    // Pictures, because these words are long in many languages and the bar has to fit in a small window.
+    const fit = make('button', { type: 'button', title: 'Show the whole sheet' }, [picture('fit', 19)]);
+    fit.setAttribute('aria-label', 'Fit');
+    const fitWidth = make('button', { type: 'button', title: 'Show the whole width' }, [picture('fitWidth', 19)]);
+    fitWidth.setAttribute('aria-label', 'Fit width');
     const slider = make('input', {
       type: 'range',
       min: 25,

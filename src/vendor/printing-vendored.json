@@ -1,9 +1,9 @@
 {
   "note": "Copied by Brightdesk-Printing/scripts/sync-to-product.mjs. Do not edit these files here.",
-  "source": "ce66c5b7a30f7bdd7a9adfa698f63e3a1ec20ff7",
+  "source": "c9317686aeafb70a7591560c175d7ec4eaf3f8f7",
   "files": {
     "brightdesk-printing/desktop/package.json": "8005a3491db7d92f36ac66369861589f9c47123d3a7c71e643fc2c06168cd45a",
-    "brightdesk-printing/desktop/print-page.js": "3b0658aa9fc6f3c66bfa31211ef1db3825f442141a205453b1b3cd21d18828a3",
+    "brightdesk-printing/desktop/print-page.js": "141ff31fbfbcb322cef732a1a0b782ed9f34a30e28dfa3c2279674337e390b13",
     "brightdesk-printing/desktop/print-paper.js": "2eee25a84ab20acfba01803786087ce467fbde7ef6f0adb71368105ed08b7022",
     "brightdesk-printing/desktop/print-service.js": "fcb34a8ffccb37ac4a6225ca6b764534b7fabe2d976ce31932ed23b2e60abc84",
     "brightdesk-printing/desktop/print-settings.js": "999cc8d71dad864fffa6644a90a20de1816758ce95d63dc6e16a9b8293ef6c19",
