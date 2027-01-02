@@ -277,7 +277,7 @@ The complete ten-product desktop suite remains available from [Brightdesk-suite]
 
 ### Brightdesk Notes on a Mac
 
-The Mac installers are offered to customers once Apple has approved them and one has opened with no warning on a real Mac. Nobody is asked to change a security setting. macOS asks once for the microphone the first time you dictate.
+The Mac installers are offered to customers once Apple has approved them and one has opened with no warning on a real Mac. Nobody is asked to change a security setting. macOS asks once for the microphone the first time you dictate. The last screen of the Mac installer appears in the language your Mac uses; any language Brightdesk Notes does not offer shows English.
 
 A check for updates sends nothing about you, your work or your computer: `tests/update-privacy.test.js` checks this.
 
@@ -441,13 +441,19 @@ The OneNote helper is built on one machine and packed on another. GitHub does no
 
 On Windows and Linux, Electron's built-in spell checker used to download dictionaries from a Google server when the program opened. `src/spellcheck-network.js` stops that. English word lists (Australia, Canada, United Kingdom and United States) come with Brightdesk Notes in `src/spelling/` instead, and `src/bundled-spelling.js` puts them where the checker looks. Spelling follows the English of the computer. Windows uses its own list where it has one. macOS uses its own spell checker.
 
-Wrong words are underlined in red while somebody types. A right click in a text box offers up to five corrections, with Cut, Copy and Paste (`src/spelling-menu.js`). There is no "add to dictionary" yet. Linux does not check other languages. `tests/spelling.e2e.test.js` checks this in the real program, with the offline checks.
+Wrong words are underlined in red while somebody types. A right click in a text box offers up to five corrections, with Cut, Copy and Paste (`src/spelling-menu.js`). There is no "add to dictionary" yet. There are also lists for French, German, Spanish, Italian, Russian, Turkish, Dutch, Swedish, Greek, Persian, Hebrew, Romanian, Danish, Czech, Indonesian, Korean, Norwegian, Polish, Brazilian Portuguese, Slovak, Ukrainian and Vietnamese. Windows checks other languages where it has them. Linux does not. `tests/spelling.e2e.test.js` checks this in the real program, with the offline checks.
 
 The word lists are the files Electron publishes with version 45.8.3 (`src/spelling/files.json` has their SHA-256). They are made from SCOWL. Their licences are beside them.
 
 ### NoteCraft export and ordinary text
 
 The export safety check now looks for event handlers and unsafe addresses inside HTML tags only. Pages with ordinary text such as "one = 1" or "Data: 5 rows" can be exported. Event handlers without a space before them, and addresses disguised with HTML codes, are refused as well.
+
+### Spelling in more languages
+
+The word lists described above are for English. The lists for French, Italian, Russian, Dutch, Swedish, Persian and Romanian are also the files Electron publishes. Those for German, Spanish, Turkish, Greek, Hebrew and Danish are made from the makers' own files with Chromium's converter, and so are those for Czech, Indonesian, Korean, Norwegian, Polish, Brazilian Portuguese, Slovak, Ukrainian and Vietnamese, from the packages of Ubuntu 24.04. `src/spelling/more-languages.json` has their SHA-256 and licences, `README-more-languages.txt` has the notes of their makers, and the source files are in Brightdesk-Localization. `src/more-spelling.js` puts a list where the checker looks when its language is chosen.
+
+Arabic, Filipino, Finnish, Hungarian, Malay and Urdu are checked by `src/own-spelling.js` on Windows and Linux, because the built-in checker has no good list for them. It runs Hunspell, the engine LibreOffice and Firefox use, in a thread of its own on this computer. `src/own-spelling/` has the engine, the lists and their licences, and each file's SHA-256 is checked before use. With these, 37 of the 60 languages have spelling.
 
 ### Saved work after a sudden stop
 
@@ -476,6 +482,12 @@ The `.dmg` opens a window in the colours of the Brightdesk Notes icon. `scripts/
 ### Installer icon
 
 The Windows, macOS and Linux installers use the icon files in `installer/icons/`, made from `src/branding/icons/notes.svg`. Sizes up to 48 pixels use a simpler drawing, so the icon stays clear on a taskbar. The finished installers still need to be looked at on a real Windows, macOS and Linux computer. The 16 and 32 pixel Mac icons are stored in macOS's classic colour and mask form, because macOS can misread PNG pictures at those sizes. `tests/installer-icon.test.js` checks this, and the daily Mac job asks macOS itself to open every size.
+
+### Files opened from the computer
+
+`src/open-from-computer.js` lists the kinds of file Brightdesk Notes offers to open, and keeps the file that was asked for until the window is ready. Windows and Linux name the file when the program starts; macOS sends it to the program. While Brightdesk Notes is open, a second file goes to the open window. The window is told only that a file is waiting, so it cannot ask for a file by name.
+
+The installers offer Brightdesk Notes under Open with and never take a kind of file away from another program: `installer/file-types.nsh` does this on Windows, and `electron-builder.app.config.js` on macOS and Linux. `scripts/verify-open-file.js` tries it with the installed program in the installer checks on Windows, macOS and Linux.
 
 ### Recent work
 
@@ -522,7 +534,8 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 - **Insert space and Format Painter.** Insert space pushes the page down from where you drag. Format Painter copies the look of one text to another, and a double-click keeps it on.
 - **Follow-up tasks and Find Tags.** Follow up adds a task for today, tomorrow, this week or next week, with a reminder at nine in the morning. A click on the box ticks a task. Find tags lists every tag and marks late tasks.
 - **Dated backups.** Notes makes one backup on each day it is used and keeps the newest ten on this computer. History > Backups goes back to one, after backing up the notebooks as they are now. Backups asked for in the same second are made one after another, and each is kept.
-- **Opening a file never loses your notebooks.** File > Open puts a text file on a new page beside your other pages. Opening a Brightdesk project replaces the notebooks, so they are backed up first and the list of backups opens, ready to go back. If the backup cannot be made, or the file has no notebooks in it, nothing changes. `tests/open-keeps-notebooks.e2e.test.js` checks this in the real window.
+- **Open a TXT, MD or BDESK file from the computer:** double-click it, or right-click it and choose Open with. A program you already use for these files stays the one that opens them.
+- **Opening a file never loses your notebooks.** File > Open puts a text or Markdown file on a new page beside your other pages. Opening a Brightdesk project replaces the notebooks, so they are backed up first and the list of backups opens, ready to go back. If the backup cannot be made, or the file has no notebooks in it, nothing changes. `tests/open-keeps-notebooks.e2e.test.js` checks this in the real window.
 - **Read aloud.** View > Read aloud reads the page, or only the words that are selected, with a voice of the computer. The sentence and the word are marked as it reads, and the speed and the voice can be changed. Only voices that work on the computer itself are used, so no words leave it.
 - **Immersive Reader.** View > Immersive Reader shows the page in a calm full view with large text, wide spacing, paper colours, syllables and a line focus, and can read it aloud.
 - **File printout.** Insert > File printout shows the pages of a PDF on the page. Word, Excel and text files get a PDF copy that is made on the computer, with simpler formatting than the original. The file itself is kept with the page.

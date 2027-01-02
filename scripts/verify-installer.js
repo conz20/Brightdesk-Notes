@@ -18,6 +18,7 @@ if (!folder || !fs.existsSync(folder)) throw new Error('Give the folder with the
 const releaseFolder = path.resolve(folder);
 process.env.BRIGHTDESK_APP_ID = path.basename(releaseFolder);
 const { productName } = require('../electron-builder.app.config.js');
+const { FILE_TYPES } = require('../src/open-from-computer');
 
 const pause = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const say = message => console.log(`[${productName}] ${message}`);
@@ -49,6 +50,25 @@ function acceptOffline(program, label) {
   if (result.status !== 0) throw new Error(`The installed program failed its offline acceptance cases: ${program}`);
 }
 
+// Double-clicking a file, on the program the installer just put in place, with a customer of its own.
+function openFiles(program) {
+  const result = spawnSync(process.execPath, [path.join(__dirname, 'verify-open-file.js'), program], { stdio: 'inherit' });
+  if (result.status !== 0) throw new Error(`The installed program could not open files from the computer: ${program}`);
+}
+
+// Every kind of file must be offered under "Open with" after installing, and forgotten after uninstalling.
+function checkOffers(way, isInstalled) {
+  if (!way.offers) return;
+  const offered = way.offers();
+  const wrong = FILE_TYPES.filter(type => offered(type) !== isInstalled).map(({ ext }) => ext);
+  if (wrong.length) throw new Error(`${way.label}: ${isInstalled ? 'not offered for' : 'still offered after uninstalling for'} ${wrong.join(', ')}.`);
+}
+
+function windowsOffers() {
+  const ask = key => spawnSync('reg', ['query', key], { encoding: 'utf8' }).stdout || '';
+  return ({ ext }) => ask(`HKCU\\Software\\Classes\\.${ext}\\OpenWithProgids`).includes(`${productName.replace(' ', '.')}.`);
+}
+
 // Imported templates are the customer's own work and are kept in the same data folder.
 function templates(action, profile, moment = '') {
   const result = spawnSync(process.execPath, [path.join(__dirname, 'verify-installer-templates.js'), action, profile, moment], { stdio: 'inherit' });
@@ -72,7 +92,8 @@ function windows() {
         const remover = fs.readdirSync(home).find(name => /^Uninstall .*\.exe$/i.test(name));
         if (!remover) throw new Error('The installer did not add an uninstaller.');
         run(path.join(home, remover), ['/S', '/currentuser']);
-      }
+      },
+      offers: windowsOffers
     }
   ];
 }
@@ -128,7 +149,14 @@ function linux() {
         const start = fs.readFileSync(entry, 'utf8').match(/^Exec=(?:"([^"]+)"|(\S+))/m);
         return start[1] || start[2];
       },
-      uninstall: () => apt('remove', name)
+      uninstall: () => apt('remove', name),
+      offers: () => {
+        const menu = '/usr/share/applications';
+        const entries = fs.readdirSync(menu).filter(item => item.endsWith('.desktop')).map(item => fs.readFileSync(path.join(menu, item), 'utf8'));
+        // %U, %u, %F or %f passes the chosen file on to the program.
+        const own = entries.filter(entry => entry.includes(`\nName=${productName}\n`) && /^Exec=.* %[UuFf]/m.test(entry));
+        return ({ mimeType }) => own.some(entry => /^MimeType=(.*)$/m.exec(entry)?.[1].split(';').includes(mimeType));
+      }
     },
     {
       label: 'Linux AppImage',
@@ -152,6 +180,9 @@ for (const way of { win: windows, mac, linux }[platform]()) {
   useOffline(program, profile);
   say(`${way.label}: running the offline acceptance cases`);
   acceptOffline(program, way.label);
+  say(`${way.label}: opening files from the computer`);
+  checkOffers(way, true);
+  openFiles(program);
   templates('add', profile);
   say(`${way.label}: installing again over the top`);
   way.install();
@@ -168,6 +199,7 @@ for (const way of { win: windows, mac, linux }[platform]()) {
   templates('check', profile, 'after installing again after an uninstall');
   way.uninstall(program);
   untilGone(program);
+  checkOffers(way, false);
   fs.rmSync(profile, {
     recursive: true,
     force: true,
