@@ -26,6 +26,9 @@
     slide: 'M3 6h18v12H3z',
     notesPage: 'M5 3h14v18H5zM8 6h8v6H8zM8 15h8M8 18h6',
     outline: 'M5 3h14v18H5zM8 8h8M10 12h6M10 16h6',
+    settings: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',
+    ticked: 'M4 4h16v16H4zM8 12.500l3 3 5.500-7',
+    unticked: 'M4 4h16v16H4z',
     handout: 'M5 3h14v18H5zM8 6h8v5H8zM8 13h8v5H8z'
   };
 
@@ -274,37 +277,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
             )
           ])
         ),
-      options: () =>
-        page(
-          'Options',
-          ...(hasHome()
-            ? [
-                make('h2', { text: 'Start up' }),
-                rows([
-                  (() => {
-                    const on = startRule.isOn(localStorage, product.name);
-                    const button = row('home', `Show the Home page when ${product.name} starts`, on ? 'On' : 'Off', () => {
-                      startRule.set(localStorage, product.name, !on);
-                      show('options');
-                    });
-                    button.setAttribute('aria-pressed', String(on));
-                    return button;
-                  })()
-                ])
-              ]
-            : []),
-          make('h2', { text: 'Appearance' }),
-          rows(
-            product.themes.map(({ caption, current, pick }) => {
-              const button = row('colour', caption, current() ? 'In use' : '', () => {
-                pick();
-                show('options');
-              });
-              button.setAttribute('aria-pressed', String(current()));
-              return button;
-            })
-          )
-        )
+      options: keepsPlace => settingsPages.draw(keepsPlace)
     };
 
     const entries = [
@@ -321,7 +294,17 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
       ['options', 'Options', '', true, 'is-low']
     ].filter(([id, , , there]) => id === null || there);
 
-    function show(id) {
+    const settingsPages = window.BrightdeskSettingsPages.create(product, {
+      make,
+      row,
+      rows,
+      close: () => close(),
+      open: id => open(id),
+      show: (id, keepsPlace) => show(id, keepsPlace),
+      startRule: entries.some(([id]) => id === 'home') ? window.BrightdeskStartOnHome : null
+    });
+
+    function show(id, keepsPlace = false) {
       if (id === 'save') {
         close();
         product.save();
@@ -334,7 +317,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
         else button.removeAttribute('aria-current');
       });
       if (id === 'print') printPage ||= window.BrightdeskPrintPage.create(product, { make, icon, twoLines });
-      const next = id === 'print' ? printPage.root : pages[id]();
+      const next = id === 'print' ? printPage.root : pages[id](keepsPlace);
       next.setAttribute('aria-label', entries.find(([entry]) => entry === id)[1]);
       area.replaceChildren(rail, next);
       if (id === 'print') void printPage.open();
@@ -408,7 +391,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
         }
         if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || document.querySelector('dialog[open]')) return;
         const key = event.key.toLowerCase();
-        const wanted = key === 'p' ? 'print' : key === 'o' && product.open ? 'open' : null;
+        const wanted = key === 'p' ? 'print' : key === ',' ? 'options' : key === 'o' && product.open ? 'open' : null;
         if (!wanted) return;
         event.preventDefault();
         event.stopPropagation();
@@ -501,6 +484,8 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
       exports: [pdf, exportOne, ...(product.exportItems || [])].filter(Boolean),
       email: tools.email,
       themes: tools.themes,
+      settings: product.settings,
+      ribbon: { id: product.id, tabs: product.tabs, currentTab: product.currentTab, openTab: product.openTab, optional: product.developerTab },
       updates: click('updates-button'),
       languages: click('manage-languages'),
       behind: tools.behind,

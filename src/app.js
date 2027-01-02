@@ -3297,10 +3297,14 @@ function renderRibbonTabs() {
     button.addEventListener('click', () => { state.ribbonTab = tabKey; renderToolbar(); }); tabs.append(button);
   });
 }
+// The Draw tab is finished straight away, so another tab that is opened right after it never gets its buttons.
 function renderToolbar() {
+  drawToolbar();
+  if (window.BrightdeskFrame?.isStarted() && state.ribbonTab === 'draw') window.BrightdeskProductWindow.arrangeDrawTab($('toolbar'));
+}
+function drawToolbar() {
   const toolbar = $('toolbar'); toolbar.innerHTML = ''; renderRibbonTabs();
-  if (window.BrightdeskFrame?.isStarted() && state.ribbonTab === 'draw') queueMicrotask(() => window.BrightdeskProductWindow.arrangeDrawTab(toolbar));
-  else if (window.BrightdeskFrame?.isStarted()) {
+  if (window.BrightdeskFrame?.isStarted() && state.ribbonTab !== 'draw') {
     window.BrightdeskProductWindow.renderRibbon(toolbar, state.ribbonTab);
     return;
   }

@@ -4,6 +4,37 @@
 **Scope:** This standalone application only. Brightdesk Suite is separate.  
 **Current overall state:** **Not yet evidenced**.
 
+## Ribbon and toolbar with ticks only, 2 January 2027
+
+Branch `feat/settings`.
+
+- **What it does:** both lists of the page are about ticks. A tick shows a tab, or puts a button in the title bar. Nothing is added, removed or moved by hand, and nothing leaves its group. The ribbon also fits the window as soon as it is drawn, so the page under it does not move. Nothing here makes a request.
+- **Commands and results (Linux x86_64 container, Node.js 26.15.1, Electron from package-lock):**
+  - `npm test`: 1106 passed, 0 failed.
+  - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a node --test tests/settings-pages.e2e.test.js`: 1 of 1 passed, with the network off. No request was attempted.
+- **Windows and macOS:** outstanding until the checks have run there.
+
+## Ribbon and toolbar, 2 January 2027
+
+Branch `feat/settings`.
+
+- **What it does:** File, Options, Ribbon and toolbar lists everything on the ribbon behind arrows, with the pictures of the ribbon, and changes the small buttons in the title bar. The choices are kept on this computer. Nothing here makes a request.
+- **Commands and results (Linux x86_64 container, Node.js 26.15.1, Electron from package-lock):**
+  - `npm test`: 1102 passed, 0 failed.
+  - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a node --test tests/settings-pages.e2e.test.js`: 1 of 1 passed. In a real window with the network off, the list is compared with the ribbon itself, and a button is added to the title bar, moved, pressed, removed and still there after the window loads again. No request was attempted.
+- **Also repaired:** the Draw tab was finished a moment late, so its Ink to text button could be put on another tab. It is now finished straight away.
+- **Windows and macOS:** outstanding until the checks have run there.
+
+## Settings in one place, 2 January 2027
+
+Branch `feat/settings`, made from `97e992b5f3ac32a0419f2c3dc457ac28fd61b670`.
+
+- **What it does:** File, Options shows every setting as groups of pages, with a search. Each switch is kept on this computer. Nothing here makes a request.
+- **Commands and results (Linux x86_64 container, Node.js 26.15.1, Electron from package-lock):**
+  - `npm test`: 1104 tests: 1091 passed, 0 failed, 13 skipped.
+  - `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a node --test tests/settings-pages.e2e.test.js`: 1 of 1 passed. In a real window with the network off, every page opens, every switch is turned over and back, and search finds a setting. No request was attempted.
+- **Windows and macOS:** outstanding until the checks have run there.
+
 ## Rust native support inventory
 
 A Rust helper already exists at vendor-onenote, with a separate OneNote parser/reader integration under vendor-notecraft/third-party. It provides local OneNote import/format processing and is configured for native helper packaging. The helper has Rust source, a pinned parser dependency and licence notices. However, the repository audit says a committed locked Cargo dependency graph and exact-head native compile/installer acceptance were still outstanding. Treat it as existing Rust functionality whose **build, packaging and runtime acceptance are not yet verified**, not as proof that the everyday notebook experience is backed by Rust.
