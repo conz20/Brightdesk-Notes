@@ -32,7 +32,7 @@ test(
       args.unshift("--no-sandbox");
     const run = spawnSync(require("electron"), args, {
       encoding: "utf8",
-      timeout: 480000,
+      timeout: 900000,
       env: {
         ...process.env,
         BRIGHTDESK_SPELLING_PROFILE: profile,
@@ -68,13 +68,9 @@ test(
       assert.equal(seen.languages.length, 1);
       assert.match(seen.languages[0], /^en-(AU|GB|US|CA)$/);
     }
-    if (process.platform === "linux")
-      assert.equal(
-        seen.withoutList.supported,
-        false,
-        "Swahili has no word list on Linux yet",
-      );
-    if (process.platform !== "darwin") assert.equal(seen.more.length, 29);
+    if (process.platform !== "darwin")
+      assert.deepEqual(seen.chinese, ["Cut", "Copy", "Paste"], "Chinese characters are not marked");
+    if (process.platform !== "darwin") assert.equal(seen.more.length, 52);
     for (const { code, want, supported, choices } of seen.more) {
       assert.equal(supported, true, code);
       assert.ok(choices.includes(want), `${code} suggestions: ${choices}`);

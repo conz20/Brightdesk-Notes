@@ -49,6 +49,7 @@ test('English follows the English of the computer, and another language has its 
   assert.equal(spellingLanguageFor('en-AU', []), 'en-AU');
   assert.equal(spellingLanguageFor('fr', ['en-US']), 'fr');
   assert.equal(spellingLanguageFor('fi', ['en-US']), null);
+  for (const code of ['ja', 'zh-CN', 'zh-TW']) assert.deepEqual([spellingLanguageFor(code, ['en-US', code]), spellingLanguageFor(code, [code])], ['en-US', 'en-AU'], `${code}: its English words`);
 });
 
 test('a language without a word list is not checked with the list of another one', t => {

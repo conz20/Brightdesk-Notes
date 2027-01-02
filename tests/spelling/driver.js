@@ -167,6 +167,30 @@ async function work(window) {
     ['fi-FI', 'asiakirrja', 'asiakirja'],
     ['ms-MY', 'sekolahh', 'sekolah'],
     ['ur-PK', 'کتابب', 'کتاب'],
+    ['am-ET', 'መተግበሪያያ', 'መተግበሪያ'],
+    ['bn-BD', 'ভাষাা', 'ভাষা'],
+    ['gu-IN', 'ભાષાા', 'ભાષા'],
+    ['ha-NG', 'takardaa', 'takarda'],
+    ['hi-IN', 'भाषाा', 'भाषा'],
+    ['ig-NG', 'akwụkwọọ', 'akwụkwọ'],
+    ['km-KH', 'ឯកសាារ', 'ឯកសារ'],
+    ['kn-IN', 'ಭಾಷಷೆ', 'ಭಾಷೆ'],
+    ['ml-IN', 'ഭാഷഷ', 'ഭാഷ'],
+    ['mr-IN', 'पुस्तकक', 'पुस्तक'],
+    ['my-MM', 'စာရွက််', 'စာရွက်'],
+    ['ne-NP', 'भाषाा', 'भाषा'],
+    ['pa-IN', 'ਭਾਸ਼ਾਾ', 'ਭਾਸ਼ਾ'],
+    ['si-LK', 'භාෂාවව', 'භාෂාව'],
+    ['sw-KE', 'kitabuu', 'kitabu'],
+    ['ta-IN', 'மொழழி', 'மொழி'],
+    ['te-IN', 'భాషష', 'భాష'],
+    ['th-TH', 'สาาร', 'สาร'],
+    ['yo-NG', 'ìwéé', 'ìwé'],
+    ['zu-ZA', 'incwadii', 'incwadi'],
+    // No list can check these three, so their English words are checked.
+    ['zh-CN', 'sentense', 'sentence'],
+    ['zh-TW', 'sentense', 'sentence'],
+    ['ja-JP', 'sentense', 'sentence'],
     ['fr-FR', 'documment', 'document']
   ];
   for (const [code, wrong, want] of process.platform === 'darwin' ? [] : cases) {
@@ -190,7 +214,15 @@ async function work(window) {
     }
     result.more.push({ code, want, supported: chosen.supported, choices });
   }
-  result.withoutList = await choose('sw-KE');
+  // Chinese characters themselves are left alone.
+  if (process.platform !== 'darwin') {
+    await choose('zh-CN');
+    await run(`(() => { const more = document.getElementById('spelling-more'); more.value = ''; more.focus(); })()`);
+    await type('中文文字東京 ');
+    await wait(800);
+    result.chinese = await rightClick(225);
+    await run(`${menu}?.hidePopover(); 1`);
+  }
   result.asked = asked;
   contents.debugger.detach();
   return result;

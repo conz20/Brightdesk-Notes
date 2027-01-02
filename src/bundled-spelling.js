@@ -44,9 +44,10 @@ function placeDictionaries(userData, warn = console.warn) {
 }
 
 // Notes has one English to choose, so its spelling follows the English of the computer: "color" is right in
-// the United States and "colour" in Australia.
+// the United States and "colour" in Australia. Chinese and Japanese have no words a list can check, so English words
+// in such a text are checked instead.
 function spellingLanguageFor(proofingCode, computerLanguages = []) {
-  if (!/^en\b/i.test(proofingCode)) return SPELLING_LANGUAGES.includes(proofingCode) ? proofingCode : null;
+  if (!/^(en|ja|zh)\b/i.test(proofingCode)) return SPELLING_LANGUAGES.includes(proofingCode) ? proofingCode : null;
   const english = computerLanguages.find(code => /^en-/i.test(code));
   if (!english) return SPELLING_LANGUAGES.includes(proofingCode) ? proofingCode : 'en-AU';
   const known = ENGLISH_LANGUAGES.find(code => english.toLowerCase().startsWith(code.toLowerCase()));
