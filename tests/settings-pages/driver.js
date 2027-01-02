@@ -71,7 +71,7 @@ async function drive(window) {
     if (pictures) fs.writeFileSync(path.join(pictures, `${name}.png`), (await contents.capturePage()).toPNG());
   };
   async function click(selector, words) {
-    const find = `[...document.querySelectorAll(${JSON.stringify(selector)})].find(part => part.checkVisibility() && ${JSON.stringify(words || '')}.split('|').some(name => !name || (part.getAttribute('aria-label') || part.textContent).trim() === name))`;
+    const find = `[...document.querySelectorAll(${JSON.stringify(selector)})].find(part => part.checkVisibility() && ${JSON.stringify(words || '')}.split('|').some(name => !name || (part.getAttribute('aria-label') || (part.type === 'radio' ? part.value : part.textContent)).trim() === name))`;
     for (let tries = 0; tries < 80; tries += 1) {
       const box = await page(
         `(() => { const part = ${find}; if (!part) return null; part.scrollIntoView({ block: 'nearest' }); const r = part.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`
@@ -97,11 +97,8 @@ async function drive(window) {
   // The tick boxes of the page, without the ones in a list with arrows.
   const ticks = () =>
     page(`[...document.querySelectorAll('.bd-options-tick')].map(line => ({ name: line.textContent.trim(), on: line.querySelector('input').checked }))`);
-  const chosen = () => page(`document.querySelector('.bd-options select[aria-label="Appearance"]')?.value`);
-  const choose = value =>
-    page(
-      `(() => { const list = document.querySelector('.bd-options select[aria-label="Appearance"]'); list.value = ${JSON.stringify(value)}; list.dispatchEvent(new Event('change', { bubbles: true })); })()`
-    );
+  const chosen = () => page(`document.querySelector('.bd-options-looks input:checked')?.value`);
+  const choose = value => click('.bd-options-looks input', value);
   // Nothing may stick out of the window or of its page.
   const sticksOut = () =>
     page(
@@ -342,6 +339,20 @@ async function drive(window) {
   result.closed.push(await isOpen());
   await openOptions();
   result.cancel = { before, during, after: await state() };
+  // Every look is there as a row, and says which one is in use.
+  result.looks = [];
+  await go('General options');
+  for (const look of await page(`[...document.querySelectorAll('.bd-options-looks input')].map(one => one.value)`)) {
+    await choose(look);
+    await wait(200);
+    result.looks.push([
+      look,
+      await chosen(),
+      await page(`[...document.querySelectorAll('.bd-options-look small')].filter(one => one.checkVisibility()).length`),
+      await page(`document.documentElement.matches('.bd-dark, .pages-dark-mode')`)
+    ]);
+  }
+  await choose(before.look);
   // OK keeps it, and so does leaving the tab.
   await changeAll('Dark');
   const kept = await state();

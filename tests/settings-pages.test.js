@@ -110,7 +110,19 @@ test('each picture is a drawing and nothing else, and every page has one', () =>
 test('every word of the tab is in every language', () => {
   const folder = path.join(__dirname, '..', 'src', 'window-words');
   const words = [...GROUPS, ...PAGES.map(page => page.title), 'Options', 'OK', 'Cancel', 'Back', 'Forward', 'Show all', 'Search settings'];
-  words.push('No settings match that.', 'Settings', 'Start up', 'Appearance', 'Document', 'Languages', 'Dictation language');
+  words.push(
+    'No settings match that.',
+    'Settings',
+    'Start up',
+    'Appearance',
+    'Light',
+    'Dark',
+    'Use system setting',
+    'In use',
+    'Document',
+    'Languages',
+    'Dictation language'
+  );
   for (const name of fs.readdirSync(folder).filter(file => file.endsWith('.json') && !file.startsWith('en-'))) {
     const shown = JSON.parse(fs.readFileSync(path.join(folder, name), 'utf8'));
     for (const phrase of words) assert.ok(shown[phrase], `${name} has no words for ${phrase}`);

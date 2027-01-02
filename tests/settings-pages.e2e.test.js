@@ -89,6 +89,15 @@ test(
       for (const part of ['ticks', 'look', 'toolbar']) assert.notDeepEqual(seen.cancel.during[part], seen.cancel.before[part], `${part} is seen at once`);
       assert.deepEqual(seen.ok.after, seen.ok.kept, 'OK keeps everything');
       assert.equal(seen.isDark, true);
+      assert.deepEqual(
+        seen.looks.map(([look, inUse, marks]) => [look, inUse, marks]),
+        ['Light', 'Dark', 'Use system setting'].map(look => [look, look, 1]),
+        'the three looks can be chosen, and one of them is in use'
+      );
+      assert.deepEqual(
+        seen.looks.slice(0, 2).map(([, , , isDark]) => isDark),
+        [false, true]
+      );
       for (const [words, contrast] of seen.contrast) assert.ok(contrast >= 4.5, `${words} is hard to read in the dark: ${contrast}`);
       // The Developer tab has its line too, without a tick, while it is not on the ribbon.
       const waiting = ribbon.list.some(({ level, name }) => level === 1 && name === 'Developer') ? 1 : 0;

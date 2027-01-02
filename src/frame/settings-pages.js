@@ -102,6 +102,19 @@ html .bd-options-list button[aria-current="page"]:dir(rtl) { box-shadow: inset -
 .bd-options-tick { display: flex; align-items: center; gap: 10px; width: fit-content; max-width: 100%; min-height: 32px; margin: 0; padding: 0 12px; cursor: pointer; }
 html .bd-options-tick input[type="checkbox"] { flex: none; width: 17px; height: 17px; margin: 0; padding: 0; accent-color: var(--fa-accent); }
 .bd-options-choice { padding: 3px 12px; }
+.bd-options-looks { max-width: 620px; margin: 0 0 10px; }
+.bd-options-look { display: flex; align-items: center; gap: 15px; min-height: 66px; margin: 0; padding: 0 12px; border-bottom: 1px solid var(--fa-rule); cursor: pointer; }
+.bd-options-look:hover { background: var(--fa-tint); }
+html .bd-options-look input[type="radio"] { flex: none; width: 17px; height: 17px; margin: 0; padding: 0; accent-color: var(--fa-accent); }
+.bd-options-look b { display: block; font-weight: 400; }
+.bd-options-look small { display: block; color: var(--fa-quiet); font-size: 12.5px; }
+.bd-options-look small[hidden] { display: none; }
+.bd-options-preview { --page: #fff; --edge: #b9b9c3; --line: #c9c9d2; position: relative; flex: none; width: 62px; height: 42px; overflow: hidden; background: var(--page); border: 1px solid var(--edge); border-radius: 6px; }
+.bd-options-preview::before { content: ""; position: absolute; inset: 0 0 auto; height: 9px; background: var(--fa-fill); }
+.bd-options-preview i { position: absolute; left: 8px; right: 8px; top: 18px; height: 3px; background: var(--line); border-radius: 2px; }
+.bd-options-preview i + i { right: 22px; top: 27px; }
+.bd-options-preview.is-dark { --page: #26262b; --edge: #6e6e79; --line: #7d7d88; }
+.bd-options-preview.is-system { --page: linear-gradient(115deg, #fff 50%, #26262b 50%); --line: #96969f; }
 html .bd-options select { box-sizing: border-box; min-width: 240px; max-width: 100%; height: 34px; padding: 0 9px; color: var(--fa-ink); background: var(--fa-field); border: 1px solid var(--fa-rule); border-radius: 6px; }
 .bd-options option { color: #1f1f24; background: #fff; }
 .bd-options-named { display: grid; grid-template-columns: minmax(150px, 260px) minmax(0, 300px); align-items: center; gap: 4px 14px; min-height: 38px; margin: 0; padding: 0 12px; }
@@ -271,7 +284,7 @@ html .bd-options .bd-options-foot .is-main:hover { background: var(--fa-fill); f
           {
             page: 'general',
             title: 'Appearance',
-            items: product.themes.map(theme => ({ ...theme, isOneOf: true }))
+            items: product.themes.map((theme, at) => ({ ...theme, look: ['light', 'dark', 'system'][at], isOneOf: true }))
           },
           ...window.BrightdeskEverydayOptions.sections(),
           ...(product.settings || []).map(section => ({
@@ -362,15 +375,38 @@ html .bd-options .bd-options-foot .is-main:hover { background: var(--fa-fill); f
       });
       return make('label', { className: 'bd-options-tick' }, [box, make('span', { text: item.caption })]);
     }
+    // Light, Dark and the setting of the computer: a row for each one with a small picture of it.
     function choice(items, title) {
-      const list = make(
-        'select',
-        {},
-        items.map(item => make('option', { text: item.caption, selected: item.current() }))
+      const lines = items.map(item => {
+        const radio = make('input', { type: 'radio', name: 'bd-options-look', value: item.caption });
+        const use = make('small', { text: 'In use' });
+        radio.addEventListener('change', () => {
+          item.pick();
+          show();
+        });
+        const picture = make('span', { className: `bd-options-preview is-${item.look}` }, [make('i'), make('i')]);
+        picture.setAttribute('aria-hidden', 'true');
+        return {
+          item,
+          radio,
+          use,
+          line: make('label', { className: 'bd-options-look' }, [radio, picture, make('span', {}, [make('b', { text: item.caption }), use])])
+        };
+      });
+      const show = () =>
+        lines.forEach(({ item, radio, use }) => {
+          radio.checked = item.current();
+          use.hidden = !radio.checked;
+        });
+      show();
+      const group = make(
+        'div',
+        { className: 'bd-options-looks' },
+        lines.map(({ line }) => line)
       );
-      list.setAttribute('aria-label', title);
-      list.addEventListener('change', () => items[list.selectedIndex].pick());
-      return make('div', { className: 'bd-options-choice' }, [list]);
+      group.setAttribute('role', 'radiogroup');
+      group.setAttribute('aria-label', title);
+      return group;
     }
     // A name with a list or a field behind it. What the product keeps is what is shown.
     function named(item) {
