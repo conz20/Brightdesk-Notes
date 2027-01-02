@@ -337,6 +337,23 @@ async function cutPower(child) {
   await pause(500);
 }
 
+async function agreeToTerms(debugPort) {
+  const terms = await Page.open(debugPort, /terms\.html/i);
+  await until('the Terms', () =>
+    terms.run(`() => {
+  const agree = document.querySelector('#agree');
+  if (!agree) return false;
+  agree.checked = true;
+  agree.dispatchEvent(new Event('change', { bubbles: true }));
+  const accept = document.querySelector('#accept');
+  if (accept.disabled) return false;
+  setTimeout(() => accept.click(), 50);
+  return true;
+  }`)
+  );
+  terms.close();
+}
+
 async function main() {
   const program = process.argv[2] && path.resolve(process.argv[2]);
   if (!program || !fs.existsSync(program)) throw new Error('Give the path of the installed program.');
@@ -359,20 +376,8 @@ async function main() {
       // straight into the product there. Linux packages have no installer page and still ask on first launch.
       const first = await Page.open(debugPort, /(terms|index)\.html/i);
       if (/terms\.html/i.test(first.url)) {
-        const terms = first;
-        await until('the Terms', () =>
-          terms.run(`() => {
-      const agree = document.querySelector('#agree');
-      if (!agree) return false;
-      agree.checked = true;
-      agree.dispatchEvent(new Event('change', { bubbles: true }));
-      const accept = document.querySelector('#accept');
-      if (accept.disabled) return false;
-      setTimeout(() => accept.click(), 50);
-      return true;
-    }`)
-        );
-        terms.close();
+        first.close();
+        await agreeToTerms(debugPort);
       } else {
         if (process.platform === 'linux') throw new Error('The installed program opened without asking for the Terms, but Linux packages must ask on first launch.');
         first.close();
@@ -446,7 +451,7 @@ async function main() {
 }
 
 // The installed acceptance check (scripts/verify-installed-acceptance.js) drives the product with the same tools.
-module.exports = { MARKER, UPDATE_HOSTS, FONT_HOST, Page, until, pause, standInInternet, freePort, start, cutPower, leaveHome };
+module.exports = { MARKER, UPDATE_HOSTS, FONT_HOST, Page, until, pause, standInInternet, freePort, start, cutPower, leaveHome, agreeToTerms };
 
 if (require.main === module)
   main().then(

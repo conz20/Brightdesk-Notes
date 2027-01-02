@@ -175,7 +175,7 @@ test("opening the program again shows the window that is already open", () => {
 
 test("the program starts with both, before anything else is set up", () => {
   const main = fs.readFileSync(path.join(__dirname, "../src/main.js"), "utf8");
-  assert.match(main, /\nopenOnlyOnce\(app, BrowserWindow\);\n/);
+  assert.match(main, /\nopenOnlyOnce\(app, BrowserWindow, waitingFile\);\n/);
   assert.match(
     main,
     /\nkeepRecentWork\(app, ipcMain, packageConfig\.brightdeskAppId\);\n/,

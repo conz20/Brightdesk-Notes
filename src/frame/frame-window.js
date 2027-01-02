@@ -628,8 +628,37 @@
     help.append(make('p', { className: 'bd-about', text: `${$('version-label').textContent}. Free and independent. ${words}` }));
   }
 
+  // A file opened from the computer, such as by double-clicking it. The notebooks are kept.
+  // openWith(choose) is the product's own way to open a file; choose() gives it the one that is waiting.
+  let openingWaitingFile = false;
+  async function openWaitingFile(openWith) {
+    if (openingWaitingFile) return;
+    const question = document.querySelector('dialog[open]');
+    if (question) {
+      // The answer to the question is dealt with before the file is opened.
+      question.addEventListener('close', () => setTimeout(() => void openWaitingFile(openWith)), { once: true });
+      return;
+    }
+    openingWaitingFile = true;
+    try {
+      // Another file can be asked for while one is being opened.
+      while (await window.brightdesk.isFileWaiting()) {
+        let taken = false;
+        await openWith(() => {
+          taken = true;
+          fileArea.close();
+          return window.brightdesk.openWaitingFile();
+        });
+        if (!taken) await window.brightdesk.forgetWaitingFile();
+      }
+    } finally {
+      openingWaitingFile = false;
+    }
+  }
+
   window.BrightdeskFrame = Object.freeze({
     start,
+    openWaitingFile,
     make,
     icon,
     tool,
