@@ -8,6 +8,9 @@ const { createReadingService } = require('./notes-reading-service');
 const { createNotesBackups } = require('./notes-backups');
 const { createDock } = require('./notes-dock');
 const { createPrintouts, createPaperMaker, FILTERS } = require('./notes-printouts');
+const { readMarkdownFolder } = require('./notes-markdown-folder');
+const thesaurus = require('./thesaurus');
+const { connectPageWindows } = require('./notes-page-windows');
 const { openOfficeFile } = require('./file-service');
 
 function connectNotesDesktop({ electron, isMain, vault, getStore, getWindow }) {
@@ -47,7 +50,19 @@ function connectNotesDesktop({ electron, isMain, vault, getStore, getWindow }) {
   handle('notes:vault:seal-files', (files, protection) => forEachFile(files, file => getStore().sealFile(file, protection)));
   handle('notes:vault:release-files', files => forEachFile(files, file => getStore().releaseFile(file)));
   handle('notes:read-picture', picture => reading.read(picture));
+  handle('notes:read-equation', lines => reading.readEquation(lines));
   handle('notes:attachment:sound', metadata => getStore().readSound(metadata));
+
+  handle('notes:attachment:copy', async metadata => getStore().importBytes(metadata.fileName, Buffer.from(await getStore().exportBase64(metadata), 'base64')));
+
+  handle('notes:markdown-folder', async () => {
+    const { canceled, filePaths } = await dialog.showOpenDialog(getWindow(), { properties: ['openDirectory'] });
+    return canceled || !filePaths[0] ? null : readMarkdownFolder(filePaths[0], { store: getStore() });
+  });
+
+  connectPageWindows({ electron, isMain, getWindow });
+  handle('notes:focus', () => getWindow().focus());
+  handle('notes:thesaurus', word => thesaurus.lookUp(word));
 
   handle('notes:attachment:pdf', metadata => getStore().readPdf(metadata));
 

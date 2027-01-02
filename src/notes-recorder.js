@@ -51,7 +51,8 @@
       make('i', { className: 'notes-recorder-light' }),
       make('div', {}, [time, make('small', { text: 'Recording · stays on this computer' })]),
       pause,
-      button('Stop recording', 'stop', () => void stop())
+      button('Stop recording', 'stop', () => void stop()),
+      window.BrightdeskNotesMoments.choice()
     ]);
     panel.setAttribute('role', 'group');
     panel.setAttribute('aria-label', video ? 'Video recording' : 'Sound recording');
@@ -84,7 +85,7 @@
   }
 
   async function start(video = false) {
-    if (session || window.BrightdeskNotesLock.refuse()) return;
+    if (session || window.BrightdeskNotesPage.refuse()) return;
     const page = activeNotesPage();
     if ((page.attachments || []).length >= 20) {
       window.BrightdeskFrame.showMessage('This page already has 20 files. Use another page for the recording.');
@@ -125,6 +126,7 @@
     });
     current.sound.getAudioTracks()[0].addEventListener('ended', () => void stop('The microphone was disconnected. The recording was kept'));
     current.recorder.start(1000);
+    window.BrightdeskNotesMoments.begin(current.pageId, () => current.seconds);
     current.ticking = setInterval(() => {
       if (current.recorder.state !== 'recording') return;
       current.seconds += 0.25;
@@ -146,10 +148,13 @@
       await window.brightdesk.removeNoteAttachment(file);
       throw new Error('The page of this recording is gone.');
     }
+    if (activeNotesPage()?.id === pageId) saveActiveNotesPage();
     page.attachments = [...(page.attachments || []), file];
+    const hasMoments = window.BrightdeskNotesMoments.finish(page, file);
     persist();
     if (activeNotesPage()?.id !== pageId) return;
-    renderNotesAttachments();
+    if (hasMoments) renderNotesWorkspace();
+    else renderNotesAttachments();
     if (video) window.BrightdeskNotesPartsWindow.insertFile('video', file);
     else window.BrightdeskProductWindow.showDetails();
   }

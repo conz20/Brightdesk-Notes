@@ -10,7 +10,29 @@
   const MOST_ROWS = 200;
   const MOST_COLUMNS = 26;
   const MOST_LETTERS = 100_000;
-  const FILE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\n[^\n]{1,255}$/i;
+  const FILE =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\n[^\n]{1,255}(?:\n(?:0|90|180|270)\n[^\n]{0,300}(?:\n\d{1,3}(?: \d{1,3}){3})?)?$/i;
+
+  // The part of a picture that is shown: left, top, width and height in hundredths. Null is the whole picture.
+  function soundCrop(crop) {
+    const [left, top, width, height] = crop || [];
+    const sound =
+      crop?.length === 4 && crop.every(Number.isInteger) && left >= 0 && top >= 0 && width >= 5 && height >= 5 && left + width <= 100 && top + height <= 100;
+    return sound && (width < 100 || height < 100) ? [left, top, width, height] : null;
+  }
+  // A quarter turn to the right moves the shown part along with the picture.
+  const turnCrop = crop => crop && [100 - crop[1] - crop[3], crop[0], crop[3], crop[2]];
+
+  // A picture can also keep how far it is turned, the words that describe it, and the part that is shown.
+  function readFile(text) {
+    const [id, name, turned = '0', about = '', crop = ''] = String(text).split('\n');
+    return { id, name, turned: Number(turned), about, crop: soundCrop(crop ? crop.split(' ').map(Number) : null) };
+  }
+  const writeFile = ({ id, name, turned, about, crop }) => {
+    const words = about.replace(/\s+/g, ' ').trim().slice(0, 300);
+    const part = soundCrop(crop);
+    return turned || words || part ? [id, name, turned, words, ...(part ? [part.join(' ')] : [])].join('\n') : `${id}\n${name}`;
+  };
 
   const STICKER = /^[a-z][a-z-]{1,30} (?:small|medium|large)\n[^\n]{1,60}$/;
 
@@ -76,6 +98,9 @@
     addColumn,
     removeColumn,
     paste,
+    readFile,
+    turnCrop,
+    writeFile,
     isSound
   });
 });

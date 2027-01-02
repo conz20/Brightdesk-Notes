@@ -8,6 +8,7 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 
 const reading = require('../src/notes-reading');
+const { isValidEquationSource } = require('../src/notes-equations');
 const { createReader } = require('../src/notes-reading-worker');
 const { createReadingService } = require('../src/notes-reading-service');
 
@@ -20,7 +21,7 @@ const grey = (name, width, height) => {
 };
 
 test('printed words and handwriting are read on this computer', async () => {
-  const read = await createReader();
+  const { read } = await createReader();
   assert.equal(await read(grey('printed.gray.gz', 620, 170)), 'Brightdesk Notes opening hours\nMonday to Friday 9:00 to 17:30');
   assert.equal(await read(grey('handwriting.gray.gz', 640, 210)), 'Call Ana about the garden fence\nMilk, bread, 12 eggs and tea');
   const blank = {
@@ -29,6 +30,19 @@ test('printed words and handwriting are read on this computer', async () => {
     height: 100
   };
   assert.equal(await read(blank), '');
+});
+
+test('handwritten equations are read into the notation of the equation editor', async () => {
+  const { readEquation } = await createReader();
+  const { formulas } = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'notes-reading', 'equations.json'), 'utf8'));
+  const plain = equation => equation.replace(/\s+/g, '').replace(/([_^])\{(.)\}/g, '$1$2');
+  for (const { answer, lines } of formulas) {
+    const equation = await readEquation(lines);
+    assert.equal(plain(equation), plain(answer));
+    assert.ok(isValidEquationSource(equation), equation);
+  }
+  assert.equal(await readEquation([]), '');
+  for (const wrong of [null, [[['a', 1]]], [[[1, NaN]]], Array(601).fill([[1, 1]])]) await assert.rejects(readEquation(wrong), /cannot be read/);
 });
 
 test('the same letter twice in a row is one letter, and a gap between them keeps both', () => {
@@ -102,6 +116,7 @@ test('the reading process is shared, answers each request and goes away when it 
   assert.equal(workers[0].killed, true);
   assert.equal(await service.read(picture(4)), 'words 4');
   assert.equal(workers.length, 2);
+  await assert.rejects(service.readEquation('x'), /cannot be read/);
   const waiting = service.read(picture(5));
   service.stop();
   await assert.rejects(waiting, /stopped/);

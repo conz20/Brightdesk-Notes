@@ -3,9 +3,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const catalog = require('../src/app-catalog');
 
-if (require('../package.json').name !== 'brightdesk-suite') {
-  test('integrated suite catalogue checks are excluded from standalone product repositories', { skip: 'This contract belongs to Brightdesk-suite, not a standalone product.' }, () => {});
-} else {
+// Checks marked suiteTest are about files that only Brightdesk-suite has. All others run in every product.
+const isSuite = require('../package.json').name === 'brightdesk-suite';
+const suiteTest = isSuite ? test : () => {};
+if (!isSuite) test('integrated suite catalogue checks are excluded from standalone product repositories', { skip: 'This contract belongs to Brightdesk-suite, not a standalone product.' }, () => {});
 
 test('app catalogue shows all ten first-release apps and identifies the complete implemented suite', () => {
   assert.deepEqual(catalog.slice(0, 4).map(app => app.id), ['pages', 'sheets', 'slides', 'notes']);
@@ -53,7 +54,7 @@ test('automatic updates stay clearly disabled until a real GitHub owner is confi
   assert.match(main, /Automatic updates will be available after the Brightdesk GitHub release repository is configured/);
 });
 
-test('the main app rail keeps the four core apps as the permanent base rail', () => {
+suiteTest('the main app rail keeps the four core apps as the permanent base rail', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const html = fs.readFileSync(path.join(__dirname, '..', 'src', 'index.html'), 'utf8');
@@ -160,7 +161,7 @@ test('the standalone build scripts reject unknown app and platform identifiers',
 });
 
 
-test('the Brightdesk product centre offers a desktop download for all ten products', () => {
+suiteTest('the Brightdesk product centre offers a desktop download for all ten products', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const root = path.join(__dirname, '..');
@@ -173,7 +174,7 @@ test('the Brightdesk product centre offers a desktop download for all ten produc
   assert.match(main, /downloads:standalone-app/);
 });
 
-test('every first-release app has its own original preview artwork and the launcher displays it', () => {
+test('every first-release product has its own original preview artwork', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const root = path.join(__dirname, '..');
@@ -182,12 +183,15 @@ test('every first-release app has its own original preview artwork and the launc
     assert.ok(fs.existsSync(artwork), `missing artwork for ${app.name}`);
     assert.ok(fs.readFileSync(artwork, 'utf8').trimStart().startsWith('<svg'), `invalid SVG artwork for ${app.name}`);
   }
-  const renderer = fs.readFileSync(path.join(root, 'src', 'app.js'), 'utf8');
+});
+
+suiteTest('the launcher displays the preview artwork', () => {
+  const renderer = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'app.js'), 'utf8');
   assert.ok(renderer.includes('assets/apps/${item.id}.svg'));
   assert.ok(renderer.includes('`${item.name} example screen`'));
 });
 
-test('README presents all ten products as the integrated first-release lineup', () => {
+suiteTest('README presents all ten products as the integrated first-release lineup', () => {
   const fs = require('node:fs');
   const readme = fs.readFileSync(require('node:path').join(__dirname, '..', 'README.md'), 'utf8');
   for (const app of catalog) assert.ok(readme.includes(app.name), `README missing ${app.name}`);
@@ -218,4 +222,3 @@ test('English navigation labels cover all ten approved Brightdesk products', () 
     assert.ok(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'i18n.js'), 'utf8').includes(`'apps.${product.id}':'${expectedLabel}'`), `missing fallback navigation label for ${product.id}`);
   }
 });
-}

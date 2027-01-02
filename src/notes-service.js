@@ -9,6 +9,8 @@
   const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
   const MAX_RECYCLE_BIN_ITEMS = 500;
   const MAX_DELETED_NOTEBOOKS = 50;
+  const MAX_PAGE_TEMPLATES = 100;
+  const LOCKED_PAGE = 'This page is locked. Unlock it on the Review tab to change it.';
   const INK_TOOLS = Object.freeze(['pen', 'highlighter']);
   const PAGE_BACKGROUNDS = Object.freeze(['#ffffff', '#f6f8fb', '#fff8e8', '#edf6ff', '#eef8f0', '#f7f0ff']);
   const PAGE_BACKGROUND_PATTERNS = Object.freeze([
@@ -156,6 +158,7 @@
     if (document.notebooks.length < 1 || document.notebooks.length > 200) throw new Error('The notebook collection has an invalid size.');
 
     validateDeletedNotebooks(document);
+    validatePageTemplates(document.pageTemplates);
 
     const identifiers = new Set();
     let totalPages = 0;
@@ -207,6 +210,8 @@
         addIdentifier(section.id, 'section');
         validateTitle(section.title, 'Section title');
         if (section.protection !== undefined) validateProtection(section.protection);
+        if (section.templateId !== undefined && (typeof section.templateId !== 'string' || section.templateId.length > 80))
+          throw new Error('The section has an invalid page template.');
         validatePermissions(section.permissions, 'section');
         if (section.color !== undefined && section.color !== null && !SECTION_COLOURS.includes(String(section.color).toLowerCase()))
           throw new Error('The section contains an unsupported colour.');
@@ -231,6 +236,9 @@
           if (page.backgroundPattern !== undefined && !PAGE_BACKGROUND_PATTERNS.includes(String(page.backgroundPattern))) {
             throw new Error('The page contains an unsupported page background pattern.');
           }
+          if (page.locked !== undefined && typeof page.locked !== 'boolean') throw new Error('The page lock is invalid.');
+          if (page.direction !== undefined && !['ltr', 'rtl'].includes(page.direction)) throw new Error('The page has an unsupported text direction.');
+          if (page.columns !== undefined && ![2, 3].includes(page.columns)) throw new Error('The page has an unsupported number of columns.');
           if (page.pinnedAt !== undefined && page.pinnedAt !== null && !isIsoTimestamp(page.pinnedAt)) {
             throw new Error('The page pinned date and time are invalid.');
           }
@@ -503,6 +511,185 @@
       }
     }
     return document;
+  }
+
+  function validatePageTemplates(templates) {
+    if (templates === undefined) return;
+    const sound =
+      Array.isArray(templates) &&
+      templates.length <= MAX_PAGE_TEMPLATES &&
+      templates.every(
+        template =>
+          template &&
+          typeof template === 'object' &&
+          typeof template.id === 'string' &&
+          /^own:[0-9a-zA-Z-]{1,60}$/.test(template.id) &&
+          typeof template.name === 'string' &&
+          template.name.trim() &&
+          template.name.length <= MAX_TITLE_LENGTH &&
+          typeof template.content === 'string' &&
+          template.content.length <= 1024 * 1024 &&
+          PAGE_BACKGROUNDS.includes(template.backgroundColor) &&
+          PAGE_BACKGROUND_PATTERNS.includes(template.backgroundPattern)
+      );
+    if (!sound || new Set(templates.map(template => template.id)).size !== templates.length) throw new Error('The saved page templates are invalid.');
+  }
+
+  function editablePage(notebook, pageId, actorId) {
+    if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) throw new Error('You do not have permission to change this page.');
+    const location = findPageLocation(notebook, pageId);
+    if (!location) throw new Error('The target page could not be found.');
+    return location;
+  }
+
+  function touch(location, notebook, options) {
+    const timestamp = readOptions(options).now();
+    location.page.updatedAt = timestamp;
+    location.section.updatedAt = timestamp;
+    notebook.updatedAt = timestamp;
+  }
+
+  function refuseLockedPage(notebook, pageId) {
+    if (findPageLocation(notebook, pageId)?.page.locked) throw new Error(LOCKED_PAGE);
+  }
+
+  // A locked page can be read, moved and deleted, but its words and drawings stay as they are until it is unlocked.
+  function setPageLocked(notebook, pageId, locked, actorId, options = {}) {
+    const location = editablePage(notebook, pageId, actorId);
+    if (locked === true) location.page.locked = true;
+    else delete location.page.locked;
+    touch(location, notebook, options);
+    return location.page;
+  }
+
+  function setPageDirection(notebook, pageId, direction, actorId, options = {}) {
+    if (!['ltr', 'rtl'].includes(direction)) throw new Error('Choose left to right or right to left.');
+    const location = editablePage(notebook, pageId, actorId);
+    location.page.direction = direction;
+    touch(location, notebook, options);
+    return location.page;
+  }
+
+  // One column is how every page is, so only two and three are kept.
+  function setPageColumns(notebook, pageId, columns, actorId, options = {}) {
+    if (![1, 2, 3].includes(columns)) throw new Error('Choose one, two or three columns.');
+    const location = editablePage(notebook, pageId, actorId);
+    if (columns === 1) delete location.page.columns;
+    else location.page.columns = columns;
+    touch(location, notebook, options);
+    return location.page;
+  }
+
+  /* ---------- page templates of the person's own ---------- */
+  function savePageTemplate(workspace, input, options = {}) {
+    const templates = workspace.pageTemplates || [];
+    const name = requiredText(input?.name, 'Template name');
+    if (typeof input.content !== 'string' || input.content.length > 1024 * 1024) throw new Error('This page is too large for a template.');
+    // The same name replaces the older template, and sections that use it go on using it.
+    const older = templates.find(template => template.name.toLocaleLowerCase() === name.toLocaleLowerCase());
+    if (!older && templates.length >= MAX_PAGE_TEMPLATES) throw new Error('There is room for 100 templates. Remove one first.');
+    const template = {
+      id: older?.id || `own:${readOptions(options).createId()}`,
+      name,
+      content: input.content,
+      backgroundColor: PAGE_BACKGROUNDS.includes(input.backgroundColor) ? input.backgroundColor : PAGE_BACKGROUNDS[0],
+      backgroundPattern: normalisePageBackgroundPattern(input.backgroundPattern)
+    };
+    workspace.pageTemplates = older ? templates.map(item => (item === older ? template : item)) : [...templates, template];
+    return template;
+  }
+
+  function removePageTemplate(workspace, templateId) {
+    const left = (workspace.pageTemplates || []).filter(template => template.id !== templateId);
+    const removed = left.length !== (workspace.pageTemplates || []).length;
+    workspace.pageTemplates = left;
+    return removed;
+  }
+
+  function setSectionTemplate(notebook, sectionId, templateId, actorId) {
+    if (!can(notebook, actorId, 'edit', { type: 'section', id: sectionId })) throw new Error('You do not have permission to change this section.');
+    const section = findSection(notebook, sectionId);
+    if (!section) throw new Error('The section could not be found.');
+    if (templateId) section.templateId = requiredText(templateId, 'Template', 80);
+    else delete section.templateId;
+    return section;
+  }
+
+  /* ---------- copies, and the place of a page in the list ---------- */
+  // The files of the page were copied first. files says which new file stands for which old one.
+  function copyOf(page, files, options) {
+    const config = readOptions(options);
+    let content = page.content;
+    for (const [oldId, file] of files) content = content.replaceAll(oldId, file.id);
+    const record = createPageRecord(
+      {
+        title: page.title,
+        content,
+        format: page.format,
+        tags: [...(page.tags || [])],
+        backgroundColor: page.backgroundColor,
+        backgroundPattern: page.backgroundPattern,
+        inkStrokes: structuredClone(page.inkStrokes || []),
+        attachments: (page.attachments || []).filter(file => files.has(file.id)).map(file => files.get(file.id))
+      },
+      page.order,
+      config
+    );
+    if (page.direction) record.direction = page.direction;
+    if (page.columns) record.columns = page.columns;
+    return record;
+  }
+
+  const inOrder = pages => [...pages].sort((one, two) => one.order - two.order);
+
+  // Puts a page straight after another one in the list, and numbers the list again.
+  function placeAfter(section, page, before) {
+    const list = inOrder(section.pages.filter(item => item !== page));
+    list.splice(list.indexOf(before) + 1, 0, page);
+    list.forEach((item, index) => {
+      item.order = index;
+    });
+    section.pages = list;
+  }
+
+  function duplicatePage(notebook, pageId, files, actorId, options = {}) {
+    const location = editablePage(notebook, pageId, actorId);
+    if (isLockedSection(location.section)) throw new Error(LOCKED_SECTION);
+    const copy = copyOf(location.page, files, options);
+    copy.parentPageId = location.page.parentPageId || null;
+    placeAfter(location.section, copy, location.page);
+    location.section.updatedAt = copy.updatedAt;
+    notebook.updatedAt = copy.updatedAt;
+    return copy;
+  }
+
+  function duplicateSection(notebook, sectionId, files, actorId, options = {}) {
+    if (!can(notebook, actorId, 'edit', { type: 'notebook' })) throw new Error('You do not have permission to add sections.');
+    const section = findSection(notebook, sectionId);
+    if (!section) throw new Error('The section could not be found.');
+    // A copy would hold the protected pages without their password.
+    if (section.protection) throw new Error('A section with a password cannot be copied.');
+    const copy = createSection(notebook, { title: section.title, groupId: section.groupId }, options);
+    if (section.color) copy.color = section.color;
+    if (section.templateId) copy.templateId = section.templateId;
+    const made = new Map(inOrder(section.pages).map(page => [page.id, copyOf(page, files, options)]));
+    for (const page of section.pages) made.get(page.id).parentPageId = page.parentPageId ? made.get(page.parentPageId).id : null;
+    copy.pages = [...made.values()];
+    copy.pages.forEach((page, index) => {
+      page.order = index;
+    });
+    return copy;
+  }
+
+  // Puts a page under the page above it, or one level up again. Its own subpages go with it.
+  function changePageLevel(notebook, pageId, deeper, actorId, options = {}) {
+    const { page, section } = editablePage(notebook, pageId, actorId);
+    const siblings = inOrder(section.pages).filter(item => (item.parentPageId || null) === (page.parentPageId || null));
+    const parent = deeper ? siblings[siblings.indexOf(page) - 1] : section.pages.find(item => item.id === page.parentPageId);
+    if (!parent) return false;
+    movePage(notebook, pageId, section.id, deeper ? parent.id : parent.parentPageId || null, actorId, options);
+    if (!deeper) placeAfter(section, page, parent);
+    return true;
   }
 
   function migrateNotesDocument(document, options = {}) {
@@ -1050,6 +1237,7 @@
     if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
       throw new Error('You do not have permission to restore a version of this page.');
     }
+    refuseLockedPage(notebook, pageId);
     const location = findPageLocation(notebook, pageId);
     if (!location) throw new Error('The target page could not be found.');
     const target = (location.page.versions || []).find(version => version.id === versionId);
@@ -1068,6 +1256,7 @@
   }
 
   function addInkStroke(notebook, pageId, input = {}, actorId) {
+    refuseLockedPage(notebook, pageId);
     if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
       throw new Error('You do not have permission to draw on this page.');
     }
@@ -1132,6 +1321,7 @@
   }
 
   function updateInkStrokePoints(notebook, pageId, updates, actorId) {
+    refuseLockedPage(notebook, pageId);
     if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
       throw new Error('You do not have permission to move ink on this page.');
     }
@@ -1182,6 +1372,7 @@
   }
 
   function removeLastInkStroke(notebook, pageId, actorId) {
+    refuseLockedPage(notebook, pageId);
     if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
       throw new Error('You do not have permission to erase ink on this page.');
     }
@@ -1204,6 +1395,7 @@
   }
 
   function removeInkStrokeAt(notebook, pageId, index, actorId) {
+    refuseLockedPage(notebook, pageId);
     if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
       throw new Error('You do not have permission to erase ink on this page.');
     }
@@ -1219,6 +1411,7 @@
   }
 
   function clearInkStrokes(notebook, pageId, actorId) {
+    refuseLockedPage(notebook, pageId);
     if (!can(notebook, actorId, 'edit', { type: 'page', id: pageId })) {
       throw new Error('You do not have permission to erase ink on this page.');
     }
@@ -1296,10 +1489,12 @@
   }
 
   function isIsoTimestamp(value) {
-    return typeof value === 'string' &&
+    return (
+      typeof value === 'string' &&
       /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value) &&
       Number.isFinite(Date.parse(value)) &&
-      new Date(value).toISOString() === value;
+      new Date(value).toISOString() === value
+    );
   }
 
   function setPageTags(notebook, pageId, tags, actorId) {
@@ -1428,6 +1623,34 @@
       pageCount: entry.pages.length
     };
   }
+
+  // Pages that are picked together. A page under another picked page goes along with it, so only the upper one is named.
+  function upperPages(notebook, pageIds) {
+    const picked = new Set(pageIds);
+    const hasPickedParent = page => {
+      const seen = new Set();
+      for (let above = page.parentPageId; above && !seen.has(above); above = getPage(notebook, above)?.parentPageId) {
+        if (picked.has(above)) return true;
+        seen.add(above);
+      }
+      return false;
+    };
+    return [...picked].filter(id => {
+      const page = getPage(notebook, id);
+      if (!page) throw new Error('The target page could not be found.');
+      return !hasPickedParent(page);
+    });
+  }
+  // Either every page follows or none does: the work is tried on a copy of the notebook first.
+  function forEveryPage(notebook, pageIds, work) {
+    const upper = upperPages(notebook, pageIds);
+    const trial = JSON.parse(JSON.stringify(notebook));
+    for (const id of upper) work(trial, id);
+    return upper.map(id => work(notebook, id));
+  }
+  const movePages = (notebook, pageIds, sectionId, actorId, options = {}) =>
+    forEveryPage(notebook, pageIds, (book, id) => movePage(book, id, sectionId, null, actorId, options));
+  const recyclePages = (notebook, pageIds, actorId, options = {}) => forEveryPage(notebook, pageIds, (book, id) => recyclePage(book, id, actorId, options));
 
   // A section is deleted by sending its pages to the recycle bin, so every page can still be restored.
   function recycleSection(notebook, sectionId, actorId, options = {}) {
@@ -1700,6 +1923,16 @@
   }
 
   const NotesServiceApi = {
+    LOCKED_PAGE,
+    setPageLocked,
+    setPageDirection,
+    setPageColumns,
+    savePageTemplate,
+    removePageTemplate,
+    setSectionTemplate,
+    duplicatePage,
+    duplicateSection,
+    changePageLevel,
     deleteProtectedPage,
     deleteProtectedSection,
     isLockedSection,
@@ -1719,6 +1952,7 @@
     mergeSections,
     createPage,
     movePage,
+    movePages,
     movePageSibling,
     createPageVersion,
     restorePageVersion,
@@ -1739,6 +1973,7 @@
     renameSection,
     removePage,
     recyclePage,
+    recyclePages,
     listRecycledPages,
     restoreRecycledPage,
     permanentlyDeleteRecycledPage,

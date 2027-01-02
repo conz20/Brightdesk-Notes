@@ -466,9 +466,9 @@ function renderNotesAttachments() {
     };
     if (window.BrightdeskNotesWords.isPicture(attachment)) {
       addMore('Copy words', () => void window.BrightdeskNotesWords.copyWords(attachment));
-      addMore('Show on page', () => { if (!window.BrightdeskNotesLock.refuse()) window.BrightdeskNotesPartsWindow.insertFile('picture', attachment); });
+      addMore('Show on page', () => { if (!window.BrightdeskNotesPage.refuse()) window.BrightdeskNotesPartsWindow.insertFile('picture', attachment); });
     } else if (/\.pdf$/i.test(attachment.fileName)) {
-      addMore('Show on page', () => { if (!window.BrightdeskNotesLock.refuse()) window.BrightdeskNotesPartsWindow.insertFile('printout', attachment); });
+      addMore('Show on page', () => { if (!window.BrightdeskNotesPage.refuse()) window.BrightdeskNotesPartsWindow.insertFile('printout', attachment); });
     } else if (window.BrightdeskNotesRecorder.isSound(attachment)) {
       addMore('Play', async button => {
         button.disabled = true;
@@ -497,7 +497,7 @@ function renderNotesAttachments() {
   });
 }
 async function attachNotesFile() {
-  if (window.BrightdeskNotesLock.refuse()) return;
+  if (window.BrightdeskNotesPage.refuse()) return;
   const workspace = getNotesWorkspace(), notebook = activeNotesNotebook(), page = activeNotesPage();
   if (!notebook || !page) return;
   const notebookId = notebook.id, pageId = page.id;
@@ -671,6 +671,7 @@ function renderNotesInk() {
   }
   canvas.hidden = !state.notesInkOpen;
   hint.hidden = !state.notesInkOpen;
+  window.BrightdeskNotesRuler?.place();
   $('notes-ink-controls').hidden = !state.notesInkOpen;
   const highlighter = state.notesInkTool === 'highlighter';
   const inkColour = highlighter ? state.notesHighlighterColor : state.notesInkColor;
@@ -814,12 +815,15 @@ function startNotesInk(event) {
     tool: state.notesInkTool,
     points: [point]
   };
+  // Beside the ruler, the stroke begins on its edge.
+  const first = window.BrightdeskNotesRuler?.begin(point, canvas, state.notesActiveInkStroke.width) || point;
+  state.notesActiveInkStroke.points = [first];
   const rect = canvas.getBoundingClientRect(), context = canvas.getContext('2d');
   context.save();
   context.globalAlpha = state.notesActiveInkStroke.tool === 'highlighter' ? 0.35 : 1;
   context.fillStyle = state.notesActiveInkStroke.color;
   context.beginPath();
-  context.arc(point[0] * rect.width, point[1] * rect.height, Math.max(1, state.notesActiveInkStroke.width / 2), 0, Math.PI * 2);
+  context.arc(first[0] * rect.width, first[1] * rect.height, Math.max(1, state.notesActiveInkStroke.width / 2), 0, Math.PI * 2);
   context.fill();
   context.restore();
 }
@@ -853,7 +857,9 @@ function continueNotesInk(event) {
   event.preventDefault();
   if (stroke.points.length >= 5000) { finishNotesInk(); return; }
   const canvas = $('notes-ink-canvas'), rect = canvas.getBoundingClientRect();
-  const previous = stroke.points[stroke.points.length - 1], next = inkPointFromEvent(event,canvas);
+  const pen = inkPointFromEvent(event,canvas);
+  const previous = stroke.points[stroke.points.length - 1], next = window.BrightdeskNotesRuler ? window.BrightdeskNotesRuler.follow(pen, canvas, stroke.width) : pen;
+  if (!next) return;
   stroke.points.push(next);
   drawInkStroke(canvas.getContext('2d'), { ...stroke, points: [previous, next] }, rect.width, rect.height);
 }
@@ -1426,6 +1432,7 @@ function renderNotesWorkspace() {
       const button = document.createElement('button'); button.type = 'button';
       button.className = `notes-nav-item notes-page-nav-item${item.id === page.id ? ' active' : ''}`;
       button.style.paddingLeft = `${10 + depth * 16}px`; button.textContent = item.title;
+      button.dataset.pageId = item.id;
       button.addEventListener('click', () => { workspace.activePageId = item.id; persist(); renderNotesWorkspace(); });
       pageList.append(button); addPageTree(item.id, depth + 1);
     });
@@ -2886,7 +2893,8 @@ function createNotesPage(parentPageId = null, templateId = 'blank') {
   if (!notebook) return;
   if (!section) { createNotesSection(); section = activeNotesSection(); }
   if (window.BrightdeskNotesLock.refuse()) return;
-  const template = window.BrightdeskNotesPageTemplates.getPageTemplate(parentPageId ? 'blank' : templateId);
+  const template = (!parentPageId && window.BrightdeskNotesPage.template(templateId)) ||
+    window.BrightdeskNotesPageTemplates.getPageTemplate(parentPageId ? 'blank' : templateId);
   const page = window.BrightdeskNotesService.createPage(notebook, section.id, {
     title: parentPageId ? 'New subpage' : template.title,
     content: template.content,
@@ -3109,7 +3117,11 @@ function safeNotesBlockStyle(element) {
   const probe = document.createElement('div');
   probe.setAttribute('style', element.getAttribute('style') || '');
   const alignment = String(probe.style.textAlign || '').toLowerCase();
-  return ['left', 'center', 'right', 'justify'].includes(alignment) ? `text-align: ${alignment}` : '';
+  const colour = ['TD', 'TH'].includes(element.tagName) ? safeNotesInlineColour(probe.style.backgroundColor) : '';
+  return [
+    ['left', 'center', 'right', 'justify'].includes(alignment) && `text-align: ${alignment}`,
+    colour && `background-color: ${colour}`
+  ].filter(Boolean).join('; ');
 }
 const SAFE_NOTES_EQUATION_SPAN_CLASSES = new Set([
   'notes-equation-fraction',
@@ -3252,7 +3264,7 @@ function safeHtml(html, allowCanvasBlocks = false) {
             child.setAttribute('contenteditable', 'false');
           } else {
             [...child.attributes].forEach(attr => {
-              const isSpan = isCell && (attr.name === 'colspan' || attr.name === 'rowspan') && /^[1-9]\\d{0,2}$/.test(attr.value) && Number(attr.value) <= 100;
+              const isSpan = isCell && (attr.name === 'colspan' || attr.name === 'rowspan') && /^[1-9]\d{0,2}$/.test(attr.value) && Number(attr.value) <= 100;
               if (!isSpan) child.removeAttribute(attr.name);
             });
             if (blockStyle) child.setAttribute('style', blockStyle);
@@ -3666,6 +3678,9 @@ function commitNotesEquation() {
   const dialog = $('notes-equation-dialog');
   if (!source || !dialog) return false;
   try {
+    window.BrightdeskNotesEquations.formatLinearEquation(source.value, t('notes.equationLabel'));
+    state.notesEquationInk?.();
+    state.notesEquationInk = null;
     addNotesEquationToPage(source.value);
     if (dialog.open) dialog.close();
     return true;
@@ -3676,7 +3691,8 @@ function commitNotesEquation() {
   }
 }
 
-function openNotesEquationEditor() {
+// Handwriting opens here as an equation to check. `takeInk` removes the drawing when the equation goes on the page.
+function openNotesEquationEditor(written = '', takeInk = null) {
   const dialog = $('notes-equation-dialog');
   if (!dialog || typeof dialog.showModal !== 'function') {
     const entered = prompt(t('notes.equationPrompt'));
@@ -3692,7 +3708,8 @@ function openNotesEquationEditor() {
   rememberNotesSelection();
   bindNotesEquationDialog(dialog);
   const source = $('notes-equation-source');
-  source.value = '';
+  source.value = written;
+  state.notesEquationInk = takeInk;
   updateNotesEquationPreview();
   if (!dialog.open) dialog.showModal();
   source.focus();
@@ -3966,6 +3983,7 @@ function saveActiveNotesPage() {
   if (!page) return;
   const storedCopy = editor.cloneNode(true);
   storedCopy.querySelectorAll('[data-notes-diagram-render="1"]').forEach(preview => preview.remove());
+  if (page.locked) { window.BrightdeskNotesPage.keepLocked(safeHtml(storedCopy.innerHTML, true)); return; }
   page.content = safeHtml(storedCopy.innerHTML, true);
   page.format = 'html';
   page.updatedAt = new Date().toISOString();
@@ -3987,7 +4005,7 @@ function handleNotesPaste(event) {
   if (!editor) return;
   focusNotesCanvasSelection(editor);
 
-  if (clipboardHtml) {
+  if (clipboardHtml && !(window.BrightdeskNotesPage.takesOnlyText() && plainText)) {
     const safeHtmlContent = safeHtml(clipboardHtml);
     if (safeHtmlContent.trim()) {
       document.execCommand('insertHTML', false, safeHtmlContent);
@@ -5122,13 +5140,14 @@ $('notes-editor').addEventListener('click',event=>{
   if (!anchor) return;
   event.preventDefault();
   const href = anchor.getAttribute('href') || '';
+  if (window.BrightdeskNotesMoments.play(href)) return;
   if (href.startsWith('brightdesk-notes:')) {
     openNotesInternalPage(href.slice('brightdesk-notes:'.length));
     return;
   }
   window.brightdesk.openExternal(anchor.href).catch(error=>setStatus(`Could not open link: ${error.message}`));
 });
-$('notes-page-title').addEventListener('change',()=>{const page=activeNotesPage();if(page){page.title=$('notes-page-title').value.trim()||'Untitled page';page.updatedAt=new Date().toISOString();persist();renderNotesWorkspace();}});
+$('notes-page-title').addEventListener('change',()=>{const page=activeNotesPage();if(page&&!page.locked){page.title=$('notes-page-title').value.trim()||'Untitled page';page.updatedAt=new Date().toISOString();persist();renderNotesWorkspace();}});
 $('notes-page-tags').addEventListener('change',()=>{const page=activeNotesPage(),notebook=activeNotesNotebook();if(!page||!notebook)return;try{window.BrightdeskNotesService.setPageTags(notebook,page.id,$('notes-page-tags').value.split(','),'local-owner');persist();renderNotesWorkspace();}catch(error){alert(error.message);$('notes-page-tags').value=(page.tags||[]).join(', ');}});
 $('notes-page-background').addEventListener('change',()=>{
   const page=activeNotesPage(),notebook=activeNotesNotebook();if(!page||!notebook)return;

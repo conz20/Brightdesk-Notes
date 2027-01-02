@@ -37,16 +37,24 @@ function createReadingService({ fork, restAfter = 60_000 }) {
     });
   }
 
+  function ask(work) {
+    clearTimeout(resting);
+    if (!worker) start();
+    return new Promise((resolve, reject) => {
+      const id = nextId++;
+      waiting.set(id, { resolve, reject });
+      worker.postMessage({ id, ...work });
+    });
+  }
+
   return {
     async read(picture) {
       const { data, width, height } = checkPicture(picture);
-      clearTimeout(resting);
-      if (!worker) start();
-      return new Promise((resolve, reject) => {
-        const id = nextId++;
-        waiting.set(id, { resolve, reject });
-        worker.postMessage({ id, picture: { data, width, height } });
-      });
+      return ask({ picture: { data, width, height } });
+    },
+    async readEquation(lines) {
+      if (!Array.isArray(lines)) throw new Error('That handwriting cannot be read.');
+      return ask({ lines });
     },
     stop
   };

@@ -959,3 +959,26 @@ I-SUCCESS is an adaptive practice/learning product rather than a notebook editor
 - [ ] Verify representative real .onepkg notebooks created by supported OneNote desktop versions on Windows and macOS.
 
 Verification boundary: this is a source-level implementation and test addition. GitHub Actions hosted runners remain unavailable while the account's private-repository included compute allowance is exhausted. Do not describe .onepkg import as tested or release-verified until the added tests and native desktop checks execute successfully.
+
+## 70. NoteCraft comparison at commit d7eb160 (1 January 2027)
+
+Compared with the source, not only its documents. No NoteCraft code, artwork or wording was copied.
+
+- [x] Sums in text, Table tools, Find on page, six more tags and a tag summary page, headings 3 to 6, quote, coloured code, clear formatting, paste text only.
+- [x] Symbols and emoji, month and year calendars, date styles, own page templates and a template per section.
+- [x] Page lock, text direction, back and forward, recent edits, switch notebook, duplicate, page levels, links to pages.
+- [x] Turning and describing pictures, accessibility check, ink replay, calendar files, folders of Markdown notes (Obsidian).
+- [x] Thesaurus for English, from WordNet 3.1. Its licence allows use, changes and distribution and comes with the list.
+- [x] Notes linked to a moment in a recording.
+- [x] Live captions from the microphone, with the offline speech files of Dictate. Captions for the sound of other programs are not included.
+- [x] A second note window for one page. Only the main window saves, so two windows cannot overwrite each other. Drawings and pages with text boxes stay in the main window.
+- [x] Key tips on every tab, command and menu line.
+- [x] Choosing the commands on the ribbon.
+- [x] Saved pens, and cropping pictures.
+- [x] A ruler, and seven window colours in light and dark.
+- [x] Handwriting to equations. Measured on 120 drawn samples: 108 were right, and 59 of the 60 in the two plainer hands. Writing by real people is not measured yet.
+- [x] Picking several pages at once, to move, duplicate or delete them. The Print page already offers the paper sizes.
+- [x] Linked notes, to a web address or a page that the person names.
+- [x] One, two or three columns on a page.
+- Left out: find by author. Notes has no accounts and no sharing service, so every page has the same author.
+- Left out on purpose: translation through an online service, folders of online storage services, usage reports, Android, FreeBSD, the browser edition and the command line. They go against the offline contract or the desktop scope.

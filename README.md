@@ -130,7 +130,7 @@ These are configured build targets, not confirmation that a package has passed i
 - **More keyboard shortcuts**: Alt and a letter opens a tab, headings 4 to 6, first and last page, next and previous section and zoom, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Print the current page, section or notebook. Each page starts on new paper.
 - Email your work as text, or save a PDF to attach. Notes opens your own email program; you choose who it goes to and press Send.
-- Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux. The font boxes change with the rest of the window.
+- One button, Light or dark, changes between the two. Its circle is half and half and turns over, and the new look sweeps across the window. Match my computer follows the computer. The same design is used on Windows, macOS and Linux. The font boxes change with the rest of the window.
 - Open a section from the coloured tabs above the page. Right-click a notebook, section or page for its menu: new, rename, colour, move, email and delete.
 - Delete a section or a notebook from its right-click menu. Both go to the recycle bin with their pages, and can be restored or removed for good there. The bin keeps up to 50 notebooks.
 - Use OneNote's shortcuts: Ctrl+N new page, Ctrl+T new section, Ctrl+E search, Ctrl+1, 2 and 3 for To Do, Important and Question, Ctrl+Alt+1 and 2 for headings, Ctrl+Shift+N for normal text and Ctrl+Shift+E to email the page. On a Mac, use Command instead of Ctrl.
@@ -161,6 +161,7 @@ Press F1 (Fn+F1 on a Mac) to see this list while you work.
 | Decrease indent | Option+Shift+Left | Alt+Shift+Left | Alt+Shift+Left |
 | Align left | Cmd+L | Ctrl+L | Ctrl+L |
 | Align right | Cmd+R | Ctrl+R | Ctrl+R |
+| Paste text only | Cmd+Shift+V | Ctrl+Shift+V | Ctrl+Shift+V |
 | **Headings and tags** |  |  |  |
 | Heading 1 | Cmd+Option+1 | Ctrl+Alt+1 | Ctrl+Alt+1 |
 | Heading 2 | Cmd+Option+2 | Ctrl+Alt+2 | Ctrl+Alt+2 |
@@ -172,6 +173,12 @@ Press F1 (Fn+F1 on a Mac) to see this list while you work.
 | To Do tag | Cmd+1 | Ctrl+1 | Ctrl+1 |
 | Important tag | Cmd+2 | Ctrl+2 | Ctrl+2 |
 | Question tag | Cmd+3 | Ctrl+3 | Ctrl+3 |
+| Remember for later tag | Cmd+4 | Ctrl+4 | Ctrl+4 |
+| Definition tag | Cmd+5 | Ctrl+5 | Ctrl+5 |
+| Highlight tag | Cmd+6 | Ctrl+6 | Ctrl+6 |
+| Contact tag | Cmd+7 | Ctrl+7 | Ctrl+7 |
+| Address tag | Cmd+8 | Ctrl+8 | Ctrl+8 |
+| Phone number tag | Cmd+9 | Ctrl+9 | Ctrl+9 |
 | Follow up today | Cmd+Shift+1 | Ctrl+Shift+1 | Ctrl+Shift+1 |
 | Follow up tomorrow | Cmd+Shift+2 | Ctrl+Shift+2 | Ctrl+Shift+2 |
 | Follow up this week | Cmd+Shift+3 \* | Ctrl+Shift+3 | Ctrl+Shift+3 |
@@ -196,15 +203,24 @@ Press F1 (Fn+F1 on a Mac) to see this list while you work.
 | Previous section | Ctrl+Shift+Tab | Ctrl+Shift+Tab | Ctrl+Shift+Tab |
 | Move this page up | Option+Shift+Up | Alt+Shift+Up | Alt+Shift+Up |
 | Move this page down | Option+Shift+Down | Alt+Shift+Down | Alt+Shift+Down |
+| Make this page a subpage | Cmd+Option+\] | Ctrl+Alt+\] | Ctrl+Alt+\] |
+| Move this page up a level | Cmd+Option+\[ | Ctrl+Alt+\[ | Ctrl+Alt+\[ |
+| Switch notebook | Cmd+G | Ctrl+G | Ctrl+G |
+| Back to the page before | Option+Left | Alt+Left | Alt+Left |
+| Forward again | Option+Right | Alt+Right | Alt+Right |
 | Page title | Cmd+Shift+T | Ctrl+Shift+T | Ctrl+Shift+T |
 | Lock every protected section | Cmd+Option+L | Ctrl+Alt+L | Ctrl+Alt+L |
 | **Find and view** |  |  |  |
 | Search all notes | Cmd+E | Ctrl+E | Ctrl+E |
 | Find | Cmd+F | Ctrl+F | Ctrl+F |
+| Find on this page, or the next match | Fn+F3 | F3 | F3 |
+| Previous match on this page | Shift+Fn+F3 | Shift+F3 | Shift+F3 |
 | Spell check | Fn+F7 | F7 | F7 |
+| Thesaurus | Shift+Fn+F7 | Shift+F7 | Shift+F7 |
 | Email this page | Cmd+Shift+E | Ctrl+Shift+E | Ctrl+Shift+E |
 | Read aloud | Cmd+Option+Space \* | Ctrl+Alt+Space | Ctrl+Alt+Space |
 | Dock to the side of the screen | Cmd+Option+D \* | Ctrl+Alt+D | Ctrl+Alt+D |
+| Page in new window | Cmd+M | Ctrl+M | Ctrl+M |
 | Only the page | Fn+F11 \* | F11 | F11 |
 | Zoom to 100% | Cmd+0 | Ctrl+0 | Ctrl+0 |
 | Zoom in | Cmd++ or Cmd+= | Ctrl++ or Ctrl+= | Ctrl++ or Ctrl+= |
@@ -395,7 +411,7 @@ ExcelJS's nested `unzipper` dependency is pinned to the patched `0.12.5` release
 
 The Microsoft Fluent UI Web Components source snapshot is committed on this repository's `main` branch under `src/vendor/microsoft/fluentui-web-components/` for engineering review. It is not yet loaded by the Brightdesk Notes runtime. Before use, the complete FAST dependency set must be bundled locally, Brightdesk styling and accessibility reviewed, and product tests passed. See [the Microsoft source import map](docs/MICROSOFT_SOURCE_IMPORT_MAP.md).
 
-Brightdesk is an independent product; these source imports do not imply Microsoft affiliation.
+Brightdesk is an independent product and is not affiliated with Microsoft. These source imports do not change that.
 
 ## Installer build script
 
@@ -521,8 +537,39 @@ The installer builds the pinned local RVC CPU host and matching oneDNN THREADPOO
 - **Sound recording.** Insert > Record sound records into the open page, with pause and stop. The recording is a file of the page and plays in Page details. One recording can be about 50 minutes long.
 - **Words in pictures.** Notes reads the words in attached PNG, JPEG, GIF and WebP pictures, so search finds them, and Copy words copies them. Reading works best with English.
 - **Handwriting to text.** Draw > Ink to text turns pen writing, or only the selected part, into typed text. Undo brings the drawing back. Check the result, because unclear writing can be read wrongly.
+- **Handwriting to equations.** Draw > Ink to equation reads fractions, roots, powers, sums and integrals written with the pen, or only the selected part. The result opens in the equation editor with a preview, so it can be corrected before it goes on the page. Undo brings the drawing back. It works offline. Write one equation at a time, with clear letters: unclear writing can be read wrongly.
 - **All of this works without the internet.** Reading uses the PP-OCRv5 mobile model from PaddleOCR (Apache-2.0) and ONNX Runtime Web (MIT). Both are packed with Notes.
 - **OneNote helper in installers.** The installer settings looked for the OneNote helper in an old folder and then left it out. Both are repaired, and `tests/notes-packaging.test.js` checks it.
+
+### Writing, tables, finding and page tools
+
+- **Sums as you type.** Type a sum and an equals sign, such as `3*12.50=`, then a space or Enter, and the answer appears. It knows brackets, powers, percent, roots and a few functions. Text that is not one clear sum is left alone.
+- **Table tools.** A tab that appears while the cursor is in a table: add and delete rows and columns, merge and split cells, cell colours, a header row, sorting, and saving the table as a CSV file. Tab goes to the next cell and adds a row at the end.
+- **Find on page.** F3 marks every match on the open page, also when part of a word is bold, and steps through them. Nothing on the page changes.
+- **More tags.** Remember for later, Definition, Highlight, Contact, Address and Phone number, on Ctrl+4 to Ctrl+9. Find tags can make a summary page with a link to each tagged line. Words in protected sections are left out of it.
+- **More styles.** Headings 3 to 6, Quote, and Code with colours. Clear formatting, and Paste text only (Ctrl+Shift+V).
+- **Symbols, calendars and dates.** Insert has a symbol and emoji picker, a calendar for a month or a whole year, and the date and time in the styles of the chosen language.
+- **Templates of your own.** Insert > New page > Save page as template keeps any page as a template. Right-click a section to choose what its new pages start from.
+- **Lock page.** Review > Lock page keeps the words and drawing of a page as they are until it is unlocked. It is not a password.
+- **Getting around.** Back and Forward (Alt+Left and Alt+Right), Recent edits, Switch notebook (Ctrl+G), Duplicate for pages and sections, Make subpage, Move up a level, and Copy link to page.
+- **Pictures.** Turn a picture, show only a part of it, and describe it for people who cannot see it. The attached file itself never changes.
+- **Columns.** View > Columns sets a page in one, two or three columns, on the screen and in print.
+- **Thesaurus.** Review > Thesaurus, or Shift+F7, lists English words that mean the same as the chosen word, with opposites. Choosing one puts it on the page, and Undo takes it back. It works offline and is for English only. The words are from WordNet 3.1 by Princeton University, with crude and abusive words and most names left out (`src/thesaurus/`, made by `scripts/build-thesaurus.js`).
+- **Live captions.** Review > Live captions shows what is said near this computer as text in a bar at the bottom, in the same languages as Dictate. It works offline. Sound is never kept, and the words are gone when the bar closes unless you choose Put on page. It hears the microphone, not the sound of other programs.
+- **Page in new window.** View > Page in new window, or Ctrl+M on Windows and Linux, opens the page in a small window that can stay on top of other programs. Changes show in both windows. Only the main window saves. Drawings show only in the main window, and pages with text boxes open only there.
+- **Ribbon commands.** View > Ribbon commands: untick a command and it leaves the ribbon at once. Its keyboard shortcut keeps working, and Show all commands brings everything back.
+- **Key tips.** Press Alt, or F10, and every tab shows a letter. Press the letter to open the tab, and every command shows one too. Esc goes back.
+- **Notes linked to sound.** What you write while recording gets a small time at its end. Click it to hear what was said then. Untick Link notes to sound on the recording panel to leave the times out.
+- **Linked notes.** Review > Linked notes: name the web address or page you are reading, and each paragraph you write gets a link to it. Notes only keeps the address; it opens in your browser when you click it.
+- **Several pages at once.** Hold Ctrl (Command on a Mac) and click pages in the list, or hold Shift for everything between. Right-click to move, duplicate or delete them together. Deleted pages go to the recycle bin.
+- **Ruler.** Draw > Ruler puts a ruler on the drawing. A line drawn along its edge is straight. Drag it, or turn it with its Rotate button or the mouse wheel.
+- **Window colour.** View > Colour gives the window one of seven colours, in light and in dark.
+- **My pens.** Draw > Keep this pen remembers up to ten pens with their colour and thickness. Right-click one, or press Delete on it, to remove it.
+- **Check accessibility.** Review lists pictures without a description, tables without a header row, headings that skip a level, and links that show only an address.
+- **Text direction, ink replay and calendar files.** View sets a page to run from right to left. Draw > Replay draws the ink again from the start. Follow up > Save as calendar file saves open tasks for another calendar program.
+- **Folders of Markdown notes.** File > Open brings in an Obsidian vault or another folder of Markdown notes as a new notebook, with its links, tags and pictures. The folder is only read. Hidden folders and shortcuts to other places are skipped.
+
+All of this works without the internet. It is Brightdesk's own code; NoteCraft was only used to see which tools were missing.
 
 ### More page tools
 

@@ -120,6 +120,7 @@ contextBridge.exposeInMainWorld('brightdesk', {
   sealNoteFiles: (files, protection) => ipcRenderer.invoke('notes:vault:seal-files', files, protection),
   releaseNoteFiles: files => ipcRenderer.invoke('notes:vault:release-files', files),
   readPictureWords: picture => ipcRenderer.invoke('notes:read-picture', picture),
+  readInkEquation: lines => ipcRenderer.invoke('notes:read-equation', lines),
   readNoteSound: metadata => ipcRenderer.invoke('notes:attachment:sound', metadata),
   armNotesCamera: () => window.navigator?.userActivation?.isActive === true
     ? ipcRenderer.invoke('camera:arm')
@@ -127,7 +128,14 @@ contextBridge.exposeInMainWorld('brightdesk', {
   addNotePrintout: () => ipcRenderer.invoke('notes:printout:add'),
   readNotePdf: metadata => ipcRenderer.invoke('notes:attachment:pdf', metadata),
   dockNotes: on => ipcRenderer.invoke('notes:dock', on === true),
+  copyNoteAttachment: metadata => ipcRenderer.invoke('notes:attachment:copy', metadata),
+  readMarkdownFolder: () => ipcRenderer.invoke('notes:markdown-folder'),
   captureScreens: () => ipcRenderer.invoke('notes:capture-screens'),
+  focusNotesWindow: () => ipcRenderer.invoke('notes:focus'),
+  openNotePageWindow: state => ipcRenderer.invoke('notes:page-window:open', state),
+  updateNotePageWindow: state => ipcRenderer.invoke('notes:page-window:update', state),
+  closeNotePageWindow: pageId => ipcRenderer.invoke('notes:page-window:close', pageId),
+  onNotePageMessage: take => ipcRenderer.on('notes:page-window:message', (_event, message) => take(message)),
   backUpNotes: (project, daily) => ipcRenderer.invoke('notes:backup:make', project, daily === true),
   listNoteBackups: () => ipcRenderer.invoke('notes:backup:list'),
   openNoteBackup: (id, project) => ipcRenderer.invoke('notes:backup:open', id, project),
@@ -145,5 +153,6 @@ contextBridge.exposeInMainWorld('brightdesk', {
   useSpellingMenu: choice => ipcRenderer.invoke('spelling:use', choice),
   listDictionaries: () => ipcRenderer.invoke('dictionaries:list'),
   listDictionaryCatalogue: () => ipcRenderer.invoke('dictionaries:catalog'),
-  checkSpelling: (payload) => ipcRenderer.invoke('dictionaries:check', payload)
+  checkSpelling: (payload) => ipcRenderer.invoke('dictionaries:check', payload),
+  lookUpWord: word => ipcRenderer.invoke('notes:thesaurus', String(word))
 });

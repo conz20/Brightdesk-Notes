@@ -1,0 +1,18 @@
+/* A window with one page. The page itself looks as it does in the main window. */
+html.bd-notes body.note-page { display: flex; flex-direction: column; box-sizing: border-box; width: 100%; min-width: 0; height: 100vh; min-height: 0; margin: 0; padding: 0; overflow: hidden; color: var(--bd-ink2); background: var(--bd-field); }
+html.bd-notes .note-page-tools { display: flex; flex: none; align-items: center; gap: 2px; padding: 5px 8px; background: var(--bd-ribbon); border-bottom: 1px solid var(--bd-rule); }
+html.bd-notes .note-page-tools button { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; color: var(--bd-ink2); background: transparent; border: 1px solid transparent; border-radius: 5px; font: inherit; font-size: 15px; cursor: pointer; }
+html.bd-notes .note-page-tools button i { all: unset; font-family: Georgia, serif; font-style: italic; }
+html.bd-notes .note-page-tools button:hover:enabled { background: var(--bd-hover); }
+html.bd-notes .note-page-tools button[aria-pressed="true"] { background: color-mix(in srgb, var(--bd-accent2) 18%, transparent); border-color: var(--bd-accent2); }
+html.bd-notes .note-page-tools button:disabled { opacity: .4; cursor: default; }
+html.bd-notes .note-page-tools button:focus-visible { outline: 2px solid var(--bd-accent2); outline-offset: -2px; }
+html.bd-notes .note-page-tools > i { width: 1px; height: 20px; margin: 0 5px; background: var(--bd-rule); }
+html.bd-notes .note-page-tools button:last-child { margin-inline-start: auto; }
+html.bd-notes .note-page main.notes-window { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; margin: 0; padding: 0; overflow: auto; background: var(--bd-field); border: 0; }
+html.bd-notes .note-page #note-page-title { flex: none; box-sizing: border-box; width: auto; margin: 16px 20px 4px; padding: 4px 8px 8px; color: var(--bd-ink2); background: transparent; border: 0; border-bottom: 1px solid var(--bd-rule); border-radius: 0; outline: 0; box-shadow: none; font: inherit; font-size: 24px; }
+html.bd-notes .note-page #note-page-title:focus { border-bottom-color: var(--bd-accent2); }
+html.bd-notes .note-page .notes-window .notes-rich-editor { flex: 1 0 auto; min-height: 160px; margin: 6px 20px 20px; padding: 8px 8px 40px; outline: 0; font-size: 14px; line-height: 1.8; }
+html.bd-notes .note-page .notes-rich-editor pre:is(.notes-part, .notes-diagram-source) { display: none; }
+html.bd-notes .note-page .notes-part-view img { max-width: 100%; height: auto; }
+html.bd-notes .note-page .note-page-hidden { padding: 14px; color: var(--bd-quiet); background: var(--bd-hover); border-radius: 6px; }
