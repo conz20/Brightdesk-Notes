@@ -124,34 +124,49 @@ async function drive(window) {
     page(
       `[...document.querySelectorAll(':is(.bd-quick, #pages-quick-access) button')].filter(one => !one.hidden).map(one => one.getAttribute('aria-label').replace(' document', ''))`
     );
-  const lines = name => `.bd-ribbon-tree[aria-label="${name}"]`;
-  // Any button of the ribbon can be put in the title bar with real clicks, moved there and taken away.
+  const toolbarList = '.bd-ribbon-tree[aria-label="Quick Access Toolbar"]';
+  const findCommand = words =>
+    page(
+      `(() => { const field = document.querySelector('.bd-toolbar-page input[type="search"]'); field.value = ${JSON.stringify(words)}; field.dispatchEvent(new Event('input', { bubbles: true })); })()`
+    );
+  // Every line of the toolbar list, in its place, with its tick.
+  const toolbarLines = () =>
+    page(
+      `[...document.querySelectorAll('${toolbarList} [role="treeitem"]')].map(line => ({ key: line.dataset.key, name: line.querySelector('.bd-ribbon-name').textContent, level: Number(line.getAttribute('aria-level')), isButton: !line.hasAttribute('aria-expanded'), ticked: line.querySelector(':scope > .bd-ribbon-line > .bd-ribbon-tick')?.checked ?? null }))`
+    );
+  // A tick puts any button of the ribbon in the title bar, and without the tick it is gone. Nothing in the list moves.
   async function changeToolbar() {
     await click('.bd-ribbon-parts button', 'Quick Access Toolbar');
-    result.toolbar = { before: await toolbarNow() };
-    const names = await page(
-      `[...document.querySelectorAll('${lines('Commands')} [role="treeitem"]:not([aria-expanded])')].map(line => line.querySelector('.bd-ribbon-name').textContent)`
-    );
+    const start = await toolbarLines();
+    result.toolbar = { before: await toolbarNow(), start };
+    const names = start.filter(line => line.isButton && line.level > 1).map(line => line.name);
     const wanted = ['New slide', 'New form', 'Bold', 'Totals', 'Preview', 'Edit in grid view', 'Suggestions'].find(name => names.includes(name)) || names[0];
     const other = names.find(name => name !== wanted);
-    for (const name of [wanted, other]) {
-      await page(
-        `(() => { const field = document.querySelector('.bd-toolbar-page input[type="search"]'); field.value = ${JSON.stringify(name)}; field.dispatchEvent(new Event('input', { bubbles: true })); [...document.querySelectorAll('${lines('Commands')} [role="treeitem"]:not([aria-expanded])')].find(line => line.querySelector('.bd-ribbon-name').textContent === ${JSON.stringify(name)}).querySelector('.bd-ribbon-line').click(); })()`
-      );
-      await click('.bd-toolbar-page button', 'Add');
-    }
+    const keyOf = name => start.find(line => line.isButton && line.name === name).key;
+    const line = name => `${toolbarList} [data-key=${JSON.stringify(keyOf(name))}] > .bd-ribbon-line`;
+    await findCommand(wanted);
+    await click(`${line(wanted)} > .bd-ribbon-tick`);
+    // The name does the same as its tick box.
+    await findCommand(other);
+    await click(line(other));
     Object.assign(result.toolbar, { wanted, other, added: await toolbarNow() });
-    await picture('toolbar');
-    await click('.bd-toolbar-page button', 'Move up');
-    result.toolbar.moved = await toolbarNow();
-    await click('.bd-toolbar-page button', 'Remove');
-    result.toolbar.removed = await toolbarNow();
-    await click(`${lines('Quick Access Toolbar')} > li:nth-child(2) .bd-ribbon-tick`);
-    result.toolbar.withoutUndo = await toolbarNow();
-    await click(`${lines('Quick Access Toolbar')} > li:nth-child(2) .bd-ribbon-tick`);
+    await findCommand('');
     await page(
-      `(() => { const field = document.querySelector('.bd-toolbar-page input[type="search"]'); field.value = ''; field.dispatchEvent(new Event('input', { bubbles: true })); })()`
+      `(() => { const line = document.querySelector(${JSON.stringify(line(wanted))}).parentElement; for (let up = line.parentElement.closest('[role="treeitem"]'); up; up = up.parentElement.closest('[role="treeitem"]')) if (up.getAttribute('aria-expanded') === 'false') up.querySelector('.bd-ribbon-arrow').click(); })()`
     );
+    await wait(300);
+    await picture('toolbar');
+    result.toolbar.ticked = await toolbarLines();
+    result.toolbar.buttons = await page(
+      `[...document.querySelectorAll('.bd-settings-page [role="tabpanel"] button')].map(button => button.textContent.trim())`
+    );
+    await findCommand(other);
+    await click(`${line(other)} > .bd-ribbon-tick`);
+    result.toolbar.removed = await toolbarNow();
+    await findCommand('');
+    await click(`${toolbarList} > li:nth-child(2) .bd-ribbon-tick`);
+    result.toolbar.withoutUndo = await toolbarNow();
+    await click(`${toolbarList} > li:nth-child(2) .bd-ribbon-tick`);
   }
   // The ribbon itself, read tab by tab with real clicks.
   async function realRibbon() {

@@ -1,6 +1,7 @@
 // The Ribbon and toolbar page under File, Options. It has two parts:
 //   Ribbon: every tab, group and button behind arrows, with a tick box that shows or hides a tab.
-//   Quick Access Toolbar: the small buttons in the title bar. Any button of the ribbon can be added to them.
+//   Quick Access Toolbar: the same list, with a tick box that puts a button in the title bar.
+// Everything stays in its own group. Only the ticks change.
 // The choices are kept on this computer and are checked every time they are read back.
 // The same file is in every Brightdesk product. A product gives it `ribbon`:
 //   { id, tabs, currentTab, openTab, quick, optional, rules }
@@ -28,19 +29,8 @@
 .bd-ribbon-parts { display: inline-flex; margin: 0 0 16px; padding: 2px; background: var(--fa-tint); border-radius: 8px; }
 .bd-ribbon-parts button { padding: 6px 16px; color: var(--fa-ink); background: none; border: 0; border-radius: 6px; cursor: pointer; }
 .bd-ribbon-parts button[aria-selected="true"] { background: var(--fa-field); box-shadow: 0 0 0 1px var(--fa-rule); font-weight: 600; }
-.bd-toolbar-page { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px 16px; max-width: 860px; }
-.bd-toolbar-page h2 { margin: 0; }
-.bd-toolbar-page .bd-ribbon-tree { height: 400px; margin: 0; overflow: auto; }
-.bd-toolbar-page > input { grid-column: 1; }
-html .bd-file-area .bd-toolbar-page input[type="search"] { box-sizing: border-box; width: 100%; height: 32px; padding: 0 10px; color: var(--fa-ink); background: var(--fa-field); border: 1px solid var(--fa-rule); border-radius: 6px; }
-.bd-toolbar-page > :nth-child(2) { grid-column: 3; }
-.bd-toolbar-middle, .bd-toolbar-order { display: flex; gap: 8px; }
-.bd-toolbar-middle { flex-direction: column; justify-content: center; }
-.bd-toolbar-order { grid-column: 3; }
-:is(.bd-toolbar-middle, .bd-toolbar-order) button { min-width: 92px; min-height: 32px; padding: 4px 12px; color: var(--fa-ink); background: var(--fa-field); border: 1px solid var(--fa-rule); border-radius: 6px; cursor: pointer; }
-:is(.bd-toolbar-middle, .bd-toolbar-order) button:hover:not(:disabled) { background: var(--fa-tint); }
-:is(.bd-toolbar-middle, .bd-toolbar-order) button:disabled { opacity: .45; cursor: default; }
-@media (max-width: 760px) { .bd-toolbar-page { display: flex; flex-direction: column; } .bd-toolbar-middle { flex-direction: row; } }`;
+.bd-toolbar-page .bd-ribbon-tree { margin-top: 10px; }
+html .bd-file-area .bd-toolbar-page input[type="search"] { box-sizing: border-box; width: 100%; max-width: 640px; height: 32px; padding: 0 10px; color: var(--fa-ink); background: var(--fa-field); border: 1px solid var(--fa-rule); border-radius: 6px; }`;
 
   const parsed = raw => {
     try {
@@ -61,13 +51,14 @@ html .bd-file-area .bd-toolbar-page input[type="search"] { box-sizing: border-bo
     };
   }
   const readHidden = (raw, ids) => new Set(list(parsed(raw)).filter(id => ids.includes(id) && id !== ALWAYS));
-  function moved(names, name, step) {
-    const at = names.indexOf(name);
-    const to = at + step;
-    if (at < 0 || to < 0 || to >= names.length) return names;
-    const next = [...names];
-    [next[at], next[to]] = [next[to], next[at]];
-    return next;
+  const isOn = ({ off, added }, name) => (FIXED.includes(name) ? !off.includes(name) : added.includes(name));
+  // The toolbar after the tick of this button is changed. A new button comes at the end.
+  function ticked(toolbar, name, on) {
+    const list = FIXED.includes(name) ? 'off' : 'added';
+    const isIn = list === 'off' ? !on : on;
+    if (!isIn) return { ...toolbar, [list]: toolbar[list].filter(one => one !== name) };
+    if (toolbar[list].includes(name) || (list === 'added' && toolbar.added.length >= MOST)) return toolbar;
+    return { ...toolbar, [list]: [...toolbar[list], name] };
   }
 
   const load = key => {
@@ -238,10 +229,11 @@ html .bd-file-area .bd-toolbar-page input[type="search"] { box-sizing: border-bo
       );
       return [settings, tree.element];
     }
+    const openOnToolbar = new Set();
     function toolbarPart() {
       const tabs = read(reader);
       const pictures = picturesIn(tabs);
-      const catalogue = tabs
+      const offered = tabs
         .map(tab => ({
           ...tab,
           groups: tab.groups
@@ -251,108 +243,42 @@ html .bd-file-area .bd-toolbar-page input[type="search"] { box-sizing: border-bo
             }))
             .filter(group => group.commands.length)
         }))
-        .filter(tab => tab.groups.length)
-        .map(tab => ({
-          ...tabLine(tab),
-          items: groupLines(tab.groups, tab.id)
-        }));
+        .filter(tab => tab.groups.length);
+      if (offered.length === 1) openOnToolbar.add(offered[0].id);
+      const names = new Set(offered.flatMap(tab => tab.groups.flatMap(group => group.commands.map(({ caption }) => caption))));
+      const small = (caption, picture) => ({ key: `quick/${caption}`, name: caption, caption, picture });
+      const lines = [
+        ...FIXED.map((caption, at) => small(caption, oneColour(pictureOf(fixedButtons[at])))),
+        // A button that is in the title bar but not on the ribbon now, such as one of a tab that comes and goes.
+        ...toolbar.added.filter(caption => !names.has(caption)).map(caption => small(caption, drawing('button'))),
+        ...offered.map(tabLine)
+      ];
+      const withTicks = items =>
+        items.map(item => {
+          if (item.items) return { ...item, items: withTicks(item.items) };
+          const on = isOn(toolbar, item.caption);
+          return { ...item, tick: { isOn: on, isFixed: !on && !FIXED.includes(item.caption) && toolbar.added.length >= MOST } };
+        });
       const find = make('input', {
         type: 'search',
         placeholder: 'Find a command'
       });
       find.setAttribute('aria-label', 'Find a command');
-      const commands = createTree({
-        label: 'Commands',
-        open: new Set(tabs.length === 1 ? [tabs[0].id] : []),
-        choose: () => update(),
-        press: () => add.click()
-      });
-      const chosen = createTree({
+      const tree = createTree({
         label: 'Quick Access Toolbar',
-        choose: () => update(),
-        tick: ({ caption }, on) => {
-          change({
-            ...toolbar,
-            off: on ? toolbar.off.filter(name => name !== caption) : [...toolbar.off, caption]
-          });
+        open: openOnToolbar,
+        tick({ caption }, on) {
+          keepToolbar(ticked(toolbar, caption, on), pictures);
+          draw();
         }
       });
-      const button = (text, action) => {
-        const made = make('button', { type: 'button', text });
-        made.addEventListener('click', action);
-        return made;
-      };
-      const ownChosen = () => {
-        const caption = chosen.chosen()?.caption;
-        return toolbar.added.includes(caption) ? caption : null;
-      };
-      const change = (next, at) => {
-        keepToolbar(next, pictures);
-        drawChosen(at);
-      };
-      const add = button('Add', () => {
-        const { caption } = commands.chosen();
-        change({ ...toolbar, added: [...toolbar.added, caption] }, caption);
-      });
-      const remove = button('Remove', () =>
-        change({
-          ...toolbar,
-          added: toolbar.added.filter(name => name !== ownChosen())
-        })
-      );
-      const step = by => () => {
-        const caption = ownChosen();
-        change({ ...toolbar, added: moved(toolbar.added, caption, by) }, caption);
-      };
-      const up = button('Move up', step(-1));
-      const down = button('Move down', step(1));
-      // Buttons that cannot do anything for what is chosen are turned off.
-      function update() {
-        const caption = commands.chosen()?.caption;
-        const at = toolbar.added.indexOf(ownChosen());
-        add.disabled = !caption || toolbar.added.includes(caption) || toolbar.added.length >= MOST;
-        remove.disabled = at < 0;
-        up.disabled = at < 1;
-        down.disabled = at < 0 || at === toolbar.added.length - 1;
-      }
-      function drawChosen(at) {
-        chosen.draw([
-          ...FIXED.map((caption, index) => ({
-            key: caption,
-            name: caption,
-            caption,
-            picture: oneColour(pictureOf(fixedButtons[index])),
-            tick: { isOn: !toolbar.off.includes(caption) }
-          })),
-          ...toolbar.added.map(caption => ({
-            key: caption,
-            name: caption,
-            caption,
-            picture: pictures.get(caption) || drawing('button')
-          }))
-        ]);
-        if (at) chosen.choose(at);
-        update();
-      }
-      find.addEventListener('input', () => {
-        commands.draw(matching(catalogue, find.value, say), {
+      const draw = () =>
+        tree.draw(matching(withTicks(lines), find.value, say), {
           allOpen: Boolean(find.value.trim())
         });
-        update();
-      });
-      commands.draw(catalogue);
-      drawChosen();
-      return [
-        make('div', { className: 'bd-toolbar-page' }, [
-          make('h2', { text: 'Commands' }),
-          make('h2', { text: 'Quick Access Toolbar' }),
-          find,
-          make('div', { className: 'bd-toolbar-order' }, [up, down]),
-          commands.element,
-          make('div', { className: 'bd-toolbar-middle' }, [add, remove]),
-          chosen.element
-        ])
-      ];
+      find.addEventListener('input', draw);
+      draw();
+      return [make('div', { className: 'bd-toolbar-page' }, [find, tree.element])];
     }
     const PARTS = [
       ['ribbon', 'Ribbon', ribbonPart],
@@ -405,5 +331,5 @@ html .bd-file-area .bd-toolbar-page input[type="search"] { box-sizing: border-bo
     });
   }
 
-  return Object.freeze({ FIXED, MOST, readToolbar, readHidden, moved, create });
+  return Object.freeze({ FIXED, MOST, readToolbar, readHidden, isOn, ticked, create });
 });

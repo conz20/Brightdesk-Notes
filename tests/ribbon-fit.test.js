@@ -105,3 +105,61 @@ test("a small button without an icon keeps its name when the ribbon is tight", (
       `${selector} also empties buttons that have no icon`,
     );
 });
+
+// A ribbon without a window. Its frames never come, so only what is done at once can be seen.
+function smallRibbon(widths) {
+  const classes = new Set();
+  const ribbon = { classes, isOpen: false };
+  const view = {
+    MutationObserver: class {
+      constructor(tell) {
+        ribbon.drawn = tell;
+      }
+      observe(part, what) {
+        ribbon.watched = what;
+      }
+      takeRecords() {}
+    },
+    requestAnimationFrame() {},
+  };
+  ribbon.toolbar = {
+    dataset: {},
+    children: [],
+    clientWidth: 500,
+    get scrollWidth() {
+      return classes.has("bd-ribbon-fit-icons") ? widths.small : widths.full;
+    },
+    classList: {
+      add: (name) => classes.add(name),
+      remove: (name) => classes.delete(name),
+    },
+    ownerDocument: { defaultView: view, addEventListener() {} },
+    addEventListener() {},
+    querySelector: (wanted) =>
+      wanted === ".bd-tool-small" || (ribbon.isOpen && wanted.includes("is-open")) ? {} : null,
+    querySelectorAll: () => [],
+  };
+  watch(ribbon.toolbar);
+  return ribbon;
+}
+
+test("the ribbon fits as soon as it is drawn again, so a click that follows at once lands where it was aimed", () => {
+  const { toolbar, classes, drawn } = smallRibbon({ full: 900, small: 480 });
+  drawn([{ target: toolbar }]);
+  assert.ok(classes.has("bd-ribbon-fit-icons"));
+});
+
+test("a button that is changed after the ribbon was drawn and makes it too wide fits it again, and nothing else does", () => {
+  const widths = { full: 490, small: 400 };
+  const ribbon = smallRibbon(widths);
+  assert.equal(ribbon.watched.subtree, true);
+  ribbon.drawn([{ target: {} }]);
+  assert.equal(ribbon.classes.size, 0, "it still fits, so it is left alone");
+  widths.full = 512;
+  ribbon.isOpen = true;
+  ribbon.drawn([{ target: {} }]);
+  assert.equal(ribbon.classes.size, 0, "a group that somebody has open stays open");
+  ribbon.isOpen = false;
+  ribbon.drawn([{ target: {} }]);
+  assert.ok(ribbon.classes.has("bd-ribbon-fit-icons"));
+});

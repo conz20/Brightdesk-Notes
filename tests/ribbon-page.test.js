@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { FIXED, MOST, readToolbar, readHidden, moved } = require('../src/frame/ribbon-page.js');
+const { FIXED, MOST, readToolbar, readHidden, isOn, ticked } = require('../src/frame/ribbon-page.js');
 
 test('the toolbar starts with Save, Undo and Redo, and a damaged choice never breaks it', () => {
   const usual = { off: [], added: [] };
@@ -33,13 +33,28 @@ test('Home and tabs this product does not have are never hidden', () => {
   assert.deepEqual([...readHidden('broken', ['home'])], []);
 });
 
-test('a command moves one place, and stays at the ends', () => {
-  const list = ['a', 'b', 'c'];
-  assert.deepEqual(moved(list, 'b', -1), ['b', 'a', 'c']);
-  assert.deepEqual(moved(list, 'b', 1), ['a', 'c', 'b']);
-  assert.deepEqual(moved(list, 'a', -1), list);
-  assert.deepEqual(moved(list, 'c', 1), list);
-  assert.deepEqual(list, ['a', 'b', 'c'], 'the list that was given stays as it was');
+test('a tick puts a button on the toolbar, and without the tick it is gone', () => {
+  const start = readToolbar(null);
+  const bold = ticked(start, 'Bold', true);
+  assert.deepEqual(bold, { off: [], added: ['Bold'] });
+  assert.deepEqual(ticked(bold, 'Bold', true), bold, 'a button is there once');
+  assert.deepEqual(ticked(bold, 'Italic', true).added, ['Bold', 'Italic'], 'a new one comes at the end');
+  assert.deepEqual(ticked(bold, 'Bold', false), start);
+  assert.deepEqual([isOn(start, 'Bold'), isOn(bold, 'Bold')], [false, true]);
+  assert.deepEqual(start, { off: [], added: [] }, 'what was given stays as it was');
+});
+
+test('Save, Undo and Redo have a tick too', () => {
+  const start = readToolbar(null);
+  const without = ticked(start, 'Undo', false);
+  assert.deepEqual(without, { off: ['Undo'], added: [] });
+  assert.deepEqual([isOn(start, 'Undo'), isOn(without, 'Undo')], [true, false]);
+  assert.deepEqual(ticked(without, 'Undo', true), start);
+});
+
+test('a full toolbar takes no more', () => {
+  const full = { off: [], added: Array.from({ length: MOST }, (_, at) => `Command ${at}`) };
+  assert.deepEqual(ticked(full, 'Bold', true), full);
 });
 
 test('the window loads it after the list and before the settings', () => {
@@ -52,18 +67,7 @@ test('every word of the page is in every language', () => {
   const folder = path.join(__dirname, '..', 'src', 'window-words');
   for (const name of fs.readdirSync(folder).filter(file => file.endsWith('.json') && !file.startsWith('en-'))) {
     const words = JSON.parse(fs.readFileSync(path.join(folder, name), 'utf8'));
-    for (const phrase of [
-      'Ribbon and toolbar',
-      'Ribbon',
-      'Quick Access Toolbar',
-      'Commands',
-      'Find a command',
-      'Add',
-      'Remove',
-      'Move up',
-      'Move down',
-      ...FIXED
-    ])
+    for (const phrase of ['Ribbon and toolbar', 'Ribbon', 'Quick Access Toolbar', 'Find a command', ...FIXED])
       assert.ok(words[phrase], `${name} has no words for ${phrase}`);
   }
 });

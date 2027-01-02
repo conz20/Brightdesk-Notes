@@ -65,6 +65,7 @@ test(
         }
       // The Developer tab has its line too, without a tick, while it is not on the ribbon.
       const waiting = ribbon.list.some(({ level, name }) => level === 1 && name === 'Developer') ? 1 : 0;
+      assert.ok(!pages['Ribbon and toolbar'].words.includes('Show the Developer tab'), 'its tick in the list is the only switch');
       assert.equal(ribbon.closed, onRibbon.length + waiting, 'closed, the list shows one line for each tab');
       if (waiting) assert.ok(!ticks.before.includes('Developer'), 'the Developer tab is hidden until it is ticked');
       assert.ok(ribbon.open > ribbon.closed, 'the arrow opens a tab');
@@ -93,7 +94,14 @@ test(
       const { wanted, other } = toolbar;
       assert.deepEqual(toolbar.before, [...usual, dots]);
       assert.deepEqual(toolbar.added, [...usual, wanted, other, dots]);
-      assert.deepEqual(toolbar.moved, [...usual, other, wanted, dots]);
+      // The list is about ticks only: every line stays in its place, and there is nothing to add, remove or move.
+      const places = lines => lines.map(({ key }) => key);
+      assert.deepEqual(places(toolbar.ticked), places(toolbar.start), 'a tick moves nothing in the list');
+      assert.deepEqual(toolbar.buttons, [], 'there are only ticks and arrows');
+      for (const { name, isButton, ticked } of toolbar.start)
+        assert.equal(ticked, isButton ? usual.includes(name) : null, `${name} has the wrong tick at the start`);
+      for (const { name, isButton, ticked } of toolbar.ticked)
+        if (isButton) assert.equal(ticked, [...usual, wanted, other].includes(name), `${name} has the wrong tick`);
       assert.deepEqual(toolbar.removed, [...usual, wanted, dots]);
       assert.deepEqual(toolbar.withoutUndo, ['Save', 'Redo', wanted, dots]);
       assert.ok(toolbar.pressed.includes(wanted), `${wanted} was not pressed on the ribbon: ${toolbar.pressed}`);

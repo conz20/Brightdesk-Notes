@@ -210,7 +210,7 @@
   let made = 0;
   let styled = false;
   // `open` holds the keys of the lines that are open, so they can stay open when the list is drawn again.
-  // With `choose`, a click chooses a line and its arrow opens it. Without it, a click anywhere on a line opens it.
+  // With `choose`, a click chooses a line and its arrow opens it. Without it, a click anywhere on a line opens it, or ticks it.
   // A line with `tick`: { isOn, isFixed } has a tick box, and `tick` is told when it is changed.
   function create({ label, open = new Set(), choose, press, tick }) {
     if (!styled) {
@@ -308,6 +308,7 @@
       row.addEventListener('click', event => {
         place(item.key, { focus: true, tell: true });
         if (item.items && (!choose || arrow.contains(event.target))) turn(item.key);
+        else if (!item.items && !choose) part.querySelector('.bd-ribbon-tick')?.click();
       });
       row.addEventListener('dblclick', event => {
         if (!choose || arrow.contains(event.target)) return;

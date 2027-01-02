@@ -191,10 +191,12 @@ html .bd-file-area .bd-settings-page select { box-sizing: border-box; min-width:
     function onePage(page) {
       const back = make('button', { type: 'button', className: 'bd-settings-back' }, [make('span', { text: '‹' }), make('span', { text: 'Options' })]);
       back.addEventListener('click', () => go(null));
+      // A switch that also has its tick in the list of the page is there once. The search still finds it.
+      const items = page.items?.filter(item => !item.isInList);
       const body = page.choose
         ? make('label', {}, [make('p', { text: page.about }), page.choose()])
-        : page.items
-          ? rows(page.items.map(item => line(item)))
+        : items?.length
+          ? rows(items.map(item => line(item)))
           : page.about && make('p', { text: page.about });
       return [back, make('h1', { text: page.title }), ...(page.list ? page.list(body) : [body])];
     }
