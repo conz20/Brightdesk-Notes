@@ -12,24 +12,42 @@
 .bd-print-go { display: grid; place-items: center; gap: 4px; width: 84px; height: 84px; padding: 8px; color: var(--fa-ink); background: var(--fa-field); border: 1px solid var(--fa-rule); border-radius: 3px; cursor: pointer; }
 .bd-print-go:hover:not(:disabled) { background: var(--fa-tint); border-color: var(--fa-accent); }
 .bd-print-go:disabled { opacity: .5; cursor: default; }
-.bd-print-top label { display: flex; align-items: center; gap: 9px; margin: 0; }
-.bd-print-top input { width: 66px; }
-.bd-print-side { display: grid; flex: 1; align-content: space-between; justify-items: start; min-width: 0; min-height: 84px; }
-.bd-print-side .bd-print-link { margin: 0; text-align: left; }
-.bd-print-box { display: grid; grid-template-columns: 30px minmax(0, 1fr) 12px; align-items: center; gap: 10px; box-sizing: border-box; width: 100%; min-height: 46px; margin: 0 0 6px; padding: 5px 10px; color: var(--fa-ink); background: var(--fa-field); border: 1px solid var(--fa-rule); border-radius: 3px; text-align: left; cursor: pointer; }
+.bd-print-go span { font-weight: 600; }
+.bd-print-top label { display: flex; align-items: center; gap: 9px; max-width: 100%; margin: 0; }
+.bd-print-top input { flex: 0 1 66px; width: 66px; min-width: 46px; }
+.bd-print-side { display: grid; grid-template-columns: minmax(0, 1fr); flex: 1; align-content: space-between; justify-items: start; min-width: 0; min-height: 84px; }
+.bd-print-side .bd-print-link { margin: 0; text-align: start; }
+.bd-print-box { display: grid; grid-template-columns: 34px minmax(0, 1fr) 12px; align-items: center; gap: 9px; box-sizing: border-box; width: 100%; min-height: 48px; margin: 0 0 4px; padding: 4px 10px 4px 7px; color: var(--fa-ink); background: var(--fa-field); border: 1px solid var(--fa-rule); border-radius: 3px; text-align: left; cursor: pointer; }
 .bd-print-box:hover:not(:disabled) { border-color: var(--fa-accent); }
 .bd-print-box:disabled { opacity: .5; cursor: default; }
 .bd-print-box::after { content: ""; width: 5px; height: 5px; margin-top: -3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
 .bd-print-box :is(b, small), .bd-print-menu :is(b, small) { display: block; overflow: hidden; font-weight: 400; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
 .bd-print-box small, .bd-print-menu small { color: var(--fa-quiet); font-size: 12px; }
-.bd-print-pages { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+.bd-print-pages, .bd-print-pages label { display: flex; align-items: center; gap: 10px; margin: 0; }
+.bd-print-pages { gap: 4px; margin: 6px 0; }
+.bd-print-pages label { flex: 1; min-width: 0; }
 .bd-print-pages input { flex: 1; min-width: 0; }
-.bd-print-link { display: block; margin: 0 0 4px auto; padding: 2px 0; color: var(--fa-accent); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.bd-print-link { display: block; margin: 0 0 4px auto; padding: 2px 0; color: var(--fa-accent); background: none; border: 0; text-align: end; text-decoration: underline; cursor: pointer; }
+.bd-print-head { display: flex; align-items: center; justify-content: space-between; }
+.bd-print-info { display: grid; flex: 0 0 auto; place-items: center; width: 24px; height: 24px; margin: 0 -4px 0 0; padding: 0; color: var(--fa-accent); background: none; border: 0; border-radius: 50%; cursor: pointer; }
+.bd-print-info:hover { background: var(--fa-tint); }
+.bd-print-head .bd-print-info { margin-top: 11px; }
+.bd-print-picture { display: block; --paper: #fff; --edge: #6e6e78; --text: #8a8a94; --strong: var(--fa-fill); --body: #565660; overflow: visible; }
+html:is(.bd-dark, .pages-dark-mode) .bd-print-picture { --paper: #e9e9ee; --edge: #b9b9c2; --text: #6e6e78; --body: #a3a3ad; }
+.bd-print-picture .is-paper { fill: var(--paper); stroke: var(--edge); stroke-width: 1.2; }
+.bd-print-picture .is-text { fill: none; stroke: var(--text); stroke-width: 1.2; }
+.bd-print-picture .is-strong { fill: none; stroke: var(--strong); stroke-width: 1.5; }
+.bd-print-picture .is-beside { fill: none; stroke: var(--fa-accent); stroke-width: 1.5; }
+.bd-print-picture .is-block { fill: var(--strong); stroke: none; }
+.bd-print-picture .is-body { fill: var(--body); stroke: none; }
+.bd-print-picture .is-ink { stroke: none; }
+.bd-print-picture .is-mark { stroke: var(--fa-field); stroke-width: 1.5; }
+.bd-print-picture .is-sign { fill: none; stroke: #fff; stroke-width: 1.8; }
 .bd-print-said { min-height: 18px; margin: 12px 0 0 !important; }
 .bd-print-said.is-problem { color: #b3261e; }
 html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; }
 .bd-print-menu { position: fixed; inset: auto; box-sizing: border-box; max-height: 70vh; margin: 0; padding: 4px; overflow-y: auto; color: var(--fa-ink); background: var(--fa-field); border: 1px solid var(--fa-rule); border-radius: 4px; box-shadow: 0 8px 26px rgba(0, 0, 0, .28); font-size: 13.5px; }
-.bd-print-menu button { display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 4px 8px; color: var(--fa-ink); background: transparent; border: 1px solid transparent; border-radius: 3px; text-align: left; cursor: pointer; }
+.bd-print-menu button { display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: center; gap: 10px; width: 100%; min-height: 38px; padding: 4px 8px; color: var(--fa-ink); background: transparent; border: 1px solid transparent; border-radius: 3px; text-align: left; cursor: pointer; }
 .bd-print-menu button:hover, .bd-print-menu button:focus-visible { background: var(--fa-tint); }
 .bd-print-menu button[aria-checked="true"] { background: var(--fa-tint); border-color: var(--fa-accent); }
 .bd-print-menu h3 { margin: 7px 8px 5px; font-size: 13px; font-weight: 600; }
@@ -45,19 +63,21 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
 .bd-print-help dt { font-weight: 600; }
 .bd-print-help dd { margin: 0 0 10px; color: var(--fa-quiet); }
 .bd-print-help button { display: inline-block; width: auto; min-height: 32px; padding: 4px 16px; border-color: var(--fa-rule); text-align: center; }
-.bd-print-view { display: grid; grid-template-rows: minmax(0, 1fr) 36px; min-width: 0; min-height: 0; }
+.bd-print-view { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 36px; min-width: 0; min-height: 0; }
 .bd-print-desk { display: flex; min-height: 0; padding: 22px; overflow: auto; background: var(--fa-desk); }
 .bd-print-desk[aria-busy="true"] .bd-print-sheet { opacity: .55; }
 .bd-print-sheet { position: relative; flex: 0 0 auto; margin: auto; background: #fff; box-shadow: 0 1px 8px rgba(0, 0, 0, .3); }
 .bd-print-sheet canvas { position: absolute; display: block; }
 .bd-print-sheet.is-grey canvas { filter: grayscale(1); }
 .bd-print-desk > p { margin: auto; }
-.bd-print-bar { display: flex; align-items: center; gap: 7px; padding: 0 14px; color: var(--fa-quiet); border-top: 1px solid var(--fa-rule); }
+.bd-print-bar { display: flex; align-items: center; gap: 7px; padding: 0 14px; color: var(--fa-quiet); border-top: 1px solid var(--fa-rule); white-space: nowrap; }
 .bd-print-bar button { min-width: 26px; height: 25px; padding: 0 7px; color: var(--fa-ink); background: transparent; border: 0; border-radius: 3px; cursor: pointer; }
 .bd-print-bar button:hover:not(:disabled) { background: var(--fa-tint); }
 .bd-print-bar button:disabled { opacity: .4; cursor: default; }
 .bd-print-bar input[type="text"] { width: 42px; height: 24px; text-align: center; }
-.bd-print-bar input[type="range"] { width: 120px; accent-color: var(--fa-accent); }
+.bd-print-bar .bd-print-picture { margin: auto; }
+.bd-print-bar input[type="range"] { flex: 0 1 120px; width: 120px; min-width: 40px; accent-color: var(--fa-accent); }
+.bd-print-bar .is-step { padding: 0; font-size: 17px; line-height: 1; }
 .bd-print-bar .is-space { flex: 1; }
 .bd-print-own-margins { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin: 0 0 8px; }
 .bd-print-own-margins label { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3px 6px; margin: 0; }
@@ -67,17 +87,146 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
 @media print { .bd-print-menu { display: none !important; } }`;
 
   const rules = window.BrightdeskPrintSettings;
+
+  // Brightdesk's own pictures, in a square of 32. Paper stays light in dark mode too, because paper is.
+  const part = (tag, kind, attributes) => [tag, { class: `is-${kind}`, ...attributes }];
+  const line = (kind, d) => part('path', kind, { d });
+  const paper = (x, y, width, height) => part('rect', 'paper', { x, y, width, height, rx: 1 });
+  const text = (x, y, width, count, gap = 3) => line('text', Array.from({ length: count }, (_, index) => `M${x} ${y + index * gap}h${width}`).join(''));
+  const DIGITS = { 1: 'M-1.3 -1.9l1.5-1.3v6.4', 2: 'M-1.700 -1.700a1.700 1.700 0 1 1 3 1.200l-3 3.700h3.500', 3: 'M-1.600 -2.800h3.200l-1.900 2.300a1.900 1.900 0 1 1-1.700 2.800' };
+  const digit = (number, x, y) => part('path', 'strong', { d: DIGITS[number], transform: `translate(${x} ${y})` });
+  const stack = (x, y, number) => [paper(x + 4, y, 9, 13), paper(x + 2, y + 2, 9, 13), paper(x, y + 4, 9, 13), digit(number, x + 4.5, y + 10.5)];
+  const three = strong => [1, 2, 3].flatMap((number, index) => {
+    const x = 2 + index * 9.5;
+    return [paper(x, 9, 8.5, 13), strong.includes(number) ? part('rect', 'block', { x, y: 9, width: 8.5, height: 13, rx: 1 }) : text(x + 2, 13, 4.5, 3)];
+  });
+  const MARKS = {
+    ready: ['#107c41', 'M-2.600 .200l1.800 1.800 3.400-3.800'],
+    printing: ['#0f6cbd', 'M0-2.600v5M-2.200 .400L0 2.600 2.200 .400'],
+    paused: ['#9a5b00', 'M-1.400-2.200v4.400M1.400-2.200v4.400'],
+    offline: ['#b3261e', 'M-2-2l4 4M2-2l-4 4'],
+    refusing: ['#b3261e', 'M0-2.800v3.200M0 2.700v.100'],
+    add: ['#0f6cbd', 'M0-2.600v5.200M-2.600 0h5.200']
+  };
+  function printer(state) {
+    const mark = MARKS[state];
+    return [
+      paper(9, 4, 14, 10),
+      part('rect', 'body', { x: 4, y: 11, width: 24, height: 11, rx: 2 }),
+      part('rect', 'ink', { x: 7, y: 14, width: 4, height: 1.8, rx: 0.9, fill: '#fff' }),
+      paper(8.5, 18, 15, 10),
+      text(11.5, 21.5, 9, 2),
+      ...(mark
+        ? [
+            part('circle', 'mark', { cx: 25, cy: 24, r: 6, fill: mark[0] }),
+            part('path', 'sign', { d: mark[1], transform: 'translate(25 24)' })
+          ]
+        : [])
+    ];
+  }
+  // The sheet has the shape of the chosen paper, and large paper looks larger than small paper.
+  function sheetOf([width, height], landscape = false) {
+    const scale = Math.min(26, 20 + height / 80) / Math.max(height, 297);
+    const [wide, high] = (landscape ? [height, width] : [width, height]).map(length => Math.max(8, length * scale));
+    return { x: 16 - wide / 2, y: 16 - high / 2, wide, high };
+  }
+  function shared(count) {
+    const across = { 1: 1, 2: 1, 4: 2, 6: 2, 9: 3, 16: 4 }[count];
+    const down = count / across;
+    const width = (15 - across) / across;
+    const height = (21 - down) / down;
+    return [
+      paper(7, 4, 18, 24),
+      ...Array.from({ length: count }, (_, index) =>
+        part('rect', 'block', { x: 9 + (index % across) * (width + 1), y: 6 + Math.floor(index / across) * (height + 1), width, height, rx: 0.4, opacity: 0.72 })
+      )
+    ];
+  }
+  const PICTURES = {
+    print: ({ state }) => printer(state),
+    addPrinter: () => printer('add'),
+    pdf: () => [paper(7, 3, 18, 25), text(10.5, 7.5, 11, 3), part('rect', 'block', { x: 4, y: 17, width: 24, height: 8, rx: 1.5 }), part('path', 'sign', { d: 'M8 23.200v-4.400h1.300a1.300 1.300 0 0 1 0 2.700H8M14 18.800v4.400h.900a2.200 2.200 0 0 0 0-4.400zM20.500 23.200v-4.400h3M20.500 21h2.400', 'stroke-width': 1.2 })],
+    pages: () => [paper(11, 3, 15, 20), paper(8.5, 5.5, 15, 20), paper(6, 8, 15, 20), text(9, 12.5, 9, 4)],
+    onePage: () => [paper(7.5, 4, 17, 24), text(10.5, 9, 11, 5)],
+    current: () => [paper(7.5, 4, 17, 24), text(10.5, 9, 11, 5), part('rect', 'beside', { x: 4.5, y: 1.5, width: 23, height: 29, rx: 2 })],
+    custom: () => three([2, 3]),
+    odd: () => three([1, 3]),
+    even: () => three([2]),
+    long: () => [paper(5, 7, 11, 18), text(7.5, 11.5, 6, 4), paper(16, 7, 11, 18), text(18.5, 11.5, 6, 4), line('beside', 'M10 4.500c3-3 9-3 12 0M22.300 1.400v3.300h-3.300')],
+    short: () => [paper(5, 4, 17, 12), text(7.5, 7.5, 12, 2), paper(5, 16, 17, 12), text(7.5, 19.5, 12, 2), line('beside', 'M25 10c3 3 3 9 0 12M28.200 22.300h-3.300v-3.300')],
+    collated: () => [...stack(1.5, 7, 1), ...stack(17, 7, 1)],
+    uncollated: () => [...stack(1.5, 7, 1), ...stack(17, 7, 2)],
+    paper: ({ size, landscape }) => {
+      const { x, y, wide, high } = sheetOf(size, landscape);
+      return [paper(x, y, wide, high)];
+    },
+    portrait: () => [paper(7.5, 4, 17, 24), text(10.5, 9, 11, 5)],
+    landscape: () => [paper(4, 7.5, 24, 17), text(7.5, 12, 17, 4)],
+    margins: ({ room = [3, 3] }) => {
+      const [upright, sideways] = room;
+      return [
+        paper(6.5, 3, 19, 26),
+        ...(upright || sideways ? [line('strong', `M${6.5 + sideways} 3v26M${25.5 - sideways} 3v26M6.5 ${3 + upright}h19M6.5 ${29 - upright}h19`)] : []),
+        text(8.5 + sideways, 6 + upright, 15 - 2 * sideways, Math.floor((20 - 2 * upright) / 3) + 1)
+      ];
+    },
+    perSheet: ({ count = 4 }) => (count === 1 ? PICTURES.onePage() : shared(count)),
+    scale: () => [paper(4, 4, 24, 24), part('rect', 'block', { x: 7, y: 15, width: 10, height: 10, rx: 0.5, opacity: 0.72 }), line('strong', 'M24.500 7.500l-6 6M18.500 9v4.500H23')],
+    colour: () => [
+      part('circle', 'ink', { cx: 16, cy: 11.5, r: 7, fill: '#e5484d' }),
+      part('circle', 'ink', { cx: 11.5, cy: 19.5, r: 7, fill: '#2f7de1', opacity: 0.88 }),
+      part('circle', 'ink', { cx: 20.5, cy: 19.5, r: 7, fill: '#f2b01e', opacity: 0.88 })
+    ],
+    grey: () => [
+      part('circle', 'ink', { cx: 16, cy: 11.5, r: 7, fill: '#4a4a52' }),
+      part('circle', 'ink', { cx: 11.5, cy: 19.5, r: 7, fill: '#85858f', opacity: 0.88 }),
+      part('circle', 'ink', { cx: 20.5, cy: 19.5, r: 7, fill: '#c3c3cb', opacity: 0.88 })
+    ],
+    slide: () => [paper(3, 7, 26, 18), part('rect', 'block', { x: 6, y: 10, width: 20, height: 4, rx: 0.5 }), text(6, 18, 14, 2)],
+    notesPage: () => [paper(7, 3, 18, 26), part('rect', 'block', { x: 9.5, y: 6, width: 13, height: 9, rx: 0.5 }), text(9.5, 19, 13, 3)],
+    outline: () => [paper(7, 3, 18, 26), part('path', 'strong', { d: 'M10 8h11M10 17h11' }), text(12.5, 11, 9, 2), text(12.5, 20, 9, 2)],
+    handout: ({ count = 3 }) => (count === 1 || PER_HANDOUT[count] ? handout(count) : handout(3)),
+    fit: () => [part('rect', 'line', { x: 9, y: 7, width: 14, height: 18, rx: 1 }), part('path', 'line', { d: 'M3 9V3h6M23 3h6v6M29 23v6h-6M9 29H3v-6' })],
+    fitWidth: () => [part('rect', 'line', { x: 7, y: 5, width: 18, height: 22, rx: 1 }), part('path', 'line', { d: 'M2 5v22M30 5v22M11 16h10M14 12.500L10.500 16l3.500 3.500M18 12.500l3.500 3.500-3.500 3.500' })],
+    info: () => [part('circle', 'line', { cx: 16, cy: 16, r: 10.5 }), part('path', 'line', { d: 'M16 15v6.500M16 10.700v.100' })]
+  };
+  // How many slides go side by side on a handout.
+  const PER_HANDOUT = { 2: 1, 3: 1, 4: 2, 6: 2, 9: 3 };
+  function handout(count) {
+    const across = PER_HANDOUT[count] || 1;
+    const down = count / across;
+    const width = (count === 3 ? 6 : 13 - across + 1) / across;
+    const room = (21 - down) / down;
+    // Slides are wide, also on paper that stands upright.
+    const height = Math.min(room, width * 0.72);
+    const slides = Array.from({ length: count }, (_, index) =>
+      part('rect', 'block', { x: 9.5 + (index % across) * (width + 1), y: 5.5 + Math.floor(index / across) * (room + 1) + (room - height) / 2, width, height, rx: 0.4 })
+    );
+    return [paper(7, 3, 18, 26), ...slides, ...(count === 3 ? [text(17.5, 7.5, 5, 7)] : [])];
+  }
+  function picture(name, size, details = {}) {
+    const drawing = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    for (const [key, value] of Object.entries({ viewBox: '0 0 32 32', width: size, height: size, 'aria-hidden': 'true', class: 'bd-print-picture' })) drawing.setAttribute(key, value);
+    for (const [tag, attributes] of PICTURES[name](details)) {
+      const shape = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [key, value] of Object.entries(attributes)) shape.setAttribute(key, value);
+      drawing.append(shape);
+    }
+    return drawing;
+  }
   const PDF_PRINTER = {
     id: '',
     caption: 'Save as PDF',
     note: 'Makes a file you can keep or send',
     drawing: 'pdf'
   };
+  // Shown until the computer has told which printers it has. It needs no words, so no translation either.
+  const LOOKING = Object.freeze({ id: '', caption: '…', note: '', drawing: 'print' });
   const ADD_PRINTER = {
     id: null,
     caption: 'Add a printer…',
     note: 'Opens the printer settings of this computer',
-    drawing: 'new'
+    drawing: 'addPrinter'
   };
   const STATES = { ready: 'Ready', printing: 'Printing now', paused: 'Paused', offline: 'Offline', refusing: 'Not taking jobs' };
   // The job is safe with the computer, but no paper comes out yet.
@@ -129,6 +278,8 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
 
   function create(product, { make, icon, twoLines }) {
     addStyles();
+    // A product can name a picture of its own, such as a table. That one comes from the product.
+    const draws = (option, size) => (Object.hasOwn(PICTURES, option.drawing) ? picture(option.drawing, size, option) : icon(option.drawing, size - 8));
     const choices = {
       ...rules.DEFAULTS,
       ownMargins: rememberedMargins(),
@@ -172,9 +323,11 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
     let turn = 0;
     let drawing = 0;
     let busy = false;
+    // Windows can need a few seconds to answer, the first time.
+    let looking = true;
 
     const root = make('section', { className: 'bd-file-page bd-file-print' });
-    const go = make('button', { type: 'button', className: 'bd-print-go' }, [icon('print', 34), make('span', { text: 'Print' })]);
+    const go = make('button', { type: 'button', className: 'bd-print-go' }, [picture('print', 42), make('span', { text: 'Print' })]);
     const copies = make('input', {
       type: 'number',
       min: 1,
@@ -184,7 +337,15 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
     copies.setAttribute('aria-label', 'Copies');
     const help = make('button', { type: 'button', className: 'bd-print-link', text: 'Help with printing' });
     help.setAttribute('aria-haspopup', 'dialog');
-    help.addEventListener('click', () => openHelp());
+    help.addEventListener('click', () => openHelp(help));
+    // The small "i", next to what it explains.
+    const infoButton = () => {
+      const button = make('button', { type: 'button', className: 'bd-print-info', title: 'Help with printing' }, [picture('info', 20)]);
+      button.setAttribute('aria-label', 'Help with printing');
+      button.setAttribute('aria-haspopup', 'dialog');
+      button.addEventListener('click', () => openHelp(button));
+      return button;
+    };
     const boxes = make('div');
     const pagesInput = make('input', {
       type: 'text',
@@ -202,7 +363,15 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       said.classList.toggle('is-problem', problem);
     };
     const layoutNow = () => layouts?.list.find(item => item.id === layout.id);
-    const toPdf = () => choices.printer === '';
+    // Nothing is chosen for the person while the computer is still telling which printers it has.
+    const toPdf = () => !looking && choices.printer === '';
+    const allowPrint = () => {
+      go.disabled = busy || looking || !sheets.length;
+    };
+    // Ctrl+P and then Enter prints, unless the person already went to another choice.
+    const offerPrint = () => {
+      if (isOpen && !go.disabled && !root.contains(document.activeElement) && !document.querySelector('.bd-print-menu')) go.focus();
+    };
     const currentChoices = () => ({
       ...choices,
       ...(product.paper ? product.paper.read() : {}),
@@ -224,16 +393,11 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
     });
     place.setAttribute('aria-label', 'Sheet number');
     const total = make('span');
-    const fit = make('button', {
-      type: 'button',
-      text: 'Fit',
-      title: 'Show the whole sheet'
-    });
-    const fitWidth = make('button', {
-      type: 'button',
-      text: 'Fit width',
-      title: 'Show the whole width'
-    });
+    // Pictures, because these words are long in many languages and the bar has to fit in a small window.
+    const fit = make('button', { type: 'button', title: 'Show the whole sheet' }, [picture('fit', 19)]);
+    fit.setAttribute('aria-label', 'Fit');
+    const fitWidth = make('button', { type: 'button', title: 'Show the whole width' }, [picture('fitWidth', 19)]);
+    fitWidth.setAttribute('aria-label', 'Fit width');
     const slider = make('input', {
       type: 'range',
       min: 25,
@@ -241,7 +405,20 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       value: 100
     });
     slider.setAttribute('aria-label', 'Zoom');
+    slider.id = 'bd-print-zoom';
     const percent = make('span');
+    // Read aloud as "Zoom" and the sign, so this needs no new words in any language.
+    const zoomStep = (sign, by) => {
+      const button = make('button', { type: 'button', id: `bd-print-zoom-${by > 0 ? 'in' : 'out'}`, className: 'is-step', text: sign });
+      button.setAttribute('aria-labelledby', `${slider.id} ${button.id}`);
+      button.addEventListener('click', () => {
+        // To the next round ten, so 74% becomes 80% or 70%.
+        const now = Number(slider.value);
+        zoom = Math.min(200, Math.max(25, by > 0 ? Math.floor(now / 10) * 10 + 10 : Math.ceil(now / 10) * 10 - 10));
+        void draw();
+      });
+      return button;
+    };
 
     async function draw() {
       const mine = (drawing += 1);
@@ -297,7 +474,8 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       if (mine === drawing) desk.replaceChildren(sheet);
     }
 
-    function arrangeSheets() {
+    // An answer such as "Sent to the printer." goes away when the person changes something, and not by itself.
+    function arrangeSheets({ keepAnswer = false } = {}) {
       const chosen = file ? rules.choosePages(range, file.numPages) : [];
       if (chosen === null) {
         say(`Type ${wordNow()} numbers such as 1, 3-5. There ${file.numPages === 1 ? 'is' : 'are'} ${file.numPages}.`, true);
@@ -306,11 +484,11 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
         say(`There is no even ${wordNow()} to print.`, true);
         sheets = [];
       } else {
-        say('');
+        if (!keepAnswer) say('');
         sheets = rules.makeSheets(chosen, toPdf() ? 1 : choices.perSheet);
       }
       sheetAt = Math.min(sheetAt, Math.max(0, sheets.length - 1));
-      go.disabled = busy || !sheets.length;
+      allowPrint();
       if (!sheets.length) desk.replaceChildren();
       return draw();
     }
@@ -340,8 +518,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
         void file?.loadingTask.destroy();
         file = opened;
         await arrangeSheets();
-        // Ctrl+P and then Enter prints, unless the person already went to another choice.
-        if (mine === turn && isOpen && !root.contains(document.activeElement) && !document.querySelector('.bd-print-menu')) go.focus();
+        if (mine === turn) offerPrint();
       } catch (error) {
         console.error('The preview could not be made.', error);
         if (mine === turn) {
@@ -416,13 +593,13 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
     }
 
     // It is one of the menus of this page, so Escape and a click beside it close only the help.
-    function openHelp() {
-      const list = openMenu(help, 'Help with printing', place => {
+    function openHelp(from) {
+      const list = openMenu(from, 'Help with printing', place => {
         place.classList.add('bd-print-help');
         const done = make('button', { type: 'button', text: 'Close' });
         done.addEventListener('click', () => {
           list.hidePopover();
-          help.focus();
+          (from.isConnected ? from : help).focus();
         });
         place.append(
           make('h2', { text: 'Help with printing' }),
@@ -437,14 +614,15 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       list.setAttribute('role', 'dialog');
       // Wider than the button it belongs to, and always whole inside the window.
       list.style.width = '';
-      const at = help.getBoundingClientRect();
+      const at = from.getBoundingClientRect();
       list.style.left = `${Math.max(16, Math.min(at.left, window.innerWidth - list.offsetWidth - 16))}px`;
       list.style.top = `${Math.max(46, Math.min(at.bottom + 4, window.innerHeight - list.offsetHeight - 8))}px`;
       list.scrollTop = 0;
     }
 
-    function item(list, { caption, note, drawing: drawn, current, tick }, pick) {
-      const button = make('button', { type: 'button', className: tick ? 'is-tick' : '' }, [!tick && icon(drawn, 22), twoLines(caption, note)]);
+    function item(list, option, pick) {
+      const { caption, note, current, tick } = option;
+      const button = make('button', { type: 'button', className: tick ? 'is-tick' : '' }, [!tick && draws(option, 30), twoLines(caption, note)]);
       button.setAttribute('role', tick ? 'menuitemcheckbox' : 'menuitemradio');
       button.setAttribute('aria-checked', String(current === true));
       button.addEventListener('click', pick);
@@ -454,7 +632,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
 
     function box(label, options, value, pick, disabled = false) {
       const now = options.find(option => option.id === value) || options[0];
-      const button = make('button', { type: 'button', className: 'bd-print-box', disabled }, [icon(now.drawing, 24), twoLines(now.caption, now.note)]);
+      const button = make('button', { type: 'button', className: 'bd-print-box', disabled }, [draws(now, 32), twoLines(now.caption, now.note)]);
       button.setAttribute('aria-label', `${label}: ${now.caption}`);
       button.setAttribute('aria-haspopup', 'true');
       button.addEventListener('click', () => {
@@ -475,7 +653,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
 
     function layoutBox() {
       const now = layoutNow();
-      const button = make('button', { type: 'button', className: 'bd-print-box' }, [icon(now.drawing, 24), twoLines(now.caption, now.note)]);
+      const button = make('button', { type: 'button', className: 'bd-print-box' }, [draws(now, 32), twoLines(now.caption, now.note)]);
       button.setAttribute('aria-label', `Print layout: ${now.caption}`);
       button.setAttribute('aria-haspopup', 'true');
       button.dataset.choice = 'Print layout';
@@ -492,6 +670,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
                   {
                     caption: entry.short || entry.caption,
                     drawing: entry.drawing,
+                    count: entry.count,
                     current: entry.id === now.id
                   },
                   () => {
@@ -526,8 +705,9 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
     }
 
     function drawChoices(focus) {
-      boxes.replaceChildren(make('h2', { text: 'Printer' }));
-      box('Printer', [...printers, ADD_PRINTER], choices.printer, id => {
+      boxes.replaceChildren(make('div', { className: 'bd-print-head' }, [make('h2', { text: 'Printer' }), infoButton()]));
+      const known = looking ? [LOOKING] : [...printers, ADD_PRINTER];
+      const pick = id => {
         if (id === ADD_PRINTER.id) {
           void addPrinter();
           return;
@@ -536,7 +716,8 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
         localStorage.setItem(PRINTER_KEY, id);
         void learnAbilities();
         void arrangeSheets();
-      });
+      };
+      box('Printer', known, choices.printer, pick, looking).setAttribute('aria-busy', String(looking));
       const system = make('button', {
         type: 'button',
         className: 'bd-print-link',
@@ -571,25 +752,25 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
           id: 'current',
           caption: `Print the ${word} in the preview`,
           note: 'Only the one you are looking at',
-          drawing: 'onePage'
+          drawing: 'current'
         },
         {
           id: 'custom',
           caption: 'Custom print',
           note: `Type the ${word} numbers`,
-          drawing: 'pages'
+          drawing: 'custom'
         },
         {
           id: 'odd',
           caption: `Only print odd ${word}s`,
           note: '1, 3, 5',
-          drawing: 'pages'
+          drawing: 'odd'
         },
         {
           id: 'even',
           caption: `Only print even ${word}s`,
           note: '2, 4, 6',
-          drawing: 'pages'
+          drawing: 'even'
         }
       ];
       box('Print range', ranges, range.range, id => {
@@ -601,7 +782,9 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
         }
         void arrangeSheets();
       });
-      boxes.append(make('label', { className: 'bd-print-pages' }, [`${word[0].toUpperCase()}${word.slice(1)}s:`, pagesInput]));
+      boxes.append(
+        make('div', { className: 'bd-print-pages' }, [make('label', {}, [`${word[0].toUpperCase()}${word.slice(1)}s:`, pagesInput]), infoButton()])
+      );
       if (layouts) layoutBox();
       const pdf = toPdf();
       box(
@@ -617,13 +800,13 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
             id: 'long',
             caption: 'Print on both sides',
             note: 'Flip pages on the long edge',
-            drawing: 'two'
+            drawing: 'long'
           },
           {
             id: 'short',
             caption: 'Print on both sides',
             note: 'Flip pages on the short edge',
-            drawing: 'two'
+            drawing: 'short'
           }
         ],
         currentChoices().sides,
@@ -639,13 +822,13 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
             id: true,
             caption: 'Collated',
             note: '1,2,3   1,2,3   1,2,3',
-            drawing: 'collate'
+            drawing: 'collated'
           },
           {
             id: false,
             caption: 'Uncollated',
             note: '1,1,1   2,2,2   3,3,3',
-            drawing: 'collate'
+            drawing: 'uncollated'
           }
         ],
         choices.collate,
@@ -681,7 +864,9 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
             id,
             caption,
             note: `${width / 10} cm x ${height / 10} cm`,
-            drawing: 'portrait'
+            drawing: 'paper',
+            size: [width, height],
+            landscape: paper.landscape
           };
         }),
         paper.paper,
@@ -696,7 +881,8 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
             id,
             caption,
             note: `Top and bottom ${cm(upright)}, sides ${cm(sideways)}`,
-            drawing: 'margins'
+            drawing: 'margins',
+            room: [upright * 3, sideways * 3]
           };
         });
         const own = product.paper ? [] : [{ id: 'custom', caption: 'Custom margins', note: 'Type your own margins', drawing: 'margins' }];
@@ -714,7 +900,8 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
         rules.PER_SHEET.map(count => ({
           id: count,
           caption: `${count} ${count === 1 ? 'page' : 'pages'} per sheet`,
-          drawing: count === 1 ? 'onePage' : 'perSheet'
+          drawing: 'perSheet',
+          count
         })),
         pdf ? 1 : choices.perSheet,
         id => {
@@ -731,7 +918,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
             id: false,
             caption: 'Black and white',
             note: abilities.colour === false ? 'This printer prints in black and white only' : undefined,
-            drawing: 'colour'
+            drawing: 'grey'
           }
         ],
         currentChoices().colour,
@@ -744,7 +931,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       if (product.scalings) {
         box(
           'Print scaling',
-          product.scalings.map(entry => ({ drawing: 'perSheet', ...entry })),
+          product.scalings.map(entry => ({ drawing: 'scale', ...entry })),
           scaling,
           id => {
             scaling = id;
@@ -804,6 +991,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
           caption: displayName,
           note: isDefault && (state ?? 'ready') === 'ready' ? 'Ready, default printer' : STATES[state] || 'On this computer',
           drawing: 'print',
+          state,
           isDefault: isDefault === true
         })),
         PDF_PRINTER
@@ -821,7 +1009,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       try {
         const now = await readPrinters();
         const chosen = printers.find(printer => printer.id === choices.printer);
-        if (chosen && !now.some(printer => printer.id === chosen.id)) now.unshift({ ...chosen, note: GONE, isDefault: false });
+        if (chosen && !now.some(printer => printer.id === chosen.id)) now.unshift({ ...chosen, note: GONE, state: 'offline', isDefault: false });
         printers = now;
         if (!isOpen) return;
         drawPrinterAgain();
@@ -840,8 +1028,16 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       // The last printer is used again while it is still there. Without one, the default printer of the computer is offered.
       const remembered = localStorage.getItem(PRINTER_KEY);
       choices.printer = (printers.find(printer => printer.id === remembered) || printers.find(printer => printer.isDefault) || printers[0]).id;
-      const at = boxes.contains(document.activeElement) ? document.activeElement.dataset.choice : undefined;
-      if (!document.querySelector('.bd-print-menu')) drawChoices(at);
+      // Print is allowed from the moment the person can see which printer it is, and never before.
+      const show = () => {
+        looking = false;
+        drawChoices(boxes.contains(document.activeElement) ? document.activeElement.dataset.choice : undefined);
+        if (file) void arrangeSheets({ keepAnswer: true });
+      };
+      const menu = document.querySelector('.bd-print-menu');
+      // An open menu is left alone. The printer is shown as soon as it closes.
+      if (menu) menu.addEventListener('toggle', event => event.newState === 'closed' && isOpen && show());
+      else show();
       await learnAbilities();
     }
     async function learnAbilities() {
@@ -884,7 +1080,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
         say('Printing did not work. Check that the printer is on and connected.', true);
       } finally {
         busy = false;
-        go.disabled = !sheets.length;
+        allowPrint();
         void updateStates();
       }
     }
@@ -926,7 +1122,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
       ]),
       make('div', { className: 'bd-print-view' }, [
         desk,
-        make('div', { className: 'bd-print-bar' }, [before, place, total, after, make('span', { className: 'is-space' }), percent, slider, fitWidth, fit])
+        make('div', { className: 'bd-print-bar' }, [before, place, total, after, make('span', { className: 'is-space' }), percent, zoomStep('−', -1), slider, zoomStep('+', 1), fitWidth, fit])
       ])
     );
     return {
@@ -941,7 +1137,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-print-said.is-problem { color: #ffb4ab; 
         drawChoices();
         void refresh();
         await findPrinters();
-        if (file) void arrangeSheets();
+        offerPrint();
       },
       close() {
         isOpen = false;
