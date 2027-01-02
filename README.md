@@ -387,6 +387,8 @@ This runs Notes from its source code.
 
 `tests/installed-acceptance.test.js` proves the stand-in internet catches customer words in an address, a header or the start of a secure connection. The update check is not yet configured in these builds, so a real update feed failing has not been tested, and the offline-first status stays **In progress**.
 
+The check ends the program at once, like a power cut, and waits until it has really ended. Windows can report an error when a part of the program has just closed by itself; that alone no longer fails the check. `tests/installed-check-clean-up.test.js` proves this, and that a program still running after 15 seconds does fail it.
+
 ## Dependency security
 
 ExcelJS's nested `unzipper` dependency is pinned to the patched `0.12.5` release. The lockfile and regression test guard the resolved version, and GitHub Actions runs the high-severity npm audit.

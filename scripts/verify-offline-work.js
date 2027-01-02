@@ -325,15 +325,27 @@ function start(program, profile, debugPort, proxyPort, extra = []) {
 }
 
 // Ends the product at once, like a power cut, so nothing gets a last chance to save.
-async function cutPower(child) {
+// Windows can report an error when a part of the program has just closed by itself. What counts is that the program ended.
+async function cutPower(child, { platform = process.platform, run = execFileSync, patience = 15000 } = {}) {
   if (child.exitCode !== null || child.signalCode !== null) return;
-  const ended = new Promise(resolve => child.once('exit', resolve));
-  if (process.platform === 'win32')
-    execFileSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], {
-      stdio: 'ignore'
-    });
-  else process.kill(-child.pid, 'SIGKILL');
-  await ended;
+  let timer;
+  const ended = new Promise(resolve => child.once('exit', () => resolve(true)));
+  const tooLong = new Promise(resolve => {
+    timer = setTimeout(resolve, patience, false);
+  });
+  let problem;
+  try {
+    if (platform === 'win32')
+      run('taskkill', ['/PID', String(child.pid), '/T', '/F'], {
+        stdio: 'ignore'
+      });
+    else process.kill(-child.pid, 'SIGKILL');
+  } catch (error) {
+    problem = error;
+  }
+  const isOver = await Promise.race([ended, tooLong]);
+  clearTimeout(timer);
+  if (!isOver) throw problem || new Error('The program did not end when it was told to.');
   await pause(500);
 }
 
