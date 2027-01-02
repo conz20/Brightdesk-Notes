@@ -9,7 +9,7 @@ const test = require('node:test');
 const languages = require('../scripts/mac-installer-languages.js');
 
 const root = path.join(__dirname, '..');
-const table = languages.readTable();
+const tables = languages.readTables();
 const displayLanguages = fs
   .readdirSync(path.join(root, 'src', 'window-words'))
   .filter((f) => f.endsWith('.json'))
@@ -32,53 +32,88 @@ function builderConfig() {
   }
 }
 
-test('every display language has a Mac installer end screen', () => {
-  const missing = displayLanguages.filter((locale) => !table[languages.lprojFor(locale)]);
-  assert.deepEqual(missing, []);
+test('every display language has a Mac installer welcome and end screen', () => {
+  for (const [element, table] of Object.entries(tables)) {
+    const missing = displayLanguages.filter((locale) => !table[languages.lprojFor(locale)]);
+    assert.deepEqual(missing, [], `${element} screen is missing languages`);
+  }
+  assert.deepEqual(Object.keys(tables.welcome).sort(), Object.keys(tables.conclusion).sort());
 });
 
-test('the English end screen matches installer/mac-conclusion.txt', () => {
-  const english = fs.readFileSync(path.join(root, 'installer', 'mac-conclusion.txt'), 'utf8');
+test('the English screens match installer/mac-welcome.txt and installer/mac-conclusion.txt', () => {
   const { productName } = builderConfig();
-  assert.equal(languages.endScreenFor(table.en, productName).trim(), english.trim());
-});
-
-test('every translation is the two-line end screen with no security-warning steps', () => {
-  for (const [lproj, text] of Object.entries(table)) {
-    assert.equal(text.trim().split('\n\n').length, 2, `${lproj} should have two lines`);
-    assert.ok(text.includes('Brightdesk'), `${lproj} does not name Brightdesk`);
-    assert.ok(text.includes('Applications'), `${lproj} does not name the Applications folder`);
-    assert.doesNotMatch(text, /open anyway|run anyway|privacy (?:&|and) security/i, lproj);
-    assert.doesNotMatch(text, /\{(?!product\})[^}]*\}/, `${lproj} has an unknown {placeholder}`);
+  for (const [element, name] of [['welcome', 'mac-welcome.txt'], ['conclusion', 'mac-conclusion.txt']]) {
+    const english = fs.readFileSync(path.join(root, 'installer', name), 'utf8');
+    assert.equal(languages.endScreenFor(tables[element].en, productName).trim(), english.trim(), element);
   }
 });
 
-test('the end screen points at the translated file by name', () => {
-  const xml = '<installer-gui-script>\n    <conclusion file="/build/installer/mac-conclusion.txt"/>\n</installer-gui-script>';
-  const result = languages.rewriteDistribution(xml);
-  assert.equal(result.previous, '/build/installer/mac-conclusion.txt');
-  assert.match(result.xml, /<conclusion file="conclusion\.txt"\/>/);
-  assert.doesNotMatch(result.xml, /mac-conclusion/);
-  assert.throws(() => languages.rewriteDistribution('<installer-gui-script/>'), /no end screen/);
+test('every end screen translation is two lines with no security-warning steps', () => {
+  for (const [lproj, text] of Object.entries(tables.conclusion)) {
+    assert.equal(text.trim().split('\n\n').length, 2, `${lproj} should have two lines`);
+    assert.ok(text.includes('Brightdesk'), `${lproj} does not name Brightdesk`);
+    assert.ok(text.includes('Applications'), `${lproj} does not name the Applications folder`);
+  }
 });
 
-test('an unpacked installer gets one end screen per language and no single English copy', () => {
+test('every welcome translation is three lines and names Brightdesk', () => {
+  for (const [lproj, text] of Object.entries(tables.welcome)) {
+    assert.equal(text.trim().split('\n\n').length, 3, `${lproj} should have three lines`);
+    assert.ok(text.includes('Brightdesk'), `${lproj} does not name Brightdesk`);
+  }
+});
+
+test('no screen in any language gives security-warning steps or an unknown placeholder', () => {
+  for (const [element, table] of Object.entries(tables)) {
+    for (const [lproj, text] of Object.entries(table)) {
+      assert.doesNotMatch(text, /open anyway|run anyway|privacy (?:&|and) security/i, `${element} ${lproj}`);
+      assert.doesNotMatch(text, /\{(?!product\})[^}]*\}/, `${element} ${lproj} has an unknown {placeholder}`);
+    }
+  }
+});
+
+test('each screen points at its translated file by name', () => {
+  const xml =
+    '<installer-gui-script>\n    <welcome file="/b/installer/mac-welcome.txt"/>\n' +
+    '    <conclusion file="/b/installer/mac-conclusion.txt"/>\n</installer-gui-script>';
+  const welcome = languages.rewriteDistribution(xml, 'welcome', 'welcome.txt');
+  assert.equal(welcome.previous, '/b/installer/mac-welcome.txt');
+  assert.match(welcome.xml, /<welcome file="welcome\.txt"\/>/);
+  assert.match(welcome.xml, /<conclusion file="\/b\/installer\/mac-conclusion\.txt"\/>/);
+  const both = languages.rewriteDistribution(welcome.xml, 'conclusion', 'conclusion.txt');
+  assert.match(both.xml, /<conclusion file="conclusion\.txt"\/>/);
+  assert.doesNotMatch(both.xml, /mac-(welcome|conclusion)/);
+  assert.throws(() => languages.rewriteDistribution('<installer-gui-script/>', 'welcome', 'welcome.txt'), /no welcome screen/);
+});
+
+test('an unpacked installer gets both screens per language and no single English copies', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bd-pkg-test-'));
   try {
     fs.writeFileSync(
       path.join(dir, 'Distribution'),
-      '<installer-gui-script>\n    <conclusion file="/x/installer/mac-conclusion.txt"/>\n</installer-gui-script>'
+      '<installer-gui-script>\n    <welcome file="mac-welcome.txt"/>\n' +
+        '    <license file="terms.rtf"/>\n    <conclusion file="mac-conclusion.txt"/>\n</installer-gui-script>'
     );
     fs.mkdirSync(path.join(dir, 'Resources'));
+    fs.writeFileSync(path.join(dir, 'Resources', 'mac-welcome.txt'), 'English only');
     fs.writeFileSync(path.join(dir, 'Resources', 'mac-conclusion.txt'), 'English only');
-    const written = languages.localiseExpandedPkg(dir, 'Brightdesk Test', table);
-    assert.deepEqual(written, Object.keys(table).sort());
-    assert.equal(fs.existsSync(path.join(dir, 'Resources', 'mac-conclusion.txt')), false);
-    const french = fs.readFileSync(path.join(dir, 'Resources', 'fr.lproj', 'conclusion.txt'), 'utf8');
-    assert.equal(french, languages.endScreenFor(table.fr, 'Brightdesk Test'));
+    fs.writeFileSync(path.join(dir, 'Resources', 'terms.rtf'), 'Terms');
+    const written = languages.localiseExpandedPkg(dir, 'Brightdesk Test', tables);
+    assert.deepEqual(written.welcome, Object.keys(tables.welcome).sort());
+    assert.deepEqual(written.conclusion, Object.keys(tables.conclusion).sort());
+    const res = path.join(dir, 'Resources');
+    assert.equal(fs.existsSync(path.join(res, 'mac-welcome.txt')), false);
+    assert.equal(fs.existsSync(path.join(res, 'mac-conclusion.txt')), false);
+    assert.equal(fs.readFileSync(path.join(res, 'terms.rtf'), 'utf8'), 'Terms');
+    const frWelcome = fs.readFileSync(path.join(res, 'fr.lproj', 'welcome.txt'), 'utf8');
+    assert.equal(frWelcome, languages.endScreenFor(tables.welcome.fr, 'Brightdesk Test'));
+    const frEnd = fs.readFileSync(path.join(res, 'fr.lproj', 'conclusion.txt'), 'utf8');
+    assert.equal(frEnd, languages.endScreenFor(tables.conclusion.fr, 'Brightdesk Test'));
     assert.equal(languages.endScreenFor('Open {product} now', 'Brightdesk Test'), 'Open Brightdesk Test now');
-    assert.doesNotMatch(french, /\{product\}/);
-    assert.match(fs.readFileSync(path.join(dir, 'Distribution'), 'utf8'), /file="conclusion\.txt"/);
+    const xml = fs.readFileSync(path.join(dir, 'Distribution'), 'utf8');
+    assert.match(xml, /<welcome file="welcome\.txt"/);
+    assert.match(xml, /<conclusion file="conclusion\.txt"/);
+    assert.match(xml, /<license file="terms\.rtf"/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
