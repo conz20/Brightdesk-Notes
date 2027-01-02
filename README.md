@@ -116,8 +116,10 @@ These are configured build targets, not confirmation that a package has passed i
 - Work in the Notes window: a ribbon with File, Home, Insert and more, notebooks and pages at the side, and the page itself, in light and dark.
 - Select text with the mouse and a small formatting bar appears just above it, as in OneNote: bold, italic, underline, highlight, text colour, bullets, numbering and indents. It uses the same commands as the Home ribbon and goes away when you type, click elsewhere or scroll.
 - Right-click chosen words and the same formatting bar shows just above the menu, as OneNote does.
-- The ribbon always fits the window: when it is narrow, small buttons keep only their icons (their names stay as tips), then whole groups fold into one button that opens them.
+- The ribbon always fits the window: when it is narrow, small buttons keep only their icons (their names stay as tips), then whole groups fold into one button that opens them. It does this as soon as the ribbon is drawn, so the page under it stays still and a click lands where it was aimed.
 - The ribbon can be collapsed to its tabs and shown again, with the button at the end of the tab row, Ctrl+F1, or by double-clicking a tab. While collapsed, clicking a tab opens its commands over the page until one is used. The choice is remembered.
+- **Options** (Ctrl+comma, or Command+comma on a Mac) is a tab of File that is the same on Windows, macOS and Linux, in light and in dark. It opens with every page as a picture, in groups, and the same pages are in a list on the left, in the order of Word. **Back**, **Forward** and **Show all** are at the top with a search over all the settings. A change is seen at once: **OK** keeps it and **Cancel** puts everything back. **General options** can leave out the tips of buttons, and **Accessibility** can leave keyboard shortcuts out of them, stop animations and play a quiet sound when a button is pressed.
+- **Ribbon and toolbar**: under File, Options, **Customise the ribbon** has two lists, as in Word. **Choose commands from** has every button, with the same picture as on the ribbon, and **Your ribbon** has the tabs. A tick shows or hides a tab (Home always stays), the arrows change the order, and **New tab**, **New group**, **Add**, **Remove** and **Rename** make up to 10 tabs of your own. A button on your own tab presses the real one, even when its usual tab is hidden (`tests/own-ribbon.test.js`, `tests/own-ribbon.e2e.test.js`). **Quick Access Toolbar** has two lists, as in Word: **Add** puts a button in the title bar, **Remove** takes it away and the arrows change the order, with room for 20. **Show below the ribbon** moves the toolbar there. **Import/Export** keeps it in a file, and **Reset** brings Save, Undo and Redo back. The three dots next to the toolbar go straight there. The choices are kept on this computer (`tests/two-lists.test.js`, `tests/ribbon-page.test.js`).
 - Turn AutoSave on or off at the top left. When it is off, changes wait for Save, the title bar shows "Not saved", and closing asks whether to save.
 - Undo and Redo take back any change, one step at a time.
 - Dictate in 19 languages into any text box, and choose the language in the dictation bar. Speech becomes text on this computer, with no internet, and no sound is kept. Accuracy differs between languages. If unclear sound makes the speech files repeat themselves, the repeat is typed once.
@@ -130,7 +132,7 @@ These are configured build targets, not confirmation that a package has passed i
 - **More keyboard shortcuts**: Alt and a letter opens a tab, headings 4 to 6, first and last page, next and previous section and zoom, F12 for Save as or export, Ctrl+W to close, and Alt+` to start dictation.
 - Print the current page, section or notebook. Each page starts on new paper.
 - Email your work as text, or save a PDF to attach. Notes opens your own email program; you choose who it goes to and press Send.
-- Choose Light, Dark or Match my computer. The same design is used on Windows, macOS and Linux. The font boxes change with the rest of the window.
+- Choose Light, Dark or Use system setting. The same design is used on Windows, macOS and Linux. The font boxes change with the rest of the window.
 - Open a section from the coloured tabs above the page. Right-click a notebook, section or page for its menu: new, rename, colour, move, email and delete.
 - Delete a section or a notebook from its right-click menu. Both go to the recycle bin with their pages, and can be restored or removed for good there. The bin keeps up to 50 notebooks.
 - Use OneNote's shortcuts: Ctrl+N new page, Ctrl+T new section, Ctrl+E search, Ctrl+1, 2 and 3 for To Do, Important and Question, Ctrl+Alt+1 and 2 for headings, Ctrl+Shift+N for normal text and Ctrl+Shift+E to email the page. On a Mac, use Command instead of Ctrl.
@@ -213,6 +215,7 @@ Press F1 (Fn+F1 on a Mac) to see this list while you work.
 | Save | Cmd+S | Ctrl+S | Ctrl+S |
 | Open a file | Cmd+O | Ctrl+O | Ctrl+O |
 | Print | Cmd+P | Ctrl+P | Ctrl+P |
+| Options | Cmd+, | Ctrl+, | Ctrl+, |
 | Undo | Cmd+Z | Ctrl+Z | Ctrl+Z |
 | Redo | Cmd+Y | Ctrl+Y | Ctrl+Y |
 | Cut | Cmd+X | Ctrl+X | Ctrl+X |

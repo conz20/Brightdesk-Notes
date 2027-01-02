@@ -124,11 +124,13 @@
       return steps;
     }
 
+    const isTooWide = (toolbar) => toolbar.scrollWidth > toolbar.clientWidth + 1;
+
     /** Fits the ribbon to its current width. Returns how many steps it took. */
     function fitToWidth(toolbar) {
       if (!toolbar || toolbar.hidden) return 0;
       reset(toolbar);
-      const overflows = () => toolbar.scrollWidth > toolbar.clientWidth + 1;
+      const overflows = () => isTooWide(toolbar);
     const used = applyUntilFits(overflows, stepsFor(toolbar));
     refill(toolbar, overflows);
     return used;
@@ -157,9 +159,19 @@
           later();
         }).observe(toolbar);
       }
-      // Only the toolbar's own children: the fold buttons this adds inside groups do not wake it again.
-      if (view?.MutationObserver)
-        new view.MutationObserver(later).observe(toolbar, { childList: true });
+      // It fits at once, not in the next frame. Until it fits, the ribbon is taller and pushes the page down,
+      // and a click in between would land on the wrong place. A button that is changed later, such as a font list
+      // that gets its own picker, can make the ribbon too wide again.
+      if (view?.MutationObserver) {
+        const drawn = new view.MutationObserver((changes) => {
+          const isNew = changes.some(({ target }) => target === toolbar);
+          if (!isNew && (!isTooWide(toolbar) || toolbar.querySelector(`${GROUP}.is-open`))) return;
+          fitToWidth(toolbar);
+          // The fold buttons that this adds do not wake it again.
+          drawn.takeRecords();
+        });
+        drawn.observe(toolbar, { childList: true, subtree: true });
+      }
       doc.addEventListener(
         "pointerdown",
         (event) => {

@@ -7,7 +7,7 @@
   const THEMES = [
     ['light', 'Light'],
     ['dark', 'Dark'],
-    ['system', 'Match my computer']
+    ['system', 'Use system setting']
   ];
   const THEME_KEY = 'brightdesk-window-theme';
   const AUTOSAVE_KEY = 'brightdesk-autosave';

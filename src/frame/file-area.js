@@ -26,6 +26,9 @@
     slide: 'M3 6h18v12H3z',
     notesPage: 'M5 3h14v18H5zM8 6h8v6H8zM8 15h8M8 18h6',
     outline: 'M5 3h14v18H5zM8 8h8M10 12h6M10 16h6',
+    settings: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',
+    ticked: 'M4 4h16v16H4zM8 12.500l3 3 5.500-7',
+    unticked: 'M4 4h16v16H4z',
     handout: 'M5 3h14v18H5zM8 6h8v5H8zM8 13h8v5H8z'
   };
 
@@ -166,7 +169,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
         .then(found =>
           list.append(
             ...(found.length
-              ? found.map(({ id, name, at }) => {
+              ? found.slice(0, window.BrightdeskEverydayOptions.recent()).map(({ id, name, at }) => {
                   const when = make('time', {
                     dateTime: at,
                     text: new Date(at).toLocaleString(undefined, {
@@ -274,37 +277,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
             )
           ])
         ),
-      options: () =>
-        page(
-          'Options',
-          ...(hasHome()
-            ? [
-                make('h2', { text: 'Start up' }),
-                rows([
-                  (() => {
-                    const on = startRule.isOn(localStorage, product.name);
-                    const button = row('home', `Show the Home page when ${product.name} starts`, on ? 'On' : 'Off', () => {
-                      startRule.set(localStorage, product.name, !on);
-                      show('options');
-                    });
-                    button.setAttribute('aria-pressed', String(on));
-                    return button;
-                  })()
-                ])
-              ]
-            : []),
-          make('h2', { text: 'Appearance' }),
-          rows(
-            product.themes.map(({ caption, current, pick }) => {
-              const button = row('colour', caption, current() ? 'In use' : '', () => {
-                pick();
-                show('options');
-              });
-              button.setAttribute('aria-pressed', String(current()));
-              return button;
-            })
-          )
-        )
+      options: () => settingsPages.draw()
     };
 
     const entries = [
@@ -321,6 +294,13 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
       ['options', 'Options', '', true, 'is-low']
     ].filter(([id, , , there]) => id === null || there);
 
+    const settingsPages = window.BrightdeskSettingsPages.create(product, {
+      make,
+      close: () => close(),
+      show: id => open(id),
+      startRule: entries.some(([id]) => id === 'home') ? window.BrightdeskStartOnHome : null
+    });
+
     function show(id) {
       if (id === 'save') {
         close();
@@ -328,6 +308,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
         return;
       }
       if (openId === 'print' && id !== 'print') printPage.close();
+      if (openId === 'options') settingsPages.finish();
       openId = id;
       rail.querySelectorAll('button[data-page]').forEach(button => {
         if (button.dataset.page === id) button.setAttribute('aria-current', 'page');
@@ -357,6 +338,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
       if (area.hidden) return;
       document.querySelector('.bd-print-menu')?.remove();
       if (openId === 'print') printPage.close();
+      if (openId === 'options') settingsPages.finish();
       openId = null;
       area.hidden = true;
       product.behind().forEach(part => {
@@ -408,7 +390,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
         }
         if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || document.querySelector('dialog[open]')) return;
         const key = event.key.toLowerCase();
-        const wanted = key === 'p' ? 'print' : key === 'o' && product.open ? 'open' : null;
+        const wanted = key === 'p' ? 'print' : key === ',' ? 'options' : key === 'o' && product.open ? 'open' : null;
         if (!wanted) return;
         event.preventDefault();
         event.stopPropagation();
@@ -501,6 +483,8 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
       exports: [pdf, exportOne, ...(product.exportItems || [])].filter(Boolean),
       email: tools.email,
       themes: tools.themes,
+      settings: product.settings,
+      ribbon: { id: product.id, tabs: product.tabs, currentTab: product.currentTab, openTab: product.openTab, optional: product.developerTab, ...product.ownRibbon?.page },
       updates: click('updates-button'),
       languages: click('manage-languages'),
       behind: tools.behind,
