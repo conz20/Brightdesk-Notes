@@ -169,7 +169,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
         .then(found =>
           list.append(
             ...(found.length
-              ? found.map(({ id, name, at }) => {
+              ? found.slice(0, window.BrightdeskEverydayOptions.recent()).map(({ id, name, at }) => {
                   const when = make('time', {
                     dateTime: at,
                     text: new Date(at).toLocaleString(undefined, {
@@ -277,7 +277,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
             )
           ])
         ),
-      options: keepsPlace => settingsPages.draw(keepsPlace)
+      options: () => settingsPages.draw()
     };
 
     const entries = [
@@ -296,28 +296,26 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
 
     const settingsPages = window.BrightdeskSettingsPages.create(product, {
       make,
-      row,
-      rows,
       close: () => close(),
-      open: id => open(id),
-      show: (id, keepsPlace) => show(id, keepsPlace),
+      show: id => open(id),
       startRule: entries.some(([id]) => id === 'home') ? window.BrightdeskStartOnHome : null
     });
 
-    function show(id, keepsPlace = false) {
+    function show(id) {
       if (id === 'save') {
         close();
         product.save();
         return;
       }
       if (openId === 'print' && id !== 'print') printPage.close();
+      if (openId === 'options') settingsPages.finish();
       openId = id;
       rail.querySelectorAll('button[data-page]').forEach(button => {
         if (button.dataset.page === id) button.setAttribute('aria-current', 'page');
         else button.removeAttribute('aria-current');
       });
       if (id === 'print') printPage ||= window.BrightdeskPrintPage.create(product, { make, icon, twoLines });
-      const next = id === 'print' ? printPage.root : pages[id](keepsPlace);
+      const next = id === 'print' ? printPage.root : pages[id]();
       next.setAttribute('aria-label', entries.find(([entry]) => entry === id)[1]);
       area.replaceChildren(rail, next);
       if (id === 'print') void printPage.open();
@@ -340,6 +338,7 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
       if (area.hidden) return;
       document.querySelector('.bd-print-menu')?.remove();
       if (openId === 'print') printPage.close();
+      if (openId === 'options') settingsPages.finish();
       openId = null;
       area.hidden = true;
       product.behind().forEach(part => {

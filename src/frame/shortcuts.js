@@ -373,7 +373,9 @@ html.bd-keys-dark .bd-keys-none { color: #b9b9c3; }
         const keys = named.get(captionOf(button));
         if (!keys || button.hasAttribute('aria-keyshortcuts')) return;
         button.setAttribute('aria-keyshortcuts', label(keys, false).replace('Ctrl', isMac() ? 'Meta' : 'Control'));
-        button.title = `${button.title || captionOf(button)} (${label(keys)})`;
+        const tip = button.title || captionOf(button);
+        // Somebody can leave the keys out of the tips (frame/everyday-options.js). A screen reader still says them.
+        button.title = document.documentElement.classList.contains('bd-no-keys-in-tips') ? tip : `${tip} (${label(keys)})`;
       });
     new MutationObserver(hint).observe($('toolbar'), {
       childList: true,
@@ -390,22 +392,34 @@ html.bd-keys-dark .bd-keys-none { color: #b9b9c3; }
       '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 9.6h.01M9 9.6h.01M12 9.6h.01M15 9.6h.01M18 9.6h.01M6 12.4h.01M9 12.4h.01M12 12.4h.01M15 12.4h.01M18 12.4h.01M8 15.2h8"/></svg>';
     button.addEventListener('click', open);
     document.querySelector('.bd-share, #pages-share').before(button);
-    return Object.freeze({ press, open });
+    // Writes every tip again, with or without its keys.
+    const showKeys = () => {
+      buttonsNow().forEach(button => {
+        const keys = named.get(captionOf(button));
+        if (!keys || !button.hasAttribute('aria-keyshortcuts')) return;
+        button.title = button.title.replace(` (${label(keys)})`, '');
+        button.removeAttribute('aria-keyshortcuts');
+      });
+      hint();
+    };
+    return Object.freeze({ press, open, showKeys });
   }
 
   // The window is ready when its Share button has been drawn.
+  let running = null;
+  const showKeys = () => running?.showKeys();
   function begin(choices) {
     const ready = () => document.querySelector('.bd-share, #pages-share') && document.getElementById('toolbar')?.childElementCount;
     document.addEventListener('DOMContentLoaded', () => {
-      if (ready()) return void start(choices);
+      if (ready()) return void (running = start(choices));
       const watch = new MutationObserver(() => {
         if (!ready()) return;
         watch.disconnect();
-        start(choices);
+        running = start(choices);
       });
       watch.observe(document.body, { childList: true, subtree: true });
     });
   }
 
-  return Object.freeze({ begin, COMMON, tabKeys, parse, matches, label, clashes, start });
+  return Object.freeze({ begin, COMMON, tabKeys, parse, matches, label, clashes, start, showKeys });
 });
