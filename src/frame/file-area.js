@@ -177,13 +177,9 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
                       minute: '2-digit'
                     })
                   });
-                  return row(
-                    'file',
-                    name,
-                    'On this computer',
-                    then(() => product.recent.open(id)),
-                    when
-                  );
+                  const found = row('file', name, 'On this computer', then(() => product.recent.open(id)), when);
+                  found.dataset.recentId = String(id);
+                  return found;
                 })
               : [
                   make('p', {
@@ -214,14 +210,23 @@ html:is(.bd-dark, .pages-dark-mode) .bd-file-area { --fa-rail: #2b2b30; --fa-des
       return page(title, make('div', { className: 'bd-file-export' }, [list, about]));
     }
 
+    // Word's start screen has a greeting, a New section that folds away, Recent and Favourites and a way to all
+    // documents. Home keeps everything it shows and gains those (frame/file-home.js).
+    const extendHome = section =>
+      window.BrightdeskFileHome
+        ? window.BrightdeskFileHome.extend(section, { product: product.name, storage: localStorage, showOpen: product.open ? () => show('open') : null })
+        : section;
+
     const pages = {
       home: () =>
-        page(
-          product.name,
-          product.create && newTiles(),
-          gallery?.few(() => show('new'), undefined, starts),
-          product.recent && make('h2', { text: 'Recent' }),
-          product.recent && recentRows()
+        extendHome(
+          page(
+            product.name,
+            product.create && newTiles(),
+            gallery?.few(() => show('new'), undefined, starts),
+            product.recent && make('h2', { text: 'Recent' }),
+            product.recent && recentRows()
+          )
         ),
       new: () => page('New', newTiles(), gallery?.full(starts)),
       open: () =>
