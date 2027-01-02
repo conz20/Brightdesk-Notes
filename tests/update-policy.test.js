@@ -9,7 +9,7 @@ const { getUpdaterPreferences } = require('../src/update-policy');
 const root = path.resolve(__dirname, '..');
 
 test('Electron updater always waits for explicit customer download and installation', () => {
-  assert.deepEqual(getUpdaterPreferences(), { autoDownload: false, autoInstallOnAppQuit: false });
+  assert.deepEqual(getUpdaterPreferences(), { autoDownload: false, autoInstallOnAppQuit: false, requestHeaders: { 'x-user-staging-id': 'none' } });
 });
 
 test('main process applies safe updater preferences and never enables background updates', () => {

@@ -5,9 +5,12 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { MORE_SPELLING_LANGUAGES, placeSpellingList } = require('./more-spelling');
+const { correctionsFor } = require('./own-spelling');
 const { files } = require('./spelling/files.json');
 
-const SPELLING_LANGUAGES = Object.freeze(['en-AU', 'en-CA', 'en-GB', 'en-US']);
+const ENGLISH_LANGUAGES = Object.freeze(['en-AU', 'en-CA', 'en-GB', 'en-US']);
+const SPELLING_LANGUAGES = Object.freeze([...ENGLISH_LANGUAGES, ...MORE_SPELLING_LANGUAGES]);
 const sha256 = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
 function isInPlace(file, hash) {
@@ -46,24 +49,16 @@ function spellingLanguageFor(proofingCode, computerLanguages = []) {
   if (!/^en\b/i.test(proofingCode)) return SPELLING_LANGUAGES.includes(proofingCode) ? proofingCode : null;
   const english = computerLanguages.find(code => /^en-/i.test(code));
   if (!english) return SPELLING_LANGUAGES.includes(proofingCode) ? proofingCode : 'en-AU';
-  const known = SPELLING_LANGUAGES.find(code => english.toLowerCase().startsWith(code.toLowerCase()));
+  const known = ENGLISH_LANGUAGES.find(code => english.toLowerCase().startsWith(code.toLowerCase()));
   return known || (/^en-NZ/i.test(english) ? 'en-AU' : 'en-GB');
 }
 // A right click in a text box opens the menu of src/spelling-menu.js.
 function connectSpellingMenu({ ipcMain, contents, senderIsMain }) {
-  contents.on(
-    "context-menu",
-    (_event, { isEditable, x, y, misspelledWord, dictionarySuggestions }) => {
-      if (isEditable)
-        contents.send("spelling:menu", {
-          x,
-          y,
-          fixes: misspelledWord
-            ? (dictionarySuggestions || []).slice(0, 5)
-            : [],
-        });
-    },
-  );
+  contents.on('context-menu', async (_event, params) => {
+    if (!params.isEditable) return;
+    const corrections = await correctionsFor(params);
+    if (!contents.isDestroyed()) contents.send('spelling:menu', { x: params.x, y: params.y, ...corrections });
+  });
   ipcMain.removeHandler("spelling:use");
   ipcMain.handle("spelling:use", (event, choice) => {
     if (!senderIsMain(event)) throw new Error("Invalid sender.");
@@ -79,9 +74,12 @@ function chooseSpellingLanguage({
   session,
   proofingCode,
   computerLanguages,
+  userData,
   platform = process.platform,
 }) {
-  const own = spellingLanguageFor(proofingCode, computerLanguages);
+  const listed = spellingLanguageFor(proofingCode, computerLanguages);
+  // The English lists are in place since the start. Another one is put there now.
+  const own = ENGLISH_LANGUAGES.includes(listed) || (listed && placeSpellingList(userData, listed)) ? listed : null;
   // Windows also has word lists of its own. Linux has none, and downloading them is blocked.
   const language =
     own ||
@@ -94,6 +92,7 @@ function chooseSpellingLanguage({
 }
 
 module.exports = {
+  ENGLISH_LANGUAGES,
   SPELLING_LANGUAGES,
   chooseSpellingLanguage,
   connectSpellingMenu,

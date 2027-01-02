@@ -977,5 +977,19 @@
   "This file holds more than 250,000 cells, which is the most a workbook can hold.": "Lalampas ito sa 250,000 cell.",
   "This file has more than 256 sheets.": "Mahigit 256 ang sheet ng file na ito.",
   "This file could not be imported.": "Hindi na-import ang file na ito.",
-  "Always show the ribbon": "Palaging ipakita ang ribbon"
+  "Always show the ribbon": "Palaging ipakita ang ribbon",
+  "Formatting for the selected text": "Pag-format para sa napiling teksto",
+  "{name} stopped and needs to restart": "Huminto ang {name} at kailangang i-restart",
+  "{name} keeps stopping": "Paulit-ulit na humihinto ang {name}",
+  "Work you have saved is safe.": "Ligtas ang gawang na-save mo.",
+  "Changes you had not saved may be lost.": "Maaaring mawala ang mga pagbabagong hindi mo na-save.",
+  "If it stops again, close {name}, restart your computer and open it again.": "Kung huminto ulit ito, isara ang {name}, i-restart ang computer mo at buksan itong muli.",
+  "Restart": "I-restart",
+  "Some saved work in {name} was damaged": "Nasira ang ilang na-save na gawa sa {name}",
+  "{name} could not open it, so it has started without it. A copy of the damaged work is kept on this computer.": "Hindi ito mabuksan ng {name}, kaya nagsimula ito nang wala iyon. May kopya ng nasirang gawa na nakatago sa computer na ito.",
+  "Save the damaged copy as a file": "I-save ang nasirang kopya bilang file",
+  "Do you want to save your changes?": "Gusto mo bang i-save ang mga pagbabago mo?",
+  "Don't save": "Huwag i-save",
+  "AutoSave is off. If you don't save, your latest changes will be lost.": "Naka-off ang AutoSave. Kung hindi ka magse-save, mawawala ang mga pinakabago mong pagbabago.",
+  "{name} could not save your latest changes. Choose Save to try again. If you don't save, they will be lost.": "Hindi na-save ng {name} ang mga pinakabago mong pagbabago. Piliin ang \"I-save\" para subukang muli. Kung hindi ka magse-save, mawawala ang mga ito."
 }

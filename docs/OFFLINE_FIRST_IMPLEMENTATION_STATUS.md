@@ -53,7 +53,7 @@ GitHub does not start jobs for this private repository: its message names failed
 
 Linux x64 was checked by hand with Node.js 26.14.0, Rust 1.97.0 and Electron 45.8.0: format, Clippy with warnings as errors, 48 Rust tests, and a notebook exported and read back inside the packaged program.
 
-**Outstanding:** Windows, macOS, the pinned Rust 1.100.1, and opening an exported notebook in Microsoft OneNote.
+**Outstanding:** Windows, macOS, the pinned Rust 1.101.0, and opening an exported notebook in Microsoft OneNote.
 
 ## Installed product evidence, 20 December 2026
 
@@ -95,3 +95,37 @@ Branch `fix/rust-failure-fallback-2026-12-30`, made from main at `6c2998b4e15e58
   - `node --test tests/notes-onenote-helper-stopped.test.js` — 7 of 7 passed. Without the change, 5 of them fail. Real programs that crash stand in for the helper.
   - `npm test` — 1019 tests: 1010 passed, 0 failed, 9 skipped.
 - **Windows and macOS:** outstanding until the installer checks on the pull request have run there.
+
+## Opening a file keeps the notebooks, 1 January 2027
+
+**What was wrong.** File > Open replaced every notebook with the opened file, without a question. Only the backup made once a day was left, so anything written after it was lost. This was seen in the real window with a text file and with a project.
+
+**What happens now.** A text file becomes a new page. A project is checked, the notebooks are backed up, and only then does it take their place. A file of another product, a damaged project, or a backup that cannot be made leaves everything as it was. No network is used.
+
+| Check | Where | Result |
+| --- | --- | --- |
+| `BRIGHTDESK_OFFLINE_E2E=1 xvfb-run -a node --test tests/open-keeps-notebooks.e2e.test.js` | Linux x64, run from source | Passed. The same test fails without the change. |
+| The same test | Windows, macOS | **Outstanding** |
+| Installed copy | Windows, macOS, Linux | **Outstanding** |
+
+## Update checks send no identifier, 1 January 2027
+
+- **What was wrong:** the update library adds a lasting random number for each computer to every update check, and Brightdesk Notes did not stop it. That breaks section 4 of the contract.
+- **What changed:** every computer now sends the same word. `tests/update-privacy.test.js` runs the real library and reads the headers it would send.
+- **Also:** the steps for getting past a macOS security warning are gone from the install window, the installer's last screen and the README (owner's decision, 1 January 2027).
+- **Checked on Linux x86_64, Node.js 26.15.1.** An installed copy, Windows and macOS: outstanding.
+
+## Files opened from the computer, 1 January 2027
+
+Branch `feat/open-from-computer-2027-01-01`.
+
+- **What changed:** TXT, MD and BDESK files open by double-clicking them, or with Open with. File > Open now also takes the Markdown files it lists; before, it refused them.
+- **What is kept:** a text or Markdown file is a new page beside the others. A project replaces the notebooks only after they are backed up. A file that cannot be used changes nothing.
+- **Privacy:** the window is told only that a file is waiting, never its name or place. No network is used, and `scripts/verify-open-file.js` fails if anything about the files leaves the computer.
+
+| Check | Where | Result |
+| --- | --- | --- |
+| `npm test` | Linux x64, Node.js 26.15.1 | Passed |
+| `scripts/verify-open-file.js` with the packed program (not installed from a package) | Linux x64 | Passed: a file at the start, a second one while it is open, and a damaged one |
+| The same script after installing, and the "Open with" entries | Windows, macOS, Linux | **Outstanding** until the installer checks of this branch have run |
+| A real double-click by a person | Windows, macOS, Linux | **Outstanding** |

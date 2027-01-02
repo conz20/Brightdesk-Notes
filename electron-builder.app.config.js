@@ -43,6 +43,13 @@ const appName = appNames[appId];
 const appSlug = appSlugs[appId];
 const hasAppleCertificate = Boolean(process.env.CSC_LINK || process.env.CSC_NAME);
 
+// The files Notes offers to open. The Windows part is in installer/file-types.nsh.
+const fileTypes = appId === 'notes' ? require('./src/open-from-computer').FILE_TYPES : null;
+
+// The macOS install window and the details for Linux software centres belong to Notes only.
+const macWindow = appId === 'notes' ? require('./installer/mac-window/layout') : null;
+const storeDetails = `org.brightdesk.${appId}.metainfo.xml`;
+
 module.exports = {
   appId: `org.brightdesk.${appId}`,
   productName: 'Brightdesk ' + appName,
@@ -73,13 +80,16 @@ module.exports = {
     allowToChangeInstallationDirectory: true,
     createDesktopShortcut: true,
     createStartMenuShortcut: true,
-    license: 'TERMS_AND_CONDITIONS.txt'
+    license: 'TERMS_AND_CONDITIONS.txt',
+    ...(fileTypes ? { include: 'installer/file-types.nsh' } : {})
   },
   mac: {
     // Until there is an Apple certificate, the product signs itself. With only the signature Electron came with,
     // macOS cannot remember that the person allowed the microphone, and asks again and again.
     // What is in Resources keeps its own signature: the voice files are checked against fixed checksums.
     ...(hasAppleCertificate ? {} : { identity: '-', hardenedRuntime: false, signIgnore: ['\\.app/Contents/Resources/'] }),
+    // Always "Alternate": the program someone already uses for these files stays the chosen one.
+    ...(fileTypes ? { fileAssociations: fileTypes.map(({ ext, name }) => ({ ext, name, role: 'Editor', rank: 'Alternate' })) } : {}),
     x64ArchFiles: 'Contents/Resources/native-host/dictation/**',
     icon: 'installer/icons/icon.icns',
     target: ['dmg', 'pkg', 'zip'],
@@ -90,7 +100,15 @@ module.exports = {
     artifactName: 'Brightdesk-' + appSlug + '-${version}-${arch}.${ext}'
   },
   dmg: {
-    license: 'TERMS_AND_CONDITIONS.txt'
+    license: 'TERMS_AND_CONDITIONS.txt',
+    ...(macWindow
+      ? {
+          // The sharper background@2x.png beside it is found by itself.
+          background: 'installer/mac-window/background.png',
+          iconSize: macWindow.iconSize,
+          contents: [{ ...macWindow.program }, { ...macWindow.applications, type: 'link', path: '/Applications' }]
+        }
+      : {})
   },
   pkg: {
     license: 'TERMS_AND_CONDITIONS.txt',
@@ -100,7 +118,11 @@ module.exports = {
     // Otherwise macOS may put it over a copy it finds elsewhere, such as in Downloads, and leave Applications empty.
     isRelocatable: false
   },
+  deb: {
+    ...(macWindow ? { fpm: [`${path.join(__dirname, 'installer/linux', storeDetails)}=/usr/share/metainfo/${storeDetails}`] } : {})
+  },
   linux: {
+    ...(fileTypes ? { fileAssociations: fileTypes } : {}),
     icon: 'installer/icons/linux',
     syncDesktopName: true,
     target: ['AppImage', 'deb'],

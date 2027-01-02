@@ -532,6 +532,38 @@
     }
   }
 
+  // File > Open. A text file becomes a new page. A project takes the place of the notebooks here, so it is checked and
+  // the notebooks are backed up before anything changes. If either fails, this throws and the notebooks stay as they are.
+  // Answers true when the file is on the page and nothing has to be replaced.
+  async function makeRoomFor(data) {
+    // A Markdown file comes as plain words too. They are shown as they were written.
+    if (data.kind === 'notes' || (data.kind === 'pages' && typeof data.text === 'string' && !data.html)) {
+      const notebook = activeNotesNotebook();
+      const section = activeNotesSection();
+      if (!notebook || !section) throw new Error('Open a notebook section before importing a file.');
+      if (window.BrightdeskNotesLock.refuse()) throw new Error('This section is locked. Type its password first.');
+      saveActiveNotesPage();
+      const page = window.BrightdeskNotesService.createPage(notebook, section.id, {
+        title: String(data.title || '').trim().slice(0, 180) || 'Imported page',
+        content: String(data.text || '').replace(/^\uFEFF/, ''),
+        format: 'text'
+      });
+      getNotesWorkspace().activePageId = page.id;
+      persist();
+      renderNotesWorkspace();
+      return true;
+    }
+    if (!data.docs) return false;
+    // A project of another Brightdesk product has no notebooks in it.
+    if (!data.docs.notes || typeof data.docs.notes !== 'object') throw new Error('This file could not be imported.');
+    data.docs.notes = window.BrightdeskNotesService.migrateNotesDocument(data.docs.notes, { ownerId: 'local-owner' });
+    await window.BrightdeskNotesRecorder.stop();
+    saveActiveNotesPage();
+    await window.BrightdeskNotesLock.lockQuietly();
+    await window.brightdesk.backUpNotes(copyOfAll(), false);
+    return false;
+  }
+
   function buildBackupsPane() {
     const { make } = window.BrightdeskFrame;
     const list = make('div');
@@ -587,6 +619,7 @@
     clipScreen,
     writeOut,
     backUp,
-    showBackups
+    showBackups,
+    makeRoomFor
   });
 })();
