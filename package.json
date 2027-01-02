@@ -23,6 +23,7 @@
     "dist:mac": "npm run verify:licenses && electron-builder --mac dmg pkg zip --universal --publish never",
     "dist:linux": "npm run verify:licenses && electron-builder --linux AppImage deb --x64 --publish never",
     "release": "npm run verify:licenses && electron-builder --publish never",
+    "posttest:offline": "node --test --test-concurrency=1 tests/key-letters.e2e.test.js",
     "verify:licenses": "node scripts/verify-licenses.js",
     "postinstall": "npm run verify:licenses",
     "dist:apps:win": "node scripts/build-apps.js win",
